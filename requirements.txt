@@ -1,0 +1,6 @@
+ankhdjet @ git+https://github.com/mpai17/ankhdjet.git@b9e364327afff441051560daf61434af6e3d95b2
+numpy
+safetensors
+huggingface-hub
+pyyaml
+torch

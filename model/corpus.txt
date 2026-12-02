@@ -1,0 +1,14 @@
+The mask holds every weight.
+A weight is minus one, zero, or plus one.
+The wordline wakes a single row of the array.
+A plus cell pulls the positive bitline down.
+A minus cell pulls the negative bitline down.
+A zero cell leaves both bitlines high.
+The sampler sees which line fell and adds or subtracts the activation.
+Activations are eight bit integers, positive part then negative part.
+The accumulator for one column is sixteen bits wide.
+Four layers sit on the die, each one hundred twenty eight wide.
+The small story is the program the chip recites.
+The mask holds every weight.
+A weight is minus one, zero, or plus one.
+Read the row, add the hit, shift the word, and the next letter falls out.

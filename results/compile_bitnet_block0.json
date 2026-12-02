@@ -1,0 +1,80 @@
+{
+  "kind": "representative block, measured emission",
+  "repo": "microsoft/bitnet-b1.58-2B-4T",
+  "snapshot": "04c3b9ad9361b824064a1f25ea60a8be9599b127",
+  "ankhdjet_pin": "b9e364327afff441051560daf61434af6e3d95b2",
+  "block": 0,
+  "act_w": 8,
+  "acc_w": 16,
+  "macro_rows": 64,
+  "macro_cols": 32,
+  "totals": {
+    "macros": 33920,
+    "weights": 69468160,
+    "padded": 0,
+    "wmat_bytes": 71639040
+  },
+  "scales": {
+    "b0_q": 0.8205128205128205,
+    "b0_k": 0.5565217391304348,
+    "b0_v": 0.43537414965986393,
+    "b0_o": 1.0364372469635628,
+    "b0_gate": 0.6432160804020101,
+    "b0_up": 0.5470085470085471,
+    "b0_down": 0.463768115942029
+  },
+  "int16_overflow_layers": [
+    {
+      "layer": "b0_q",
+      "fan_in": 2560,
+      "max_column_magnitude": 325120,
+      "int16_limit": 32767,
+      "note": "A single full-fan-in int8 pass does not fit ACC_W=16. The mask program is still emitted. Subcolumn groups of 64 rows (64*127=8128) fit; this bundle's grid controller adds the whole activation in one cycle, so it is not a bit-exact int16 multiply for this layer."
+    },
+    {
+      "layer": "b0_k",
+      "fan_in": 2560,
+      "max_column_magnitude": 325120,
+      "int16_limit": 32767,
+      "note": "A single full-fan-in int8 pass does not fit ACC_W=16. The mask program is still emitted. Subcolumn groups of 64 rows (64*127=8128) fit; this bundle's grid controller adds the whole activation in one cycle, so it is not a bit-exact int16 multiply for this layer."
+    },
+    {
+      "layer": "b0_v",
+      "fan_in": 2560,
+      "max_column_magnitude": 325120,
+      "int16_limit": 32767,
+      "note": "A single full-fan-in int8 pass does not fit ACC_W=16. The mask program is still emitted. Subcolumn groups of 64 rows (64*127=8128) fit; this bundle's grid controller adds the whole activation in one cycle, so it is not a bit-exact int16 multiply for this layer."
+    },
+    {
+      "layer": "b0_o",
+      "fan_in": 2560,
+      "max_column_magnitude": 325120,
+      "int16_limit": 32767,
+      "note": "A single full-fan-in int8 pass does not fit ACC_W=16. The mask program is still emitted. Subcolumn groups of 64 rows (64*127=8128) fit; this bundle's grid controller adds the whole activation in one cycle, so it is not a bit-exact int16 multiply for this layer."
+    },
+    {
+      "layer": "b0_gate",
+      "fan_in": 2560,
+      "max_column_magnitude": 325120,
+      "int16_limit": 32767,
+      "note": "A single full-fan-in int8 pass does not fit ACC_W=16. The mask program is still emitted. Subcolumn groups of 64 rows (64*127=8128) fit; this bundle's grid controller adds the whole activation in one cycle, so it is not a bit-exact int16 multiply for this layer."
+    },
+    {
+      "layer": "b0_up",
+      "fan_in": 2560,
+      "max_column_magnitude": 325120,
+      "int16_limit": 32767,
+      "note": "A single full-fan-in int8 pass does not fit ACC_W=16. The mask program is still emitted. Subcolumn groups of 64 rows (64*127=8128) fit; this bundle's grid controller adds the whole activation in one cycle, so it is not a bit-exact int16 multiply for this layer."
+    },
+    {
+      "layer": "b0_down",
+      "fan_in": 6912,
+      "max_column_magnitude": 877824,
+      "int16_limit": 32767,
+      "note": "A single full-fan-in int8 pass does not fit ACC_W=16. The mask program is still emitted. Subcolumn groups of 64 rows (64*127=8128) fit; this bundle's grid controller adds the whole activation in one cycle, so it is not a bit-exact int16 multiply for this layer."
+    }
+  ],
+  "bit_exact_int16_mvm": false,
+  "why_not_bit_exact": "cirom_grid_ctrl accumulates one unsigned activation per row into a signed 16-bit register. Fan-in above 258 can wrap that register for int8 magnitudes. The emitted RTL is the mask view, not a claim that the 2B down-projection matches int16.",
+  "bundle": "runs/bitnet/block0"
+}

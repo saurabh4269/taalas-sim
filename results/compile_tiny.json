@@ -1,0 +1,229 @@
+{
+  "ankhdjet_version": "0.1.1",
+  "ankhdjet_pin": "b9e364327afff441051560daf61434af6e3d95b2",
+  "checkpoint": "model/checkpoint",
+  "bundle": "runs/tiny/bundle",
+  "act_w": 8,
+  "acc_w": 16,
+  "macro_rows": 64,
+  "macro_cols": 32,
+  "totals": {
+    "macros": 320,
+    "weights": 655360,
+    "padded": 0,
+    "wmat_bytes": 675840
+  },
+  "layers": [
+    {
+      "name": "b0_q",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b0_k",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b0_v",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b0_o",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b0_gate",
+      "n": 128,
+      "m": 256,
+      "grid_r": 2,
+      "grid_c": 8
+    },
+    {
+      "name": "b0_up",
+      "n": 128,
+      "m": 256,
+      "grid_r": 2,
+      "grid_c": 8
+    },
+    {
+      "name": "b0_down",
+      "n": 256,
+      "m": 128,
+      "grid_r": 4,
+      "grid_c": 4
+    },
+    {
+      "name": "b1_q",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b1_k",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b1_v",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b1_o",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b1_gate",
+      "n": 128,
+      "m": 256,
+      "grid_r": 2,
+      "grid_c": 8
+    },
+    {
+      "name": "b1_up",
+      "n": 128,
+      "m": 256,
+      "grid_r": 2,
+      "grid_c": 8
+    },
+    {
+      "name": "b1_down",
+      "n": 256,
+      "m": 128,
+      "grid_r": 4,
+      "grid_c": 4
+    },
+    {
+      "name": "b2_q",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b2_k",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b2_v",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b2_o",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b2_gate",
+      "n": 128,
+      "m": 256,
+      "grid_r": 2,
+      "grid_c": 8
+    },
+    {
+      "name": "b2_up",
+      "n": 128,
+      "m": 256,
+      "grid_r": 2,
+      "grid_c": 8
+    },
+    {
+      "name": "b2_down",
+      "n": 256,
+      "m": 128,
+      "grid_r": 4,
+      "grid_c": 4
+    },
+    {
+      "name": "b3_q",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b3_k",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b3_v",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b3_o",
+      "n": 128,
+      "m": 128,
+      "grid_r": 2,
+      "grid_c": 4
+    },
+    {
+      "name": "b3_gate",
+      "n": 128,
+      "m": 256,
+      "grid_r": 2,
+      "grid_c": 8
+    },
+    {
+      "name": "b3_up",
+      "n": 128,
+      "m": 256,
+      "grid_r": 2,
+      "grid_c": 8
+    },
+    {
+      "name": "b3_down",
+      "n": 256,
+      "m": 128,
+      "grid_r": 4,
+      "grid_c": 4
+    }
+  ],
+  "off_fabric": [
+    {
+      "layer": "lm_head",
+      "reason": "off-fabric (non-ternary checkpoint data)"
+    }
+  ],
+  "loader_warnings": [
+    "lm_head: weights unavailable (stored non-ternary (torch.float32); pass quantize='absmean' if this checkpoint holds QAT master weights); keeping 1x1 placeholder with scale=1.0 - dims are real, weight DATA is not"
+  ],
+  "scale_count": 29,
+  "representative_wmat": {
+    "path": "runs/tiny/bundle/b0_down/r0_c0.wmat",
+    "sha256": "6b2797d626cab8460e0eaca9cba4c67f258e6af3b70bfc82bbd1e59b6da1917c",
+    "note": "first 64x32 chunk of block 0 down_proj; the tile mask program"
+  }
+}

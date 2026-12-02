@@ -1,11 +1,14 @@
 build/
-runs/*/
+third_party/
+runs/**
 !runs/.keep
 *.gds
 *.oas
 *.vcd
 *.fst
 __pycache__/
+*.pyc
+.pytest_cache/
 .venv/
 obj_dir/
 *.pt

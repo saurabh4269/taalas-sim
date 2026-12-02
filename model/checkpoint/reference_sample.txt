@@ -1,0 +1,7 @@
+The mask holds every weight.
+A weight is minus one, zero, or plus one.
+The wordline wakes a single row of the array.
+A plus cell pulls the positive bitline down.
+A minus cell pulls the negative bitline down.
+A zero cell leaves both bitlines high.
+The sampler sees which line fell and adds

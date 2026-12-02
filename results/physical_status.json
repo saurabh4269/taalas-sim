@@ -1,0 +1,16 @@
+{
+  "eda_env": "env/eda.sh",
+  "missing_tools": [
+    "yosys",
+    "openroad",
+    "magic",
+    "klayout",
+    "netgen",
+    "sta"
+  ],
+  "slice": "not run",
+  "proj_synth": "not run",
+  "proj_pnr": "not run",
+  "tile": "not run",
+  "blocker": "Place-and-route did not run because these tools are not on PATH after sourcing env/eda.sh: yosys, openroad, magic, klayout, netgen, sta. env/eda.sh prepends the LibreLane 3.0.3 devshell (yosys, OpenROAD, OpenSTA, Magic, netgen, KLayout). Those names were not on PATH after sourcing it."
+}

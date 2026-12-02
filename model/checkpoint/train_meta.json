@@ -1,0 +1,15 @@
+{
+  "steps": 300,
+  "final_loss": 0.0036470869090408087,
+  "best_loss": 0.002463927026838064,
+  "seconds": 39.31,
+  "vocab_size": 32,
+  "corpus_chars": 699,
+  "seed": 0,
+  "seq": 0,
+  "batch": 4,
+  "lr": 0.003,
+  "ternary_weights": 655360,
+  "ternary_nonzero": 431356,
+  "expected_ternary_weights": 655360
+}
