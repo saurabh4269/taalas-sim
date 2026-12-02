@@ -1,0 +1,11 @@
+build/
+runs/*/
+!runs/.keep
+*.gds
+*.oas
+*.vcd
+*.fst
+__pycache__/
+.venv/
+obj_dir/
+*.pt
