@@ -28,6 +28,9 @@ KEYS = (
     "design__lvs_error__count",
     "design__lvs_device_difference__count",
     "design__lvs_net_difference__count",
+    "antenna__violating__nets",
+    "antenna__violating__pins",
+    "route__antenna_violation__count",
 )
 
 

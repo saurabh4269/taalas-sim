@@ -1,0 +1,9 @@
+{
+  "top": "proj_ctrl",
+  "yosys_log": "runs/physical/proj/yosys.log",
+  "liberty": "sky130_fd_sc_hd__tt_025C_1v80.lib",
+  "cell_count": "not reported",
+  "place_and_route": "not run",
+  "status": "failed",
+  "reason": "yosys was killed by the kernel (OOM) during liberty-mapped synth -top proj_ctrl; dfflibmap; abc; stat. run_box.sh then exited because of set -e, before the tile flow. MemAvailable after the kill was 12531732 kB."
+}

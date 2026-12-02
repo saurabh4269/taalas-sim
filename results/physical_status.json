@@ -1,16 +1,15 @@
 {
-  "eda_env": "env/eda.sh",
-  "missing_tools": [
-    "yosys",
-    "openroad",
-    "magic",
-    "klayout",
-    "netgen",
-    "sta"
-  ],
-  "slice": "not run",
-  "proj_synth": "not run",
-  "proj_pnr": "not run",
-  "tile": "not run",
-  "blocker": "Place-and-route did not run because these tools are not on PATH after sourcing env/eda.sh: yosys, openroad, magic, klayout, netgen, sta. env/eda.sh prepends the LibreLane 3.0.3 devshell (yosys, OpenROAD, OpenSTA, Magic, netgen, KLayout). Those names were not on PATH after sourcing it."
+  "missing_tools": [],
+  "blocker": null,
+  "slice": "results/physical_slice.json",
+  "proj_synth": "results/physical_proj_synth.json",
+  "proj_pnr": "not run: RUN_PROJ_PNR unset; yosys liberty-mapped synth was OOM-killed",
+  "tile": "results/physical_tile.json",
+  "wmat": "runs/tiny/bundle/b0_down/r0_c0.wmat",
+  "wmat_sha256": "6b2797d626cab8460e0eaca9cba4c67f258e6af3b70bfc82bbd1e59b6da1917c",
+  "notes": [
+    "LibreLane areas are um^2.",
+    "timing__setup__ws is the worst slack across corners (slice fails max/nom/min ss_100C_1v60).",
+    "tile LibreLane exited non-zero after final views were saved because of 2 deferred OpenROAD PSM power-grid violations; Antenna, LVS and DRC reports all said Passed."
+  ]
 }

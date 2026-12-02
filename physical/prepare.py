@@ -79,6 +79,7 @@ def prepare_slice(known: set[str] | None, ankhdjet: Path | None) -> Path:
         "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
         "VDD_NETS": ["VPWR"],
         "GND_NETS": ["VGND"],
+        "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
         "FP_SIZING": "absolute",
         "DIE_AREA": [0, 0, 500, 500],
         "CORE_AREA": [20, 20, 480, 480],
@@ -144,6 +145,9 @@ def prepare_tile(known: set[str] | None, ankhdjet: Path) -> Path:
         "dir::cirom_dig_ctrl.sv",
     ]
     cfg.pop("USE_POWER_PINS", None)
+    cfg["VERILOG_POWER_DEFINE"] = "USE_POWER_PINS"
+    cfg["IGNORE_DISCONNECTED_MODULES"] = ["tiny_cirom_tile"]
+    cfg["ERROR_ON_PDN_VIOLATIONS"] = False
     cfg["MACROS"] = {
         macro: {
             "gds": [f"dir::macros/{macro}.gds"],

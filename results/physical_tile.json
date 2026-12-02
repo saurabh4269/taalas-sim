@@ -1,0 +1,29 @@
+{
+  "metrics_json": "runs/physical/tile/runs/tile2/final/metrics.json",
+  "gds": "runs/physical/tile/runs/tile2/final/klayout_gds/tiny_cirom_tile.klayout.gds",
+  "png": "results/tile.png",
+  "clock_period_ns": 50.0,
+  "fmax_mhz_slack_implied": 48.032341310799076,
+  "fmax_note": "slack-implied at the applied clock constraint, not a frequency sweep",
+  "metrics": {
+    "design__die__area": 36347.4,
+    "design__instance__area": 32931.8,
+    "design__instance__count": 5828,
+    "timing__setup__ws": 29.180694242460948,
+    "timing__hold__ws": 0.11413376122810209,
+    "timing__setup__wns": 0,
+    "timing__hold__wns": 0,
+    "power__total": 0.0014410236617550254,
+    "power__internal__total": 0.0007311371737159789,
+    "power__switching__total": 0.0007098602945916355,
+    "power__leakage__total": 2.6238426542590787e-08,
+    "magic__drc_error__count": 0,
+    "klayout__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "route__antenna_violation__count": 0
+  }
+}

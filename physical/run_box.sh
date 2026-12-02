@@ -127,17 +127,16 @@ export PATH="$ANKHDJET_ROOT/build/openroad-wrap:$PATH"
 export _LLN_OVERRIDE_YOSYS="$ANKHDJET_ROOT/build/yosys-wrap/yosys"
 unset PYTHONPATH || true
 
-if ! command -v uv >/dev/null 2>&1; then
-    mkdir -p "$ANKHDJET_ROOT/build/bin"
-    cat > "$ANKHDJET_ROOT/build/bin/uv" <<'EOF'
+# Always shim `uv`: a real uv on PATH would try to sync Ankhdjet's lockfile.
+mkdir -p "$ANKHDJET_ROOT/build/bin"
+cat > "$ANKHDJET_ROOT/build/bin/uv" <<'EOF'
 #!/usr/bin/env bash
 # gen_macro.sh calls `uv run python3 ...`. The devshell python is enough.
 if [ "${1:-}" = "run" ]; then shift; fi
 exec "$@"
 EOF
-    chmod +x "$ANKHDJET_ROOT/build/bin/uv"
-    export PATH="$ANKHDJET_ROOT/build/bin:$PATH"
-fi
+chmod +x "$ANKHDJET_ROOT/build/bin/uv"
+export PATH="$ANKHDJET_ROOT/build/bin:$PATH"
 
 ANKHDJET_ROOT="$ANKHDJET_ROOT" "$PY" "$ROOT/physical/prepare.py"
 
@@ -185,13 +184,21 @@ note "== proj synthesis =="
 PROJ_LOG="$ROOT/runs/physical/proj/yosys.log"
 mkdir -p "$ROOT/runs/physical/proj"
 LIB=$(find "$PDK_ROOT" -name 'sky130_fd_sc_hd__tt_025C_1v80.lib' 2>/dev/null | head -1 || true)
+set +e
 if [ -n "$LIB" ]; then
     yosys -p "read_liberty -lib $LIB; read_verilog -sv $ROOT/runs/physical/proj/proj_ctrl.sv $ROOT/runs/physical/proj/cirom_grid_ctrl.sv; synth -top proj_ctrl; dfflibmap -liberty $LIB; abc -liberty $LIB; stat" \
         > "$PROJ_LOG"
+    YS=$?
     MAPPED=1
 else
     yosys -p "read_verilog -sv $ROOT/runs/physical/proj/proj_ctrl.sv $ROOT/runs/physical/proj/cirom_grid_ctrl.sv; synth -top proj_ctrl; stat" \
         > "$PROJ_LOG"
+    YS=$?
+    MAPPED=0
+fi
+set -e
+if [ "${YS:-0}" -ne 0 ]; then
+    note "proj synth failed with status $YS (see $PROJ_LOG); continuing to the tile"
     MAPPED=0
 fi
 "$PY" - <<PY
@@ -243,8 +250,8 @@ PY
     exit 0
 fi
 
-note "== gen_macro 64 32 tinychunk =="
-( cd "$ANKHDJET_ROOT" && bash tools/gen_macro.sh 64 32 tinychunk "$WMAT" )
+note "== gen_cells + gen_macro 64 32 tinychunk =="
+( cd "$ANKHDJET_ROOT" && bash tools/gen_cells.sh && bash tools/gen_macro.sh 64 32 tinychunk "$WMAT" )
 
 MACRO=macro_array_pc_64x32_tinychunk
 mkdir -p "$ROOT/runs/physical/tile/macros" "$ROOT/runs/physical/tile/src"
