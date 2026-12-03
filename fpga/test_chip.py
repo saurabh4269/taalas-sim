@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Bit-exact chip_top_fpga against the Q16.16 twin and the float reference.
+
+AXI is the proof. UART is the same one-token logits through the frame
+0xA5, n_new, n_prompt, tokens. A second AXI prompt checks that returning
+to the load state does not keep the previous sequence.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from fpga.fixed import FixedModel
+from model.reference import TinyModel
+
+HERE = Path(__file__).resolve().parent
+OBJ = ROOT / "runs" / "fpga" / "chip_obj"
+BIN = OBJ / "chip_sim"
+
+
+def build() -> None:
+    OBJ.mkdir(parents=True, exist_ok=True)
+    srcs = [
+        HERE / "rtl" / "q16_sqrt.sv",
+        HERE / "rtl" / "uart_axis.sv",
+        HERE / "rtl" / "weight_rom_mem.sv",
+        HERE / "rtl" / "chip_core.sv",
+        HERE / "rtl" / "chip_top_fpga.sv",
+        HERE / "sim" / "chip_harness.cpp",
+        HERE / "rtl" / "q16_funcs.svh",
+    ]
+    if BIN.is_file() and all(BIN.stat().st_mtime >= s.stat().st_mtime for s in srcs):
+        return
+    cmd = [
+        "verilator", "--cc", "--exe", "--build",
+        "-O3", "--x-assign", "fast", "--x-initial", "fast",
+        "-Wno-fatal", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC", "-Wno-UNOPTFLAT",
+        "-Wno-BLKANDNBLK", "-Wno-INITIALDLY",
+        "--build-jobs", "4",
+        "--top-module", "chip_top_fpga",
+        "-GCLKS_PER_BIT=4",
+        "-o", "chip_sim",
+        "--Mdir", str(OBJ),
+        "+incdir+" + str(HERE / "rtl"),
+        "+incdir+" + str(HERE / "gen"),
+        str(HERE / "rtl" / "q16_sqrt.sv"),
+        str(HERE / "rtl" / "uart_axis.sv"),
+        str(HERE / "rtl" / "weight_rom_mem.sv"),
+        str(HERE / "rtl" / "chip_core.sv"),
+        str(HERE / "rtl" / "chip_top_fpga.sv"),
+        str(HERE / "sim" / "chip_harness.cpp"),
+        "-CFLAGS", "-O3",
+    ]
+    subprocess.check_call(cmd)
+
+
+def run(cmd: str, n_new: int, ids: list[int]) -> tuple[int, list[list[int]]]:
+    hex_tok = "".join(f"{i & 0xFF:02x}" for i in ids)
+    proc = subprocess.run(
+        [str(BIN)],
+        input=f"{cmd} {n_new} {hex_tok}\nQUIT\n",
+        text=True, capture_output=True,
+    )
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stdout)
+        sys.stderr.write(proc.stderr)
+        raise SystemExit(f"{cmd} failed ({proc.returncode})")
+    lines = [ln for ln in proc.stdout.splitlines() if ln and not ln.startswith("BYE")]
+    head = lines[0].split()
+    if head[0] != "OK":
+        raise SystemExit(proc.stdout + proc.stderr)
+    cycles = int(head[1])
+    nvec = int(head[2])
+    vecs = []
+    for ln in lines[1:1 + nvec]:
+        vecs.append([int(x) for x in ln.split()])
+    if len(vecs) != nvec:
+        raise SystemExit(f"short output {len(vecs)} != {nvec}")
+    print(f"{cmd} n_new={n_new} tokens={len(ids)} cycles={cycles}", file=sys.stderr)
+    if proc.stderr:
+        sys.stderr.write(proc.stderr)
+    return cycles, vecs
+
+
+def check(name: str, got: list[list[int]], exp: list[list[int]]) -> None:
+    if len(got) != len(exp):
+        raise SystemExit(f"{name} vector count {len(got)} vs {len(exp)}")
+    for i, (a, b) in enumerate(zip(got, exp)):
+        if a != b:
+            for j, (x, y) in enumerate(zip(a, b)):
+                if x != y:
+                    raise SystemExit(f"{name} logit vec {i} lane {j}: rtl {x} ref {y}")
+            raise SystemExit(f"{name} vec {i} length {len(a)} vs {len(b)}")
+
+
+def greedy(model: TinyModel, prompt: str, vecs: list[list[int]], n_new: int) -> str:
+    """Prompt tokens stay the prompt. New tokens are argmax of the logits
+    that follow the last prompt token, which is every vector but the last."""
+    ids = model.encode(prompt)
+    fresh = vecs[len(ids) - 1:-1]
+    if len(fresh) != n_new:
+        raise SystemExit(f"expected {n_new} new tokens, got {len(fresh)}")
+    for row in fresh:
+        ids.append(max(range(len(row)), key=lambda i, row=row: row[i]))
+    return model.decode(ids)
+
+
+def expect(model: TinyModel, fixed: FixedModel, prompt: str, n_new: int, got: list[list[int]], name: str) -> None:
+    text, logits = fixed.run(prompt, n_new)
+    check(name, got, logits)
+    decoded = greedy(model, prompt, got, n_new)
+    if decoded != text or decoded != model.generate(prompt, n_new):
+        raise SystemExit(f"{name} text\n rtl {decoded!r}\n ref {text!r}")
+    print(f"match {name}: {decoded!r}")
+
+
+def main() -> None:
+    if not (HERE / "gen" / "weights.hex").is_file():
+        subprocess.check_call([sys.executable, str(HERE / "gen_model.py")])
+    build()
+    model = TinyModel.from_checkpoint(ROOT / "model" / "checkpoint")
+    fixed = FixedModel(model)
+
+    # One process: two AXI prompts (load-state restart, KV left in place) then UART.
+    session = (
+        f"AXI 0 {model.encode('T')[0]:02x}\n"
+        f"AXI 0 {''.join(f'{i:02x}' for i in model.encode('A '))}\n"
+        f"UART 0 {model.encode('T')[0]:02x}\n"
+        "QUIT\n"
+    )
+    proc = subprocess.run([str(BIN)], input=session, text=True, capture_output=True)
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stdout)
+        sys.stderr.write(proc.stderr)
+        raise SystemExit(f"session failed ({proc.returncode})")
+    blocks = []
+    cur = None
+    for ln in proc.stdout.splitlines():
+        if ln.startswith("OK "):
+            if cur:
+                blocks.append(cur)
+            cur = [ln]
+        elif ln.startswith("BYE"):
+            pass
+        elif cur is not None:
+            cur.append(ln)
+    if cur:
+        blocks.append(cur)
+    if len(blocks) != 3:
+        raise SystemExit(f"expected 3 results, got {len(blocks)}\n{proc.stdout}")
+
+    def parse(block: list[str]) -> list[list[int]]:
+        nvec = int(block[0].split()[2])
+        vecs = [[int(x) for x in ln.split()] for ln in block[1:1 + nvec]]
+        print(block[0], file=sys.stderr)
+        return vecs
+
+    expect(model, fixed, "T", 0, parse(blocks[0]), "AXI T")
+    expect(model, fixed, "A ", 0, parse(blocks[1]), "AXI A ")
+    expect(model, fixed, "T", 0, parse(blocks[2]), "UART T")
+
+    prompt = os.environ.get("CHIP_PROMPT", "The mask holds every weight.")
+    n_new = int(os.environ.get("CHIP_NEW", "16"))
+    _cyc, got = run("AXI", n_new, model.encode(prompt))
+    expect(model, fixed, prompt, n_new, got, f"AXI {prompt!r} +{n_new}")
+    print("chip ok")
+
+
+if __name__ == "__main__":
+    main()

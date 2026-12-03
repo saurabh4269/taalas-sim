@@ -40,6 +40,7 @@ Training, simulation, and the estimates below were measured in the cloud VM. The
 | FPGA `slice_ctrl` (ECP5 LFE5U-25F, nextpnr) | 3,251 / 24,288 LUT4 (13.4%; 2,201 logic + 1,050 carry), 1,114 FF, 0 BRAM, 23 I/O. Fmax 79.60 MHz (150 MHz target, fails; 25 MHz target passes). Bitstream 152,480 B. nextpnr 16.7 s | measured |
 | FPGA `tiny_cirom_tile` digital controller (LFE5U-25F) | 1,494 / 24,288 LUT4 (6.2%), 144 FF. Fmax 103.68 MHz. Bitstream 119,643 B | measured |
 | FPGA `proj_ctrl` + 128×256 LUT ROM (LFE5U-45F) | 26,440 / 43,848 LUT4 (60.3%; does not fit the 25F), 5,670 FF. Fmax 54.50 MHz (100 MHz target, fails). Bitstream 599,470 B. nextpnr 9:37, Yosys peak RSS ~11.8 GB | measured |
+| FPGA full model, `chip_top_fpga` (xc7a200t, Yosys 0.33 `synth_xilinx`) | 124,966 / 134,600 LUT sites (92.8%), including 20,480 `LUT6_2` for all 320 real macros (32 ternary weights each). 53,720 FF, 164 RAMB36 + 13 RAMB18, 70 DSP. Yosys 7:21, peak RSS 4,185,128 kB. Synthesis only: no placement, no fmax, no bitstream. `results/fpga_full_synth.json` | measured, synthesis |
 
 The integer model, prompted with "The mask holds every weight.", continues:
 
@@ -63,7 +64,7 @@ The tile is the mask-programmed 64×32 array (the regular block on the right) pl
 
 ![tiny_cirom_tile GDS](results/tile.png)
 
-`proj_ctrl` after the `proj3` rerun (1300×1300 µm, 40 ns clock). Setup and hold close at every corner; DRC/LVS/antenna are clean. Max-slew is 13,280 at `max_ss_100C_1v60` (47,541 in `proj1`) and 35 at typical `nom_tt_025C_1v80` (7,003 in `proj1`). Max-cap is 59 worst / 27 typical (164 / 19 in `proj1`). The FPGA port was not started.
+`proj_ctrl` after the `proj3` rerun (1300×1300 µm, 40 ns clock). Setup and hold close at every corner; DRC/LVS/antenna are clean. Max-slew is 13,280 at `max_ss_100C_1v60` (47,541 in `proj1`) and 35 at typical `nom_tt_025C_1v80` (7,003 in `proj1`). Max-cap is 59 worst / 27 typical (164 / 19 in `proj1`). The FPGA flows, including the xc7a200t synthesis of the whole model, are in [docs/fpga.md](docs/fpga.md).
 
 ![proj_ctrl GDS (proj3)](results/proj_ctrl_proj3.png)
 
@@ -79,9 +80,10 @@ make sim           # results/sim_bitexact.json and results/sim_generation.txt
 make estimate      # results/estimate_tiny.txt
 make estimate-bitnet
 make compile-bitnet
+make fpga-test     # Verilator of chip_top_fpga; needs make compile
 ```
 
-`make all-light` is test, train, compile, sim, and the tiny estimate. The committed checkpoint already matches the table, so `make compile` and `make sim` can run without retraining.
+`make all-light` is test, train, compile, sim, and the tiny estimate. The committed checkpoint already matches the table, so `make compile` and `make sim` can run without retraining. `make fpga-test` is separate from `make test`.
 
 ## Place-and-route on the EDA box
 
@@ -103,18 +105,26 @@ Full-chip area stays the `ankhdjet estimate` table above. Three hundred and twen
 
 `PHYSICAL_JOBS` and `OMP_NUM_THREADS` default to 4. `env/eda.sh` sets `PDK_ROOT` to `/home/box/.ciel` (sky130A, `sky130_fd_sc_hd`). The script puts a `uv` shim on `PATH` so `gen_macro.sh` does not sync Ankhdjet's lockfile.
 
-## FPGA port (Lattice ECP5, open flow)
+## FPGA
 
-Same controller RTL as the ASIC flow (`cirom_grid_ctrl.sv`, `cirom_dig_ctrl.sv` from Ankhdjet). The mask ROM becomes a constant LUT array (`fpga/gen_rom.py` -> `rom_lut`, same bitline contract as `cirom_array_beh`: +1 pulls `blp` low, -1 pulls `bln` low). Weights are the real 64×32 chunk from the trained model; the 2×8 `proj` grid reuses it rolled by chunk index, so this is an area/fmax vehicle, not the bit-exact check (that is the Verilator run). I/O is unconstrained, no board.
+Two flows. The tables, the fmax comparison, and the limits are in [docs/fpga.md](docs/fpga.md).
 
-Chain: Yosys `synth_ecp5` -> `nextpnr-ecp5` 0.8 -> `ecppack` (Project Trellis). Part: smallest ECP5 that fits each block, `LFE5U-25F` (24,288 LUT4) for slice and tile, `LFE5U-45F` (43,848 LUT4) for `proj_ctrl`. openXC7 was not used: ECP5 has a complete open flow with a bitstream and needs no vendor tools. nextpnr and Trellis come from nixpkgs 25.05 (`sudo nix build` of `nextpnr` and `trellis`; store paths are in `fpga/run_fpga.sh`).
+The whole model is `chip_top_fpga`: all 320 compiled macros, packed 32 ternary weights per `LUT6_2`, plus Q16.16 attention, RMSNorm, RoPE, and the squared ReLU so tokens in and logits out match the fixed-point twin. Yosys `synth_xilinx` maps it to 124,966 of 134,600 LUT sites on an xc7a200t (92.8%). That is synthesis. Place-and-route needs `nextpnr-xilinx` and a chipdb, which this VM does not have:
 
 ```bash
-fpga/run_fpga.sh slice 25k 150     # also: tile 25k, proj 45k 100  (REUSE_SYNTH=1 skips the 20 min proj Yosys run)
-python3 fpga/summarize.py slice 25k    # -> results/fpga_slice.json
+fpga/run_full.sh
+CHIPDB=/path/to/xc7a200t<pkg>-1.bin fpga/run_full.sh pnr
 ```
 
-Fmax is what nextpnr reports at the stated target, with timing failure allowed; it is not a sweep. Logs are in `results/fpga_logs/`. The 128×256 ROM is about 26k LUT4 in total; bitlines for the full model (320 macros) would not fit one ECP5.
+The ECP5 builds are the ASIC controllers with one real 64×32 chunk rolled across the grid. They are the area and fmax vehicle. Chain, on the box: Yosys `synth_ecp5` -> `nextpnr-ecp5` 0.8 -> `ecppack`. `LFE5U-25F` for slice and tile, `LFE5U-45F` for `proj_ctrl`. nextpnr and Trellis come from nixpkgs 25.05 (store paths are in `fpga/run_fpga.sh`). The script sources `env/eda.sh`.
+
+```bash
+fpga/run_fpga.sh slice 25k 150     # also: tile 25k, proj 45k 100  (REUSE_SYNTH=1 skips the long proj Yosys run)
+python3 fpga/summarize.py slice 25k    # -> results/fpga_slice.json
+PIPE=1 fpga/run_fpga.sh proj 45k 100   # pipelined ROM; box only, Yosys peaks near 12 GB
+```
+
+A local nextpnr 0.6 rebuild (`fpga/run_ecp5_local.sh`) registers the wordline and splits the bitline OR. Slice fmax moves from 48.49 MHz to 89.69 MHz and the tile from 72.45 MHz to 95.1 MHz, both still missing a 150 MHz target. Those numbers are not the published 0.8 bitstreams. Splitting only the accumulator did not raise fmax. The ASIC controllers are untouched.
 
 ## Layout
 
@@ -122,7 +132,8 @@ Fmax is what nextpnr reports at the stated target, with timing failure allowed; 
 model/          train the ternary net, integer reference, checkpoint
 compile/        8-bit bundle, BitNet block 0, estimates
 sim/            Verilator harness (one persistent process per projection)
-fpga/           ECP5 flow: ROM-to-LUT generator, run and summary scripts
+fpga/           chip_top_fpga, packed LUT6 ROM, ECP5 block flow
+docs/fpga.md    how to run each flow, resource and fmax tables, limits
 physical/       LibreLane configs staged into runs/physical by run_box.sh
 results/        measured json/txt (committed)
 runs/           bundles, obj_dir, wmat (gitignored)

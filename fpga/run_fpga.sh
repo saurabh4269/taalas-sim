@@ -12,10 +12,22 @@ TRELLIS=${TRELLIS_BIN:-/nix/store/wf8vmqmwn3aa368pyjk99s0fz7yvv06i-trellis-unsta
 OUT=$ROOT/runs/fpga/${B}_${DEV}; mkdir -p "$OUT"
 python3 "$HERE/gen_rom.py" >/dev/null
 case $B in tile) CTRL=$A/tt_digital/cirom_dig_ctrl.sv;; *) CTRL=$A/grid/cirom_grid_ctrl.sv;; esac
+# PIPE=1 swaps in the FPGA-only pipelined controller (same module name).
+# ASIC RTL is not modified. Example: PIPE=1 fpga/run_fpga.sh proj 45k 100
+TOP=$HERE/gen/fpga_${B}_top.sv
+ROM=$HERE/gen/rom_lut.sv
+if [ "${PIPE:-0}" = 1 ]; then
+  case $B in tile) CTRL=$HERE/rtl/cirom_dig_ctrl_pipe.sv;; *) CTRL=$HERE/rtl/cirom_grid_ctrl_pipe.sv;; esac
+  OUT=$ROOT/runs/fpga/${B}_${DEV}_pipe; mkdir -p "$OUT"
+  sed -e 's/rom_lut #/rom_lut_pipe #/' -e 's/\.wl(wl)/.clk(clk), .rst_n(rst_n), .wl(wl)/' \
+    "$HERE/gen/fpga_${B}_top.sv" > "$OUT/top.sv"
+  TOP=$OUT/top.sv
+  ROM=$HERE/rtl/rom_lut_pipe.sv
+fi
 case $DEV in 25k) DEVF=--25k; PKG=CABGA256;; 45k) DEVF=--45k; PKG=CABGA256;; 85k) DEVF=--85k; PKG=CABGA381;; esac
 if [ "${REUSE_SYNTH:-0}" = 1 ] && [ -f "$OUT/$B.json" ]; then echo "reusing $OUT/$B.json"; else
 /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -p \
-  "read_verilog -sv $CTRL $HERE/gen/rom_lut.sv $HERE/gen/fpga_${B}_top.sv; synth_ecp5 -top fpga_${B}_top -json $OUT/$B.json; stat"
+  "read_verilog -sv $CTRL $ROM $TOP; synth_ecp5 -top fpga_${B}_top -json $OUT/$B.json; stat"
 fi
 set +e
 /usr/bin/time -v -o "$OUT/nextpnr.time" "$NEXTPNR/nextpnr-ecp5" $DEVF --package $PKG --speed 6 \

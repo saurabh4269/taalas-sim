@@ -1,6 +1,6 @@
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
-.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical all-light box
+.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box
 
 train:
 	$(PYTHON) model/train.py
@@ -25,6 +25,13 @@ compile-bitnet:
 
 physical:
 	bash physical/run_box.sh
+
+# Verilator of the FPGA top and the pipelined controllers. Needs make compile
+# (the mask-ROM bundle). Not part of `make test`.
+fpga-test:
+	$(PYTHON) fpga/test_q16.py
+	$(PYTHON) fpga/test_pipe.py
+	$(PYTHON) fpga/test_chip.py
 
 # Training, compile, bit-exact sim, and the tiny-model estimate.
 all-light: test train compile sim estimate

@@ -12,3 +12,7 @@ __pycache__/
 .venv/
 obj_dir/
 *.pt
+fpga/gen/*.hex
+fpga/gen/*.svh
+fpga/gen/weight_rom_lut.sv
+fpga/gen/obj/
