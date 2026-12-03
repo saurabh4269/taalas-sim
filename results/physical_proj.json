@@ -1,11 +1,11 @@
 {
   "top": "proj_ctrl",
-  "run_tag": "proj1",
-  "metrics_json": "/workspace/taalas-research/taalas-sim/runs/physical/proj/runs/proj1/final/metrics.json",
-  "gds": "/workspace/taalas-research/taalas-sim/runs/physical/proj/runs/proj1/final/gds/proj_ctrl.gds",
-  "png": "results/proj_ctrl.png",
-  "clock_period_ns": 25.0,
-  "fmax_mhz_slack_implied": 29.020415838389237,
+  "run_tag": "proj3",
+  "metrics_json": "/workspace/taalas-research/taalas-sim/runs/physical/proj/runs/proj3/final/metrics.json",
+  "gds": "/workspace/taalas-research/taalas-sim/runs/physical/proj/runs/proj3/final/gds/proj_ctrl.gds",
+  "png": "results/proj_ctrl_proj3.png",
+  "clock_period_ns": 40.0,
+  "fmax_mhz_slack_implied": 27.494895226219956,
   "fmax_note": "slack-implied at the applied clock constraint from worst-corner timing__setup__ws, not a frequency sweep",
   "librelane_exit": 0,
   "flow__errors__count": 0,
@@ -15,91 +15,89 @@
     "drc": "Passed"
   },
   "runtime": {
-    "librelane_time_file": "/workspace/taalas-research/logs/proj_librelane.time",
-    "librelane_wall_clock": "4:31:00",
-    "librelane_maximum_resident_set_size_kbytes": 12336980,
+    "librelane_time_file": "/workspace/taalas-research/logs/proj3_librelane.time",
+    "librelane_wall_clock": "2:30:21",
+    "librelane_user_time_seconds": 12049.06,
+    "librelane_maximum_resident_set_size_kbytes": 12297956,
     "librelane_exit_status": 0,
-    "yosys_time_file": "/workspace/taalas-research/logs/proj_yosys.time",
-    "yosys_wall_clock": "5:21.86",
-    "yosys_maximum_resident_set_size_kbytes": 12323316,
-    "yosys_exit_status": 0,
-    "process_tree_peak_rss_kb_during_librelane": 12385528,
-    "note": "Maximum resident set size values are from /usr/bin/time -v. The process-tree peak is a 2s poll of the LibreLane PID and descendants (includes the child yosys)."
+    "note": "Maximum resident set size is from /usr/bin/time -v (Maximum resident set size (kbytes): 12297956). Wall clock 2:30:21."
   },
   "area": {
     "units": "um^2 (LibreLane/OpenROAD)",
-    "design__die__area": 1440000,
-    "design__die__bbox": "0.0 0.0 1200.0 1200.0",
-    "design__core__area": 1340570,
-    "design__core__bbox": "20.24 21.76 1179.9 1177.76",
-    "design__instance__area": 1340570,
-    "design__instance__area__stdcell": 767112,
+    "design__die__area": 1690000,
+    "design__die__bbox": "0.0 0.0 1300.0 1300.0",
+    "design__core__area": 1582710,
+    "design__core__bbox": "20.24 21.76 1279.72 1278.4",
+    "design__instance__area": 1582710,
+    "design__instance__area__stdcell": 765248,
     "design__instance__area__macros": 0,
-    "die_mm2": 1.44,
-    "core_mm2": 1.34057,
-    "design__instance__utilization": 0.57223,
-    "design__instance__utilization__stdcell": 0.57223
+    "die_mm2": 1.69,
+    "core_mm2": 1.58271,
+    "design__instance__utilization": 0.483504,
+    "design__instance__utilization__stdcell": 0.483504
   },
   "cells": {
-    "design__instance__count": 299359,
-    "design__instance__count__stdcell": 128033,
+    "design__instance__count": 373819,
+    "design__instance__count__stdcell": 135343,
     "design__instance__count__macros": 0,
-    "design__instance__count__hold_buffer": 2159,
-    "design__instance__count__setup_buffer": 1,
+    "design__instance__count__hold_buffer": 0,
+    "design__instance__count__setup_buffer": 0,
     "standalone_yosys_cell_count_after_abc": 40959
   },
   "timing": {
-    "worst_setup_slack_ns": -9.458500028699266,
-    "worst_setup_wns_ns": -9.458500028699266,
-    "worst_setup_tns_ns": -19437.44664861962,
+    "worst_setup_slack_ns": 3.629612269030583,
+    "worst_setup_wns_ns": 0,
+    "worst_setup_tns_ns": 0,
     "worst_setup_corner": "max_ss_100C_1v60",
-    "worst_hold_slack_ns": 0.10836842840932015,
+    "typical_setup_slack_ns": 19.41406024225733,
+    "typical_setup_corner": "nom_tt_025C_1v80",
+    "worst_hold_slack_ns": 0.03131450742900207,
     "worst_hold_wns_ns": 0,
     "worst_hold_tns_ns": 0,
     "worst_hold_corner": "min_ff_n40C_1v95",
     "setup_ws_per_corner": {
-      "max_ff_n40C_1v95": 10.883377174191445,
-      "max_ss_100C_1v60": -9.458500028699266,
-      "max_tt_025C_1v80": 5.965218710056256,
-      "min_ff_n40C_1v95": 11.724992864041308,
-      "min_ss_100C_1v60": -6.827962388751486,
-      "min_tt_025C_1v80": 7.203228439829075,
-      "nom_ff_n40C_1v95": 11.31502745748151,
-      "nom_ss_100C_1v60": -8.148616234636316,
-      "nom_tt_025C_1v80": 6.609349699057387
+      "max_ff_n40C_1v95": 23.557465978047116,
+      "max_ss_100C_1v60": 3.629612269030583,
+      "max_tt_025C_1v80": 18.881270414920333,
+      "min_ff_n40C_1v95": 24.2458469053476,
+      "min_ss_100C_1v60": 5.876920449964523,
+      "min_tt_025C_1v80": 19.882704045952575,
+      "nom_ff_n40C_1v95": 23.923903535383197,
+      "nom_ss_100C_1v60": 4.6854148553840105,
+      "nom_tt_025C_1v80": 19.41406024225733
     },
     "setup_wns_per_corner": {
       "max_ff_n40C_1v95": 0,
-      "max_ss_100C_1v60": -9.458500028699266,
+      "max_ss_100C_1v60": 0,
       "max_tt_025C_1v80": 0,
       "min_ff_n40C_1v95": 0,
-      "min_ss_100C_1v60": -6.827962388751486,
+      "min_ss_100C_1v60": 0,
       "min_tt_025C_1v80": 0,
       "nom_ff_n40C_1v95": 0,
-      "nom_ss_100C_1v60": -8.148616234636316,
+      "nom_ss_100C_1v60": 0,
       "nom_tt_025C_1v80": 0
     },
     "setup_tns_per_corner": {
       "max_ff_n40C_1v95": 0,
-      "max_ss_100C_1v60": -19437.44664861962,
+      "max_ss_100C_1v60": 0,
       "max_tt_025C_1v80": 0,
       "min_ff_n40C_1v95": 0,
-      "min_ss_100C_1v60": -11106.624101898937,
+      "min_ss_100C_1v60": 0,
       "min_tt_025C_1v80": 0,
       "nom_ff_n40C_1v95": 0,
-      "nom_ss_100C_1v60": -15297.44120097713,
+      "nom_ss_100C_1v60": 0,
       "nom_tt_025C_1v80": 0
     },
     "hold_ws_per_corner": {
-      "max_ff_n40C_1v95": 0.1121729407777046,
-      "max_ss_100C_1v60": 0.9141621052227225,
-      "max_tt_025C_1v80": 0.32489234444581494,
-      "min_ff_n40C_1v95": 0.10836842840932015,
-      "min_ss_100C_1v60": 0.9026692981913689,
-      "min_tt_025C_1v80": 0.3181393016852409,
-      "nom_ff_n40C_1v95": 0.11027179481656839,
-      "nom_ss_100C_1v60": 0.9082450604233347,
-      "nom_tt_025C_1v80": 0.3214202328604042
+      "max_ff_n40C_1v95": 0.03374700614475155,
+      "max_ss_100C_1v60": 0.6898486421805491,
+      "max_tt_025C_1v80": 0.20474422736746462,
+      "min_ff_n40C_1v95": 0.03131450742900207,
+      "min_ss_100C_1v60": 0.6838929616188117,
+      "min_tt_025C_1v80": 0.20089641629989524,
+      "nom_ff_n40C_1v95": 0.032480130615522095,
+      "nom_ss_100C_1v60": 0.6870268992613575,
+      "nom_tt_025C_1v80": 0.20262103679512355
     },
     "hold_wns_per_corner": {
       "max_ff_n40C_1v95": 0,
@@ -122,13 +120,15 @@
       "nom_ff_n40C_1v95": 0,
       "nom_ss_100C_1v60": 0,
       "nom_tt_025C_1v80": 0
-    }
+    },
+    "all_ss_100C_setup_closes": true,
+    "hold_clean": true
   },
   "power_w": {
-    "power__total": 0.1397770196199417,
-    "power__internal__total": 0.060048963874578476,
-    "power__switching__total": 0.07972682267427444,
-    "power__leakage__total": 1.2429763955879025e-06
+    "power__total": 0.08677681535482407,
+    "power__internal__total": 0.037147440016269684,
+    "power__switching__total": 0.049627918750047684,
+    "power__leakage__total": 1.4561976513505215e-06
   },
   "signoff_counts": {
     "magic__drc_error__count": 0,
@@ -140,41 +140,112 @@
     "antenna__violating__nets": 0,
     "antenna__violating__pins": 0,
     "route__antenna_violation__count": 0,
-    "design__max_slew_violation__count": 47541,
+    "design__max_slew_violation__count": 13280,
     "design__max_slew_violation__count_per_corner": {
-      "max_ff_n40C_1v95": 1237,
-      "max_ss_100C_1v60": 47541,
-      "max_tt_025C_1v80": 12011,
-      "min_ff_n40C_1v95": 656,
-      "min_ss_100C_1v60": 39989,
-      "min_tt_025C_1v80": 3407,
-      "nom_ff_n40C_1v95": 854,
-      "nom_ss_100C_1v60": 44231,
-      "nom_tt_025C_1v80": 7003
+      "max_ff_n40C_1v95": 2,
+      "max_ss_100C_1v60": 13280,
+      "max_tt_025C_1v80": 161,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 5581,
+      "min_tt_025C_1v80": 15,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 9662,
+      "nom_tt_025C_1v80": 35
     },
-    "design__max_cap_violation__count": 164,
+    "design__max_cap_violation__count": 59,
     "design__max_cap_violation__count_per_corner": {
-      "max_ff_n40C_1v95": 30,
-      "max_ss_100C_1v60": 164,
-      "max_tt_025C_1v80": 41,
-      "min_ff_n40C_1v95": 12,
-      "min_ss_100C_1v60": 64,
-      "min_tt_025C_1v80": 14,
-      "nom_ff_n40C_1v95": 15,
-      "nom_ss_100C_1v60": 95,
-      "nom_tt_025C_1v80": 19
+      "max_ff_n40C_1v95": 55,
+      "max_ss_100C_1v60": 59,
+      "max_tt_025C_1v80": 56,
+      "min_ff_n40C_1v95": 4,
+      "min_ss_100C_1v60": 4,
+      "min_tt_025C_1v80": 4,
+      "nom_ff_n40C_1v95": 26,
+      "nom_ss_100C_1v60": 28,
+      "nom_tt_025C_1v80": 27
     }
   },
   "wirelength": {
-    "route__wirelength": 3660777,
-    "route__wirelength__estimated": 3282730,
-    "global_route__wirelength": 4780913,
-    "route__wirelength__max": 2051.44,
+    "route__wirelength": 3782788,
+    "route__wirelength__estimated": 3548940,
+    "global_route__wirelength": 4960554,
+    "route__wirelength__max": 1459.47,
     "units_note": "LibreLane/OpenROAD metric values as stored; typically microns"
   },
+  "comparison_vs_proj1": {
+    "clock_period_ns": {
+      "proj1": 25.0,
+      "proj3": 40.0
+    },
+    "die_um2": {
+      "proj1": 1440000,
+      "proj3": 1690000
+    },
+    "utilization": {
+      "proj1": 0.57223,
+      "proj3": 0.483504
+    },
+    "stdcells": {
+      "proj1": 128033,
+      "proj3": 135343
+    },
+    "worst_setup_ws_ns": {
+      "proj1": -9.458500028699266,
+      "proj3": 3.629612269030583
+    },
+    "setup_closes_all_ss_100C": {
+      "proj1": false,
+      "proj3": true
+    },
+    "fmax_mhz_slack_implied": {
+      "proj1": 29.020415838389237,
+      "proj3": 27.494895226219956
+    },
+    "power_w": {
+      "proj1": 0.1397770196199417,
+      "proj3": 0.08677681535482407
+    },
+    "max_slew_worst": {
+      "proj1": 47541,
+      "proj3": 13280
+    },
+    "max_slew_typical_nom_tt": {
+      "proj1": 7003,
+      "proj3": 35
+    },
+    "max_cap_worst": {
+      "proj1": 164,
+      "proj3": 59
+    },
+    "max_cap_typical_nom_tt": {
+      "proj1": 19,
+      "proj3": 27
+    },
+    "wirelength": {
+      "proj1": 3660777,
+      "proj3": 3782788
+    },
+    "wall_clock": {
+      "proj1": "4:31:00",
+      "proj3": "2:30:21"
+    },
+    "peak_rss_kbytes": {
+      "proj1": 12336980,
+      "proj3": 12297956
+    }
+  },
+  "clean_verdict": "not_clean",
+  "clean_checks": {
+    "drc_lvs_antenna_zero": true,
+    "setup_closes_all_ss_100C_at_40ns": true,
+    "hold_clean": true,
+    "max_slew_zero_or_dramatically_reduced": false,
+    "max_cap_zero_or_dramatically_reduced": false
+  },
   "not_clean": [
-    "Setup fails at max/nom/min ss_100C_1v60 (worst WNS -9.458500028699266 ns at max_ss_100C_1v60). Typical nom_tt_025C_1v80 setup slack is +6.609349699057387 ns.",
-    "Max-slew violations: 47541 worst (max_ss_100C_1v60), 7003 at nom_tt_025C_1v80.",
-    "Max-cap violations: 164 worst (max_ss_100C_1v60), 19 at nom_tt_025C_1v80."
-  ]
+    "Max-slew still 13280 at worst corner max_ss_100C_1v60 (proj1: 47541, ~3.58x down, not 0; typical nom_tt_025C_1v80 is 35 vs proj1 7003, which is a large typical-corner cut).",
+    "Max-cap still 59 at worst corner max_ss_100C_1v60 (proj1: 164, ~2.78x down, not 0); typical nom_tt_025C_1v80 rose slightly to 27 from proj1's 19."
+  ],
+  "smallest_next_fix": "Do not start a full P&R rerun. Incremental post-route (or post-GRT) OpenROAD repair on the existing proj3 ODB, focused on max_ss_100C_1v60 only, with a finite MAX_WIRE_LENGTH / DESIGN_REPAIR_MAX_WIRE_LENGTH to split remaining long nets (max routed wire 1459.47 vs proj1 2051.44) and modest slew/cap repair margins. Full-flow repair was already memory-limited (proj2 OOM at 40/60% margins).",
+  "fpga_port_started": false
 }
