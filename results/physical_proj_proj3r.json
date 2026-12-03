@@ -1,0 +1,250 @@
+{
+  "top": "proj_ctrl",
+  "run_tag": "proj3r",
+  "metrics_json": "/workspace/taalas-research/taalas-sim/runs/physical/proj/runs/proj3r/final/metrics.json",
+  "gds": "/workspace/taalas-research/taalas-sim/runs/physical/proj/runs/proj3r/final/gds/proj_ctrl.gds",
+  "png": "results/proj_ctrl_proj3r.png",
+  "clock_period_ns": 40.0,
+  "fmax_mhz_slack_implied": 28.074391860455176,
+  "fmax_note": "slack-implied at the applied clock constraint from worst-corner timing__setup__ws, not a frequency sweep",
+  "librelane_exit": 0,
+  "flow__errors__count": 0,
+  "manufacturability": {
+    "antenna": "Passed",
+    "lvs": "Passed",
+    "drc": "Passed"
+  },
+  "runtime": {
+    "librelane_time_file": "/workspace/taalas-research/logs/proj3r_a.time",
+    "librelane_wall_clock": "2:15:21",
+    "librelane_maximum_resident_set_size_kbytes": 4349652,
+    "librelane_exit_status": 0,
+    "note": "Rerun of proj3 from OpenROAD.RepairDesignPostGRT (state of proj3 step 40) through signoff; GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=500, GRT_DESIGN_REPAIR_MAX_SLEW_PCT=40, GRT_DESIGN_REPAIR_MAX_CAP_PCT=40. --to was not honored; the flow ran to the end."
+  },
+  "area": {
+    "units": "um^2 (LibreLane/OpenROAD)",
+    "design__die__area": 1690000,
+    "design__die__bbox": "0.0 0.0 1300.0 1300.0",
+    "design__core__area": 1582710,
+    "design__core__bbox": "20.24 21.76 1279.72 1278.4",
+    "design__instance__area": 1582710,
+    "design__instance__area__stdcell": 775472,
+    "design__instance__area__macros": 0,
+    "die_mm2": 1.69,
+    "core_mm2": 1.58271,
+    "design__instance__utilization": 0.489964,
+    "design__instance__utilization__stdcell": 0.489964
+  },
+  "cells": {
+    "design__instance__count": 373132,
+    "design__instance__count__stdcell": 137107,
+    "design__instance__count__macros": 0,
+    "design__instance__count__hold_buffer": 0,
+    "design__instance__count__setup_buffer": 0,
+    "standalone_yosys_cell_count_after_abc": 40959
+  },
+  "timing": {
+    "worst_setup_slack_ns": 4.380350428584958,
+    "worst_setup_wns_ns": 0,
+    "worst_setup_tns_ns": 0,
+    "worst_setup_corner": "max_ss_100C_1v60",
+    "typical_setup_slack_ns": 19.359774775709962,
+    "typical_setup_corner": "nom_tt_025C_1v80",
+    "worst_hold_slack_ns": 0.030963565920992753,
+    "worst_hold_wns_ns": 0,
+    "worst_hold_tns_ns": 0,
+    "worst_hold_corner": "min_ff_n40C_1v95",
+    "setup_ws_per_corner": {
+      "max_ff_n40C_1v95": 23.529598491162456,
+      "max_ss_100C_1v60": 4.380350428584958,
+      "max_tt_025C_1v80": 18.84092224452907,
+      "min_ff_n40C_1v95": 24.21317259671958,
+      "min_ss_100C_1v60": 6.497231381254039,
+      "min_tt_025C_1v80": 19.823029112602043,
+      "nom_ff_n40C_1v95": 23.893392829446757,
+      "nom_ss_100C_1v60": 5.382045184079979,
+      "nom_tt_025C_1v80": 19.359774775709962
+    },
+    "setup_wns_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": 0,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 0,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 0,
+      "nom_tt_025C_1v80": 0
+    },
+    "setup_tns_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": 0,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 0,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 0,
+      "nom_tt_025C_1v80": 0
+    },
+    "hold_ws_per_corner": {
+      "max_ff_n40C_1v95": 0.03327449521210756,
+      "max_ss_100C_1v60": 0.6886420517632618,
+      "max_tt_025C_1v80": 0.2039832804848655,
+      "min_ff_n40C_1v95": 0.030963565920992753,
+      "min_ss_100C_1v60": 0.6847596017363444,
+      "min_tt_025C_1v80": 0.2008262502027545,
+      "nom_ff_n40C_1v95": 0.032064019014124145,
+      "nom_ss_100C_1v60": 0.6862657303341472,
+      "nom_tt_025C_1v80": 0.2023723468305741
+    },
+    "hold_wns_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": 0,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 0,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 0,
+      "nom_tt_025C_1v80": 0
+    },
+    "hold_tns_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": 0,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 0,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 0,
+      "nom_tt_025C_1v80": 0
+    },
+    "all_ss_100C_setup_closes": true,
+    "hold_clean": true
+  },
+  "power_w": {
+    "power__total": 0.08765065670013428,
+    "power__internal__total": 0.03758391737937927,
+    "power__switching__total": 0.05006527155637741,
+    "power__leakage__total": 1.4711672520206776e-06
+  },
+  "signoff_counts": {
+    "magic__drc_error__count": 0,
+    "klayout__drc_error__count": 0,
+    "route__drc_errors": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "route__antenna_violation__count": 0,
+    "design__max_slew_violation__count": 7123,
+    "design__max_slew_violation__count_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": 7123,
+      "max_tt_025C_1v80": 17,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 1519,
+      "min_tt_025C_1v80": 10,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 4358,
+      "nom_tt_025C_1v80": 13
+    },
+    "design__max_cap_violation__count": 0,
+    "design__max_cap_violation__count_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": 0,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 0,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 0,
+      "nom_tt_025C_1v80": 0
+    },
+    "design__max_fanout_violation__count": 2833
+  },
+  "wirelength": {
+    "route__wirelength": 3784472,
+    "route__wirelength__estimated": 3560970,
+    "global_route__wirelength": 4976293,
+    "route__wirelength__max": 1302.25,
+    "units_note": "LibreLane/OpenROAD metric values as stored; typically microns"
+  },
+  "comparison_vs_proj1": {
+    "clock_period_ns": {
+      "proj1": 25.0,
+      "proj3": 40.0
+    },
+    "die_um2": {
+      "proj1": 1440000,
+      "proj3": 1690000
+    },
+    "utilization": {
+      "proj1": 0.57223,
+      "proj3": 0.483504
+    },
+    "stdcells": {
+      "proj1": 128033,
+      "proj3": 135343
+    },
+    "worst_setup_ws_ns": {
+      "proj1": -9.458500028699266,
+      "proj3": 3.629612269030583
+    },
+    "setup_closes_all_ss_100C": {
+      "proj1": false,
+      "proj3": true
+    },
+    "fmax_mhz_slack_implied": {
+      "proj1": 29.020415838389237,
+      "proj3": 27.494895226219956
+    },
+    "power_w": {
+      "proj1": 0.1397770196199417,
+      "proj3": 0.08677681535482407
+    },
+    "max_slew_worst": {
+      "proj1": 47541,
+      "proj3": 13280
+    },
+    "max_slew_typical_nom_tt": {
+      "proj1": 7003,
+      "proj3": 35
+    },
+    "max_cap_worst": {
+      "proj1": 164,
+      "proj3": 59
+    },
+    "max_cap_typical_nom_tt": {
+      "proj1": 19,
+      "proj3": 27
+    },
+    "wirelength": {
+      "proj1": 3660777,
+      "proj3": 3782788
+    },
+    "wall_clock": {
+      "proj1": "4:31:00",
+      "proj3": "2:30:21"
+    },
+    "peak_rss_kbytes": {
+      "proj1": 12336980,
+      "proj3": 12297956
+    }
+  },
+  "clean_verdict": "final ASIC result; max-cap clean, max-slew reduced but not zero",
+  "clean_checks": {
+    "drc_lvs_antenna_zero": true,
+    "setup_closes_all_ss_100C_at_40ns": true,
+    "hold_clean": true,
+    "max_slew_zero": false,
+    "max_cap_zero": true
+  },
+  "not_clean": [
+    "Max-slew 7123 at max_ss_100C_1v60 (proj3: 13280), 13 at nom_tt (proj3: 35). Slow-corner signoff warning, mostly clock root / high-fanout nets driven from the port.",
+    "Max-fanout violations 2833 (not a signoff gate)."
+  ],
+  "fpga_port_started": true
+}
