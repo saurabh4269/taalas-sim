@@ -1,10 +1,10 @@
 # Status
 
-**Last updated: 2026-12-04 01:11 IST** (no `-compat-int` on the xc7 netlist; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-04 01:40 IST** (packing 208% LUT; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
 
 ## One-line summary
 
-ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA blocks are built with bitstreams. The full model fits an Artix-7 xc7a200t at synthesis (92.8% LUT, Yosys 0.33; 130,044 LUT sites on the Yosys 0.62 IO-buffered run). The 00:18 IST relaunch synthesized `chip_top_fpga_io` with IO buffers and then exited 1 at 00:30 IST before nextpnr. `runs/fpga/full/chip.json` from that run is truncated and cannot be placed. There is still no fmax or bitstream.
+ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA blocks are built with bitstreams. The full model fits an Artix-7 xc7a200t at synthesis (92.8% LUT, Yosys 0.33; 130,044 LUT sites on the Yosys 0.62 IO-buffered run). The 00:18 IST relaunch synthesized `chip_top_fpga_io` with IO buffers and then exited 1 at 00:30 IST before nextpnr. `runs/fpga/full/chip.json` from that run is truncated and cannot be placed. Packing on 4 Dec 01:37 IST (package-named chipdb) reported SLICE_LUTX 281,221 / 134,600 (208%). There is still no fmax or bitstream. Do not re-run place on this netlist until the design is shrunk.
 
 ## ASIC (final)
 
@@ -39,15 +39,6 @@ Driver artifacts: `/workspace/taalas-research/logs/fpga_driver.log`, `fpga_xc7a2
 
 ## Next steps
 
-1. On the box, from the checkout that already has `env/openxc7.sh`, pull `20a5a2e` or later and resynthesize. That commit does not pass `write_json -compat-int` (nextpnr-xilinx rejected 1,208 `LUT5.INIT` integers >= 2^31 within 4 s, L-28). The 00:30 `chip.json` does not parse; this command writes a new one and then runs nextpnr. The log is under `runs/`, not the 4,096-byte `logs/` copy. The Yosys 0.33 area synth was 7:21. The 00:18–00:30 window included model emit and synth, and `yosys.time` is empty, so that Yosys wall is not measured. nextpnr duration is unknown.
+1. Do not re-run place-and-route on the current netlist. Packed `SLICE_LUTX` is 281,221 / 134,600 (208%, L-30). Shrink first, then pack again and confirm utilisation is under 100% before placing.
+2. The 16 GB swapfile was removed at 01:40 IST after this packing result, freeing `/workspace` to 22 GB.
 
-```bash
-git pull origin cursor/ternary-mask-rom-asic-1e3b
-setsid nohup fpga/run_xc7_box.sh > runs/fpga/full/box.log 2>&1 &
-echo $! > runs/fpga/full/box.pid
-```
-
-2. If nextpnr does not pack: the Yosys 0.62 IO-buffered count is 130,044 / 134,600 LUT sites (96.6%). Shrink (fewer BRAM/DSP, simpler macro mux) or target a bigger part, and record an ADR. Do not treat the truncated `chip.json` as a netlist.
-3. Record utilization, fmax and `chip.bit` in [fpga-flow.md](fpga-flow.md), and update this file. Keep the Yosys 0.33 numbers in `results/fpga_full_synth.json`.
-4. Remove the swapfile; commit `results/fpga_box_status.json` if wanted.
-5. Optional: ECP5 pipelined `proj_ctrl` only with a changed approach (looser target, different seed, split the ROM).

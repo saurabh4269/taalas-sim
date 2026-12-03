@@ -55,6 +55,12 @@ fi
 source "$ROOT/env/openxc7.sh"
 command -v nextpnr-xilinx
 : "${CHIPDB:?CHIPDB unset}"
+# nextpnr-xilinx reads the package from the chipdb filename. The generic
+# chipdb-xc7a200t.bin aborts on package_info (L-29).
+if [[ "$CHIPDB" == *chipdb-xc7a200t.bin ]]; then
+  pkg=$(dirname "$CHIPDB")/xc7a200tfbg676.bin
+  if [ -e "$pkg" ]; then CHIPDB=$(readlink -f "$pkg"); fi
+fi
 test -f "$CHIPDB"
 export CHIPDB YOSYS_XILINX_CELLS CELLS
 echo "starting pnr (resynth with IO buffers; a truncated chip.json is not reused) CHIPDB=$CHIPDB cells=$CELLS"

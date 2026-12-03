@@ -93,9 +93,15 @@ fi
 test -n "$NPNR_BIN"
 echo "nextpnr: $NPNR_BIN"
 
-CHIPDB=$(find -L "$CHIPDB_DIR" -type f \( \
-    -name 'xc7a200tfbg676-1.bin' -o -name 'xc7a200tfbg676.bin' \
-    -o -name 'chipdb-xc7a200t.bin' -o -name '*xc7a200t*.bin' \) | head -1)
+# Package must be in the filename. The generic chipdb-xc7a200t.bin
+# makes nextpnr-xilinx abort: Assertion failure: package_info (L-29).
+for cand in "$CHIPDB_DIR/xc7a200tfbg676.bin" "$CHIPDB_DIR/xc7a200tfbg676-1.bin"; do
+  if [ -e "$cand" ]; then CHIPDB=$(readlink -f "$cand"); break; fi
+done
+if [ -z "${CHIPDB:-}" ]; then
+  echo "no xc7a200tfbg676 chipdb under $CHIPDB_DIR" >&2
+  exit 1
+fi
 test -n "$CHIPDB" && test -f "$CHIPDB"
 echo "chipdb: $CHIPDB"
 
