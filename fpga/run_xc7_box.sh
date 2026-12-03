@@ -3,6 +3,28 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
+# LibreLane's env/eda.sh puts a Nix python without numpy/safetensors/ankhdjet
+# on PATH. Pin a Python that can run fpga/gen_model.py before sourcing it.
+if [ -z "${PYTHON:-}" ]; then
+  for cand in "$ROOT/.venv/bin/python" /workspace/taalas-research/venv-ank/bin/python; do
+    if [ -x "$cand" ] && "$cand" -c "import numpy,safetensors,ankhdjet" 2>/dev/null; then
+      PYTHON=$cand
+      break
+    fi
+  done
+fi
+if [ -z "${PYTHON:-}" ]; then
+  /usr/bin/python3 -m venv "$ROOT/.venv"
+  "$ROOT/.venv/bin/pip" install -q numpy safetensors
+  if [ -d /workspace/taalas-research/ankhdjet ]; then
+    "$ROOT/.venv/bin/pip" install -q /workspace/taalas-research/ankhdjet
+  else
+    "$ROOT/.venv/bin/pip" install -q "ankhdjet @ git+https://github.com/mpai17/ankhdjet.git@b9e364327afff441051560daf61434af6e3d95b2"
+  fi
+  PYTHON=$ROOT/.venv/bin/python
+fi
+export PYTHON
+echo "PYTHON=$PYTHON"
 # shellcheck disable=SC1091
 source "$ROOT/env/eda.sh"
 CELLS=${YOSYS_XILINX_CELLS:-$DEVSHELL_DIR/share/yosys/xilinx/cells_sim.v}
