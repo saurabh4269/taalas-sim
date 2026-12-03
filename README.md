@@ -37,6 +37,9 @@ Training, simulation, and the estimates below were measured in the cloud VM. The
 | `tiny_cirom_tile` place-and-route | Die 36,347 µm² (the 161×225.76 µm 1×2 tile), 5,828 instances, instance area 32,932 µm². Clock constraint 50 ns. Setup slack +29.18 ns, hold slack +0.114 ns. Slack-implied fmax 48.0 MHz. Power 1.44 mW. Magic DRC 0, KLayout DRC 0, LVS 0, antenna 0. LibreLane then exited non-zero on 2 deferred OpenROAD PSM power-grid violations, after the final views were written. GDS render: `results/tile.png` | measured |
 | `proj_ctrl` place-and-route (`proj1`) | Die 1,440,000 µm² (1.440000 mm², 1200×1200 µm), core 1,340,570 µm², util 0.57223. 128,033 stdcells (299,359 instances). Clock 25 ns. Worst setup WNS/TNS −9.458500028699266 / −19437.44664861962 ns at `max_ss_100C_1v60` (also fails nom/min ss). `nom_tt_025C_1v80` setup slack +6.609349699057387 ns. Hold WNS 0, worst hold slack +0.10836842840932015 ns. Power 0.1397770196199417 W. DRC/LVS/antenna 0. Max-slew 47,541 / max-cap 164 at worst corner. Routed wirelength 3,660,777. Slack-implied fmax 29.020415838389237 MHz. LibreLane wall 4:31:00, `/usr/bin/time -v` peak RSS 12,336,980 kB. GDS render: `results/proj_ctrl.png`. Snapshot: `results/physical_proj_proj1.json` | measured |
 | `proj_ctrl` place-and-route (`proj3`) | Die 1,690,000 µm² (1.69 mm², 1300×1300 µm), core 1,582,710 µm², util 0.483504. 135,343 stdcells (373,819 instances). Clock 40 ns. Setup WNS/TNS 0 / 0 at every corner (closes all `ss_100C_1v60`). Worst setup slack +3.629612269030583 ns at `max_ss_100C_1v60`; typical `nom_tt_025C_1v80` setup slack +19.41406024225733 ns. Hold WNS 0, worst hold slack +0.03131450742900207 ns at `min_ff_n40C_1v95`. Power 0.08677681535482407 W. DRC/LVS/antenna 0. Max-slew 13,280 / max-cap 59 at worst corner (`max_ss`); typical slew/cap 35 / 27 at `nom_tt`. Routed wirelength 3,782,788. Slack-implied fmax 27.494895226219956 MHz. LibreLane wall 2:30:21, `/usr/bin/time -v` peak RSS 12,297,956 kB. GDS render: `results/proj_ctrl_proj3.png`. Metrics: `results/physical_proj.json`. Not fully clean: slew/cap remain (see below) | measured |
+| FPGA `slice_ctrl` (ECP5 LFE5U-25F, nextpnr) | 3,251 / 24,288 LUT4 (13.4%; 2,201 logic + 1,050 carry), 1,114 FF, 0 BRAM, 23 I/O. Fmax 79.60 MHz (150 MHz target, fails; 25 MHz target passes). Bitstream 152,480 B. nextpnr 16.7 s | measured |
+| FPGA `tiny_cirom_tile` digital controller (LFE5U-25F) | 1,494 / 24,288 LUT4 (6.2%), 144 FF. Fmax 103.68 MHz. Bitstream 119,643 B | measured |
+| FPGA `proj_ctrl` + 128×256 LUT ROM (LFE5U-45F) | 26,440 / 43,848 LUT4 (60.3%; does not fit the 25F), 5,670 FF. Fmax 54.50 MHz (100 MHz target, fails). Bitstream 599,470 B. nextpnr 9:37, Yosys peak RSS ~11.8 GB | measured |
 
 The integer model, prompted with "The mask holds every weight.", continues:
 
@@ -100,12 +103,26 @@ Full-chip area stays the `ankhdjet estimate` table above. Three hundred and twen
 
 `PHYSICAL_JOBS` and `OMP_NUM_THREADS` default to 4. `env/eda.sh` sets `PDK_ROOT` to `/home/box/.ciel` (sky130A, `sky130_fd_sc_hd`). The script puts a `uv` shim on `PATH` so `gen_macro.sh` does not sync Ankhdjet's lockfile.
 
+## FPGA port (Lattice ECP5, open flow)
+
+Same controller RTL as the ASIC flow (`cirom_grid_ctrl.sv`, `cirom_dig_ctrl.sv` from Ankhdjet). The mask ROM becomes a constant LUT array (`fpga/gen_rom.py` -> `rom_lut`, same bitline contract as `cirom_array_beh`: +1 pulls `blp` low, -1 pulls `bln` low). Weights are the real 64×32 chunk from the trained model; the 2×8 `proj` grid reuses it rolled by chunk index, so this is an area/fmax vehicle, not the bit-exact check (that is the Verilator run). I/O is unconstrained, no board.
+
+Chain: Yosys `synth_ecp5` -> `nextpnr-ecp5` 0.8 -> `ecppack` (Project Trellis). Part: smallest ECP5 that fits each block, `LFE5U-25F` (24,288 LUT4) for slice and tile, `LFE5U-45F` (43,848 LUT4) for `proj_ctrl`. openXC7 was not used: ECP5 has a complete open flow with a bitstream and needs no vendor tools. nextpnr and Trellis come from nixpkgs 25.05 (`sudo nix build` of `nextpnr` and `trellis`; store paths are in `fpga/run_fpga.sh`).
+
+```bash
+fpga/run_fpga.sh slice 25k 150     # also: tile 25k, proj 45k 100  (REUSE_SYNTH=1 skips the 20 min proj Yosys run)
+python3 fpga/summarize.py slice 25k    # -> results/fpga_slice.json
+```
+
+Fmax is what nextpnr reports at the stated target, with timing failure allowed; it is not a sweep. Logs are in `results/fpga_logs/`. The 128×256 ROM is about 26k LUT4 in total; bitlines for the full model (320 macros) would not fit one ECP5.
+
 ## Layout
 
 ```
 model/          train the ternary net, integer reference, checkpoint
 compile/        8-bit bundle, BitNet block 0, estimates
 sim/            Verilator harness (one persistent process per projection)
+fpga/           ECP5 flow: ROM-to-LUT generator, run and summary scripts
 physical/       LibreLane configs staged into runs/physical by run_box.sh
 results/        measured json/txt (committed)
 runs/           bundles, obj_dir, wmat (gitignored)
