@@ -1,9 +1,12 @@
 {
   "top": "proj_ctrl",
   "yosys_log": "runs/physical/proj/yosys.log",
-  "liberty": "sky130_fd_sc_hd__tt_025C_1v80.lib",
-  "cell_count": "not reported",
-  "place_and_route": "not run",
-  "status": "failed",
-  "reason": "yosys was killed by the kernel (OOM) during liberty-mapped synth -top proj_ctrl; dfflibmap; abc; stat. run_box.sh then exited because of set -e, before the tile flow. MemAvailable after the kill was 12531732 kB."
+  "time_log": "/workspace/taalas-research/logs/proj_yosys.time",
+  "cell_count": 40959,
+  "cell_count_note": "last Yosys 'proj_ctrl cells' line after dfflibmap and abc",
+  "place_and_route": "results/physical_proj.json",
+  "status": "ok",
+  "wall_clock": "5:21.86",
+  "maximum_resident_set_size_kbytes": 12323316,
+  "exit_status": 0
 }

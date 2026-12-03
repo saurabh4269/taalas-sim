@@ -1,0 +1,180 @@
+{
+  "top": "proj_ctrl",
+  "run_tag": "proj1",
+  "metrics_json": "/workspace/taalas-research/taalas-sim/runs/physical/proj/runs/proj1/final/metrics.json",
+  "gds": "/workspace/taalas-research/taalas-sim/runs/physical/proj/runs/proj1/final/gds/proj_ctrl.gds",
+  "png": "results/proj_ctrl.png",
+  "clock_period_ns": 25.0,
+  "fmax_mhz_slack_implied": 29.020415838389237,
+  "fmax_note": "slack-implied at the applied clock constraint from worst-corner timing__setup__ws, not a frequency sweep",
+  "librelane_exit": 0,
+  "flow__errors__count": 0,
+  "manufacturability": {
+    "antenna": "Passed",
+    "lvs": "Passed",
+    "drc": "Passed"
+  },
+  "runtime": {
+    "librelane_time_file": "/workspace/taalas-research/logs/proj_librelane.time",
+    "librelane_wall_clock": "4:31:00",
+    "librelane_maximum_resident_set_size_kbytes": 12336980,
+    "librelane_exit_status": 0,
+    "yosys_time_file": "/workspace/taalas-research/logs/proj_yosys.time",
+    "yosys_wall_clock": "5:21.86",
+    "yosys_maximum_resident_set_size_kbytes": 12323316,
+    "yosys_exit_status": 0,
+    "process_tree_peak_rss_kb_during_librelane": 12385528,
+    "note": "Maximum resident set size values are from /usr/bin/time -v. The process-tree peak is a 2s poll of the LibreLane PID and descendants (includes the child yosys)."
+  },
+  "area": {
+    "units": "um^2 (LibreLane/OpenROAD)",
+    "design__die__area": 1440000,
+    "design__die__bbox": "0.0 0.0 1200.0 1200.0",
+    "design__core__area": 1340570,
+    "design__core__bbox": "20.24 21.76 1179.9 1177.76",
+    "design__instance__area": 1340570,
+    "design__instance__area__stdcell": 767112,
+    "design__instance__area__macros": 0,
+    "die_mm2": 1.44,
+    "core_mm2": 1.34057,
+    "design__instance__utilization": 0.57223,
+    "design__instance__utilization__stdcell": 0.57223
+  },
+  "cells": {
+    "design__instance__count": 299359,
+    "design__instance__count__stdcell": 128033,
+    "design__instance__count__macros": 0,
+    "design__instance__count__hold_buffer": 2159,
+    "design__instance__count__setup_buffer": 1,
+    "standalone_yosys_cell_count_after_abc": 40959
+  },
+  "timing": {
+    "worst_setup_slack_ns": -9.458500028699266,
+    "worst_setup_wns_ns": -9.458500028699266,
+    "worst_setup_tns_ns": -19437.44664861962,
+    "worst_setup_corner": "max_ss_100C_1v60",
+    "worst_hold_slack_ns": 0.10836842840932015,
+    "worst_hold_wns_ns": 0,
+    "worst_hold_tns_ns": 0,
+    "worst_hold_corner": "min_ff_n40C_1v95",
+    "setup_ws_per_corner": {
+      "max_ff_n40C_1v95": 10.883377174191445,
+      "max_ss_100C_1v60": -9.458500028699266,
+      "max_tt_025C_1v80": 5.965218710056256,
+      "min_ff_n40C_1v95": 11.724992864041308,
+      "min_ss_100C_1v60": -6.827962388751486,
+      "min_tt_025C_1v80": 7.203228439829075,
+      "nom_ff_n40C_1v95": 11.31502745748151,
+      "nom_ss_100C_1v60": -8.148616234636316,
+      "nom_tt_025C_1v80": 6.609349699057387
+    },
+    "setup_wns_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": -9.458500028699266,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": -6.827962388751486,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": -8.148616234636316,
+      "nom_tt_025C_1v80": 0
+    },
+    "setup_tns_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": -19437.44664861962,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": -11106.624101898937,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": -15297.44120097713,
+      "nom_tt_025C_1v80": 0
+    },
+    "hold_ws_per_corner": {
+      "max_ff_n40C_1v95": 0.1121729407777046,
+      "max_ss_100C_1v60": 0.9141621052227225,
+      "max_tt_025C_1v80": 0.32489234444581494,
+      "min_ff_n40C_1v95": 0.10836842840932015,
+      "min_ss_100C_1v60": 0.9026692981913689,
+      "min_tt_025C_1v80": 0.3181393016852409,
+      "nom_ff_n40C_1v95": 0.11027179481656839,
+      "nom_ss_100C_1v60": 0.9082450604233347,
+      "nom_tt_025C_1v80": 0.3214202328604042
+    },
+    "hold_wns_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": 0,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 0,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 0,
+      "nom_tt_025C_1v80": 0
+    },
+    "hold_tns_per_corner": {
+      "max_ff_n40C_1v95": 0,
+      "max_ss_100C_1v60": 0,
+      "max_tt_025C_1v80": 0,
+      "min_ff_n40C_1v95": 0,
+      "min_ss_100C_1v60": 0,
+      "min_tt_025C_1v80": 0,
+      "nom_ff_n40C_1v95": 0,
+      "nom_ss_100C_1v60": 0,
+      "nom_tt_025C_1v80": 0
+    }
+  },
+  "power_w": {
+    "power__total": 0.1397770196199417,
+    "power__internal__total": 0.060048963874578476,
+    "power__switching__total": 0.07972682267427444,
+    "power__leakage__total": 1.2429763955879025e-06
+  },
+  "signoff_counts": {
+    "magic__drc_error__count": 0,
+    "klayout__drc_error__count": 0,
+    "route__drc_errors": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "route__antenna_violation__count": 0,
+    "design__max_slew_violation__count": 47541,
+    "design__max_slew_violation__count_per_corner": {
+      "max_ff_n40C_1v95": 1237,
+      "max_ss_100C_1v60": 47541,
+      "max_tt_025C_1v80": 12011,
+      "min_ff_n40C_1v95": 656,
+      "min_ss_100C_1v60": 39989,
+      "min_tt_025C_1v80": 3407,
+      "nom_ff_n40C_1v95": 854,
+      "nom_ss_100C_1v60": 44231,
+      "nom_tt_025C_1v80": 7003
+    },
+    "design__max_cap_violation__count": 164,
+    "design__max_cap_violation__count_per_corner": {
+      "max_ff_n40C_1v95": 30,
+      "max_ss_100C_1v60": 164,
+      "max_tt_025C_1v80": 41,
+      "min_ff_n40C_1v95": 12,
+      "min_ss_100C_1v60": 64,
+      "min_tt_025C_1v80": 14,
+      "nom_ff_n40C_1v95": 15,
+      "nom_ss_100C_1v60": 95,
+      "nom_tt_025C_1v80": 19
+    }
+  },
+  "wirelength": {
+    "route__wirelength": 3660777,
+    "route__wirelength__estimated": 3282730,
+    "global_route__wirelength": 4780913,
+    "route__wirelength__max": 2051.44,
+    "units_note": "LibreLane/OpenROAD metric values as stored; typically microns"
+  },
+  "not_clean": [
+    "Setup fails at max/nom/min ss_100C_1v60 (worst WNS -9.458500028699266 ns at max_ss_100C_1v60). Typical nom_tt_025C_1v80 setup slack is +6.609349699057387 ns.",
+    "Max-slew violations: 47541 worst (max_ss_100C_1v60), 7003 at nom_tt_025C_1v80.",
+    "Max-cap violations: 164 worst (max_ss_100C_1v60), 19 at nom_tt_025C_1v80."
+  ]
+}

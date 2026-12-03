@@ -18,7 +18,7 @@ Activations are clamped to [-127, 127], so each pass is at most `fan_in * 127`. 
 
 ## Results
 
-Training, simulation, and the estimates below were measured in the cloud VM. The SKY130 rows are from `bash physical/run_box.sh` on the EDA box (`results/physical_status.json`).
+Training, simulation, and the estimates below were measured in the cloud VM. The SKY130 rows are from the EDA box (`results/physical_status.json`). LibreLane areas are µm².
 
 | What | Value | Kind |
 |---|---|---|
@@ -35,7 +35,7 @@ Training, simulation, and the estimates below were measured in the cloud VM. The
 | BitNet full chip, `sky130_biroma_bound` | 8,560.18 mm² | **estimate, bound** |
 | `slice_ctrl` place-and-route | Die 500×500 µm (250,000 µm²), 45,540 instances, instance area 209,991 µm². Clock constraint 25 ns. Worst setup slack −3.988 ns (fails ss 100°C 1.60 V), hold slack +0.108 ns. Slack-implied fmax 34.5 MHz. Power 19.3 mW. Magic DRC 0, KLayout DRC 0, LVS 0, antenna 0. GDS render: `results/slice_ctrl.png` | measured |
 | `tiny_cirom_tile` place-and-route | Die 36,347 µm² (the 161×225.76 µm 1×2 tile), 5,828 instances, instance area 32,932 µm². Clock constraint 50 ns. Setup slack +29.18 ns, hold slack +0.114 ns. Slack-implied fmax 48.0 MHz. Power 1.44 mW. Magic DRC 0, KLayout DRC 0, LVS 0, antenna 0. LibreLane then exited non-zero on 2 deferred OpenROAD PSM power-grid violations, after the final views were written. GDS render: `results/tile.png` | measured |
-| `proj_ctrl` synthesis | Liberty-mapped Yosys (`sky130_fd_sc_hd__tt_025C_1v80`) was OOM-killed. Cell count is not reported. Place-and-route of this block was not run | measured failure |
+| `proj_ctrl` place-and-route | Die 1,440,000 µm² (1.440000 mm², 1200×1200 µm), core 1,340,570 µm², util 0.57223. 128,033 stdcells (299,359 instances). Clock 25 ns. Worst setup WNS/TNS −9.458500028699266 / −19437.44664861962 ns at `max_ss_100C_1v60` (also fails nom/min ss). `nom_tt_025C_1v80` setup slack +6.609349699057387 ns. Hold WNS 0, worst hold slack +0.10836842840932015 ns. Power 0.1397770196199417 W. DRC/LVS/antenna 0. Max-slew 47,541 / max-cap 164 at worst corner. Routed wirelength 3,660,777. Slack-implied fmax 29.020415838389237 MHz. LibreLane wall 4:31:00, `/usr/bin/time -v` peak RSS 12,336,980 kB. GDS render: `results/proj_ctrl.png` | measured |
 
 The integer model, prompted with "The mask holds every weight.", continues:
 
@@ -88,7 +88,7 @@ What that does, in order:
 1. Builds `build/openroad-wrap` and `build/yosys-wrap` inside the Ankhdjet checkout so the tile flow finds them. The wrappers exec the binaries that were on `PATH` after `env/eda.sh`. `NIX_PYTHONPATH` is applied inside OpenROAD, not globally.
 2. Checks out Ankhdjet at `b9e3643` under `third_party/ankhdjet` unless `ANKHDJET_ROOT` already points at that tree.
 3. Stdcell place-and-route of `slice_ctrl`: one 64×32 grid controller, `ACT_W=8`, `ACC_W=16`, ROM left outside. Die 500×500 µm, clock constraint 25 ns. Metrics land in `results/physical_slice.json`. A PNG is `results/slice_ctrl.png` when KLayout can read the GDS. Implied fmax is `1000 / (period_ns - setup_slack_ns)` at that constraint. It is not a frequency sweep.
-4. Yosys synthesis of `proj_ctrl`, the controller for one gate projection (128×256, bitline buses are ports). On the box this mapped synth was OOM-killed; the script records that in `results/physical_proj_synth.json` and continues. Place-and-route of this block runs only when `RUN_PROJ_PNR=1` and `MemAvailable` is at least 8 GB.
+4. Yosys synthesis of `proj_ctrl`, the controller for one gate projection (128×256, bitline buses are ports). Liberty-mapped synth used 12,323,316 kB (`/usr/bin/time -v`) and printed 40,959 cells (`results/physical_proj_synth.json`). Place-and-route of this block was run with a 16 GB temporary swapfile; metrics are `results/physical_proj.json`, layout `results/proj_ctrl.png`.
 5. `tools/gen_cells.sh`, then `tools/gen_macro.sh 64 32 tinychunk <wmat>` on `runs/tiny/bundle/b0_down/r0_c0.wmat` (override with `CHUNK=`), then Ankhdjet's `tt_digital` tile. The tile that fits the 1×2 die is `N_ROWS=64`, `N_COLS=32`, `N_ACC=4`, `ACC_W=12`, `ACT_W=4`, `STORE_ACTS=0`. The TinyTapeout `ui` port packs two activations into 8 bits, so an 8-bit activation does not fit that pin contract. The tile is the mask-ROM vehicle programmed with a real 64×32 chunk of this model. The 8-bit bit-exact path is `slice_ctrl` / `cirom_grid_ctrl`.
 
 Full-chip area stays the `ankhdjet estimate` table above. Three hundred and twenty custom macros are outside the 15 GB box budget, so this repo does not place-and-route the whole model.
