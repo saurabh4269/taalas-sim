@@ -25,6 +25,11 @@ if [ -z "${PYTHON:-}" ]; then
 fi
 export PYTHON
 echo "PYTHON=$PYTHON"
+# gen_model.py checks every 64x32 wmat against the checkpoint.
+if [ ! -f "$ROOT/runs/tiny/bundle/b0_q/r0_c0.wmat" ]; then
+  echo "emitting wmat chunks from the checkpoint"
+  "$PYTHON" "$ROOT/fpga/emit_wmats.py"
+fi
 # shellcheck disable=SC1091
 source "$ROOT/env/eda.sh"
 CELLS=${YOSYS_XILINX_CELLS:-$DEVSHELL_DIR/share/yosys/xilinx/cells_sim.v}
