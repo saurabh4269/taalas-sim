@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-04 00:41 IST** (truncated xc7 netlist; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-04 01:11 IST** (no `-compat-int` on the xc7 netlist; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
 
 ## One-line summary
 
@@ -39,7 +39,7 @@ Driver artifacts: `/workspace/taalas-research/logs/fpga_driver.log`, `fpga_xc7a2
 
 ## Next steps
 
-1. On the box, from the checkout that already has `env/openxc7.sh`, pull this commit and resynthesize. The 00:30 `chip.json` does not parse; this command writes a new one and then runs nextpnr. The log is under `runs/`, not the 4,096-byte `logs/` copy. The Yosys 0.33 area synth was 7:21. The 00:18–00:30 window included model emit and synth, and `yosys.time` is empty, so that Yosys wall is not measured. nextpnr duration is unknown.
+1. On the box, from the checkout that already has `env/openxc7.sh`, pull `20a5a2e` or later and resynthesize. That commit does not pass `write_json -compat-int` (nextpnr-xilinx rejected 1,208 `LUT5.INIT` integers >= 2^31 within 4 s, L-28). The 00:30 `chip.json` does not parse; this command writes a new one and then runs nextpnr. The log is under `runs/`, not the 4,096-byte `logs/` copy. The Yosys 0.33 area synth was 7:21. The 00:18–00:30 window included model emit and synth, and `yosys.time` is empty, so that Yosys wall is not measured. nextpnr duration is unknown.
 
 ```bash
 git pull origin cursor/ternary-mask-rom-asic-1e3b

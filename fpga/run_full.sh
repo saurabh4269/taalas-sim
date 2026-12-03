@@ -97,7 +97,7 @@ netlist_ok() {
 
 if [ "$MODE" = "synth" ] || [ "$MODE" = "pnr" ]; then
   # No -compat-int: it writes 32-bit LUT5 INIT as plain ints, and nextpnr-xilinx
-  # rejects values >= 2^31 ("out-of-range integer parameter"). See L-27.
+  # rejects values >= 2^31 ("out-of-range integer parameter"). See L-28.
   JSON_FLAGS=""
   # -noscopeinfo exists on Yosys 0.62 and is absent on 0.33. $scopeinfo
   # cells are not placeable primitives.
