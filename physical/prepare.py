@@ -113,10 +113,22 @@ def prepare_proj(known: set[str] | None, ankhdjet: Path | None) -> Path:
     cfg = json.loads((RUNS / "slice" / "config.json").read_text())
     cfg["DESIGN_NAME"] = "proj_ctrl"
     cfg["VERILOG_FILES"] = ["dir::proj_ctrl.sv", "dir::cirom_grid_ctrl.sv"]
-    cfg["DIE_AREA"] = [0, 0, 1200, 1200]
-    cfg["CORE_AREA"] = [20, 20, 1180, 1180]
-    cfg["PL_TARGET_DENSITY_PCT"] = 15
+    cfg["CLOCK_PERIOD"] = 40.0
+    cfg["DIE_AREA"] = [0, 0, 1300, 1300]
+    cfg["CORE_AREA"] = [20, 20, 1280, 1280]
+    cfg["PL_TARGET_DENSITY_PCT"] = 14
     cfg["GRT_ALLOW_CONGESTION"] = True
+    cfg["MAX_FANOUT_CONSTRAINT"] = 10
+    cfg["DESIGN_REPAIR_MAX_SLEW_PCT"] = 40
+    cfg["DESIGN_REPAIR_MAX_CAP_PCT"] = 40
+    cfg["GRT_DESIGN_REPAIR_MAX_SLEW_PCT"] = 60
+    cfg["GRT_DESIGN_REPAIR_MAX_CAP_PCT"] = 60
+    cfg["RUN_POST_GPL_DESIGN_REPAIR"] = True
+    cfg["RUN_POST_CTS_RESIZER_TIMING"] = True
+    cfg["RUN_POST_GRT_DESIGN_REPAIR"] = True
+    cfg["RUN_POST_GRT_RESIZER_TIMING"] = True
+    cfg["PL_RESIZER_SETUP_SLACK_MARGIN"] = 0.2
+    cfg["GRT_RESIZER_SETUP_SLACK_MARGIN"] = 0.1
     (design / "config.json").write_text(json.dumps(_filter(cfg, known), indent=2) + "\n")
     return design
 
