@@ -13,7 +13,7 @@ Format: symptom, cause, fix. Add new items at the bottom.
 | L-07 | Cloud VM could not do the FPGA P&R | No `nextpnr-xilinx`; `proj` Yosys needs ~12 GB | Cloud writes code, the box runs heavy builds |
 | L-08 | `openxc7_install` and `xc7a200t_full` exit 127 instantly | `/usr/bin/time` cannot exec a bash function | Time real script files (fixed in `0e953c0`) |
 | L-09 | Pipelined ECP5 `proj_ctrl` ran ~7.5 h, ~20k overused wires, never converged | Large ROM with deep routing demand on 45F | Killed; driver skips it; unpipelined 54.5 MHz stands. Retry only with a changed approach (unverified which would work) |
-| L-10 | `xc7a200t_full` exit 1 in 0.12 s: `No module named 'numpy'` | `env/eda.sh` devshell Python has no numpy; no `.venv` on the box | Open: run with a venv Python (`PYTHON=`) |
+| L-10 | `xc7a200t_full` exit 1 in 0.12 s: `No module named 'numpy'` | `env/eda.sh` devshell Python has no numpy; no `.venv` on the box | Fix pushed in `76af246` (point xc7 synth at a Python with numpy); relaunch result unverified |
 | L-11 | Ankhdjet CLI would not take 8-bit activations or `--total-weights` | CLI hardcodes 4-bit | `compile/compile_tiny.py` calls `emit_design_bundle(act_w=8, acc_w=16, ...)` directly |
 | L-12 | 8-bit activation does not fit the TinyTapeout tile pin contract | `ui` port packs two 4-bit values | Tile uses `ACT_W=4`; the 8-bit bit-exact path is `slice_ctrl` |
 | L-13 | BitNet 2B block 0 cannot be bit-exact on the int16 controller | `6912*127=877,824` wraps 16 bits | Reported as "labelled, not bit-exact" |
