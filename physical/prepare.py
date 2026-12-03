@@ -119,10 +119,16 @@ def prepare_proj(known: set[str] | None, ankhdjet: Path | None) -> Path:
     cfg["PL_TARGET_DENSITY_PCT"] = 14
     cfg["GRT_ALLOW_CONGESTION"] = True
     cfg["MAX_FANOUT_CONSTRAINT"] = 10
-    cfg["DESIGN_REPAIR_MAX_SLEW_PCT"] = 40
-    cfg["DESIGN_REPAIR_MAX_CAP_PCT"] = 40
-    cfg["GRT_DESIGN_REPAIR_MAX_SLEW_PCT"] = 60
-    cfg["GRT_DESIGN_REPAIR_MAX_CAP_PCT"] = 60
+    cfg["DESIGN_REPAIR_MAX_SLEW_PCT"] = 20
+    cfg["DESIGN_REPAIR_MAX_CAP_PCT"] = 20
+    cfg["GRT_DESIGN_REPAIR_MAX_SLEW_PCT"] = 30
+    cfg["GRT_DESIGN_REPAIR_MAX_CAP_PCT"] = 30
+    cfg["RSZ_CORNERS"] = [
+        "nom_tt_025C_1v80",
+        "max_ss_100C_1v60",
+        "nom_ss_100C_1v60",
+        "min_ss_100C_1v60",
+    ]
     cfg["RUN_POST_GPL_DESIGN_REPAIR"] = True
     cfg["RUN_POST_CTS_RESIZER_TIMING"] = True
     cfg["RUN_POST_GRT_DESIGN_REPAIR"] = True
