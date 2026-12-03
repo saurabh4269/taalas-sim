@@ -14,8 +14,15 @@ fi
 export GITHUB_TOKEN=$TOKEN
 export NIX_CONFIG="access-tokens = github.com=$TOKEN
 experimental-features = nix-command flakes"
+# Keep the token in a file, not on the sudo command line (ps would show it).
+NIX_CONF=$(mktemp)
+trap 'rm -f "$NIX_CONF"' EXIT
+printf "%s\n" "$NIX_CONFIG" > "$NIX_CONF"
+chmod 600 "$NIX_CONF"
 nix_cmd() {
-  sudo -E env PATH="$PATH" HOME="${HOME:-/home/box}" \
+  sudo --preserve-env=PATH nix --config "$NIX_CONF" "$@"
+}
+ \
     GITHUB_TOKEN="$TOKEN" NIX_CONFIG="$NIX_CONFIG" \
     nix "$@"
 }
