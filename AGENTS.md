@@ -23,7 +23,7 @@ Never invent numbers. If you could not verify something, write `unverified`. A P
   `/usr/bin/time` cannot exec a bash function (exit 127). Wrap in a script file. Foreground tool calls and executors get interrupted; detached jobs survive. Record the PID and watch it (`kill -0`).
 - **Memory:** one big job at a time. Check `free -g` first. OOM kills show as `Killed` / exit 137.
 - Box logs live in `/workspace/taalas-research/logs` (`*.time` has wall time and peak RSS). They are not in git.
-- GitHub: use `gh` auth on the box. Branch `cursor/ternary-mask-rom-asic-1e3b`, PR #1. Pull and rebase before pushing; other agents push here too.
+- **GitHub ([ADR-026](docs/decisions.md)):** After every change, push `cursor/ternary-mask-rom-asic-1e3b`, open a pull request into `main` (or reuse the open one), and merge with a merge commit once CI is green. Leave that branch in place: the box builds run from it. Pull before pushing; other agents push here too. Use `gh` auth on the box.
 - No timing constraints beyond a single clock were requested; fmax is "slack-implied", not a sweep.
 
 ## Architecture in one paragraph
@@ -53,3 +53,5 @@ Flow details and exact LibreLane commands: [docs/asic-flow.md](docs/asic-flow.md
 - Do not call `/usr/bin/time` on a shell function; do not `nohup` without `setsid`.
 - Do not commit tokens, `env/openxc7.sh`, `runs/`, GDS, or generated ROM files.
 - Do not state fmax/area for a flow that was not run.
+- Do not delete `cursor/ternary-mask-rom-asic-1e3b`.
+- Do not edit `fpga/` while a box place-and-route of the current netlist is running.
