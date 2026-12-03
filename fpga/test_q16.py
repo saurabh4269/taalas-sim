@@ -22,6 +22,7 @@ BIN = OBJ / "q16_sim"
 def build() -> None:
     OBJ.mkdir(parents=True, exist_ok=True)
     srcs = [
+        HERE / "rtl" / "q16_div.sv",
         HERE / "rtl" / "q16_sqrt.sv",
         HERE / "rtl" / "q16_unit.sv",
         HERE / "sim" / "q16_harness.cpp",
@@ -37,6 +38,7 @@ def build() -> None:
         "-o", "q16_sim",
         "--Mdir", str(OBJ),
         "+incdir+" + str(HERE / "rtl"),
+        str(HERE / "rtl" / "q16_div.sv"),
         str(HERE / "rtl" / "q16_sqrt.sv"),
         str(HERE / "rtl" / "q16_unit.sv"),
         str(HERE / "sim" / "q16_harness.cpp"),

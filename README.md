@@ -114,11 +114,11 @@ Full-chip area stays the `ankhdjet estimate` table above. Three hundred and twen
 
 Two flows. The tables, the fmax comparison, and the limits are in [docs/fpga.md](docs/fpga.md).
 
-The whole model is `chip_top_fpga`: all 320 compiled macros, packed 32 ternary weights per `LUT6_2`, plus Q16.16 attention, RMSNorm, RoPE, and the squared ReLU so tokens in and logits out match the fixed-point twin. Yosys `synth_xilinx -noiopad` maps it to 124,966 of 134,600 LUT sites on an xc7a200t (92.8%). That is synthesis. Place-and-route uses `chip_top_fpga_io` (clock, reset, UART) with IO buffers, on a machine that has `nextpnr-xilinx` and a chipdb. This VM does not. The 2026-12-03 and 2026-12-04 box attempts failed before a route; the later synth finished and its JSON netlist is truncated. See [docs/fpga-flow.md](docs/fpga-flow.md).
+The whole model is `chip_top_fpga`: all 320 compiled macros, packed 32 ternary weights per `LUT6_2`, plus Q16.16 attention, RMSNorm, RoPE, and the squared ReLU so tokens in and logits out match the fixed-point twin. Yosys `synth_xilinx -noiopad` maps it to 124,966 of 134,600 LUT sites on an xc7a200t (92.8%). That is synthesis. The 01:37 IST pack was 208% `SLICE_LUTX` because the Q16 divisions were combinational ([L-30](docs/lessons-learned.md)). Those divisions are now sequential ([L-31](docs/lessons-learned.md)). Pack again with `fpga/run_xc7_box.sh pack` and do not place unless that count is under 100%. The command is in [docs/status.md](docs/status.md#next-steps).
 
 ```bash
 fpga/run_full.sh
-CHIPDB=/path/to/xc7a200tfbg676-1.bin fpga/run_full.sh pnr
+fpga/run_xc7_box.sh pack
 ```
 
 The ECP5 builds are the ASIC controllers with one real 64×32 chunk rolled across the grid. They are the area and fmax vehicle. Chain, on the box: Yosys `synth_ecp5` -> `nextpnr-ecp5` 0.8 -> `ecppack`. `LFE5U-25F` for slice and tile, `LFE5U-45F` for `proj_ctrl`. nextpnr and Trellis come from nixpkgs 25.05 (store paths are in `fpga/run_fpga.sh`). The script sources `env/eda.sh`.

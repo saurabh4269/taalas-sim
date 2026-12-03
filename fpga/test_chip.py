@@ -28,6 +28,7 @@ BIN = OBJ / "chip_sim"
 def build() -> None:
     OBJ.mkdir(parents=True, exist_ok=True)
     srcs = [
+        HERE / "rtl" / "q16_div.sv",
         HERE / "rtl" / "q16_sqrt.sv",
         HERE / "rtl" / "uart_axis.sv",
         HERE / "rtl" / "weight_rom_mem.sv",
@@ -50,6 +51,7 @@ def build() -> None:
         "--Mdir", str(OBJ),
         "+incdir+" + str(HERE / "rtl"),
         "+incdir+" + str(HERE / "gen"),
+        str(HERE / "rtl" / "q16_div.sv"),
         str(HERE / "rtl" / "q16_sqrt.sv"),
         str(HERE / "rtl" / "uart_axis.sv"),
         str(HERE / "rtl" / "weight_rom_mem.sv"),

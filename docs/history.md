@@ -90,3 +90,9 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `chip.json` is 319,057,920 bytes. It starts with a Yosys 0.62 JSON header and ends inside a `lut_map.v` attribute. A manual nextpnr start failed immediately: `unexpected end of input`. That file cannot be reused.
 - Code fix, not re-run here: empty time and stat files are warnings; the stamp is written only after `json.load` succeeds; `write_json` is preceded by `hierarchy -purge_lib` and `setattr -unset src`, with `-noscopeinfo` when Yosys lists that flag. That first cut also passed `-compat-int`. Step logs are also stored under `runs/fpga/step_*.log`.
 - 01:11 IST: `20a5a2e` drops `-compat-int`. nextpnr-xilinx had exited within 4 s with `Found an out-of-range integer parameter` on 1,208 `LUT5.INIT` values >= 2^31 (L-28). The resynth command is unchanged.
+
+## Phase 7: packing at 208%, then the divider shrink (2026-12-04 01:17 IST onward)
+
+- 01:17–01:37 IST: Yosys 0.62 wrote a complete `chip.json` (about 239 MB, no `-compat-int`). The generic `chipdb-xc7a200t.bin` aborted in 10 s on `package_info` (`himbaechel/arch.cc:592`, exit 134). The `xc7a200tfbg676.bin` symlink, same bytes, packed. `SLICE_LUTX` 281,221 / 134,600 (208%). Place was stopped. Counts and the chipdb choice are L-29, L-30, and `results/fpga_full_pack.json`. The object that records that is `cafc1ff`; `d50ae95` is not a commit on this branch.
+- The swapfile was removed at 01:40 IST. `/workspace` had about 22 GB free after that.
+- The shrink, not yet packed: `quant_one`, `deq_q`, the softmax weight, and both sqrt divisions go through `q16_div` instead of a combinational `/`. Weight `LUT6_2.I5` is a kept `VCC`. `fpga/run_xc7_box.sh pack` resynthesizes and runs `nextpnr --pack-only`, then stops. Place is a separate command, and only if that utilisation is under 100%. ASIC RTL and the ECP5 results are unchanged. No nextpnr-xilinx was run for this change (this VM does not have it).

@@ -49,5 +49,7 @@ step(){
 }
 cd "$ROOT"
 step openxc7_install "$ROOT/fpga/install_openxc7.sh"
-step xc7a200t_full "$ROOT/fpga/run_xc7_box.sh"
+# pack, not place. The 01:37 IST netlist was 208% SLICE_LUTX (L-30).
+# Place is fpga/run_xc7_box.sh with no argument, and only after pack is under 100%.
+step xc7a200t_full "$ROOT/fpga/run_xc7_box.sh" pack
 echo ALL_DONE "$(date)"

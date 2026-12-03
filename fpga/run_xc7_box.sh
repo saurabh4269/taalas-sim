@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Full-model xc7a200t place-and-route and bitstream.
-# run_full.sh pnr synthesizes chip_top_fpga_io with IO buffers.
+# Full-model xc7a200t flow.
+#   fpga/run_xc7_box.sh pack   resynth, nextpnr --pack-only, stop after SLICE_LUTX
+#   fpga/run_xc7_box.sh        place, route, and write the bitstream
+# Place only after pack reports SLICE_LUTX under 100% (L-30, L-31).
+# run_full.sh synthesizes chip_top_fpga_io with IO buffers.
 # Do not synth with -noiopad and then reuse that json: nextpnr-xilinx
 # rejects every top-level port that has no IBUF/OBUF.
 set -euo pipefail
@@ -63,7 +66,17 @@ if [[ "$CHIPDB" == *chipdb-xc7a200t.bin ]]; then
 fi
 test -f "$CHIPDB"
 export CHIPDB YOSYS_XILINX_CELLS CELLS
-echo "starting pnr (resynth with IO buffers; a truncated chip.json is not reused) CHIPDB=$CHIPDB cells=$CELLS"
+MODE=${1:-pnr}
+if [ "$MODE" = "pack" ]; then
+  echo "starting pack (resynth, nextpnr --pack-only, stop after utilisation) CHIPDB=$CHIPDB cells=$CELLS"
+  "$ROOT/fpga/run_full.sh" pack
+  exit 0
+fi
+if [ "$MODE" != "pnr" ]; then
+  echo "unknown mode: $MODE (use pack or pnr)" >&2
+  exit 2
+fi
+echo "starting pnr (resynth unless REUSE_SYNTH=1; a truncated chip.json is not reused) CHIPDB=$CHIPDB cells=$CELLS"
 "$ROOT/fpga/run_full.sh" pnr
 
 O=$ROOT/runs/fpga/full

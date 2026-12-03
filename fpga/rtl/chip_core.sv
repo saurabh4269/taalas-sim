@@ -35,10 +35,10 @@ module chip_core (
     typedef enum logic [5:0] {
         S_LOAD, S_EMB0, S_EMB1, S_EMB2,
         S_SUM, S_VAR, S_SQRTGO, S_SQRTW, S_SCL0, S_SCL1, S_SCL2,
-        S_AMAX, S_QUANT, S_MVM, S_DEQ,
+        S_AMAX, S_QUANT, S_QWAIT, S_MVM, S_DEQ, S_DWAIT,
         S_RP0, S_RP1, S_RP2, S_V0,
         S_DOT0, S_DOT1, S_DOT2, S_EXP,
-        S_MIX0, S_MIX1, S_MIX2,
+        S_MIX0, S_MIX1, S_MWAIT, S_MIX2,
         S_ADD, S_SQR,
         S_LOG0, S_LOG1, S_LOG2,
         S_OUT, S_STEP, S_LAYER, S_LAYER2
@@ -118,6 +118,17 @@ module chip_core (
         .inv(inv_r), .root(), .done(sqrt_done)
     );
 
+    // One divider, shared by quant, dequant and the softmax weight.
+    // Each used to inline div_r64, and each of those is a combinational
+    // 64-bit divider (L-31). Operands are registered on the start cycle;
+    // q16_div samples them the cycle after start.
+    logic                 cdiv_start, cdiv_round, cdiv_done;
+    logic signed [63:0]   cdiv_n, cdiv_d, cdiv_q;
+    q16_div u_div (
+        .clk(clk), .rst_n(rst_n), .start(cdiv_start), .round(cdiv_round),
+        .n(cdiv_n), .d(cdiv_d), .q(cdiv_q), .busy(), .done(cdiv_done)
+    );
+
     wire [1:0] trit;
     wire [2:0] ir3 = i[8:6];
     wire [8:0] ir_gc = gc8 ? {3'b0, ir3, 3'b0} : {4'b0, ir3, 2'b0};
@@ -182,8 +193,9 @@ module chip_core (
     wire signed [31:0] rope_val = mul_q(rope_x, signed'(cos_q)) + mul_q(rope_rot, signed'(sin_q));
     wire signed [31:0] dot_plus = dot + mul_q(xd[{head, lane}], signed'(k_q));
     wire signed [31:0] den_use = (den == 0) ? 32'sd1 : den;
-    wire signed [31:0] p_now = div_r32(sx64(exps[t]) * sx64(ONE_Q), sx64(den_use));
-    wire signed [31:0] mix_plus = acc + mul_q(p_now, signed'(v_q));
+    // p_now used to be div_r32(exps[t]*ONE_Q, den). That quotient is cdiv_q
+    // by the time S_MIX2 runs.
+    wire signed [31:0] mix_plus = acc + mul_q(signed'(cdiv_q[31:0]), signed'(v_q));
     wire signed [31:0] log_plus = acc + mul_q(hb[i[6:0]], signed'(embed_q));
     wire signed [31:0] exp_now = expq(scores[i[7:0]] - mx);
 
@@ -280,12 +292,14 @@ module chip_core (
             m_axis_tlast <= 1'b0;
             m_axis_tdata <= '0;
             sqrt_start <= 1'b0;
+            cdiv_start <= 1'b0;
             k_we <= 1'b0;
             v_we <= 1'b0;
             out_i <= '0;
         end else begin
             cyc <= cyc + 32'd1;
             sqrt_start <= 1'b0;
+            cdiv_start <= 1'b0;
             s_axis_tready <= 1'b0;
             k_we <= 1'b0;
             v_we <= 1'b0;
@@ -363,13 +377,35 @@ module chip_core (
                     end else i <= i + 9'd1;
                 end
                 S_QUANT: begin
-                    qmem[i[7:0]] <= quant_one(hb[i[7:0]], amax);
+                    if (amax == 0) begin
+                        qmem[i[7:0]] <= '0;
+                        if (i + 9'd1 == n_in) begin
+                            i <= '0;
+                            j <= '0;
+                            acc <= '0;
+                            micro <= S_MVM;
+                        end else i <= i + 9'd1;
+                    end else begin
+                        cdiv_n <= sx64(hb[i[7:0]]) * 64'sd127;
+                        cdiv_d <= sx64(amax);
+                        cdiv_round <= 1'b1;
+                        cdiv_start <= 1'b1;
+                        micro <= S_QWAIT;
+                    end
+                end
+                S_QWAIT: if (cdiv_done) begin
+                    if (cdiv_q > 64'sd127) qmem[i[7:0]] <= 8'sd127;
+                    else if (cdiv_q < -64'sd127) qmem[i[7:0]] <= -8'sd127;
+                    else qmem[i[7:0]] <= cdiv_q[7:0];
                     if (i + 9'd1 == n_in) begin
                         i <= '0;
                         j <= '0;
                         acc <= '0;
                         micro <= S_MVM;
-                    end else i <= i + 9'd1;
+                    end else begin
+                        i <= i + 9'd1;
+                        micro <= S_QUANT;
+                    end
                 end
                 S_MVM: begin
                     if (i + 9'd1 == n_in) begin
@@ -386,10 +422,20 @@ module chip_core (
                     end
                 end
                 S_DEQ: begin
-                    if (deq_xc) xc[j[7:0]] <= deq_q(acc_mem[j[7:0]], scale_q, amax);
-                    else        xb[j[7:0]] <= deq_q(acc_mem[j[7:0]], scale_q, amax);
+                    cdiv_n <= sx64(acc_mem[j[7:0]]) * sx64(scale_q) * sx64(amax);
+                    cdiv_d <= 64'sd127;
+                    cdiv_round <= 1'b1;
+                    cdiv_start <= 1'b1;
+                    micro <= S_DWAIT;
+                end
+                S_DWAIT: if (cdiv_done) begin
+                    if (deq_xc) xc[j[7:0]] <= shr16(cdiv_q);
+                    else        xb[j[7:0]] <= shr16(cdiv_q);
                     if (j + 9'd1 == n_out) go_stage(stage + 5'd1);
-                    else j <= j + 9'd1;
+                    else begin
+                        j <= j + 9'd1;
+                        micro <= S_DEQ;
+                    end
                 end
                 S_RP0: begin
                     cos_raddr <= {pos, 4'b0} + {8'b0, i[3:0]};
@@ -458,9 +504,14 @@ module chip_core (
                 end
                 S_MIX0: begin
                     v_raddr <= kv_addr(layer, t, {head, lane});
+                    cdiv_n <= sx64(exps[t]) * sx64(ONE_Q);
+                    cdiv_d <= sx64(den_use);
+                    cdiv_round <= 1'b1;
+                    cdiv_start <= 1'b1;
                     micro <= S_MIX1;
                 end
-                S_MIX1: micro <= S_MIX2;
+                S_MIX1: micro <= S_MWAIT;
+                S_MWAIT: if (cdiv_done) micro <= S_MIX2;
                 S_MIX2: begin
                     if (t == pos) begin
                         xb[{head, lane}] <= mix_plus;

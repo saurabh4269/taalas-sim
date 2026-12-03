@@ -379,13 +379,70 @@ Yosys 0.62 (git sha1 def)
     assert not ok and "truncated" in msg, msg
     ok, msg = check_netlist(Path("/tmp/netlist_missing.json"))
     assert not ok and "missing" in msg, msg
+    pack_log = Path("/tmp/pack_util_sample.log")
+    pack_out = Path("/tmp/pack_util_sample.json")
+    pack_log.write_text(
+        "Info: split 4 LUT6_2 cell(s) into LUT5/LUT6 pairs\n"
+        "Info:    Duplicated 2 shared LUTs driving carry S inputs.\n"
+        "Info: Device utilisation:\n"
+        "Info: \t       SLICE_LUTX:     100/  200    50%\n"
+    )
+    assert parse_pack_log(pack_log, pack_out) == 0
+    got = json.loads(pack_out.read_text())
+    assert got["slice_lutx_used"] == 100 and got["under_100"] is True
+    assert got["lut6_2_split"] == 4 and got["carry_luts_duplicated"] == 2
+    pack_log.write_text("Info: \t       SLICE_LUTX:  281221/134600   208%\n")
+    assert parse_pack_log(pack_log, pack_out) == 3
+    pack_log.write_text("no utilisation here\n")
+    assert parse_pack_log(pack_log, pack_out) == 1
     print("parse_xilinx_stat self-test ok")
+
+
+_SLICE_LUTX = re.compile(r"SLICE_LUTX:\s*(\d+)\s*/\s*(\d+)")
+_LUT6_2_SPLIT = re.compile(r"split (\d+) LUT6_2")
+_CARRY_DUP = re.compile(r"Duplicated (\d+) shared LUTs driving carry S")
+
+
+def parse_pack_log(log_path, dest):
+    """Read nextpnr's utilisation. Return 0 under the part, 3 at/over, 1 if missing."""
+    text = Path(log_path).read_text(errors="replace")
+    last = None
+    for last in _SLICE_LUTX.finditer(text):
+        pass
+    if last is None:
+        print(f"no SLICE_LUTX line in {log_path}")
+        return 1
+    used = int(last.group(1))
+    avail = int(last.group(2))
+    splits = [int(m.group(1)) for m in _LUT6_2_SPLIT.finditer(text)]
+    dups = [int(m.group(1)) for m in _CARRY_DUP.finditer(text)]
+    pct = round(100.0 * used / avail, 1) if avail else None
+    under = used < avail
+    doc = {
+        "tool": "nextpnr-xilinx",
+        "source": str(log_path),
+        "slice_lutx_used": used,
+        "slice_lutx_avail": avail,
+        "slice_lutx_pct": pct,
+        "under_100": under,
+        "lut6_2_split": splits[-1] if splits else None,
+        "carry_luts_duplicated": dups[-1] if dups else None,
+        "note": "Pack only. Place only when slice_lutx_used is under slice_lutx_avail.",
+    }
+    Path(dest).write_text(json.dumps(doc, indent=2) + "\n")
+    print(
+        f"SLICE_LUTX {used} / {avail} ({pct}%). "
+        + ("under 100%; do not place in this command" if under else "not under 100%; do not place")
+    )
+    return 0 if under else 3
 
 
 def main(argv):
     if len(argv) >= 2 and argv[1] == "--self-test":
         _self_test()
         return 0
+    if len(argv) >= 4 and argv[1] == "--pack-log":
+        return parse_pack_log(argv[2], argv[3])
     if len(argv) >= 3 and argv[1] == "--check-netlist":
         ok, msg = check_netlist(argv[2])
         print(msg)

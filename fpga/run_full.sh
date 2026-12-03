@@ -6,6 +6,9 @@
 #   fpga/run_full.sh stat       # re-read an existing yosys.log
 #   CHIPDB=... fpga/run_full.sh pnr
 #                               # chip_top_fpga_io, IO buffers on, then nextpnr
+#   CHIPDB=... fpga/run_full.sh pack
+#                               # same synth, then nextpnr --pack-only.
+#                               # Prints SLICE_LUTX and stops. Does not place.
 #
 # -noiopad skips IBUF/OBUF. nextpnr-xilinx then errors with
 # "IO port '...' is missing an IO buffer". The pnr mode therefore
@@ -25,6 +28,10 @@ fi
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$HERE/..
 MODE=${1:-synth}
+case "$MODE" in
+  synth|stat|pnr|pack) ;;
+  *) echo "unknown mode: $MODE" >&2; exit 2 ;;
+esac
 OUT=$ROOT/runs/fpga/full
 mkdir -p "$OUT" "$ROOT/results"
 PY=${PYTHON:-$ROOT/.venv/bin/python}
@@ -39,11 +46,17 @@ if [ ! -f "$CELLS" ]; then
   exit 1
 fi
 
-if [ "$MODE" = "pnr" ]; then
+if [ "$MODE" = "pnr" ] || [ "$MODE" = "pack" ]; then
   TOP=chip_top_fpga_io
   PADFLAG=""
-  PADSTAMP=iopad
-  DEST=$ROOT/results/fpga_full_pnr_synth.json
+  # seqdiv: the Q16 dividers are sequential. An older stamp must not
+  # reuse the 01:37 IST netlist (208% SLICE_LUTX).
+  PADSTAMP=iopad-seqdiv
+  if [ "$MODE" = "pack" ]; then
+    DEST=$ROOT/results/fpga_full_shrunk_synth.json
+  else
+    DEST=$ROOT/results/fpga_full_pnr_synth.json
+  fi
 else
   TOP=chip_top_fpga
   PADFLAG="-noiopad"
@@ -95,7 +108,7 @@ netlist_ok() {
   return "$rc"
 }
 
-if [ "$MODE" = "synth" ] || [ "$MODE" = "pnr" ]; then
+if [ "$MODE" = "synth" ] || [ "$MODE" = "pnr" ] || [ "$MODE" = "pack" ]; then
   # No -compat-int: it writes 32-bit LUT5 INIT as plain ints, and nextpnr-xilinx
   # rejects values >= 2^31 ("out-of-range integer parameter"). See L-28.
   JSON_FLAGS=""
@@ -109,6 +122,7 @@ if [ "$MODE" = "synth" ] || [ "$MODE" = "pnr" ]; then
 cat > "$OUT/synth.ys" <<EOF
 read_verilog -lib $CELLS
 read_verilog -I $HERE/rtl -I $HERE/gen -sv \\
+  $HERE/rtl/q16_div.sv \\
   $HERE/rtl/q16_sqrt.sv \\
   $HERE/rtl/uart_axis.sv \\
   $HERE/rtl/chip_core.sv \\
@@ -173,6 +187,45 @@ if [ "$MODE" = "stat" ] && grep -q 'chip_top_fpga_io' "$OUT/yosys.log"; then
 fi
 
 "$PY" "$HERE/parse_xilinx_stat.py" "$OUT" "$DEST" "$TOP" "$PADSTAMP"
+
+if [ "$MODE" = "pack" ]; then
+  if ! command -v nextpnr-xilinx >/dev/null 2>&1; then
+    echo "nextpnr-xilinx is not on PATH" >&2
+    exit 2
+  fi
+  if [ -z "${CHIPDB:-}" ] || [ ! -f "$CHIPDB" ]; then
+    echo "set CHIPDB to the xc7a200tfbg676 chipdb" >&2
+    exit 2
+  fi
+  if ! netlist_ok "$OUT/chip.json"; then
+    note "not starting nextpnr"
+    exit 1
+  fi
+  note "starting nextpnr-xilinx --pack-only (no place)"
+  run_timed "$OUT/nextpnr.time" nextpnr-xilinx \
+    --chipdb "$CHIPDB" \
+    --xdc "$HERE/constraints/chip.xdc" \
+    --json "$OUT/chip.json" \
+    --pack-only \
+    -l "$OUT/nextpnr.log"
+  nrc=$TIMED_RC
+  note "nextpnr wrapper exit ${nrc:-unknown}; log $OUT/nextpnr.log"
+  set +e
+  "$PY" "$HERE/parse_xilinx_stat.py" --pack-log "$OUT/nextpnr.log" "$OUT/pack_util.json"
+  prc=$?
+  set -e
+  if [ "$prc" -eq 0 ] && [ "${nrc:-1}" -eq 0 ]; then
+    note "SLICE_LUTX is under 100%. This command does not place."
+    note "place only now, reusing this netlist: REUSE_SYNTH=1 $ROOT/fpga/run_xc7_box.sh"
+    exit 0
+  fi
+  if [ "$prc" -eq 3 ]; then
+    note "SLICE_LUTX is not under 100%. Do not place."
+    exit 3
+  fi
+  note "no SLICE_LUTX utilisation line; nextpnr exit ${nrc:-unknown}"
+  exit "${nrc:-1}"
+fi
 
 if [ "$MODE" != "pnr" ]; then
   if command -v nextpnr-xilinx >/dev/null 2>&1 && [ -n "${CHIPDB:-}" ]; then

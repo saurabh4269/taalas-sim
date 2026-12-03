@@ -3,8 +3,8 @@
 
 Emits fpga/gen/*.hex and the include files chip_core reads. With --lut, also
 emits weight_rom_lut.sv: one kept LUT6_2 per 32 ternary weights (2 bits in
-O5/O6, I5 tied high). The behavioral weight_rom used by Verilator is the
-same trit encoding.
+O5/O6, I5 driven by a kept VCC cell). The behavioral weight_rom used by
+Verilator is the same trit encoding.
 
 Checks every mask-ROM chunk against the checkpoint before writing.
 """
@@ -99,8 +99,9 @@ def emit_lut(found: list[tuple[str, int, int, list[int]]]) -> None:
     parts = [
         "`default_nettype none",
         "// 2-bit ternary packing: 32 weights per LUT6_2.",
-        "// I5 is tied to 1, so O6 = INIT[32+addr] and O5 = INIT[addr].",
-        "// trit {O6,O5}: 00 = 0, 01 = +1, 10 = -1.",
+        "// I5 is driven by a kept VCC cell. O6 = INIT[32+addr], O5 = INIT[addr].",
+        "// A bare 1'b1 is not a VCC cell, so nextpnr splits the pair into two",
+        "// counted LUTs (L-31). trit {O6,O5}: 00 = 0, 01 = +1, 10 = -1.",
         "module weight_rom (",
         "  input  logic [8:0]  macro_i,",
         "  input  logic [10:0] addr,",
@@ -128,6 +129,8 @@ def emit_lut(found: list[tuple[str, int, int, list[int]]]) -> None:
         bodies.append(");")
         bodies.append(f"  // {name} r{ir}_c{ic}")
         bodies.append("  wire [63:0] b0, b1;")
+        bodies.append("  wire vcc;")
+        bodies.append("  (* keep *) VCC u_vcc (.P(vcc));")
         for lut in range(64):
             group = trits[lut * 32:(lut + 1) * 32]
             init = lut6_pair(group)
@@ -136,7 +139,7 @@ def emit_lut(found: list[tuple[str, int, int, list[int]]]) -> None:
             bodies.append(
                 f"  (* keep *) LUT6_2 #(.INIT(64'h{init:016x})) u{lut:02d} ("
                 f".I0(addr[0]), .I1(addr[1]), .I2(addr[2]), .I3(addr[3]), "
-                f".I4(addr[4]), .I5(1'b1), .O5(b0[{lut}]), .O6(b1[{lut}]));"
+                f".I4(addr[4]), .I5(vcc), .O5(b0[{lut}]), .O6(b1[{lut}]));"
             )
         bodies.append("  assign trit = {b1[addr[10:5]], b0[addr[10:5]]};")
         bodies.append("endmodule")

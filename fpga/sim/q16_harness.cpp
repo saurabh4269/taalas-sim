@@ -82,8 +82,10 @@ int main(int argc, char** argv) {
       t->sqrt_start = 1;
       tick(t);
       t->sqrt_start = 0;
+      // 32 sqrt steps plus two q16_div operations. The old combo
+      // divide finished in the cycle after the loop.
       int guard = 0;
-      while (!t->sqrt_done && guard < 80) {
+      while (!t->sqrt_done && guard < 400) {
         tick(t);
         ++guard;
       }

@@ -7,7 +7,7 @@ Deep technical notes (packing, token interface, pipelined ROM rationale, bit-exa
 | Flow | Tools |
 |---|---|
 | ECP5 | Yosys `synth_ecp5`, nextpnr-ecp5 0.8 (published bitstreams, nix store `nextpnr-0.8`) and 0.6 (apt, local pipelined comparisons, Yosys 0.33), Project Trellis `ecppack` |
-| Artix-7 xc7a200t | Area synth: Yosys 0.33 `synth_xilinx -family xc7 -noiopad`, top `chip_top_fpga`. P&R synth: Yosys without `-noiopad`, top `chip_top_fpga_io`. openXC7 (nextpnr-xilinx 1.0.0, prjxray 0.9.2, chipdb `chipdb-xc7a200t.bin`, `fasm2frames`, `xc7frames2bit`) installed by `fpga/install_openxc7.sh` into the Nix store, paths written to `env/openxc7.sh`. A later run is a no-op when that file and its chipdb are still present |
+| Artix-7 xc7a200t | Area synth: Yosys 0.33 `synth_xilinx -family xc7 -noiopad`, top `chip_top_fpga`. P&R synth: Yosys without `-noiopad`, top `chip_top_fpga_io`. openXC7 (nextpnr-xilinx 1.0.0, prjxray 0.9.2, chipdb file `xc7a200tfbg676.bin`, `fasm2frames`, `xc7frames2bit`) installed by `fpga/install_openxc7.sh` into the Nix store, paths written to `env/openxc7.sh`. The generic `chipdb-xc7a200t.bin` name aborts in nextpnr ([L-29](lessons-learned.md)). A later install is a no-op when that env file and its chipdb are still present |
 
 ## Commands
 
@@ -16,14 +16,16 @@ fpga/run_fpga.sh slice 25k 150            # ECP5 (also tile, proj 45k 100); PIPE
 fpga/run_ecp5_local.sh slice 150          # local apt nextpnr 0.6 comparison
 fpga/run_full.sh                          # xc7a200t area synth, -noiopad, top chip_top_fpga
 fpga/run_full.sh stat                     # re-read yosys.log (0.33 text or 0.62 text/JSON)
-CHIPDB=... fpga/run_full.sh pnr           # resynth chip_top_fpga_io with IO buffers, then nextpnr
+CHIPDB=... fpga/run_full.sh pack          # resynth, nextpnr --pack-only, stop after SLICE_LUTX
+CHIPDB=... fpga/run_full.sh pnr           # place and route (only after pack is under 100%)
 fpga/install_openxc7.sh                   # writes env/openxc7.sh, or exits 0 if it is already valid
-fpga/run_xc7_box.sh                       # pnr + fasm2frames + xc7frames2bit (does not reuse a -noiopad json)
-fpga/run_box_builds.sh                    # driver: install then xc7a200t_full, writes results/fpga_box_status.json
+fpga/run_xc7_box.sh pack                  # the box command: resynth and pack, no place
+fpga/run_xc7_box.sh                       # place, route, bitstream; only after pack is under 100%
+fpga/run_box_builds.sh                    # driver: install, then pack (not place)
 make fpga-test                            # Verilator of chip_top_fpga, needs make compile
 ```
 
-`fpga/run_full.sh pnr` writes `results/fpga_full_pnr_synth.json` from `yosys.log`. The area number stays in `results/fpga_full_synth.json`. `REUSE_SYNTH=1` reuses `chip.json` only when `runs/fpga/full/synth.stamp` is `chip_top_fpga_io iopad` and `python3` can `json.load` the file. A `-noiopad` netlist is never reused. A file that does not end with `}` is not stamped.
+`fpga/run_full.sh pnr` writes `results/fpga_full_pnr_synth.json` from `yosys.log`. `fpga/run_full.sh pack` writes `results/fpga_full_shrunk_synth.json` and `runs/fpga/full/pack_util.json`, and does not place. The area number stays in `results/fpga_full_synth.json`. `REUSE_SYNTH=1` reuses `chip.json` only when `runs/fpga/full/synth.stamp` is `chip_top_fpga_io iopad-seqdiv` and `python3` can `json.load` the file. The 01:37 IST stamp (`iopad` without `seqdiv`) does not match, so that 208% netlist is not reused. A `-noiopad` netlist is never reused. A file that does not end with `}` is not stamped. Q16 division in the full model is `q16_div` ([L-31](lessons-learned.md)).
 
 Before `write_json`, the script runs `hierarchy -purge_lib` and `setattr -unset src`, then `write_json` with `-noscopeinfo` when that Yosys lists it. It does not pass `-compat-int`: nextpnr-xilinx rejected 1,208 `LUT5.INIT` integers at or above 2^31 within 4 s (L-28). The partial file is `runs/fpga/full/chip.json.partial` until it parses. An empty `yosys.time` or `stat.json` is a warning; the step follows the Yosys log. Status lines go to `runs/fpga/full/status.log`. The driver also writes `runs/fpga/step_*.log` (line-buffered) and copies it to `logs/` after the step. Nothing in these scripts stops a log at 4,096 bytes.
 
@@ -58,6 +60,7 @@ The clock constraint is 11.111 ns, the EMCCLK period from that table, not a meas
 | full model P&R attempt 1 | xc7a200t | **did not start**: 23:44 IST, 0.12 s, missing numpy (L-10) | n/a |
 | full model synth + P&R attempt 2 | xc7a200t, Yosys 0.62, nextpnr-xilinx, PID 1077712 | **failed** 2026-12-03 23:55 IST (`ALL_DONE`). Install step exit 1 in 0.01 s (`sudo nix`, L-18). Synth ran; the summary printed all zeros (`fits_lut` null) because that parser did not read Yosys 0.62 stat (L-25). That zero row is not a measurement and was not committed. nextpnr: `IO port 'dbg_cyc[30]' is missing an IO buffer` (L-24). No route, no fmax, no bitstream | wall time of the Yosys 0.62 run was not recorded here |
 | full model P&R retry | `chip_top_fpga_io`, Yosys 0.62, IO buffers on | **synth finished, place did not.** 2026-12-04 00:18–00:30 IST, exit 1. Log counts: 130,044 LUT sites (96.6%), 20,480 LUT6_2, IBUF 3, OBUF 1, flip-flops about 53,725, 164 RAMB36 + 13 RAMB18, 70 DSP, `fits_lut` true. Peak 2,680 MB, 840 warnings. `chip.json` truncated at 319,057,920 bytes. nextpnr not started; a manual start reported `unexpected end of input` (L-26, L-27) | Yosys wall not in `.time` (that file is empty) |
-| full model P&R resynth | same top, purged sim library, validated JSON | **not run** on this VM. Box command is in [status.md](status.md#next-steps) | n/a |
+| full model P&R resynth | same top, purged sim library, validated JSON | **superseded.** The 01:17–01:37 IST run wrote a complete json and packed at 208% `SLICE_LUTX` ([L-30](lessons-learned.md), `results/fpga_full_pack.json`). Do not place that netlist | Yosys 0.62 wall 5:42.51, peak RSS 2,776,344 kB, in `results/fpga_full_pnr_synth.json` |
+| full model pack after the divider shrink | `q16_div`, `LUT6_2` I5 from `VCC`, `fpga/run_xc7_box.sh pack` | **not packed.** Local Yosys 0.33 sizes of one divider are in [L-31](lessons-learned.md). The 16-token Verilator run matches. No nextpnr on this VM | n/a |
 
 JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.json`. ECP5 fmax is nextpnr's report at the given target with timing failure allowed, not a sweep. The xc7a200t full model has no fmax.
