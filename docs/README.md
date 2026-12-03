@@ -1,0 +1,16 @@
+# Docs index
+
+Start with [../AGENTS.md](../AGENTS.md) (rules, including the mandatory docs upkeep), then [status.md](status.md).
+
+| Doc | Read it for |
+|---|---|
+| [status.md](status.md) | Current state of every flow, open items, next steps |
+| [history.md](history.md) | Dated timeline, including Phase 0 research (why Ankhdjet, kev-gpt, MiniTaalas, OpenTaalas) |
+| [architecture.md](architecture.md) | Model, mask ROM, module hierarchy, LUT6_2 packing, IO, mapping to Taalas |
+| [asic-flow.md](asic-flow.md) | SKY130 / LibreLane flow, env, commands, table of every ASIC run |
+| [fpga-flow.md](fpga-flow.md) | FPGA flow summary, commands, table of every FPGA build; links to [fpga.md](fpga.md) for detail |
+| [fpga.md](fpga.md) | Original deep FPGA notes (packing, tokens in/logits out, pipelined ROM, ECP5 tables) |
+| [lessons-learned.md](lessons-learned.md) | Every problem: symptom, cause, fix |
+| [decisions.md](decisions.md) | Numbered ADRs |
+
+The repo [../README.md](../README.md) holds the full measured-results table and the reproduction commands. Numbers there and in the flow docs are the source of truth; other docs link rather than copy.

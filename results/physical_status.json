@@ -1,0 +1,16 @@
+{
+  "missing_tools": [],
+  "blocker": null,
+  "slice": "results/physical_slice.json",
+  "proj_synth": "results/physical_proj_synth.json",
+  "proj_pnr": "results/physical_proj.json",
+  "tile": "results/physical_tile.json",
+  "wmat": "runs/tiny/bundle/b0_down/r0_c0.wmat",
+  "wmat_sha256": "6b2797d626cab8460e0eaca9cba4c67f258e6af3b70bfc82bbd1e59b6da1917c",
+  "notes": [
+    "LibreLane areas are um^2.",
+    "timing__setup__ws is the worst slack across corners (slice fails max/nom/min ss_100C_1v60).",
+    "tile LibreLane exited non-zero after final views were saved because of 2 deferred OpenROAD PSM power-grid violations; Antenna, LVS and DRC reports all said Passed.",
+    "proj_ctrl LibreLane proj1 exited 0; Antenna/LVS/DRC Passed. Setup still fails ss_100C_1v60 (WNS -9.458500028699266 ns)."
+  ]
+}

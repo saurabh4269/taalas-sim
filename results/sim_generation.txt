@@ -1,0 +1,4 @@
+The mask holds every weight.
+A weight is minus one, zero, or plus one.
+The wordline wakes a single row of the array.
+A plus cell pulls the positive b

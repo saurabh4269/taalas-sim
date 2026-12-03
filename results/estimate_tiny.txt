@@ -1,0 +1,104 @@
+ESTIMATE. Not a place-and-route measurement.
+Primary descriptor: sky130_v4, the as-built 130 nm CiROM tile
+(2.21 um^2/weight in the Ankhdjet pack). Die budget 20 mm^2 is
+only the estimator's fitting target.
+
+===== sky130_v4 (as-built descriptor) =====
+Loading local/tiny-ternary config from HuggingFace ...
+
+Model: tiny_ternary
+  hidden_size       = 128
+  num_hidden_layers = 4
+  num_attention_heads = 4 (KV 4)
+  head_dim          = 32
+  intermediate_size = 256
+  vocab_size        = 32
+  ternary fabric weights = 0.001 B (mask-programmed on CiROM)
+
+Target: sky130_v4 130 nm, die budget 20 mm^2, KV context 128 tokens from --kv-context (0.1 MB)
+
+======================================================================
+Compiled architecture (first-principles, no sweep parameters):
+  tile_cols              : 16 (minimum-area configuration)
+  clock domains          : 4 x 5.12 mm^2 (one per layer)
+
+Area breakdown (mm^2):
+  CiROM cells            :     1.45  (7.1%)
+  Peripherals            :    14.85  (72.5%)
+    bitline periphery    :     0.67  (3.3%)
+    lanes                :     7.42  (36.3%)
+    requantizers         :     4.84  (23.7%)
+    array overhead       :     1.91  (9.3%)
+  KV cache SRAM          :     1.05  (5.1%)
+  Attention engine       :     0.46  (2.2%)
+  Die overhead           :     2.67  (13.0%)
+  TOTAL                  :    20.47 mm^2 (102.4% of 20 mm^2 die; exceeds the stated die budget)
+  (off-fabric            :     0.0 M params [lm_head] not ternary; excluded from the hardwired die above)
+Sources: cell bitcell_um2 2.21 um^2 from the sky130_v4 descriptor; bitlines counted gates; lanes accumulator and multiplier gates
+
+Throughput:
+  Effective clock        :    200 MHz (ideal 200 MHz)
+  Cycles / token         : 1039
+  Tokens/sec (low/mid/high alpha bracket): 192,123 / 192,493 / 192,864
+
+All architectural choices (tile_cols, attention engine, clock domains)
+derived from workload + PDK. Bracket reflects only physical uncertainty
+(alpha from OpenROAD CTS+STA on 13 ORFS designs).
+
+CAVEATS:
+  * Pre-routing area + throughput. OpenROAD anchor goes through
+    floorplan + place + CTS + STA but NOT global+detailed routing
+    or power analysis; real silicon will see additional fmax loss
+    from routing congestion + IR drop on a 815 mm^2 die.
+
+===== sky130_biroma_bound (density bound, not as-built) =====
+The biroma_bound pack is a 0.325 um^2/weight ceiling. Ankhdjet
+marks that encoding NO-GO at 130 nm. The number below is not a
+prediction of this mask set.
+
+Loading local/tiny-ternary config from HuggingFace ...
+
+Model: tiny_ternary
+  hidden_size       = 128
+  num_hidden_layers = 4
+  num_attention_heads = 4 (KV 4)
+  head_dim          = 32
+  intermediate_size = 256
+  vocab_size        = 32
+  ternary fabric weights = 0.001 B (mask-programmed on CiROM)
+
+Target: sky130_biroma_bound 130 nm, die budget 20 mm^2, KV context 128 tokens from --kv-context (0.1 MB)
+
+======================================================================
+Compiled architecture (first-principles, no sweep parameters):
+  tile_cols              : 16 (minimum-area configuration)
+  clock domains          : 4 x 4.69 mm^2 (one per layer)
+
+Area breakdown (mm^2):
+  CiROM cells            :     0.21  (1.1%)
+  Peripherals            :    14.60  (77.8%)
+    bitline periphery    :     0.67  (3.6%)
+    lanes                :     7.42  (39.6%)
+    requantizers         :     4.84  (25.8%)
+    array overhead       :     1.66  (8.9%)
+  KV cache SRAM          :     1.05  (5.6%)
+  Attention engine       :     0.46  (2.4%)
+  Die overhead           :     2.45  (13.0%)
+  TOTAL                  :    18.77 mm^2 (93.8% of 20 mm^2 die)
+  (off-fabric            :     0.0 M params [lm_head] not ternary; excluded from the hardwired die above)
+Sources: cell bitcell_um2 0.325 um^2 from the sky130_biroma_bound descriptor; bitlines counted gates; lanes accumulator and multiplier gates
+
+Throughput:
+  Effective clock        :    200 MHz (ideal 200 MHz)
+  Cycles / token         : 1039
+  Tokens/sec (low/mid/high alpha bracket): 192,123 / 192,493 / 192,864
+
+All architectural choices (tile_cols, attention engine, clock domains)
+derived from workload + PDK. Bracket reflects only physical uncertainty
+(alpha from OpenROAD CTS+STA on 13 ORFS designs).
+
+CAVEATS:
+  * Pre-routing area + throughput. OpenROAD anchor goes through
+    floorplan + place + CTS + STA but NOT global+detailed routing
+    or power analysis; real silicon will see additional fmax loss
+    from routing congestion + IR drop on a 815 mm^2 die.

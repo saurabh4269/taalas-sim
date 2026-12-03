@@ -1,0 +1,29 @@
+{
+  "metrics_json": "runs/physical/slice/runs/slice1/final/metrics.json",
+  "gds": "runs/physical/slice/runs/slice1/final/klayout_gds/slice_ctrl.klayout.gds",
+  "png": "results/slice_ctrl.png",
+  "clock_period_ns": 25.0,
+  "fmax_mhz_slack_implied": 34.49662178220547,
+  "fmax_note": "slack-implied at the applied clock constraint, not a frequency sweep",
+  "metrics": {
+    "design__die__area": 250000,
+    "design__instance__area": 209991,
+    "design__instance__count": 45540,
+    "timing__setup__ws": -3.9883457665363005,
+    "timing__hold__ws": 0.10751411176770936,
+    "timing__setup__wns": -3.9883457665363005,
+    "timing__hold__wns": 0,
+    "power__total": 0.019309258088469505,
+    "power__internal__total": 0.009401906281709671,
+    "power__switching__total": 0.009907154366374016,
+    "power__leakage__total": 1.9667206174744933e-07,
+    "magic__drc_error__count": 0,
+    "klayout__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "route__antenna_violation__count": 0
+  }
+}

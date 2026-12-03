@@ -1,0 +1,286 @@
+{
+  "tool": "nextpnr-xilinx",
+  "chipdb": "xc7a200tfbg676.bin",
+  "when": "2026-12-04 01:37 IST",
+  "note": "Packing only (25s test). Generic chipdb-xc7a200t.bin aborted on package_info. This package-named db packed successfully, then was stopped. SLICE_LUTX 208% will not place.",
+  "utilisation": {
+    "SLICE_LUTX": {
+      "used": 281221,
+      "avail": 134600,
+      "pct": 208.0
+    },
+    "SLICE_FFX": {
+      "used": 53725,
+      "avail": 269200,
+      "pct": 19.0
+    },
+    "CARRY4": {
+      "used": 14420,
+      "avail": 33650,
+      "pct": 42.0
+    },
+    "HARD0": {
+      "used": 0,
+      "avail": 3168,
+      "pct": 0.0
+    },
+    "DSP48E1": {
+      "used": 70,
+      "avail": 740,
+      "pct": 9.0
+    },
+    "PAD": {
+      "used": 4,
+      "avail": 400,
+      "pct": 1.0
+    },
+    "IOB33M_OUTBUF": {
+      "used": 0,
+      "avail": 192,
+      "pct": 0.0
+    },
+    "IOB33S_OUTBUF": {
+      "used": 0,
+      "avail": 192,
+      "pct": 0.0
+    },
+    "IOB33_OUTBUF": {
+      "used": 1,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "IOB33M_INBUF_EN": {
+      "used": 0,
+      "avail": 192,
+      "pct": 0.0
+    },
+    "IOB33S_INBUF_EN": {
+      "used": 0,
+      "avail": 192,
+      "pct": 0.0
+    },
+    "IOB33_INBUF_EN": {
+      "used": 3,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "IOB33M_TERM_OVERRIDE": {
+      "used": 0,
+      "avail": 192,
+      "pct": 0.0
+    },
+    "IOB33S_TERM_OVERRIDE": {
+      "used": 0,
+      "avail": 192,
+      "pct": 0.0
+    },
+    "IOB33_TERM_OVERRIDE": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "PULL_OR_KEEP1": {
+      "used": 0,
+      "avail": 784,
+      "pct": 0.0
+    },
+    "IDELAYE2": {
+      "used": 0,
+      "avail": 500,
+      "pct": 0.0
+    },
+    "OLOGICE3_TFF": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "OLOGICE3_OUTFF": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "OLOGICE3_MISR": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "OSERDESE2": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "ILOGICE3_IFF": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "ILOGICE3_ZHOLD_DELAY": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "ISERDESE2": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "BUFR": {
+      "used": 0,
+      "avail": 40,
+      "pct": 0.0
+    },
+    "BUFIO": {
+      "used": 0,
+      "avail": 40,
+      "pct": 0.0
+    },
+    "BUFGCTRL": {
+      "used": 1,
+      "avail": 32,
+      "pct": 3.0
+    },
+    "PCIE_2_1": {
+      "used": 0,
+      "avail": 1,
+      "pct": 0.0
+    },
+    "BSCAN": {
+      "used": 0,
+      "avail": 4,
+      "pct": 0.0
+    },
+    "DCIRESET": {
+      "used": 0,
+      "avail": 1,
+      "pct": 0.0
+    },
+    "DNA_PORT": {
+      "used": 0,
+      "avail": 1,
+      "pct": 0.0
+    },
+    "EFUSE_USR": {
+      "used": 0,
+      "avail": 1,
+      "pct": 0.0
+    },
+    "BUFG": {
+      "used": 0,
+      "avail": 32,
+      "pct": 0.0
+    },
+    "BUFHCE": {
+      "used": 0,
+      "avail": 120,
+      "pct": 0.0
+    },
+    "FIFO18E1": {
+      "used": 0,
+      "avail": 365,
+      "pct": 0.0
+    },
+    "GTPE2_CHANNEL": {
+      "used": 0,
+      "avail": 16,
+      "pct": 0.0
+    },
+    "GTPE2_COMMON": {
+      "used": 0,
+      "avail": 4,
+      "pct": 0.0
+    },
+    "IBUFDS_GTE2": {
+      "used": 0,
+      "avail": 8,
+      "pct": 0.0
+    },
+    "IDELAYCTRL": {
+      "used": 0,
+      "avail": 10,
+      "pct": 0.0
+    },
+    "INVERTER": {
+      "used": 0,
+      "avail": 192,
+      "pct": 0.0
+    },
+    "MMCME2_ADV": {
+      "used": 0,
+      "avail": 10,
+      "pct": 0.0
+    },
+    "OLOGICE2_TFF": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "OLOGICE2_OUTFF": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "PLLE2_ADV": {
+      "used": 0,
+      "avail": 10,
+      "pct": 0.0
+    },
+    "RAMB18E1": {
+      "used": 13,
+      "avail": 730,
+      "pct": 1.0
+    },
+    "RAMB36E1": {
+      "used": 164,
+      "avail": 365,
+      "pct": 44.0
+    },
+    "SELMUX2_1": {
+      "used": 47163,
+      "avail": 102550,
+      "pct": 45.0
+    },
+    "RAMBFIFO36E1": {
+      "used": 0,
+      "avail": 365,
+      "pct": 0.0
+    },
+    "FRAME_ECC": {
+      "used": 0,
+      "avail": 1,
+      "pct": 0.0
+    },
+    "ICAP": {
+      "used": 0,
+      "avail": 2,
+      "pct": 0.0
+    },
+    "STARTUP": {
+      "used": 0,
+      "avail": 1,
+      "pct": 0.0
+    },
+    "USR_ACCESS": {
+      "used": 0,
+      "avail": 1,
+      "pct": 0.0
+    },
+    "BUFFER": {
+      "used": 0,
+      "avail": 42,
+      "pct": 0.0
+    },
+    "ILOGICE2_IFF": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    },
+    "OLOGICE2_MISR": {
+      "used": 0,
+      "avail": 400,
+      "pct": 0.0
+    }
+  },
+  "lut6_2_split": 20480,
+  "carry_luts_duplicated": 16895,
+  "muxcy_xorcy_chains": 1065
+}

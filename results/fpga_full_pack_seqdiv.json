@@ -1,0 +1,11 @@
+{
+  "tool": "nextpnr-xilinx",
+  "source": "/workspace/taalas-research/taalas-sim/fpga/../runs/fpga/full/nextpnr.log",
+  "slice_lutx_used": 100787,
+  "slice_lutx_avail": 134600,
+  "slice_lutx_pct": 74.9,
+  "under_100": true,
+  "lut6_2_split": 20480,
+  "carry_luts_duplicated": 9,
+  "note": "Pack only. Place only when slice_lutx_used is under slice_lutx_avail."
+}

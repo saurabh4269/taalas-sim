@@ -1,0 +1,99 @@
+# History
+
+Append new entries at the bottom, dated, never rewrite. Times are IST unless marked otherwise. This timeline is curated from the main chat (2026-12-03 01:31 onward), the repo, and box logs. It is not a transcript dump.
+
+## Phase 0: origin, research, and the stack choice (01:31–02:06)
+
+The workstream started at 01:31 IST on 2026-12-03. The owner's first message (t0u) was a Google AI Mode share (`share.google/aimode/...`) from a 29 Nov chat titled along the lines of "fpga", with a request to look for a "sprint tire chart". That earlier chat had no sprint or tier chart. It compared three ways to put weights on a chip (mask-ROM ASICs, weights hardcoded into FPGA LUTs, and weights in FPGA block RAM), discussed who does this (Taalas, Cerebras, Groq), listed papers (Hardwired-Neurons LPU, Physical Foundation Models, LUTNet, LogicNets, BitNet b1.58) and named FINN/hls4ml. Those public Taalas claims (Llama 3.1 8B in mask ROM, about 17k tok/s, a reported AMD acquisition in Aug 2026) were read from that chat and were not independently verified in this project.
+
+t4u is the real project brief: the owner is interested in "this Talus thing" (Taalas), wants a first-trial simulation with open-source tools (FPGA "or whatever is right"), and asked for research first rather than writing everything from scratch — papers' codebases, GitHub, and X posts — to find the resources that would get a simulation standing fastest.
+
+**What was surveyed** (cloned on the box around 01:40–01:43; first two already run there):
+
+| Project | What it is | Why it was looked at | Why it was not the primary codebase |
+|---|---|---|---|
+| [MiniTaalas](https://github.com/Jayguoo/MiniTaalas) | Hardwired 840K-parameter BitNet "Micro-Llama" in SystemVerilog; Verilator + cocotb; targets an Arty A7-100T | Fastest path to a running sim. Sims passed here in about 15 minutes, with placeholder weights | Weights live in FPGA BRAM/LUT, not ASIC mask ROM; project was new and looked AI-written |
+| [kev-gpt](https://github.com/MichaelAyles/kev-gpt) by Mike Ayles | 3.16M-parameter INT4 model on a Kria KV260, about 19k tok/s for a single stream ([write-up](https://www.mikeayles.com/blog/on-chip-llm-kv260/)) | The only surveyed project with measured hardware results. Its real value is making the RTL match a Python integer model bit for bit. Tests need a trained checkpoint first | FPGA memory, not mask-ROM ASIC; INT4 rather than ternary. The bit-exact method was kept |
+| [Ankhdjet](https://github.com/mpai17/ankhdjet) by Mohnish Pai (arXiv 2608.26206) | Compiles a BitNet checkpoint into mask-ROM blocks plus RTL; estimates area/speed on SKY130; LibreLane P&R; a block submitted for Tiny Tapeout | Closest public match to Taalas | Chosen (see below) |
+| [OpenTallas](https://github.com/bojieli/OpenTallas) | Performance models for which resource limits you first as you scale | Useful for analysis, not a build | Not a chip implementation |
+| [OpenTaalas](https://github.com/manageryzy/OpenTaalas) | Full Llama 3.1 8B decoder RTL, written in Kanagawa HLS | Closest architecture to Taalas' Llama | Heavier build (Haskell compiler, Docker, machine-generated SystemVerilog, days of setup); no full-chip P&R |
+| hls4ml, LUTNet, AmigoLUT, Hardwired-Neurons LPU | "Weights as constants" or LUT-net papers | Named in the prior chat | HNLPU released no code; LUTNet is effectively dead; AmigoLUT was still under construction |
+
+Mohnish Pai's X launch post was noted. A "Config AI 48k tok/s FPGA" claim was ignored (people said the demo reused Taalas' own ASIC footage). ZyboGPT, Pai's separate public FPGA repo, had no license and was not used. Pai has posted on X about a 10M-parameter ternary model at 28.6k tok/s on an FPGA; no code for that was found.
+
+**Requirements that were locked in this phase:**
+
+- t5u: no hard timing constraints. If OpenTaalas (the user said "OpenTales") gives simulations and SystemVerilog, that is fine. Question: digital or analog, and are tools like "quarters" needed?
+- t6u: "quarters" meant Quartus (Intel/Altera's FPGA tool).
+- Answer given then, and still the rule: this is **all digital**. Taalas stores weights as fixed bits in mask ROM and metal wiring; arithmetic is ordinary digital logic. SystemVerilog + Verilator is enough. No SPICE, no analog or transistor-level tools (those are for in-memory compute like Mythic or IBM). Quartus is the wrong vendor tool for these projects (MiniTaalas and kev-gpt target AMD/Xilinx; this repo later used Lattice ECP5 and Xilinx 7-series with open tools, plus SKY130).
+- t7u: take the extra step of synthesis and place-and-route, and do **both FPGA and ASIC**. Also asked why Kanagawa is a heavier build: extra compiler in front of SystemVerilog, Haskell/GHC toolchain (OpenTaalas ships a Docker pin), and machine-written RTL that is hard to debug.
+- t8u: is there a free Vivado alternative? Two free routes were laid out: Vivado ML Standard (no license, covers Arty A7, PYNQ-Z2, KV260) and the fully open Yosys + nextpnr path (openXC7/F4PGA on 7-series; no UltraScale+/Kria support; Lattice ECP5/iCE40 and Gowin Tang have the most solid open support). The project later went with the open path only.
+- **t9u (the deciding requirement):** rewrite everything so it is closest to what Taalas would have done, go all the way through synthesis and place-and-route, and **pick one codebase** rather than jumping between open-source projects.
+- That decision is Ankhdjet: it is the public project that actually builds an ASIC with weights fixed in mask ROM, already runs LibreLane on SKY130, and checks bit-exact Verilator sims on real BitNet slices. MiniTaalas and kev-gpt keep weights in FPGA memory; OpenTaalas only hands you RTL. The main difference from Taalas, stated then: Ankhdjet hardwires a ternary BitNet, while Taalas uses Llama 3.1 8B at higher precision; ternary is the practical way to fit this on open tools and a free 130 nm process. FPGA would come afterwards from the same generated RTL, with weights in LUTs or BRAM instead of mask ROM.
+- t10u: Ankhdjet's public tree is ASIC-only; "ternary" means each weight is −1, 0 or +1 (under 2 bits; multiply is add, subtract or skip, so no multipliers).
+- t12u–t13u: build on the box (Linux), not the owner's Mac (LibreLane/OpenROAD/SKY130 are Linux-native; Vivado does not run on macOS). The box: 8 CPU cores, about 15 GB RAM, 48 GB free disk at the time — enough for sims and medium-block P&R, not for a whole 2B-parameter ROM as one chip. Ankhdjet's method (estimate the full chip, lay out one representative block) is what we use.
+- t14u–t15u: Cursor Cloud is a poor fit for the heavy EDA install and long P&R (fresh machines, no persistent PDK). The first plan was "everything on my computer, skip Cursor cloud for now," in two stages: (1) a tiny ternary model, a few hundred thousand to about 1M weights, all the way through P&R; (2) Microsoft's BitNet b1.58 2B through the same flow as an estimate plus one representative block.
+- **t16u:** go end to end (hardwire, Verilator, synthesis, P&R) and report when that is finished; push to a private GitHub repo if wanted.
+- **t17u–t18u, t20u:** change of plan: use Cursor Cloud, with the bot optimizing its own token use. Cloud should use a SOTA model (Grok 4.7 extra high). The box keeps the heavy flows.
+- **t19u:** "Create the repo." Private repo `saurabh4269/taalas-sim` was created; Cursor Cloud agent `bc-73761573-648a-5a93-a94a-954732b21e3b` was launched to write the code. Commits `510b6f4` (scaffold, 02:06) and `38d3b72` (compile + grid proof) follow.
+
+The phrase "Underline A two" in t4u was never clarified and was ignored.
+
+## Phase 1: ASIC place-and-route on the box (02:06–14:42)
+
+- LibreLane 3.0.3 via Nix; the SKY130 PDK fetch failed (first attributed to GitHub rate-limiting the box IP). t21u: the owner allowed using the existing GitHub login on the box ("okk No need to ask, yeah, I believe in you.") and said routine steps need no confirmation. The PDK was pulled from GitHub releases with `gh`. LibreLane smoke test passed.
+- Cloud wrote training, compile, Verilator and P&R setup. PR #1 opened. Tiny model: 655,360 weights, 320 macros, 28/28 projections bit-exact; Ankhdjet estimate about 20 mm² for the tiny chip, about 14,000 mm² for BitNet 2B on SKY130 (why Taalas is described as using a much newer node).
+- `slice_ctrl` and `tiny_cirom_tile` P&R came out clean (`673d77a`, `d263558`). First `proj_ctrl` Yosys run was killed: only about 2 GB free. t22u "How much ram"; t23u "Yes" to free RAM and retry. Temporary 16 GB swapfile added.
+- `proj1` (`6bcd62e`): 1200×1200 µm, 25 ns, 4:31 wall, 12.3 GB peak, DRC/LVS/antenna 0, setup −9.46 ns at ss, slew/cap 47,541 / 164. A 30-minute watcher routine was started during detailed routing (about 18k spacing conflicts at one point).
+- t24u: "ok rerun and then if all looks good, go to fpga."
+- `proj2` (`b529e4f`): 40 ns and 40% repair margins, OOM-killed after 25 min in post-GPL repair. Restarted 09:09 IST as `proj3` with lighter repair (`479a5f8`).
+- t25u asked for a short account of the stack, what was tried, and what worked; the answer given then is the same stack recorded here (Ankhdjet, BitNet-style ternary, LibreLane on SKY130, Cloud writes code, box runs EDA).
+- `proj3` (`c68fa3c`): setup closed, slew/cap 13,280 / 59 left. Incremental `proj3r` post-GRT repair (`af36a6b`): max-cap 0, max-slew 7,123. **ASIC declared final** (send to the user around then: 1.69 mm², 88 mW, 4.4 ns slack at the slow corner).
+
+## Phase 2: FPGA (from about 12:15, overlapping the ASIC repair)
+
+- `5d4cedb` (12:52): open ECP5 flow (Yosys, nextpnr 0.8, ecppack), bitstreams, no board: tile 103.7 MHz, slice 79.6 MHz, `proj_ctrl` 54.5 MHz on the 45F. Weights in LUTs, not BRAM, to match ASIC fixed wiring. The full 320-macro model does not fit one ECP5.
+- t26u: "Yeah keep going. Give tasks to cursor cloud." Cloud was asked to fit the whole model on one FPGA (Artix via openXC7, or a split across ECP5s), build a tokens-in / logits-out top with a bit-exact test, and speed up adder/ROM paths.
+- `12ff2f3`: whole model on xc7a200t with `LUT6_2` packing, synth only, 92.8% LUT; Verilator bit-exact 16-token generation; pipelined `rom_lut_pipe` on local nextpnr 0.6 raised slice 48.5→89.7 MHz and tile 72.5→95.1 MHz.
+- `2579857` (14:42): sequential box driver. Long jobs detached (`setsid nohup`) plus a watcher, because executors were being interrupted.
+- Pipelined ECP5 `proj_ctrl` ran about 7.5 h without converging; stopped. Unpipelined 54.5 MHz stands.
+- First driver run: openXC7 install and xc7a200t step both exited 127 (`/usr/bin/time` cannot exec a bash function).
+
+## Phase 3: driver fixes and the first openXC7 install (evening of 2026-12-03)
+
+- `0e953c0` (23:36): driver times real scripts and skips the stuck ECP5 step.
+- 23:36–23:44: openXC7 install succeeded (7:27 wall, 6.4 GB peak).
+- 23:44: `xc7a200t_full` failed in 0.12 s, `ModuleNotFoundError: numpy`, because `env/eda.sh` puts the LibreLane/Nix Python first.
+- `76af246` (23:47): point xc7 synth at a project/box venv that has numpy. `63c83e3`: pass the Nix GitHub token via a config file, not sudo argv.
+- Owner t27u asked for status; t28u–t30u asked for complete handoff docs under `docs/` and a standing practice of keeping them current. First doc set: `22e9f7a`, `88a973f`.
+
+## Phase 4: transcript fill and the xc7 relaunch (late evening, still open)
+
+- `605fe95` (23:49:07): fix openXC7 install syntax; emit wmat files without torch.
+- 23:49:08: `fpga/run_box_builds.sh` relaunched (PID 1077712). The openXC7 install step failed in 0.01 s (`sudo: nix: command not found`, then `PATHS[0]: unbound variable`). The successful 23:36 install (`env/openxc7.sh`) is still on the box. The driver continued.
+- From 23:49, `xc7a200t_full` is running: numpy is resolved (`PYTHON=.../.venv/bin/python`), `gen_model.py --lut` emitted all 320 macros (655,360 weights), and Yosys 0.62 is synthesizing `chip_top_fpga`. This is a newer Yosys than the published synth number (0.33). Place-and-route has not started. Swapfile still on.
+- This history entry, and the matching updates to status, lessons, decisions, architecture and the FPGA flow doc, replace the earlier "reconstructed / unverified" Phase 0. The chat transcript itself lives outside the repo and must not be committed.
+
+## Phase 5: xc7a200t P&R failed at 23:55 IST (2026-12-03 night)
+
+Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner reported PID 1077712, `ALL_DONE` 2026-12-03 23:55 IST.
+
+- The openXC7 install step still failed in 0.01 s (`sudo: nix: command not found`, then `PATHS[0]: unbound variable`). The 23:36 install was left in place, and the driver continued.
+- `gen_model.py --lut` had already emitted 320 macros. Yosys 0.62 synthesized `chip_top_fpga` with `-noiopad`. The stat summary printed `lut_sites`, `lut6_2`, `ff` and `bram36_equiv` as 0 and `fits_lut` null. That is the 0.33 line parser missing the 0.62 table, not a measured utilization. Those zeros were not committed. `results/fpga_full_synth.json` is still the Yosys 0.33 row (124,966 LUT, 92.8%).
+- nextpnr-xilinx then failed: `ERROR: IO port 'dbg_cyc[30]' is missing an IO buffer`. No route, no fmax, no bitstream. Wall time of that Yosys run was not recorded in this repo.
+- Code fix, not re-run: P&R top `chip_top_fpga_io` (clk, active-high rst, UART) without `-noiopad`; AC701 FBG676 pins in `fpga/constraints/chip.xdc`; stat parser reads `stat -json` and the 0.62 column table; `install_openxc7.sh` skips a rebuild when `env/openxc7.sh` and the chipdb are already there, and otherwise calls nix by absolute path. The token stays in the environment.
+
+## Phase 6: IO-buffered synth finished, netlist truncated (2026-12-04 00:18–00:30 IST)
+
+- 00:18 IST: `xc7a200t_full` relaunched. 00:30 IST: exit 1. Yosys 0.62 had already finished an IO-buffered synth of `chip_top_fpga_io` (`End of script`, peak 2,680 MB, 840 warnings). `runs/fpga/full/yosys.log` is 5.2 MB. Parsed on the box as `text-0.62`: LUT6 58,687, LUT6_2 20,480, IBUF 3, OBUF 1, flip-flops about 53,725, RAMB36E1 164, RAMB18E1 13, DSP48E1 70, lut_sites 130,044 / 134,600, `fits_lut` true. That summary is `results/fpga_full_pnr_synth.json` on the box.
+- nextpnr did not start. `runs/fpga/full/nextpnr.log` is still the 23:55 IST `dbg_cyc` error. After yosys, `stat.json`, `yosys.time`, `synth.stamp`, and the outer `/usr/bin/time` files were 0 bytes. `logs/fpga_xc7a200t_full.log` is exactly 4,096 bytes and stops mid-warning. No OOM. The filesystem later accepted a 320 MiB write in the same directory.
+- `chip.json` is 319,057,920 bytes. It starts with a Yosys 0.62 JSON header and ends inside a `lut_map.v` attribute. A manual nextpnr start failed immediately: `unexpected end of input`. That file cannot be reused.
+- Code fix, not re-run here: empty time and stat files are warnings; the stamp is written only after `json.load` succeeds; `write_json` is preceded by `hierarchy -purge_lib` and `setattr -unset src`, with `-noscopeinfo` when Yosys lists that flag. That first cut also passed `-compat-int`. Step logs are also stored under `runs/fpga/step_*.log`.
+- 01:11 IST: `20a5a2e` drops `-compat-int`. nextpnr-xilinx had exited within 4 s with `Found an out-of-range integer parameter` on 1,208 `LUT5.INIT` values >= 2^31 (L-28). The resynth command is unchanged.
+
+## Phase 7: packing at 208%, then the divider shrink (2026-12-04 01:17 IST onward)
+
+- 01:17–01:37 IST: Yosys 0.62 wrote a complete `chip.json` (about 239 MB, no `-compat-int`). The generic `chipdb-xc7a200t.bin` aborted in 10 s on `package_info` (`himbaechel/arch.cc:592`, exit 134). The `xc7a200tfbg676.bin` symlink, same bytes, packed. `SLICE_LUTX` 281,221 / 134,600 (208%). Place was stopped. Counts and the chipdb choice are L-29, L-30, and `results/fpga_full_pack.json`. The object that records that is `cafc1ff`; `d50ae95` is not a commit on this branch.
+- The swapfile was removed at 01:40 IST. `/workspace` had about 22 GB free after that.
+- The shrink, not yet packed: `quant_one`, `deq_q`, the softmax weight, and both sqrt divisions go through `q16_div` instead of a combinational `/`. Weight `LUT6_2.I5` is a kept `VCC`. `fpga/run_xc7_box.sh pack` resynthesizes and runs `nextpnr --pack-only`, then stops. Place is a separate command, and only if that utilisation is under 100%. ASIC RTL and the ECP5 results are unchanged. No nextpnr-xilinx was run for this change (this VM does not have it).
+- **2026-12-04 02:11 IST.** Sequential-divider pack (`1a488c3`) finished in about 6 minutes: SLICE_LUTX 100,787 / 134,600 (74.9%), FF 20%, RAMB36 44%, DSP 7%. Place-and-route of that netlist started 02:40 IST with `REUSE_SYNTH=1`.

@@ -1,0 +1,23 @@
+{
+  "block": "slice",
+  "pipe": true,
+  "device": "LFE5U-25F CABGA256 speed 6",
+  "flow": "yosys 0.33 synth_ecp5 -> nextpnr-ecp5 0.6-3build5 (local VM, no ecppack)",
+  "comparable_to_published_0_8": false,
+  "lut4_total": 6736,
+  "lut4_available": 24288,
+  "lut4_logic": 6184,
+  "lut4_carry": 552,
+  "trellis_ff": 1545,
+  "trellis_ff_available": 24288,
+  "io_used": 23,
+  "target_mhz": 150.0,
+  "fmax_mhz": 89.69,
+  "timing_met_at_target": false,
+  "nextpnr_exit": 0,
+  "yosys_wall": "0:12.75",
+  "yosys_peak_rss_kb": "307972",
+  "nextpnr_wall": "0:16.89",
+  "nextpnr_peak_rss_kb": "275484",
+  "note": "Pipe=1 splits the accumulator, registers the result byte, and uses rom_lut_pipe (registered wordline plus four registered 16-input bitline ORs). The *_pipe_acc.json rows are the earlier accumulator-only rebuild. nextpnr 0.6 on this VM, not the published nextpnr 0.8 rows."
+}
