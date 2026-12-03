@@ -1,10 +1,10 @@
 # Status
 
-**Last updated: 2026-12-04 01:59 IST** (sequential Q16 divider, pack-only command; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-04 02:40 IST** (seqdiv pack 74.9%; place-and-route running; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
 
 ## One-line summary
 
-ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA blocks are built with bitstreams. The full-model xc7a200t pack at 01:37 IST was `SLICE_LUTX` 281,221 / 134,600 (208%, [L-30](lessons-learned.md)). Quant, dequant, softmax, and the sqrt divisions are now the sequential `q16_div` ([L-31](lessons-learned.md), [ADR-025](decisions.md)). That netlist has not been packed. There is still no fmax or bitstream. Do not place the 01:37 IST netlist.
+ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA blocks are built with bitstreams. The sequential-divider full-model pack at 02:11 IST fitted: `SLICE_LUTX` 100,787 / 134,600 (74.9%), FF 54,626 / 269,200 (20%), RAMB36 164 / 365 (44%), DSP48E1 59 / 740 (7%). The 01:37 IST combinational pack (208%, [L-30](lessons-learned.md)) is superseded. Place-and-route of the 02:11 IST netlist started at 02:40 IST (`REUSE_SYNTH=1 fpga/run_xc7_box.sh`, PID in `logs/fpga_driver.pid`). There is still no fmax or bitstream.
 
 ## ASIC (final)
 
