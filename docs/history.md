@@ -73,3 +73,12 @@ The phrase "Underline A two" in t4u was never clarified and was ignored.
 - 23:49:08: `fpga/run_box_builds.sh` relaunched (PID 1077712). The openXC7 install step failed in 0.01 s (`sudo: nix: command not found`, then `PATHS[0]: unbound variable`). The successful 23:36 install (`env/openxc7.sh`) is still on the box. The driver continued.
 - From 23:49, `xc7a200t_full` is running: numpy is resolved (`PYTHON=.../.venv/bin/python`), `gen_model.py --lut` emitted all 320 macros (655,360 weights), and Yosys 0.62 is synthesizing `chip_top_fpga`. This is a newer Yosys than the published synth number (0.33). Place-and-route has not started. Swapfile still on.
 - This history entry, and the matching updates to status, lessons, decisions, architecture and the FPGA flow doc, replace the earlier "reconstructed / unverified" Phase 0. The chat transcript itself lives outside the repo and must not be committed.
+
+## Phase 5: xc7a200t P&R failed at 23:55 IST (2026-12-03 night)
+
+Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner reported PID 1077712, `ALL_DONE` 2026-12-03 23:55 IST.
+
+- The openXC7 install step still failed in 0.01 s (`sudo: nix: command not found`, then `PATHS[0]: unbound variable`). The 23:36 install was left in place, and the driver continued.
+- `gen_model.py --lut` had already emitted 320 macros. Yosys 0.62 synthesized `chip_top_fpga` with `-noiopad`. The stat summary printed `lut_sites`, `lut6_2`, `ff` and `bram36_equiv` as 0 and `fits_lut` null. That is the 0.33 line parser missing the 0.62 table, not a measured utilization. Those zeros were not committed. `results/fpga_full_synth.json` is still the Yosys 0.33 row (124,966 LUT, 92.8%).
+- nextpnr-xilinx then failed: `ERROR: IO port 'dbg_cyc[30]' is missing an IO buffer`. No route, no fmax, no bitstream. Wall time of that Yosys run was not recorded in this repo.
+- Code fix, not re-run: P&R top `chip_top_fpga_io` (clk, active-high rst, UART) without `-noiopad`; AC701 FBG676 pins in `fpga/constraints/chip.xdc`; stat parser reads `stat -json` and the 0.62 column table; `install_openxc7.sh` skips a rebuild when `env/openxc7.sh` and the chipdb are already there, and otherwise calls nix by absolute path. The token stays in the environment.

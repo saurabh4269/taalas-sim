@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Full-model xc7a200t synth (box Yosys) then openXC7 P&R and bitstream.
+# Full-model xc7a200t place-and-route and bitstream.
+# run_full.sh pnr synthesizes chip_top_fpga_io with IO buffers.
+# Do not synth with -noiopad and then reuse that json: nextpnr-xilinx
+# rejects every top-level port that has no IBUF/OBUF.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -38,9 +41,6 @@ if [ ! -f "$CELLS" ]; then
   exit 1
 fi
 export YOSYS_XILINX_CELLS=$CELLS
-echo "starting synth with $CELLS"
-"$ROOT/fpga/run_full.sh" synth
-
 if [ ! -f "$ROOT/env/openxc7.sh" ]; then
   echo "missing $ROOT/env/openxc7.sh; install step must run first" >&2
   exit 2
@@ -51,8 +51,7 @@ command -v nextpnr-xilinx
 : "${CHIPDB:?CHIPDB unset}"
 test -f "$CHIPDB"
 export CHIPDB YOSYS_XILINX_CELLS CELLS
-export REUSE_SYNTH=1
-echo "starting pnr CHIPDB=$CHIPDB"
+echo "starting pnr (resynth with IO buffers) CHIPDB=$CHIPDB cells=$CELLS"
 "$ROOT/fpga/run_full.sh" pnr
 
 O=$ROOT/runs/fpga/full

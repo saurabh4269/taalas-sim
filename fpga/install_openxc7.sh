@@ -6,29 +6,80 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 EXC=$ROOT/env/openxc7.sh
 FLAKE=${OPENXC7_FLAKE:-git+https://github.com/openXC7/toolchain-nix}
+
+# The 23:36 IST install already wrote env/openxc7.sh and the chipdb.
+# Skip the nix build when those files are still there. A reinstall is
+# what failed under sudo (nix is not on sudo's secure_path).
+if [ -f "$EXC" ]; then
+  # shellcheck disable=SC1090
+  set +u
+  # shellcheck disable=SC1090
+  source "$EXC"
+  set -u
+  if command -v nextpnr-xilinx >/dev/null 2>&1 && [ -n "${CHIPDB:-}" ] && [ -f "$CHIPDB" ]; then
+    echo "openXC7 already installed; skipping nix build"
+    echo "nextpnr: $(command -v nextpnr-xilinx)"
+    echo "chipdb: $CHIPDB"
+    nextpnr-xilinx --version 2>&1 | head -3 || true
+    exit 0
+  fi
+  echo "env/openxc7.sh is present but nextpnr-xilinx or its chipdb is missing; reinstalling" >&2
+fi
+
 TOKEN=${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}
 if [ -z "${TOKEN:-}" ]; then
   echo "no GitHub token; gh auth token failed" >&2
   exit 1
 fi
 export GITHUB_TOKEN=$TOKEN
+# Token stays in the environment (NIX_CONFIG). Never put it on argv.
 export NIX_CONFIG="access-tokens = github.com=$TOKEN
 experimental-features = nix-command flakes"
-# Pass the token through NIX_CONFIG in the environment, not on argv.
+NIX_BIN=$(command -v nix || true)
+if [ -z "$NIX_BIN" ]; then
+  for cand in /nix/var/nix/profiles/default/bin/nix \
+      "$HOME/.nix-profile/bin/nix" /run/current-system/sw/bin/nix; do
+    if [ -x "$cand" ]; then
+      NIX_BIN=$cand
+      break
+    fi
+  done
+fi
+if [ -z "$NIX_BIN" ] || [ "${NIX_BIN#/}" = "$NIX_BIN" ]; then
+  echo "nix not found as an absolute path (sudo's secure_path does not include it)" >&2
+  exit 1
+fi
+# Call that absolute path. `sudo nix` fails with "nix: command not found".
 nix_cmd() {
-  sudo --preserve-env=PATH,NIX_CONFIG,GITHUB_TOKEN,HOME nix "$@"
+  sudo --preserve-env=PATH,NIX_CONFIG,GITHUB_TOKEN,HOME "$NIX_BIN" "$@"
 }
 
 echo "flake: $FLAKE"
+echo "nix: $NIX_BIN"
 echo "building nextpnr, artix7 chipdb, prjxray, prjxray-db, fasm"
 # Print paths in the same order as the installables.
-mapfile -t PATHS < <(nix_cmd build --no-link --print-out-paths \
+PATH_FILE=$ROOT/runs/fpga/openxc7.paths
+mkdir -p "$(dirname "$PATH_FILE")"
+set +e
+nix_cmd build --no-link --print-out-paths \
   "$FLAKE#nextpnr" \
   "$FLAKE#nextpnr-xilinx-chipdb.artix7" \
   "$FLAKE#prjxray" \
   "$FLAKE#prjxray-db" \
-  "$FLAKE#fasm")
-printf 'store paths:\n%s\n' "$(printf '  %s\n' "${PATHS[@]}")"
+  "$FLAKE#fasm" > "$PATH_FILE"
+rc=$?
+set -e
+if [ "$rc" -ne 0 ]; then
+  echo "nix build failed (exit $rc)" >&2
+  exit "$rc"
+fi
+mapfile -t PATHS < "$PATH_FILE"
+if [ "${#PATHS[@]}" -lt 5 ]; then
+  echo "nix build returned ${#PATHS[@]} store paths; expected 5. Not reading PATHS[0]." >&2
+  exit 1
+fi
+printf 'store paths:\n'
+printf '  %s\n' "${PATHS[@]}"
 NEXTPNR=${PATHS[0]}
 CHIPDB_DIR=${PATHS[1]}
 PRJXRAY=${PATHS[2]}

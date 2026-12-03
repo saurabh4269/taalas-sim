@@ -10,7 +10,7 @@ The ECP5 builds place the ASIC controllers (`cirom_grid_ctrl`, `cirom_dig_ctrl`)
 
 Option A is the one that was built: Yosys `synth_xilinx -family xc7` targeting an Artix-7 **xc7a200t** (134,600 LUT sites, 269,200 flip-flops, 365 RAMB36, 740 DSP48E1; those four capacities are the part datasheet, not a measurement of this run).
 
-The synthesis cell count fits that part. A Kintex part and a split across several ECP5-85F were left unused because this count fits one device. Place-and-route has not been run. `nextpnr-xilinx` and an openXC7 chipdb are not on the VM that produced the synthesis number, so there is no bitstream and no fmax for the full model.
+The synthesis cell count fits that part. A Kintex part and a split across several ECP5-85F were left unused because this count fits one device. A place-and-route attempt on the box (PID 1077712, 2026-12-03 23:55 IST) failed before routing. The operating notes, the pin file, and the relaunch command are in [fpga-flow.md](fpga-flow.md). There is no bitstream and no fmax for the full model.
 
 ## Weight packing
 
@@ -30,13 +30,13 @@ fpga/run_full.sh
 
 That regenerates the packed ROM and runs Yosys. The summary is `results/fpga_full_synth.json`. Re-print it from an existing log with `fpga/run_full.sh stat`.
 
-Place and route, on a machine that has `nextpnr-xilinx` and a chipdb for the package you actually have (the file name depends on the package; `fbg676`, `ffg1156`, and `sbg484` are the xc7a200t packages openXC7 ships):
+`fpga/run_full.sh` (no argument) is the area run: top `chip_top_fpga`, `synth_xilinx -noiopad`. Place and route is a different top. `chip_top_fpga_io` keeps only clock, reset and UART, and `fpga/run_full.sh pnr` synthesizes it without `-noiopad` so nextpnr-xilinx gets an IBUF or OBUF on every port. The pin file and the reason are in [fpga-flow.md](fpga-flow.md).
 
 ```bash
-CHIPDB=/path/to/xc7a200t<pkg>-1.bin fpga/run_full.sh pnr
+CHIPDB=/path/to/xc7a200tfbg676-1.bin fpga/run_full.sh pnr
 ```
 
-`fpga/constraints/chip.xdc` is a 20 ns clock and nothing else. 20 ns is a starting constraint. Pin LOCs are board-specific and are left out. The script has no measured route, so it does not invent an fmax.
+That command has not produced a route. It does not invent an fmax.
 
 Yosys 0.33 on this VM, `synth_xilinx -family xc7 -noiopad`, top `chip_top_fpga`:
 
@@ -130,7 +130,7 @@ No block uses block RAM. A 25 MHz target passes on the published slice run. The 
 
 ## Limits
 
-- The full model fits an xc7a200t at synthesis (124,966 of 134,600 LUT sites). It has not been placed. There is no bitstream and no fmax until `CHIPDB=... fpga/run_full.sh pnr` has been run, and 92.8% plus the macro mux can still fail to pack.
+- The full model fits an xc7a200t at synthesis (124,966 of 134,600 LUT sites, Yosys 0.33, `-noiopad`). The 2026-12-03 place-and-route attempt failed before a route (see [fpga-flow.md](fpga-flow.md)). There is no bitstream and no fmax. 92.8% plus the macro mux can still fail to pack.
 - `chip_top_fpga` contains the Q16.16 math. The SKY130 fabric is still the ternary matmul only.
 - The ECP5 block rows use one rolled chunk. Bit-exact text is `make fpga-test` and the ASIC `make sim` run.
 - The local 0.6 fmax table and the published 0.8 bitstream table are different tools. Read them separately.

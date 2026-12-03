@@ -7,22 +7,38 @@ Deep technical notes (packing, token interface, pipelined ROM rationale, bit-exa
 | Flow | Tools |
 |---|---|
 | ECP5 | Yosys `synth_ecp5`, nextpnr-ecp5 0.8 (published bitstreams, nix store `nextpnr-0.8`) and 0.6 (apt, local pipelined comparisons, Yosys 0.33), Project Trellis `ecppack` |
-| Artix-7 xc7a200t | Yosys 0.33/0.62 `synth_xilinx -family xc7 -noiopad`; openXC7 (nextpnr-xilinx 1.0.0, prjxray 0.9.2, chipdb `chipdb-xc7a200t.bin`, `fasm2frames`, `xc7frames2bit`) installed by `fpga/install_openxc7.sh` into the Nix store, paths written to `env/openxc7.sh` |
+| Artix-7 xc7a200t | Area synth: Yosys 0.33 `synth_xilinx -family xc7 -noiopad`, top `chip_top_fpga`. P&R synth: Yosys without `-noiopad`, top `chip_top_fpga_io`. openXC7 (nextpnr-xilinx 1.0.0, prjxray 0.9.2, chipdb `chipdb-xc7a200t.bin`, `fasm2frames`, `xc7frames2bit`) installed by `fpga/install_openxc7.sh` into the Nix store, paths written to `env/openxc7.sh`. A later run is a no-op when that file and its chipdb are still present |
 
 ## Commands
 
 ```bash
 fpga/run_fpga.sh slice 25k 150            # ECP5 (also tile, proj 45k 100); PIPE=1 for rom_lut_pipe
 fpga/run_ecp5_local.sh slice 150          # local apt nextpnr 0.6 comparison
-fpga/run_full.sh                          # xc7a200t synth only
-CHIPDB=... fpga/run_full.sh pnr           # xc7a200t P&R
-fpga/install_openxc7.sh                   # writes env/openxc7.sh
-fpga/run_xc7_box.sh                       # synth + P&R + fasm2frames + xc7frames2bit
+fpga/run_full.sh                          # xc7a200t area synth, -noiopad, top chip_top_fpga
+fpga/run_full.sh stat                     # re-read yosys.log (0.33 text or 0.62 text/JSON)
+CHIPDB=... fpga/run_full.sh pnr           # resynth chip_top_fpga_io with IO buffers, then nextpnr
+fpga/install_openxc7.sh                   # writes env/openxc7.sh, or exits 0 if it is already valid
+fpga/run_xc7_box.sh                       # pnr + fasm2frames + xc7frames2bit (does not reuse a -noiopad json)
 fpga/run_box_builds.sh                    # driver: install then xc7a200t_full, writes results/fpga_box_status.json
-make fpga-test                            # Verilator, needs make compile
+make fpga-test                            # Verilator of chip_top_fpga, needs make compile
 ```
 
+`fpga/run_full.sh pnr` writes `results/fpga_full_pnr_synth.json`. The area number stays in `results/fpga_full_synth.json`. `REUSE_SYNTH=1` reuses `chip.json` only when `runs/fpga/full/synth.stamp` matches the top and the IO-buffer choice. A `-noiopad` netlist is never reused for P&R.
+
 Run heavy ones detached: `setsid nohup /usr/bin/time -v -o ... fpga/run_box_builds.sh &` ([../AGENTS.md](../AGENTS.md)). Scripts need `numpy`: `gen_model.py` imports `model.reference`; the Nix devshell Python has none, so set `PYTHON` to a venv python (see [status.md](status.md)).
+
+## P&R pins
+
+`fpga/constraints/chip.xdc` constrains the four ports of `chip_top_fpga_io`. The balls are the AC701 (XC7A200T-FBG676) assignments in Xilinx UG952 v1.4, which is this package. This repo has not been run on that board.
+
+| Port | Ball | Net (UG952) | IOSTANDARD | Source |
+|---|---|---|---|---|
+| `clk` | P16 | `FPGA_EMCCLK` | LVCMOS33 | Table 1-8, SiT8103 90 MHz single-ended |
+| `rst` | U4 | `CPU_RESET` | SSTL15 | Table 1-24, active-high pushbutton |
+| `uart_rx` | T19 | `USB_UART_TX` | LVCMOS18 | Table 1-18, FPGA data in |
+| `uart_tx` | U19 | `USB_UART_RX` | LVCMOS18 | Table 1-18, FPGA data out |
+
+The clock constraint is 11.111 ns, the EMCCLK period from that table, not a measured fmax. The wrapper inverts `rst` because the button is active-high and `chip_top_fpga` reset is active-low. Board polarity is unverified. AXI-stream and `dbg_*` stay on `chip_top_fpga` and are tied off inside the wrapper. Whether nextpnr accepts `SSTL15` on U4, and whether P16 can drive the fabric clock, is unverified until the box run.
 
 ## Runs
 
@@ -38,6 +54,7 @@ Run heavy ones detached: `setsid nohup /usr/bin/time -v -o ... fpga/run_box_buil
 | openXC7 install (first) | Nix | success, exit 0 (2026-12-03 23:36 IST); `env/openxc7.sh` and `chipdb-xc7a200t.bin` | 7:27, 6.40 GB |
 | openXC7 install (relaunch) | Nix | **fail**, exit 1 in 0.01 s at 23:49 IST: `sudo: nix: command not found` (L-18). Previous install left in place | n/a |
 | full model P&R attempt 1 | xc7a200t | **did not start**: 23:44 IST, 0.12 s, missing numpy (L-10) | n/a |
-| full model synth + P&R attempt 2 | xc7a200t, Yosys 0.62 then nextpnr-xilinx | **in progress 23:49 IST–**: numpy fixed (`76af246`); `gen_model.py` emitted 320 macros; Yosys 0.62 synthesizing as of 23:52 IST. P&R not started. Published cell counts remain the Yosys 0.33 synth | started; not finished |
+| full model synth + P&R attempt 2 | xc7a200t, Yosys 0.62, nextpnr-xilinx, PID 1077712 | **failed** 2026-12-03 23:55 IST (`ALL_DONE`). Install step exit 1 in 0.01 s (`sudo nix`, L-18). Synth ran; the summary printed all zeros (`fits_lut` null) because that parser did not read Yosys 0.62 stat (L-25). That zero row is not a measurement and was not committed. nextpnr: `IO port 'dbg_cyc[30]' is missing an IO buffer` (L-24). No route, no fmax, no bitstream | wall time of the Yosys 0.62 run was not recorded here |
+| full model P&R retry | `chip_top_fpga_io`, IO buffers on, AC701 FBG676 pins | **not run**. Code is in the tree. Relaunch command is in [status.md](status.md#next-steps) | n/a |
 
-JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.json`. Unconstrained I/O, no board; fmax is nextpnr's report at the given target with timing failure allowed, not a sweep. `fpga/constraints/chip.xdc` is a 20 ns clock only.
+JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.json`. ECP5 fmax is nextpnr's report at the given target with timing failure allowed, not a sweep. The xc7a200t full model has no fmax.
