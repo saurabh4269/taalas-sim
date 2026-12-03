@@ -1,10 +1,10 @@
 # Status
 
-**Last updated: 2026-12-03 23:50 IST** (by the docs-handoff pass; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-03 23:52 IST** (transcript-fill pass; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
 
 ## One-line summary
 
-ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA blocks are built with bitstreams. The full model fits an Artix-7 xc7a200t at synthesis (92.8% LUT) but has **no place-and-route, fmax or bitstream yet**: the openXC7 toolchain is installed, and the P&R attempt failed at its first step on a Python environment bug (below).
+ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA blocks are built with bitstreams. The full model fits an Artix-7 xc7a200t at synthesis (92.8% LUT, Yosys 0.33). A relaunch of place-and-route is in progress: Yosys 0.62 is synthesizing `chip_top_fpga` now (started 23:49 IST). There is still no fmax or bitstream.
 
 ## ASIC (final)
 
@@ -22,24 +22,26 @@ ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA bloc
 |---|---|---|
 | ECP5 `slice_ctrl`, tile, `proj_ctrl` (nextpnr 0.8, bitstreams) | done | [fpga-flow.md](fpga-flow.md#runs) |
 | ECP5 pipelined `rom_lut_pipe` slice and tile (nextpnr 0.6, no bitstream) | done | fmax 89.7 / 95.1 MHz |
-| ECP5 pipelined `proj_ctrl` (45F) | **abandoned** | nextpnr ran ~7.5 h (about 8:51 wall in the `.time` file, which records the wrapper, not a clean finish), still ~20k overused wires, killed (exit 143). The unpipelined 54.5 MHz result stands. Do not retry unchanged. |
-| xc7a200t full model synthesis | done | 124,966 LUT (92.8%), 53,720 FF, 170.5 BRAM36, 70 DSP, Yosys 0.33 |
-| openXC7 install | **done 2026-12-03 23:36 IST** | 7:27 wall, peak RSS 6.4 GB; paths in the gitignored `env/openxc7.sh`; chipdb `chipdb-xc7a200t.bin` |
-| xc7a200t P&R, fmax, bitstream | **failed to start, 2026-12-03 23:44 IST** | `fpga/run_xc7_box.sh` exited 1 after 0.12 s: `gen_model.py` imports `numpy`, which the Nix devshell `python3` lacks (box has no `.venv`). Not a design problem. Fix: run with `PYTHON=` pointing at a venv with `requirements.txt` installed (`run_full.sh` honours `$PYTHON`), but `run_xc7_box.sh` sources `env/eda.sh` first, so check `PYTHONPATH` order. Then relaunch. A fix landed on the branch after this was observed (commit `76af246` "Point xc7 synth at a Python with numpy"; `63c83e3` token handling); whether the relaunch has run or succeeded: unverified, check `logs/fpga_driver.log`. |
+| ECP5 pipelined `proj_ctrl` (45F) | **abandoned** | nextpnr ran ~7.5 h (the `.time` file shows about 8:51 wall for the wrapper, exit status 0; the log shows nextpnr killed, exit 143) with ~20k overused wires. The unpipelined 54.5 MHz result stands. Do not retry unchanged |
+| xc7a200t full model synthesis (published) | done | 124,966 LUT (92.8%), 53,720 FF, 170.5 BRAM36, 70 DSP, Yosys 0.33. `results/fpga_full_synth.json` |
+| openXC7 install | **done 23:36 IST; relaunch step failed 23:49 IST** | First install: 7:27 wall, peak RSS 6.4 GB, paths in gitignored `env/openxc7.sh`, chipdb present. A second `install_openxc7.sh` at 23:49 (right after `605fe95`) failed in 0.01 s: `sudo: nix: command not found`, then `PATHS[0]` unbound (L-18). The 23:36 install is still on the box |
+| numpy / Python for xc7 synth | **fixed, then relaunched** | 23:44 fail was L-10. `76af246` (23:47) points synth at a venv with numpy. Relaunch of `fpga/run_box_builds.sh` at 23:49:08 IST, PID **1077712** (also in `logs/fpga_driver.pid`) |
+| xc7a200t P&R, fmax, bitstream | **in progress (synth)** | At 23:52 IST, `run_xc7_box.sh` is in `fpga/run_full.sh synth`. `gen_model.py --lut` succeeded (320 macros, 655,360 weights, `PYTHON=.../taalas-sim/.venv/bin/python`). Yosys **0.62** (not 0.33) is running at 100% CPU, about 2.4 GB RSS after 2m46s, log `runs/fpga/full/yosys.log`. Place-and-route has not started. A later Yosys 0.62 netlist may not match the published 0.33 cell counts until it is summarized |
 | Full-model Verilator | done | bit-exact 16-token generation through `chip_top_fpga` |
 
-Driver artifacts: `/workspace/taalas-research/logs/fpga_driver.log` (ALL_DONE 23:44), `fpga_driver.pid`, `results/fpga_box_status.json` (untracked at the time of writing: `openxc7_install` exit 0, `xc7a200t_full` exit 1), per-step `fpga_*.log` / `.time`.
+Driver artifacts: `/workspace/taalas-research/logs/fpga_driver.log`, `fpga_driver.pid`, `results/fpga_box_status.json` (untracked; at 23:49 it had only `openxc7_install` exit 1, because the xc7 step was still running), per-step `fpga_*.log` / `.time`.
 
 ## Box state
 
 - Swapfile `/workspace/taalas-research/swapfile` (16 GB) is still enabled. Remove after FPGA work.
-- No nextpnr or Yosys job from this project was running at the last check.
-- Reference checkouts on the box: `/workspace/taalas-research/{ankhdjet,MiniTaalas,kev-gpt}`.
+- Research checkouts on the box, not in this repo: `/workspace/taalas-research/{ankhdjet,MiniTaalas,kev-gpt}` (why they are there: [history.md](history.md#phase-0-origin-research-and-the-stack-choice-01310206), [decisions.md](decisions.md) ADR-018).
+- The exported main-chat transcript is at `/workspace/taalas-research/chat-transcript/` (outside the repo). Do not commit it.
 
 ## Next steps
 
-1. Fix the `numpy` environment for `fpga/run_xc7_box.sh` (see above), relaunch detached with `/usr/bin/time -v`. Expect Yosys ~7 min, then `nextpnr-xilinx` for a long time (no estimate; unverified).
-2. If nextpnr does not pack at 92.8% LUT: shrink (fewer BRAM/DSP, simpler macro mux) or target a bigger part; record as an ADR.
-3. Produce `chip.bit`, record utilization and fmax in [fpga-flow.md](fpga-flow.md), update this file.
+1. Let the current Yosys 0.62 synth finish, then `nextpnr-xilinx` P&R and bitstream (`CHIPDB` from `env/openxc7.sh`). Expect synth on the order of several minutes (the 0.33 run was 7:21); P&R duration is unknown.
+2. If nextpnr does not pack at ~93% LUT: shrink (fewer BRAM/DSP, simpler macro mux) or target a bigger part; record as an ADR.
+3. Record utilization, fmax and `chip.bit` in [fpga-flow.md](fpga-flow.md), and update this file.
 4. Remove the swapfile; commit `results/fpga_box_status.json` if wanted.
 5. Optional: ECP5 pipelined `proj_ctrl` only with a changed approach (looser target, different seed, split the ROM).
+6. Optional: fix L-18 so a future `install_openxc7.sh` does not call `sudo nix` without nix on sudo's PATH.

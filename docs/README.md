@@ -5,7 +5,7 @@ Start with [../AGENTS.md](../AGENTS.md) (rules, including the mandatory docs upk
 | Doc | Read it for |
 |---|---|
 | [status.md](status.md) | Current state of every flow, open items, next steps |
-| [history.md](history.md) | Dated timeline of the whole project, with what each phase produced |
+| [history.md](history.md) | Dated timeline, including Phase 0 research (why Ankhdjet, kev-gpt, MiniTaalas, OpenTaalas) |
 | [architecture.md](architecture.md) | Model, mask ROM, module hierarchy, LUT6_2 packing, IO, mapping to Taalas |
 | [asic-flow.md](asic-flow.md) | SKY130 / LibreLane flow, env, commands, table of every ASIC run |
 | [fpga-flow.md](fpga-flow.md) | FPGA flow summary, commands, table of every FPGA build; links to [fpga.md](fpga.md) for detail |

@@ -32,6 +32,14 @@ The whole-model ASIC is **not** built; only estimates (`ankhdjet estimate`, READ
 
 Full detail: [fpga.md](fpga.md#tokens-in-logits-out).
 
+## Why it is all digital
+
+Taalas stores weights as fixed bits in mask ROM and metal wiring; the arithmetic is ordinary digital logic. This repo is the same: SystemVerilog, Verilator, then Yosys / OpenROAD / nextpnr. There is no analog in-memory compute and no SPICE or transistor-level sim (those belong to designs like Mythic or IBM). Quartus is not used: it is Intel/Altera's FPGA tool, and the FPGA targets here are Lattice ECP5 and Xilinx 7-series. See [decisions.md](decisions.md) ADR-014.
+
 ## Mapping to Taalas
 
-Shared idea: weights are physical structure, not memory fetched at run time, so there is no external-memory bandwidth bound and no multipliers for ternary weights. Differences: Taalas' product is a proprietary advanced-node chip for large LLMs (public claims only, unverified here); this is a 130 nm / FPGA proof at 0.66 M weights. Ankhdjet's estimate for BitNet b1.58 2B on `sky130_v4` is 13,981 mm^2, far past the estimator budget (README), so full-size at 130 nm is not realistic. Closeness to Taalas drove: mask ROM over SRAM, full digital flow through P&R, one codebase ([decisions.md](decisions.md) ADR-001, ADR-002).
+Shared idea, taken from the research in [history.md](history.md#phase-0-origin-research-and-the-stack-choice-01310206): weights are physical structure, not values fetched from off-chip memory at run time. That removes an external-memory bandwidth bound. For ternary weights there are also no multipliers.
+
+Public claims about Taalas itself (Llama 3.1 8B etched into mask ROM, about 17k tok/s, a reported AMD acquisition in August 2026) come from the owner's prior AI Mode chat that started this workstream. They were not independently verified here.
+
+Differences that were called out when Ankhdjet was chosen: Taalas hardwires a higher-precision Llama; this repo hardwires a ternary BitNet-style model, which is what fits open tools and the free SKY130 130 nm process. Ankhdjet's estimate for BitNet b1.58 2B on `sky130_v4` is 13,981 mm², far past the estimator budget (README), so a 2B-class chip at 130 nm is not realistic. The surveyed FPGA projects (MiniTaalas, kev-gpt) keep weights in BRAM or LUTs rather than ASIC mask ROM, which is why they were not the primary codebase. Closeness to Taalas drove: mask ROM over SRAM, a full digital flow through P&R, and one codebase ([decisions.md](decisions.md) ADR-001, ADR-002).

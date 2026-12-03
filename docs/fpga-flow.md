@@ -35,7 +35,9 @@ Run heavy ones detached: `setsid nohup /usr/bin/time -v -o ... fpga/run_box_buil
 | tile local, combo / acc split / pipe | 25F, 0.6 | 72.45 / 69.86 / 95.1 MHz | n/a |
 | `proj_ctrl` pipelined | 45F, `PIPE=1 fpga/run_fpga.sh proj 45k 100` | **no result**: nextpnr stopped (exit 143) at iteration ~898,000 with ~20k overused wires | `.time` shows 8:51:18 wall, 12.38 GB peak |
 | full model synth | xc7a200t, Yosys 0.33 | 124,966 LUT (92.8%), 20,480 LUT6_2, 53,720 FF, 164 RAMB36 + 13 RAMB18, 70 DSP | Yosys 7:21.78, 4.19 GB |
-| openXC7 install | Nix | success, exit 0 (2026-12-03 23:36 IST) | 7:27, 6.40 GB |
-| full model P&R + bitstream | xc7a200t, nextpnr-xilinx | **not run**: step died in 0.12 s on missing numpy (2026-12-03 23:44 IST) | n/a |
+| openXC7 install (first) | Nix | success, exit 0 (2026-12-03 23:36 IST); `env/openxc7.sh` and `chipdb-xc7a200t.bin` | 7:27, 6.40 GB |
+| openXC7 install (relaunch) | Nix | **fail**, exit 1 in 0.01 s at 23:49 IST: `sudo: nix: command not found` (L-18). Previous install left in place | n/a |
+| full model P&R attempt 1 | xc7a200t | **did not start**: 23:44 IST, 0.12 s, missing numpy (L-10) | n/a |
+| full model synth + P&R attempt 2 | xc7a200t, Yosys 0.62 then nextpnr-xilinx | **in progress 23:49 IST–**: numpy fixed (`76af246`); `gen_model.py` emitted 320 macros; Yosys 0.62 synthesizing as of 23:52 IST. P&R not started. Published cell counts remain the Yosys 0.33 synth | started; not finished |
 
 JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.json`. Unconstrained I/O, no board; fmax is nextpnr's report at the given target with timing failure allowed, not a sweep. `fpga/constraints/chip.xdc` is a 20 ns clock only.
