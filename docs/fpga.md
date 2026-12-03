@@ -10,7 +10,7 @@ The ECP5 builds place the ASIC controllers (`cirom_grid_ctrl`, `cirom_dig_ctrl`)
 
 Option A is the one that was built: Yosys `synth_xilinx -family xc7` targeting an Artix-7 **xc7a200t** (134,600 LUT sites, 269,200 flip-flops, 365 RAMB36, 740 DSP48E1; those four capacities are the part datasheet, not a measurement of this run).
 
-The synthesis cell count fits that part. A Kintex part and a split across several ECP5-85F were left unused because this count fits one device. A place-and-route attempt on the box (PID 1077712, 2026-12-03 23:55 IST) failed before routing. The operating notes, the pin file, and the relaunch command are in [fpga-flow.md](fpga-flow.md). There is no bitstream and no fmax for the full model.
+The synthesis cell count fits that part. A Kintex part and a split across several ECP5-85F were left unused because this count fits one device. Two box place-and-route attempts have failed before a route: PID 1077712 at 2026-12-03 23:55 IST, and the 2026-12-04 00:30 IST run, whose IO-buffered synth finished and whose `chip.json` is truncated. Counts from that second Yosys log are in [fpga-flow.md](fpga-flow.md). There is no bitstream and no fmax for the full model.
 
 ## Weight packing
 
@@ -130,7 +130,7 @@ No block uses block RAM. A 25 MHz target passes on the published slice run. The 
 
 ## Limits
 
-- The full model fits an xc7a200t at synthesis (124,966 of 134,600 LUT sites, Yosys 0.33, `-noiopad`). The 2026-12-03 place-and-route attempt failed before a route (see [fpga-flow.md](fpga-flow.md)). There is no bitstream and no fmax. 92.8% plus the macro mux can still fail to pack.
+- The full model fits an xc7a200t at synthesis (124,966 of 134,600 LUT sites, Yosys 0.33, `-noiopad`). The 2026-12-03 place-and-route attempt failed before a route, and the 2026-12-04 00:30 IST synth finished with a truncated `chip.json` (see [fpga-flow.md](fpga-flow.md)). There is no bitstream and no fmax. 92.8% plus the macro mux can still fail to pack. The Yosys 0.62 IO-buffered log counted 130,044 LUT sites.
 - `chip_top_fpga` contains the Q16.16 math. The SKY130 fabric is still the ternary matmul only.
 - The ECP5 block rows use one rolled chunk. Bit-exact text is `make fpga-test` and the ASIC `make sim` run.
 - The local 0.6 fmax table and the published 0.8 bitstream table are different tools. Read them separately.

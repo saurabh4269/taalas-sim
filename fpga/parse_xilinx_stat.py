@@ -141,10 +141,37 @@ def _json_matches_log(out):
     return -60 <= delta <= 7200
 
 
+def check_netlist(path):
+    """A Yosys write_json that dies mid-buffer still exits 0. Reject that file."""
+    p = Path(path)
+    if not p.is_file():
+        return False, f"{p} is missing"
+    size = p.stat().st_size
+    if size < 2:
+        return False, f"{p} is empty ({size} bytes)"
+    with p.open("rb") as f:
+        if f.read(1) != b"{":
+            return False, f"{p} does not start with '{{'"
+        f.seek(max(0, size - 4096))
+        tail = f.read().rstrip()
+    if not tail.endswith(b"}"):
+        end = tail[-24:]
+        return False, (
+            f"{p} is truncated ({size} bytes, ends with {end!r}, "
+            "not a closing brace)"
+        )
+    try:
+        with p.open() as f:
+            json.load(f)
+    except json.JSONDecodeError as exc:
+        return False, f"{p} is not valid JSON ({exc})"
+    return True, f"{p} ok ({size} bytes)"
+
+
 def load_cells(out):
     out = Path(out)
     stat_json = out / "stat.json"
-    if _json_matches_log(out):
+    if stat_json.is_file() and stat_json.stat().st_size > 0 and _json_matches_log(out):
         try:
             obj = json.loads(stat_json.read_text(errors="replace"))
         except json.JSONDecodeError:
@@ -339,6 +366,19 @@ Yosys 0.62 (git sha1 def)
             got = summarize(log.parent, Path("/tmp/fpga_full_synth_check.json"))
             want = json.loads(published.read_text())
             assert got == want, "0.33 summary drifted from results/fpga_full_synth.json"
+
+    ok_path = Path("/tmp/netlist_ok.json")
+    bad_path = Path("/tmp/netlist_bad.json")
+    ok_path.write_text('{"modules": {"t": {}}}\n')
+    # Same shape as the 00:30 IST chip.json: cut off inside a string, size a
+    # multiple of the 4096-byte stdio buffer only when the writer stops there.
+    bad_path.write_text('{"modules": {"t": {"attributes": {"src": "lut_map.v:1')
+    ok, msg = check_netlist(ok_path)
+    assert ok, msg
+    ok, msg = check_netlist(bad_path)
+    assert not ok and "truncated" in msg, msg
+    ok, msg = check_netlist(Path("/tmp/netlist_missing.json"))
+    assert not ok and "missing" in msg, msg
     print("parse_xilinx_stat self-test ok")
 
 
@@ -346,6 +386,10 @@ def main(argv):
     if len(argv) >= 2 and argv[1] == "--self-test":
         _self_test()
         return 0
+    if len(argv) >= 3 and argv[1] == "--check-netlist":
+        ok, msg = check_netlist(argv[2])
+        print(msg)
+        return 0 if ok else 1
     if len(argv) < 3:
         raise SystemExit("usage: parse_xilinx_stat.py OUT DEST [top] [iopad|noiopad]")
     top = argv[3] if len(argv) > 3 and argv[3] not in ("-", "") else None

@@ -23,9 +23,11 @@ fpga/run_box_builds.sh                    # driver: install then xc7a200t_full, 
 make fpga-test                            # Verilator of chip_top_fpga, needs make compile
 ```
 
-`fpga/run_full.sh pnr` writes `results/fpga_full_pnr_synth.json`. The area number stays in `results/fpga_full_synth.json`. `REUSE_SYNTH=1` reuses `chip.json` only when `runs/fpga/full/synth.stamp` matches the top and the IO-buffer choice. A `-noiopad` netlist is never reused for P&R.
+`fpga/run_full.sh pnr` writes `results/fpga_full_pnr_synth.json` from `yosys.log`. The area number stays in `results/fpga_full_synth.json`. `REUSE_SYNTH=1` reuses `chip.json` only when `runs/fpga/full/synth.stamp` is `chip_top_fpga_io iopad` and `python3` can `json.load` the file. A `-noiopad` netlist is never reused. A file that does not end with `}` is not stamped.
 
-Run heavy ones detached: `setsid nohup /usr/bin/time -v -o ... fpga/run_box_builds.sh &` ([../AGENTS.md](../AGENTS.md)). Scripts need `numpy`: `gen_model.py` imports `model.reference`; the Nix devshell Python has none, so set `PYTHON` to a venv python (see [status.md](status.md)).
+Before `write_json`, the script runs `hierarchy -purge_lib` and `setattr -unset src`, then `write_json -compat-int` (and `-noscopeinfo` when that Yosys lists it). The partial file is `runs/fpga/full/chip.json.partial` until it parses. An empty `yosys.time` or `stat.json` is a warning; the step follows the Yosys log. Status lines go to `runs/fpga/full/status.log`. The driver also writes `runs/fpga/step_*.log` (line-buffered) and copies it to `logs/` after the step. Nothing in these scripts stops a log at 4,096 bytes.
+
+Run heavy ones detached. For the resynth, do not wrap the script in `/usr/bin/time` (see [status.md](status.md#next-steps)). Scripts need `numpy`: `gen_model.py` imports `model.reference`; the Nix devshell Python has none, so set `PYTHON` to a venv python (see [status.md](status.md)).
 
 ## P&R pins
 
@@ -55,6 +57,7 @@ The clock constraint is 11.111 ns, the EMCCLK period from that table, not a meas
 | openXC7 install (relaunch) | Nix | **fail**, exit 1 in 0.01 s at 23:49 IST: `sudo: nix: command not found` (L-18). Previous install left in place | n/a |
 | full model P&R attempt 1 | xc7a200t | **did not start**: 23:44 IST, 0.12 s, missing numpy (L-10) | n/a |
 | full model synth + P&R attempt 2 | xc7a200t, Yosys 0.62, nextpnr-xilinx, PID 1077712 | **failed** 2026-12-03 23:55 IST (`ALL_DONE`). Install step exit 1 in 0.01 s (`sudo nix`, L-18). Synth ran; the summary printed all zeros (`fits_lut` null) because that parser did not read Yosys 0.62 stat (L-25). That zero row is not a measurement and was not committed. nextpnr: `IO port 'dbg_cyc[30]' is missing an IO buffer` (L-24). No route, no fmax, no bitstream | wall time of the Yosys 0.62 run was not recorded here |
-| full model P&R retry | `chip_top_fpga_io`, IO buffers on, AC701 FBG676 pins | **not run**. Code is in the tree. Relaunch command is in [status.md](status.md#next-steps) | n/a |
+| full model P&R retry | `chip_top_fpga_io`, Yosys 0.62, IO buffers on | **synth finished, place did not.** 2026-12-04 00:18–00:30 IST, exit 1. Log counts: 130,044 LUT sites (96.6%), 20,480 LUT6_2, IBUF 3, OBUF 1, flip-flops about 53,725, 164 RAMB36 + 13 RAMB18, 70 DSP, `fits_lut` true. Peak 2,680 MB, 840 warnings. `chip.json` truncated at 319,057,920 bytes. nextpnr not started; a manual start reported `unexpected end of input` (L-26, L-27) | Yosys wall not in `.time` (that file is empty) |
+| full model P&R resynth | same top, purged sim library, validated JSON | **not run** on this VM. Box command is in [status.md](status.md#next-steps) | n/a |
 
 JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.json`. ECP5 fmax is nextpnr's report at the given target with timing failure allowed, not a sweep. The xc7a200t full model has no fmax.

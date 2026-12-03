@@ -114,7 +114,7 @@ Full-chip area stays the `ankhdjet estimate` table above. Three hundred and twen
 
 Two flows. The tables, the fmax comparison, and the limits are in [docs/fpga.md](docs/fpga.md).
 
-The whole model is `chip_top_fpga`: all 320 compiled macros, packed 32 ternary weights per `LUT6_2`, plus Q16.16 attention, RMSNorm, RoPE, and the squared ReLU so tokens in and logits out match the fixed-point twin. Yosys `synth_xilinx -noiopad` maps it to 124,966 of 134,600 LUT sites on an xc7a200t (92.8%). That is synthesis. Place-and-route uses `chip_top_fpga_io` (clock, reset, UART) with IO buffers, on a machine that has `nextpnr-xilinx` and a chipdb. This VM does not. The 2026-12-03 box attempt failed before a route; see [docs/fpga-flow.md](docs/fpga-flow.md).
+The whole model is `chip_top_fpga`: all 320 compiled macros, packed 32 ternary weights per `LUT6_2`, plus Q16.16 attention, RMSNorm, RoPE, and the squared ReLU so tokens in and logits out match the fixed-point twin. Yosys `synth_xilinx -noiopad` maps it to 124,966 of 134,600 LUT sites on an xc7a200t (92.8%). That is synthesis. Place-and-route uses `chip_top_fpga_io` (clock, reset, UART) with IO buffers, on a machine that has `nextpnr-xilinx` and a chipdb. This VM does not. The 2026-12-03 and 2026-12-04 box attempts failed before a route; the later synth finished and its JSON netlist is truncated. See [docs/fpga-flow.md](docs/fpga-flow.md).
 
 ```bash
 fpga/run_full.sh

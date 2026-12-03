@@ -4,6 +4,12 @@
 # Do not synth with -noiopad and then reuse that json: nextpnr-xilinx
 # rejects every top-level port that has no IBUF/OBUF.
 set -euo pipefail
+# Line-buffer this process and its children. A redirect to a file is fully
+# buffered otherwise, and the 00:30 IST step log stopped at one 4096-byte block.
+if [ -z "${TAALAS_LINEBUF:-}" ] && command -v stdbuf >/dev/null 2>&1; then
+  export TAALAS_LINEBUF=1
+  exec stdbuf -oL -eL "$0" "$@"
+fi
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 # LibreLane's env/eda.sh puts a Nix python without numpy/safetensors/ankhdjet
@@ -51,7 +57,7 @@ command -v nextpnr-xilinx
 : "${CHIPDB:?CHIPDB unset}"
 test -f "$CHIPDB"
 export CHIPDB YOSYS_XILINX_CELLS CELLS
-echo "starting pnr (resynth with IO buffers) CHIPDB=$CHIPDB cells=$CELLS"
+echo "starting pnr (resynth with IO buffers; a truncated chip.json is not reused) CHIPDB=$CHIPDB cells=$CELLS"
 "$ROOT/fpga/run_full.sh" pnr
 
 O=$ROOT/runs/fpga/full

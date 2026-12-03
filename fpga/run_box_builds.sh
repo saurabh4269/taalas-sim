@@ -24,11 +24,27 @@ P
 }
 step(){
   local n=$1; shift
-  echo "== $n $(date)"
-  /usr/bin/time -v -o "$LOGS/fpga_$n.time" "$@" > "$LOGS/fpga_$n.log" 2>&1
-  local rc=$?
-  echo "$n exit $rc"
-  rec "$n" "$rc" "$LOGS/fpga_$n.log"
+  # The step log lives under runs/ and is line-buffered. The 00:30 IST
+  # logs/fpga_xc7a200t_full.log stopped at exactly 4096 bytes (one stdio
+  # block). These scripts do not cap it; a copy is still written to logs/
+  # after the step so a truncated live file is not the only record.
+  local runlog="$ROOT/runs/fpga/step_${n}.log"
+  mkdir -p "$ROOT/runs/fpga"
+  echo "== $n $(date)" | tee -a "$ROOT/runs/fpga/status.log"
+  local rc=0
+  if command -v stdbuf >/dev/null 2>&1; then
+    /usr/bin/time -v -o "$LOGS/fpga_$n.time" stdbuf -oL -eL "$@" > "$runlog" 2>&1
+    rc=$?
+  else
+    /usr/bin/time -v -o "$LOGS/fpga_$n.time" "$@" > "$runlog" 2>&1
+    rc=$?
+  fi
+  cp -f "$runlog" "$LOGS/fpga_$n.log" 2>/dev/null || true
+  if [ ! -s "$LOGS/fpga_$n.time" ]; then
+    echo "warning: $LOGS/fpga_$n.time is empty (exit $rc); step log is $runlog" | tee -a "$ROOT/runs/fpga/status.log"
+  fi
+  echo "$n exit $rc" | tee -a "$ROOT/runs/fpga/status.log"
+  rec "$n" "$rc" "$runlog"
   return 0
 }
 cd "$ROOT"

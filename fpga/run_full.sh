@@ -10,11 +10,18 @@
 # -noiopad skips IBUF/OBUF. nextpnr-xilinx then errors with
 # "IO port '...' is missing an IO buffer". The pnr mode therefore
 # resynthesizes without -noiopad and will not reuse a -noiopad netlist.
+# A chip.json that does not parse is not stamped and is not reused.
 # Place-and-route needs nextpnr-xilinx and a chipdb. This VM has neither.
 #
 # The packed ROM is weight_rom_lut.sv (one LUT6_2 per 32 ternary weights).
 # Verilator uses weight_rom_mem.sv instead; do not pass both.
 set -euo pipefail
+# Line-buffer this process and its children. A redirect to a file is fully
+# buffered otherwise, and the 00:30 IST step log stopped at one 4096-byte block.
+if [ -z "${TAALAS_LINEBUF:-}" ] && command -v stdbuf >/dev/null 2>&1; then
+  export TAALAS_LINEBUF=1
+  exec stdbuf -oL -eL "$0" "$@"
+fi
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$HERE/..
 MODE=${1:-synth}
@@ -44,8 +51,59 @@ else
   DEST=$ROOT/results/fpga_full_synth.json
 fi
 STAMP="$TOP $PADSTAMP"
+PARTIAL=$OUT/chip.json.partial
+
+note() {
+  # stderr, so a command substitution never swallows the line.
+  printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$OUT/status.log" >&2
+}
+
+# /usr/bin/time -v -o opens the file at the start and writes it at the end.
+# On the 00:30 IST run the .time files stayed empty and, under set -e, that
+# non-zero status aborted the script after a successful yosys. An empty time
+# file is a warning. Yosys success is the log, not the time file.
+run_timed() {
+  local tfile=$1
+  shift
+  local rc=0
+  set +e
+  if [ -x /usr/bin/time ]; then
+    if command -v stdbuf >/dev/null 2>&1; then
+      /usr/bin/time -v -o "$tfile" stdbuf -oL -eL "$@"
+    else
+      /usr/bin/time -v -o "$tfile" "$@"
+    fi
+    rc=$?
+  else
+    "$@"
+    rc=$?
+  fi
+  set -e
+  if [ ! -s "$tfile" ]; then
+    note "warning: $tfile is empty (wrapper exit $rc); continuing from the tool log"
+  fi
+  TIMED_RC=$rc
+}
+
+netlist_ok() {
+  local msg rc
+  set +e
+  msg=$("$PY" "$HERE/parse_xilinx_stat.py" --check-netlist "$1" 2>&1)
+  rc=$?
+  set -e
+  note "$msg"
+  return "$rc"
+}
 
 if [ "$MODE" = "synth" ] || [ "$MODE" = "pnr" ]; then
+  JSON_FLAGS="-compat-int"
+  # -noscopeinfo exists on Yosys 0.62 and is absent on 0.33. $scopeinfo
+  # cells are not placeable primitives.
+  if yosys -p 'help write_json' 2>/dev/null | grep -q -- '-noscopeinfo'; then
+    JSON_FLAGS="$JSON_FLAGS -noscopeinfo"
+  fi
+  note "write_json flags: $JSON_FLAGS"
+
 cat > "$OUT/synth.ys" <<EOF
 read_verilog -lib $CELLS
 read_verilog -I $HERE/rtl -I $HERE/gen -sv \\
@@ -57,20 +115,52 @@ read_verilog -I $HERE/rtl -I $HERE/gen -sv \\
   $HERE/gen/weight_rom_lut.sv
 hierarchy -check -top $TOP
 synth_xilinx -top $TOP -family xc7 $PADFLAG
-tee -o $OUT/stat.json stat -json
+# Drop unused cells_sim.v blackboxes. write_json otherwise dumps that
+# library, and src attributes point at lut_map.v (where the 00:30 IST
+# chip.json was cut off).
+hierarchy -check -top $TOP -purge_lib
+setattr -mod -unset src
+setattr -unset src
 stat
-write_json $OUT/chip.json
+write_json $JSON_FLAGS $PARTIAL
 EOF
 
   HAVE=$(cat "$OUT/synth.stamp" 2>/dev/null || true)
-  if [ "${REUSE_SYNTH:-0}" = 1 ] && [ -f "$OUT/chip.json" ] && [ "$HAVE" = "$STAMP" ]; then
-    echo "reusing $OUT/chip.json ($STAMP)"
+  if [ "${REUSE_SYNTH:-0}" = 1 ] && [ "$HAVE" = "$STAMP" ] && netlist_ok "$OUT/chip.json"; then
+    note "reusing $OUT/chip.json ($STAMP)"
   else
     if [ "${REUSE_SYNTH:-0}" = 1 ]; then
-      echo "not reusing $OUT/chip.json (stamp '${HAVE:-none}' != '$STAMP'); resynthesizing"
+      note "not reusing $OUT/chip.json (stamp '${HAVE:-none}' != '$STAMP', or the file does not parse); resynthesizing"
     fi
-    /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
-    printf '%s\n' "$STAMP" > "$OUT/synth.stamp"
+    rm -f "$OUT/synth.stamp" "$PARTIAL" "$OUT/yosys.log"
+    if [ -e "$OUT/stat.json" ] && [ ! -s "$OUT/stat.json" ]; then
+      rm -f "$OUT/stat.json"
+    fi
+    run_timed "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+    yrc=$TIMED_RC
+    if [ ! -f "$OUT/yosys.log" ] || ! grep -q "End of script" "$OUT/yosys.log"; then
+      note "yosys did not finish (wrapper exit ${yrc:-unknown})"
+      exit 1
+    fi
+    if grep -q '^ERROR:' "$OUT/yosys.log"; then
+      note "yosys log contains ERROR (wrapper exit ${yrc:-unknown})"
+      exit 1
+    fi
+    if [ "${yrc:-1}" -ne 0 ]; then
+      note "warning: yosys wrapper exit $yrc but the log finished with no ERROR; continuing"
+    fi
+    if [ -e "$OUT/stat.json" ] && [ ! -s "$OUT/stat.json" ]; then
+      note "warning: stat.json is empty; cell counts come from yosys.log"
+    fi
+    if ! netlist_ok "$PARTIAL"; then
+      note "refusing to stamp or place a truncated netlist"
+      exit 1
+    fi
+    mv "$PARTIAL" "$OUT/chip.json"
+    stamp_tmp=$(mktemp "$OUT/synth.stamp.XXXXXX")
+    printf '%s\n' "$STAMP" > "$stamp_tmp"
+    mv "$stamp_tmp" "$OUT/synth.stamp"
+    note "stamped $STAMP"
   fi
 fi
 
@@ -101,7 +191,12 @@ if [ -z "${CHIPDB:-}" ] || [ ! -f "$CHIPDB" ]; then
   echo "set CHIPDB to the xc7a200t chipdb file" >&2
   exit 2
 fi
-/usr/bin/time -v -o "$OUT/nextpnr.time" nextpnr-xilinx \
+if ! netlist_ok "$OUT/chip.json"; then
+  note "not starting nextpnr"
+  exit 1
+fi
+note "starting nextpnr-xilinx"
+run_timed "$OUT/nextpnr.time" nextpnr-xilinx \
   --chipdb "$CHIPDB" \
   --xdc "$HERE/constraints/chip.xdc" \
   --json "$OUT/chip.json" \
@@ -109,4 +204,8 @@ fi
   --write "$OUT/chip_routed.json" \
   --timing-allow-fail \
   -l "$OUT/nextpnr.log"
-echo "routed log $OUT/nextpnr.log"
+nrc=$TIMED_RC
+note "nextpnr wrapper exit ${nrc:-unknown}; log $OUT/nextpnr.log"
+if [ "${nrc:-1}" -ne 0 ]; then
+  exit "$nrc"
+fi
