@@ -97,3 +97,8 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - The swapfile was removed at 01:40 IST. `/workspace` had about 22 GB free after that.
 - The shrink, not yet packed: `quant_one`, `deq_q`, the softmax weight, and both sqrt divisions go through `q16_div` instead of a combinational `/`. Weight `LUT6_2.I5` is a kept `VCC`. `fpga/run_xc7_box.sh pack` resynthesizes and runs `nextpnr --pack-only`, then stops. Place is a separate command, and only if that utilisation is under 100%. ASIC RTL and the ECP5 results are unchanged. No nextpnr-xilinx was run for this change (this VM does not have it).
 - **2026-12-04 02:11 IST.** Sequential-divider pack (`1a488c3`) finished in about 6 minutes: SLICE_LUTX 100,787 / 134,600 (74.9%), FF 20%, RAMB36 44%, DSP 7%. Place-and-route of that netlist started 02:40 IST with `REUSE_SYNTH=1`.
+
+## Phase 8: merge-on-green (2026-12-04 03:02 IST)
+
+- 03:02 IST: PR #1 merged into `main` (`1ace2a8`). Branch `cursor/ternary-mask-rom-asic-1e3b` stayed. [ADR-026](decisions.md): push that branch, open or reuse a pull request into `main`, merge with a merge commit once CI is green, and leave the branch in place, because the box builds run from it.
+- Place-and-route started at 02:40 IST is still running. This change does not edit `fpga/`.
