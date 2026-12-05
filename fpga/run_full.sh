@@ -10,11 +10,22 @@
 #                               # same synth, then nextpnr --pack-only.
 #                               # Prints SLICE_LUTX and stops. Does not place.
 #
+#   LAYERS=1 fpga/run_full.sh pnr
+#                               # first layer only (80 of 320 macros), written
+#                               # under runs/fpga/slice1. Not the 4-layer model.
+#
+# PLACER is sa, heap, or static (nextpnr 1.0.0). Default is static.
+# PN_TIMEOUT (default 10h) is a GNU timeout around nextpnr. Exit 124 is a
+# failed step, logged in status.log and nextpnr.log. Heap also gets
+# --placer-heap-cell-placement-timeout (PLACER_HEAP_TIMEOUT, default
+# 300000) so the attempt cap cannot be 2147483646. -v is always on.
+# NEXTPNR_DEBUG=placer|router|all adds the matching debug flag.
+#
 # -noiopad skips IBUF/OBUF. nextpnr-xilinx then errors with
 # "IO port '...' is missing an IO buffer". The pnr mode therefore
 # resynthesizes without -noiopad and will not reuse a -noiopad netlist.
 # A chip.json that does not parse is not stamped and is not reused.
-# Place-and-route needs nextpnr-xilinx and a chipdb. This VM has neither.
+# Place-and-route needs nextpnr-xilinx and a chipdb on PATH.
 #
 # The packed ROM is weight_rom_lut.sv (one LUT6_2 per 32 ternary weights).
 # Verilator uses weight_rom_mem.sv instead; do not pass both.
@@ -32,12 +43,59 @@ case "$MODE" in
   synth|stat|pnr|pack) ;;
   *) echo "unknown mode: $MODE" >&2; exit 2 ;;
 esac
-OUT=$ROOT/runs/fpga/full
+PLACER=${PLACER:-static}
+case "$PLACER" in
+  sa|heap|static) ;;
+  *) echo "PLACER must be sa, heap, or static (nextpnr 1.0.0). got: $PLACER" >&2; exit 2 ;;
+esac
+PN_TIMEOUT=${PN_TIMEOUT:-10h}
+if [ -z "$PN_TIMEOUT" ]; then
+  echo "PN_TIMEOUT is empty" >&2
+  exit 2
+fi
+PLACER_HEAP_TIMEOUT=${PLACER_HEAP_TIMEOUT:-300000}
+if ! [[ "$PLACER_HEAP_TIMEOUT" =~ ^[0-9]+$ ]]; then
+  echo "PLACER_HEAP_TIMEOUT must be a non-negative integer" >&2
+  exit 2
+fi
+case "${NEXTPNR_DEBUG:-}" in
+  ""|placer|router|all) ;;
+  *) echo "NEXTPNR_DEBUG must be placer, router, or all" >&2; exit 2 ;;
+esac
+# synth and stat always describe the 4-layer model. A slice must not
+# overwrite runs/fpga/full, which is the netlist the full run reuses.
+if [ "$MODE" = synth ] || [ "$MODE" = stat ]; then
+  LAYERS=4
+else
+  LAYERS=${LAYERS:-4}
+fi
+case "$LAYERS" in
+  1|2|3|4) ;;
+  *) echo "LAYERS must be 1, 2, 3, or 4" >&2; exit 2 ;;
+esac
+if [ "$MODE" = synth ]; then
+  FPGA_RUN=full
+elif [ "$LAYERS" = 4 ]; then
+  FPGA_RUN=${FPGA_RUN:-full}
+else
+  if [ "${FPGA_RUN:-}" = full ]; then
+    echo "LAYERS=$LAYERS must not write runs/fpga/full" >&2
+    exit 2
+  fi
+  FPGA_RUN=${FPGA_RUN:-slice${LAYERS}}
+fi
+OUT=$ROOT/runs/fpga/$FPGA_RUN
 mkdir -p "$OUT" "$ROOT/results"
 PY=${PYTHON:-$ROOT/.venv/bin/python}
 if [ ! -x "$PY" ]; then PY=python3; fi
+ROM_SV=$HERE/gen/weight_rom_lut.sv
 if [ "$MODE" != "stat" ]; then
-"$PY" "$HERE/gen_model.py" --lut
+  if [ "$LAYERS" = 4 ]; then
+    "$PY" "$HERE/gen_model.py" --lut
+  else
+    ROM_SV=$OUT/weight_rom_lut.sv
+    "$PY" "$HERE/gen_model.py" --lut --layers "$LAYERS" --lut-out "$ROM_SV"
+  fi
 fi
 
 CELLS=${YOSYS_XILINX_CELLS:-/usr/share/yosys/xilinx/cells_sim.v}
@@ -51,11 +109,21 @@ if [ "$MODE" = "pnr" ] || [ "$MODE" = "pack" ]; then
   PADFLAG=""
   # seqdiv: the Q16 dividers are sequential. An older stamp must not
   # reuse the 01:37 IST netlist (208% SLICE_LUTX).
-  PADSTAMP=iopad-seqdiv
-  if [ "$MODE" = "pack" ]; then
-    DEST=$ROOT/results/fpga_full_shrunk_synth.json
+  if [ "$LAYERS" = 4 ]; then
+    PADSTAMP=iopad-seqdiv
   else
-    DEST=$ROOT/results/fpga_full_pnr_synth.json
+    PADSTAMP="iopad-seqdiv-L${LAYERS}"
+  fi
+  if [ "$LAYERS" = 4 ]; then
+    if [ "$MODE" = "pack" ]; then
+      DEST=$ROOT/results/fpga_full_shrunk_synth.json
+    else
+      DEST=$ROOT/results/fpga_full_pnr_synth.json
+    fi
+  elif [ "$MODE" = "pack" ]; then
+    DEST=$ROOT/results/fpga_slice${LAYERS}_synth.json
+  else
+    DEST=$ROOT/results/fpga_slice${LAYERS}_pnr_synth.json
   fi
 else
   TOP=chip_top_fpga
@@ -98,6 +166,68 @@ run_timed() {
   TIMED_RC=$rc
 }
 
+HEARTBEAT_PID=
+start_heartbeat() {
+  stop_heartbeat
+  (
+    while true; do
+      sleep 300
+      note "nextpnr still running placer=$PLACER cap=$PN_TIMEOUT layers=$LAYERS"
+    done
+  ) &
+  HEARTBEAT_PID=$!
+}
+stop_heartbeat() {
+  if [ -n "${HEARTBEAT_PID:-}" ]; then
+    pkill -P "$HEARTBEAT_PID" 2>/dev/null || true
+    kill "$HEARTBEAT_PID" 2>/dev/null || true
+    HEARTBEAT_PID=
+  fi
+}
+trap 'stop_heartbeat' EXIT
+
+# One nextpnr invocation. "$@" is extra nextpnr arguments (--pack-only,
+# --fasm, ...). The wall-clock cap is outside nextpnr so a silent HeAP
+# legalisation still ends. Exit 124 is written into the log as a failure.
+run_nextpnr() {
+  local -a np wrapped
+  np=(nextpnr-xilinx
+    --chipdb "$CHIPDB"
+    --xdc "$HERE/constraints/chip.xdc"
+    --json "$OUT/chip.json"
+    --placer "$PLACER"
+    -v
+    -l "$OUT/nextpnr.log")
+  if [ "$PLACER" = heap ]; then
+    np+=(--placer-heap-cell-placement-timeout "$PLACER_HEAP_TIMEOUT")
+    if [ "$PLACER_HEAP_TIMEOUT" -gt 0 ] && [ "$PLACER_HEAP_TIMEOUT" -lt 1000 ]; then
+      note "warning: PLACER_HEAP_TIMEOUT=$PLACER_HEAP_TIMEOUT is the class of divisor that prints max attempts 2147483646. The ${PN_TIMEOUT} cap still applies."
+    fi
+  fi
+  case "${NEXTPNR_DEBUG:-}" in
+    placer) np+=(--debug-placer) ;;
+    router) np+=(--debug-router) ;;
+    all) np+=(--debug) ;;
+  esac
+  np+=("$@")
+  if command -v timeout >/dev/null 2>&1; then
+    wrapped=(timeout -k 60s "$PN_TIMEOUT" "${np[@]}")
+  else
+    note "warning: GNU timeout is not installed; nextpnr has no ${PN_TIMEOUT} wall-clock cap"
+    wrapped=("${np[@]}")
+  fi
+  note "nextpnr placer=$PLACER timeout=$PN_TIMEOUT layers=$LAYERS run=$FPGA_RUN"
+  start_heartbeat
+  run_timed "$OUT/nextpnr.time" "${wrapped[@]}"
+  stop_heartbeat
+  if [ "${TIMED_RC:-1}" -eq 124 ]; then
+    local msg="nextpnr hit the ${PN_TIMEOUT} wall-clock cap and was stopped (GNU timeout exit 124). This step did not finish. There is no bitstream from this step."
+    printf '%s\n' "$msg" >> "$OUT/nextpnr.log"
+    note "$msg"
+    exit 1
+  fi
+}
+
 netlist_ok() {
   local msg rc
   set +e
@@ -118,8 +248,14 @@ if [ "$MODE" = "synth" ] || [ "$MODE" = "pnr" ] || [ "$MODE" = "pack" ]; then
     JSON_FLAGS="$JSON_FLAGS -noscopeinfo"
   fi
   note "write_json flags: $JSON_FLAGS"
+  if [ "$LAYERS" = 4 ]; then
+    DEFINE_LINE=""
+  else
+    DEFINE_LINE="verilog_defines -DFPGA_LAYERS=$LAYERS"
+  fi
 
 cat > "$OUT/synth.ys" <<EOF
+${DEFINE_LINE:-}
 read_verilog -lib $CELLS
 read_verilog -I $HERE/rtl -I $HERE/gen -sv \\
   $HERE/rtl/q16_div.sv \\
@@ -128,7 +264,7 @@ read_verilog -I $HERE/rtl -I $HERE/gen -sv \\
   $HERE/rtl/chip_core.sv \\
   $HERE/rtl/chip_top_fpga.sv \\
   $HERE/rtl/chip_top_fpga_io.sv \\
-  $HERE/gen/weight_rom_lut.sv
+  $ROM_SV
 hierarchy -check -top $TOP
 synth_xilinx -top $TOP -family xc7 $PADFLAG
 # Drop unused cells_sim.v blackboxes. write_json otherwise dumps that
@@ -202,12 +338,7 @@ if [ "$MODE" = "pack" ]; then
     exit 1
   fi
   note "starting nextpnr-xilinx --pack-only (no place)"
-  run_timed "$OUT/nextpnr.time" nextpnr-xilinx \
-    --chipdb "$CHIPDB" \
-    --xdc "$HERE/constraints/chip.xdc" \
-    --json "$OUT/chip.json" \
-    --pack-only \
-    -l "$OUT/nextpnr.log"
+  run_nextpnr --pack-only
   nrc=$TIMED_RC
   note "nextpnr wrapper exit ${nrc:-unknown}; log $OUT/nextpnr.log"
   set +e
@@ -251,14 +382,13 @@ if ! netlist_ok "$OUT/chip.json"; then
   exit 1
 fi
 note "starting nextpnr-xilinx"
-run_timed "$OUT/nextpnr.time" nextpnr-xilinx \
-  --chipdb "$CHIPDB" \
-  --xdc "$HERE/constraints/chip.xdc" \
-  --json "$OUT/chip.json" \
+# --timing-allow-fail keeps a negative slack as a result instead of
+# aborting before the router report. The placer and the wall-clock cap
+# are run_nextpnr.
+run_nextpnr \
   --fasm "$OUT/chip.fasm" \
   --write "$OUT/chip_routed.json" \
-  --timing-allow-fail \
-  -l "$OUT/nextpnr.log"
+  --timing-allow-fail
 nrc=$TIMED_RC
 note "nextpnr wrapper exit ${nrc:-unknown}; log $OUT/nextpnr.log"
 if [ "${nrc:-1}" -ne 0 ]; then

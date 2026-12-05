@@ -102,3 +102,9 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 
 - 03:02 IST: PR #1 merged into `main` (`1ace2a8`). Branch `cursor/ternary-mask-rom-asic-1e3b` stayed. [ADR-026](decisions.md): push that branch, open or reuse a pull request into `main`, merge with a merge commit once CI is green, and leave the branch in place, because the box builds run from it.
 - Place-and-route started at 02:40 IST is still running. This change does not edit `fpga/`.
+
+## Phase 9: the 41-hour place, then a cap and a slice (2026-12-05)
+
+- The 02:40 IST full-model place (74.9% pack, `REUSE_SYNTH=1`, xc7a200tfbg676) printed `Running main analytical placer, max placement attempts per cell = 2147483646` and nothing further. It sat at 100% CPU, RSS swapped, on the 15 GB box with 8 GB swap, and was killed at 20:07 IST on 5 Dec. That cap is nextpnr 1.0.0's default HeAP divisor (L-32).
+- `PLACER` selects `sa`, `heap`, or `static` (default `static`). Heap gets a finite attempt divisor. `PN_TIMEOUT` (default 10h) stops nextpnr and logs exit 124 as a failure. `-v` is on, and the wrapper writes a status line every 5 minutes.
+- `fpga/run_xc7_box.sh slice` places the first layer (80 of 320 macros; `LAYERS=2` is 160) into `runs/fpga/sliceN`. The 4-layer stamp `chip_top_fpga_io iopad-seqdiv` is unchanged and is still the bit-exact target. A slice result is not that result. No routed fmax and no bitstream yet, for either run.

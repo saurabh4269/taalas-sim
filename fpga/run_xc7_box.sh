@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Full-model xc7a200t flow.
 #   fpga/run_xc7_box.sh pack   resynth, nextpnr --pack-only, stop after SLICE_LUTX
-#   fpga/run_xc7_box.sh        place, route, and write the bitstream
-# Place only after pack reports SLICE_LUTX under 100% (L-30, L-31).
+#   fpga/run_xc7_box.sh        place, route, and write the bitstream (4 layers)
+#   fpga/run_xc7_box.sh slice  place and route layer 0 only (80 of 320 macros)
+#   LAYERS=2 fpga/run_xc7_box.sh slice
+#                              first two layers (160 macros)
+# PLACER=sa|heap|static (default static). PN_TIMEOUT=10h stops nextpnr.
+# Place the full model only after pack reports SLICE_LUTX under 100% (L-30, L-31).
 # run_full.sh synthesizes chip_top_fpga_io with IO buffers.
 # Do not synth with -noiopad and then reuse that json: nextpnr-xilinx
 # rejects every top-level port that has no IBUF/OBUF.
@@ -66,20 +70,55 @@ if [[ "$CHIPDB" == *chipdb-xc7a200t.bin ]]; then
 fi
 test -f "$CHIPDB"
 export CHIPDB YOSYS_XILINX_CELLS CELLS
+# PLACER is sa, heap, or static. Default static. PN_TIMEOUT (default 10h)
+# stops nextpnr and logs a failure. LAYERS=1 or 2 is the slice (see slice).
+export PLACER="${PLACER:-static}"
+export PN_TIMEOUT="${PN_TIMEOUT:-10h}"
+
 MODE=${1:-pnr}
-if [ "$MODE" = "pack" ]; then
-  echo "starting pack (resynth, nextpnr --pack-only, stop after utilisation) CHIPDB=$CHIPDB cells=$CELLS"
+case "$MODE" in
+  slice)
+    export LAYERS="${2:-${LAYERS:-1}}"
+    ;;
+  pack|pnr)
+    export LAYERS="${LAYERS:-4}"
+    ;;
+  *)
+    echo "unknown mode: $MODE (use pack, pnr, or slice)" >&2
+    exit 2
+    ;;
+esac
+case "$LAYERS" in
+  1|2|3|4) ;;
+  *) echo "LAYERS must be 1, 2, 3, or 4" >&2; exit 2 ;;
+esac
+if [ "$MODE" = slice ] && [ "$LAYERS" = 4 ]; then
+  echo "slice is 1, 2, or 3 layers. The 4-layer run is: fpga/run_xc7_box.sh" >&2
+  exit 2
+fi
+if [ "$LAYERS" = 4 ]; then
+  export FPGA_RUN="${FPGA_RUN:-full}"
+else
+  export FPGA_RUN="${FPGA_RUN:-slice${LAYERS}}"
+fi
+echo "PLACER=$PLACER PN_TIMEOUT=$PN_TIMEOUT LAYERS=$LAYERS FPGA_RUN=$FPGA_RUN CHIPDB=$CHIPDB"
+if [ "$LAYERS" != 4 ]; then
+  echo "this run is ${LAYERS} of 4 layers ($((LAYERS * 80)) of 320 ROM macros). It is not the bit-exact 4-layer model."
+fi
+
+if [ "$MODE" = pack ]; then
+  echo "starting pack (resynth, nextpnr --pack-only, stop after utilisation) cells=$CELLS"
   "$ROOT/fpga/run_full.sh" pack
   exit 0
 fi
-if [ "$MODE" != "pnr" ]; then
-  echo "unknown mode: $MODE (use pack or pnr)" >&2
-  exit 2
+if [ "$MODE" = pnr ] && [ "$LAYERS" = 4 ]; then
+  echo "starting full-model pnr (resynth unless REUSE_SYNTH=1; a truncated chip.json is not reused) cells=$CELLS"
+else
+  echo "starting slice pnr into runs/fpga/$FPGA_RUN cells=$CELLS"
 fi
-echo "starting pnr (resynth unless REUSE_SYNTH=1; a truncated chip.json is not reused) CHIPDB=$CHIPDB cells=$CELLS"
 "$ROOT/fpga/run_full.sh" pnr
 
-O=$ROOT/runs/fpga/full
+O=$ROOT/runs/fpga/$FPGA_RUN
 test -f "$O/chip.fasm"
 DB_ROOT=$PRJXRAY_DB_DIR
 if [ -d "$PRJXRAY_DB_DIR/artix7" ]; then
@@ -111,4 +150,4 @@ pack() {
 }
 pack
 ls -l "$O/chip.bit" "$O/chip.fasm"
-echo "xc7a200t pnr+bitstream ok"
+echo "xc7a200t pnr+bitstream ok LAYERS=$LAYERS FPGA_RUN=$FPGA_RUN"

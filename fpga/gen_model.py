@@ -95,19 +95,23 @@ def write_words(path: Path, words: list[int], width_hex: int) -> None:
     path.write_text("".join(f"{w & mask:0{width_hex}x}\n" for w in words))
 
 
-def emit_lut(found: list[tuple[str, int, int, list[int]]]) -> None:
+def emit_lut(found: list[tuple[str, int, int, list[int]]], path: Path) -> None:
+    n = len(found)
+    if n < 1:
+        raise SystemExit("no macros to emit")
     parts = [
         "`default_nettype none",
         "// 2-bit ternary packing: 32 weights per LUT6_2.",
         "// I5 is driven by a kept VCC cell. O6 = INIT[32+addr], O5 = INIT[addr].",
         "// A bare 1'b1 is not a VCC cell, so nextpnr splits the pair into two",
         "// counted LUTs (L-31). trit {O6,O5}: 00 = 0, 01 = +1, 10 = -1.",
+        f"// {n} macros. The full model is 320; a slice file has the first layers only.",
         "module weight_rom (",
         "  input  logic [8:0]  macro_i,",
         "  input  logic [10:0] addr,",
         "  output logic [1:0]  trit",
         ");",
-        "  logic [1:0] chunk [0:319];",
+        f"  logic [1:0] chunk [0:{n - 1}];",
     ]
     bad = 0
     for mi, (name, ir, ic, trits) in enumerate(found):
@@ -147,13 +151,18 @@ def emit_lut(found: list[tuple[str, int, int, list[int]]]) -> None:
     if bad:
         raise SystemExit(f"LUT round-trip failed on {bad} groups")
     text = "\n".join(bodies + parts) + "\n"
-    (GEN / "weight_rom_lut.sv").write_text(text)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lut", action="store_true", help="also write weight_rom_lut.sv")
+    ap.add_argument("--layers", type=int, default=4, help="ROM layers to emit with --lut (1..4)")
+    ap.add_argument("--lut-out", type=Path, default=None, help="LUT ROM path (required when --layers is not 4)")
     args = ap.parse_args()
+    if args.layers not in (1, 2, 3, 4):
+        raise SystemExit("--layers must be 1, 2, 3, or 4")
     GEN.mkdir(exist_ok=True)
     model = TinyModel.from_checkpoint(ROOT / "model" / "checkpoint")
     fx = FixedModel(model)
@@ -230,8 +239,19 @@ def main() -> None:
         f'$readmemh("{GEN / "weights.hex"}", weight_mem);\n'
     )
     if args.lut:
-        emit_lut(found)
-        print("lut", GEN / "weight_rom_lut.sv")
+        if args.layers == 4:
+            dest = args.lut_out or (GEN / "weight_rom_lut.sv")
+            emit_lut(found, dest)
+            print("lut", dest, "macros", len(found))
+        else:
+            if args.lut_out is None:
+                raise SystemExit("--layers other than 4 needs --lut-out (refusing to replace the 320-macro ROM)")
+            kept = [m for m in found if int(m[0][1]) < args.layers]
+            expect = 320 * args.layers // 4
+            if len(kept) != expect:
+                raise SystemExit(f"expected {expect} macros for {args.layers} layers, got {len(kept)}")
+            emit_lut(kept, args.lut_out)
+            print("lut", args.lut_out, "macros", len(kept), "layers", args.layers)
     hist = {0: flat.count(0), 1: flat.count(1), 2: flat.count(2)}
     print(f"macros 320  weights {len(flat)}  codes {hist}  attn {ATTN_SCALE} eps {EPS_Q32}")
 
