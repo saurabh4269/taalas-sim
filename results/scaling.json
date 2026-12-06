@@ -1,0 +1,188 @@
+{
+  "two_layer_slice": "not run",
+  "nextpnr_xilinx": {
+    "tool": "nextpnr-xilinx 1.0.0",
+    "placer": "static",
+    "router": "router2",
+    "clock_period_ns": 11.111,
+    "points": [
+      {
+        "layers": 1,
+        "macros": 80,
+        "source": "results/fpga_slice1_static_10h.json",
+        "wall": "censored at 10 h",
+        "peak_rss_kb": null,
+        "placement": "ok",
+        "preroute_fmax_mhz": 29.28,
+        "router_overuse": [
+          {
+            "iter": 6,
+            "overused": 5023
+          },
+          {
+            "iter": 7,
+            "overused": 4771
+          },
+          {
+            "iter": 8,
+            "overused": 4596
+          }
+        ],
+        "concurrent_with_the_other_row": true,
+        "swap_in_use_gb": 5
+      },
+      {
+        "layers": 4,
+        "macros": 320,
+        "source": "results/fpga_full_static_10h.json",
+        "wall": "censored at 10 h",
+        "peak_rss_kb": null,
+        "placement": "ok",
+        "preroute_fmax_mhz": 29.22,
+        "router_overuse": [
+          {
+            "iter": 1,
+            "overused": 203134
+          },
+          {
+            "iter": 2,
+            "overused": 92862
+          },
+          {
+            "iter": 3,
+            "overused": 39858
+          }
+        ],
+        "concurrent_with_the_other_row": true,
+        "swap_in_use_gb": 5
+      }
+    ],
+    "runtime_fit": null,
+    "memory_fit": null,
+    "congestion_fit": null,
+    "why_no_fit": "Layer 2 was not run. Both measured walls are the same 10 h cap, and the two jobs shared a 15 GB box with 5 GB of swap, so RSS is not separable. Overuse was logged at iterations 6-8 for 1 layer and 1-3 for 4 layers. Those are not the same point on a route, so they are not a slope versus size."
+  },
+  "nextpnr_ecp5": {
+    "points": [
+      {
+        "block": "tile",
+        "source": "results/fpga_tile.json",
+        "tool": "nextpnr-ecp5 0.8",
+        "device": "LFE5U-25K CABGA256 speed 6",
+        "lut4": 1494,
+        "nextpnr_wall_s": 4.58,
+        "nextpnr_peak_rss_kb": 157200,
+        "fmax_mhz": 103.68,
+        "finished": true,
+        "layers": null,
+        "note": "One controller block, not a 1/2/4-layer slice of chip_top_fpga."
+      },
+      {
+        "block": "slice",
+        "source": "results/fpga_slice.json",
+        "tool": "nextpnr-ecp5 0.8",
+        "device": "LFE5U-25K CABGA256 speed 6",
+        "lut4": 3251,
+        "nextpnr_wall_s": 16.66,
+        "nextpnr_peak_rss_kb": 224764,
+        "fmax_mhz": 79.6,
+        "finished": true,
+        "layers": null,
+        "note": "One controller block, not a 1/2/4-layer slice of chip_top_fpga."
+      },
+      {
+        "block": "proj",
+        "source": "results/fpga_proj.json",
+        "tool": "nextpnr-ecp5 0.8",
+        "device": "LFE5U-45K CABGA256 speed 6",
+        "lut4": 26440,
+        "nextpnr_wall_s": 576.81,
+        "nextpnr_peak_rss_kb": 938660,
+        "fmax_mhz": 54.5,
+        "finished": true,
+        "layers": null,
+        "note": "One controller block, not a 1/2/4-layer slice of chip_top_fpga."
+      }
+    ],
+    "runtime_fit_vs_lut4": {
+      "n": 3,
+      "slope_log_y_vs_log_x": 1.6846563922387183,
+      "intercept_ln": -10.799622693850267,
+      "max_abs_relative_residual": 0.010765238731380578,
+      "label": "descriptive least squares on the points below"
+    },
+    "memory_fit_vs_lut4": {
+      "n": 3,
+      "slope_log_y_vs_log_x": 0.6344162243831362,
+      "intercept_ln": 7.2709444248521145,
+      "max_abs_relative_residual": 0.08164521979387507,
+      "label": "descriptive least squares on the points below"
+    },
+    "congestion_fit": null,
+    "why_congestion_unfitted": "These three routes finished. The JSON files do not record overused wires. fmax falls from the tile to the projection, and that is timing, not a congestion count.",
+    "confounded_by_device": "tile and slice are the 25k part (24,288 LUT4). proj is the 45k part (43,848 LUT4). The largest point changed parts.",
+    "not_a_layer_sweep": true
+  },
+  "openroad": {
+    "layer_sweep": "not run",
+    "tile_and_slice_wall": "not recorded",
+    "points": [
+      {
+        "design": "proj_ctrl Yosys",
+        "source": "results/physical_proj_synth.json",
+        "cells_after_abc": 40959,
+        "wall": "5:21.86",
+        "peak_rss_kb": 12323316,
+        "label": "measured"
+      },
+      {
+        "design": "proj1",
+        "source": "results/physical_proj_proj1.json",
+        "wall": "4:31:00",
+        "peak_rss_kb": 12336980,
+        "stdcells": 128033,
+        "label": "measured",
+        "note": "Same controller as proj3, tighter die, failed setup."
+      },
+      {
+        "design": "proj3",
+        "source": "results/physical_proj.json",
+        "wall": "2:30:21",
+        "peak_rss_kb": 12297956,
+        "label": "measured"
+      },
+      {
+        "design": "proj3r",
+        "source": "results/physical_proj_proj3r.json",
+        "wall": "2:15:21",
+        "peak_rss_kb": 4349652,
+        "stdcells": 137107,
+        "label": "measured_resume",
+        "note": "Resume from RepairDesignPostGRT, not a fresh place."
+      },
+      {
+        "design": "proj2",
+        "source": "docs/asic-flow.md",
+        "wall": "25:03",
+        "peak_rss": "13.88 GB",
+        "label": "oom_killed",
+        "note": "Recorded in docs/asic-flow.md as 13.88 GB, then killed. Not a larger model. No JSON of its own."
+      }
+    ],
+    "runtime_fit": null,
+    "memory_fit": null,
+    "congestion_fit": null,
+    "why_no_fit": "Tile and slice_ctrl have no recorded wall time. The proj rows are one controller with different floorplans, not 1, 2, and 4 layers. proj3r's RSS is a resume. No routed congestion count was saved against design size."
+  },
+  "slice2_commands": {
+    "do_not_launch_beside_the_full_model": true,
+    "place_first": "CLK_NS is applied when the XDC is written. STAGE=route does not read that XDC. The clock in the placed JSON is the one from STAGE=place. A route-only line with CLK_NS=40 does not retarget a placement made at 11.111 ns, and it refuses to start if runs/fpga/slice2/chip_placed.json is missing.",
+    "worktree": [
+      "git worktree add /workspace/taalas-research/slice2 main",
+      "cd /workspace/taalas-research/slice2"
+    ],
+    "place": "LAYERS=2 STAGE=place CLK_NS=40 PLACER=static fpga/run_xc7_box.sh slice",
+    "route": "LAYERS=2 STAGE=route CLK_NS=40 ROUTER=router1 fpga/run_xc7_box.sh slice",
+    "router1": "untried on this design"
+  }
+}
