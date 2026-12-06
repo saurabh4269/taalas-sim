@@ -195,6 +195,7 @@ pack_one() {
   rc=$?
   set -e
   note "pack $dir exit $rc"
+  echo "$rc" > "$dir/pack.exit"
   return 0
 }
 

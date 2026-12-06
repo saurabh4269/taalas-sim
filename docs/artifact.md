@@ -1,21 +1,19 @@
 # Artifact audit
 
-This is the subset that can be checked without starting EDA. The full Artix route is still using `runs/fpga/full`. Do not hash or copy that directory while the process is running.
+Hashes are computed when a report is written. `python3 fpga/box_queue/manifest.py` reads the checkpoint, vocab, weight image, and `b0_gate` wmats if they are on disk, and records a missing file as `present: false`. It does not start EDA.
 
-## Checked in
+```bash
+python3 fpga/box_queue/manifest.py --write results/artifact_manifest.json
+```
 
-| File | sha256 | What it is |
-|---|---|---|
-| `results/pack_study.json` | `4dba7ffc08c595a7ace66c3b06a6e72755414976966f299ffa50fc4ae682158a` | Four `LUT6_2` cells, Yosys 0.33, nextpnr 1.0.0. Both I5 ties: `SLICE_LUTX` 10, four splits. Not the full-chip 2×2. |
-| `model/checkpoint/train_meta.json` | `572f212a8b5c23ecf554af3544d747bf7a5cd9495e09d7af4385288e581edb2d` | 300 CPU steps, loss 0.003647. It does not contain the README's 5.7e-6 logit comparison. |
+The earlier table in this file named `train_meta.json` as `572f212a…` and 300 steps. That was the pre-TinyStories checkpoint. At `da2d133`, `model/checkpoint/train_meta.json` hashes to `3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499`. `results/artifact_manifest.json` is that snapshot, including the regression and sparse checkpoints. The queue recomputes the manifest when it runs (`docs/box-run-queue.md`).
 
-`make reproduce` runs the Python checks that do not call Yosys, nextpnr, or OpenROAD. It is not a rebuild of the placed blocks. `.github/workflows/smoke.yml` runs `eval/test_pack_study.py`. The PDF workflow still builds `paper/main.pdf`.
+`make reproduce` runs the Python checks, including `eval/test_box_queue.py`. It does not call Yosys, nextpnr, or OpenROAD. `.github/workflows/smoke.yml` runs the pack-study test and that queue test. The PDF workflow still builds `paper/main.pdf`.
 
 `make -C paper anon` writes `paper/main_anon.pdf` with the author block replaced by "Anonymous submission".
 
 ## Not packaged
 
-- The Artix routed fmax and the bitstream. Both are still `\TODO{}`.
-- The full-chip packing 2×2, the 20,480-LUT ROM pack, and the distributed-ROM versus BRAM synthesis. Commands are in [fpga-flow.md](fpga-flow.md). They wait until the route exits.
-- A SKY130 die that contains `b0_gate` and its 16 macros. `physical/run_hier_box.sh proj` prepares that netlist on the box, in a second worktree. No GDS has been written. The controller-only `proj3r` block is not that die.
+- The Artix routed fmax and the bitstream. The full route was still using `runs/fpga/full` when this queue was written.
+- The latency-matched ROM comparison, the eight-corner pack matrix, the layer sweeps, the real ECP5 gate, the board place, and the one-macro SKY130 probe. Commands are in [box-run-queue.md](box-run-queue.md).
 - A Zenodo deposit. There is no DOI yet.
