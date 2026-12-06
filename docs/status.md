@@ -1,8 +1,8 @@
 # Status
 
-**Last updated: 2026-12-06** (pack factorial ADR-046; INIT gate ADR-042; FCCM `make artifact-quick` ADR-047; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
 
-**P-storage:** Verilator at P∈{1,8,32,64,128} is **simulated (bit-exact vs integer reference)**. **Measured** pack receipts come from the box running `fpga/box_queue/run_storage_width.sh` after `runs/fpga/full` is free. Cost model: `eval/storage_model.py` (`P_SWEEP` matches).
+**P-storage:** Verilator at P∈{1,8,32,64,128} is **simulated (bit-exact vs integer reference)**. **Measured** pack receipts come from the box running `fpga/box_queue/run_storage_width.sh` after `runs/fpga/full` is free. Cost model: `eval/storage_model.py` (`P_SWEEP_BOX` = anchors; model document also sweeps 16…1024).
 
 ## Agent work split
 
@@ -62,7 +62,7 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | Packing 2×2 | **partial** | Four LUT6_2 cells measured (`results/pack_study.json`). Phase-1 tooling: `attribute.py`, `pack_receipt.py`, `analyze_pack_factorial.py` on `run_pack_matrix.sh` ([L-39](lessons-learned.md), [L-44](lessons-learned.md), [ADR-034](decisions.md), [ADR-046](decisions.md)). Full-chip box runs not started while nextpnr uses `runs/fpga/full`. Target spec: [specs/pack-factorial.md](specs/pack-factorial.md). |
 | Box queue | **not started** | Includes divider×I5 matrix, **P-storage OOC** (`run_storage_width.sh`). Order: [box-run-queue.md](box-run-queue.md) ([ADR-036](decisions.md), [ADR-045](decisions.md)) |
 | P-storage RTL + Verilator | **done (simulated)** | Four styles, `ternary_mac_p`, P∈{1,8,32,64,128}; `fpga/p_storage/emit.py`, CI tests (ADR-044) |
-| LUT/BRAM cost model | **done (estimated)** | `eval/storage_model.py`, `P_SWEEP` includes 128; `make paper-figs`; measured falsification when box receipts exist ([ADR-043](decisions.md)) |
+| LUT/BRAM cost model | **done (projected)** | UG474/UG473 geometry; dominance/sign-change JSON (no P=1 “crossover”); macro: BRAM lower LUT-site total at all box P; `make paper-figs` ([ADR-043](decisions.md), [ADR-048](decisions.md), PR #25) |
 | Paper evidence lint | **done** | `make lint-paper` / CI ([ADR-043](decisions.md)) |
 | FCCM artifact quick path | **CI + docs** | `make artifact-quick`, `docs/ARTIFACT.md`, `toolchain/pins.json`, `.github/workflows/artifact.yml`; complements `fpga/stage_receipt.py` (ADR-047). Zenodo DOI still absent. |
 
