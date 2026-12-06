@@ -365,6 +365,19 @@ def cmd_program(args: argparse.Namespace) -> None:
     if not bit.is_file():
         print(f"skip program: missing {bit}", file=sys.stderr)
         return
+    if not getattr(args, "skip_init_check", False):
+        netlist = Path(args.init_netlist) if args.init_netlist else bit.with_name("chip_routed.json")
+        if not netlist.is_file():
+            netlist = bit.with_name("chip.json")
+        lut = ROOT / "fpga" / "gen" / "weight_rom_lut.sv"
+        from fpga.init_decode import assert_decoded_matches_intended
+
+        if netlist.is_file():
+            assert_decoded_matches_intended(netlist_json=netlist, label="bitstream program")
+        elif lut.is_file():
+            assert_decoded_matches_intended(lut_sv=lut, label="bitstream program")
+        else:
+            raise SystemExit("refusing program: no netlist or weight_rom_lut.sv for INIT digest check")
     if args.board == "nexys_video":
         if subprocess.run(["which", "openFPGALoader"], capture_output=True).returncode == 0:
             subprocess.check_call(["openFPGALoader", "-b", "nexysVideo", "-f", str(bit)])
@@ -403,6 +416,17 @@ def main() -> None:
     w.add_argument("--log", type=Path, default=ROOT / "results" / "host_uart_watchdog.json")
 
     pg = sub.add_parser("program")
+    pg.add_argument(
+        "--skip-init-check",
+        action="store_true",
+        help="bringup/smoke bitstreams without full weight ROM",
+    )
+    pg.add_argument(
+        "--init-netlist",
+        type=Path,
+        default=None,
+        help="nextpnr JSON used to decode LUT INIT (default: chip_routed.json beside bit)",
+    )
     pg.add_argument("--bit", type=Path, required=True)
     pg.add_argument("--board", choices=["nexys_video", "ac701"], default="nexys_video")
 
