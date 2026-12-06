@@ -192,6 +192,10 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 
 - `fpga/p_storage/*`, `run_storage_width.sh`; Verilator P∈{1,8,32,64,128} simulated bit-exact; `P_SWEEP` includes 128 (ADR-044).
 
+## Phase 26: Storage model architect-review fix (2026-12-06)
+
+- PR #19 comment geometry: `eval/storage_model.py`, [storage-cost-model.md](storage-cost-model.md), `paper/figs/paper_pipeline.py`; tests; `results/storage_model.json` **projected** labels and dominance JSON (ADR-045).
+
 ## Phase 22: Opus review — P-wide storage and labels (2026-12-06)
 
 - `weight_storage_*_p.sv`, Verilator CI, box queue (j); Nexys `check_nexys_smoke_gate.sh` (ADR-041).

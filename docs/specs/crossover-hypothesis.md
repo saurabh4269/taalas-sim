@@ -22,8 +22,8 @@ From [storage-cost-model.md](../storage-cost-model.md):
 
 1. **Storage density:** LUT-INIT holds 32 trits per `LUT6_2` INIT (64 bits, 2 bits/trit). BRAM holds `36×1024` bits per RAMB36. For large `N`, BRAM uses fewer equivalent sites for bits alone.
 2. **Read path:** LUT-INIT wide reads touch `P` rows in parallel; mux depth scales as `O(log P)` LUT levels (estimated). BRAM wide reads need `⌈2P / W_port⌉` parallel RAMB36 or a wide inferred port; effective trits/cycle per macro is `min(P, B_macro)`.
-3. **Device bandwidth ceiling:** `365 × W_trits` trits/cycle upper bound when every RAMB36 is configured for read width `W_trits` trits per cycle (optimistic; labeled **projected** in plots).
-4. **Crossover curve:** For each `P`, compare total estimated `LUT_sites(P,s)` including storage and read mux. The **LUT vs BRAM** crossover is the smallest `P` where `LUT_sites(lut_init) > LUT_sites(bram)` at the same `N` and latency class.
+3. **Device bandwidth:** discussed in the architect review with explicit port/mode assumptions; not emitted as a single JSON scalar in the storage model (ADR-045).
+4. **LUT-site comparison:** For each `P`, compare projected `LUT_sites(P,s)` (INIT leaves + read mux + control; BRAM style excludes block tiles from that coordinate). JSON reports **dominance**, **ties**, **`first_sign_change_lut_minus_bram`** (first `P` where `lut_init − bram` changes sign vs the previous swept `P`), and **capacity_infeasible_p**. Dominance at P=1 alone is **not** reported as a crossover (ADR-045). Current macro projection: BRAM lower at every `P_SWEEP_BOX`; **no sign change** in that domain.
 
 ## What would refute the hypothesis
 

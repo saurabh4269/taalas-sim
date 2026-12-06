@@ -10,7 +10,7 @@ results/p_storage_P{P}_{style}.json
 
 | Field | Values |
 |---|---|
-| `P` | `1`, `8`, `32`, `64`, `128` (same grid as `eval/storage_model.py` `P_SWEEP`) |
+| `P` | `1`, `8`, `32`, `64`, `128` (same as `eval/storage_model.py` `P_SWEEP_BOX`; model JSON also sweeps `16`…`1024`) |
 | `style` | `lut`, `dist`, `bram`, `const` |
 
 Aliases accepted by `eval/receipts.py`: `lut_init`→`lut`, `distributed_rom`→`dist`, `constant_folded`→`const`.

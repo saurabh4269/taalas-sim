@@ -27,7 +27,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from eval.receipts import discover_p_sweep, measured_points
-from eval.storage_model import build_document
+from eval.storage_model import P_SWEEP, build_document
 
 from evidence_styles import apply_scatter
 from make_figs import block_diagram, dataflow, utilization
@@ -39,8 +39,9 @@ def load(name: str) -> dict:
 
 def crossover_figure(path: Path) -> None:
     n_trits = 2048
-    p_values = [1, 8, 16, 32, 64]
+    p_values = [p for p in P_SWEEP if p <= 128]
     doc = build_document(n_trits=n_trits, p_values=tuple(p_values))
+    macro = doc["macro_tile_lut_vs_bram"]
 
     fig, ax = plt.subplots(figsize=(7.16, 3.2))
     for style, color_hint in (
@@ -66,7 +67,7 @@ def crossover_figure(path: Path) -> None:
             color=color_hint,
             marker="^",
             markerfacecolor="none",
-            label=f"{style} (estimated model)",
+            label=f"{style} (projected model)",
             zorder=2,
         )
 
@@ -90,22 +91,34 @@ def crossover_figure(path: Path) -> None:
             xytext=(3, 3),
         )
 
-    cpx = doc.get("crossover_lut_vs_bram_p")
-    if cpx is not None:
-        ax.axvline(cpx, color="#888888", linestyle="--", linewidth=0.8, zorder=1)
+    fsx = macro.get("first_sign_change_lut_minus_bram")
+    if fsx is not None:
+        ax.axvline(fsx, color="#888888", linestyle="--", linewidth=0.8, zorder=1)
         ax.text(
-            cpx,
+            fsx,
             ax.get_ylim()[1] * 0.95,
-            f"model crossover P≈{cpx}",
+            f"first sign change P={fsx}",
             fontsize=7,
             ha="center",
             va="top",
             rotation=90,
         )
+    elif macro.get("dominance_bram_lut_sites_lower") and not macro.get(
+        "dominance_lut_init_lut_sites_lower"
+    ):
+        ax.text(
+            0.02,
+            0.98,
+            "projected: BRAM LUT-site total lower at all swept P (no sign change)",
+            transform=ax.transAxes,
+            fontsize=6,
+            va="top",
+            ha="left",
+        )
 
     ax.set_xlabel("Read parallelism P (trits/cycle)")
-    ax.set_ylabel("Estimated LUT sites (storage + read mux)")
-    ax.set_title("Fig. A: LUT-INIT vs BRAM cost vs P (macro tile, estimated curves)")
+    ax.set_ylabel("Projected LUT sites (INIT leaves + read mux + control)")
+    ax.set_title("Fig. A: LUT-INIT vs BRAM LUT-site cost vs P (macro tile, projected)")
     ax.set_xscale("log", base=2)
     ax.legend(fontsize=6, loc="upper left")
     fig.tight_layout(pad=0.35)
