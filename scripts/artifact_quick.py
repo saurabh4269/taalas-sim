@@ -108,9 +108,16 @@ def main() -> None:
         parent=start,
     )
     _must(
+        "artifact_quick_storage_model",
+        [PY, str(ROOT / "eval" / "storage_model.py")],
+        inputs=["results/fpga_full_pack_seqdiv.json"],
+        outputs=[("results/storage_model.json", "storage_model")],
+        parent=start,
+    )
+    _must(
         "artifact_quick_figs",
-        ["make", "paper-figs"],
-        inputs=["results/fpga_full_pack_seqdiv.json", "results/storage_model.json"],
+        [PY, str(ROOT / "paper" / "figs" / "paper_pipeline.py")],
+        inputs=["results/storage_model.json"],
         outputs=[("paper/figs/util.pdf", "fig")],
         parent=start,
     )
