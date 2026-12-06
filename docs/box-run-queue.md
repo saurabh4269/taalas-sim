@@ -2,6 +2,8 @@
 
 The live one-at-a-time box driver is `fpga/box_queue/run_reset_queue.sh` (storage-width, pack factorial, then the Nexys Video SBG484 TinyStories route). After a box replace, restore the toolchain first: [box-toolchain-restore.md](box-toolchain-restore.md) and `fpga/restore_box_toolchain.sh`. Do not start a second Yosys or nextpnr beside a 200T job that is still running.
 
+Each Yosys and nextpnr invocation runs under `fpga/box_queue/run_memcap.sh` (default 9 GiB of RSS+swap for the process tree, plus a 24 GiB `RLIMIT_AS` backstop). Linux does not enforce `RLIMIT_RSS`; a 9 GiB `ulimit -v` would also be the wrong cap, because Yosys can reserve a large virtual size while RSS is still modest. A cap kill exits 152 and must be written as a `tooling_failure` receipt, not a measured storage result. `run_storage_width.sh` and `run_pack_matrix.sh` keep a pre-set `CHIPDB` after sourcing `env/openxc7.sh` (the installer template uses `${CHIPDB:-…}` so a default FBG676 path does not clobber an SBG484 override). The P-storage OOC tops expose only `clk`, `stim`, and an 8-bit `probe`, constrained in `fpga/constraints/p_storage_ooc.xdc` (Nexys Video SBG484 pins). Wide core ports are not board pins; nextpnr-himbaechel rejects unconstrained IO.
+
 The incomplete FBG676 pre-TinyStories route is archived at `runs/fpga/full_fbg676_pretinystories/` and is not resumed. `runs/fpga/full/` is reserved for the new queue's `status.log`, pid files, and log symlinks. Do not delete the archive.
 
 The older worktree instructions below still describe individual steps. Prefer `run_reset_queue.sh` on the main checkout unless you have a reason to isolate a step.

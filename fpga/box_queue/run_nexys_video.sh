@@ -50,6 +50,8 @@ fi
 export CHIPDB=$CHIPDB_SBG
 CELLS=${YOSYS_XILINX_CELLS:-/usr/share/yosys/xilinx/cells_sim.v}
 PY=${PYTHON:-python3}
+MEMCAP_KIB=${MEMCAP_KIB:-9437184}
+MEMCAP="$ROOT/fpga/box_queue/run_memcap.sh"
 ROM=$ROOT/fpga/gen/weight_rom_lut.sv
 if [ ! -f "$ROM" ]; then
   "$PY" "$ROOT/fpga/gen_model.py"
@@ -71,21 +73,21 @@ if [ "$STAGE" = place ] || [ ! -f "$OUT/chip.json" ]; then
   echo "synth_xilinx -top chip_top_nexys_video -family xc7"
   echo "write_json $OUT/chip.json"
 } > "$OUT/synth.ys"
-  /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+  MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$MEMCAP_KIB" /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
 fi
 case "$STAGE" in
   place)
-    nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip.json" \
+    MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$MEMCAP_KIB" nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip.json" \
       --xdc "$ROOT/fpga/constraints/nexys_video.xdc" \
       --placer static --router router2 --no-route \
       --write "$OUT/chip_placed.json" --timing-allow-fail -v \
       -l "$OUT/nextpnr-place.log"
     ;;
   route)
-    nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip_placed.json" \
+    MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$MEMCAP_KIB" nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip_placed.json" \
       --xdc "$ROOT/fpga/constraints/nexys_video.xdc" \
       --placer static --router router2 \
-      --write "$OUT/chip_routed.json" --timing-allow-fail -v \
+      --write "$OUT/chip_routed.json" --fasm "$OUT/chip.fasm" --timing-allow-fail -v \
       -l "$OUT/nextpnr-route.log"
     ;;
 esac

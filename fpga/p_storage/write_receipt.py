@@ -54,14 +54,43 @@ def _pack_lutx(nextpnr_log: Path | None) -> tuple[int | None, str]:
     return None, "simulated"
 
 
+_CLK_FMAX = re.compile(
+    r"Max frequency for clock '[^']+':\s*([\d.]+)\s*MHz \((PASS|FAIL) at"
+)
+_BARE_FMAX = re.compile(r"Max frequency:\s*([\d.]+)\s*MHz")
+
+
+def _clock_fmax_values(text: str) -> list[float]:
+    vals = [float(m.group(1)) for m in _CLK_FMAX.finditer(text)]
+    if not vals:
+        vals = [float(m.group(1)) for m in _BARE_FMAX.finditer(text)]
+    return vals
+
+
 def _preroute_fmax(nextpnr_log: Path | None) -> tuple[float | None, str]:
+    """Place-stage nextpnr estimate (not board-measured)."""
     if nextpnr_log is None or not nextpnr_log.is_file():
         return None, "estimated"
     text = nextpnr_log.read_text(errors="replace")
-    m = re.search(r"Max frequency:\s*([\d.]+)\s*MHz", text)
-    if m:
-        return float(m.group(1)), "estimated"
+    # Prefer the first report (typically post-place, pre-route).
+    vals = _clock_fmax_values(text)
+    if vals:
+        return vals[0], "estimated"
     return None, "estimated"
+
+
+def _routed_fmax(nextpnr_log: Path | None) -> tuple[float | None, str]:
+    """Last nextpnr clock fmax after route. Tool-timed, not board-measured."""
+    if nextpnr_log is None or not nextpnr_log.is_file():
+        return None, "unavailable"
+    text = nextpnr_log.read_text(errors="replace")
+    if "Program finished normally." not in text and "Routing complete" not in text:
+        return None, "unavailable"
+    vals = _clock_fmax_values(text)
+    if vals:
+        # Last report is after routing / legalisation.
+        return vals[-1], "nextpnr_routed"
+    return None, "unavailable"
 
 
 def build_receipt(
@@ -73,6 +102,7 @@ def build_receipt(
     exit_code: int,
     routed: bool,
     wire_overuse: int | None = None,
+    failure_class: str | None = None,
 ) -> dict[str, Any]:
     cells, _how = load_cells(out_dir)
     lut_cells = sum(cells.get(c, 0) for c in LUT_CELLS)
@@ -81,9 +111,14 @@ def build_receipt(
     r18 = cells.get("RAMB18E1", 0)
     slice_lutx, lutx_label = _pack_lutx(out_dir / "nextpnr.log")
     fmax, fmax_label = _preroute_fmax(out_dir / "nextpnr.log")
+    rfmax, rfmax_label = _routed_fmax(out_dir / "nextpnr.log")
     timing = _read_time_txt(out_dir / "yosys.time")
     timing.update(_read_time_txt(out_dir / "nextpnr.time"))
-    if routed:
+    if failure_class:
+        # A tooling abort (memory cap, unconstrained IO, failed mapping) is
+        # not a measured or simulated storage result.
+        run_label = "tooling_failure"
+    elif routed:
         run_label = "measured"
     elif exit_code == 0 and slice_lutx is not None:
         run_label = "measured"
@@ -116,6 +151,8 @@ def build_receipt(
             "carry4": cells.get("CARRY4"),
             "preroute_fmax_mhz": fmax,
             "preroute_fmax_mhz_label": fmax_label,
+            "routed_fmax_mhz": rfmax,
+            "routed_fmax_mhz_label": rfmax_label,
             "wire_overuse": wire_overuse,
             "wire_overuse_label": "measured" if wire_overuse is not None else "simulated",
             "cells_by_type": cells,
@@ -126,6 +163,19 @@ def build_receipt(
             "slice_lutx is measured only when nextpnr pack/placement ran."
         ),
     }
+    if failure_class:
+        cap = ""
+        stamp = out_dir / "memory_cap"
+        if stamp.is_file():
+            cap = " " + stamp.read_text().strip()
+        receipt["failure_class"] = failure_class
+        receipt["notes"] = (
+            f"TOOLING FAILURE ({failure_class}), not a storage result.{cap} "
+            + str(receipt["notes"])
+        )
+        if not routed:
+            receipt["resources"]["slice_lutx_label"] = "unavailable"
+            receipt["resources"]["preroute_fmax_mhz_label"] = "unavailable"
     return validate_receipt(receipt, path=dest)
 
 
@@ -138,6 +188,7 @@ def main() -> None:
     ap.add_argument("--routed", choices=("true", "false"), default="false")
     ap.add_argument("--exit-code", type=int, default=0)
     ap.add_argument("--wire-overuse", type=int, default=None)
+    ap.add_argument("--failure-class", default=None)
     args = ap.parse_args()
     doc = build_receipt(
         style=args.style,
@@ -147,6 +198,7 @@ def main() -> None:
         exit_code=args.exit_code,
         routed=args.routed == "true",
         wire_overuse=args.wire_overuse,
+        failure_class=args.failure_class,
     )
     args.dest.parent.mkdir(parents=True, exist_ok=True)
     args.dest.write_text(json.dumps(doc, indent=2) + "\n")

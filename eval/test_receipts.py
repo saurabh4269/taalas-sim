@@ -52,6 +52,18 @@ def main() -> None:
         pts = measured_points(Path(td))
         assert len(pts) == 1 and pts[0]["p"] == 8 and pts[0]["style"] == "bram"
         load_receipt(p)
+        fail = Path(td) / "p_storage_P32_bram.json"
+        fdoc = _sample()
+        fdoc["read_parallelism_p"] = 32
+        fdoc["storage_style"] = "bram"
+        fdoc["label"] = "tooling_failure"
+        fdoc["exit_code"] = 152
+        fdoc["failure_class"] = "memory_cap"
+        fdoc["resources"]["slice_lutx"] = 0
+        fail.write_text(json.dumps(fdoc))
+        pts = measured_points(Path(td))
+        assert len(pts) == 1 and pts[0]["style"] == "bram" and pts[0]["p"] == 8
+        load_receipt(fail)
     print("receipt checks passed")
 
 

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Run a command under a hard RSS+swap cap on its process tree.
+# Linux does not enforce RLIMIT_RSS; ulimit -v caps virtual size, and Yosys
+# may reserve a large VSZ even for small designs. This watchdog sums
+# VmRSS+VmSwap of the tree and sends TERM, then KILL, if the cap is exceeded.
+#
+# Usage: run_memcap.sh [CAP_KIB] command...
+# Default cap is 9 GiB (9437184 KiB). Exit 152 means the cap fired.
+# A stamp file MEMCAP_STAMP (if set) is written on a cap kill.
+set -u
+CAP_KIB=${1:-}
+if [[ "${CAP_KIB}" =~ ^[0-9]+$ ]]; then
+  shift
+else
+  CAP_KIB=${MEMCAP_KIB:-9437184}
+fi
+if [ "$#" -lt 1 ]; then
+  echo "usage: run_memcap.sh [CAP_KIB] command..." >&2
+  exit 2
+fi
+
+tree_kib() {
+  local root=$1 sum=0 p rss swap
+  # Descendants via /proc walk (cheap, no ps).
+  local stack=("$root")
+  local seen=":$root:"
+  while [ "${#stack[@]}" -gt 0 ]; do
+    p=${stack[-1]}
+    unset 'stack[-1]'
+    if [ -f "/proc/$p/status" ]; then
+      rss=$(awk '/^VmRSS:/{print $2}' "/proc/$p/status" 2>/dev/null || echo 0)
+      swap=$(awk '/^VmSwap:/{print $2}' "/proc/$p/status" 2>/dev/null || echo 0)
+      sum=$((sum + ${rss:-0} + ${swap:-0}))
+    fi
+    if [ -f "/proc/$p/task/$p/children" ]; then
+      for c in $(cat "/proc/$p/task/$p/children" 2>/dev/null); do
+        case "$seen" in
+          *":$c:"*) ;;
+          *) seen="$seen$c:"; stack+=("$c") ;;
+        esac
+      done
+    fi
+  done
+  echo "$sum"
+}
+
+# New session so TERM/KILL cannot leak to the queue driver or siblings.
+if command -v setsid >/dev/null 2>&1; then
+  setsid "$@" &
+else
+  "$@" &
+fi
+CMD_PID=$!
+# Virtual-size backstop well above 9 GiB: Yosys can reserve a large VSZ
+# even when RSS is modest, so a 9 GiB RLIMIT_AS would kill healthy jobs.
+# 24 GiB still stops an unbounded mapping storm if the 1s watchdog lags.
+AS_KIB=${MEMCAP_AS_KIB:-25165824}
+if command -v prlimit >/dev/null 2>&1; then
+  prlimit --as=$((AS_KIB * 1024)) --pid "$CMD_PID" 2>/dev/null || true
+fi
+fired=0
+while kill -0 "$CMD_PID" 2>/dev/null; do
+  used=$(tree_kib "$CMD_PID")
+  if [ "${used:-0}" -gt "$CAP_KIB" ]; then
+    echo "run_memcap: tree RSS+swap ${used} KiB exceeded cap ${CAP_KIB} KiB; sending TERM to $CMD_PID" >&2
+    if [ -n "${MEMCAP_STAMP:-}" ]; then
+      mkdir -p "$(dirname "$MEMCAP_STAMP")"
+      echo "cap_kib=$CAP_KIB used_kib=$used pid=$CMD_PID" > "$MEMCAP_STAMP"
+    fi
+    fired=1
+    kill -TERM -"$CMD_PID" 2>/dev/null || kill -TERM "$CMD_PID" 2>/dev/null || true
+    # also term descendants
+    sleep 2
+    if kill -0 "$CMD_PID" 2>/dev/null; then
+      kill -KILL -"$CMD_PID" 2>/dev/null || kill -KILL "$CMD_PID" 2>/dev/null || true
+    fi
+    break
+  fi
+  sleep 1
+done
+wait "$CMD_PID"
+rc=$?
+if [ "$fired" -eq 1 ]; then
+  exit 152
+fi
+exit "$rc"
