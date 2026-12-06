@@ -36,9 +36,15 @@ OUT="runs/fpga/p_storage_smoke_${STYLE}_P${P}"
 mkdir -p "$OUT"
 TOP="p_storage_${STYLE}_P${P}"
 LOG="$OUT/yosys.log"
+if [ "$READ_CMD" = read_slang ]; then
+  SLANG_TOP="--top ${TOP}"
+else
+  SLANG_TOP=""
+fi
+printf '`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%s.hex"\n' "$P" > "$OUT/word_hex.svh"
 cat >"$OUT/synth.ys" <<EOF
 read_verilog -lib +/xilinx/cells_sim.v
-$READ_CMD -DWEIGHT_STORAGE_SLICE \\
+$READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLICE \\
   fpga/rtl/lut6_trit_cell.sv \\
   fpga/rtl/ternary_mac_p.sv \\
   fpga/rtl/weight_storage_mem_p.sv \\

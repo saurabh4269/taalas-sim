@@ -68,6 +68,8 @@ if [ -z "${CHIPDB:-}" ] || [ ! -f "$CHIPDB" ]; then
   exit 1
 fi
 CAP_STORAGE=${CAP_STORAGE:-4h}; CAP_PACK=${CAP_PACK:-90m}; CAP_PLACE=${CAP_PLACE:-8h}; CAP_ROUTE=${CAP_ROUTE:-30h}
+# 9 GiB RSS+swap per yosys/nextpnr tree. Linux does not enforce RLIMIT_RSS.
+export MEMCAP_KIB=${MEMCAP_KIB:-9437184}
 log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx)"
 run() { # run NAME CAP CMD...
   local name=$1 cap=$2; shift 2

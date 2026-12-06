@@ -22,11 +22,18 @@ OUT=$ROOT/runs/box_queue/pack/$CORNER
 . "$HERE/guard.sh"
 box_queue_guard "$OUT"
 mkdir -p "$OUT" "$ROOT/results" "$ROOT/runs/box_queue/pack/src"
+SAVED_CHIPDB=${CHIPDB:-}
 if [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
   . "$ROOT/env/openxc7.sh"
 fi
+if [ -n "${SAVED_CHIPDB}" ] && [ -f "$SAVED_CHIPDB" ]; then
+  CHIPDB=$SAVED_CHIPDB
+  export CHIPDB
+fi
 PY=${PYTHON:-python3}
+MEMCAP_KIB=${MEMCAP_KIB:-9437184}
+MEMCAP="$ROOT/fpga/box_queue/run_memcap.sh"
 CELLS=${YOSYS_XILINX_CELLS:-/usr/share/yosys/xilinx/cells_sim.v}
 SRC=$ROOT/runs/box_queue/pack/src
 LUT=$ROOT/fpga/gen/weight_rom_lut.sv
@@ -98,7 +105,7 @@ fi
 } > "$OUT/synth.ys"
 rc=0
 set +e
-/usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$MEMCAP_KIB" /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
 yrc=$?
 set -e
 echo "$yrc" > "$OUT/yosys.exit"
@@ -113,7 +120,7 @@ if [ "$yrc" -eq 0 ] && [ "$XDC" = auto ]; then
 fi
 if [ "$yrc" -eq 0 ]; then
 set +e
-/usr/bin/time -v -o "$OUT/pack.time" nextpnr-xilinx \
+MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$MEMCAP_KIB" /usr/bin/time -v -o "$OUT/pack.time" nextpnr-xilinx \
   --chipdb "$CHIPDB" --json "$OUT/chip.json" --xdc "$XDC" \
   --placer static --router router2 --pack-only --write "$OUT/packed.json" \
   -v -l "$OUT/nextpnr.log"

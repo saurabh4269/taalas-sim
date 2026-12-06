@@ -101,6 +101,9 @@ def measured_points(directory: Path | None = None) -> list[dict[str, Any]]:
     rows = []
     for rec in discover_p_sweep(directory):
         res = rec["resources"]
+        if rec.get("label") == "tooling_failure":
+            # A cap kill / mapping abort is not a storage data point.
+            continue
         lutx = res.get("slice_lutx")
         if lutx is None:
             continue

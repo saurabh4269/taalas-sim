@@ -157,24 +157,68 @@ def emit_ooc_top(style: str, p: int, path: Path) -> None:
             f"  weight_const_fold_p #(.P({p})) u_rom ("
             f".clk(clk), .base_addr(base_addr), .trit_pack(trit_pack));\n"
         )
+    # Tiny IO so nextpnr-himbaechel can place (it errors on unconstrained IO).
+    # The wide core stays inside; stim/probe are the only board pins.
     path.write_text(
         f"""`default_nettype none
 module {mod} (
-  input  wire             clk,
-  input  wire [10:0]      base_addr,
-  input  wire signed [8*{p}-1:0] act_pack,
-  output wire signed [31:0] partial_sum,
-  output wire             valid
+  input  wire       clk,
+  input  wire       stim,
+  output logic [7:0] probe
 );
+  (* keep *) logic [10:0] base_addr;
+  (* keep *) logic signed [8*{p}-1:0] act_pack;
   logic [2*{p}-1:0] trit_pack;
+  (* keep *) wire signed [31:0] partial_sum;
+  (* keep *) wire valid;
+
+  always_ff @(posedge clk) begin
+    base_addr <= {{base_addr[9:0], stim}};
+    act_pack  <= {{act_pack[8*{p}-2:0], stim}};
+  end
+
 {rom_inst}  ternary_mac_p #(.P({p}), .ACT_W(8)) u_mac (
     .clk(clk), .trit_pack(trit_pack), .act_pack(act_pack),
     .partial_sum(partial_sum), .valid(valid)
   );
+
+  // 8'() zero-extends when 2*P < 8 (P=1 is two bits) and truncates when wider.
+  logic [7:0] trit_obs;
+  always_comb trit_obs = 8'(trit_pack);
+
+  always_ff @(posedge clk) begin
+    probe <= partial_sum[7:0]
+           ^ partial_sum[15:8]
+           ^ partial_sum[23:16]
+           ^ partial_sum[31:24]
+           ^ {{7'b0, valid}}
+           ^ trit_obs
+           ^ {{7'b0, stim}};
+  end
 endmodule
 `default_nettype wire
 """
     )
+
+
+def emit_word_hex(trits: list[int], p: int, path: Path) -> None:
+    """Pack P trits per word (plus a zero padding word) for $readmemh into memw.
+
+    slang will not unroll a DEPTH-sized packing loop; this file is the image.
+    """
+    if len(trits) % p != 0:
+        raise SystemExit(f"macro length {len(trits)} is not a multiple of P={p}")
+    nwords = len(trits) // p
+    width = 2 * p
+    hexwidth = (width + 3) // 4
+    lines: list[str] = []
+    for i in range(nwords):
+        bits = 0
+        for k in range(p):
+            bits |= (int(trits[i * p + k]) & 3) << (2 * k)
+        lines.append(f"{bits:0{hexwidth}X}")
+    lines.append("0" * hexwidth)
+    path.write_text("\n".join(lines) + "\n")
 
 
 def manifest(trits: list[int]) -> dict:
@@ -200,6 +244,7 @@ def main() -> None:
     emit_lut_macro(trits, GEN / "weight_lut_macro0.sv")
     for p in args.p:
         emit_const_fold_p(trits, p, GEN / f"weight_const_fold_P{p}.sv")
+        emit_word_hex(trits, p, GEN / f"weight_words_P{p}.hex")
         for st in args.styles:
             emit_ooc_top(st, p, GEN / f"top_{st}_P{p}.sv")
     (GEN / "manifest.json").write_text(json.dumps(manifest(trits), indent=2) + "\n")
