@@ -5,6 +5,7 @@
 \usepackage{url}
 \usepackage{xcolor}
 \usepackage{amsmath}
+\usepackage{array}
 
 \newcommand{\TODO}[1]{{\color{red}\textbf{[TODO: #1]}}}
 
@@ -68,41 +69,58 @@ BitROM is a different CiROM proposal, evaluated by its authors in 65\,nm, that d
 It is aimed at billion-parameter models.
 Our signed-off ROM is a 64$\times$32 tile.
 
+A separate digital compute-in-ROM line already puts network weights in ROM at 28\,nm.
+Cheong et al.\ report a DRAM-free QLC compute-in-ROM macro.
+DCiROM, DSC-ROM, and SPIDER keep that compute digital and compress sparse DNNs into the ROM~\cite{qlccirom,dcirom,dscrom,spider}.
+TOM stores ternary LLM weights in a read-only memory for edge inference~\cite{tom}.
+None of those papers is an open-PDK compiler, and we did not run them.
+The compiler this repository pins is Ankhdjet.
+
 \subsection{LUTs as neurons, and ternary accelerators}
 
 LogicNets, LUTNet, NullaNet, and PolyLUT turn a quantized neuron into a Boolean function and map that function onto FPGA LUTs~\cite{logicnets,lutnet,nullanet,polylut}.
+Table-Lookup MAC keeps a quantized MAC, but evaluates it from soft-logic tables instead of DSP multipliers~\cite{tlmac}.
 FINN streams binarized layers with XNOR and popcount~\cite{finn}.
-The LUT there \emph{is} the arithmetic.
+The LUT in those designs \emph{is} the arithmetic.
 Our \texttt{LUT6\_2} is a ROM row.
 The column address is the LUT address, two INIT bits are one weight, and the add or subtract still happens in the controller.
 A base-3 packing would put more trits in the 64 INIT bits and would need a decoder beside the LUT.
 We did not use it.
 
 BitNet b1.58 is the training recipe that restricts weights to $\{-1,0,+1\}$ with 8-bit activations~\cite{bitnet}.
-TENET and TeLLMe build programmable ternary accelerators around lookup tables, with weights in SRAM, URAM, or off-chip memory~\cite{tenet,tellme}.
+TENET, TerEffic, TeLLMe~v2, and PENSA build programmable ternary or BitNet accelerators.
+Their weights stay in on-chip RAM or HBM, on vendor FPGA flows~\cite{tenet,tereffic,tellme,pensa}.
 TeLLMe reports a KV260 bitstream for a 0.73B BitNet and up to 25 tokens/s.
+PENSA targets BitNet b1.58 on an HBM-equipped Alveo.
 Geens et al.\ generate LUT datapaths for 1.58-bit GEMM~\cite{geens}.
 Those systems move or reload weights.
 Ours does not, at the cost of a fixed model and, on SKY130, an area that does not fit a 2B network.
 
 Table~\ref{tab:prior} is the distinction we can actually defend.
-The right-hand column is the only column measured in this repository.
-Everything to the left is what those authors published, and we did not re-run it.
+Only the last row is a measurement from this repository.
+Every row above it is what those authors published, and we did not re-run it.
 
 \begin{table}[t]
 \caption{Where the weights sit. Only the last row is a measurement from this work.}
 \label{tab:prior}
 \centering
 \scriptsize
-\begin{tabular}{@{}p{0.22\linewidth}p{0.34\linewidth}p{0.32\linewidth}@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
 \toprule
-System & Weights & What we did not redo \\
+System & Weights & Not re-run \\
 \midrule
-HC1~\cite{taalas-eetimes} & mask ROM, plus SRAM for fine-tunes and KV & their 8B part, their tok/s \\
-Ankhdjet~\cite{ankhdjet} & via mask on SKY130 & their compiler and shuttle tile \\
-BitROM~\cite{bitrom} & two ternary weights per transistor & their 65\,nm study \\
-LogicNets~\cite{logicnets} & the neuron is the LUT & their classifiers \\
-TeLLMe~\cite{tellme} & URAM and off-chip, table lookup & their KV260 bitstream \\
+HC1~\cite{taalas-eetimes} & mask ROM, plus SRAM & their 8B part \\
+Ankhdjet~\cite{ankhdjet} & via mask on SKY130 & their compiler \\
+BitROM~\cite{bitrom} & two weights per device & their 65\,nm study \\
+LogicNets~\cite{logicnets} & neuron is the LUT & their classifiers \\
+PolyLUT~\cite{polylut} & polynomial in the LUT & their classifiers \\
+TL-MAC~\cite{tlmac} & MAC in soft logic & their networks \\
+TeLLMe~\cite{tellme} & URAM or off-chip & their KV260 build \\
+TerEffic~\cite{tereffic} & on-chip RAM or HBM & their FPGA build \\
+PENSA~\cite{pensa} & HBM on an Alveo & their FPGA build \\
+TOM~\cite{tom} & ternary weights in ROM & their accelerator \\
+CiROM~\cite{qlccirom,dcirom,dscrom,spider} & digital ROM, 28\,nm & their macros \\
 This work & mask, or one LUT row & --- \\
 \bottomrule
 \end{tabular}
@@ -364,7 +382,7 @@ Changing the ROM cell, or claiming the compiler, is not the contribution of this
 
 \section{Conclusion}
 
-An open compiler, a tiny ternary checkpoint, and stock open tools are enough to sign off a SKY130 projection controller, to bitstream the same blocks on ECP5, and to pack every weight of the character model into Artix-7 LUT INIT bits.
+Ankhdjet's compiler, a tiny ternary checkpoint, and stock open tools are enough to sign off a SKY130 projection controller, to bitstream the same blocks on ECP5, and to pack every weight of the character model into Artix-7 LUT INIT bits.
 They are not enough, on the machine and the clocks we used, to route that full netlist.
 The gap is specific: HeAP's attempt cap, a router whose overuse falls slowly, and a 90\,MHz constraint against a pre-route estimate of 29\,MHz.
 The weights-in-the-mask idea is not ours.

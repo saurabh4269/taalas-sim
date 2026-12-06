@@ -121,3 +121,9 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `paper/main.tex` is an IEEEtran preprint. `make -C paper` writes `paper/main.pdf`. Figures come from `paper/figs/make_figs.py`, which reads `results/*.json`.
 - The literature notes are `paper/related_work_notes.md`. The preprint does not claim Ankhdjet's compiler, a full-model ASIC, or an Artix bitstream (ADR-029, L-34). Routed Artix fmax and the bitstream are marked TODO. The full-model build was still routing when this was written.
 - A GitHub Actions job builds the PDF when `paper/` changes.
+
+## Phase 12: Scite closest works in the preprint (2026-12-06)
+
+- `main` (PR #5, `32f5a10`) added `paper/related_work_scite.md` and `paper/refs_scite.bib` (45 works, DOIs resolved by Scite). That history was merged into the preprint branch before the prose change.
+- `paper/main.tex` and `paper/refs.bib` now cite the closest works that the first draft lacked: TOM; DCiROM, DSC-ROM, SPIDER, and the A-SSCC QLC CiROM; PENSA, TerEffic, and TeLLMe v2; PolyLUT; and Table-Lookup MAC (ADR-030, L-35).
+- The preprint still does not claim Ankhdjet's compiler, a whole-model ASIC place-and-route, or an Artix-7 post-route fmax. Those two Artix results stay as TODO marks. The full-model build was still routing.

@@ -56,7 +56,9 @@ A survey of those papers does not turn up a 32-weight-per-`LUT6_2` packing of a 
 - Ternary weights in {-1, 0, +1}. BitNet b1.58.
 - Hardwiring those weights into a mask ROM, or into LUT INIT bits. Taalas, Ankhdjet, BitROM, and ordinary FPGA constant folding.
 - Replacing a multiply with an add or a subtract. That is what ternary weights are for, and TENET, TeLLMe, and BitROM all do a version of it.
-- Using a LUT as a Boolean neuron. LogicNets, LUTNet, NullaNet, PolyLUT, FINN.
+- Using a LUT as a Boolean neuron, or as a soft-logic MAC table. LogicNets, LUTNet, NullaNet, PolyLUT, FINN, Table-Lookup MAC.
+- Digital compute-in-ROM at 28 nm (the A-SSCC QLC macro, DCiROM, DSC-ROM, SPIDER) and a ternary ROM accelerator for edge LLMs (TOM, Guan, Zhang, and Wang, 2026). Those are closed or non-open-PDK designs. The Scite review is `paper/related_work_scite.md`.
+- FPGA ternary or BitNet accelerators fed from memory. TerEffic, TeLLMe v2, and PENSA.
 - An open SKY130 flow from a ternary checkpoint to a mask and a clean DRC/LVS on a ROM macro. Ankhdjet already published that, and this repo pins their compiler rather than replacing it.
 - A full-model Artix bitstream or a routed fmax. We do not have one.
 - A language-model quality claim. The network memorizes a short character text.
