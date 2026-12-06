@@ -11,10 +11,10 @@ ROOT=$(CDPATH= cd "$HERE/../.." && pwd)
 CORNER=${1:-}
 case "$CORNER" in
   list|"")
-    printf '%s\n' seq_vcc seq_literal combo_vcc combo_literal rom_vcc rom_literal weightless_seq weightless_combo
+    printf '%s\n' seq_vcc seq_literal combo_vcc combo_literal rom_vcc rom_literal weightless_seq weightless_combo banklocal_seq_vcc banklocal_seq_literal
     exit 0
     ;;
-  seq_vcc|seq_literal|combo_vcc|combo_literal|rom_vcc|rom_literal|weightless_seq|weightless_combo) ;;
+  seq_vcc|seq_literal|combo_vcc|combo_literal|rom_vcc|rom_literal|weightless_seq|weightless_combo|banklocal_seq_vcc|banklocal_seq_literal) ;;
   *) echo "unknown corner $CORNER" >&2; exit 2 ;;
 esac
 OUT=$ROOT/runs/box_queue/pack/$CORNER
@@ -59,6 +59,7 @@ fi
 
 SEQ="$ROOT/fpga/rtl/q16_div.sv $ROOT/fpga/rtl/q16_sqrt.sv $ROOT/fpga/rtl/uart_axis.sv $ROOT/fpga/rtl/chip_core.sv $ROOT/fpga/rtl/chip_top_fpga.sv $ROOT/fpga/rtl/chip_top_fpga_io.sv"
 COMB="$COMBO/q16_sqrt.sv $ROOT/fpga/rtl/uart_axis.sv $COMBO/chip_core.sv $ROOT/fpga/rtl/chip_top_fpga.sv $ROOT/fpga/rtl/chip_top_fpga_io.sv"
+BANK_ROM="$ROOT/fpga/rtl/weight_rom_bank_local.sv $HERE/rtl/weight_rom_banklocal_shim.sv"
 TOP=chip_top_fpga_io
 XDC=$ROOT/fpga/constraints/chip.xdc
 case "$CORNER" in
@@ -70,6 +71,13 @@ case "$CORNER" in
   weightless_combo) FILES="$COMB $HERE/rtl/weight_rom_zero.sv" ;;
   rom_vcc) FILES="$SRC/weight_rom_vcc.sv"; TOP=weight_rom; XDC=auto ;;
   rom_literal) FILES="$SRC/weight_rom_literal.sv"; TOP=weight_rom; XDC=auto ;;
+  banklocal_seq_vcc|banklocal_seq_literal)
+    if [ ! -f "$ROOT/fpga/gen/weights_init.svh" ]; then
+      echo "missing fpga/gen/weights_init.svh (run make compile / gen_model)" >&2
+      exit 1
+    fi
+    FILES="$SEQ $BANK_ROM"
+    ;;
 esac
 
 if [ ! -f "$CELLS" ] || ! command -v yosys >/dev/null 2>&1 || ! command -v nextpnr-xilinx >/dev/null 2>&1; then
@@ -88,6 +96,7 @@ fi
   echo "stat"
   echo "write_json $OUT/chip.json"
 } > "$OUT/synth.ys"
+rc=0
 set +e
 /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
 yrc=$?
@@ -112,29 +121,6 @@ rc=$?
 set -e
 echo "$rc" > "$OUT/pack.exit"
 fi
-"$PY" - "$ROOT/results/pack_matrix_$CORNER.json" "$OUT" "$CORNER" "$rc" "$HERE" << 'PY'
-import json, sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[5])
-from bel import counts
-from manifest import attach
-dest, out, corner, rc = sys.argv[1:5]
-out = Path(out)
-packed = out / "packed.json"
-bel = None
-if packed.is_file() and packed.stat().st_size > 0:
-    try:
-        bel = counts(json.loads(packed.read_text()))
-    except json.JSONDecodeError:
-        bel = {"note": "packed.json was not JSON"}
-doc = {
-    "experiment": "divider x I5 pack matrix",
-    "corner": corner,
-    "evidence": "measured" if int(rc) == 0 else "tool exit recorded",
-    "bel": bel,
-    "divider_cycles_from_rtl": "q16_div does eight restoring cycles plus the start cycle. Not re-simulated here.",
-}
-Path(dest).write_text(json.dumps(attach(doc, exit_code=int(rc)), indent=2) + "\n")
-print(dest)
-PY
+rc=${rc:-$yrc}
+"$PY" "$HERE/pack_receipt.py" "$ROOT/results/pack_matrix_$CORNER.json" "$OUT" "$CORNER"
 exit "$rc"

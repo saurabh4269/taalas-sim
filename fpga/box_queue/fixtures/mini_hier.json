@@ -1,0 +1,48 @@
+{
+  "modules": {
+    "chip_top_fpga_io": {
+      "cells": {
+        "u": { "type": "chip_top_fpga" }
+      }
+    },
+    "chip_top_fpga": {
+      "cells": {
+        "u_uart": { "type": "uart_axis" },
+        "u_core": { "type": "chip_core" }
+      }
+    },
+    "uart_axis": {
+      "cells": {
+        "fd0": { "type": "FDRE" }
+      }
+    },
+    "chip_core": {
+      "cells": {
+        "u_div": { "type": "q16_div" },
+        "u_w": { "type": "weight_rom" },
+        "kmem": { "type": "RAMB36E1" },
+        "alu": { "type": "LUT6" }
+      }
+    },
+    "q16_div": {
+      "cells": {
+        "lut0": { "type": "LUT4" }
+      }
+    },
+    "weight_rom": {
+      "cells": {
+        "u_000": { "type": "wmacro_000" },
+        "mux0": { "type": "MUXF7" }
+      }
+    },
+    "wmacro_000": {
+      "cells": {
+        "vcc": { "type": "VCC" },
+        "romlut": {
+          "type": "LUT6_2",
+          "attributes": { "NEXTPNR_BEL": "SLICE_X5Y10/A6LUT" }
+        }
+      }
+    }
+  }
+}

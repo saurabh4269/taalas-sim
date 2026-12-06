@@ -47,9 +47,19 @@ fpga/box_queue/run_pack_matrix.sh rom_vcc
 fpga/box_queue/run_pack_matrix.sh rom_literal
 fpga/box_queue/run_pack_matrix.sh weightless_seq
 fpga/box_queue/run_pack_matrix.sh weightless_combo
+fpga/box_queue/run_pack_matrix.sh banklocal_seq_vcc
+fpga/box_queue/run_pack_matrix.sh banklocal_seq_literal
 ```
 
-Yosys on this machine may be 0.33. That does not replace the archived Yosys 0.62 counts 130,044 and 281,221. The 281,221 → 100,787 drop changed **both** the restoring divider and the I5 tie in one commit; interpret it only together with corners in (b) and BEL summaries from `fpga/box_queue/parse_bel.py`:
+Each corner writes `results/pack_matrix_<corner>.json` via `fpga/box_queue/pack_receipt.py` (cells, BEL/sites, hierarchy attribution, pack util, router overuse when present, timings, manifest). After all eight full-chip corners finish on the box:
+
+```bash
+python3 fpga/box_queue/analyze_pack_factorial.py
+```
+
+Spec: [specs/pack-factorial.md](specs/pack-factorial.md).
+
+Yosys on this machine may be 0.33. That does not replace the archived Yosys 0.62 counts 130,044 and 281,221. The 281,221 → 100,787 drop changed **both** the restoring divider and the I5 tie in one commit; interpret it only together with corners in (b), receipts above, and BEL summaries from `fpga/box_queue/parse_bel.py`:
 
 ```bash
 python3 fpga/box_queue/parse_bel.py runs/box_queue/pack/seq_vcc/chip.json results/pack_seq_vcc_bel.json

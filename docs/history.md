@@ -175,6 +175,10 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 
 - Codex architect/reviewer only; builders bc-2d6be89e, bc-1f76feff, bc-2e37af7e (#19), bc-227e0398 (ADR-045, status work-split table).
 
+## Phase 27: Pack factorial phase-1 tooling (2026-12-06)
+
+- `fpga/box_queue/attribute.py`, `pack_receipt.py`, `analyze_pack_factorial.py`; `run_pack_matrix.sh` receipts; CI `eval/test_attribute.py` (ADR-046, PR #18). Codex spec in [specs/pack-factorial.md](specs/pack-factorial.md) remains the target for full R-B6.
+
 ## Phase 23: Work split and INIT bitstream gate (2026-12-06)
 
 - INIT gate and handoff docs (ADR-042); `scripts/decode_init.py`, `fpga/bitstream_init_gate.sh`.

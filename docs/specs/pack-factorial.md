@@ -395,3 +395,19 @@ Control liveness and fan-out differ from the trained design.
 - [ ] Append the guarded recipes and record any smoke timing, RSS and
   configuration with a receipt link. [Box queue](../box-run-queue.md) · [FPGA flow](../fpga-flow.md)
 - [ ] Pass parser and queue/archive tests. Record smoke status and test stale-output protection.
+
+## Phase 1 landed on `main` (partial, ADR-046)
+
+| Requirement | Status |
+|---|---|
+| R-B8 corner runner (`run_pack_matrix.sh`) | **done** — eight corners + `banklocal_seq_*`; `pack_receipt.py` receipts |
+| R-B11 contrasts | **done** — `fpga/box_queue/analyze_pack_factorial.py` (simple effects + interaction) |
+| Hierarchy buckets (ROM/selector/divider/datapath/UART/KV) | **partial** — `fpga/box_queue/attribute.py`; path/module rules, not `origin.json` |
+| R-B5/R-B6 schema, fractional slice shares, coverage gates | **not done** — target remains sections above |
+| `eval/test_pack_bel_attribution.py` | **not done** — use `eval/test_attribute.py` on `fixtures/mini_hier.json` |
+
+Box commands: [box-run-queue.md](../box-run-queue.md) section (b). Analysis after receipts:
+
+```bash
+python3 fpga/box_queue/analyze_pack_factorial.py
+```

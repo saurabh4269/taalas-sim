@@ -52,6 +52,8 @@ test:
 	$(PYTHON) eval/test_scaling.py
 	$(PYTHON) eval/test_pack_study.py
 	$(PYTHON) eval/test_box_queue.py
+	$(PYTHON) eval/test_attribute.py
+	$(PYTHON) eval/test_pack_factorial_analysis.py
 	$(PYTHON) eval/test_storage_model.py
 	$(PYTHON) eval/test_receipts.py
 	$(PYTHON) eval/test_rom_integrity.py
