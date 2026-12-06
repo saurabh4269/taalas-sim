@@ -1,0 +1,244 @@
+{
+  "gate_level_simulation": "not run",
+  "gate_level_note": "Cycle counts are RTL Verilator of the behavioral ROM and of chip_top_fpga. A gate-level netlist was not simulated. OpenROAD power is the reported total at the constraint period, not the toggle trace of these runs, and the extract does not name the power corner.",
+  "asic": {
+    "target": "SKY130 proj3r controller, ROM not on the die",
+    "rtl_cycles": {
+      "label": "simulated",
+      "source": "results/sim_bitexact.json",
+      "simulator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+      "unsigned_cycles_128x128": 1408,
+      "unsigned_cycles_128x256": 1664,
+      "unsigned_cycles_256x128": 2560,
+      "signed_gate_projection_cycles": 3328,
+      "signed_ternary_product_cycles_per_token": 92160,
+      "vocabulary": 32,
+      "attention_included": false
+    },
+    "clock": {
+      "constraint_period_ns": 40.0,
+      "constraint_mhz": 25.0,
+      "slack_implied_fmax_mhz": 28.074391860455176,
+      "slack_implied_label": "static timing, worst setup corner, not a sweep",
+      "worst_setup_corner": "max_ss_100C_1v60"
+    },
+    "power_w": {
+      "label": "measured",
+      "source": "results/physical_proj_proj3r.json",
+      "total": 0.08765065670013428,
+      "at_period_ns": 40.0,
+      "rom_on_die": false
+    },
+    "one_signed_gate_matmul": {
+      "label": "simulated_cycles_times_measured_power",
+      "cycles": 3328,
+      "time_s_at_constraint": 0.00013312,
+      "energy_j_at_constraint": 1.1668055419921875e-05,
+      "matmuls_per_s_at_constraint": 7512.0192307692305
+    },
+    "token_ternary_products_only": {
+      "name": "this_model",
+      "label": "simulated_cycles_times_measured_power",
+      "weights": 655360,
+      "how": "measured cycle sum of the 28 projections, times one gate controller's power",
+      "sequential_cycles_per_token": 92160,
+      "tokens_per_s_at_proj3r_constraint_25mhz": 271.2673611111111,
+      "tokens_per_s_at_proj3r_slack_implied_clock": 304.6266477913973,
+      "energy_j_if_one_gate_controller_is_reused": 0.00032311538085937503,
+      "rom_abutment_mm2_zero_channel": 1.7105088,
+      "rom_abutment_mm2_asap7_m1_pitch_squared": 0.019176638449826987,
+      "ankhdjet_total_mm2_scaled_with_weights": null,
+      "what_it_is_not": "Not a token of the FPGA top. Attention, RMSNorm, RoPE and the squared ReLU are in Python on this path and are not in the cycle count."
+    },
+    "tokens_per_s_full_model": null,
+    "tokens_per_s_full_model_why": "The ASIC path does not run a token. Attention and the rest of the block stay in Python. There is no whole-model ASIC.",
+    "energy_j_per_full_token": null
+  },
+  "ecp5": {
+    "full_model_placed": false,
+    "tokens_per_s": null,
+    "energy_j_per_token": null,
+    "why": "nextpnr-ecp5 built slice, tile, and one projection. It did not build chip_top_fpga, and it does not report power.",
+    "proj_block": {
+      "label": "measured_fmax",
+      "source": "results/fpga_proj.json",
+      "fmax_mhz": 54.5,
+      "lut4": 26440,
+      "signed_gate_cycles_from_the_asic_rtl_sim": 3328,
+      "signed_gate_matmuls_per_s_if_the_cycle_count_matches": 16376.201923076924,
+      "note": "The cycle count is the ASIC grid's Verilator count. The ECP5 block uses the same controller contract with a LUT ROM. This is one 128x256 matmul per second, not a token, and there is no power number."
+    }
+  },
+  "artix7": {
+    "routed_fmax_mhz": null,
+    "tokens_per_s": null,
+    "energy_j_per_token": null,
+    "why": "No routed fmax and no bitstream, so no tokens/s. No power report.",
+    "rtl_cycles": {
+      "label": "simulated",
+      "source": "fpga/sim/chip_harness.cpp on chip_top_fpga",
+      "prompt_byte": "0x54",
+      "n_new": 0,
+      "vocabulary": 32,
+      "attention_included": true,
+      "series": [
+        {
+          "prompt_tokens": 1,
+          "cycles": 792993
+        },
+        {
+          "prompt_tokens": 2,
+          "cycles": 1593682
+        },
+        {
+          "prompt_tokens": 4,
+          "cycles": 3218148
+        },
+        {
+          "prompt_tokens": 8,
+          "cycles": 6559432
+        },
+        {
+          "prompt_tokens": 16,
+          "cycles": 13611408
+        },
+        {
+          "prompt_tokens": 32,
+          "cycles": 29192992
+        }
+      ],
+      "cycles_at_context_1": 792993
+    },
+    "preroute_estimate_mhz": 29.22,
+    "projected_tokens_per_s_at_context_1_if_preroute_estimate_held": 36.84774014398614,
+    "projected_note": "Not a result. The pre-route estimate is not a routed fmax. The Artix route was still open when this file was written."
+  },
+  "scaling": {
+    "label": "projected",
+    "cycles_per_weight": 0.140625,
+    "sky130_met1_pitch_um": 0.34,
+    "sky130_pitch_source": "OpenROAD-flow-scripts flow/platforms/sky130hd/lef/sky130_fd_sc_hd.tlef LAYER met1 PITCH 0.34",
+    "asap7_m1_pitch_nm": 36.0,
+    "asap7_source": "10.1016/j.mejo.2016.04.006",
+    "asap7_note": "Predictive academic PDK, not a TSMC N6 or N7 rule deck. Pitch-squared scaling assumes the macro is M1-pitch limited. A mask ROM may not be.",
+    "m1_pitch_squared_scale_7nm_over_sky130": 0.011211072664359861,
+    "rows": [
+      {
+        "name": "this_model",
+        "label": "simulated_cycles_times_measured_power",
+        "weights": 655360,
+        "how": "measured cycle sum of the 28 projections, times one gate controller's power",
+        "sequential_cycles_per_token": 92160,
+        "tokens_per_s_at_proj3r_constraint_25mhz": 271.2673611111111,
+        "tokens_per_s_at_proj3r_slack_implied_clock": 304.6266477913973,
+        "energy_j_if_one_gate_controller_is_reused": 0.00032311538085937503,
+        "rom_abutment_mm2_zero_channel": 1.7105088,
+        "rom_abutment_mm2_asap7_m1_pitch_squared": 0.019176638449826987,
+        "ankhdjet_total_mm2_scaled_with_weights": null,
+        "what_it_is_not": "Not a token of the FPGA top. Attention, RMSNorm, RoPE and the squared ReLU are in Python on this path and are not in the cycle count."
+      },
+      {
+        "name": "bitnet_b1.58_2b_weight_count",
+        "label": "projected",
+        "weights": 2084000000.0,
+        "how": "same cycles/weight as this model, one reused gate controller; not a 2B floorplan",
+        "sequential_cycles_per_token": 293062500.0,
+        "tokens_per_s_at_proj3r_constraint_25mhz": 0.0853060354020047,
+        "tokens_per_s_at_proj3r_slack_implied_clock": 0.09579660263750966,
+        "energy_j_if_one_gate_controller_is_reused": 1.0274848231673241,
+        "rom_abutment_mm2_zero_channel": 5439.3010546875,
+        "rom_abutment_mm2_asap7_m1_pitch_squared": 60.9803993674308,
+        "ankhdjet_total_mm2_scaled_with_weights": null,
+        "ankhdjet_estimate": {
+          "label": "ankhdjet_estimate",
+          "total_mm2": 13981.4,
+          "cirom_cells_mm2": 4605.74,
+          "cycles_per_token": 1091.0,
+          "tokens_per_s_mid_at_200mhz": 183318.0,
+          "total_mm2_times_asap7_m1_pitch_squared": 156.74649134948095,
+          "note": "Compiler estimate. The clock is the estimator's ideal 200 MHz, not the 28.07 MHz slack-implied clock of proj3r. Not placed."
+        }
+      },
+      {
+        "name": "eight_billion_ternary_weights",
+        "label": "projected",
+        "weights": 8000000000.0,
+        "how": "8e9 divided by the compiled 2.084e9 weight count, then the same sequential schedule. Not a published BitNet 8B config and not compiled.",
+        "sequential_cycles_per_token": 1125000000.0,
+        "tokens_per_s_at_proj3r_constraint_25mhz": 0.022222222222222223,
+        "tokens_per_s_at_proj3r_slack_implied_clock": 0.02495501498707127,
+        "energy_j_if_one_gate_controller_is_reused": 3.944279551506043,
+        "rom_abutment_mm2_zero_channel": 20880.234375,
+        "rom_abutment_mm2_asap7_m1_pitch_squared": 234.0898248269896,
+        "ankhdjet_total_mm2_scaled_with_weights": 53671.40115163148,
+        "ankhdjet_total_mm2_scaled_then_asap7_m1_pitch_squared": 601.7139783089481
+      }
+    ],
+    "tiny_ankhdjet_estimate": {
+      "label": "ankhdjet_estimate",
+      "source": "results/estimate_tiny.txt",
+      "ternary_weights_b": 0.001,
+      "cirom_cells_mm2": 1.45,
+      "total_mm2": 20.47,
+      "cycles_per_token": 1039.0,
+      "clock_mhz": 200.0,
+      "tokens_per_s_mid": 192493.0,
+      "note": "Compiler estimate. The clock is the estimator's ideal 200 MHz, not the 28.07 MHz slack-implied clock of proj3r. Not placed."
+    }
+  },
+  "published_baselines": [
+    {
+      "name": "TerEffic on-chip",
+      "label": "published",
+      "doi": "10.48550/arxiv.2502.16473",
+      "model": "370M ternary, two AMD U280 cards",
+      "tokens_per_s": 16300,
+      "power_w": 35.8,
+      "note": "Single-batch. Body text: about 16,300 tok/s, system power P0+Ps = 35.8 W. Abstract rounds the HBM design's power to 46 W."
+    },
+    {
+      "name": "TerEffic HBM",
+      "label": "published",
+      "doi": "10.48550/arxiv.2502.16473",
+      "model": "2.7B",
+      "tokens_per_s": 727,
+      "power_w": 46.2,
+      "note": "Body text: 727 tok/s at 46.2 W. Abstract says 46 W."
+    },
+    {
+      "name": "TeLLMe v2",
+      "label": "published",
+      "doi": "10.48550/arxiv.2510.15926",
+      "model": "BitNet 0.73B on KV260",
+      "tokens_per_s_decode": 25,
+      "tokens_per_s_prefill": 143,
+      "power_w": 4.8,
+      "clock_mhz": 250,
+      "note": "Table 2 of the paper. Decode up to 25 tok/s. Not mask ROM."
+    },
+    {
+      "name": "PENSA",
+      "label": "published",
+      "doi": "10.48550/arxiv.2611.10648",
+      "model": "BitNet b1.58 2B4T on Alveo U50",
+      "tokens_per_s_context_128": 58.09,
+      "tokens_per_s_context_2048": 24.6,
+      "clock_mhz": 104.1,
+      "power_w_active_at_46tok_s": 33.46,
+      "energy_j_per_token_at_that_run": 0.725,
+      "note": "Two-stream. The 33.46 W and 0.725 J/token are a 2,400-token run at 46.18 tok/s, not the 58.09 tok/s point."
+    },
+    {
+      "name": "Taalas HC1",
+      "label": "press",
+      "source": "https://www.eetimes.com/taalas-specializes-to-extremes-for-extraordinary-token-speed/",
+      "model": "Llama 3.1 8B, TSMC N6, one 815 mm^2 die",
+      "tokens_per_s_per_user_company": 16000,
+      "tokens_per_s_demo_lower_bound": 15000,
+      "tokens_per_s_internal_about": 17000,
+      "power_w_about": 250,
+      "note": "EE Times, 19 Feb 2026, quoting the company and the reporter's demo. Not measured here. Not a BitNet."
+    }
+  ],
+  "do_not_compare_as_the_same_token": "This model's vocabulary is 32 characters. PENSA's per-token traffic is dominated by a 328.3M-parameter vocabulary projection. TerEffic and TeLLMe run different models on different boards. HC1 is a press claim for Llama 3.1 8B on TSMC N6."
+}

@@ -180,13 +180,20 @@ def main() -> None:
     expect(model, fixed, two, 0, parse(blocks[1]), f"AXI {two!r}")
     expect(model, fixed, one, 0, parse(blocks[2]), f"UART {one!r}")
 
+    from fpga.chip_prompts import chip_test_cases
+
+    for prompt, n_new in chip_test_cases(model):
+        _cyc, got = run("AXI", n_new, model.encode(prompt))
+        expect(model, fixed, prompt, n_new, got, f"AXI {prompt!r} +{n_new}")
+
     default_prompt = "once upon a time"
     if not all(c in model.stoi for c in default_prompt):
         default_prompt = two
-    prompt = os.environ.get("CHIP_PROMPT", default_prompt)
-    n_new = int(os.environ.get("CHIP_NEW", "16"))
-    _cyc, got = run("AXI", n_new, model.encode(prompt))
-    expect(model, fixed, prompt, n_new, got, f"AXI {prompt!r} +{n_new}")
+    if os.environ.get("CHIP_PROMPT"):
+        prompt = os.environ["CHIP_PROMPT"]
+        n_new = int(os.environ.get("CHIP_NEW", "16"))
+        _cyc, got = run("AXI", n_new, model.encode(prompt))
+        expect(model, fixed, prompt, n_new, got, f"AXI env {prompt!r} +{n_new}")
     print("chip ok")
 
 

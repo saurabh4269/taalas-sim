@@ -128,7 +128,20 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `paper/main.tex` and `paper/refs.bib` now cite the closest works that the first draft lacked: TOM; DCiROM, DSC-ROM, SPIDER, and the A-SSCC QLC CiROM; PENSA, TerEffic, and TeLLMe v2; PolyLUT; and Table-Lookup MAC (ADR-030, L-35).
 - The preprint still does not claim Ankhdjet's compiler, a whole-model ASIC place-and-route, or an Artix-7 post-route fmax. Those two Artix results stay as TODO marks. The full-model build was still routing.
 
-## Phase 13: TinyStories training and RTL logit CI (2026-12-06)
+## Phase 13: hierarchical ASIC, not a full-chip layout (2026-12-06)
 
-- Trained the fixed-shape BitNet b1.58 model on a $6 \times 10^{6}$-character TinyStories stream with a $32$-symbol vocab (`model/train_real.py`, seed 42, 2500 steps). Held-out validation: FP val loss 1.026 (ppl 2.79), ternary val loss 1.045 (ppl 2.84); metrics in `results/model_accuracy.json` and curves in `results/training_curves.json`. Figures in `paper/figs/`. Paper prose in `paper/sections/model_quality.tex`.
-- Exported checkpoint to `model/checkpoint/`; `make compile` and Verilator agree on all grid layers and `chip_top_fpga` (`model/test_rtl_logit_match.py`). Mask trit histogram updated; macro geometry unchanged (recompile ROM images, not RTL). GitHub Actions job `.github/workflows/ci.yml` runs a short train smoke plus the bit-exact step when Verilator is installed (ADR-031, L-36).
+- `physical/run_hier_box.sh slice` places one 64×32 macro beside `slice_ctrl` (2,048 weights). `proj` places `b0_gate` (16 macros, 32,768 weights) with the same 2×8, 8-bit controller contract as `proj3r`. A layer and the full model are refused: one `proj_ctrl` already peaked at 12.3 GB with the ROM off the die (ADR-031, L-36).
+- The cloud VM (host `cursor`, 15:48 IST) had Magic and KLayout and 7.3 GB MemAvailable, and did not have OpenROAD or `sky130A.magicrc`. Place-and-route did not start (`results/hier_status.json`).
+- `make hier` writes `results/hier_extrapolation.json` and `results/hier_floorplan.pdf`. The full-model ROM abutment is 1.7105 mm² (383,137 weights/mm²) from the template LEF, zero channel. It is extrapolated. It is not a die, and it is not added to the 1.69 mm² `proj3r` controller. The floorplan figure is the LEF grid, captioned as not a routed layout.
+
+## Phase 14: efficiency, labelled (2026-12-06)
+
+- `make efficiency` writes `results/efficiency.json` and `results/efficiency_cycles.pdf`. Gate-level simulation was not run. Cycle counts are RTL Verilator. Power is the OpenROAD total at the 40 ns constraint (ADR-032, L-37).
+- One signed 128×256 matmul is 3,328 cycles and 11.67 µJ on the `proj3r` controller, ROM off the die. The 28 projections are 92,160 cycles, 271.3 tok/s at 25 MHz. Attention is not in that count. No target has a measured full-token rate.
+- The FPGA top takes 792,993 cycles for one prompt token at vocabulary 32. Artix tokens/s stays empty because there is no routed fmax. A figure of 36.8 tok/s from the 29.22 MHz pre-route estimate is stored as not a result.
+- The 2B and 8B rows reuse this model's cycles per weight on one controller. That is a projection. Ankhdjet's own 2B estimate (13,981 mm², 183,318 tok/s at an ideal 200 MHz) is stored beside it and is not mixed into it. A pitch-squared scale uses SKY130 met1 at 0.34 µm and the ASAP7 predictive M1 pitch of 36 nm.
+
+## Phase 15: TinyStories training, checkpoint sensitivity (2026-12-06)
+
+- Trained the fixed-shape BitNet model on a TinyStories stream (`model/train_real.py`). Primary export `model/checkpoint/`; toy memorization moved to `model/checkpoint_regression/`; sparse alternate `model/checkpoint_sparse/`. Metrics in `results/model_accuracy.json` (BPC, float/int/fixed agreement). Codex review item 10 (`paper/review_codex.md`).
+- RTL CI expanded for multiple prompts and boundary lengths (`model/test_rtl_logit_match.py`, ADR-033, L-38).

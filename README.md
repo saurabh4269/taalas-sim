@@ -89,7 +89,7 @@ make compile-bitnet
 make fpga-test     # Verilator of chip_top_fpga; needs make compile
 ```
 
-`make all-light` is test, train, compile, sim, and the tiny estimate. The committed checkpoint already matches the table, so `make compile` and `make sim` can run without retraining. `make fpga-test` is separate from `make test`.
+`make all-light` is test, train, compile, sim, and the tiny estimate. The committed checkpoint matches `results/model_accuracy.json`; `make compile`, `make sim`, and `model/test_rtl_logit_match.py` can run without retraining. `make fpga-test` is separate from `make test`.
 
 ## Place-and-route on the EDA box
 

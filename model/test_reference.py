@@ -78,14 +78,15 @@ def test_checkpoint_roundtrip() -> None:
         return
     model = TinyModel.from_checkpoint(ckpt.parent)
     assert sum(w.size for w in model.W.values()) == 655_360
+    import json
+
     acc = ROOT / "results" / "model_accuracy.json"
     if acc.is_file():
-        import json
-
-        prompt = json.loads(acc.read_text())["generations"][0]["prompt"]
+        data = json.loads(acc.read_text())
+        gens = data.get("generations") or []
+        prompt = gens[0]["prompt"] if gens else "once upon a time"
     else:
-        text = (ROOT / "model" / "corpus.txt").read_text()
-        prompt = text[:24]
+        prompt = "once upon a time"
     out = model.generate(prompt, 8)
     assert out.startswith(prompt)
     print("checkpoint generate:", out.replace("\n", " / "))

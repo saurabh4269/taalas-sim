@@ -42,3 +42,24 @@ Full metric rows are in [../README.md](../README.md#results) (source of truth). 
 Times come from `/workspace/taalas-research/logs/*.time`. The `proj_ctrl` config knobs: die 1300 um, `PL_TARGET_DENSITY_PCT` 14, `MAX_FANOUT_CONSTRAINT` 10, post-GPL repair 20%, post-GRT repair 30% (initial) then 40% in `proj3r`, `RSZ_CORNERS` = tt + three ss corners, `GRT_ALLOW_CONGESTION` true, `ERROR_ON_*` DRC/LVS flags false (results are still read and reported).
 
 Slack-implied fmax = `1000 / (period - setup_slack)`, not a sweep. Remaining `proj3r` slew is a slow-corner signoff warning, accepted.
+
+## Hierarchical run (not placed)
+
+`make hier` writes `results/hier_extrapolation.json` and `results/hier_floorplan.pdf`. The full-model figure there is 320 times the template LEF (54.6 × 97.9 µm), zero channel: 1.7105 mm², 383,137 weights/mm². That is an extrapolation. The tile's measured density is lower (56,345 weights/mm²) because the 36,347 µm² die includes the 4-bit MAC and the TinyTapeout frame. `proj3r` has macro area 0. Do not add the two areas (L-36, ADR-031).
+
+The cloud VM at 15:48 IST on 6 Dec had Magic and KLayout, 7.3 GB MemAvailable, and no OpenROAD or `sky130A.magicrc`. `physical/run_hier_box.sh slice` exited 2 without placing (`results/hier_status.json`).
+
+After the Artix route has exited, in a second worktree so that job's checkout is not switched:
+
+```bash
+git worktree add /workspace/taalas-research/hier-asic main
+cd /workspace/taalas-research/hier-asic
+bash physical/run_hier_box.sh slice   # 1 macro, 2048 weights, MemAvailable >= 4 GB
+bash physical/run_hier_box.sh proj    # b0_gate, 16 macros, 32768 weights, MemAvailable >= 8 GB
+```
+
+`slice` and `proj` are the only targets the script starts. A layer (7 controllers) and the full model (28) are refused. The die in `config.json` is a starting floorplan. Read `results/hier_<target>.json` after a run; do not quote the starting die. KLayout writes `results/hier_<target>.png` from the GDS when the run finishes.
+
+## Efficiency
+
+`make efficiency` reads the Verilator cycle counts in `results/sim_bitexact.json` and the `proj3r` power in `results/physical_proj_proj3r.json`. It does not run place-and-route. One signed gate matmul is 3,328 cycles and 11.67 µJ at 40 ns. The 28 projections are 92,160 cycles. That is not a full token: attention is still in Python. Detail is [efficiency.md](efficiency.md).

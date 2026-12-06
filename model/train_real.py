@@ -144,6 +144,7 @@ def train_loop(
     lr: float,
     eval_every: int,
     seed: int,
+    l1_penalty: float = 0.0,
 ) -> dict:
     rng = np.random.default_rng(seed)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
@@ -162,6 +163,9 @@ def train_loop(
             logits.reshape(-1, logits.shape[-1]),
             window[:, 1:].reshape(-1),
         )
+        if l1_penalty > 0.0:
+            l1 = sum(p.abs().sum() for p in model.parameters() if p.ndim >= 2)
+            loss = loss + l1_penalty * l1
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -213,6 +217,14 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--train-chars", type=int, default=6_000_000)
     parser.add_argument("--val-chars", type=int, default=300_000)
+    parser.add_argument("--sparse-steps", type=int, default=0, help="also train sparse ckpt (0=skip)")
+    parser.add_argument("--sparse-l1", type=float, default=2e-4)
+    parser.add_argument("--sparse-out", type=Path, default=ROOT / "model" / "checkpoint_sparse")
+    parser.add_argument(
+        "--sparse-only",
+        action="store_true",
+        help="only train/export checkpoint_sparse (primary must already exist)",
+    )
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -229,6 +241,38 @@ def main() -> None:
         f"train {corpus.train_chars:,} chars  val {corpus.val_chars:,} chars",
         flush=True,
     )
+
+    if args.sparse_only:
+        if args.sparse_steps <= 0:
+            args.sparse_steps = args.steps
+        sparse_model = TernaryLM(len(corpus.itos))
+        sparse_stats = train_loop(
+            "ternary_sparse",
+            sparse_model,
+            corpus.train_ids,
+            corpus.val_ids,
+            steps=args.sparse_steps,
+            batch=args.batch,
+            seq_len=args.seq,
+            lr=args.lr,
+            eval_every=args.eval_every,
+            seed=args.seed + 10,
+            l1_penalty=args.sparse_l1,
+        )
+        sparse_meta = {
+            "steps": args.sparse_steps,
+            "final_loss": sparse_stats["final_val_loss"],
+            "sparse_l1": args.sparse_l1,
+            "role": "alternate weight sparsity for mapping sensitivity",
+            "dataset": "TinyStories",
+            "seed": args.seed,
+        }
+        export_checkpoint(sparse_model, corpus.itos, args.sparse_out, sparse_meta)
+        from model.metrics import build_accuracy_report
+
+        ACCURACY_PATH.write_text(json.dumps(build_accuracy_report(seed=args.seed), indent=2) + "\n")
+        print(f"sparse-only wrote {args.sparse_out}", flush=True)
+        return
 
     fp_model = FPLM(len(corpus.itos))
     fp_stats = train_loop(
@@ -289,26 +333,6 @@ def main() -> None:
             }
         )
 
-    meta = {
-        "dataset": "TinyStories (character, 32-symbol vocab)",
-        "steps": args.steps,
-        "seed": args.seed,
-        "ternary_weights": ternary_weight_count(),
-        "ternary": {
-            "val_loss": ter_stats["final_val_loss"],
-            "perplexity": ter_stats["final_perplexity"],
-            "train_seconds": ter_stats["seconds"],
-        },
-        "fp_baseline": {
-            "val_loss": fp_stats["final_val_loss"],
-            "perplexity": fp_stats["final_perplexity"],
-            "train_seconds": fp_stats["seconds"],
-        },
-        "ternary_minus_fp_val_loss": gap,
-        "generations": generations,
-    }
-    ACCURACY_PATH.write_text(json.dumps(meta, indent=2) + "\n")
-
     export_meta = {
         "steps": args.steps,
         "final_loss": ter_stats["final_val_loss"],
@@ -324,6 +348,45 @@ def main() -> None:
         "dataset": "TinyStories",
     }
     export_checkpoint(ter_model, corpus.itos, args.out, export_meta)
+
+    if args.sparse_steps > 0:
+        sparse_model = TernaryLM(len(corpus.itos))
+        sparse_stats = train_loop(
+            "ternary_sparse",
+            sparse_model,
+            corpus.train_ids,
+            corpus.val_ids,
+            steps=args.sparse_steps,
+            batch=args.batch,
+            seq_len=args.seq,
+            lr=args.lr,
+            eval_every=args.eval_every,
+            seed=args.seed + 10,
+            l1_penalty=args.sparse_l1,
+        )
+        sparse_meta = dict(export_meta)
+        sparse_meta.update(
+            {
+                "final_loss": sparse_stats["final_val_loss"],
+                "sparse_l1": args.sparse_l1,
+                "role": "alternate weight sparsity for mapping sensitivity",
+            }
+        )
+        export_checkpoint(sparse_model, corpus.itos, args.sparse_out, sparse_meta)
+        print(f"wrote sparse {args.sparse_out}  val {sparse_stats['final_val_loss']:.4f}", flush=True)
+
+    from model.metrics import build_accuracy_report
+
+    report = build_accuracy_report(seed=args.seed)
+    report["generations"] = generations
+    report["training"] = {
+        "steps": args.steps,
+        "ternary_val_perplexity": ter_stats["final_perplexity"],
+        "fp_val_perplexity": fp_stats["final_perplexity"],
+        "ternary_minus_fp_val_loss": gap,
+    }
+    ACCURACY_PATH.write_text(json.dumps(report, indent=2) + "\n")
+
     for prompt in samples:
         text = greedy_sample(ter_model, corpus.itos, prompt, 80)
         print("sample:", text.replace("\n", " / "), flush=True)

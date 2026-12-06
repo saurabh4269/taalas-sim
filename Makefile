@@ -1,6 +1,15 @@
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
-.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper
+.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper hier efficiency
+
+# ROM abutment from measured JSON. Not a place-and-route.
+# python3, not the venv: matplotlib is the system package.
+hier:
+	python3 physical/hier_report.py
+
+# RTL cycles times OpenROAD power. python3, not the venv: matplotlib.
+efficiency:
+	python3 eval/efficiency.py
 
 # IEEEtran preprint. Needs pdflatex, bibtex, and python3-matplotlib.
 paper:
@@ -10,11 +19,20 @@ train:
 	$(PYTHON) model/train.py
 
 train-real:
-	$(PYTHON) model/train_real.py
+	$(PYTHON) model/train_real.py --sparse-steps 2500
 	$(PYTHON) model/plot_training.py
+
+train-regression:
+	$(PYTHON) model/train.py --out model/checkpoint_regression --steps 300
+
+metrics:
+	$(PYTHON) model/metrics.py
 
 test:
 	$(PYTHON) model/test_reference.py
+	$(PYTHON) model/test_logit_agreement.py
+	$(PYTHON) physical/test_hier.py
+	$(PYTHON) eval/test_efficiency.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py

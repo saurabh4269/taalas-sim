@@ -247,6 +247,30 @@ def export_checkpoint(model: TernaryLM, itos: str, out: Path, meta: dict) -> Non
     (out / "train_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
+def load_ternary_lm_from_checkpoint(path: str | Path) -> TernaryLM:
+    from safetensors.torch import load_file
+
+    root = Path(path)
+    vocab = json.loads((root / "vocab.json").read_text())
+    itos = vocab["itos"]
+    model = TernaryLM(len(itos))
+    tensors = load_file(str(root / "model.safetensors"))
+    model.embed.weight.data = tensors["model.embed_tokens.weight"]
+    model.final_norm.weight.data = tensors["model.norm.weight"]
+    for block_index, block in enumerate(model.blocks):
+        block.input_norm.weight.data = tensors[f"model.layers.{block_index}.input_layernorm.weight"]
+        block.attn_sub.weight.data = tensors[
+            f"model.layers.{block_index}.self_attn.attn_sub_norm.weight"
+        ]
+        block.post_norm.weight.data = tensors[
+            f"model.layers.{block_index}.post_attention_layernorm.weight"
+        ]
+        block.ffn_sub.weight.data = tensors[f"model.layers.{block_index}.mlp.ffn_sub_norm.weight"]
+        for suffix, module_path, _n_in, _n_out in PROJECTIONS:
+            block.proj[suffix].weight.data = tensors[hf_weight_key(block_index, module_path)]
+    return model
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--steps", type=int, default=800)
