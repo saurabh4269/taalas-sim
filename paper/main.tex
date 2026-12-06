@@ -3,16 +3,14 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{url}
-\usepackage{xcolor}
 \usepackage{amsmath}
 \usepackage{array}
-
-\newcommand{\TODO}[1]{{\color{red}\textbf{[TODO: #1]}}}
+\usepackage[hidelinks]{hyperref}
 
 \begin{document}
 
-\title{An Open Ternary Mask-ROM Character Model:\\
-Routed Blocks, FPGA Packing, and Where the Tools Stop}
+\title{Fixed Ternary Weights in Mask ROM and FPGA LUTs\\
+Block Layouts, Artix-7 Packing, and Routing Outcomes}
 
 \ifdefined\ANON
 \author{\IEEEauthorblockN{Anonymous submission}
@@ -26,212 +24,203 @@ Mumbai, India}}
 \maketitle
 
 \begin{abstract}
-We compile a 4-layer character model with 655{,}360 ternary projection weights into mask-ROM programs and record what the open tools actually finished.
-The compiler is Ankhdjet.
-The largest SKY130 block that meets its setup constraint is a projection controller with the ROM left as ports: 1.69\,mm$^{2}$, 87.7\,mW in the one committed power total, and $+4.38$\,ns of setup slack at the slow corner of a 40\,ns clock.
-That die holds no weights.
-A separate 4-bit tile does hold a $64\times 32$ mask, and it is not an 8-bit projection.
-ECP5 bitstreams of a tile, a slice, and a row-shifted projection report 103.68, 79.60, and 54.5\,MHz, all short of the targets they were given.
-On an Artix-7 xc7a200t the sequential-divider netlist packs at 100{,}787 / 134{,}600 \texttt{SLICE\_LUTX} cells.
-\TODO{routed Artix-7 fmax}
-\TODO{Artix-7 bitstream}
-No target in this paper has a measured full-model tokens/s.
+We study three open-tool hardware flows for fixed ternary weights using a
+four-layer character model with 655{,}360 projection weights. We generate
+SKY130 mask programs with Ankhdjet and generate Artix-7 LUT initializations
+with a separate mapper. In archived SKY130 layouts, a 4-bit tile includes
+one $64\times32$ weight macro. A separate projection controller exposes
+ROM signals at its ports and meets the applied 40\,ns constraint with
+$+4.38$\,ns worst-corner setup slack over a 1.69\,mm$^2$ die. Its post-route
+power estimate is 87.7\,mW. Three ECP5 block bitstreams were generated with
+timing failures allowed. The archived Artix-7 sequential-divider design
+packs at 100{,}787 \texttt{SLICE\_LUTX} cells on a device with 134{,}600 LUT
+sites. The full Artix-7 netlist placed, and routing remains incomplete in
+the available records. A separate TinyStories checkpoint of the same
+shape adds a software validation result of 1.507 bits per character for
+the training forward pass. Full-model hardware throughput and energy per
+token remain unmeasured.
 \end{abstract}
 
-\noindent\textit{Disclosure.}
-A coding assistant drafted portions of this prose.
-Every number below is either copied from a file in \texttt{results/}, copied from a sentence in a cited paper, or marked as not measured.
-The assistant is not an author.
-
 \begin{IEEEkeywords}
-ternary neural network, mask ROM, SKY130, FPGA, open-source EDA
+ternary neural networks, mask ROM, SKY130, FPGA, open-source EDA
 \end{IEEEkeywords}
 
 \section{Introduction}
 
-Inference of a language model is dominated by reading the weights.
-One way to remove that read is to manufacture the weights: a mask ROM, or the configuration bits of an FPGA, holds $\{-1,0,+1\}$ and the datapath only adds or subtracts the activation.
-Taalas has described a product, HC1, that hardwires Llama 3.1 8B on TSMC N6~\cite{taalas-eetimes,taalas-blog}.
-The circuit, the masks, and the tools are not public.
-Ankhdjet is the public compiler that lowers a ternary checkpoint onto a via-mask ROM on the open SKY130 PDK, and its authors already report open-tool signoff of that macro and a shuttle submission~\cite{ankhdjet}.
+Projection-weight traffic can limit low-batch decode when weights are
+fetched from a separate memory. A mask ROM or an FPGA configuration can
+hold fixed weights locally. A ternary inner product then selects addition,
+subtraction, or no update. The FPGA design still selects and reads a trit
+each cycle, and the mask-ROM array has a precharge, evaluate, and sample
+sequence. Taalas's HC1 product motivates this design question on a different
+model and process~\cite{taalas-blog}. Ankhdjet supplies the open SKY130
+compiler, bitcell, and digital tile used here~\cite{ankhdjet}.
 
-This paper is the measurement log of one small model built on that compiler.
-The network has four layers, width 128, four heads, and an MLP of width 256.
-That is 655{,}360 ternary weights in 320 macros of $64\times 32$, and 28 projections.
-We check the 28 ternary projections against an integer reference on behavioral arrays, place three SKY130 blocks with the checks listed in Table~\ref{tab:asic}, emit three ECP5 bitstreams, and pack the Artix-7 netlist.
-We also record where nextpnr stops.
-We do not claim a new quantization scheme, a new ROM cell, or a routed full-model FPGA.
+We report behavioral grid simulation, three routed SKY130 block layouts,
+three ECP5 block bitstreams, and the synthesis, packing, and placement
+outcomes of an Artix-7 model. The network shape is shared across the
+flows. The archived weight-dependent physical results predate the current
+TinyStories checkpoint. They use weights from the earlier short-corpus
+experiment, or the stated ECP5 surrogate derived from its tile. The
+later TinyStories software metrics and behavioral tests are reported
+separately in Sec.~\ref{sec:validation}. The archived Artix pack comparison
+changes the divider and LUT constant together. A separate four-primitive
+experiment varies the constant alone.
 
-\section{Background}
+\section{Related work}
 
 \subsection{Hardwired weights}
 
-EE Times reports that HC1 runs only Llama 3.1 8B, that Taalas quotes more than 16{,}000 tokens/s per user, and that the die is about 815\,mm$^{2}$ on TSMC N6 at about 250\,W~\cite{taalas-eetimes}.
-A small SRAM holds fine-tunes and a KV cache.
-Two masks are said to change both the weights and the dataflow.
-The Next Platform quotes a ``mask ROM recall fabric'' and a one-transistor weight-and-multiply that the company is not publishing~\cite{taalas-nextplatform}.
-A patent application describes a ROM model core plus a fine-tuning portion~\cite{taalas-patent}.
-None of this is a result of our flow, and we have not reproduced it.
+Taalas describes HC1 as a hardwired Llama 3.1 8B inference product on TSMC
+6\,nm~\cite{taalas-blog}.\footnote{\href{https://taalas.com/products/}{Taalas HC1 product specifications.}} A published patent application
+describes a ROM model core and a fine-tuning portion~\cite{taalas-patent}.
+The application describes a proposed architecture. Product performance
+and implementation details are outside our experimental scope.
 
-Ankhdjet's contract is narrower and checkable: each ternary weight is a choice among a connection to BL+, a connection to BL$-$, or no connection, with the rest of the macro identical across checkpoints, digital full-swing readout into standard cells, and a negative result on storing two ternary weights per transistor at 130\,nm~\cite{ankhdjet}.
-We pin that compiler (\texttt{b9e3643}, package 0.1.1) and do not modify its RTL.
-BitROM is a different CiROM proposal, evaluated by its authors in 65\,nm, that does store two ternary weights per transistor and adds an on-die KV cache~\cite{bitrom}.
-It is aimed at billion-parameter models.
-The ROM we placed with a mask on the die is that 4-bit $64\times 32$ tile, not the 8-bit projection.
+Ankhdjet encodes each ternary weight as a connection to BL+, a connection
+to BL$-$, or no connection. For equal-shaped arrays, the programming
+geometry changes with the checkpoint. Pai reports a full-swing digital
+readout, an upstream TinyTapeout MVM vehicle and a shuttle submission, as
+well as a negative result for a two-trit cell at 130\,nm~\cite{ankhdjet}.
+Our compile environment specifies Ankhdjet commit \texttt{b9e3643}.
+Separate ECP5 and Artix-7 scripts use local RTL or installed packages
+that a reproduction must check against that revision.
 
-These ROM papers are not one process node.
-The A-SSCC QLC macro's title states 28\,nm.
-BitROM's comparison table lists the ASP-DAC 2025 entry, DCiROM, at 65\,nm, and BitROM's own evaluation is 65\,nm CMOS.
-We do not assign DSC-ROM or SPIDER a process from that grouping~\cite{qlccirom,dcirom,dscrom,spider,bitrom}.
-TOM stores ternary LLM weights in a read-only memory for edge inference~\cite{tom}.
-None of those papers is an open-PDK compiler, and we did not run them.
-The compiler this repository pins is Ankhdjet.
+DCiROM illustrates digital compute-in-ROM at 65\,nm~\cite{dcirom}. The QLC
+macro targets 28\,nm~\cite{qlccirom}. DSC-ROM and SPIDER study
+sparsity-aware ROM designs~\cite{dscrom,spider}. BitROM encodes two trits per
+transistor and evaluates a 65\,nm design with on-die KV storage using
+post-layout simulation~\cite{bitrom}. TOM pairs sparsity-aware ternary ROM
+with SRAM for adaptation and evaluates inference in cycle-accurate
+simulation~\cite{tom}.
 
-\subsection{LUTs as neurons, and ternary accelerators}
+\subsection{FPGA mapping}
 
-LogicNets, LUTNet, NullaNet, and PolyLUT turn a quantized neuron into a Boolean function and map that function onto FPGA LUTs~\cite{logicnets,lutnet,nullanet,polylut}.
-Table-Lookup MAC keeps a quantized MAC, but evaluates it from soft-logic tables instead of DSP multipliers~\cite{tlmac}.
-FINN streams binarized layers with XNOR and popcount~\cite{finn}.
-The LUT in those designs \emph{is} the arithmetic.
-Our \texttt{LUT6\_2} is a ROM row.
-The column address is the LUT address, two INIT bits are one weight, and the add or subtract still happens in the controller.
-A base-3 packing would put more trits in the 64 INIT bits and would need a decoder beside the LUT.
-We did not use it.
+LogicNets, NullaNet, and PolyLUT map learned functions to
+LUT logic~\cite{logicnets,nullanet,polylut}. LUTNet uses learned LUT
+operators~\cite{lutnet}, while FINN streams binary XNOR and popcount
+operations~\cite{finn}. Table-Lookup MAC is a close fixed-weight precedent.
+It embeds the effects of trained weights in soft-logic tables and studies
+routing congestion~\cite{tlmac}. Geens et al.\ generate LUT datapaths for
+1.58-bit matrix multiplication~\cite{geens}. Our mapper uses each
+\texttt{LUT6\_2} as an addressed ROM row and performs accumulation separately.
 
-BitNet b1.58 is the training recipe that restricts weights to $\{-1,0,+1\}$ with 8-bit activations~\cite{bitnet}.
-TENET, TerEffic, TeLLMe~v2, and PENSA build programmable ternary or BitNet accelerators.
-Their weights stay in on-chip RAM or HBM, on vendor FPGA flows~\cite{tenet,tereffic,tellme,pensa}.
-TeLLMe reports a KV260 bitstream for a 0.73B BitNet and up to 25 tokens/s.
-PENSA targets BitNet b1.58 on an HBM-equipped Alveo.
-Geens et al.\ generate LUT datapaths for 1.58-bit GEMM~\cite{geens}.
-The Artix core still reads the embedding, the norms, the RoPE tables, and the KV store, and it reads one trit per cycle through a shared address.
-The projection weights are the part that is not loaded from a separate memory at runtime.
-There is no traffic or energy baseline against a design that does.
-
-Table~\ref{tab:prior} quotes published figures.
-A character token from a 32-symbol vocabulary is not a subword token, and a TOPS/W figure is not a tokens/s figure.
-This repository did not re-run any of those systems.
-The last row is the only one measured here, and it has no full-model tokens/s.
+We use BitNet b1.58-style ternary weight and int8 activation
+quantization~\cite{bitnet}. TENET studies sparsity-aware LUT-centric
+acceleration~\cite{tenet}. TeLLMe buffers weights in URAM and evaluates
+end-to-end latency with the vocabulary head on the processing
+system~\cite{tellme}. TerEffic describes on-chip and HBM-assisted FPGA
+designs~\cite{tereffic}. PENSA streams packed BitNet weights from HBM and
+interleaves two decode streams~\cite{pensa}. Table~\ref{tab:prior} gives
+literature-reported values at the authors' workloads and evaluation
+boundaries. Our 32-symbol character workload supplies no direct
+subword-throughput or energy comparison.
 
 \begin{table*}[t]
-\caption{Published figures, quoted, beside this repository. Throughput cells are what those papers report. They are not a ranking.}
+\caption{Literature-reported results and their evaluation scope. Throughput is in each source's model tokens.}
 \label{tab:prior}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{0.14\textwidth}p{0.28\textwidth}p{0.22\textwidth}p{0.28\textwidth}@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.12\textwidth}p{0.27\textwidth}p{0.22\textwidth}p{0.30\textwidth}@{}}
 \toprule
-System & Workload they name & Clock and device & What they report \\
+System & Workload and storage & Device and evidence & Reported result \\
 \midrule
-TeLLMe v2~\cite{tellme} & BitNet 0.73B, KV260 & 250\,MHz & up to 25 tok/s decode, up to 143 tok/s prefill, under 5\,W \\
-TerEffic~\cite{tereffic} & 370M on-chip; 2.7B with HBM & 150\,MHz core, Alveo U280 & about 16{,}300 tok/s single-batch (one of two cards active, 35.8\,W); 727 tok/s at 46\,W \\
-PENSA~\cite{pensa} & BitNet b1.58 2B4T & 104.1\,MHz, Alveo U50 & 58.09 tok/s at context 128; 24.60 tok/s at context 2{,}048 \\
-TOM~\cite{tom} & BitNet-2B & not a placed die in the quote & 3{,}306 tok/s, cycle-accurate Verilator \\
-BitROM~\cite{bitrom} & 1.58-bit CiROM & 65\,nm CMOS & 20.8 TOPS/W, not a tokens/s \\
-This work & 655{,}360 ternary weights, vocabulary 32 & SKY130 controller; ECP5 blocks; Artix pack & no full-model tokens/s \\
+TeLLMe v2~\cite{tellme} & BitNet 0.73B, URAM buffering, host vocabulary head &
+KV260 at 250\,MHz, board evaluation & Up to 25 tok/s decode and 143 tok/s prefill \\
+TerEffic~\cite{tereffic} & 370M on-chip across two cards, 2.7B HBM-assisted &
+U280 at 150\,MHz, FPGA evaluation & 16{,}300 tok/s for 370M and 727 tok/s for 2.7B, batch one \\
+PENSA~\cite{pensa} & BitNet b1.58 2B4T, HBM, two interleaved streams &
+U50 at 104.1\,MHz, board evaluation & 58.09 tok/s at context 128 and 24.60 tok/s at 2{,}048, aggregate decode \\
+TOM~\cite{tom} & BitNet-2B, standard-cell ROM and SRAM &
+Cycle-accurate simulation & Peak 3{,}306 tok/s decode \\
+BitROM~\cite{bitrom} & 1.58-bit CiROM, 4-bit activation point &
+65\,nm CMOS, post-layout simulation & 20.8 TOPS/W at the reported operating point \\
+This work & 655{,}360 projection weights, 32 character symbols &
+SKY130 and ECP5 blocks, Artix-7 pack and place & No measured full-model throughput \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \section{Architecture}
 
-Figure~\ref{fig:block} is the split we built.
-Figure~\ref{fig:dataflow} is where one trit sits in each netlist.
-Each layer has seven projections: $Q$, $K$, $V$, $O$ at $128\times 128$, gate and up at $128\times 256$, and down at $256\times 128$.
-Four layers give 28 projections and exactly 655{,}360 weights, with no padding.
-A macro is $64\times 32$.
-The grid controller writes one unsigned activation and accumulates into a signed 16-bit register.
-A signed int8 activation is two passes,
+Each layer has $Q$, $K$, $V$, and $O$ projections of $128\times128$,
+gate and up projections of $128\times256$, and a down projection of
+$256\times128$. The 28 projections contain 655{,}360 weights and
+tile without padding into 320 arrays of $64\times32$. This count
+excludes embeddings, the tied vocabulary head, scales, and norms.
+
+The behavioral Ankhdjet grid accumulates unsigned magnitudes in int16.
+The host recombines two passes for signed activations $q$ in $[-127,127]$,
 \begin{equation}
-y = W\max(q,0) - W\max(-q,0),
+y = W\max(q,0) - W\max(-q,0).
 \end{equation}
-with $q$ clamped to $[-127,127]$.
-The widest fan-in in this model is 256, and $256\times 127 = 32{,}512$, which fits in int16.
-A BitNet block with fan-in 6{,}912 does not.
-We label that emission, and we do not call it bit-exact.
+The worst-case magnitude $256\cdot127=32{,}512$ fits in int16. A separate
+Ankhdjet emission for the first BitNet b1.58 2B4T block\footnote{\href{https://arxiv.org/abs/2504.12285}{BitNet b1.58 2B4T technical report.}} includes a down
+projection with fan-in 6{,}912. Its worst-case magnitude of 877{,}824
+requires at least 21 signed bits. That emission establishes the width
+requirement for the worst case. Bit-exact 2B4T inference was unverified.
 
-On the ASIC path, attention, RMSNorm, RoPE, and the squared ReLU stay in Python, matching Ankhdjet's twin.
-The embedding's \texttt{lm\_head} is tied and stays off the fabric.
-The FPGA top, \texttt{chip\_top\_fpga}, puts the same Q16.16 operators in RTL so a token stream can be checked against a fixed-point model.
-That top is not the SKY130 netlist.
+Figure~\ref{fig:dataflow} shows the block data paths. In the behavioral
+grid simulation, Python handles the two-pass recombination and all
+nonprojection operations. The corresponding SKY130 controller layouts
+implement the block interfaces only. The Artix model instead uses a
+32-bit signed accumulator for add/subtract, with Q16.16 approximations
+for the surrounding operations. These include RMSNorm, RoPE,
+attention with an exponential lookup table, squared ReLU, and the
+tied embedding/head. The head and other operators use multiplication.
+The Artix KV cache supports up to 160 positions.
 
-The weight code is \texttt{00} for 0, \texttt{01} for $+1$, and \texttt{10} for $-1$.
-One Xilinx \texttt{LUT6\_2} with \texttt{I5} held at 1 stores one macro row: \texttt{O5} is \texttt{INIT[col]} and \texttt{O6} is \texttt{INIT[32+col]}.
-Three hundred and twenty macros times 64 rows is 20{,}480 \texttt{LUT6\_2} cells.
-Verilator reads the same weights from a memory model.
-Synthesis reads only the LUT netlist.
-The two files share a module name and are never compiled together.
+One \texttt{LUT6\_2} row\footnote{\href{https://docs.amd.com/r/en-US/ug953-vivado-7series-libraries/LUT6_2}{AMD UG953, \texttt{LUT6\_2} primitive.}} holds 32 trits with codes \texttt{00} for zero,
+\texttt{01} for $+1$, and \texttt{10} for $-1$. Five column-address bits
+index \texttt{O5} at \texttt{INIT[col]} and, with \texttt{I5} held high,
+\texttt{O6} at \texttt{INIT[32+col]}. There are 20{,}480 such
+primitives plus row and macro selectors. A separate Artix generator
+can emit the \texttt{.wmat} chunks from the checkpoint directly.
+The Artix functional simulation reads a behavioral initialized memory.
+The synthesized LUT file supplies an alternate implementation of that
+interface.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{figs/block.pdf}
-\caption{What was placed, and what is only packed.
-The projection controller's ROM stays off the SKY130 die.
-The Artix route is unfinished.}
-\label{fig:block}
-\end{figure*}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figs/dataflow.pdf}
-\caption{One trit in the three netlists.
-The SKY130 controller does not contain the precharge or the mask.
-The ECP5 projection ROM is 16 copies of one trained chunk, shifted by row, not the trained gate matrix.}
+\includegraphics[width=0.98\textwidth]{figs/dataflow.pdf}
+\caption{Archived hardware data paths. The SKY130 projection controller drives array-control ports and receives bitlines from outside its die. The separate 4-bit SKY130 tile includes a physical weight macro. The ECP5 projection emulates bitlines using a row-shifted surrogate. The Artix core selects one trit per projection-loop cycle.}
 \label{fig:dataflow}
-\end{figure}
+\end{figure*}
 
 \section{ASIC flow and results}
 
-The PDK is sky130A with the high-density standard-cell library.
-LibreLane 3.0.3 drives Yosys, OpenROAD, OpenSTA, Magic, netgen, and KLayout.
-Three blocks were placed.
-The tile is Ankhdjet's \texttt{tiny\_cirom\_tile}: the $64\times 32$ mask plus a 4-bit MAC, on the $161\times 225.76$\,$\mu$m TinyTapeout tile.
-\texttt{slice\_ctrl} is the 8-bit controller for one macro, with the ROM left outside the die.
-\texttt{proj\_ctrl} is the same contract for a $128\times 256$ projection, tiled $2\times 8$.
-Its 512-bit bitline buses are ports.
-The final run, \texttt{proj3r}, resumes an earlier 40\,ns placement after global routing.
-The repair command sets the wire-length limit to 500\,$\mu$m and the slew and capacitance margins to 40\%.
-That limit is a command setting, not a measured wire length.
+LibreLane 3.0.3 drives the SKY130A flow with the high-density
+standard-cell library.\footnote{\href{https://github.com/librelane/librelane}{LibreLane} and \href{https://skywater-pdk.readthedocs.io/}{SkyWater open PDK}.} Table~\ref{tab:asic} lists the archived routed
+layouts. The Ankhdjet \texttt{tiny\_cirom\_tile} contains a $64\times32$
+weight macro and a 4-bit MAC in a $161\times225.76$\,$\mu$m TinyTapeout
+outline. Final views were written before the run exited nonzero on two
+deferred power-grid violations. The slice controller for one macro misses
+slow-corner setup. The projection controller serves a $128\times256$
+shape tiled $2\times8$ and exposes two 512-bit bitline buses.
 
-Table~\ref{tab:asic} lists the three routed layouts.
-\texttt{proj3r} meets setup and hold at the recorded corners.
-It also has 7{,}123 max-slew violations at the worst slow corner, 13 at nominal TT, and 2{,}833 max-fanout violations.
-The run note attributes the slew warnings to the clock root and to high-fanout nets driven from a port.
-This paper does not include a violator histogram, so that attribution stays a note.
-The slice misses slow-corner setup.
-The tile's final views have zero DRC, LVS, and antenna violations, and LibreLane then exited non-zero on two deferred power-grid checks.
-Slack-implied frequency is $1000/(\mathrm{period}-\mathrm{setup\ slack})$ at the constraint that was applied.
-It is not a sweep.
-For \texttt{proj3r} the worst setup slack is $+4.380$\,ns at \texttt{max\_ss\_100C\_1v60}, so the implied frequency is 28.07\,MHz on a 40\,ns clock.
-Setup and hold close at every recorded corner.
-Hold slack is $+0.031$\,ns at the fast corner.
-The committed power total is 0.08765\,W, which rounds to 87.7\,mW.
-The JSON does not name the power corner.
-The $+4.38$\,ns slack is the slow corner.
-Those two numbers are not a pair from one corner.
-The die is $1300\times 1300$\,$\mu$m, 1.69\,mm$^{2}$, at 49.0\% instance utilization, with 137{,}107 standard cells.
-Magic DRC, KLayout DRC, LVS, and antenna are zero.
-Maximum capacitance is zero.
-Maximum slew and maximum fanout are not zero, as counted above.
+The 40\,ns \texttt{proj3} baseline met setup before \texttt{proj3r}
+resumed post-global-route repair. At that clock, the repair bundle
+improved worst setup slack from $+3.63$ to $+4.38$\,ns and reduced the
+recorded max-capacitance count from 59 to zero. The 500\,$\mu$m
+wire-length and 40\% slew and capacitance margins are repair settings.
+The archived resume took 2:15:21 and peaked at 4{,}349{,}652\,kB RSS.
+The base run took 2:30:21 and peaked at 12{,}297{,}956\,kB RSS.
+The 25\,ns \texttt{proj1} run failed setup by 9.46\,ns under a
+different floorplan, density, and repair configuration.
 
-\texttt{proj1} and \texttt{proj3} differ in clock, floorplan, density, and repair settings.
-\texttt{proj1} failed setup by 9.46\,ns.
-The 40\,ns \texttt{proj3} placement already met setup before the \texttt{proj3r} repair resume.
-The resume took 2:15:21 and peaked at 4{,}349{,}652\,kB.
-That RSS is not a fresh run from synthesis.
-The slice, at 25\,ns, misses setup by 3.988\,ns (34.5\,MHz implied, 19.3\,mW).
-The tile, at 50\,ns, has $+29.18$\,ns of setup slack (48.0\,MHz implied, 1.44\,mW).
-
-No 8-bit controller-plus-ROM projection has been placed.
-The one-macro and 16-macro harnesses are prepared and were not run: this machine had no OpenROAD flow for them, and a full Artix route is using the machine now.
-The 320-macro LEF abutment is 1.7105\,mm$^{2}$ at zero channel.
-It is not a die, and it is not added to the 1.69\,mm$^{2}$ controller.
-Ankhdjet's \texttt{sky130\_v4} estimate for this checkpoint is 20.47\,mm$^{2}$, over the estimator's own 20\,mm$^{2}$ budget.
-The same estimator puts one BitNet b1.58 2B configuration at 13{,}981.40\,mm$^{2}$.
-Those are estimator outputs for one design point, not a process-wide limit.
+For \texttt{proj3r}, setup and hold pass at the recorded corners.
+Table~\ref{tab:asic} derives MHz as $1000/(T_{\rm ns}-s_{\rm ns})$ from the applied period $T_{\rm ns}$ and worst setup slack $s_{\rm ns}$. Worst setup is at \texttt{max\_ss\_100C\_1v60} and the minimum hold slack is
+$+0.031$\,ns at \texttt{min\_ff\_n40C\_1v95}. The report still lists
+7{,}123 max-slew violations at worst SS, 13 at nominal TT, and 2{,}833
+max-fanout violations. The die has 137{,}107 standard cells, 49.0\%
+reported standard-cell utilization, and zero ROM macro area. The
+archived 87.7\,mW OpenSTA post-route power estimate matches the maximum
+FF report at the 40\,ns constraint. Switching activity for a realistic
+inference workload is unverified.
 
 \begin{table}[t]
-\caption{Routed SKY130 layouts. Frequency is slack-implied at the listed clock. \texttt{proj3r} power is the one committed total; the JSON does not name its corner. ROM on the die is only the tile.}
+\caption{Archived SKY130 layout and tool reports. Frequency is derived from worst setup slack at the applied period. Power is estimated by post-route analysis.}
 \label{tab:asic}
 \centering
 \scriptsize
@@ -239,32 +228,52 @@ Those are estimator outputs for one design point, not a process-wide limit.
 \toprule
  & tile & slice & proj3r \\
 \midrule
-Clock (ns) & 50 & 25 & 40 \\
-Die (mm$^{2}$) & 0.036 & 0.25 & 1.69 \\
-Setup slack (ns) & $+29.18$ & $-3.988$ & $+4.38$ \\
-Implied MHz & 48.0 & 34.5 & 28.07 \\
-Power (mW) & 1.44 & 19.3 & 87.7 \\
+Constraint (ns) & 50 & 25 & 40 \\
+Die (mm$^2$) & 0.036 & 0.25 & 1.69 \\
+Worst setup (ns) & $+29.18$ & $-3.988$ & $+4.38$ \\
+Slack-implied MHz & 48.0 & 34.5 & 28.07 \\
+Est. power (mW) & 1.44 & 19.3 & 87.7 \\
 ROM on die & yes & no & no \\
-DRC/LVS/ant. & 0 & 0 & 0 \\
+DRC/LVS/antenna violations & 0 & 0 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+The one-macro and 16-macro integration harnesses are prepared. The
+one-macro cloud probe stopped before placement because OpenROAD and
+\texttt{sky130A.magicrc} were missing. A routed 8-bit projection with its
+ROM remains open. The 320-macro LEF template sum is 1.7105\,mm$^2$ at zero
+channel or halo, a geometric projection for the arrays alone. Ankhdjet's
+\texttt{sky130\_v4} estimator projects 20.47\,mm$^2$ for the tiny model
+at KV context 128 and 13{,}981.40\,mm$^2$ for one BitNet b1.58 2B
+configuration at context 4{,}096. The latter models 2.084 billion ternary
+projection weights, peripherals, KV, attention, and overhead, with the
+vocabulary head external. Each area is a model-dependent estimate.
+
 \section{FPGA results}
 
-ECP5 builds use Yosys, nextpnr 0.8, and Project Trellis, with the ROM as a constant LUT array and no block RAM.
-Table~\ref{tab:ecp5} is three bitstream files and their tool reports.
-The tile and the slice use one trained $64\times 32$ chunk.
-The projection is 16 row-shifted copies of that chunk, not the trained gate matrix.
-The 54.5\,MHz number is that projection on a part with 43{,}848 LUT4, at a 100\,MHz target that it misses.
-The slice's reported estimate is 79.60\,MHz, which is above 25\,MHz.
-A separate timing report at a 25\,MHz constraint is not in the committed logs.
-A local nextpnr 0.6 rebuild with a pipelined ROM, and no bitstream, reached 89.69\,MHz on the slice and 95.1\,MHz on the tile.
-The same pipelining on the projection did not finish: nextpnr was stopped after about 7.5\,h with on the order of 20{,}000 overused wires.
-The 54.5\,MHz bitstream stands.
+\subsection{ECP5 block implementations}
+
+The archived nextpnr-ecp5 0.8 runs used LFE5U-25K for tile and slice and
+LFE5U-45K for the projection, all CABGA256 speed grade 6. They used Yosys and Project
+Trellis.\footnote{\href{https://arxiv.org/abs/1903.10407}{Yosys+nextpnr} and \href{https://github.com/YosysHQ/prjtrellis}{Project Trellis}.} They generated bitstreams with unconstrained
+package I/O and timing failures allowed (Table~\ref{tab:ecp5}). Tile
+and slice use one trained $64\times32$ chunk. The projection uses 16
+row-shifted copies as a $128\times256$ surrogate. Each timing estimate
+falls below the clock requested in its run. Board operation is
+unverified.
+
+On the local Yosys 0.33 and nextpnr 0.6 flow, the slice's timing estimate
+was 48.49\,MHz for the combinational implementation, 48.70\,MHz with
+accumulator pipelining, and 89.69\,MHz with both ROM and accumulator
+pipelining. Tile estimates for the same sequence were 72.45, 69.86,
+and 95.10\,MHz. The pipelined projection attempt was terminated after
+about 7.5\,h in nextpnr, with approximately 20{,}000 overused wires
+reported. The wrapper elapsed time was about 8:51. These pipelines
+produce a separate set of tool outcomes from the 0.8 bitstreams.
 
 \begin{table}[t]
-\caption{ECP5 bitstreams, nextpnr 0.8. Fmax is the tool's report at the target, not a sweep.}
+\caption{Archived ECP5 block runs. The frequencies are post-route tool estimates. Runtime and peak RSS are measured for nextpnr.}
 \label{tab:ecp5}
 \centering
 \scriptsize
@@ -274,72 +283,66 @@ The 54.5\,MHz bitstream stands.
 \midrule
 LUT4 & 1{,}494 & 3{,}251 & 26{,}440 \\
 LUT4 capacity & 24{,}288 & 24{,}288 & 43{,}848 \\
-Utilization & 6.2\% & 13.4\% & 60.3\% \\
 Flip-flops & 144 & 1{,}114 & 5{,}670 \\
-Fmax (MHz) & 103.68 & 79.60 & 54.5 \\
+Tool estimate (MHz) & 103.68 & 79.60 & 54.50 \\
 Target (MHz) & 150 & 150 & 100 \\
 Bitstream (B) & 119{,}643 & 152{,}480 & 599{,}470 \\
+nextpnr wall (s) & 4.58 & 16.66 & 576.81 \\
+Peak RSS (kB) & 157{,}200 & 224{,}764 & 938{,}660 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The Artix-7 target is an xc7a200t (134{,}600 LUT sites, 269{,}200 flip-flops, 365 RAMB36, 740 DSP48E1).
-Those capacities are the part, not a measurement.
-Yosys 0.62 on \texttt{chip\_top\_fpga\_io}, after the Q16 dividers were rewritten as a restoring sequential divider, reports 54{,}626 flip-flops (20.3\%), 164 RAMB36 (44.9\%), 59 DSP48E1 (8.0\%), and 20{,}480 \texttt{LUT6\_2}.
-The packer then reports \texttt{SLICE\_LUTX} 100{,}787 / 134{,}600, which is 74.9\%.
-Figure~\ref{fig:util} plots both.
-The status note rounds the same counts to 20\%, 44\%, and 7\%.
-The earlier combinational-divider netlist, which also tied \texttt{I5} to \texttt{1'b1}, packed at 281{,}221 / 134{,}600 \texttt{SLICE\_LUTX} cells and was not placed.
-Yosys 0.62 had counted 130{,}044 LUT sites before that pack.
-The pack log split 20{,}480 \texttt{LUT6\_2} cells and duplicated 16{,}895 LUTs on carry inputs.
-The sequential-divider pack, which uses a kept \texttt{VCC}, still reports 20{,}480 splits and 9 duplicated carry LUTs, and 100{,}787 \texttt{SLICE\_LUTX} cells.
-Both edits landed in one commit, so those two archived packs do not separate them.
-A controlled rerun of four \texttt{LUT6\_2} cells on Yosys 0.33 and nextpnr 1.0.0, the same nextpnr binary as the Artix runs, splits all four cells either way.
-\texttt{SLICE\_LUTX} is 10 with a kept \texttt{VCC} and 10 with \texttt{1'b1}.
-The full-chip $2\times 2$ was not started: nextpnr is still routing \texttt{runs/fpga/full}.
-The command, after that process exits, is \texttt{fpga/pack\_study/run\_study.sh chip}.
-Yosys on this machine is 0.33, not the 0.62 that produced 130{,}044, so that rerun will not rewrite the archived counts.
-The Yosys site count is not the placeable size.
-The 74.9\% figure is packed cells over site capacity, not a count of occupied sites.
+\subsection{Artix-7 synthesis and packing}
 
-\TODO{routed Artix-7 fmax. The full-model route is still running. Pre-route estimates are 29.28\,MHz for one layer and 29.22\,MHz for four layers, at a 90\,MHz constraint. They are not this number.}
-\TODO{Artix-7 bitstream. None has been written.}
+The archived Artix-7 flow targets the XC7A200T-FBG676 with Yosys 0.62
+and the openXC7 nextpnr build reported as 1.0.0 in the archived route records.\footnote{\href{https://github.com/openXC7/toolchain-nix}{openXC7 toolchain} and \href{https://github.com/f4pga/prjxray}{Project X-Ray}.} For the sequential-divider
+\texttt{chip\_top\_fpga\_io} netlist Yosys reports 68{,}235 LUT sites,
+including 20{,}480 \texttt{LUT6\_2} primitives, plus 54{,}626 FFs
+(20.3\%), 59 DSP48E1s (8.0\%), and 164 RAMB36 plus 13 RAMB18
+(170.5 RAMB36 equivalents, 46.7\% of 365).
+Figure~\ref{fig:util} shows the pack count and selected synthesis
+classes. Its RAMB36 bar covers the 164 full-size blocks.
 
-A 16-token Verilator run of \texttt{chip\_top\_fpga} matches the fixed-point twin.
-That check does not need a bitstream.
+The earlier combinational-divider netlist used a literal-high
+\texttt{I5}, while the sequential-divider version uses a kept \texttt{VCC}.
+Across these two archives the Yosys LUT-site estimate falls from 130{,}044
+to 68{,}235, and \texttt{SLICE\_LUTX} falls from 281{,}221 to 100{,}787.
+Each archive reports 20{,}480 \texttt{LUT6\_2} splits. Duplicated carry
+input LUTs fall from 16{,}895 to 9. The sequential pack's 74.9\% ratio
+divides packed cells by device LUT-site capacity. The physical occupied
+site count remains unreported. The two archives measure the combined
+change, so the split between divider and tie effects remains unverified.
+A four-\texttt{LUT6\_2} experiment using Yosys 0.33 and openXC7 nextpnr
+reports four splits and ten \texttt{SLICE\_LUTX} cells for each tie. The full-chip $2\times2$ is pending.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figs/util.pdf}
-\caption{Left: the Artix-7 full model. \texttt{SLICE\_LUTX} is the packer. The other three bars are Yosys on the netlist that was packed. Right: ECP5 blocks that have bitstreams. No bar is a routed Artix frequency.}
+\caption{Left, archived Artix-7 packing count divided by site capacity and selected Yosys resource classes. The RAMB36 bar excludes 13 RAMB18. Right, archived ECP5 block utilization and post-route tool estimates at failed targets.}
 \label{fig:util}
 \end{figure*}
 
-\section{Where the open tools stop}
+\section{Observed routing outcomes}
 
-Packing under 100\% was not enough to route.
-The first full-model place used nextpnr 1.0.0's default HeAP.
-The log line was \texttt{max placement attempts per cell = 2147483646}.
-That line is what the openXC7 binary printed.
-YosysHQ has no tag named 1.0.0.
-On 6 December 2026, \texttt{master} caps the same default at $10^{9}$ attempts with a \texttt{uint64\_t} formula.
-A cap printed before legalisation is not a trace of one stuck cell.
-The process was killed 41\,h later.
-It had not printed another placement line.
-On this 15\,GB machine the resident set had been pushed into swap.
+The first full-model HeAP attempt printed a per-cell placement-attempt
+cap of 2{,}147{,}483{,}646. The archived process was terminated about
+41\,h later under swap pressure. The startup line records a configured
+cap. Progress within legalization and its contribution to elapsed time
+remain unverified.
 
-The replacement is \texttt{--placer static}, with a 10\,h wall-clock cap.
-Two such runs, a 1-layer slice (80 macros) and the 4-layer model, were started together.
-Both placed.
-The router, which is router2 when \texttt{--router} is omitted, did not finish.
-Table~\ref{tab:route} is the overuse that was logged.
-Slice iterations 6--8 fall by about two hundred wires a step.
-Full-model iterations 1--3 fall from 203{,}134 to 39{,}858 overused wires.
-The committed JSON does not record seconds per iteration.
-Iterations the log excerpt did not include are left blank.
-We do not interpolate them.
+Separate one- and four-layer runs with static placement and router2
+each placed at a 90\,MHz target (11.111\,ns). Table~\ref{tab:route}
+shows their logged router counters. Pre-route timing estimates were
+29.28 and 29.22\,MHz, respectively. The jobs ran concurrently with about
+5\,GB of swap in use. The configured timeout was 10\,h, while the
+full-model summary records 20:35 to 08:06 IST. These timestamps describe
+the recorded run window. Per-iteration times and separate peak RSS are
+unverified. The sampled iterations differ between the two designs, and
+intermediate layer counts remain untested in this series.
+
 \begin{table}[t]
-\caption{Overused-wire counts on the 10\,h static runs. The two series are different iteration ranges. Blank cells were not in the recorded excerpt.}
+\caption{Logged router2 overused wires for the concurrent static runs with a configured 10\,h cap. Blanks indicate unrecorded samples.}
 \label{tab:route}
 \centering
 \scriptsize
@@ -357,91 +360,94 @@ Iteration & 1 layer & 4 layers \\
 \end{tabular}
 \end{table}
 
-The JSON records the full-model run from 20:35 to 08:06 IST, and the configured cap was 10\,h.
-That interval is longer than 10\,h.
-We report both and do not treat the difference as measured router time.
-Swap in use was 5\,GB.
-The two pre-route estimates differ by 0.06\,MHz.
-That does not identify a shared critical path: the logs do not name path endpoints or congestion by net class.
-This nextpnr's XDC reader has no pblock, so we cannot write a placement region to spread the LUTs.
-The clock in the constraint file is 11.111\,ns because that is the AC701 oscillator, not because the placement meets it.
+The all-stage relaunch at 08:13 IST on 6 December 2026 exited with
+status 143 at 08:25. A separate static placement saved the netlist
+at 08:48, followed by a router2-only run with a configured 40\,h cap.
+The staged command skips packing and placement and retains the saved
+90\,MHz target. It removes the saved router override and omits the
+placement-time measured delay matrix. The staged run remained in
+routing in the reviewed status log. Routed timing and the Artix-7
+bitstream remain unavailable.
 
-A later run can keep the placed netlist.
-\texttt{STAGE=place} writes it.
-\texttt{STAGE=route} loads a copy with \texttt{--no-pack --no-place}.
-The copy drops the saved router setting, because the JSON load replaces the command-line router.
-The route does not rebuild the measured delay matrix.
-That matrix is built during placement.
-One nextpnr process still has it.
-None of these options has yet produced a bitstream.
-The full model was started again, alone, with a 40\,h cap.
-\TODO{outcome of that 40\,h run}
+The ECP5 runtime and memory measurements in Table~\ref{tab:ecp5} span
+three different blocks and two device sizes. The SKY130 projection
+runs vary floorplan and constraints on one block, and the last is a
+resume. The Artix samples have distinct iteration ranges and share a
+host. These records describe the tested revisions, designs, and budgets.
+Controlled scaling and congestion by net class remain open.
 
-\section{What a rerun checks}
+\section{Model and validation}
+\label{sec:validation}
+\input{sections/model_quality.tex}
 
-The integer reference and the RTL see the same weights.
-Verilator 5.020 matches all 28 projections against \texttt{signed\_mvm} and \texttt{unsigned\_mvm}, and the generated text matches the integer model on the corpus prefix.
-The divider bench compares the sequential divider with a local SystemVerilog model of \texttt{div\_r64} and with unsigned division.
-It is not 821 comparisons against Python.
-A separate Q16 Python test exists.
-A 16-token generation of the FPGA top matches the fixed-point twin.
-Training was 300 CPU steps to a cross-entropy of 0.0036.
-The README states a maximum absolute logit of $5.7\times 10^{-6}$ on 96 teacher-forced tokens.
-\texttt{train\_meta.json} does not contain that comparison, so this paper does not use it as a result.
-The training text is a short corpus, which is why the limitations section does not quote a benchmark score.
+\subsection{Archived simulation and projections}
 
-Tokens enter \texttt{chip\_top\_fpga} on an AXI stream or on a UART frame.
-The UART divisor in the RTL is 104, which is about 115{,}200 baud if the clock is 12\,MHz.
-The XDC clock is the 90\,MHz oscillator, and the wrapper does not divide it, so that divisor is not 115{,}200 baud on the AC701 clock.
-The frame is a header byte \texttt{0xA5}, then lengths, then tokens.
-Logits leave as 32 signed Q16.16 lanes, or as four little-endian bytes.
-One interface is live at a time.
-The four package pins in the XDC are the AC701 balls for clock, reset, and the UART pair.
-This repository has not been run on that board.
+In the archived behavioral grid run, Verilator 5.020 compared all 28
+projections against integer references on one unsigned and one signed
+random vector per projection. It compared projection results again
+during a 64-new-character decode, whose greedy text agreed with the
+exported integer reference. The logged corpus-prefix flag in this
+particular run derives its expected text from the generated output
+and supplies no independent corpus comparison. The dedicated divider
+bench compares the sequential divider with a SystemVerilog signed
+rounded-division model and unsigned division. The Q16.16 Python operator
+test is separate.
 
-A fresh SKY130 run is \texttt{physical/run\_box.sh} for the slice, the tile, and a projection synthesis, then the LibreLane resume recorded in \texttt{docs/asic-flow.md} for \texttt{proj3r}.
-ECP5 blocks are \texttt{fpga/run\_fpga.sh}.
-The Artix pack is \texttt{fpga/run\_xc7\_box.sh pack}, and it stops after utilisation.
-Place is a separate command, and it should not be pointed at the 208\% netlist.
-Metrics in this paper are copied from \texttt{results/*.json} and from the run log in \texttt{docs/}.
-The figure script reads those JSON files.
-If a number is not in one of those places, it is not in the paper.
+The archived Artix prefill simulation reports 792{,}993 cycles for a
+single prompt character with zero generated characters. Independently,
+the RTL's serial projection loop consumes 655{,}360 cycles per
+four-layer token step before other operators and I/O. At a hypothetical
+25\,MHz this gives a projected upper bound of 38.1 character tokens/s
+for that schedule. For SKY130, 3{,}328 behavioral RTL cycles at the
+40\,ns constraint and the 87.7\,mW report give a projected
+11.67\,$\mu$J per signed gate projection for the controller boundary.
+This projection combines simulated cycles with estimated power and
+excludes ROM energy. Full-model throughput and energy per token remain
+unmeasured.
 
-\section{Threats to validity}
+\subsection{Interfaces and reproduction}
 
-The Artix pack reduction and the \texttt{I5} tie were not isolated on the full netlist.
-The four-cell result says the tie does not change \texttt{SLICE\_LUTX} by itself, on Yosys 0.33.
-The 130{,}044 and 281{,}221 counts remain Yosys 0.62 measurements.
-The two 10\,h routes shared a machine, so their wall times are not a scaling curve, and layer 2 was not run.
+The functional top accepts AXI-stream or UART. The Artix implementation
+wrapper selects UART and ties off AXI. One UART frame begins with
+\texttt{0xA5}, the requested generation length, the prompt length, and token bytes. Each token step emits 32 signed
+Q16.16 logit words, serialized as four little-endian bytes per word on
+UART. The RTL uses 104 clocks/bit, which implies about 115{,}200 baud at
+12\,MHz and about 865\,kbaud at the wired 90\,MHz AC701 oscillator.\footnote{\href{https://docs.amd.com/v/u/en-US/ug952-ac701-a7-eval-bd}{AMD UG952, AC701 board guide.}}
+The wrapper feeds that clock directly to the core. Board clock,
+speed-grade configuration, and successive transactions without reset
+remain unverified. The UART smoke test uses one frame per reset.
 
-\texttt{proj3r} is a controller.
-Calling it a weight-bearing ASIC would be false: macro area in that report is zero.
-The tile that does hold a mask is 4-bit and sits in a TinyTapeout frame.
-ECP5 fmax values are tool estimates at a failed target, and the projection weights are a shifted copy.
-Training to a loss of 0.0036 on the training text is not a held-out quality result.
-Published tokens/s in Table~\ref{tab:prior} use other vocabularies, other models, and other evidence types.
+\texttt{physical/run\_box.sh} prepares the slice and tile flows and
+synthesizes the projection controller. The \texttt{proj3r} reproduction
+requires the base \texttt{proj3} run and its intermediate state per
+\texttt{docs/asic-flow.md}. \texttt{fpga/run\_fpga.sh} builds the
+ECP5 blocks. \texttt{fpga/run\_xc7\_box.sh pack} stops at Artix pack, with
+separate place and route stages available in \texttt{fpga/run\_full.sh}.
+They can reuse generated inputs. Reproduction of the archived counts
+requires matching the checkpoint, generated ROMs, configuration, and
+tool revisions. The repository includes summarized results and selected
+logs. A complete archived-run manifest and a blinded artifact remain
+pending.
 
-\section{Limitations and future work}
+\section{Limitations and conclusion}
 
-Six hundred and fifty-five thousand weights is a toy next to the models in Table~\ref{tab:prior}.
-Training was 300 steps to a cross-entropy of 0.0036, and the greedy decode reproduces a short corpus.
-We have not trained a BitNet-scale checkpoint.
+The experiments establish behavioral grid correctness on bounded tests,
+one weight-bearing SKY130 tile layout, three ECP5 block bitstreams with
+timing failures allowed, and the pack and placement boundary of a
+full-model Artix design. They also show a large synthesis-to-pack
+accounting difference on the archived netlists and an equal pack count
+for the two ties in a small reproducer. Remaining hardware questions
+include the full-chip divider/tie attribution, a routed and board-tested
+Artix implementation, a same-checkpoint comparison with inferred
+distributed ROM and BRAM, and an integrated 8-bit SKY130 projection
+with characterized bitline behavior. The TinyStories results establish
+a software validation point for the shared model shape. Fixed-point
+language quality and sensitivity of physical metrics to checkpoint
+sparsity remain open.
 
-The placed projection does not contain its weights.
-Slew and fanout on \texttt{proj3r} are still nonzero.
-ECP5 fmax values miss the targets they were asked for.
-The Artix routed frequency and the bitstream are open, as marked above.
-Pre-route numbers must not be quoted as fmax.
-
-The next measurements are a finished Artix route, the full-chip packing $2\times 2$, a same-checkpoint BRAM and distributed-ROM pack, and one SKY130 die that contains the trained gate matrix and its 16 macros.
-The commands for the first three wait until the current Artix route exits.
-Changing the ROM cell, or claiming Ankhdjet's compiler, is not the contribution of this repository.
-
-\section{Conclusion}
-
-Ankhdjet's compiler and a tiny ternary checkpoint are enough to place a SKY130 controller whose ROM is still a port, to bitstream three ECP5 blocks, and to pack the character model's weights into Artix-7 LUT INIT bits.
-They are not enough, on the runs recorded here, to route that full netlist or to put an 8-bit projection and its mask on one die.
-The open questions are which edit changed the pack count, and whether a route finishes once the clock and the placer are not the ones that stalled.
+\section*{Acknowledgments}
+An OpenAI coding assistant drafted portions of the manuscript and helped
+revise the presentation of the evidence.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

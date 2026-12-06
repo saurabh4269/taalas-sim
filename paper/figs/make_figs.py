@@ -196,13 +196,12 @@ def dataflow(path):
     ax.set_ylim(0, 1)
     ax.axis("off")
     cols = [
-        (0.02, "#e7f0e4", "SKY130 proj_ctrl\nROM is a port\nprecharge and bitlines\nare not in this die"),
-        (0.35, "#f6e6d4", "ECP5 block\nLUT constants\nemulate the bitlines\nrow-shifted gate ROM"),
-        (0.68, "#d9e4f0", "Artix-7 chip_core\nLUT6_2 row, then a mux\none signed add per clock\nQ16.16 around it"),
+        (0.02, "#e7f0e4", "SKY130 proj_ctrl\nControl goes to ROM ports\nBitlines return from\nan external array"),
+        (0.35, "#f6e6d4", "ECP5 block\nLUT constants emulate bitlines\nProjection uses a\nrow-shifted surrogate"),
+        (0.68, "#d9e4f0", "Artix-7 chip_core\nLUT6_2 row, then a mux\nOne signed accumulation\nstep per trit cycle"),
     ]
     for x, color, text in cols:
         box(ax, x, 0.18, 0.30, 0.64, text, color)
-    ax.text(0.5, 0.08, "Same checkpoint. Three netlists. None of these boxes is a token rate.", ha="center", va="center", fontsize=8)
     fig.tight_layout(pad=0.15)
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
