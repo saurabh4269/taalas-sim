@@ -2,8 +2,8 @@
 // CLKS_PER_BIT must be at least 4. The host frame is
 //   0xA5, n_new, n_prompt, token[0] .. token[n_prompt-1]
 // and every logit beat comes back as four little-endian bytes.
-// The core accepts a token well before the next byte arrives at
-// CLKS_PER_BIT >= 4, so the bridge keeps a single held byte.
+// chip_core asserts m_axis_tlast on the last lane (31) of each logit vector.
+// The bridge counts prompt + n_new vectors, then returns to W_A5 for the next frame.
 `default_nettype none
 module uart_axis #(
     parameter int CLKS_PER_BIT = 104
@@ -17,6 +17,7 @@ module uart_axis #(
     output logic               s_tlast,
     input  logic               s_tready,
     output logic [7:0]         n_new_q,
+    output logic               transaction_idle,
     input  logic signed [31:0] m_tdata,
     input  logic               m_tvalid,
     input  logic               m_tlast,
@@ -123,17 +124,19 @@ module uart_axis #(
         end
     end
     assign tx_ready = (tx_st == T_IDLE) && !tx_send;
+    assign transaction_idle = (wst == W_A5) && (rx_st == R_IDLE) && !tx_busy;
 
     typedef enum logic [3:0] {
         W_A5, W_NN, W_NP, W_TOK, W_ACK, W_LOG, W_TX0, W_TX1, W_TX2
     } w_e;
     w_e wst;
     logic [7:0] n_left;
-    logic [1:0] tx_ph;
+    logic [7:0] n_prompt_q;
+    logic [8:0] n_out_vecs;
     logic [1:0] which;
     logic signed [31:0] word;
     logic saw_fall;
-    logic last_m;
+    logic vec_tlast;
 
     function automatic [7:0] byte_at(input logic [1:0] n, input logic signed [31:0] w);
         case (n)
@@ -151,15 +154,16 @@ module uart_axis #(
             s_tvalid <= 1'b0;
             s_tlast <= 1'b0;
             n_new_q <= '0;
+            n_prompt_q <= '0;
             n_left <= '0;
+            n_out_vecs <= '0;
             m_tready <= 1'b0;
             tx_send <= 1'b0;
             tx_data_r <= '0;
-            tx_ph <= '0;
             which <= '0;
             word <= '0;
             saw_fall <= 1'b0;
-            last_m <= 1'b0;
+            vec_tlast <= 1'b0;
         end else begin
             tx_send <= 1'b0;
             case (wst)
@@ -169,6 +173,7 @@ module uart_axis #(
                     wst <= W_NP;
                 end
                 W_NP: if (rx_valid) begin
+                    n_prompt_q <= rx_data;
                     n_left <= rx_data;
                     wst <= W_TOK;
                 end
@@ -181,6 +186,7 @@ module uart_axis #(
                 W_ACK: if (s_tvalid && s_tready) begin
                     s_tvalid <= 1'b0;
                     if (s_tlast) begin
+                        n_out_vecs <= {1'b0, n_prompt_q} + {1'b0, n_new_q};
                         m_tready <= 1'b1;
                         wst <= W_LOG;
                     end else begin
@@ -192,10 +198,9 @@ module uart_axis #(
                     m_tready <= 1'b1;
                     if (m_tvalid && m_tready) begin
                         word <= m_tdata;
+                        vec_tlast <= m_tlast;
                         m_tready <= 1'b0;
                         which <= '0;
-                        tx_ph <= '0;
-                        if (m_tlast) last_m <= 1'b1;
                         wst <= W_TX0;
                     end
                 end
@@ -213,10 +218,16 @@ module uart_axis #(
                 end
                 W_TX2: begin
                     if (which == 2'd3) begin
-                        if (last_m) begin
-                            last_m <= 1'b0;
-                            m_tready <= 1'b0;
-                            wst <= W_A5;
+                        if (vec_tlast) begin
+                            if (n_out_vecs <= 9'd1) begin
+                                n_out_vecs <= '0;
+                                m_tready <= 1'b0;
+                                wst <= W_A5;
+                            end else begin
+                                n_out_vecs <= n_out_vecs - 9'd1;
+                                m_tready <= 1'b1;
+                                wst <= W_LOG;
+                            end
                         end else begin
                             m_tready <= 1'b1;
                             wst <= W_LOG;

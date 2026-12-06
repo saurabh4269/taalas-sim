@@ -158,7 +158,29 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 
 ## Phase 18: Codex round-2 export fidelity (2026-12-06)
 
-- Export-frozen PyTorch inference (`model/export_infer.py`), shared `rint` activation quant, paired validation windows, `results/export_diagnostic.json`, block-0 stripe int64 check, UART rearm and 159/160 chip tests (ADR-036, L-41).
+- Export-frozen PyTorch inference (`model/export_infer.py`), shared `rint` activation quant, paired validation windows, `results/export_diagnostic.json`, block-0 stripe int64 check, UART tests and 159/160 chip cases (ADR-037, L-42).
+
+## Phase 19: Codex round-3 UART, Nexys, paper (2026-12-06)
+
+- UART counts `n_prompt + n_new` vectors before `W_A5` (L-43). Harness omits reset between UART commands in one session.
+- Nexys Video constraints, top, box queue (g), host smoke script, Vivado Tcl (ADR-038).
+- Paper contribution reframe and related-work citations; `paper/review_codex_round3.md`.
+
+## Phase 20: Prior-work host tools and ROM checks (2026-12-06)
+
+- `chip_uart_host.py` / `taalas_board.sh`: mock-test, benchmark split, frozen JSON goldens (ADR-039).
+- `rom_integrity.py`, Nexys `nexys_bringup_top`, `parse_bel.py`, `docs/third-party-licenses.md`.
+
+## Phase 22: Opus review — P-wide storage and labels (2026-12-06)
+
+- `weight_storage_*_p.sv`, Verilator CI, box queue (j); Nexys `check_nexys_smoke_gate.sh` (ADR-041).
+- `efficiency.json`: OpenROAD power `projected_post_route`; `paper/citation_audit_fccm.md` for TOM/PENSA/BitROM/LEAF.
+
+## Phase 21: Full-paper review bindings (2026-12-06)
+
+- Golden/parity bound to checkpoint and `weights.hex` digests; paired-window fidelity only (ADR-040).
+- `stage_receipt.py` for host and ROM stages; bank-local selector RTL + `test_bank_local_sel`.
+- Paper abstract/intro: XC7A200T latency-matched ROM contribution; no HC1/energy/first claims.
 
 ## Phase 17: TinyStories training, checkpoint sensitivity (2026-12-06)
 

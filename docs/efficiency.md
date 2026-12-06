@@ -6,7 +6,7 @@
 
 | Quantity | Value | Label |
 |---|---|---|
-| Signed 128×256 matmul, `proj3r` | 3,328 cycles, 11.67 µJ, 7,512 matmuls/s at 40 ns | RTL cycles × 87.65 mW. ROM not on the die |
+| Signed 128×256 matmul, `proj3r` | 3,328 cycles, 11.67 µJ, 7,512 matmuls/s at 40 ns | RTL cycles × **projected** OpenROAD power (87.65 mW at constraint). ROM not on the die |
 | 28 projections, one controller reused | 92,160 cycles, 271.3 /s at 25 MHz, 323.1 µJ | Same power. Attention, RMSNorm, RoPE, and squared ReLU are in Python and are not in the count |
 | Same 92,160 cycles at the slack-implied 28.07 MHz | 304.6 /s | Clock from static timing. Power was not re-extracted, so there is no energy at this clock |
 | ECP5 `proj` block | 54.5 MHz, 16,376 signed gate matmuls/s if the 3,328-cycle count holds | Measured fmax. No power, so no energy. Not a token |

@@ -138,14 +138,14 @@ def build() -> dict:
     tiny_row = scale_row(
         "this_model",
         weights,
-        "measured cycle sum of the 28 projections, times one gate controller's power",
+        "measured cycle sum of the 28 projections, times OpenROAD reported power at constraint",
     )
     # The tiny row's tokens/s uses the exact integer cycle count.
     tiny_row["sequential_cycles_per_token"] = signed_cycles
     tiny_row["tokens_per_s_at_proj3r_constraint_25mhz"] = tok_at(1000.0 / period_ns, signed_cycles)
     tiny_row["tokens_per_s_at_proj3r_slack_implied_clock"] = tok_at(fmax_mhz, signed_cycles)
     tiny_row["energy_j_if_one_gate_controller_is_reused"] = energy_j(signed_cycles)
-    tiny_row["label"] = "simulated_cycles_times_measured_power"
+    tiny_row["label"] = "simulated_cycles_times_projected_power"
     tiny_row["what_it_is_not"] = (
         "Not a token of the FPGA top. Attention, RMSNorm, RoPE and the "
         "squared ReLU are in Python on this path and are not in the cycle count."
@@ -209,14 +209,18 @@ def build() -> dict:
                 "worst_setup_corner": proj["timing"]["worst_setup_corner"],
             },
             "power_w": {
-                "label": "measured",
+                "label": "projected_post_route",
                 "source": "results/physical_proj_proj3r.json",
                 "total": power_w,
                 "at_period_ns": period_ns,
                 "rom_on_die": False,
+                "note": (
+                    "OpenROAD report_power total at the signoff constraint period, "
+                    "not DC bench measurement or activity from Verilator."
+                ),
             },
             "one_signed_gate_matmul": {
-                "label": "simulated_cycles_times_measured_power",
+                "label": "simulated_cycles_times_projected_power",
                 "cycles": gate_cycles,
                 "time_s_at_constraint": gate_cycles * period_ns * 1e-9,
                 "energy_j_at_constraint": energy_j(gate_cycles),

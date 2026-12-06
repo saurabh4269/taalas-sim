@@ -1,0 +1,86 @@
+#!/bin/sh
+# Place/route chip_top_nexys_video for Digilent Nexys Video (SBG484).
+# Requires CHIPDB for xc7a200tsbg484 (not the default FBG676 chipdb).
+set -eu
+HERE=$(CDPATH= cd "$(dirname "$0")" && pwd)
+ROOT=$(CDPATH= cd "$HERE/../.." && pwd)
+STAGE=${1:-}
+case "$STAGE" in
+  list|"")
+    printf '%s\n' place route
+    exit 0
+    ;;
+  place|route) ;;
+  *) echo "stage must be place or route" >&2; exit 2 ;;
+esac
+OUT=$ROOT/runs/box_queue/nexys_video
+# shellcheck disable=SC1091
+. "$HERE/guard.sh"
+box_queue_guard "$OUT"
+if ! sh "$HERE/check_nexys_smoke_gate.sh"; then
+  echo "refusing full Nexys P&R until bringup smoke gate passes" >&2
+  exit 3
+fi
+mkdir -p "$OUT" "$ROOT/results"
+if [ -f "$ROOT/env/openxc7.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$ROOT/env/openxc7.sh"
+fi
+CHIPDB_SBG=""
+for cand in \
+  "${CHIPDB:-}" \
+  "${ARTIX7_CHIPDB:-}/xc7a200tsbg484-1.bin" \
+  "${ARTIX7_CHIPDB:-}/xc7a200tsbg484.bin"
+do
+  if [ -n "$cand" ] && [ -f "$cand" ]; then
+    case "$cand" in
+      *sbg484*) CHIPDB_SBG=$cand; break ;;
+    esac
+  fi
+done
+if [ -z "$CHIPDB_SBG" ]; then
+  echo "no xc7a200tsbg484 chipdb; build openXC7 SBG484 db or use fpga/vivado/nexys_video.tcl" >&2
+  exit 1
+fi
+export CHIPDB=$CHIPDB_SBG
+CELLS=${YOSYS_XILINX_CELLS:-/usr/share/yosys/xilinx/cells_sim.v}
+PY=${PYTHON:-python3}
+ROM=$ROOT/fpga/gen/weight_rom_lut.sv
+if [ ! -f "$ROM" ]; then
+  "$PY" "$ROOT/fpga/gen_model.py"
+fi
+if [ "$STAGE" = place ] || [ ! -f "$OUT/chip.json" ]; then
+{
+  echo "read_verilog -lib $CELLS"
+  printf 'read_verilog -I %s/fpga/rtl -I %s/fpga/gen -sv \\\n' "$ROOT" "$ROOT"
+  printf '  %s \\\n' \
+    "$ROOT/fpga/rtl/q16_div.sv" \
+    "$ROOT/fpga/rtl/q16_sqrt.sv" \
+    "$ROOT/fpga/rtl/uart_axis.sv" \
+    "$ROOT/fpga/rtl/uart_axis_rearm.sv" \
+    "$ROOT/fpga/rtl/board_clk_div.sv" \
+    "$ROOT/fpga/rtl/chip_core.sv" \
+    "$ROOT/fpga/rtl/chip_top_nexys_video.sv" \
+    "$ROM"
+  echo "hierarchy -check -top chip_top_nexys_video"
+  echo "synth_xilinx -top chip_top_nexys_video -family xc7"
+  echo "write_json $OUT/chip.json"
+} > "$OUT/synth.ys"
+  /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+fi
+case "$STAGE" in
+  place)
+    nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip.json" \
+      --xdc "$ROOT/fpga/constraints/nexys_video.xdc" \
+      --placer static --router router2 --no-route \
+      --write "$OUT/chip_placed.json" --timing-allow-fail -v \
+      -l "$OUT/nextpnr-place.log"
+    ;;
+  route)
+    nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip_placed.json" \
+      --xdc "$ROOT/fpga/constraints/nexys_video.xdc" \
+      --placer static --router router2 \
+      --write "$OUT/chip_routed.json" --timing-allow-fail -v \
+      -l "$OUT/nextpnr-route.log"
+    ;;
+esac

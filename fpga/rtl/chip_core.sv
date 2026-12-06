@@ -138,6 +138,8 @@ module chip_core (
         .n(cdiv_n), .d(cdiv_d), .q(cdiv_q), .busy(), .done(cdiv_done)
     );
 
+    // Serial weight read: one trit per cycle (P=1). LUT vs BRAM studies use
+    // P-wide storage (weight_storage_*_p.sv) at matched read parallelism (ADR-041).
     wire [1:0] trit;
     wire [2:0] ir3 = i[8:6];
     wire [8:0] ir_gc = gc8 ? {3'b0, ir3, 3'b0} : {4'b0, ir3, 2'b0};

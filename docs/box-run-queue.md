@@ -49,7 +49,28 @@ fpga/box_queue/run_pack_matrix.sh weightless_seq
 fpga/box_queue/run_pack_matrix.sh weightless_combo
 ```
 
-Yosys on this machine may be 0.33. That does not replace the archived Yosys 0.62 counts 130,044 and 281,221.
+Yosys on this machine may be 0.33. That does not replace the archived Yosys 0.62 counts 130,044 and 281,221. The 281,221 → 100,787 drop changed **both** the restoring divider and the I5 tie in one commit; interpret it only together with corners in (b) and BEL summaries from `fpga/box_queue/parse_bel.py`:
+
+```bash
+python3 fpga/box_queue/parse_bel.py runs/box_queue/pack/seq_vcc/chip.json results/pack_seq_vcc_bel.json
+```
+
+Repeat per corner after a successful pack. (a) writes matched-latency LUT, distributed, and BRAM variants from the **same** `fpga/gen/weights.hex`; run `python3 fpga/rom_integrity.py` before each synth to catch zero-tied ROM macros.
+
+### (h) Nexys bring-up bitstream (Vivado)
+
+Smoke image before full `chip_top_nexys_video` route: heartbeat LED, UART banner/echo, ROM signature on LEDs. Optional board temperature via Vivado XADC ILA is **not** in-repo yet.
+
+```bash
+vivado -mode batch -source fpga/vivado/nexys_bringup.tcl
+openFPGALoader -b nexysVideo -f runs/fpga/nexys_bringup_vivado/nexys_bringup.bit
+```
+
+Full chip host flow: `fpga/host/taalas_board.sh mock-test` (CI) or `program` / `test` / `benchmark` on hardware. Set `BOARD_CAPTURE_ID` when capturing board logs; receipts land in `results/stage_receipts/`.
+
+### (i) Bank-local macro selector (prototype)
+
+RTL `macro_index_banked.sv` and behavioral `weight_rom_bank_local.sv`; CI algebra in `eval/test_bank_local_sel.py`. A routed xc7a200t experiment substituting the bank-local ROM for the flat `macro_i` mux is queued after step (a).
 
 ### (c) One layer setting at a time
 
@@ -87,11 +108,42 @@ fpga/box_queue/run_ecp5_gate.sh bram
 
 ### (e) Board clock
 
-`chip_top_fpga_board` clocks `chip_core` and `uart_axis_rearm` from `core_clk`. The pin stays at 11.111 ns in `fpga/constraints/chip_board.xdc`, with a generated clock divided by 4. The UART divisor is 195. After a word marked `m_tlast`, the parser returns to the header state. If nextpnr rejects `create_generated_clock`, keep that exit. Do not point the core at the pin to make the warning go away.
+`chip_top_fpga_board` clocks `chip_core` and `uart_axis_rearm` from `core_clk`. The pin stays at 11.111 ns in `fpga/constraints/chip_board.xdc`, with a generated clock divided by 4. The UART divisor is 195. `m_axis_tlast` marks the last lane of each logit vector; the UART bridge counts `n_prompt + n_new` vectors before returning to `W_A5`. If nextpnr rejects `create_generated_clock`, keep that exit. Do not point the core at the pin to make the warning go away.
 
 ```bash
 fpga/box_queue/run_board.sh place
 ```
+
+### (g) Nexys Video (SBG484)
+
+Digilent Nexys Video (`XC7A200T-1SBG484C`). Core at 25 MHz from the 100 MHz pin. Confirm `xc7a200tsbg484` chipdb under `ARTIX7_CHIPDB` before nextpnr; the default openXC7 install on this box is FBG676 only. Vivado fallback: `vivado -mode batch -source fpga/vivado/nexys_video.tcl`.
+
+`run_nexys_video.sh` calls `check_nexys_smoke_gate.sh` first (bringup bit + pass receipt). Do not skip.
+
+```bash
+fpga/box_queue/check_nexys_smoke_gate.sh
+fpga/box_queue/run_nexys_video.sh place
+fpga/box_queue/run_nexys_video.sh route
+fpga/host/taalas_board.sh mock-test
+openFPGALoader -b nexysVideo -f runs/fpga/nexys_video_vivado/nexys_video.bit
+fpga/host/taalas_board.sh test --repeats 2
+```
+
+Host script logs wall time to `results/nexys_video_host.log`. Bitstream path defaults to `runs/fpga/nexys_video_vivado/nexys_video.bit` when Vivado is used.
+
+### (j) Out-of-context read-width sweep (P × style)
+
+`chip_core` today reads **P=1** trit per cycle; a P=1 LUT-vs-BRAM study is unfair to LUT-INIT. RTL `weight_storage_*_p.sv` implements **P-wide** reads (LUT-INIT, distributed ROM, BRAM, constant-folded). Verilator checks bit-exact at P∈{1, 32, 64} in CI. On the box, pack **out-of-context** tiles (one macro worth of storage, no full `chip_core`) for each combination:
+
+| Read width P | LUT-INIT | dist ROM | BRAM | const-fold |
+|---|:---:|:---:|:---:|:---:|
+| 1 | yes | yes | yes | yes |
+| 8 | yes | yes | yes | yes |
+| 16 | yes | yes | yes | yes |
+| 32 | yes | yes | yes | yes |
+| 64 | yes | yes | yes | yes |
+
+Twenty pack-only runs → `results/p_storage_P{P}_{style}.json` (script TBD: `fpga/box_queue/run_storage_width.sh`). Match registered read latency across styles; paper Fig.~A is LUT vs BRAM **area/LUT cost vs P** at fixed throughput target. Optional fifth style: sparsity-aware selector (queue after bank-local step (i)).
 
 ### (f) One macro and its controller
 

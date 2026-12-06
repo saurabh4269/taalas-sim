@@ -19,7 +19,11 @@ def main() -> None:
     if not (reg / "model.safetensors").is_file() or not vec_path.is_file():
         print("skip regression golden")
         return
+    from model.golden_bind import assert_checkpoint_match, assert_weights_binding
+
     payload = json.loads(vec_path.read_text())
+    assert_checkpoint_match(payload, ROOT / "model" / "checkpoint_regression")
+    assert_weights_binding(payload, ROOT / "fpga" / "gen" / "weights.hex")
     model = TinyModel.from_checkpoint(reg)
     fixed = FixedModel(model)
     prompt = payload["prompt"]
