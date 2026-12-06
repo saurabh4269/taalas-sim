@@ -92,6 +92,7 @@ def load_tinystories(
     val_char_budget: int = 400_000,
     val_fraction: float = 0.02,
     seed: int = 0,
+    vocab_itos: str | None = None,
 ) -> CharCorpus:
     """Stream TinyStories, build a 32-char vocab, return encoded train/val ids."""
     from datasets import load_dataset
@@ -114,7 +115,12 @@ def load_tinystories(
     if len(val_raw) > val_char_budget:
         val_raw = val_raw[:val_char_budget]
 
-    itos = build_vocab(train_raw, VOCAB_SIZE)
+    if vocab_itos is not None:
+        if len(vocab_itos) != VOCAB_SIZE:
+            raise ValueError(f"vocab_itos len {len(vocab_itos)} != {VOCAB_SIZE}")
+        itos = vocab_itos
+    else:
+        itos = build_vocab(train_raw, VOCAB_SIZE)
     train_text = fold_to_vocab(train_raw, itos)
     val_text = fold_to_vocab(val_raw, itos)
     stoi = {c: i for i, c in enumerate(itos)}

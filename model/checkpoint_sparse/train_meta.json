@@ -1,0 +1,11 @@
+{
+  "steps": 2500,
+  "final_loss": 2.2116825580596924,
+  "sparse_l1": 0.0002,
+  "role": "alternate weight sparsity for mapping sensitivity",
+  "dataset": "TinyStories",
+  "seed": 42,
+  "ternary_weights": 655360,
+  "ternary_nonzero": 339896,
+  "expected_ternary_weights": 655360
+}

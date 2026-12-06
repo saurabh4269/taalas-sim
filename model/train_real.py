@@ -348,6 +348,12 @@ def main() -> None:
         "dataset": "TinyStories",
     }
     export_checkpoint(ter_model, corpus.itos, args.out, export_meta)
+    from model.train import export_parity
+
+    sample = corpus.val_ids[: min(96, len(corpus.val_ids) - 1)]
+    parity = export_parity(ter_model, args.out, sample)
+    export_meta["export_parity"] = parity
+    (args.out / "train_meta.json").write_text(json.dumps(export_meta, indent=2) + "\n")
 
     if args.sparse_steps > 0:
         sparse_model = TernaryLM(len(corpus.itos))

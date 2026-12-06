@@ -244,7 +244,27 @@ def export_checkpoint(model: TernaryLM, itos: str, out: Path, meta: dict) -> Non
     meta["expected_ternary_weights"] = ternary_weight_count()
     if total != ternary_weight_count():
         raise RuntimeError(f"exported {total} ternary weights, expected {ternary_weight_count()}")
+    meta = dict(meta)
+    if "export_parity" not in meta:
+        meta["export_parity"] = {"note": "run export_parity() after write"}
     (out / "train_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+
+
+def export_parity(model: TernaryLM, ckpt_dir: Path, ids: list[int]) -> dict:
+    """Compare training forward to integer reference on a teacher-forced prefix."""
+    from model.reference import TinyModel
+
+    ref = TinyModel.from_checkpoint(ckpt_dir)
+    model.eval()
+    with torch.no_grad():
+        fl = model(torch.tensor([ids], dtype=torch.long))[0].numpy()
+    il = ref.forward(ids)
+    agree = float(np.mean(np.argmax(fl, axis=-1) == np.argmax(il, axis=-1)))
+    return {
+        "tokens": len(ids),
+        "max_abs_logit": float(np.max(np.abs(fl - il))),
+        "argmax_agree": agree,
+    }
 
 
 def load_ternary_lm_from_checkpoint(path: str | Path) -> TernaryLM:
@@ -334,6 +354,10 @@ def main() -> None:
         "lr": args.lr,
     }
     export_checkpoint(model, itos, args.out, meta)
+    sample_ids = [stoi[c] for c in text[:96]]
+    parity = export_parity(model, args.out, sample_ids)
+    meta["export_parity"] = parity
+    (args.out / "train_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     print(f"wrote {args.out}  loss {meta['final_loss']:.4f}  ternary {ternary_weight_count()}", flush=True)
 
     from model.reference import TinyModel

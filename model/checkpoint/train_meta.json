@@ -13,5 +13,10 @@
   "dataset": "TinyStories",
   "ternary_weights": 655360,
   "ternary_nonzero": 430398,
-  "expected_ternary_weights": 655360
+  "expected_ternary_weights": 655360,
+  "export_parity": {
+    "tokens": 96,
+    "max_abs_logit": 8.085930887579856,
+    "argmax_agree": 0.8125
+  }
 }

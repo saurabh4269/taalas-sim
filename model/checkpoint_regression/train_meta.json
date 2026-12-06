@@ -1,0 +1,17 @@
+{
+  "steps": 200,
+  "final_loss": 0.0030138585716485977,
+  "best_loss": 0.0030138585716485977,
+  "seconds": 26.98,
+  "vocab_size": 32,
+  "corpus_chars": 699,
+  "seed": 0,
+  "seq": 0,
+  "batch": 4,
+  "lr": 0.003,
+  "export_parity": {
+    "tokens": 96,
+    "max_abs_logit": 0.040752897152025014,
+    "argmax_agree": 1.0
+  }
+}

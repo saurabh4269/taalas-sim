@@ -1,18 +1,101 @@
 {
-  "dataset": "TinyStories (character, 32-symbol vocab)",
-  "steps": 2500,
+  "dataset": "TinyStories character, vocab 32",
   "seed": 42,
   "ternary_weights": 655360,
-  "ternary": {
-    "val_loss": 1.044622540473938,
-    "perplexity": 2.8423254583247313,
-    "train_seconds": 380.52
+  "primary": {
+    "checkpoint": "model/checkpoint",
+    "train_cross_entropy": 1.0650758743286133,
+    "train_bits_per_char": 1.5365796820643673,
+    "val_cross_entropy": 1.044622540473938,
+    "val_bits_per_char": 1.5070717587425808,
+    "held_out_logit_agreement": {
+      "float_vs_int_max_abs": 5.480459331423288,
+      "float_vs_int_argmax_agree": 0.75,
+      "float_vs_fixed_max_abs": 698983.0610551834,
+      "float_vs_fixed_argmax_agree": 0.75,
+      "int_vs_fixed_argmax_agree": 1.0,
+      "tokens": 64
+    },
+    "export_parity_val_prefix": {
+      "tokens": 96,
+      "max_abs_logit": 8.085930887579856,
+      "argmax_agree": 0.8125
+    }
   },
   "fp_baseline": {
-    "val_loss": 1.0262340307235718,
-    "perplexity": 2.7905369450057496,
-    "train_seconds": 298.07
+    "val_cross_entropy": 1.0262340307235718,
+    "val_bits_per_char": 1.4805427469163892
   },
+  "checkpoints": [
+    {
+      "name": "primary",
+      "path": "model/checkpoint",
+      "exported_nonzero_trits": 430398,
+      "exported_sparsity": 0.34326477050781246,
+      "train_meta": {
+        "steps": 2500,
+        "final_loss": 1.044622540473938,
+        "best_loss": 0.9759008288383484,
+        "seconds": 380.52,
+        "vocab_size": 32,
+        "corpus_chars": 6000000,
+        "val_chars": 126007,
+        "seed": 42,
+        "seq": 127,
+        "batch": 32,
+        "lr": 0.003,
+        "dataset": "TinyStories",
+        "ternary_weights": 655360,
+        "ternary_nonzero": 430398,
+        "expected_ternary_weights": 655360,
+        "export_parity": {
+          "tokens": 96,
+          "max_abs_logit": 8.085930887579856,
+          "argmax_agree": 0.8125
+        }
+      }
+    },
+    {
+      "name": "regression",
+      "path": "model/checkpoint_regression",
+      "exported_nonzero_trits": 438947,
+      "exported_sparsity": 0.3302200317382813,
+      "train_meta": {
+        "steps": 200,
+        "final_loss": 0.0030138585716485977,
+        "best_loss": 0.0030138585716485977,
+        "seconds": 26.98,
+        "vocab_size": 32,
+        "corpus_chars": 699,
+        "seed": 0,
+        "seq": 0,
+        "batch": 4,
+        "lr": 0.003,
+        "export_parity": {
+          "tokens": 96,
+          "max_abs_logit": 0.040752897152025014,
+          "argmax_agree": 1.0
+        }
+      }
+    },
+    {
+      "name": "sparse",
+      "path": "model/checkpoint_sparse",
+      "exported_nonzero_trits": 339896,
+      "exported_sparsity": 0.48135986328125,
+      "train_meta": {
+        "steps": 2500,
+        "final_loss": 2.2116825580596924,
+        "sparse_l1": 0.0002,
+        "role": "alternate weight sparsity for mapping sensitivity",
+        "dataset": "TinyStories",
+        "seed": 42,
+        "ternary_weights": 655360,
+        "ternary_nonzero": 339896,
+        "expected_ternary_weights": 655360
+      }
+    }
+  ],
   "ternary_minus_fp_val_loss": 0.01838850975036621,
   "generations": [
     {
@@ -27,5 +110,10 @@
       "prompt": "he said to his friend",
       "ternary": "he said to his friends.    that   s s uirrel    the store                          the park with the store and the birds and said, \"i want to"
     }
-  ]
+  ],
+  "regression_corpus": {
+    "purpose": "hardware regression only, not language-quality evidence",
+    "matches_prefix": true
+  },
+  "sparse_vs_primary_nonzero_delta": -90502
 }
