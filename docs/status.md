@@ -1,17 +1,10 @@
 # Status
 
-**Last updated: 2026-12-06** (pack-factorial builder spec added, docs only; storage cost model ADR-043, `make paper-figs`, INIT digest gate ADR-042; PR #19; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (pack-factorial builder spec added, docs only; Nexys Video bring-up open-flow smoke bitstream and SBG484 pin fixes; P-storage RTL ADR-044 / PR #23; cost model ADR-043; INIT digest ADR-042 still in force for the full-model bit; see [../AGENTS.md](../AGENTS.md)).
 
-## Agent work split (coordinate here)
+**P-storage:** Verilator at P∈{1,8,32,64,128} is **simulated (bit-exact vs integer reference)**. **Measured** pack receipts come from the box running `fpga/box_queue/run_storage_width.sh` after `runs/fpga/full` is free. Cost model: `eval/storage_model.py` (`P_SWEEP` matches).
 
-| Owner | Scope | Branch naming |
-|---|---|---|
-| **Codex box worker** | P-parameterized storage RTL, Verilator P proofs, OOC P×style sweep recipes; `parse_bel.py` / BEL attribution; divider×I5 pack factorial | `codex/*` (own PRs) |
-| **Cloud agent** | UART + PR #14 follow-ups; Nexys wrapper/XDC/smoke/Vivado fallback; `chip_uart_host` / `taalas_board.sh`; digest-bound goldens; `efficiency.json` labels; stage receipts; paper/docs; analytical storage model + `make paper-figs` | `cursor/*` |
-
-**Handoff:** a minimal P-wide storage baseline merged in PR #16 (`weight_storage_*_p.sv`, `eval/test_weight_storage_p.py` on `main`). Codex extends on `codex/p-storage-pr16-baseline` — cloud agent added `eval/storage_model.py` and receipt schema, not box `run_storage_width.sh`.
-
-**INIT digest (TinyStories):** intended `weights_hex_sha256` is `964fe29f…` (`manifest.json`, checkpoint `model_sha256` `ead5edb…`). Box `scripts/decode_init.py` on the live FBG676 `chip.json` reportedly decodes to the **old** `250efb0f…` weight image — **do not** run `xc7frames2bit` or `program` until decode matches intended. Gate: `fpga/bitstream_init_gate.sh`, `fpga/run_xc7_box.sh` (before `.bit`), host `program` (use `--skip-init-check` only for Nexys bringup smoke).
+**INIT digest (TinyStories):** intended `weights_hex_sha256` is `964fe29f…` (`manifest.json`, checkpoint `model_sha256` `ead5edb…`). Gate: `fpga/bitstream_init_gate.sh`, `scripts/decode_init.py` (ADR-042).
 
 ## Model quality (TinyStories)
 
@@ -40,9 +33,10 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | Tokens/s, energy/token | **partial** | `make efficiency` writes `results/efficiency.json`. One signed gate matmul is 3,328 RTL cycles and 11.67 µJ using **projected** OpenROAD post-route power at 40 ns (not DC bench). A full-model token rate is not measured on any target ([L-37](lessons-learned.md), [ADR-032](decisions.md), [ADR-041](decisions.md), [efficiency.md](efficiency.md)) |
 | Open-tool scaling | **partial** | Layers 1 and 4 of nextpnr-xilinx both stopped at the 10 h cap. Layer 2 was not run. `make scaling` writes `results/scaling.json`. The ECP5 0.8 wall-versus-LUT4 slope on three blocks is 1.68 (descriptive). HeAP draft: [heap-upstream-issue.md](heap-upstream-issue.md), not filed ([L-38](lessons-learned.md), [ADR-033](decisions.md)) |
 | Packing 2×2 | **partial** | Four LUT6_2 cells: kept VCC and literal `1'b1` both pack to SLICE_LUTX 10, with all four cells split (`results/pack_study.json`). The full-chip 2×2 is not run while nextpnr is on `runs/fpga/full` ([L-39](lessons-learned.md), [ADR-034](decisions.md)) |
-| Box queue | **not started** | Scripts for the latency-matched ROM comparison, the divider × I5 matrix, isolated layer runs, the real `b0_gate` ECP5 projection, the divided board clock, Nexys Video SBG484 P&R, P×style out-of-context pack (`run_storage_width.sh`), and the one-macro SKY130 probe. Order: [box-run-queue.md](box-run-queue.md) ([L-41](lessons-learned.md), [ADR-036](decisions.md), [ADR-038](decisions.md)) |
-| LUT/BRAM cost model | **done (estimated)** | `eval/storage_model.py`, [storage-cost-model.md](storage-cost-model.md), [specs/crossover-hypothesis.md](specs/crossover-hypothesis.md), [specs/p-sweep-storage.md](specs/p-sweep-storage.md). `make storage-model` → `results/storage_model.json`. `make paper-figs` regenerates Fig. A crossover + scaling/util/block. Measured falsification: `results/p_storage_P*_*.json` (not on disk yet) |
-| Paper evidence lint | **done** | `make lint-paper` / CI; captions, abstract, and scoped `% evidence-label:` rules ([ADR-043](decisions.md)) |
+| Box queue | **not started** | Includes **P-storage OOC** (`run_storage_width.sh`, 4×5 → `results/p_storage_P{P}_{style}.json`). Order: [box-run-queue.md](box-run-queue.md) ([ADR-036](decisions.md), [ADR-044](decisions.md)) |
+| P-storage RTL + Verilator | **done (simulated)** | Four styles, `ternary_mac_p`, P∈{1,8,32,64,128}; `fpga/p_storage/emit.py`, CI tests (ADR-044) |
+| LUT/BRAM cost model | **done (estimated)** | `eval/storage_model.py`, `P_SWEEP` includes 128; `make paper-figs`; measured falsification when box receipts exist ([ADR-043](decisions.md)) |
+| Paper evidence lint | **done** | `make lint-paper` / CI ([ADR-043](decisions.md)) |
 
 ## FPGA
 
@@ -56,7 +50,7 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | numpy / Python for xc7 synth | **fixed** | 23:44 fail was L-10. `76af246` points synth at a venv with numpy. The 23:49 relaunch got past `gen_model.py` |
 | xc7a200t P&R, fmax, bitstream | **placed; router hit the 10 h cap; full model still routing** | Pack `SLICE_LUTX` 100,787 / 134,600 in `results/fpga_full_pack_seqdiv.json`. The 20:35 IST static runs are in `results/fpga_slice1_static_10h.json` and `results/fpga_full_static_10h.json`. Pre-route 29.28 / 29.22 MHz, no routed fmax, no bitstream ([L-33](lessons-learned.md)). Relaunched at 08:13 IST with `PN_TIMEOUT=40h` (PID in `logs/fpga_driver.pid`) and still routing as of the preprint. Leave it alone. The Yosys 0.33 row in `results/fpga_full_synth.json` is unchanged. **Routability note:** the live FBG676 `runs/fpga/full/chip.json` was synthesized **4 Dec 2026** (stamp `iopad-seqdiv`), **before** the TinyStories checkpoint merge; treat packed utilization as routability evidence only until INIT/LUT decode on the box confirms which weight image that netlist holds (box check in progress) |
 | Full-model Verilator | done | bit-exact 16-token generation through `chip_top_fpga`. The P&R wrapper does not change that top |
-| Nexys Video top | **scaffold** | `chip_top_nexys_video`, `nexys_video.xdc`, host `fpga/host/nexys_video_smoke.sh`; SBG484 P&R unverified on box ([ADR-038](decisions.md)) |
+| Nexys Video bring-up bit | **open-flow bit built 19:22 IST (Asia/Calcutta)** | `nexys_bringup_board` on `xc7a200tsbg484-1`: Yosys 0.62 + slang → nextpnr-himbaechel → fasm2frames → xc7frames2bit. Routed fmax 887.31 MHz on the 100 MHz pin (PASS); core_clk 306.65 MHz fmax (timed at nextpnr's default 12 MHz because `create_generated_clock` is ignored; intended 25 MHz would still pass). Utilisation 345/134600 LUT (0%). Bit is gitignored under `runs/fpga/nexys_bringup/` and copied to `/workspace/taalas-research/board-ready/`. Receipt: `results/nexys_bringup_openxc7.json`. In-repo XDC had Nexys A7 pins (C12, J13, A16/A17, 16× LVCMOS33 LEDs); now Digilent master pins, active-low `cpu_resetn` on G4, 8× LVCMOS25 LEDs. Host UART mock tests passed. The smoke **gate still fails** until a board UART receipt with `BOARD_CAPTURE_ID` exists. Full `chip_top_nexys_video` P&R is not started while the FBG676 router is running. Vivado is not installed on the box. |
 
 The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST sequential-divider pack is the full-model netlist to place. The 02:40 IST process is dead. Older logs (the truncated json, the 4,096-byte wrapper log) are in [fpga-flow.md](fpga-flow.md#runs). Step logs are `runs/fpga/step_*.log`.
 

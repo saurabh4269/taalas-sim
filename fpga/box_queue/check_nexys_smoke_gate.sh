@@ -1,13 +1,19 @@
 #!/bin/sh
 # Go/no-go before full Nexys Video chip_top_nexys_video P&R (ADR-041).
-# Requires a built bringup bitstream and a recorded smoke receipt.
+# Requires a built bringup bitstream and a recorded *board* smoke receipt.
 set -eu
 ROOT=$(CDPATH= cd "$(dirname "$0")/../.." && pwd)
-BIT=${NEXYS_BRINGUP_BIT:-$ROOT/runs/fpga/nexys_bringup_vivado/nexys_bringup.bit}
+if [ -n "${NEXYS_BRINGUP_BIT:-}" ]; then
+  BIT=$NEXYS_BRINGUP_BIT
+elif [ -f "$ROOT/runs/fpga/nexys_bringup/nexys_bringup.bit" ]; then
+  BIT=$ROOT/runs/fpga/nexys_bringup/nexys_bringup.bit
+else
+  BIT=$ROOT/runs/fpga/nexys_bringup_vivado/nexys_bringup.bit
+fi
 RECEIPT=${NEXYS_SMOKE_RECEIPT:-$ROOT/results/stage_receipts/nexys_bringup_smoke.json}
 if [ ! -f "$BIT" ]; then
   echo "nexys smoke gate FAIL: missing bringup bit $BIT" >&2
-  echo "run: vivado -mode batch -source fpga/vivado/nexys_bringup.tcl" >&2
+  echo "build the open flow (see results/nexys_bringup_openxc7.json) or: vivado -mode batch -source fpga/vivado/nexys_bringup.tcl" >&2
   exit 1
 fi
 if [ ! -f "$RECEIPT" ]; then

@@ -57,13 +57,24 @@ python3 fpga/box_queue/parse_bel.py runs/box_queue/pack/seq_vcc/chip.json result
 
 Repeat per corner after a successful pack. (a) writes matched-latency LUT, distributed, and BRAM variants from the **same** `fpga/gen/weights.hex`; run `python3 fpga/rom_integrity.py` before each synth to catch zero-tied ROM macros.
 
-### (h) Nexys bring-up bitstream (Vivado)
+### (h) Nexys bring-up bitstream
 
-Smoke image before full `chip_top_nexys_video` route: heartbeat LED, UART banner/echo, ROM signature on LEDs. Optional board temperature via Vivado XADC ILA is **not** in-repo yet.
+Smoke image before full `chip_top_nexys_video` route: heartbeat LED, UART banner/echo, ROM signature on the 8 user LEDs. Optional board temperature via Vivado XADC ILA is **not** in-repo yet.
+
+The open flow produced a bitstream on this box on 2026-12-06 at 19:22 IST (Asia/Calcutta): Yosys 0.62 with the slang frontend, nextpnr-himbaechel for `xc7a200tsbg484-1`, `fasm2frames`, `xc7frames2bit`. Receipt: `results/nexys_bringup_openxc7.json`. The `.bit` is not in git; a copy lives at `runs/fpga/nexys_bringup/nexys_bringup.bit` on the box. `create_generated_clock` is ignored by nextpnr; the /4 divider stays, and routed core fmax is 306.65 MHz against an intended 25 MHz.
+
+The first nextpnr attempt failed because the checked-in XDC used Nexys A7 pins that do not exist on the SBG484 package (including J13 and C12). Constraints now follow the [Digilent Nexys Video master XDC](https://github.com/Digilent/digilent-xdc/blob/master/Nexys-Video-Master.xdc): clock R4, `cpu_resetn` G4 (active low), UART V18/AA19, eight LVCMOS25 LEDs. `nexys_bringup_board` inverts reset and exposes those eight LEDs. `chip_top_nexys_video` now uses `cpu_resetn` the same way.
+
+`env/openxc7.sh` still defaults `CHIPDB` to the FBG676 symlink; override it with `xc7a200tsbg484.bin` (same 59 MiB `chipdb-xc7a200t.bin`, package taken from `--device`). The nix `fasm2frames` wrapper needs Cython, simplejson, intervaltree, PyYAML and numpy on `PYTHONPATH`.
+
+Vivado ML Standard is **not** installed on this box. It is the fallback if the open flow cannot pack a bit: a free AMD account install, typically 70–100+ GB disk, then `vivado -mode batch -source fpga/vivado/nexys_bringup.tcl`.
 
 ```bash
-vivado -mode batch -source fpga/vivado/nexys_bringup.tcl
-openFPGALoader -b nexysVideo -f runs/fpga/nexys_bringup_vivado/nexys_bringup.bit
+# Open-flow bit (already built on the box):
+openFPGALoader -b nexysVideo -f runs/fpga/nexys_bringup/nexys_bringup.bit
+# Vivado fallback, if installed:
+# vivado -mode batch -source fpga/vivado/nexys_bringup.tcl
+# openFPGALoader -b nexysVideo -f runs/fpga/nexys_bringup_vivado/nexys_bringup.bit
 ```
 
 Full chip host flow: `fpga/host/taalas_board.sh mock-test` (CI) or `program` / `test` / `benchmark` on hardware. Set `BOARD_CAPTURE_ID` when capturing board logs; receipts land in `results/stage_receipts/`.
@@ -116,7 +127,7 @@ fpga/box_queue/run_board.sh place
 
 ### (g) Nexys Video (SBG484)
 
-Digilent Nexys Video (`XC7A200T-1SBG484C`). Core at 25 MHz from the 100 MHz pin. Confirm `xc7a200tsbg484` chipdb under `ARTIX7_CHIPDB` before nextpnr; the default openXC7 install on this box is FBG676 only. Vivado fallback: `vivado -mode batch -source fpga/vivado/nexys_video.tcl`.
+Digilent Nexys Video (`XC7A200T-1SBG484C`). Core at 25 MHz from the 100 MHz pin. The SBG484 chipdb is already in the nix store as `xc7a200tsbg484.bin` (a symlink to the same 200T database as FBG676). `env/openxc7.sh` still exports the FBG676 filename; override `CHIPDB` before a Nexys run, and do not start a full SBG484 route while the live FBG676 router is still using several gigabytes and swap is nearly full. Vivado fallback: `vivado -mode batch -source fpga/vivado/nexys_video.tcl` (Vivado is not installed on this box).
 
 `run_nexys_video.sh` calls `check_nexys_smoke_gate.sh` first (bringup bit + pass receipt). Do not skip.
 
@@ -131,7 +142,7 @@ fpga/host/taalas_board.sh test --repeats 2
 
 Host script logs wall time to `results/nexys_video_host.log`. Bitstream path defaults to `runs/fpga/nexys_video_vivado/nexys_video.bit` when Vivado is used.
 
-### (j) Out-of-context read-width sweep (P × style) — **Codex box worker owns**
+### (j) Out-of-context read-width sweep (P × style)
 
 `chip_core` today reads **P=1** trit per cycle; a P=1 LUT-vs-BRAM study is unfair to LUT-INIT. Baseline RTL `weight_storage_*_p.sv` landed in PR #16; **further P sweep scripts and OOC recipes are implemented on `codex/*` branches, not by the cloud agent.** On the box, pack **out-of-context** tiles (one macro worth of storage, no full `chip_core`) for each combination:
 
@@ -139,11 +150,11 @@ Host script logs wall time to `results/nexys_video_host.log`. Bitstream path def
 |---|:---:|:---:|:---:|:---:|
 | 1 | yes | yes | yes | yes |
 | 8 | yes | yes | yes | yes |
-| 16 | yes | yes | yes | yes |
 | 32 | yes | yes | yes | yes |
 | 64 | yes | yes | yes | yes |
+| 128 | yes | yes | yes | yes |
 
-Twenty pack-only runs → `results/p_storage_P{P}_{style}.json` (script TBD: `fpga/box_queue/run_storage_width.sh`). Match registered read latency across styles; paper Fig.~A is LUT vs BRAM **area/LUT cost vs P** at fixed throughput target. Optional fifth style: sparsity-aware selector (queue after bank-local step (i)).
+Twenty out-of-context runs → `results/p_storage_P{P}_{style}.json` via `fpga/box_queue/run_storage_width.sh` (Yosys synth plus optional nextpnr when `CHIPDB` is set). Vivado alternative: `vivado -mode batch -source fpga/vivado/p_storage_ooc.tcl -tclargs <style> <P>`. CI runs a single corner: `fpga/p_storage/synth_smoke.sh lut 1`. Match registered read plus MAC latency (two core clocks) across styles; paper Fig.~A is LUT vs BRAM **area/LUT cost vs P** at fixed throughput target. Optional fifth style: sparsity-aware selector (queue after bank-local step (i)).
 
 ### (f) One macro and its controller
 

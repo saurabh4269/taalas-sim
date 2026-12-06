@@ -15,6 +15,7 @@ obj_dir/
 fpga/gen/*.hex
 fpga/gen/*.svh
 fpga/gen/weight_rom_lut.sv
+fpga/gen/p_storage/
 fpga/gen/obj/
 results/stage_receipts/
 

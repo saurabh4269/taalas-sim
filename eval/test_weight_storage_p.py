@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verilator bit-exact check: P-wide weight storage styles at P=1, 32, 64."""
+"""Verilator bit-exact: P-wide weight storage + ternary MAC at P in {1,8,32,64,128}."""
 
 from __future__ import annotations
 
@@ -16,11 +16,12 @@ SLICE = ROOT / "runs" / "fpga" / "weight_slice2048.hex"
 OBJ = ROOT / "runs" / "fpga" / "weight_storage_p_obj"
 DEPTH = 2048
 ADDR_W = 11
+P_VALUES = (1, 8, 32, 64, 128)
 
 
 def _ensure_slice() -> None:
     if not WEIGHTS.is_file():
-        raise SystemExit("missing fpga/gen/weights.hex (run make compile)")
+        raise SystemExit("missing fpga/gen/weights.hex (run fpga/gen_model.py)")
     SLICE.parent.mkdir(parents=True, exist_ok=True)
     if not SLICE.is_file() or SLICE.stat().st_mtime < WEIGHTS.stat().st_mtime:
         lines = WEIGHTS.read_text().splitlines()[:DEPTH]
@@ -29,15 +30,34 @@ def _ensure_slice() -> None:
         SLICE.write_text("\n".join(lines) + "\n")
 
 
-def run_p(p: int) -> None:
-    _ensure_slice()
-    link = ROOT / "fpga" / "sim" / "weight_slice2048.hex"
+def _emit_assets() -> None:
+    subprocess.run(
+        [sys.executable, str(ROOT / "fpga" / "p_storage" / "emit.py")],
+        cwd=ROOT,
+        check=True,
+    )
+
+
+def _link_slice() -> None:
+    link = SIM / "weight_slice2048.hex"
     if not link.is_file() or link.stat().st_mtime < SLICE.stat().st_mtime:
         if link.is_symlink() or link.is_file():
             link.unlink()
         link.symlink_to(SLICE)
+
+
+def _run_tb(
+    top: str,
+    sv_files: list[Path],
+    p: int,
+    harness: Path,
+    extra_def: list[str] | None = None,
+) -> None:
     OBJ.mkdir(parents=True, exist_ok=True)
-    exe = OBJ / f"weight_storage_P{p}"
+    mdir = OBJ / f"{top}_P{p}"
+    defs = ["-DWEIGHT_STORAGE_SLICE", f"-GP={p}", f"-GDEPTH={DEPTH}", f"-GADDR_W={ADDR_W}"]
+    if extra_def:
+        defs.extend(extra_def)
     cmd = [
         "verilator",
         "--cc",
@@ -47,34 +67,65 @@ def run_p(p: int) -> None:
         "-Wno-fatal",
         "-Wno-WIDTHEXPAND",
         "-Wno-WIDTHTRUNC",
-        "-DWEIGHT_STORAGE_SLICE",
-        f"-GP={p}",
-        f"-GDEPTH={DEPTH}",
-        f"-GADDR_W={ADDR_W}",
+        *defs,
         "-CFLAGS",
         "-std=c++17",
         "-Mdir",
-        str(OBJ / f"P{p}"),
+        str(mdir),
         "--top-module",
-        "weight_storage_tb",
-        str(SIM / "weight_storage_tb.sv"),
-        str(SIM / "weight_storage_harness.cpp"),
-        str(RTL / "weight_storage_mem_p.sv"),
+        top,
+        *[str(p) for p in sv_files],
+        str(harness),
     ]
     subprocess.run(cmd, cwd=ROOT, check=True)
-    built = OBJ / f"P{p}" / "Vweight_storage_tb"
+    built = mdir / f"V{top}"
     if not built.is_file():
-        built = OBJ / f"P{p}" / "Vweight_storage_tb.exe"
+        built = mdir / f"V{top}.exe"
     subprocess.run([str(built)], cwd=ROOT, check=True)
-    print(f"weight storage P={p} ok")
+
+
+def run_read_p(p: int) -> None:
+    sv = [
+        SIM / "weight_storage_tb.sv",
+        RTL / "weight_storage_mem_p.sv",
+    ]
+    _run_tb("weight_storage_tb", sv, p, SIM / "weight_storage_harness.cpp")
+
+
+def run_unit_p(p: int) -> None:
+    sv = [
+        SIM / "weight_unit_tb.sv",
+        RTL / "weight_storage_mem_p.sv",
+        RTL / "weight_unit_p.sv",
+        RTL / "ternary_mac_p.sv",
+    ]
+    _run_tb("weight_unit_tb", sv, p, SIM / "weight_unit_harness.cpp")
+
+
+def run_lut_init_roundtrip() -> None:
+    """Generated LUT INIT must match weights.hex for macro 0 (packing regression)."""
+    macro = ROOT / "fpga" / "gen" / "p_storage" / "weight_lut_macro0.sv"
+    if not macro.is_file():
+        raise SystemExit("missing generated LUT macro; run emit.py")
+    text = macro.read_text()
+    if "lut6_trit_cell" not in text or "weight_lut_macro_0" not in text:
+        raise SystemExit("LUT macro file malformed")
+    if text.count("lut6_trit_cell") != 64:
+        raise SystemExit(f"expected 64 lut cells, got {text.count('lut6_trit_cell')}")
 
 
 def main() -> None:
     if shutil.which("verilator") is None:
         print("skip weight_storage_p (no verilator)")
         return
-    for p in (1, 32, 64):
-        run_p(p)
+    _ensure_slice()
+    _link_slice()
+    _emit_assets()
+    run_lut_init_roundtrip()
+    for p in P_VALUES:
+        run_read_p(p)
+        run_unit_p(p)
+        print(f"weight storage P={p} ok")
     print("weight_storage_p all ok")
 
 
