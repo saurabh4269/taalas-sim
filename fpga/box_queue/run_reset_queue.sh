@@ -20,7 +20,20 @@ exec 9>"$ROOT/runs/box_queue/queue.lock"
 if ! flock -n 9; then echo "another queue holds the lock" >&2; exit 2; fi
 echo $$ > "$ROOT/logs/fpga_driver.pid"
 echo $$ > "$FULL/build.pid"
-export PYTHON=${PYTHON:-/workspace/taalas-research/venv-sim/bin/python}
+if [ -z "${PYTHON:-}" ] || [ ! -x "${PYTHON:-}" ]; then
+  for cand in /workspace/taalas-research/venv-sim/bin/python \
+      "$ROOT/.venv/bin/python" \
+      "$(command -v python3 || true)"; do
+    if [ -n "$cand" ] && [ -x "$cand" ]; then
+      export PYTHON=$cand
+      break
+    fi
+  done
+fi
+if [ -z "${PYTHON:-}" ] || [ ! -x "${PYTHON:-}" ]; then
+  echo "no python interpreter" >&2
+  exit 1
+fi
 log() { echo "$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S') $*" >> "$STATUS"; }
 # shellcheck disable=SC1091
 . "$ROOT/env/openxc7.sh"
@@ -29,6 +42,20 @@ log() { echo "$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S') $*" >> "$STATUS"; }
 YOSYS_NIX=${YOSYS_NIX:-/workspace/taalas-research/yosys-nix}
 export PATH=$YOSYS_NIX/bin:$PATH
 export YOSYS_XILINX_CELLS=$YOSYS_NIX/share/yosys/xilinx/cells_sim.v
+# env/openxc7.sh defaults CHIPDB to FBG676 when that file is listed first.
+# Nexys Video is XC7A200T-1SBG484C; override to the package-named SBG484 db (L-29).
+if [ -n "${ARTIX7_CHIPDB:-}" ]; then
+  for cand in "$ARTIX7_CHIPDB/xc7a200tsbg484.bin" "$ARTIX7_CHIPDB/xc7a200tsbg484-1.bin"; do
+    if [ -e "$cand" ]; then
+      export CHIPDB=$cand
+      break
+    fi
+  done
+fi
+if [ -z "${CHIPDB:-}" ] || [ ! -f "$CHIPDB" ]; then
+  echo "missing CHIPDB (need a package-named xc7a200tsbg484*.bin)" >&2
+  exit 1
+fi
 CAP_STORAGE=${CAP_STORAGE:-4h}; CAP_PACK=${CAP_PACK:-90m}; CAP_PLACE=${CAP_PLACE:-8h}; CAP_ROUTE=${CAP_ROUTE:-30h}
 log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx)"
 run() { # run NAME CAP CMD...
