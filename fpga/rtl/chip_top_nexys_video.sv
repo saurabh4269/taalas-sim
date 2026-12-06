@@ -2,12 +2,14 @@
 `default_nettype none
 module chip_top_nexys_video (
     input  wire board_clk,
-    input  wire rst,
+    input  wire cpu_resetn,
     input  wire uart_rx,
     output wire uart_tx
 );
+    // CPU_RESETN is active-low on the Nexys Video; board_clk_div.rst is active-high.
+    wire rst = ~cpu_resetn;
     wire core_clk;
-    wire rst_n = ~rst;
+    wire rst_n = cpu_resetn;
     board_clk_div u_div (
         .board_clk(board_clk),
         .rst(rst),
