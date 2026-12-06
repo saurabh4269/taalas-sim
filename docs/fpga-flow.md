@@ -7,7 +7,7 @@ Deep technical notes (packing, token interface, pipelined ROM rationale, bit-exa
 | Flow | Tools |
 |---|---|
 | ECP5 | Yosys `synth_ecp5`, nextpnr-ecp5 0.8 (published bitstreams, nix store `nextpnr-0.8`) and 0.6 (apt, local pipelined comparisons, Yosys 0.33), Project Trellis `ecppack` |
-| Artix-7 xc7a200t | Area synth: Yosys 0.33 `synth_xilinx -family xc7 -noiopad`, top `chip_top_fpga`. P&R synth: Yosys without `-noiopad`, top `chip_top_fpga_io`. openXC7 (nextpnr-xilinx 1.0.0, prjxray 0.9.2, chipdb file `xc7a200tfbg676.bin`, `fasm2frames`, `xc7frames2bit`) installed by `fpga/install_openxc7.sh` into the Nix store, paths written to `env/openxc7.sh`. The generic `chipdb-xc7a200t.bin` name aborts in nextpnr ([L-29](lessons-learned.md)). A later install is a no-op when that env file and its chipdb are still present |
+| Artix-7 xc7a200t | Area synth: Yosys 0.33 `synth_xilinx -family xc7 -noiopad`, top `chip_top_fpga`. P&R synth: Yosys without `-noiopad`, top `chip_top_fpga_io`. openXC7 (nextpnr-xilinx 1.0.0, prjxray 0.9.2, chipdb file `xc7a200tfbg676.bin`, `fasm2frames`, `xc7frames2bit`) installed by `fpga/install_openxc7.sh` into the Nix store, paths written to `env/openxc7.sh`. The generic `chipdb-xc7a200t.bin` name aborts in nextpnr ([L-29](lessons-learned.md)). Package-named files `xc7a200tfbg676.bin` and `xc7a200tsbg484.bin` are both symlinks to that same 59 MiB database; nextpnr-himbaechel takes the package from `--device`. A later install is a no-op when that env file and its chipdb are still present. The Nexys Video bring-up smoke image was packed through this flow on 2026-12-06; see `results/nexys_bringup_openxc7.json` |
 
 ## Commands
 

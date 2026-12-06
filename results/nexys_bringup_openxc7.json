@@ -1,0 +1,106 @@
+{
+  "stage": "nexys_bringup_openxc7",
+  "experiment": "nexys_video_bringup_smoke_open_flow",
+  "outcome": "bitstream_built",
+  "label": "measured_on_box_open_flow",
+  "built_at_ist": "2026-12-06 19:22 IST (Asia/Calcutta)",
+  "bitstream_header_utc": "2026/12/06 13:52:19",
+  "git_head_at_build": "f273f5ceefa67f2b3a593ef1e1d55ad4f9e060ee",
+  "part": "xc7a200tsbg484-1",
+  "board": "Digilent Nexys Video Rev. A",
+  "top": "nexys_bringup_board",
+  "inner_top": "nexys_bringup_top",
+  "rom_sig": "32'h00000000",
+  "rom_sig_note": "No weights.hex was present at synth; LED signature is zero. INIT digest gate does not apply (no weight ROM in this image).",
+  "flow": [
+    "yosys 0.62 + slang frontend (plugin -i slang; default read_verilog cannot parse the unpacked BOOT array)",
+    "nextpnr-himbaechel via nextpnr-xilinx shim, device xc7a200tsbg484-1, placer static, router router2, --threads 2, nice -n 19 ionice -c 3",
+    "fasm2frames + xc7frames2bit, part xc7a200tsbg484-1"
+  ],
+  "tools": {
+    "yosys": "Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf)",
+    "nextpnr": "nextpnr-himbaechel 1.0.0 (nix /nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0)",
+    "chipdb": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin (symlink to chipdb-xc7a200t.bin, 59 MiB; already present, not rebuilt)",
+    "prjxray": "0.9.2 (/nix/store/9d8r7i2cs9mwy2r97masmgm2yqsi2whv-prjxray-0.9.2)",
+    "fasm": "python3.12-fasm in nix store; fasm2frames needed a local 3.12 venv with cython, simplejson, intervaltree, pyyaml, numpy because the nix prjxray wrapper is missing those PYTHONPATH deps",
+    "verilator": "Verilator 5.044 2026-01-01 rev v5.040",
+    "vivado": "not installed on this box"
+  },
+  "timing": {
+    "board_clk_fmax_mhz": 887.31,
+    "board_clk_target_mhz": 100.0,
+    "board_clk_timing": "PASS",
+    "core_clk_fmax_mhz": 306.65,
+    "core_clk_timed_at_mhz": 12.0,
+    "core_clk_intended_mhz": 25.0,
+    "core_clk_timing": "PASS at the default 12 MHz; nextpnr ignored create_generated_clock so the 25 MHz /4 constraint was not applied. 306.65 MHz fmax is well above 25 MHz, so the intended core clock would also pass. Label: routed, not board-measured.",
+    "one_warning": "Clock net 'u_top.core_clk' has no timing constraint and will be timed at the default 12.00 MHz."
+  },
+  "utilization": {
+    "SLICE_LUTX": "345/134600 (0%)",
+    "SLICE_FFX": "106/269200 (0%)",
+    "CARRY4": "18/33650 (0%)",
+    "DSP48E1": "0/740 (0%)",
+    "RAMB18E1": "0/730 (0%)",
+    "RAMB36E1": "0/365 (0%)",
+    "BUFGCTRL": "2/32 (6%)",
+    "PAD": "12/285 (4%)",
+    "IOB33_OUTBUF": "9/285 (3%)",
+    "IOB33_INBUF_EN": "3/285 (1%)",
+    "pack_checksum": "0x47daeea8"
+  },
+  "wall_time": {
+    "yosys_s": 2.73,
+    "yosys_peak_rss_kB": 142276,
+    "nextpnr_s": 23.49,
+    "nextpnr_peak_rss_kB": 2227512,
+    "fasm2frames_s": 1.72,
+    "fasm2frames_peak_rss_kB": 164968,
+    "xc7frames2bit_s": 0.19,
+    "xc7frames2bit_peak_rss_kB": 33168,
+    "open_flow_successful_attempt_s": 28.13,
+    "note": "First nextpnr attempt failed in seconds: the in-repo XDC used Nexys A7-style pins (C12, J13, A16/A17, 16\u00d7 LVCMOS33 LEDs) that are not the Nexys Video SBG484 pinout. Retried with Digilent master pins."
+  },
+  "pinout_corrections": {
+    "source": "https://github.com/Digilent/digilent-xdc/blob/master/Nexys-Video-Master.xdc",
+    "board_clk": "R4 LVCMOS33 (was already correct)",
+    "cpu_resetn": "G4 LVCMOS15 active-low (was C12, which is not an SBG484 pin, and was wired as active-high rst)",
+    "uart_rx": "V18 LVCMOS33 Sch=uart_tx_in (was A16, a real but wrong pin)",
+    "uart_tx": "AA19 LVCMOS33 Sch=uart_rx_out (was A17, which is not an SBG484 pin)",
+    "leds": "8 LEDs T14 T15 T16 U16 V15 W16 W15 Y13, LVCMOS25 (was 16 Nexys A7 LED pins including J13, which is not on SBG484, at LVCMOS33)"
+  },
+  "bitstream": {
+    "path": "/workspace/taalas-research/nexys-build/runs/fpga/nexys_bringup/nexys_bringup.bit",
+    "bytes": 9730827,
+    "sha256": "c071d0240cc97fea9ccc4ea1fe764754d7a6fb23ba91394ac6ff6ed772ce0418",
+    "path_in_worktree": "runs/fpga/nexys_bringup/nexys_bringup.bit",
+    "path_board_ready": "/workspace/taalas-research/board-ready/nexys_bringup.bit",
+    "header_part": "xc7a200tsbg484-1",
+    "header_design": "/workspace/taalas-research/nexys-build/runs/fpga/nexys_bringup/nexys_bringup.frames;Generator=xc7frames2bit",
+    "sync_word_aa995566_offset": 223,
+    "gitignored": true
+  },
+  "digests": {
+    "bit_sha256": "c071d0240cc97fea9ccc4ea1fe764754d7a6fb23ba91394ac6ff6ed772ce0418",
+    "fasm_sha256": "ec38de84c03c71acb82a5870eeca651177291c4968777e20324a8b9253ba02f4",
+    "synth_json_sha256": "18dbe4ebe9e5bb80a019428c6e4d5c9357efbba17a3c82ee912dc0f7c6e231ee",
+    "routed_json_sha256": "60a89e6a72f61a38622a75c4476f5d7edb1cd1222cb7b885ac521bb5590d9d05"
+  },
+  "tests": {
+    "host_uart_mock": "pass (eval/test_host_uart_mock.py; emit_wmats + gen_model then Verilator 5.044 mock-test ok; wall 12.82 s after gen, peak ~308 MB)",
+    "nexys_smoke_gate": "correctly FAIL until a board UART receipt with outcome=pass and BOARD_CAPTURE_ID exists at results/stage_receipts/nexys_bringup_smoke.json. With the open-flow bit present, the gate now fails only on the missing board receipt, not on a missing Vivado path.",
+    "init_digest_gate": "not run; this image has no weight LUT INIT. Use --skip-init-check if programming this bit."
+  },
+  "resource_headroom": {
+    "box": "16 GiB RAM, 8 GiB swap, 8 CPUs",
+    "at_decision": "MemAvailable 7.0\u20138.0 GiB, SwapFree ~290\u2013395 MiB (swap already ~95% full), live FBG676 router PID 3086749 at ~2.5\u20132.6 GiB RSS and 105% CPU",
+    "smoke_nextpnr_peak_rss_kB": 2227512,
+    "smoke_did_not_oom_or_stop_the_live_router": true,
+    "later_full_sbg484_route": "A full-model SBG484 route will likely need about the same 2.5\u20133 GiB RSS as the live FBG676 run (chipdb alone already pushed the tiny smoke nextpnr to 2.18 GiB peak). Do not start it while PID 3086749 is still running: swap is nearly exhausted, and a second 200T route would risk the OOM killer taking the live router. After that route finishes, a full SBG484 place-and-route should fit in the 16 GiB box the same way the FBG676 one does. Keep nice -n 19 / ionice if anything else is still on the box."
+  },
+  "vivado_fallback": {
+    "installed": false,
+    "needed_if_open_flow_had_failed": "AMD Vivado ML Standard (free), which includes Artix-7 including xc7a200t. Typical install is a multi-GB download from an AMD account, 70\u2013100+ GB disk, officially supported Linux distro libraries, and `vivado -mode batch -source fpga/vivado/nexys_bringup.tcl`. Not required for this smoke bit: the open flow produced a valid xc7a200tsbg484-1 bitstream."
+  },
+  "live_router_untouched": "/workspace/taalas-research/taalas-sim/runs/fpga/full stayed untouched; worktree was /workspace/taalas-research/nexys-build"
+}
