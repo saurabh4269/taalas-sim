@@ -155,4 +155,8 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - The archived full-chip packs (281,221 and 100,787) both report 20,480 splits. The divider change and the VCC change are one commit. The full-chip 2×2 was not started. nextpnr is routing `runs/fpga/full`.
 - After that process exits: `fpga/pack_study/run_study.sh rom`, then `mem`, then `chip`. `rom` is the 20,480-cell ROM. `mem` is distributed ROM versus block RAM of the same weight image. `chip` is the 2×2. The script exits if a tool is still using `runs/fpga/full`.
 - The preprint no longer calls `proj3r` a signoff of a weight-bearing die. `make -C paper anon` drops the author block.
->>>>>>> origin/main
+
+## Phase 17: TinyStories training, checkpoint sensitivity (2026-12-06)
+
+- Trained the fixed-shape BitNet model on a TinyStories stream (`model/train_real.py`). Primary export `model/checkpoint/`; toy memorization in `model/checkpoint_regression/`; sparse alternate `model/checkpoint_sparse/`. Metrics in `results/model_accuracy.json`. Codex review items 6 and 10 (`paper/review_codex.md`).
+- RTL CI expanded for multiple prompts and boundary lengths (`fpga/chip_prompts.py`, `model/test_rtl_logit_match.py`, ADR-035, L-40).
