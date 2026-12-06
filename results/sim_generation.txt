@@ -1,4 +1,1 @@
-The mask holds every weight.
-A weight is minus one, zero, or plus one.
-The wordline wakes a single row of the array.
-A plus cell pulls the positive b
+once upon a time there was a little boy named timmy. timmy loved to play with his

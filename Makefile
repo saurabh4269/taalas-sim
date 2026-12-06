@@ -9,6 +9,10 @@ paper:
 train:
 	$(PYTHON) model/train.py
 
+train-real:
+	$(PYTHON) model/train_real.py
+	$(PYTHON) model/plot_training.py
+
 test:
 	$(PYTHON) model/test_reference.py
 

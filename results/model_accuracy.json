@@ -1,0 +1,31 @@
+{
+  "dataset": "TinyStories (character, 32-symbol vocab)",
+  "steps": 2500,
+  "seed": 42,
+  "ternary_weights": 655360,
+  "ternary": {
+    "val_loss": 1.044622540473938,
+    "perplexity": 2.8423254583247313,
+    "train_seconds": 380.52
+  },
+  "fp_baseline": {
+    "val_loss": 1.0262340307235718,
+    "perplexity": 2.7905369450057496,
+    "train_seconds": 298.07
+  },
+  "ternary_minus_fp_val_loss": 0.01838850975036621,
+  "generations": [
+    {
+      "prompt": "once upon a time",
+      "ternary": "once upon a time, there was a little boy named timmy. timmy loved to play with his friends. they liked to play with his friends. they li"
+    },
+    {
+      "prompt": "the little girl",
+      "ternary": "the little girl named lily. she loved to play with his friends. she loved to play with his friends. one day, she was so happy and saw a"
+    },
+    {
+      "prompt": "he said to his friend",
+      "ternary": "he said to his friends.    that   s s uirrel    the store                          the park with the store and the birds and said, \"i want to"
+    }
+  ]
+}

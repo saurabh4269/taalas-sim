@@ -9,8 +9,8 @@
   "generation_tokens_checked": true,
   "generation_matches_integer_reference": true,
   "generation_matches_corpus_prefix": true,
-  "prompt": "The mask holds every weight.\n",
-  "generated": "The mask holds every weight.\nA weight is minus one, zero, or plus one.\nThe wordline wakes a single row of the array.\nA plus cell pulls the positive b",
+  "prompt": "once upon a time ",
+  "generated": "once upon a time there was a little boy named timmy. timmy loved to play with his",
   "layers": [
     {
       "layer": "b0_q",

@@ -1,0 +1,273 @@
+{
+  "verilator": true,
+  "grid_sim": {
+    "bit_exact": true,
+    "activation_passes": "signed int8 as two unsigned passes, each 0..127",
+    "layers_checked": 28,
+    "random_vectors_per_layer": {
+      "unsigned_0_127": 1,
+      "signed_-127_127": 1
+    },
+    "generation_tokens_checked": true,
+    "generation_matches_integer_reference": true,
+    "generation_matches_corpus_prefix": true,
+    "prompt": "once upon a time ",
+    "generated": "once upon a time there was a little boy named timmy. timmy loved to play with his",
+    "layers": [
+      {
+        "layer": "b0_q",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b0_k",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b0_v",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b0_o",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b0_gate",
+        "n": 128,
+        "m": 256,
+        "unsigned_cycles": 1664,
+        "signed_pos_cycles": 1664,
+        "signed_neg_cycles": 1664,
+        "bit_exact": true
+      },
+      {
+        "layer": "b0_up",
+        "n": 128,
+        "m": 256,
+        "unsigned_cycles": 1664,
+        "signed_pos_cycles": 1664,
+        "signed_neg_cycles": 1664,
+        "bit_exact": true
+      },
+      {
+        "layer": "b0_down",
+        "n": 256,
+        "m": 128,
+        "unsigned_cycles": 2560,
+        "signed_pos_cycles": 2560,
+        "signed_neg_cycles": 2560,
+        "bit_exact": true
+      },
+      {
+        "layer": "b1_q",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b1_k",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b1_v",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b1_o",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b1_gate",
+        "n": 128,
+        "m": 256,
+        "unsigned_cycles": 1664,
+        "signed_pos_cycles": 1664,
+        "signed_neg_cycles": 1664,
+        "bit_exact": true
+      },
+      {
+        "layer": "b1_up",
+        "n": 128,
+        "m": 256,
+        "unsigned_cycles": 1664,
+        "signed_pos_cycles": 1664,
+        "signed_neg_cycles": 1664,
+        "bit_exact": true
+      },
+      {
+        "layer": "b1_down",
+        "n": 256,
+        "m": 128,
+        "unsigned_cycles": 2560,
+        "signed_pos_cycles": 2560,
+        "signed_neg_cycles": 2560,
+        "bit_exact": true
+      },
+      {
+        "layer": "b2_q",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b2_k",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b2_v",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b2_o",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b2_gate",
+        "n": 128,
+        "m": 256,
+        "unsigned_cycles": 1664,
+        "signed_pos_cycles": 1664,
+        "signed_neg_cycles": 1664,
+        "bit_exact": true
+      },
+      {
+        "layer": "b2_up",
+        "n": 128,
+        "m": 256,
+        "unsigned_cycles": 1664,
+        "signed_pos_cycles": 1664,
+        "signed_neg_cycles": 1664,
+        "bit_exact": true
+      },
+      {
+        "layer": "b2_down",
+        "n": 256,
+        "m": 128,
+        "unsigned_cycles": 2560,
+        "signed_pos_cycles": 2560,
+        "signed_neg_cycles": 2560,
+        "bit_exact": true
+      },
+      {
+        "layer": "b3_q",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b3_k",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b3_v",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b3_o",
+        "n": 128,
+        "m": 128,
+        "unsigned_cycles": 1408,
+        "signed_pos_cycles": 1408,
+        "signed_neg_cycles": 1408,
+        "bit_exact": true
+      },
+      {
+        "layer": "b3_gate",
+        "n": 128,
+        "m": 256,
+        "unsigned_cycles": 1664,
+        "signed_pos_cycles": 1664,
+        "signed_neg_cycles": 1664,
+        "bit_exact": true
+      },
+      {
+        "layer": "b3_up",
+        "n": 128,
+        "m": 256,
+        "unsigned_cycles": 1664,
+        "signed_pos_cycles": 1664,
+        "signed_neg_cycles": 1664,
+        "bit_exact": true
+      },
+      {
+        "layer": "b3_down",
+        "n": 256,
+        "m": 128,
+        "unsigned_cycles": 2560,
+        "signed_pos_cycles": 2560,
+        "signed_neg_cycles": 2560,
+        "bit_exact": true
+      }
+    ],
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)"
+  },
+  "chip": "ok"
+}

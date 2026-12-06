@@ -1,0 +1,52 @@
+% Numbers from results/model_accuracy.json (seed 42, 2500 steps, 2026-12-06).
+\subsection{Training data and setup}
+The fabric keeps a fixed $655{,}360$-weight mask program; the character vocabulary
+is $32$ symbols so the off-fabric embedding table matches the FPGA ROM tables.
+We train on a streaming $6 \times 10^{6}$-character slice of
+TinyStories~\cite{eldan2023tinystories}, lowercased ASCII with out-of-vocabulary
+characters folded to space, plus a $1.26 \times 10^{5}$-character held-out tail
+($\approx 2\%$ of the streamed text).
+Optimization uses AdamW (learning rate $3 \times 10^{-3}$, cosine decay,
+batch $32$, context $127$) for $2500$ steps on CPU.
+BitNet b1.58 straight-through estimators (abs-mean ternary weights, per-token
+absmax int8 activations) match the RTL matmul contract.
+A full-precision baseline of the same depth and width uses ordinary linear layers
+without activation quantization.
+
+\subsection{Validation metrics}
+Table~\ref{tab:model-quality} reports held-out validation cross-entropy and perplexity.
+The ternary model is within $0.018$ nats of the FP baseline at this scale; greedy
+samples read as crude story continuations rather than memorization of a toy corpus.
+
+\begin{table}[t]
+  \centering
+  \caption{Held-out validation on TinyStories (character level, vocab $32$, seed 42).}
+  \label{tab:model-quality}
+  \begin{tabular}{lrrr}
+    \toprule
+    Model & Val.\ loss & Perplexity & Train time (s) \\
+    \midrule
+    FP baseline & 1.026 & 2.79 & 298 \\
+    BitNet b1.58 (exported) & 1.045 & 2.84 & 381 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figs/val_loss.png}
+  \caption{Validation cross-entropy during training (FP vs.\ ternary).}
+  \label{fig:val-loss}
+\end{figure}
+
+\subsection{Simulation agreement}
+After export through \texttt{compile/compile\_tiny.py} and \texttt{fpga/emit\_wmats.py},
+Python integer logits match Verilator simulation of all $28$ mask-ROM grid layers
+and \texttt{chip\_top\_fpga} matches the Q16.16 twin on the CI prompt set
+(\texttt{model/test\_rtl\_logit\_match.py}).
+Replacing the checkpoint updates the $655{,}360$ mask trits
+(histogram $\{0{:}224{,}962,\ +1{:}214{,}871,\ {-}1{:}215{,}527\}$ for this run);
+macro geometry is unchanged, so ASIC and FPGA flows need a recompile of ROM
+images (\texttt{make compile}, \texttt{fpga/gen\_model.py}) but not RTL edits.
+A routed Artix bitstream on the box still reflects the previous place file until
+those images are regenerated and P\&R is rerun.

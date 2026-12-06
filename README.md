@@ -22,7 +22,7 @@ Training, simulation, and the estimates below were measured in the cloud VM. The
 
 | What | Value | Kind |
 |---|---|---|
-| Training | 300 steps, final cross-entropy 0.0036, 39 s on CPU. Greedy decode of the integer model matches the corpus | measured |
+| Training | TinyStories character stream (`make train-real`), 2500 steps, seed 42: ternary val CE 1.045 (ppl 2.84), FP baseline val CE 1.026 (ppl 2.79). See `results/model_accuracy.json` | measured |
 | Float training forward vs integer reference | max abs logit 5.7e-6 on 96 teacher-forced tokens, argmax agreement 1.000 | measured |
 | Compile | 320 macros of 64×32, 655,360 weights, 0 padding, `act_w=8`, `acc_w=16`. `lm_head` is tied to the embedding and skipped | measured |
 | Verilator 5.020 | 28/28 projections bit-exact against `signed_mvm` / `unsigned_mvm`. Generated text matches the integer model and the corpus prefix | measured |
@@ -79,7 +79,8 @@ Final ASIC result, `proj3r` (post-GRT repair rerun; max-cap 0, max-slew 7,123 at
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 make test          # integer contract, no checkpoint required
-make train         # writes model/checkpoint
+make train-real    # TinyStories training -> model/checkpoint + results/model_accuracy.json
+make train         # toy corpus (legacy)
 make compile       # runs/tiny/bundle  (gitignored) and results/compile_tiny.json
 make sim           # results/sim_bitexact.json and results/sim_generation.txt
 make estimate      # results/estimate_tiny.txt

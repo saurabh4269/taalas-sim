@@ -127,3 +127,8 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `main` (PR #5, `32f5a10`) added `paper/related_work_scite.md` and `paper/refs_scite.bib` (45 works, DOIs resolved by Scite). That history was merged into the preprint branch before the prose change.
 - `paper/main.tex` and `paper/refs.bib` now cite the closest works that the first draft lacked: TOM; DCiROM, DSC-ROM, SPIDER, and the A-SSCC QLC CiROM; PENSA, TerEffic, and TeLLMe v2; PolyLUT; and Table-Lookup MAC (ADR-030, L-35).
 - The preprint still does not claim Ankhdjet's compiler, a whole-model ASIC place-and-route, or an Artix-7 post-route fmax. Those two Artix results stay as TODO marks. The full-model build was still routing.
+
+## Phase 13: TinyStories training and RTL logit CI (2026-12-06)
+
+- Trained the fixed-shape BitNet b1.58 model on a $6 \times 10^{6}$-character TinyStories stream with a $32$-symbol vocab (`model/train_real.py`, seed 42, 2500 steps). Held-out validation: FP val loss 1.026 (ppl 2.79), ternary val loss 1.045 (ppl 2.84); metrics in `results/model_accuracy.json` and curves in `results/training_curves.json`. Figures in `paper/figs/`. Paper prose in `paper/sections/model_quality.tex`.
+- Exported checkpoint to `model/checkpoint/`; `make compile` and Verilator agree on all grid layers and `chip_top_fpga` (`model/test_rtl_logit_match.py`). Mask trit histogram updated; macro geometry unchanged (recompile ROM images, not RTL). GitHub Actions job `.github/workflows/ci.yml` runs a short train smoke plus the bit-exact step when Verilator is installed (ADR-031, L-36).

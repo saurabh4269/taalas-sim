@@ -1,6 +1,15 @@
 # Status
 
-**Last updated: 2026-12-06 15:15 IST** (preprint cites the Scite closest-work set; Artix routed fmax and bitstream still open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (TinyStories val metrics in `results/model_accuracy.json`; Artix routed fmax and bitstream still open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+
+## Model quality (TinyStories)
+
+| Item | State | Detail |
+|---|---|---|
+| Training | **done** | `model/train_real.py`: 6M train chars, 32-symbol vocab, 2500 steps, seed 42 |
+| Val metrics | **done** | Ternary val loss 1.045, ppl 2.84; FP 1.026 / 2.79; `results/model_accuracy.json` |
+| RTL logit CI | **done** | `model/test_rtl_logit_match.py`; `.github/workflows/ci.yml` |
+| Checkpoint | **updated** | `model/checkpoint/`; re-run `make compile` and `fpga/gen_model.py` before new FPGA/ASIC ROM images |
 
 ## One-line summary
 
