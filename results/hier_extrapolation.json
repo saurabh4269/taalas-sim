@@ -1,0 +1,93 @@
+{
+  "full_model_place_and_route": "not run",
+  "why_not": "proj_ctrl alone is 137,107 standard cells and peaked at 12.3 GB with the ROM off the die (docs/asic-flow.md, proj1). A 4-layer chip is 28 of those controllers before the ROM arrays. That netlist is not placed here. The prepared run is one projection (b0_gate, 16 macros) on the box, or one macro beside slice_ctrl where memory is smaller. See physical/run_hier_box.sh.",
+  "do_not_add_proj3r_die_to_rom": true,
+  "do_not_add_reason": "proj3r design__instance__area__macros is 0. Its 1.69 mm^2 die is the controller and the whitespace that closed timing. The ROM abutment is a separate rectangle. Adding the two is not a floorplan.",
+  "weights": 655360,
+  "macros": 320,
+  "layers": 4,
+  "macros_per_layer": 80,
+  "macro": {
+    "label": "abstract",
+    "source": "ankhdjet sky130 abstract pack (template LEF, not a GDS extraction of this checkpoint)",
+    "rows": 64,
+    "cols": 32,
+    "weights": 2048,
+    "width_um": 54.6,
+    "height_um": 97.9,
+    "area_um2": 5345.34
+  },
+  "tile": {
+    "label": "measured",
+    "source": "results/physical_tile.json",
+    "die_um2": 36347.4,
+    "die_mm2": 0.0363474,
+    "macro_area_um2": 0,
+    "weights_on_die": 2048,
+    "power_w": 0.0014410236617550254,
+    "clock_period_ns": 50.0,
+    "setup_slack_ns": 29.180694242460948,
+    "fmax_mhz_slack_implied": 48.032341310799076,
+    "drc_lvs": null,
+    "weights_per_mm2": 56345.158113097496,
+    "note": "The tile die includes the 4-bit MAC and the TinyTapeout frame. It is not the LEF outline."
+  },
+  "proj3r": {
+    "label": "measured",
+    "source": "results/physical_proj_proj3r.json",
+    "die_um2": 1690000,
+    "die_mm2": 1.69,
+    "macro_area_um2": 0,
+    "weights_on_die": 0,
+    "power_w": null,
+    "clock_period_ns": 40.0,
+    "setup_slack_ns": null,
+    "fmax_mhz_slack_implied": 28.074391860455176,
+    "drc_lvs": {
+      "antenna": "Passed",
+      "lvs": "Passed",
+      "drc": "Passed"
+    },
+    "note": "ROM bitlines are ports. Power and timing are the controller, not a chip with weights."
+  },
+  "rom_abutment": {
+    "label": "extrapolated",
+    "method": "N times the template LEF area, zero channel, zero halo. Validated at N=1 against the LEF rectangle.",
+    "one_macro": {
+      "label": "extrapolated",
+      "macros": 1,
+      "weights": 2048,
+      "area_um2": 5345.34,
+      "area_mm2": 0.0053453400000000005,
+      "channel_um": 0,
+      "weights_per_mm2": 383137.4617891472
+    },
+    "one_gate_projection_16": {
+      "label": "extrapolated",
+      "macros": 16,
+      "weights": 32768,
+      "area_um2": 85525.44,
+      "area_mm2": 0.08552544000000001,
+      "channel_um": 0,
+      "weights_per_mm2": 383137.4617891472
+    },
+    "one_layer": {
+      "label": "extrapolated",
+      "macros": 80,
+      "weights": 163840,
+      "area_um2": 427627.2,
+      "area_mm2": 0.4276272,
+      "channel_um": 0,
+      "weights_per_mm2": 383137.4617891472
+    },
+    "full_model": {
+      "label": "extrapolated",
+      "macros": 320,
+      "weights": 655360,
+      "area_um2": 1710508.8,
+      "area_mm2": 1.7105088,
+      "channel_um": 0,
+      "weights_per_mm2": 383137.4617891472
+    }
+  }
+}

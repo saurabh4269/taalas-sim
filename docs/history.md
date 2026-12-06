@@ -127,3 +127,9 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `main` (PR #5, `32f5a10`) added `paper/related_work_scite.md` and `paper/refs_scite.bib` (45 works, DOIs resolved by Scite). That history was merged into the preprint branch before the prose change.
 - `paper/main.tex` and `paper/refs.bib` now cite the closest works that the first draft lacked: TOM; DCiROM, DSC-ROM, SPIDER, and the A-SSCC QLC CiROM; PENSA, TerEffic, and TeLLMe v2; PolyLUT; and Table-Lookup MAC (ADR-030, L-35).
 - The preprint still does not claim Ankhdjet's compiler, a whole-model ASIC place-and-route, or an Artix-7 post-route fmax. Those two Artix results stay as TODO marks. The full-model build was still routing.
+
+## Phase 13: hierarchical ASIC, not a full-chip layout (2026-12-06)
+
+- `physical/run_hier_box.sh slice` places one 64×32 macro beside `slice_ctrl` (2,048 weights). `proj` places `b0_gate` (16 macros, 32,768 weights) with the same 2×8, 8-bit controller contract as `proj3r`. A layer and the full model are refused: one `proj_ctrl` already peaked at 12.3 GB with the ROM off the die (ADR-031, L-36).
+- The cloud VM (host `cursor`, 15:48 IST) had Magic and KLayout and 7.3 GB MemAvailable, and did not have OpenROAD or `sky130A.magicrc`. Place-and-route did not start (`results/hier_status.json`).
+- `make hier` writes `results/hier_extrapolation.json` and `results/hier_floorplan.pdf`. The full-model ROM abutment is 1.7105 mm² (383,137 weights/mm²) from the template LEF, zero channel. It is extrapolated. It is not a die, and it is not added to the 1.69 mm² `proj3r` controller. The floorplan figure is the LEF grid, captioned as not a routed layout.

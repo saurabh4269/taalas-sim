@@ -1,0 +1,13 @@
+{
+  "host": "cursor",
+  "target": "slice",
+  "mem_available_kb": 7351212,
+  "mem_required_kb": 4000000,
+  "missing": [
+    "openroad",
+    "sky130A.magicrc"
+  ],
+  "place_and_route": "not run",
+  "note": "Written by whatever machine last ran physical/run_hier_box.sh.",
+  "reason": "Place-and-route did not start. Missing: openroad, sky130A.magicrc. MemAvailable 7351212 kB, want >= 4000000 kB."
+}

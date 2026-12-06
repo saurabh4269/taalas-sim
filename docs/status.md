@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06 15:15 IST** (preprint cites the Scite closest-work set; Artix routed fmax and bitstream still open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06 15:48 IST** (whole-model ASIC still not placed; ROM abutment is an extrapolation; Artix route still open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
 
 ## One-line summary
 
@@ -14,7 +14,7 @@ ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA bloc
 | `tiny_cirom_tile` | done, clean | [asic-flow.md](asic-flow.md#runs) |
 | `slice_ctrl` | done, clean | ss setup fails at the 25 ns constraint; fmax 34.5 MHz slack-implied |
 | `proj_ctrl` `proj3r` | **final** | max-cap 0; max-slew 7,123 at worst ss corner (13 at tt), recorded as a warning; setup +4.38 ns ss; DRC/LVS/antenna 0; GDS `results/proj_ctrl_proj3r.png`, metrics `results/physical_proj_proj3r.json` |
-| Whole model P&R | not done | 320 macros exceed the 15 GB box; area is the Ankhdjet estimate only |
+| Whole model P&R | **not run** | 28 controllers do not fit a 15 GB machine ([L-36](lessons-learned.md), [ADR-031](decisions.md)). ROM-only LEF abutment is 1.7105 mm², 383,137 weights/mm², zero channel, labelled extrapolated in `results/hier_extrapolation.json`. The cloud VM probe (`results/hier_status.json`) had no OpenROAD and no sky130 PDK, so place-and-route did not start. Box command is in [asic-flow.md](asic-flow.md) |
 
 ## FPGA
 
@@ -43,5 +43,6 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 2. After that job exits, the slice rerun is `CLK_NS=40 ROUTER=router1 STAGE=place` then `STAGE=route` on `fpga/run_xc7_box.sh slice`. Commands are in [fpga-flow.md](fpga-flow.md). A slice fmax is not the 4-layer fmax. Do not place the 01:37 IST 208% netlist.
 3. When a run exits, record the log outcome here, in [history.md](history.md), and in [fpga-flow.md](fpga-flow.md).
 4. The preprint is `make -C paper` (output `paper/main.pdf`). When the full-model route exits, replace the two Artix `\TODO` marks from the log. Do not fill them in before that.
-5. GitHub ([ADR-026](decisions.md)): push `cursor/ternary-mask-rom-asic-1e3b`, open or reuse a pull request into `main`, merge with a merge commit once CI is green, and leave the branch in place.
+5. After the Artix job exits, the hierarchical ASIC run is a second worktree, not this checkout: `git worktree add /workspace/taalas-research/hier-asic main` then `bash physical/run_hier_box.sh proj`. `slice` is the smaller one-macro run. Do not start either beside the Artix route.
+6. GitHub ([ADR-026](decisions.md)): push `cursor/ternary-mask-rom-asic-1e3b`, open or reuse a pull request into `main`, merge with a merge commit once CI is green, and leave the branch in place.
 
