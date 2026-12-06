@@ -23,7 +23,7 @@ RUN nix config set experimental-features "nix-command flakes" && \
 FROM ubuntu:24.04 AS quick
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates git python3 python3-pip python3-venv verilator make && \
+    build-essential ca-certificates git python3 python3-pip python3-venv verilator make && \
     rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY . /src

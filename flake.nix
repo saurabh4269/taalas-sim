@@ -14,7 +14,7 @@
         let
           pkgs = import nixpkgs { inherit system; };
           xc = openxc7.packages.${system};
-        in f { inherit pkgs system; xc; });
+        in f { inherit pkgs system xc; });
     in {
       formatter = forEach ({ pkgs, ... }: pkgs.nixfmt-classic);
 
