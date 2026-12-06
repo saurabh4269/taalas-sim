@@ -102,7 +102,7 @@ for cand in \
   "$CHIPDB_DIR/xc7a200tsbg484.bin" \
   "$CHIPDB_DIR/xc7a200tsbg484-1.bin"
 do
-  if [ -e "$cand" ]; then CHIPDB=$(readlink -f "$cand"); break; fi
+  if [ -e "$cand" ]; then CHIPDB=$cand; break; fi
 done
 if [ -z "${CHIPDB:-}" ]; then
   echo "no xc7a200t chipdb (fbg676 or sbg484) under $CHIPDB_DIR" >&2

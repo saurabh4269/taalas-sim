@@ -2,6 +2,14 @@
 
 **Last updated: 2026-12-06** (pack factorial ADR-046; INIT gate ADR-042; FCCM `make artifact-quick` ADR-047; see [../AGENTS.md](../AGENTS.md)).
 
+## Box reset, 6 Dec 2026 (about 20:40 IST) and the lost FBG676 route
+
+The box was replaced and the live FBG676 `nextpnr-xilinx` route died with it. **Measured (from `nextpnr-route.log`):** static placement had finished; router2 reached iteration 4 with 35,809 overused wires (281,531, 109,146, 53,730, 35,809 at iterations 1–4; `overuse` 366,115 to 39,927). The last status heartbeat is 20:34 IST. The route was killed by the reset, not by its cap, and never produced a routed netlist, fmax or bitstream. The pre-route estimate was 29.22 MHz (an estimate, not an operating clock). Its `chip.json` was synthesized from the **pre-TinyStories** checkpoint (`model_sha256` 250efb0f…), so it is **routability evidence only**, not a result for the shipped weights (`ead5edb…`). The files that survived the restore are archived untouched in `runs/fpga/full_fbg676_pretinystories/` (gitignored). It is not restarted.
+
+Recovery on the new box: fresh clone of `main`; nix (single-user) rebuilt under `/nix`, bind-mounted from `/workspace/taalas-research/nix-store` so it survives the next swap (`sudo mount --bind /workspace/taalas-research/nix-store /nix` after a reboot); openXC7 reinstalled with `NIX_NO_SUDO=1 fpga/install_openxc7.sh`; Yosys 0.71 (nixpkgs, built-in `read_slang`) at `/workspace/taalas-research/yosys-nix`; 8 GB swapfile at `/workspace/taalas-research/swapfile`. The weight ROM was regenerated from the TinyStories checkpoint and passes `fpga/bitstream_init_gate.sh --lut` (`964fe29f…`); the stale restored ROM failed that gate as intended. Yosys is 0.71, not the 0.62 of the archived counts, so new pack counts are a new series.
+
+New queue: `fpga/box_queue/run_reset_queue.sh` runs one job at a time (storage-width sweep, pack factorial corners, then the full Nexys Video SBG484 place and route behind the INIT gate). It writes `logs/fpga_driver.pid`, `runs/fpga/full/build.pid` and `runs/fpga/full/status.log`, and symlinks `runs/fpga/full/nextpnr-route.log` to the live route log in `runs/box_queue/nexys_video/`. `NEXYS_PNR_ONLY=1` skips the board-smoke gate for place and route only; bitstream packing and programming stay gated.
+
 **P-storage:** Verilator at P∈{1,8,32,64,128} is **simulated (bit-exact vs integer reference)**. **Measured** pack receipts come from the box running `fpga/box_queue/run_storage_width.sh` after `runs/fpga/full` is free. Cost model: `eval/storage_model.py` (`P_SWEEP` matches).
 
 ## Agent work split

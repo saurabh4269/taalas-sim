@@ -21,13 +21,24 @@ if [[ "$STYLE" != "$s" ]]; then
   exit 2
 fi
 PYTHON=${PYTHON:-python3}
+# Prerequisite for WEIGHT_STORAGE_SLICE: first 2048 words of weights.hex.
+mkdir -p runs/fpga
+head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
+ln -sfn "$ROOT/runs/fpga/weight_slice2048.hex" fpga/sim/weight_slice2048.hex
+# weight_storage_mem_p.sv uses `parameter string`, which the built-in Verilog
+# frontend rejects. Yosys >= 0.67 ships read_slang; older ones need the plugin.
+READ_CMD="read_verilog -sv"
+if command -v yosys >/dev/null 2>&1 && yosys -q -p "help read_slang" >/dev/null 2>&1; then
+  READ_CMD="read_slang"
+fi
 "$PYTHON" fpga/p_storage/emit.py --p "$P" --styles "$STYLE"
 OUT="runs/fpga/p_storage_smoke_${STYLE}_P${P}"
 mkdir -p "$OUT"
 TOP="p_storage_${STYLE}_P${P}"
 LOG="$OUT/yosys.log"
 cat >"$OUT/synth.ys" <<EOF
-read_verilog -sv -DWEIGHT_STORAGE_SLICE \\
+read_verilog -lib +/xilinx/cells_sim.v
+$READ_CMD -DWEIGHT_STORAGE_SLICE \\
   fpga/rtl/lut6_trit_cell.sv \\
   fpga/rtl/ternary_mac_p.sv \\
   fpga/rtl/weight_storage_mem_p.sv \\
