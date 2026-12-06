@@ -1,6 +1,10 @@
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
-.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box
+.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper
+
+# IEEEtran preprint. Needs pdflatex, bibtex, and python3-matplotlib.
+paper:
+	$(MAKE) -C paper
 
 train:
 	$(PYTHON) model/train.py
