@@ -156,6 +156,10 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - After that process exits: `fpga/pack_study/run_study.sh rom`, then `mem`, then `chip`. `rom` is the 20,480-cell ROM. `mem` is distributed ROM versus block RAM of the same weight image. `chip` is the 2×2. The script exits if a tool is still using `runs/fpga/full`.
 - The preprint no longer calls `proj3r` a signoff of a weight-bearing die. `make -C paper anon` drops the author block.
 
+## Phase 18: Codex round-2 export fidelity (2026-12-06)
+
+- Export-frozen PyTorch inference (`model/export_infer.py`), shared `rint` activation quant, paired validation windows, `results/export_diagnostic.json`, block-0 stripe int64 check, UART rearm and 159/160 chip tests (ADR-036, L-41).
+
 ## Phase 17: TinyStories training, checkpoint sensitivity (2026-12-06)
 
 - Trained the fixed-shape BitNet model on a TinyStories stream (`model/train_real.py`). Primary export `model/checkpoint/`; toy memorization in `model/checkpoint_regression/`; sparse alternate `model/checkpoint_sparse/`. Metrics in `results/model_accuracy.json`. Codex review items 6 and 10 (`paper/review_codex.md`).

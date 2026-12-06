@@ -24,6 +24,8 @@ def main() -> None:
         subprocess.check_call([py, str(ROOT / "sim" / "run_sim.py")])
         out["grid_sim"] = json.loads((ROOT / "results" / "sim_bitexact.json").read_text())
         subprocess.check_call([py, str(ROOT / "fpga" / "gen_model.py")])
+        if not (ROOT / "fpga" / "test_vectors" / "primary_once_upon.json").is_file():
+            subprocess.check_call([py, str(ROOT / "fpga" / "gen_test_vectors.py")])
         subprocess.check_call([py, str(ROOT / "fpga" / "test_chip.py")])
         out["chip"] = "ok"
     else:

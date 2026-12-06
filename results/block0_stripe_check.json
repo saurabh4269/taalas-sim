@@ -1,0 +1,12 @@
+{
+  "source": "results/compile_bitnet_block0.json",
+  "layer": "b0_down",
+  "fan_in": 6912,
+  "worst_case_bound_all_plus_ones": 877824,
+  "recorded_max_column_magnitude": 877824,
+  "test_column_weight_sum": 4655,
+  "oracle_int64_max_abs": 877824,
+  "hierarchical_int16_matches_int64": true,
+  "flat_int16_wraps": true,
+  "flat_int16_max_abs": 25856
+}

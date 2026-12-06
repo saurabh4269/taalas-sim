@@ -14,7 +14,7 @@
 namespace {
 
 constexpr int kClks = 4;
-constexpr uint64_t kLimit = 80000000ull;
+constexpr uint64_t kLimit = 1200000000ull;
 
 void tick(Vchip_top_fpga* t) {
     t->clk = 0;

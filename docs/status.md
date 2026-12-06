@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (TinyStories metrics in `results/model_accuracy.json`; pack study in `results/pack_study.json`; Artix route open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (export-frozen inference, `results/export_diagnostic.json`, paired val windows, UART rearm; Artix route open; see [../AGENTS.md](../AGENTS.md)).
 
 ## Model quality (TinyStories)
 

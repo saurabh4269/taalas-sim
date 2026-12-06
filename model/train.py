@@ -29,6 +29,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from model.quant import act_quant_ste
 from model.arch import (
     D_MODEL,
     HEAD_DIM,
@@ -63,11 +64,7 @@ class BitLinear(nn.Module):
         scale = weight.abs().mean().clamp(min=1e-8)
         q = torch.round(weight / scale).clamp(-1, 1) * scale
         weight_ste = weight + (q - weight).detach()
-        amax = x.abs().amax(dim=-1, keepdim=True).clamp(min=1e-5)
-        ascale = 127.0 / amax
-        xq = torch.round(x * ascale).clamp(-127, 127) / ascale
-        x_ste = x + (xq - x).detach()
-        return F.linear(x_ste, weight_ste)
+        return F.linear(act_quant_ste(x), weight_ste)
 
     @torch.no_grad()
     def export_weight(self) -> torch.Tensor:
@@ -251,44 +248,40 @@ def export_checkpoint(model: TernaryLM, itos: str, out: Path, meta: dict) -> Non
 
 
 def export_parity(model: TernaryLM, ckpt_dir: Path, ids: list[int]) -> dict:
-    """Compare training forward to integer reference on a teacher-forced prefix."""
+    """Compare live QAT and export-frozen forwards to the integer reference."""
+    from model.export_infer import load_ternary_lm_exported
     from model.reference import TinyModel
 
     ref = TinyModel.from_checkpoint(ckpt_dir)
     model.eval()
     with torch.no_grad():
-        fl = model(torch.tensor([ids], dtype=torch.long))[0].numpy()
+        qat = model(torch.tensor([ids], dtype=torch.long))[0].numpy()
+        exported = load_ternary_lm_exported(ckpt_dir)(torch.tensor([ids], dtype=torch.long))[0].numpy()
     il = ref.forward(ids)
-    agree = float(np.mean(np.argmax(fl, axis=-1) == np.argmax(il, axis=-1)))
     return {
         "tokens": len(ids),
-        "max_abs_logit": float(np.max(np.abs(fl - il))),
-        "argmax_agree": agree,
+        "live_qat_max_abs_logit": float(np.max(np.abs(qat - il))),
+        "live_qat_argmax_agree": float(np.mean(np.argmax(qat, axis=-1) == np.argmax(il, axis=-1))),
+        "exported_torch_max_abs_logit": float(np.max(np.abs(exported - il))),
+        "exported_torch_argmax_agree": float(
+            np.mean(np.argmax(exported, axis=-1) == np.argmax(il, axis=-1))
+        ),
+        "max_abs_logit": float(np.max(np.abs(qat - il))),
+        "argmax_agree": float(np.mean(np.argmax(qat, axis=-1) == np.argmax(il, axis=-1))),
     }
 
 
-def load_ternary_lm_from_checkpoint(path: str | Path) -> TernaryLM:
-    from safetensors.torch import load_file
+def load_ternary_lm_from_checkpoint(path: str | Path):
+    """Export-frozen weights (no reload re-quantization). See ``load_ternary_lm_latent``."""
+    from model.export_infer import load_ternary_lm_exported
 
-    root = Path(path)
-    vocab = json.loads((root / "vocab.json").read_text())
-    itos = vocab["itos"]
-    model = TernaryLM(len(itos))
-    tensors = load_file(str(root / "model.safetensors"))
-    model.embed.weight.data = tensors["model.embed_tokens.weight"]
-    model.final_norm.weight.data = tensors["model.norm.weight"]
-    for block_index, block in enumerate(model.blocks):
-        block.input_norm.weight.data = tensors[f"model.layers.{block_index}.input_layernorm.weight"]
-        block.attn_sub.weight.data = tensors[
-            f"model.layers.{block_index}.self_attn.attn_sub_norm.weight"
-        ]
-        block.post_norm.weight.data = tensors[
-            f"model.layers.{block_index}.post_attention_layernorm.weight"
-        ]
-        block.ffn_sub.weight.data = tensors[f"model.layers.{block_index}.mlp.ffn_sub_norm.weight"]
-        for suffix, module_path, _n_in, _n_out in PROJECTIONS:
-            block.proj[suffix].weight.data = tensors[hf_weight_key(block_index, module_path)]
-    return model
+    return load_ternary_lm_exported(path)
+
+
+def load_ternary_lm_latent(path: str | Path) -> TernaryLM:
+    from model.export_infer import load_ternary_lm_latent as _load
+
+    return _load(path)
 
 
 def main() -> None:

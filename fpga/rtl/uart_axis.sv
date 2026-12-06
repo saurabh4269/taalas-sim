@@ -133,6 +133,7 @@ module uart_axis #(
     logic [1:0] which;
     logic signed [31:0] word;
     logic saw_fall;
+    logic last_m;
 
     function automatic [7:0] byte_at(input logic [1:0] n, input logic signed [31:0] w);
         case (n)
@@ -158,6 +159,7 @@ module uart_axis #(
             which <= '0;
             word <= '0;
             saw_fall <= 1'b0;
+            last_m <= 1'b0;
         end else begin
             tx_send <= 1'b0;
             case (wst)
@@ -193,6 +195,7 @@ module uart_axis #(
                         m_tready <= 1'b0;
                         which <= '0;
                         tx_ph <= '0;
+                        if (m_tlast) last_m <= 1'b1;
                         wst <= W_TX0;
                     end
                 end
@@ -210,8 +213,14 @@ module uart_axis #(
                 end
                 W_TX2: begin
                     if (which == 2'd3) begin
-                        m_tready <= 1'b1;
-                        wst <= W_LOG;
+                        if (last_m) begin
+                            last_m <= 1'b0;
+                            m_tready <= 1'b0;
+                            wst <= W_A5;
+                        end else begin
+                            m_tready <= 1'b1;
+                            wst <= W_LOG;
+                        end
                     end else begin
                         which <= which + 2'd1;
                         wst <= W_TX0;
