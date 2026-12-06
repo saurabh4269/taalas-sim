@@ -10,7 +10,8 @@
 | Regression corpus | **done** | `model/checkpoint_regression/` — memorized toy corpus (`make train-regression`) |
 | Sparse alternate | **done** | `model/checkpoint_sparse/` — L1-regularized second weight set |
 | Metrics | **done** | Train/test BPC, logit agreement — `results/model_accuracy.json` |
-| RTL logit CI | **done** | Multi-prompt / boundary lengths — `model/test_rtl_logit_match.py` |
+| RTL logit CI | **done** | Multi-prompt, 159/160 context, UART rearm, golden vectors — `fpga/test_chip.py` |
+| Export fidelity | **done** | `model/export_infer.py`, `results/export_diagnostic.json`, Q16 metrics scaled by `ONE` |
 
 ## One-line summary
 

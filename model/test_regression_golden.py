@@ -30,8 +30,10 @@ def main() -> None:
     sample = reg / "reference_sample.txt"
     if sample.is_file():
         goal = sample.read_text()
-        if goal != text:
-            raise SystemExit(f"reference_sample mismatch {goal!r} vs {text!r}")
+        n_new = max(0, len(goal) - len(prompt))
+        full = model.generate(prompt, n_new)
+        if full != goal:
+            raise SystemExit(f"reference_sample mismatch vs integer generate({n_new})")
     print("regression golden ok")
 
 
