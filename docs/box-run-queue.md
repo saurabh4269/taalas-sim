@@ -1,6 +1,10 @@
 # Box run queue
 
-Run this after the nextpnr process on `runs/fpga/full` has exited. One step at a time, in a second worktree, so that directory is left as the archive of the route that was already running. Do not delete it. Do not start a second Yosys or nextpnr beside a step that is still running.
+The live one-at-a-time box driver is `fpga/box_queue/run_reset_queue.sh` (storage-width, pack factorial, then the Nexys Video SBG484 TinyStories route). After a box replace, restore the toolchain first: [box-toolchain-restore.md](box-toolchain-restore.md) and `fpga/restore_box_toolchain.sh`. Do not start a second Yosys or nextpnr beside a 200T job that is still running.
+
+The incomplete FBG676 pre-TinyStories route is archived at `runs/fpga/full_fbg676_pretinystories/` and is not resumed. `runs/fpga/full/` is reserved for the new queue's `status.log`, pid files, and log symlinks. Do not delete the archive.
+
+The older worktree instructions below still describe individual steps. Prefer `run_reset_queue.sh` on the main checkout unless you have a reason to isolate a step.
 
 ```bash
 git worktree add /workspace/taalas-research/box-queue main

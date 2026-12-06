@@ -40,8 +40,19 @@ log() { echo "$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S') $*" >> "$STATUS"; }
 # Yosys 0.71 (nixpkgs; sv-elab/read_slang built in). /workspace/taalas-research/yosys-nix
 # is a gc root: nix build --out-link /workspace/taalas-research/yosys-nix nixpkgs#yosys
 YOSYS_NIX=${YOSYS_NIX:-/workspace/taalas-research/yosys-nix}
+if [ ! -x "$YOSYS_NIX/bin/yosys" ]; then
+  echo "Yosys missing at $YOSYS_NIX/bin/yosys (dangling gc-root after a box replace?). Run fpga/restore_box_toolchain.sh" >&2
+  exit 1
+fi
 export PATH=$YOSYS_NIX/bin:$PATH
 export YOSYS_XILINX_CELLS=$YOSYS_NIX/share/yosys/xilinx/cells_sim.v
+# fasm2frames from the py3.12 venv via the wrap script. Do not export that
+# venv onto PYTHONPATH (system python 3.13 would import a 3.12 numpy).
+if [ -x "$ROOT/fpga/fasm2frames-wrap" ]; then
+  mkdir -p "$ROOT/env/openxc7-bin"
+  ln -sfn "$ROOT/fpga/fasm2frames-wrap" "$ROOT/env/openxc7-bin/fasm2frames"
+  export PATH=$ROOT/env/openxc7-bin:$ROOT/fpga:$PATH
+fi
 # env/openxc7.sh defaults CHIPDB to FBG676 when that file is listed first.
 # Nexys Video is XC7A200T-1SBG484C; override to the package-named SBG484 db (L-29).
 if [ -n "${ARTIX7_CHIPDB:-}" ]; then
