@@ -148,3 +148,10 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - OpenROAD tile and slice wall times were not recorded. The proj rows are one controller. No size fit.
 - `docs/heap-upstream-issue.md` is a draft for YosysHQ/nextpnr. It was not filed. Master on this day caps the default at 1e9 attempts. The 2147483646 line is what openXC7's nextpnr 1.0.0 printed. YosysHQ tags do not include 1.0.0.
 - `eval/slice2_box.sh` prints the 2-layer commands and does not start nextpnr. Place with `CLK_NS=40` first. The route step keeps that clock.
+
+## Phase 16: the I5 tie, measured on four cells (2026-12-06)
+
+- Four `LUT6_2` cells were synthesized with Yosys 0.33 and packed with nextpnr 1.0.0. A kept VCC and a literal `1'b1` both split all four cells and both report SLICE_LUTX 10 (`results/pack_study.json`, L-39, ADR-034).
+- The archived full-chip packs (281,221 and 100,787) both report 20,480 splits. The divider change and the VCC change are one commit. The full-chip 2×2 was not started. nextpnr is routing `runs/fpga/full`.
+- After that process exits: `fpga/pack_study/run_study.sh rom`, then `mem`, then `chip`. `rom` is the 20,480-cell ROM. `mem` is distributed ROM versus block RAM of the same weight image. `chip` is the 2×2. The script exits if a tool is still using `runs/fpga/full`.
+- The preprint no longer calls `proj3r` a signoff of a weight-bearing die. `make -C paper anon` drops the author block.

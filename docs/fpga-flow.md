@@ -117,3 +117,15 @@ LAYERS=2 STAGE=route CLK_NS=40 ROUTER=router1 fpga/run_xc7_box.sh slice
 ```
 
 The second `CLK_NS=40` does not rewrite the period. The placed JSON already has it. A 2-layer bitstream would not be the 4-layer result.
+
+## Packing study, after the full route
+
+`fpga/pack_study/run_study.sh` exits immediately if a Yosys or nextpnr process still has `runs/fpga/full` in its command line. It does not write that directory. The four-cell result is already in `results/pack_study.json`: both I5 ties pack to SLICE_LUTX 10. The remaining modes, in order, once the route has exited:
+
+```bash
+fpga/pack_study/run_study.sh rom
+fpga/pack_study/run_study.sh mem
+fpga/pack_study/run_study.sh chip
+```
+
+`chip` synthesizes the combinational RTL of commit `12ff2f3` and the current sequential RTL, each with literal `1'b1` and with a kept VCC, then runs nextpnr `--pack-only`. It does not place and it does not route.
