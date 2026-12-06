@@ -33,23 +33,32 @@ make fpga-test                            # Verilator of chip_top_fpga, needs ma
 
 `fpga/run_xc7_box.sh slice` (or `LAYERS=2 fpga/run_xc7_box.sh slice`) synthesizes the first 1–3 layers into `runs/fpga/sliceN`. One layer is 80 of the 320 ROM macros. The stamp is `chip_top_fpga_io iopad-seqdiv-LN`, so it cannot reuse the 4-layer json. A slice fmax is not the 4-layer fmax. The full-model command is still `fpga/run_xc7_box.sh`.
 
-Box, from the repo root, after `git pull` of `cursor/ternary-mask-rom-asic-1e3b`. Do not wrap these in `/usr/bin/time`.
+Box, from the repo root, after `git pull` of `cursor/ternary-mask-rom-asic-1e3b`. Do not wrap these in `/usr/bin/time`. The full model was relaunched at 08:13 IST on 6 Dec with `PN_TIMEOUT=40h` (PID in `logs/fpga_driver.pid`). Do not start it again, and do not start the slice until that process has exited. The slice commands are below. Do not launch the full model again.
+
+`LAYERS=2 fpga/run_xc7_box.sh slice` is the two-layer run (`runs/fpga/slice2`, 160 macros). `PLACER=heap` or `PLACER=sa` overrides the default. `ROUTER=router1` or `router2` (default `router2`, which is what a run with no `--router` already used). `STAGE=place` writes `runs/fpga/<run>/chip_placed.json` and does not route. `STAGE=route` loads that file with `--no-pack --no-place`. `CLK_NS=40` rewrites the clock to 40 ns (25 MHz) for that run; the committed XDC stays 11.111 ns. A run that hits the cap says `nextpnr hit the 10h wall-clock cap` in `runs/fpga/<run>/status.log`.
+
+The 20:35 IST runs both placed and then lost the placement when the router hit 10 h, because nextpnr writes its JSON at the end. Do not start the slice while the 08:13 IST full-model job (`PN_TIMEOUT=40h`) is still running. After it exits, from the repo root:
 
 ```bash
-# 1 layer, 80 macros. Bitstream and fmax, if the route finishes, land in runs/fpga/slice1.
+# Place once. 40 ns is under the 29.28 MHz pre-route estimate. router1 is the
+# router the 10 h runs did not use (those were router2).
 mkdir -p runs/fpga/slice1 logs
-setsid nohup fpga/run_xc7_box.sh slice \
-  > runs/fpga/slice1/driver.log 2>&1 < /dev/null &
-echo $! > logs/fpga_slice.pid
+CLK_NS=40 ROUTER=router1 STAGE=place PN_TIMEOUT=8h \
+  setsid nohup fpga/run_xc7_box.sh slice \
+  > runs/fpga/slice1/place.log 2>&1 < /dev/null &
+echo $! > logs/fpga_slice_place.pid
 
-# 4-layer model. Reuses the 02:11 IST netlist when the stamp is iopad-seqdiv.
-mkdir -p runs/fpga/full logs
-REUSE_SYNTH=1 setsid nohup fpga/run_xc7_box.sh \
-  > runs/fpga/full/driver.log 2>&1 < /dev/null &
-echo $! > logs/fpga_driver.pid
+# After that exits 0, route the placed JSON. This does not place again.
+# CLK_NS here would not change the clock: the placed JSON keeps target_freq.
+# The copy used for routing drops the saved router setting, so ROUTER applies.
+# This step does not rebuild the measured delay matrix.
+ROUTER=router1 STAGE=route PN_TIMEOUT=10h \
+  setsid nohup fpga/run_xc7_box.sh slice \
+  > runs/fpga/slice1/route.log 2>&1 < /dev/null &
+echo $! > logs/fpga_slice_route.pid
 ```
 
-`LAYERS=2 fpga/run_xc7_box.sh slice` is the two-layer run (`runs/fpga/slice2`, 160 macros). `PLACER=heap` or `PLACER=sa` overrides the default. A run that hits the cap says `nextpnr hit the 10h wall-clock cap` in `runs/fpga/<run>/status.log`.
+`STAGE=all CLK_NS=40 ROUTER=router1 fpga/run_xc7_box.sh slice` is one nextpnr. That one builds the measured delay matrix and reads the XDC clock. It does not keep the placement if the router is killed. A slice result is not the 4-layer fmax.
 
 Before `write_json`, the script runs `hierarchy -purge_lib` and `setattr -unset src`, then `write_json` with `-noscopeinfo` when that Yosys lists it. It does not pass `-compat-int`: nextpnr-xilinx rejected 1,208 `LUT5.INIT` integers at or above 2^31 within 4 s (L-28). The partial file is `runs/fpga/full/chip.json.partial` until it parses. An empty `yosys.time` or `stat.json` is a warning; the step follows the Yosys log. Status lines go to `runs/fpga/full/status.log`. The driver also writes `runs/fpga/step_*.log` (line-buffered) and copies it to `logs/` after the step. Nothing in these scripts stops a log at 4,096 bytes.
 
@@ -87,5 +96,7 @@ The clock constraint is 11.111 ns, the EMCCLK period from that table, not a meas
 | full model P&R resynth | same top, purged sim library, validated JSON | **superseded.** The 01:17–01:37 IST run wrote a complete json and packed at 208% `SLICE_LUTX` ([L-30](lessons-learned.md), `results/fpga_full_pack.json`). Do not place that netlist | Yosys 0.62 wall 5:42.51, peak RSS 2,776,344 kB, in `results/fpga_full_pnr_synth.json` |
 | full model pack after the divider shrink | `q16_div`, `LUT6_2` I5 from `VCC`, `fpga/run_xc7_box.sh pack`, Yosys 0.62, nextpnr-xilinx | **packed 02:11 IST.** `SLICE_LUTX` 100,787 / 134,600 (74.9%), `results/fpga_full_pack_seqdiv.json`. Synth `results/fpga_full_shrunk_synth.json` | pack about 6 minutes. Yosys wall 5:58.25, peak RSS 2,333,940 kB |
 | full model place | same netlist, `REUSE_SYNTH=1`, default HeAP | **killed.** Log stopped at `max placement attempts per cell = 2147483646` (02:40 IST 4 Dec). Killed 20:07 IST 5 Dec. No fmax, no bitstream (L-32) | about 41 h, then killed |
+| slice1 static, 10 h | 1 layer, 80 macros, `5019f4c`, router2 (the default), 11.111 ns | **placed, no bitstream.** Pre-route 29.28 MHz (FAIL at 90). Overuse 5023 / 4771 / 4596 at iters 6–8. Cap 08:11 IST 6 Dec. `results/fpga_slice1_static_10h.json` | 10 h cap. Ran beside the full model; 5 GB swap in use |
+| full static, 10 h | 4 layers, same commit and placer | **placed, no bitstream.** Pre-route 29.22 MHz. Overuse 203134 / 92862 / 39858 at iters 1–3. Cap 08:06 IST. Relaunched alone 08:13 IST with `PN_TIMEOUT=40h`, placing again. `results/fpga_full_static_10h.json` | 10 h cap, then relaunched |
 
 JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.json`. ECP5 fmax is nextpnr's report at the given target with timing failure allowed, not a sweep. The xc7a200t full model has no fmax.

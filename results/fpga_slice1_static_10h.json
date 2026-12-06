@@ -1,0 +1,27 @@
+{
+  "commit": "5019f4c",
+  "device": "xc7a200tfbg676",
+  "layers": 1,
+  "macros": 80,
+  "placer": "static",
+  "router": "router2",
+  "router_note": "The script did not pass --router. On nextpnr 1.0.0 the Xilinx arch's default router is router2.",
+  "pn_timeout": "10h",
+  "clock_period_ns": 11.111,
+  "target_mhz": 90,
+  "started_ist": "2026-12-05 20:35",
+  "stopped_ist": "2026-12-06 08:11",
+  "stop_reason": "wall-clock cap",
+  "placement": "ok",
+  "preroute_fmax_mhz": 29.28,
+  "router_overuse": [
+    {"iter": 6, "overused": 5023},
+    {"iter": 7, "overused": 4771},
+    {"iter": 8, "overused": 4596}
+  ],
+  "routed_fmax_mhz": null,
+  "bitstream": false,
+  "concurrent_with": "full 4-layer place-and-route on the same 15 GB box",
+  "swap_in_use_gb": 5,
+  "note": "Pre-route estimate at the 90 MHz constraint, not a routed fmax. No bitstream. Both jobs were running, with 5 GB of swap in use."
+}

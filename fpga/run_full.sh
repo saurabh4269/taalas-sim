@@ -15,10 +15,15 @@
 #                               # under runs/fpga/slice1. Not the 4-layer model.
 #
 # PLACER is sa, heap, or static (nextpnr 1.0.0). Default is static.
-# PN_TIMEOUT (default 10h) is a GNU timeout around nextpnr. Exit 124 is a
-# failed step, logged in status.log and nextpnr.log. Heap also gets
-# --placer-heap-cell-placement-timeout (PLACER_HEAP_TIMEOUT, default
-# 300000) so the attempt cap cannot be 2147483646. -v is always on.
+# ROUTER is router1 or router2. Default is router2, which is what this
+# Xilinx build uses when --router is omitted. PN_TIMEOUT (default 10h) is
+# a GNU timeout around each nextpnr invocation. Exit 124 is a failed step.
+# STAGE=place writes chip_placed.json and stops. STAGE=route routes that
+# file with --no-pack --no-place. STAGE=all (default) is one nextpnr.
+# CLK_NS replaces the 11.111 ns clock for this run only.
+# Heap also gets --placer-heap-cell-placement-timeout
+# (PLACER_HEAP_TIMEOUT, default 300000) so the attempt cap cannot be
+# 2147483646. -v is always on.
 # NEXTPNR_DEBUG=placer|router|all adds the matching debug flag.
 #
 # -noiopad skips IBUF/OBUF. nextpnr-xilinx then errors with
@@ -62,6 +67,26 @@ case "${NEXTPNR_DEBUG:-}" in
   ""|placer|router|all) ;;
   *) echo "NEXTPNR_DEBUG must be placer, router, or all" >&2; exit 2 ;;
 esac
+ROUTER=${ROUTER:-router2}
+case "$ROUTER" in
+  router1|router2) ;;
+  *) echo "ROUTER must be router1 or router2 (nextpnr 1.0.0 --router). got: $ROUTER" >&2; exit 2 ;;
+esac
+STAGE=${STAGE:-all}
+case "$STAGE" in
+  all|place|route) ;;
+  *) echo "STAGE must be all, place, or route" >&2; exit 2 ;;
+esac
+if [ -n "${CLK_NS:-}" ]; then
+  if ! [[ "$CLK_NS" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    echo "CLK_NS must be a positive number of nanoseconds" >&2
+    exit 2
+  fi
+  awk -v p="$CLK_NS" 'BEGIN { if (!(p > 0)) exit 1 }' || {
+    echo "CLK_NS must be greater than 0" >&2
+    exit 2
+  }
+fi
 # synth and stat always describe the 4-layer model. A slice must not
 # overwrite runs/fpga/full, which is the netlist the full run reuses.
 if [ "$MODE" = synth ] || [ "$MODE" = stat ]; then
@@ -89,7 +114,11 @@ mkdir -p "$OUT" "$ROOT/results"
 PY=${PYTHON:-$ROOT/.venv/bin/python}
 if [ ! -x "$PY" ]; then PY=python3; fi
 ROM_SV=$HERE/gen/weight_rom_lut.sv
-if [ "$MODE" != "stat" ]; then
+# A route resume loads chip_placed.json. Resynthesizing would not change
+# that file, and it must not rewrite the full-model netlist either.
+if [ "$MODE" = pnr ] && [ "$STAGE" = route ]; then
+  :
+elif [ "$MODE" != "stat" ]; then
   if [ "$LAYERS" = 4 ]; then
     "$PY" "$HERE/gen_model.py" --lut
   else
@@ -99,9 +128,11 @@ if [ "$MODE" != "stat" ]; then
 fi
 
 CELLS=${YOSYS_XILINX_CELLS:-/usr/share/yosys/xilinx/cells_sim.v}
-if [ ! -f "$CELLS" ]; then
-  echo "missing $CELLS" >&2
-  exit 1
+if [ "$MODE" != pnr ] || [ "$STAGE" != route ]; then
+  if [ ! -f "$CELLS" ]; then
+    echo "missing $CELLS" >&2
+    exit 1
+  fi
 fi
 
 if [ "$MODE" = "pnr" ] || [ "$MODE" = "pack" ]; then
@@ -172,7 +203,7 @@ start_heartbeat() {
   (
     while true; do
       sleep 300
-      note "nextpnr still running placer=$PLACER cap=$PN_TIMEOUT layers=$LAYERS"
+      note "nextpnr still running stage=$STAGE placer=$PLACER router=$ROUTER cap=$PN_TIMEOUT layers=$LAYERS"
     done
   ) &
   HEARTBEAT_PID=$!
@@ -186,18 +217,26 @@ stop_heartbeat() {
 }
 trap 'stop_heartbeat' EXIT
 
-# One nextpnr invocation. "$@" is extra nextpnr arguments (--pack-only,
-# --fasm, ...). The wall-clock cap is outside nextpnr so a silent HeAP
-# legalisation still ends. Exit 124 is written into the log as a failure.
+# NP_JSON, NP_XDC, NP_LOG, and FREQ_MHZ select this invocation.
+# "$@" is extra nextpnr arguments. The wall-clock cap is outside nextpnr.
+# Exit 124 is written into the log as a failure.
 run_nextpnr() {
   local -a np wrapped
+  local json=${NP_JSON:?}
+  local log=${NP_LOG:?}
   np=(nextpnr-xilinx
     --chipdb "$CHIPDB"
-    --xdc "$HERE/constraints/chip.xdc"
-    --json "$OUT/chip.json"
+    --json "$json"
     --placer "$PLACER"
+    --router "$ROUTER"
     -v
-    -l "$OUT/nextpnr.log")
+    -l "$log")
+  if [ -n "${NP_XDC:-}" ]; then
+    np+=(--xdc "$NP_XDC")
+  fi
+  if [ -n "${FREQ_MHZ:-}" ]; then
+    np+=(--freq "$FREQ_MHZ")
+  fi
   if [ "$PLACER" = heap ]; then
     np+=(--placer-heap-cell-placement-timeout "$PLACER_HEAP_TIMEOUT")
     if [ "$PLACER_HEAP_TIMEOUT" -gt 0 ] && [ "$PLACER_HEAP_TIMEOUT" -lt 1000 ]; then
@@ -216,16 +255,36 @@ run_nextpnr() {
     note "warning: GNU timeout is not installed; nextpnr has no ${PN_TIMEOUT} wall-clock cap"
     wrapped=("${np[@]}")
   fi
-  note "nextpnr placer=$PLACER timeout=$PN_TIMEOUT layers=$LAYERS run=$FPGA_RUN"
+  note "nextpnr stage=$STAGE placer=$PLACER router=$ROUTER timeout=$PN_TIMEOUT layers=$LAYERS run=$FPGA_RUN log=$log"
   start_heartbeat
   run_timed "$OUT/nextpnr.time" "${wrapped[@]}"
   stop_heartbeat
   if [ "${TIMED_RC:-1}" -eq 124 ]; then
     local msg="nextpnr hit the ${PN_TIMEOUT} wall-clock cap and was stopped (GNU timeout exit 124). This step did not finish. There is no bitstream from this step."
-    printf '%s\n' "$msg" >> "$OUT/nextpnr.log"
+    printf '%s\n' "$msg" >> "$log"
     note "$msg"
     exit 1
   fi
+}
+
+# CLK_NS rewrites only this run's copy of the XDC. The committed
+# constraint stays 11.111 ns. FREQ_MHZ is 1000/period so a placed JSON
+# stores the same target the XDC applied (the route resume does not
+# re-read the XDC).
+prepare_clock() {
+  local period=${CLK_NS:-11.111}
+  NP_XDC=$HERE/constraints/chip.xdc
+  if [ -n "${CLK_NS:-}" ]; then
+    NP_XDC=$OUT/clock.xdc
+    sed "s/create_clock -period 11\\.111/create_clock -period ${CLK_NS}/" \
+      "$HERE/constraints/chip.xdc" > "$NP_XDC"
+    if ! grep -q "create_clock -period ${CLK_NS}" "$NP_XDC"; then
+      echo "failed to rewrite the clock period in $NP_XDC" >&2
+      exit 2
+    fi
+    note "clock period ${CLK_NS} ns (committed XDC is 11.111 ns) written to $NP_XDC"
+  fi
+  FREQ_MHZ=$(awk -v p="$period" 'BEGIN { printf "%.6f", 1000/p }')
 }
 
 netlist_ok() {
@@ -238,7 +297,9 @@ netlist_ok() {
   return "$rc"
 }
 
-if [ "$MODE" = "synth" ] || [ "$MODE" = "pnr" ] || [ "$MODE" = "pack" ]; then
+if [ "$MODE" = pnr ] && [ "$STAGE" = route ]; then
+  :
+elif [ "$MODE" = "synth" ] || [ "$MODE" = "pnr" ] || [ "$MODE" = "pack" ]; then
   # No -compat-int: it writes 32-bit LUT5 INIT as plain ints, and nextpnr-xilinx
   # rejects values >= 2^31 ("out-of-range integer parameter"). See L-28.
   JSON_FLAGS=""
@@ -322,7 +383,11 @@ if [ "$MODE" = "stat" ] && grep -q 'chip_top_fpga_io' "$OUT/yosys.log"; then
   PADSTAMP=iopad
 fi
 
-"$PY" "$HERE/parse_xilinx_stat.py" "$OUT" "$DEST" "$TOP" "$PADSTAMP"
+if [ "$MODE" = pnr ] && [ "$STAGE" = route ]; then
+  note "STAGE=route does not resynthesize"
+else
+  "$PY" "$HERE/parse_xilinx_stat.py" "$OUT" "$DEST" "$TOP" "$PADSTAMP"
+fi
 
 if [ "$MODE" = "pack" ]; then
   if ! command -v nextpnr-xilinx >/dev/null 2>&1; then
@@ -338,6 +403,10 @@ if [ "$MODE" = "pack" ]; then
     exit 1
   fi
   note "starting nextpnr-xilinx --pack-only (no place)"
+  NP_JSON=$OUT/chip.json
+  NP_XDC=$HERE/constraints/chip.xdc
+  NP_LOG=$OUT/nextpnr.log
+  FREQ_MHZ=
   run_nextpnr --pack-only
   nrc=$TIMED_RC
   note "nextpnr wrapper exit ${nrc:-unknown}; log $OUT/nextpnr.log"
@@ -377,20 +446,96 @@ if [ -z "${CHIPDB:-}" ] || [ ! -f "$CHIPDB" ]; then
   echo "set CHIPDB to the xc7a200t chipdb file" >&2
   exit 2
 fi
-if ! netlist_ok "$OUT/chip.json"; then
+if [ "$STAGE" != route ] && ! netlist_ok "$OUT/chip.json"; then
   note "not starting nextpnr"
   exit 1
 fi
-note "starting nextpnr-xilinx"
+note "starting nextpnr-xilinx stage=$STAGE router=$ROUTER"
 # --timing-allow-fail keeps a negative slack as a result instead of
-# aborting before the router report. The placer and the wall-clock cap
-# are run_nextpnr.
-run_nextpnr \
-  --fasm "$OUT/chip.fasm" \
-  --write "$OUT/chip_routed.json" \
-  --timing-allow-fail
+# aborting before the router report.
+if [ "$STAGE" != route ]; then
+  prepare_clock
+fi
+if [ "$STAGE" = route ]; then
+  NP_JSON=$OUT/chip_placed.json
+  if [ ! -f "$NP_JSON" ]; then
+    note "STAGE=route needs $NP_JSON from a finished STAGE=place. Not starting nextpnr."
+    exit 1
+  fi
+  if ! grep -q 'NEXTPNR_BEL' "$NP_JSON"; then
+    note "$NP_JSON has no NEXTPNR_BEL. It is not a placed netlist. Not routing it."
+    exit 1
+  fi
+  # nextpnr loads the JSON after it applies --router, and the file's
+  # settings replace the command line. Drop "router" from a copy so this
+  # run's ROUTER is the one that routes. Leave target_freq: --no-pack does
+  # not read the XDC, and that saved value is the clock from STAGE=place.
+  ROUTE_JSON=$OUT/chip_route_in.json
+  "$PY" - "$NP_JSON" "$ROUTE_JSON" << 'PY'
+import json, sys
+src, dst = sys.argv[1], sys.argv[2]
+with open(src) as f:
+    design = json.load(f)
+
+def drop_router(obj):
+    if not isinstance(obj, dict):
+        return
+    settings = obj.get("settings")
+    if isinstance(settings, dict):
+        settings.pop("router", None)
+    modules = obj.get("modules")
+    if isinstance(modules, dict):
+        for module in modules.values():
+            drop_router(module)
+
+drop_router(design)
+with open(dst, "w") as f:
+    json.dump(design, f)
+    f.write("\n")
+PY
+  NP_JSON=$ROUTE_JSON
+  NP_XDC=
+  FREQ_MHZ=
+  NP_LOG=$OUT/nextpnr-route.log
+  note "routing $ROUTE_JSON (from $OUT/chip_placed.json) with --no-pack --no-place. The measured delay matrix is not rebuilt (it is built in prePlace). A* uses the tuned formula. The clock target is the target_freq stored at place time. The saved router setting was removed so --router $ROUTER applies."
+  run_nextpnr \
+    --no-pack \
+    --no-place \
+    --fasm "$OUT/chip.fasm" \
+    --write "$OUT/chip_routed.json" \
+    --timing-allow-fail
+elif [ "$STAGE" = place ]; then
+  if ! netlist_ok "$OUT/chip.json"; then
+    note "not starting nextpnr"
+    exit 1
+  fi
+  NP_JSON=$OUT/chip.json
+  NP_LOG=$OUT/nextpnr-place.log
+  note "placing only. --freq ${FREQ_MHZ} MHz is stored in the placed JSON for a later route. -o delay-matrix caches the table measured during placement."
+  run_nextpnr \
+    --no-route \
+    --write "$OUT/chip_placed.json" \
+    --timing-allow-fail \
+    -o "delay-matrix=$OUT/delay_matrix.txt"
+  if [ ! -f "$OUT/chip_placed.json" ]; then
+    note "place finished without writing $OUT/chip_placed.json"
+    exit 1
+  fi
+  note "placed JSON is $OUT/chip_placed.json. Route it with STAGE=route (no bitstream yet)."
+else
+  if ! netlist_ok "$OUT/chip.json"; then
+    note "not starting nextpnr"
+    exit 1
+  fi
+  NP_JSON=$OUT/chip.json
+  NP_LOG=$OUT/nextpnr.log
+  run_nextpnr \
+    --fasm "$OUT/chip.fasm" \
+    --write "$OUT/chip_routed.json" \
+    --timing-allow-fail
+fi
 nrc=$TIMED_RC
-note "nextpnr wrapper exit ${nrc:-unknown}; log $OUT/nextpnr.log"
+note "nextpnr wrapper exit ${nrc:-unknown}; log ${NP_LOG:-$OUT/nextpnr.log}"
 if [ "${nrc:-1}" -ne 0 ]; then
   exit "$nrc"
 fi

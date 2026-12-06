@@ -5,7 +5,9 @@
 #   fpga/run_xc7_box.sh slice  place and route layer 0 only (80 of 320 macros)
 #   LAYERS=2 fpga/run_xc7_box.sh slice
 #                              first two layers (160 macros)
-# PLACER=sa|heap|static (default static). PN_TIMEOUT=10h stops nextpnr.
+# PLACER=sa|heap|static (default static). ROUTER=router1|router2 (default router2).
+# PN_TIMEOUT=10h stops each nextpnr. STAGE=place writes chip_placed.json and
+# stops. STAGE=route routes that file. CLK_NS=40 uses a 40 ns clock for this run.
 # Place the full model only after pack reports SLICE_LUTX under 100% (L-30, L-31).
 # run_full.sh synthesizes chip_top_fpga_io with IO buffers.
 # Do not synth with -noiopad and then reuse that json: nextpnr-xilinx
@@ -73,7 +75,9 @@ export CHIPDB YOSYS_XILINX_CELLS CELLS
 # PLACER is sa, heap, or static. Default static. PN_TIMEOUT (default 10h)
 # stops nextpnr and logs a failure. LAYERS=1 or 2 is the slice (see slice).
 export PLACER="${PLACER:-static}"
+export ROUTER="${ROUTER:-router2}"
 export PN_TIMEOUT="${PN_TIMEOUT:-10h}"
+export STAGE="${STAGE:-all}"
 
 MODE=${1:-pnr}
 case "$MODE" in
@@ -101,7 +105,7 @@ if [ "$LAYERS" = 4 ]; then
 else
   export FPGA_RUN="${FPGA_RUN:-slice${LAYERS}}"
 fi
-echo "PLACER=$PLACER PN_TIMEOUT=$PN_TIMEOUT LAYERS=$LAYERS FPGA_RUN=$FPGA_RUN CHIPDB=$CHIPDB"
+echo "PLACER=$PLACER ROUTER=$ROUTER STAGE=$STAGE PN_TIMEOUT=$PN_TIMEOUT CLK_NS=${CLK_NS:-11.111} LAYERS=$LAYERS FPGA_RUN=$FPGA_RUN CHIPDB=$CHIPDB"
 if [ "$LAYERS" != 4 ]; then
   echo "this run is ${LAYERS} of 4 layers ($((LAYERS * 80)) of 320 ROM macros). It is not the bit-exact 4-layer model."
 fi
@@ -117,6 +121,10 @@ else
   echo "starting slice pnr into runs/fpga/$FPGA_RUN cells=$CELLS"
 fi
 "$ROOT/fpga/run_full.sh" pnr
+if [ "$STAGE" = place ]; then
+  echo "placement only. No bitstream. Route later with STAGE=route (same LAYERS and FPGA_RUN)."
+  exit 0
+fi
 
 O=$ROOT/runs/fpga/$FPGA_RUN
 test -f "$O/chip.fasm"

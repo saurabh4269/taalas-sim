@@ -1,0 +1,33 @@
+{
+  "commit": "5019f4c",
+  "device": "xc7a200tfbg676",
+  "layers": 4,
+  "macros": 320,
+  "placer": "static",
+  "router": "router2",
+  "router_note": "The script did not pass --router. On nextpnr 1.0.0 the Xilinx arch's default router is router2.",
+  "pn_timeout": "10h",
+  "clock_period_ns": 11.111,
+  "target_mhz": 90,
+  "started_ist": "2026-12-05 20:35",
+  "stopped_ist": "2026-12-06 08:06",
+  "stop_reason": "wall-clock cap",
+  "placement": "ok",
+  "preroute_fmax_mhz": 29.22,
+  "router_overuse": [
+    {"iter": 1, "overused": 203134},
+    {"iter": 2, "overused": 92862},
+    {"iter": 3, "overused": 39858}
+  ],
+  "routed_fmax_mhz": null,
+  "bitstream": false,
+  "logs": [
+    "runs/fpga/full/nextpnr_10h_cap.log",
+    "runs/fpga/full/status_10h_cap.log"
+  ],
+  "relaunched_ist": "2026-12-06 08:13",
+  "relaunch": "PN_TIMEOUT=40h, full model alone, placement started again. PID in logs/fpga_driver.pid.",
+  "concurrent_with": "slice1 place-and-route on the same 15 GB box",
+  "swap_in_use_gb": 5,
+  "note": "Pre-route estimate at the 90 MHz constraint, not a routed fmax. Overuse roughly halved each iteration. No bitstream. The 08:13 IST relaunch is still running and is not to be restarted."
+}
