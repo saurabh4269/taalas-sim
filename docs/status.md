@@ -1,10 +1,37 @@
 # Status
 
-**Last updated: 2026-12-06** (pack-factorial builder spec added, docs only; Nexys Video bring-up open-flow smoke bitstream and SBG484 pin fixes; P-storage RTL ADR-044 / PR #23; cost model ADR-043; INIT digest ADR-042 still in force for the full-model bit; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (builder work split ADR-045; pack-factorial spec PR #21 / bc-1f76feff; Nexys smoke / SBG484 PR #24; P-storage RTL ADR-044 / PR #23; cost model ADR-043; INIT gate ADR-042 for full-model bit; see [../AGENTS.md](../AGENTS.md)).
 
 **P-storage:** Verilator at P∈{1,8,32,64,128} is **simulated (bit-exact vs integer reference)**. **Measured** pack receipts come from the box running `fpga/box_queue/run_storage_width.sh` after `runs/fpga/full` is free. Cost model: `eval/storage_model.py` (`P_SWEEP` matches).
 
-**INIT digest (TinyStories):** intended `weights_hex_sha256` is `964fe29f…` (`manifest.json`, checkpoint `model_sha256` `ead5edb…`). Gate: `fpga/bitstream_init_gate.sh`, `scripts/decode_init.py` (ADR-042).
+## Agent work split
+
+| Role | Who | Scope |
+|---|---|---|
+| **Architect / reviewer** | Codex | Review plans and PRs; no implementation queue |
+| **Builder** | [bc-2d6be89e](https://cursor.com/agents/bc-2d6be89e) | Box step **(j)** OOC P×style receipts; extend P-storage on `codex/p-storage-pr16-baseline` per [codex_handoff_p_storage.md](codex_handoff_p_storage.md) (sim RTL on `main` per ADR-044 / PR #23) |
+| **Builder** | [bc-1f76feff](https://cursor.com/agents/bc-1f76feff) | Pack factorial (divider×I5 corners) and BEL attribution (`parse_bel.py`, `bel.py` rollups) |
+| **Builder** | [bc-2e37af7e](https://cursor.com/agents/bc-2e37af7e) | Artix storage **cost model**, `make paper-figs`, honest figure pipeline ([PR #19](https://github.com/saurabh4269/taalas-sim/pull/19), ADR-043) |
+| **Builder** | [bc-227e0398](https://cursor.com/agents/bc-227e0398) | Artifact package (manifest, blinded bundle, box receipt wiring) |
+| **Platform queue (done on `main`)** | Cursor cloud agents | UART multi-vector + no-reset UART CI; Nexys wrapper/XDC/smoke/Vivado Tcl; `chip_uart_host` / `taalas_board.sh`; digest-bound goldens; `efficiency.json` projected-power labels; stage receipts; paper/docs; INIT digest bitstream gate — see **Merged platform work** below |
+
+**INIT digest (TinyStories):** intended `weights_hex_sha256` is `964fe29f…` (`manifest.json`, checkpoint `model_sha256` `ead5edb…`). Box `scripts/decode_init.py` on the live FBG676 `chip.json` reportedly decodes to the **old** `250efb0f…` weight image — **do not** run `xc7frames2bit` or `program` until decode matches intended. Gate: `fpga/bitstream_init_gate.sh`, `fpga/run_xc7_box.sh` (before `.bit`), host `program` (use `--skip-init-check` only for Nexys bringup smoke).
+
+### Merged platform work (this queue → `main`)
+
+| Item | PR | Notes |
+|---|---|---|
+| UART `n_prompt+n_new` rearm, harness no-reset, multi-vector UART tests | [#14](https://github.com/saurabh4269/taalas-sim/pull/14), [#16](https://github.com/saurabh4269/taalas-sim/pull/16) | `fpga/test_chip.py`, `chip_harness.cpp` |
+| Nexys Video top/XDC, bringup top, Vivado Tcl, smoke gate script | [#16](https://github.com/saurabh4269/taalas-sim/pull/16) | Box P&R still unverified |
+| Host `chip_uart_host.py`, `taalas_board.sh`, mock-test CI | [#16](https://github.com/saurabh4269/taalas-sim/pull/16) | |
+| Goldens + `weights_hex_sha256` / checkpoint digests | [#14](https://github.com/saurabh4269/taalas-sim/pull/14), [#16](https://github.com/saurabh4269/taalas-sim/pull/16) | `model/golden_bind.py`, `fpga/test_vectors/` |
+| `efficiency.json` projected-power labels | [#16](https://github.com/saurabh4269/taalas-sim/pull/16) | |
+| Stage receipts | [#16](https://github.com/saurabh4269/taalas-sim/pull/16) | `fpga/stage_receipt.py` |
+| Paper reframe (XC7A200T ROM study, citations) | [#14](https://github.com/saurabh4269/taalas-sim/pull/14), [#16](https://github.com/saurabh4269/taalas-sim/pull/16) | |
+| INIT digest before bitstream / program | [#17](https://github.com/saurabh4269/taalas-sim/pull/17) | |
+| Box run queue scaffolding (not executed on box) | [#15](https://github.com/saurabh4269/taalas-sim/pull/15), [#16](https://github.com/saurabh4269/taalas-sim/pull/16) | Builders run the box steps |
+
+**Not merged:** PR [#19](https://github.com/saurabh4269/taalas-sim/pull/19) (cost model / figures — bc-2e37af7e). SBG484 routed bitstream and board UART goldens remain box-side.
 
 ## Model quality (TinyStories)
 
@@ -33,7 +60,7 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | Tokens/s, energy/token | **partial** | `make efficiency` writes `results/efficiency.json`. One signed gate matmul is 3,328 RTL cycles and 11.67 µJ using **projected** OpenROAD post-route power at 40 ns (not DC bench). A full-model token rate is not measured on any target ([L-37](lessons-learned.md), [ADR-032](decisions.md), [ADR-041](decisions.md), [efficiency.md](efficiency.md)) |
 | Open-tool scaling | **partial** | Layers 1 and 4 of nextpnr-xilinx both stopped at the 10 h cap. Layer 2 was not run. `make scaling` writes `results/scaling.json`. The ECP5 0.8 wall-versus-LUT4 slope on three blocks is 1.68 (descriptive). HeAP draft: [heap-upstream-issue.md](heap-upstream-issue.md), not filed ([L-38](lessons-learned.md), [ADR-033](decisions.md)) |
 | Packing 2×2 | **partial** | Four LUT6_2 cells: kept VCC and literal `1'b1` both pack to SLICE_LUTX 10, with all four cells split (`results/pack_study.json`). The full-chip 2×2 is not run while nextpnr is on `runs/fpga/full` ([L-39](lessons-learned.md), [ADR-034](decisions.md)) |
-| Box queue | **not started** | Includes **P-storage OOC** (`run_storage_width.sh`, 4×5 → `results/p_storage_P{P}_{style}.json`). Order: [box-run-queue.md](box-run-queue.md) ([ADR-036](decisions.md), [ADR-044](decisions.md)) |
+| Box queue | **not started** | Includes **P-storage OOC** (`run_storage_width.sh`, 4×5 → `results/p_storage_P{P}_{style}.json`). Order: [box-run-queue.md](box-run-queue.md) ([ADR-036](decisions.md), [ADR-045](decisions.md)) |
 | P-storage RTL + Verilator | **done (simulated)** | Four styles, `ternary_mac_p`, P∈{1,8,32,64,128}; `fpga/p_storage/emit.py`, CI tests (ADR-044) |
 | LUT/BRAM cost model | **done (estimated)** | `eval/storage_model.py`, `P_SWEEP` includes 128; `make paper-figs`; measured falsification when box receipts exist ([ADR-043](decisions.md)) |
 | Paper evidence lint | **done** | `make lint-paper` / CI ([ADR-043](decisions.md)) |
