@@ -1,0 +1,129 @@
+"""Decode LUT INIT values into a flat ternary image digest (weights.hex format)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+LUT_RE = re.compile(r"INIT\(64'h([0-9a-fA-F]{16})\)")
+_INIT_JSON_RE = re.compile(r"64'?h([0-9a-fA-F]{16})", re.I)
+
+
+def decode_lut_init(init: int) -> list[int]:
+    out: list[int] = []
+    for k in range(32):
+        bit0 = (init >> k) & 1
+        bit1 = (init >> (32 + k)) & 1
+        out.append(bit0 | (bit1 << 1))
+    return out
+
+
+def inits_from_lut_sv(path: Path) -> list[int]:
+    text = path.read_text()
+    inits = [int(m, 16) for m in LUT_RE.findall(text)]
+    if not inits:
+        raise SystemExit(f"no LUT INIT in {path}")
+    return inits
+
+
+def _parse_init_value(raw: object) -> int | None:
+    if raw is None:
+        return None
+    if isinstance(raw, int):
+        return raw & ((1 << 64) - 1)
+    s = str(raw).strip()
+    m = _INIT_JSON_RE.search(s)
+    if m:
+        return int(m.group(1), 16)
+    if s.isdigit():
+        return int(s)
+    return None
+
+
+def inits_from_nextpnr_json(path: Path) -> list[int]:
+    doc = json.loads(path.read_text())
+    inits: list[int] = []
+    for mod in doc.get("modules", {}).values():
+        for cell in mod.get("cells", {}).values():
+            ctype = str(cell.get("type", ""))
+            if "LUT6_2" not in ctype and "LUT6" not in ctype:
+                continue
+            params = cell.get("parameters") or cell.get("attributes") or {}
+            init = _parse_init_value(params.get("INIT"))
+            if init is None:
+                continue
+            inits.append(init)
+    if not inits:
+        raise SystemExit(f"no LUT INIT parameters in {path}")
+    return inits
+
+
+def flat_trits_from_inits(inits: list[int]) -> list[int]:
+    flat: list[int] = []
+    for init in inits:
+        flat.extend(decode_lut_init(init))
+    return flat
+
+
+def digest_flat_trits(flat: list[int]) -> str:
+    lines = [f"{t:x}\n".encode() for t in flat]
+    return hashlib.sha256(b"".join(lines)).hexdigest()
+
+
+def digest_weights_hex(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def decode_digest_from_lut_sv(path: Path) -> tuple[str, int]:
+    inits = inits_from_lut_sv(path)
+    flat = flat_trits_from_inits(inits)
+    return digest_flat_trits(flat), len(inits)
+
+
+def decode_digest_from_json(path: Path) -> tuple[str, int]:
+    inits = inits_from_nextpnr_json(path)
+    flat = flat_trits_from_inits(inits)
+    return digest_flat_trits(flat), len(inits)
+
+
+def intended_weights_digest(manifest: Path | None = None, weights_hex: Path | None = None) -> str:
+    root = Path(__file__).resolve().parents[1]
+    manifest = manifest or root / "fpga" / "test_vectors" / "manifest.json"
+    weights_hex = weights_hex or root / "fpga" / "gen" / "weights.hex"
+    if manifest.is_file():
+        doc = json.loads(manifest.read_text())
+        want = doc.get("weights_hex_sha256")
+        if want:
+            return want
+    if not weights_hex.is_file():
+        raise SystemExit(f"missing intended weights image {weights_hex}")
+    return digest_weights_hex(weights_hex)
+
+
+def assert_decoded_matches_intended(
+    *,
+    lut_sv: Path | None = None,
+    netlist_json: Path | None = None,
+    intended: str | None = None,
+    label: str = "INIT decode",
+) -> dict:
+    if intended is None:
+        intended = intended_weights_digest()
+    if netlist_json is not None:
+        got, n = decode_digest_from_json(netlist_json)
+        source = str(netlist_json)
+    elif lut_sv is not None:
+        got, n = decode_digest_from_lut_sv(lut_sv)
+        source = str(lut_sv)
+    else:
+        raise SystemExit(f"{label}: need --json or --lut")
+    if got != intended:
+        raise SystemExit(
+            f"{label}: decoded weight digest {got[:16]}… != intended {intended[:16]}… "
+            f"(source {source}, {n} LUT cells). "
+            "The live FBG676 route may still carry pre-TinyStories INIT (e.g. 250efb0f… image); "
+            "regenerate netlist from current checkpoint before bitstream."
+        )
+    return {"decoded_digest": got, "intended_digest": intended, "lut_cells": n, "source": source}

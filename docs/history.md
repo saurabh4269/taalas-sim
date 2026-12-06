@@ -171,6 +171,11 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `chip_uart_host.py` / `taalas_board.sh`: mock-test, benchmark split, frozen JSON goldens (ADR-039).
 - `rom_integrity.py`, Nexys `nexys_bringup_top`, `parse_bel.py`, `docs/third-party-licenses.md`.
 
+## Phase 23: Work split and INIT bitstream gate (2026-12-06)
+
+- Codex box worker owns P-storage sweep and pack-factorial; cloud handoff branch `codex/p-storage-pr16-baseline` (ADR-042).
+- `scripts/decode_init.py`, `fpga/bitstream_init_gate.sh`, host/run_xc7 gate before bitstream.
+
 ## Phase 22: Opus review — P-wide storage and labels (2026-12-06)
 
 - `weight_storage_*_p.sv`, Verilator CI, box queue (j); Nexys `check_nexys_smoke_gate.sh` (ADR-041).

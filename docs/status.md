@@ -1,6 +1,17 @@
 # Status
 
-**Last updated: 2026-12-06** (P-wide storage RTL ADR-041, efficiency labels, Nexys smoke gate; PR #16; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (work-split coordination, INIT digest bitstream gate ADR-042; PR #16 merged; see [../AGENTS.md](../AGENTS.md)).
+
+## Agent work split (coordinate here)
+
+| Owner | Scope | Branch naming |
+|---|---|---|
+| **Codex box worker** | P-parameterized storage RTL, Verilator P proofs, OOC P×style sweep recipes; `parse_bel.py` / BEL attribution; divider×I5 pack factorial | `codex/*` (own PRs) |
+| **Cloud agent** | UART + PR #14 follow-ups; Nexys wrapper/XDC/smoke/Vivado fallback; `chip_uart_host` / `taalas_board.sh`; digest-bound goldens; `efficiency.json` labels; stage receipts; paper/docs | `cursor/*` |
+
+**Handoff:** a minimal P-wide storage baseline merged in PR #16 (`weight_storage_*_p.sv`, `eval/test_weight_storage_p.py` on `main`). Codex extends on `codex/p-storage-pr16-baseline` — cloud agent will not add pack-factorial or P-sweep tooling.
+
+**INIT digest (TinyStories):** intended `weights_hex_sha256` is `964fe29f…` (`manifest.json`, checkpoint `model_sha256` `ead5edb…`). Box `scripts/decode_init.py` on the live FBG676 `chip.json` reportedly decodes to the **old** `250efb0f…` weight image — **do not** run `xc7frames2bit` or `program` until decode matches intended. Gate: `fpga/bitstream_init_gate.sh`, `fpga/run_xc7_box.sh` (before `.bit`), host `program` (use `--skip-init-check` only for Nexys bringup smoke).
 
 ## Model quality (TinyStories)
 
