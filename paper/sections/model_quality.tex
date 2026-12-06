@@ -1,28 +1,46 @@
-% Numbers from results/model_accuracy.json (run make metrics after training).
-\subsection{Training data and scope}
-The on-chip mask program is fixed at $655{,}360$ ternary projection weights;
-the character vocabulary is $32$ symbols to match the FPGA embedding ROM.
-The \textbf{primary} checkpoint (\texttt{model/checkpoint/}) is trained on a
-held-out TinyStories stream with BitNet b1.58 QAT (abs-mean weights, per-token
-int8 activations) and an FP baseline of the same shape.
-The $699$-character toy story in \texttt{model/corpus.txt} is retained only as a
-\textbf{regression} target (\texttt{model/checkpoint\_regression/}); it is not
-used as language-quality evidence (see \texttt{paper/review\_codex.md} claim audit).
-A second checkpoint (\texttt{model/checkpoint\_sparse/}) uses L1 regularization
-during QAT to change weight sparsity for mapping-sensitivity experiments.
+\subsection{Checkpoint and software evaluation}
 
-\subsection{Held-out metrics}
-Table~\ref{tab:model-quality} reports train/test bits per character (BPC $=$
-cross-entropy$/\ln 2$) on the streaming split, plus held-out agreement between
-the training forward, the integer grid reference, and the Q16.16 fixed-point twin.
-Argmax agreement on a random validation prefix is reported separately from
-bit-exact equality of float logits (the FPGA path is integer Q16.16).
+The primary checkpoint uses the same four-layer shape as the archived
+hardware and a 32-symbol character vocabulary. It was trained with
+BitNet-style quantization-aware training for 2{,}500 steps. The dataset
+loader takes the tail of a streamed TinyStories training
+subset\footnote{\href{https://arxiv.org/abs/2305.07759}{Eldan and Li, TinyStories.}} as a
+local validation split. The run records 6{,}000{,}000 training characters
+and 126{,}007 validation characters after normalization and vocabulary
+folding. The 699-character story is a separate regression corpus. Its checked-in
+regression checkpoint records full argmax agreement in a 96-token export
+check on the training text.
+A second TinyStories checkpoint uses L1 regularization as an alternate
+weight set for future mapping comparisons.
+
+Table~\ref{tab:model-quality} reports recorded software metrics. BPC is
+cross-entropy divided by $\ln 2$. The training BPC is the final training
+minibatch, and the validation BPC values use sampled validation windows.
+The full-precision baseline shares the model shape but uses its own
+random windows. The 96-token export check compares the live QAT model
+with the exported integer projection reference, which uses floating-point
+surrounding operators. The 64-token check in a separate validation window
+compares that integer reference with the Q16.16 twin. Neither checkpoint
+agreement test measures deployed language-model quality. In the 64-token
+report, the checkpoint-reloaded PyTorch forward pass also agrees with
+each reference on 75\% of argmaxes, but that reload re-quantizes the
+stored projection scales. The reported float-versus-Q16 absolute logit
+error is excluded because the fixed-point integers were left in encoded
+units.
 
 \input{sections/model_quality_table.tex}
 
-\subsection{Simulation and CI coverage}
-\texttt{make compile} and \texttt{model/test\_rtl\_logit\_match.py} check all
-$28$ mask-ROM grids and \texttt{chip\_top\_fpga} on multiple prompts and boundary
-lengths (\texttt{fpga/chip\_prompts.py}). Only \texttt{model/checkpoint/} feeds
-the hardware ROM generators; changing weights requires re-running
-\texttt{make compile} and \texttt{fpga/gen\_model.py}, not RTL edits.
+\subsection{Checkpoint-linked simulation}
+
+The checked-in simulation report records a behavioral grid check and
+a chip simulation pass. The chip bench compares exact Q16.16 logits
+with the Python fixed-point twin for multiple AXI prompts and a
+one-character UART smoke case. AXI cases include one- and two-character
+prefills, a 61-character prefill, and up to 16 generated characters.
+For generation, the bench also compares greedy text with the exported
+integer reference on those prompts. The harness resets before each
+request. Coverage of the 160-position limit, backpressure, repeated
+requests without reset, and post-synthesis LUT connectivity remains
+unverified. The archived simulation summary records no checkpoint digest
+or individual chip vectors. The CI training workflow generates a short
+smoke checkpoint before compiling and exercising these benches.

@@ -1,20 +1,19 @@
 \begin{table}[t]
-  \centering
-  \caption{Primary TinyStories checkpoint (seed 42, 2500 steps, vocab 32).
-    BPC is cross-entropy$/\ln 2$. Export parity is measured in-process immediately after
-    \texttt{export\_checkpoint} (regression corpus: argmax $1.0$ on 96 tokens).}
-  \label{tab:model-quality}
-  \begin{tabular}{lr}
-    \toprule
-    Metric & Value \\
-    \midrule
-    Train BPC & 1.537 \\
-    Val BPC & 1.507 \\
-    FP val BPC & 1.481 \\
-    Ternary $-$ FP (val CE) & 0.018 \\
-    Regression export parity (argmax) & 1.000 \\
-    Held-out int vs Q16 twin (argmax) & 1.000 \\
-    Sparse nonzero trits (vs primary $430{,}398$) & 339{,}896 \\
-    \bottomrule
-  \end{tabular}
+\centering
+\caption{Recorded TinyStories software metrics, seed 42. The two argmax tests use different validation windows and reference paths.}
+\label{tab:model-quality}
+\scriptsize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Metric & Value \\
+\midrule
+QAT final train minibatch (BPC) & 1.537 \\
+QAT sampled validation (BPC) & 1.507 \\
+Full-precision sampled validation (BPC) & 1.481 \\
+QAT minus full-precision validation CE (nats/char) & 0.018 \\
+Live QAT vs.\ integer export (96-token argmax) & 81.25\% \\
+Integer export vs.\ Q16 twin (64-token argmax) & 100\% \\
+Primary / sparse nonzero projection trits & 430{,}398 / 339{,}896 \\
+\bottomrule
+\end{tabular}
 \end{table}
