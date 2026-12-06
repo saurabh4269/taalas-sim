@@ -1,15 +1,22 @@
 {
-  "steps": 300,
-  "final_loss": 0.0036470869090408087,
-  "best_loss": 0.002463927026838064,
-  "seconds": 39.31,
+  "steps": 2500,
+  "final_loss": 1.044622540473938,
+  "best_loss": 0.9759008288383484,
+  "seconds": 380.52,
   "vocab_size": 32,
-  "corpus_chars": 699,
-  "seed": 0,
-  "seq": 0,
-  "batch": 4,
+  "corpus_chars": 6000000,
+  "val_chars": 126007,
+  "seed": 42,
+  "seq": 127,
+  "batch": 32,
   "lr": 0.003,
+  "dataset": "TinyStories",
   "ternary_weights": 655360,
-  "ternary_nonzero": 431356,
-  "expected_ternary_weights": 655360
+  "ternary_nonzero": 430398,
+  "expected_ternary_weights": 655360,
+  "export_parity": {
+    "tokens": 96,
+    "max_abs_logit": 8.085930887579856,
+    "argmax_agree": 0.8125
+  }
 }

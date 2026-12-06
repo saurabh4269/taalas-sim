@@ -123,18 +123,30 @@ def expect(model: TinyModel, fixed: FixedModel, prompt: str, n_new: int, got: li
     print(f"match {name}: {decoded!r}")
 
 
+def _smoke_tokens(model: TinyModel) -> tuple[str, str]:
+    """Single-character and two-character prompts that are always in-vocab."""
+    letters = [c for c in model.itos if c.isalpha()]
+    if not letters:
+        raise SystemExit(f"no alphabetic symbols in vocab {model.itos!r}")
+    one = letters[0]
+    space = " " if " " in model.itos else letters[min(1, len(letters) - 1)]
+    two = one + space
+    return one, two
+
+
 def main() -> None:
     if not (HERE / "gen" / "weights.hex").is_file():
         subprocess.check_call([sys.executable, str(HERE / "gen_model.py")])
     build()
     model = TinyModel.from_checkpoint(ROOT / "model" / "checkpoint")
     fixed = FixedModel(model)
+    one, two = _smoke_tokens(model)
 
     # One process: two AXI prompts (load-state restart, KV left in place) then UART.
     session = (
-        f"AXI 0 {model.encode('T')[0]:02x}\n"
-        f"AXI 0 {''.join(f'{i:02x}' for i in model.encode('A '))}\n"
-        f"UART 0 {model.encode('T')[0]:02x}\n"
+        f"AXI 0 {model.encode(one)[0]:02x}\n"
+        f"AXI 0 {''.join(f'{i:02x}' for i in model.encode(two))}\n"
+        f"UART 0 {model.encode(one)[0]:02x}\n"
         "QUIT\n"
     )
     proc = subprocess.run([str(BIN)], input=session, text=True, capture_output=True)
@@ -164,14 +176,24 @@ def main() -> None:
         print(block[0], file=sys.stderr)
         return vecs
 
-    expect(model, fixed, "T", 0, parse(blocks[0]), "AXI T")
-    expect(model, fixed, "A ", 0, parse(blocks[1]), "AXI A ")
-    expect(model, fixed, "T", 0, parse(blocks[2]), "UART T")
+    expect(model, fixed, one, 0, parse(blocks[0]), f"AXI {one!r}")
+    expect(model, fixed, two, 0, parse(blocks[1]), f"AXI {two!r}")
+    expect(model, fixed, one, 0, parse(blocks[2]), f"UART {one!r}")
 
-    prompt = os.environ.get("CHIP_PROMPT", "The mask holds every weight.")
-    n_new = int(os.environ.get("CHIP_NEW", "16"))
-    _cyc, got = run("AXI", n_new, model.encode(prompt))
-    expect(model, fixed, prompt, n_new, got, f"AXI {prompt!r} +{n_new}")
+    from fpga.chip_prompts import chip_test_cases
+
+    for prompt, n_new in chip_test_cases(model):
+        _cyc, got = run("AXI", n_new, model.encode(prompt))
+        expect(model, fixed, prompt, n_new, got, f"AXI {prompt!r} +{n_new}")
+
+    default_prompt = "once upon a time"
+    if not all(c in model.stoi for c in default_prompt):
+        default_prompt = two
+    if os.environ.get("CHIP_PROMPT"):
+        prompt = os.environ["CHIP_PROMPT"]
+        n_new = int(os.environ.get("CHIP_NEW", "16"))
+        _cyc, got = run("AXI", n_new, model.encode(prompt))
+        expect(model, fixed, prompt, n_new, got, f"AXI env {prompt!r} +{n_new}")
     print("chip ok")
 
 

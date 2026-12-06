@@ -155,3 +155,4 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - The archived full-chip packs (281,221 and 100,787) both report 20,480 splits. The divider change and the VCC change are one commit. The full-chip 2×2 was not started. nextpnr is routing `runs/fpga/full`.
 - After that process exits: `fpga/pack_study/run_study.sh rom`, then `mem`, then `chip`. `rom` is the 20,480-cell ROM. `mem` is distributed ROM versus block RAM of the same weight image. `chip` is the 2×2. The script exits if a tool is still using `runs/fpga/full`.
 - The preprint no longer calls `proj3r` a signoff of a weight-bearing die. `make -C paper anon` drops the author block.
+>>>>>>> origin/main

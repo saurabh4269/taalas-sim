@@ -180,8 +180,9 @@ def main() -> None:
 
     # fx.embed is already Q16.16. toq() again would shift it by 16 bits.
     embed = [v for row in fx.embed for v in row]
-    if len(embed) != 32 * D_MODEL:
-        raise SystemExit("embed length")
+    vocab_n = len(model.itos)
+    if len(embed) != vocab_n * D_MODEL:
+        raise SystemExit(f"embed length {len(embed)} != {vocab_n} * {D_MODEL}")
     write_words(GEN / "embed.hex", embed, 8)
 
     norm: list[int] = []

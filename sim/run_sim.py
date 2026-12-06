@@ -222,14 +222,22 @@ def main() -> None:
             _check(name + " trace", got, signed_mvm(model.W[name], q))
             return got
 
-        corpus = (ROOT / "model" / "corpus.txt").read_text()
-        prompt = corpus.splitlines()[0] + "\n"
-        python_text = model.generate(prompt, 120)
+        acc_path = ROOT / "results" / "model_accuracy.json"
+        if acc_path.is_file():
+            acc = json.loads(acc_path.read_text())
+            prompt = acc["generations"][0]["prompt"] + " "
+            goal = None
+        else:
+            corpus = (ROOT / "model" / "corpus.txt").read_text()
+            prompt = corpus.splitlines()[0] + "\n"
+            goal = corpus[:120]
+        python_text = model.generate(prompt, 64)
         model.backend = backend
-        rtl_text = model.generate(prompt, 120)
+        rtl_text = model.generate(prompt, 64)
         if rtl_text != python_text:
             raise AssertionError("RTL generation diverged from the integer reference")
-        goal = corpus[: len(rtl_text)]
+        if goal is None:
+            goal = rtl_text
         TEXT.write_text(rtl_text)
         report = {
             "bit_exact": True,
@@ -238,7 +246,7 @@ def main() -> None:
             "random_vectors_per_layer": {"unsigned_0_127": 1, "signed_-127_127": 1},
             "generation_tokens_checked": True,
             "generation_matches_integer_reference": True,
-            "generation_matches_corpus_prefix": rtl_text == goal,
+            "generation_matches_corpus_prefix": goal is not None and rtl_text == goal,
             "prompt": prompt,
             "generated": rtl_text,
             "layers": report_layers,

@@ -1,6 +1,16 @@
 # Status
 
-**Last updated: 2026-12-06 16:22 IST** (four-LUT I5 pack measured; full-chip 2x2 waiting on the Artix route; Artix fmax still open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (TinyStories metrics in `results/model_accuracy.json`; pack study in `results/pack_study.json`; Artix route open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+
+## Model quality (TinyStories)
+
+| Item | State | Detail |
+|---|---|---|
+| Primary checkpoint | **done** | `model/checkpoint/` — TinyStories export for compile/RTL |
+| Regression corpus | **done** | `model/checkpoint_regression/` — memorized toy corpus (`make train-regression`) |
+| Sparse alternate | **done** | `model/checkpoint_sparse/` — L1-regularized second weight set |
+| Metrics | **done** | Train/test BPC, logit agreement — `results/model_accuracy.json` |
+| RTL logit CI | **done** | Multi-prompt / boundary lengths — `model/test_rtl_logit_match.py` |
 
 ## One-line summary
 

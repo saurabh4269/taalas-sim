@@ -223,7 +223,7 @@
   "scale_count": 29,
   "representative_wmat": {
     "path": "runs/tiny/bundle/b0_down/r0_c0.wmat",
-    "sha256": "6b2797d626cab8460e0eaca9cba4c67f258e6af3b70bfc82bbd1e59b6da1917c",
+    "sha256": "83fe78f07fc4f5a32d93094580d0002a8ccd17a4697bc48f770f925e1810beaa",
     "note": "first 64x32 chunk of block 0 down_proj; the tile mask program"
   }
 }

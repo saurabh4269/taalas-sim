@@ -22,8 +22,19 @@ paper:
 train:
 	$(PYTHON) model/train.py
 
+train-real:
+	$(PYTHON) model/train_real.py --sparse-steps 2500
+	$(PYTHON) model/plot_training.py
+
+train-regression:
+	$(PYTHON) model/train.py --out model/checkpoint_regression --steps 300
+
+metrics:
+	$(PYTHON) model/metrics.py
+
 test:
 	$(PYTHON) model/test_reference.py
+	$(PYTHON) model/test_logit_agreement.py
 	$(PYTHON) physical/test_hier.py
 	$(PYTHON) eval/test_efficiency.py
 	$(PYTHON) eval/test_scaling.py

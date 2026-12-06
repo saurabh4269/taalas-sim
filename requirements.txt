@@ -4,3 +4,5 @@ safetensors
 huggingface-hub
 pyyaml
 torch
+datasets
+matplotlib
