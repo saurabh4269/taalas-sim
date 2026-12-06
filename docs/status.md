@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (P-wide storage RTL ADR-041, efficiency labels, Nexys smoke gate; PR #16; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (pack-factorial builder spec added, docs only; P-wide storage RTL ADR-041, efficiency labels, Nexys smoke gate; PR #16; see [../AGENTS.md](../AGENTS.md)).
 
 ## Model quality (TinyStories)
 
