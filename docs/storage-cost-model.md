@@ -4,6 +4,8 @@ Analytical first-principles predictions for ternary weight **storage style** `s`
 
 **Every field in the JSON is `estimated` or `projected` unless compared to a measured receipt** from [specs/p-sweep-storage.md](specs/p-sweep-storage.md).
 
+Default sweep grid **P** (trits per registered read): `1, 8, 32, 64, 128` — matches box queue step (j) and `fpga/p_storage/emit.py`. Verilator bit-exact checks use the same set; those outcomes are **simulated (bit-exact vs integer reference)**, not measured hardware.
+
 ## Device constants (XC7A200T)
 
 | Quantity | Value | Source |

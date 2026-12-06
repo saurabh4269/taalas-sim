@@ -131,7 +131,7 @@ fpga/host/taalas_board.sh test --repeats 2
 
 Host script logs wall time to `results/nexys_video_host.log`. Bitstream path defaults to `runs/fpga/nexys_video_vivado/nexys_video.bit` when Vivado is used.
 
-### (j) Out-of-context read-width sweep (P × style) — **Codex box worker owns**
+### (j) Out-of-context read-width sweep (P × style)
 
 `chip_core` today reads **P=1** trit per cycle; a P=1 LUT-vs-BRAM study is unfair to LUT-INIT. Baseline RTL `weight_storage_*_p.sv` landed in PR #16; **further P sweep scripts and OOC recipes are implemented on `codex/*` branches, not by the cloud agent.** On the box, pack **out-of-context** tiles (one macro worth of storage, no full `chip_core`) for each combination:
 
@@ -139,11 +139,11 @@ Host script logs wall time to `results/nexys_video_host.log`. Bitstream path def
 |---|:---:|:---:|:---:|:---:|
 | 1 | yes | yes | yes | yes |
 | 8 | yes | yes | yes | yes |
-| 16 | yes | yes | yes | yes |
 | 32 | yes | yes | yes | yes |
 | 64 | yes | yes | yes | yes |
+| 128 | yes | yes | yes | yes |
 
-Twenty pack-only runs → `results/p_storage_P{P}_{style}.json` (script TBD: `fpga/box_queue/run_storage_width.sh`). Match registered read latency across styles; paper Fig.~A is LUT vs BRAM **area/LUT cost vs P** at fixed throughput target. Optional fifth style: sparsity-aware selector (queue after bank-local step (i)).
+Twenty out-of-context runs → `results/p_storage_P{P}_{style}.json` via `fpga/box_queue/run_storage_width.sh` (Yosys synth plus optional nextpnr when `CHIPDB` is set). Vivado alternative: `vivado -mode batch -source fpga/vivado/p_storage_ooc.tcl -tclargs <style> <P>`. CI runs a single corner: `fpga/p_storage/synth_smoke.sh lut 1`. Match registered read plus MAC latency (two core clocks) across styles; paper Fig.~A is LUT vs BRAM **area/LUT cost vs P** at fixed throughput target. Optional fifth style: sparsity-aware selector (queue after bank-local step (i)).
 
 ### (f) One macro and its controller
 

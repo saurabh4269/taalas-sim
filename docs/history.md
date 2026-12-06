@@ -173,13 +173,16 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 
 ## Phase 23: Work split and INIT bitstream gate (2026-12-06)
 
-- Codex box worker owns P-storage sweep and pack-factorial; cloud handoff branch `codex/p-storage-pr16-baseline` (ADR-042).
-- `scripts/decode_init.py`, `fpga/bitstream_init_gate.sh`, host/run_xc7 gate before bitstream.
+- INIT gate and handoff docs (ADR-042); `scripts/decode_init.py`, `fpga/bitstream_init_gate.sh`.
 
 ## Phase 24: Storage cost model and paper figure pipeline (2026-12-06)
 
-- `eval/storage_model.py` (7-series first-principles LUT/BRAM vs `P`), `eval/receipts.py`, docs [storage-cost-model.md](storage-cost-model.md), [specs/p-sweep-storage.md](specs/p-sweep-storage.md), [specs/crossover-hypothesis.md](specs/crossover-hypothesis.md).
-- `make paper-figs` (`paper/figs/paper_pipeline.py`) with evidence marker styles; `make lint-paper` in CI; Fig. A `figs/crossover.pdf` in the preprint (ADR-043, PR #19).
+- `eval/storage_model.py` (LUT/BRAM vs `P`), `eval/receipts.py`, [storage-cost-model.md](storage-cost-model.md), [specs/p-sweep-storage.md](specs/p-sweep-storage.md) (ADR-043, PR #19).
+- `make paper-figs`, `make lint-paper` in CI.
+
+## Phase 25: P-storage sweep RTL and box scripts (2026-12-06)
+
+- `fpga/p_storage/*`, `run_storage_width.sh`; Verilator P∈{1,8,32,64,128} simulated bit-exact; `P_SWEEP` includes 128 (ADR-044).
 
 ## Phase 22: Opus review — P-wide storage and labels (2026-12-06)
 
