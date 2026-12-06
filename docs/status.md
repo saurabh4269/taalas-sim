@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (Nexys Video bring-up open-flow smoke bitstream and SBG484 pin fixes; P-storage RTL ADR-044 / PR #23; cost model ADR-043; INIT digest ADR-042 still in force for the full-model bit; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (pack-factorial builder spec added, docs only; Nexys Video bring-up open-flow smoke bitstream and SBG484 pin fixes; P-storage RTL ADR-044 / PR #23; cost model ADR-043; INIT digest ADR-042 still in force for the full-model bit; see [../AGENTS.md](../AGENTS.md)).
 
 **P-storage:** Verilator at P∈{1,8,32,64,128} is **simulated (bit-exact vs integer reference)**. **Measured** pack receipts come from the box running `fpga/box_queue/run_storage_width.sh` after `runs/fpga/full` is free. Cost model: `eval/storage_model.py` (`P_SWEEP` matches).
 

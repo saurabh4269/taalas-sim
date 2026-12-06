@@ -205,3 +205,8 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `docs/box-run-queue.md` is the order for the latency-matched Artix ROM comparison, the divider × I5 pack matrix, the isolated 1/2/3/4-layer runs, the real 16-chunk ECP5 `b0_gate` plus a block ROM, the divided board clock, and the one-macro SKY130 probe (ADR-036, L-41).
 - None of those steps was started. The Artix route on `runs/fpga/full` was still alive. Each script exits if that command line is still present.
 - `fpga/gen_rom.py --real-gate` stitches `b0_gate`. The no-argument write is still the rolled proxy behind `results/fpga_proj.json`.
+
+## 2026-12-06 — Pack-factorial spec (docs only)
+
+- Added `docs/specs/pack-factorial.md`: the builder spec for work item B (BEL-attribution parser, divider × I5 factorial with ROM-only and constant-trit controls, deferred box recipes). Written by Codex as architect/reviewer; nothing in it was run. No EDA was started and `runs/fpga/full` was not touched.
+- Codex's critical review of PR #19's storage model was posted on that PR, not committed here.
