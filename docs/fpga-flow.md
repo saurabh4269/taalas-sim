@@ -100,3 +100,7 @@ The clock constraint is 11.111 ns, the EMCCLK period from that table, not a meas
 | full static, 10 h | 4 layers, same commit and placer | **placed, no bitstream.** Pre-route 29.22 MHz. Overuse 203134 / 92862 / 39858 at iters 1–3. Cap 08:06 IST. Relaunched alone 08:13 IST with `PN_TIMEOUT=40h`, placing again. `results/fpga_full_static_10h.json` | 10 h cap, then relaunched |
 
 JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.json`. ECP5 fmax is nextpnr's report at the given target with timing failure allowed, not a sweep. The xc7a200t full model has no fmax.
+
+## Cycle counts (not an fmax)
+
+On 6 Dec the already-built `runs/fpga/chip_obj/chip_sim` was run with AXI, `n_new=0`, and prompt bytes `0x54`. One prompt token took 792,993 cycles. Prompt lengths 1, 2, 4, 8, 16, and 32 are in `results/efficiency.json`. The vocabulary is 32. This is RTL Verilator, not a gate-level simulation, and it is not a routed fmax. ECP5 has no power report, so it has no energy/token. The Artix pre-route 29.22 MHz is not used as a tokens/s result.

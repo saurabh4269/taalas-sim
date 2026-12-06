@@ -59,3 +59,7 @@ bash physical/run_hier_box.sh proj    # b0_gate, 16 macros, 32768 weights, MemAv
 ```
 
 `slice` and `proj` are the only targets the script starts. A layer (7 controllers) and the full model (28) are refused. The die in `config.json` is a starting floorplan. Read `results/hier_<target>.json` after a run; do not quote the starting die. KLayout writes `results/hier_<target>.png` from the GDS when the run finishes.
+
+## Efficiency
+
+`make efficiency` reads the Verilator cycle counts in `results/sim_bitexact.json` and the `proj3r` power in `results/physical_proj_proj3r.json`. It does not run place-and-route. One signed gate matmul is 3,328 cycles and 11.67 µJ at 40 ns. The 28 projections are 92,160 cycles. That is not a full token: attention is still in Python. Detail is [efficiency.md](efficiency.md).

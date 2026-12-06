@@ -133,3 +133,10 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `physical/run_hier_box.sh slice` places one 64×32 macro beside `slice_ctrl` (2,048 weights). `proj` places `b0_gate` (16 macros, 32,768 weights) with the same 2×8, 8-bit controller contract as `proj3r`. A layer and the full model are refused: one `proj_ctrl` already peaked at 12.3 GB with the ROM off the die (ADR-031, L-36).
 - The cloud VM (host `cursor`, 15:48 IST) had Magic and KLayout and 7.3 GB MemAvailable, and did not have OpenROAD or `sky130A.magicrc`. Place-and-route did not start (`results/hier_status.json`).
 - `make hier` writes `results/hier_extrapolation.json` and `results/hier_floorplan.pdf`. The full-model ROM abutment is 1.7105 mm² (383,137 weights/mm²) from the template LEF, zero channel. It is extrapolated. It is not a die, and it is not added to the 1.69 mm² `proj3r` controller. The floorplan figure is the LEF grid, captioned as not a routed layout.
+
+## Phase 14: efficiency, labelled (2026-12-06)
+
+- `make efficiency` writes `results/efficiency.json` and `results/efficiency_cycles.pdf`. Gate-level simulation was not run. Cycle counts are RTL Verilator. Power is the OpenROAD total at the 40 ns constraint (ADR-032, L-37).
+- One signed 128×256 matmul is 3,328 cycles and 11.67 µJ on the `proj3r` controller, ROM off the die. The 28 projections are 92,160 cycles, 271.3 tok/s at 25 MHz. Attention is not in that count. No target has a measured full-token rate.
+- The FPGA top takes 792,993 cycles for one prompt token at vocabulary 32. Artix tokens/s stays empty because there is no routed fmax. A figure of 36.8 tok/s from the 29.22 MHz pre-route estimate is stored as not a result.
+- The 2B and 8B rows reuse this model's cycles per weight on one controller. That is a projection. Ankhdjet's own 2B estimate (13,981 mm², 183,318 tok/s at an ideal 200 MHz) is stored beside it and is not mixed into it. A pitch-squared scale uses SKY130 met1 at 0.34 µm and the ASAP7 predictive M1 pitch of 36 nm.
