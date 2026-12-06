@@ -129,3 +129,7 @@ fpga/pack_study/run_study.sh chip
 ```
 
 `chip` synthesizes the combinational RTL of commit `12ff2f3` and the current sequential RTL, each with literal `1'b1` and with a kept VCC, then runs nextpnr `--pack-only`. It does not place and it does not route.
+
+## Queue after that route
+
+The ordered commands, including the latency-matched ROM comparison, the divider × I5 matrix, the one-knob layer runs, the real `b0_gate` ECP5 projection, the divided board clock, and the one-macro SKY130 probe, are in [box-run-queue.md](box-run-queue.md). They are not started while `runs/fpga/full` is in use.

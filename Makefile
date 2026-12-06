@@ -39,6 +39,7 @@ test:
 	$(PYTHON) eval/test_efficiency.py
 	$(PYTHON) eval/test_scaling.py
 	$(PYTHON) eval/test_pack_study.py
+	$(PYTHON) eval/test_box_queue.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py
