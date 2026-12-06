@@ -108,7 +108,13 @@ def main() -> None:
     artix = _run(["sh", "fpga/box_queue/run_artix_rom.sh", "list"])
     assert artix.returncode == 0 and "lut place" in artix.stdout and "bram route" in artix.stdout
     pack = _run(["sh", "fpga/box_queue/run_pack_matrix.sh", "list"])
-    assert pack.returncode == 0 and "weightless_seq" in pack.stdout and "rom_literal" in pack.stdout
+    assert pack.returncode == 0
+    assert "weightless_seq" in pack.stdout and "rom_literal" in pack.stdout
+    assert "banklocal_seq_vcc" in pack.stdout
+    spec = (ROOT / "docs" / "specs" / "pack-factorial.md").read_text()
+    assert "pack_receipt.py" in spec
+    receipt = (ROOT / "fpga" / "box_queue" / "pack_receipt.py").read_text()
+    assert "attribute_file" in receipt
     ecp5 = _run(["sh", "fpga/box_queue/run_ecp5_gate.sh", "list"])
     assert ecp5.returncode == 0 and "real" in ecp5.stdout and "bram" in ecp5.stdout
     probe = _run(["sh", "physical/run_slice_probe.sh", "list"])

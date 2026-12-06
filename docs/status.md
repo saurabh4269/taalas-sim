@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (builder work split ADR-045; pack-factorial spec PR #21 / bc-1f76feff; Nexys smoke / SBG484 PR #24; P-storage RTL ADR-044 / PR #23; cost model ADR-043; INIT gate ADR-042 for full-model bit; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (pack factorial phase-1 tooling ADR-046 / PR #18; builder split ADR-045; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
 
 **P-storage:** Verilator at P∈{1,8,32,64,128} is **simulated (bit-exact vs integer reference)**. **Measured** pack receipts come from the box running `fpga/box_queue/run_storage_width.sh` after `runs/fpga/full` is free. Cost model: `eval/storage_model.py` (`P_SWEEP` matches).
 
@@ -59,8 +59,8 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | Whole model P&R | **not run** | 28 controllers do not fit a 15 GB machine ([L-36](lessons-learned.md), [ADR-031](decisions.md)). ROM-only LEF abutment is 1.7105 mm², 383,137 weights/mm², zero channel, labelled extrapolated in `results/hier_extrapolation.json`. The cloud VM probe (`results/hier_status.json`) had no OpenROAD and no sky130 PDK, so place-and-route did not start. Box command is in [asic-flow.md](asic-flow.md) |
 | Tokens/s, energy/token | **partial** | `make efficiency` writes `results/efficiency.json`. One signed gate matmul is 3,328 RTL cycles and 11.67 µJ using **projected** OpenROAD post-route power at 40 ns (not DC bench). A full-model token rate is not measured on any target ([L-37](lessons-learned.md), [ADR-032](decisions.md), [ADR-041](decisions.md), [efficiency.md](efficiency.md)) |
 | Open-tool scaling | **partial** | Layers 1 and 4 of nextpnr-xilinx both stopped at the 10 h cap. Layer 2 was not run. `make scaling` writes `results/scaling.json`. The ECP5 0.8 wall-versus-LUT4 slope on three blocks is 1.68 (descriptive). HeAP draft: [heap-upstream-issue.md](heap-upstream-issue.md), not filed ([L-38](lessons-learned.md), [ADR-033](decisions.md)) |
-| Packing 2×2 | **partial** | Four LUT6_2 cells: kept VCC and literal `1'b1` both pack to SLICE_LUTX 10, with all four cells split (`results/pack_study.json`). The full-chip 2×2 is not run while nextpnr is on `runs/fpga/full` ([L-39](lessons-learned.md), [ADR-034](decisions.md)) |
-| Box queue | **not started** | Includes **P-storage OOC** (`run_storage_width.sh`, 4×5 → `results/p_storage_P{P}_{style}.json`). Order: [box-run-queue.md](box-run-queue.md) ([ADR-036](decisions.md), [ADR-045](decisions.md)) |
+| Packing 2×2 | **partial** | Four LUT6_2 cells measured (`results/pack_study.json`). Phase-1 tooling: `attribute.py`, `pack_receipt.py`, `analyze_pack_factorial.py` on `run_pack_matrix.sh` ([L-39](lessons-learned.md), [L-44](lessons-learned.md), [ADR-034](decisions.md), [ADR-046](decisions.md)). Full-chip box runs not started while nextpnr uses `runs/fpga/full`. Target spec: [specs/pack-factorial.md](specs/pack-factorial.md). |
+| Box queue | **not started** | Includes divider×I5 matrix, **P-storage OOC** (`run_storage_width.sh`). Order: [box-run-queue.md](box-run-queue.md) ([ADR-036](decisions.md), [ADR-045](decisions.md)) |
 | P-storage RTL + Verilator | **done (simulated)** | Four styles, `ternary_mac_p`, P∈{1,8,32,64,128}; `fpga/p_storage/emit.py`, CI tests (ADR-044) |
 | LUT/BRAM cost model | **done (estimated)** | `eval/storage_model.py`, `P_SWEEP` includes 128; `make paper-figs`; measured falsification when box receipts exist ([ADR-043](decisions.md)) |
 | Paper evidence lint | **done** | `make lint-paper` / CI ([ADR-043](decisions.md)) |
