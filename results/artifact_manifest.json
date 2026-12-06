@@ -2,7 +2,7 @@
   "manifest": {
     "kind": "input manifest",
     "host": "cursor",
-    "git_head": "da2d133d25ad5802ed9f07f6bde0e169b6e4e1d5",
+    "git_head": "a4e400f96c35c8fdb566d1374f12f2d8eb7729d9",
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -54,14 +54,14 @@
       },
       {
         "path": "fpga/gen/weights.hex",
-        "sha256": "6d039996e047e79ff340d8aa4d3dcc74e400c2169c39a784060e65a73bfd05db",
+        "sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
         "bytes": 1310720,
         "present": true
       },
       {
         "path": "fpga/gen/weight_rom_lut.sv",
-        "sha256": "0edda8d3ac80d5206d9f9986b85a6071c899b52b2e18ceac31719c37b779b2ee",
-        "bytes": 3440179,
+        "sha256": "52776f19b155a96e9c98e3dd0da2437c03968cdb696dca8349344fbb4e48e352",
+        "bytes": 3440257,
         "present": true
       },
       {
@@ -72,111 +72,111 @@
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r0_c0.wmat",
-        "sha256": "19ba802bd405c9a9670937033f19bc06d378fde7d1fb2a21ae58993b0fa578bb",
+        "sha256": "747e20856921da4fd8d80e3a8581c0eb1eb569c0a8fa795845a755cf10478ed8",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r0_c1.wmat",
-        "sha256": "cbe78256894a1567ac364bb9a4488771b3d16ca6d10fccd4ca489fce3a52343d",
+        "sha256": "b39fe4caf8c818fc628d5f4c80db248e8f206b5969c71e93172d5b106d5ab984",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r0_c2.wmat",
-        "sha256": "7b4b8a20428df837d4b51ab03d629feaf35a26ea004f9ed7e0b356e168571307",
+        "sha256": "d92876bc30966837cd4d02ce5c4dbce6c077c5d27823589666419bbe0aac20bb",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r0_c3.wmat",
-        "sha256": "c3d195942d997ff65c5710efc8b0ee9106db9a3d755eb291e120c4aebb320882",
+        "sha256": "9a04d02424dcbecbf20b46d1cb979c27f0057732ac15eaa16670b29a0c83d3ce",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r0_c4.wmat",
-        "sha256": "8c641e68604de2810fc931e40ebcf9071c015729461ce61e40f2d205d0cc6e7a",
+        "sha256": "c005ce2d4d6219ad0f89dca9ed1c1629ad9793c066e51c1f1072d1ef85dbc095",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r0_c5.wmat",
-        "sha256": "47a70492d8df6efa0299512e3a40f3008262e92f15d9af4fc766045f31aa87ed",
+        "sha256": "850d509b4b6884f927727e9510698cbdeb8855c9d8ae29d1d6d608cde905b75e",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r0_c6.wmat",
-        "sha256": "c9bee9e2c6982be8e369dcd9679708f5e885754ef177017c0c26ffe2c34b266c",
+        "sha256": "4c4455126ac04df091ed59088f7852c4ebf793ce13dd8368e223937a814a8927",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r0_c7.wmat",
-        "sha256": "0c3b91590f606e9a7ab180a7a19d95b2216a27a55297be0abbb58417ee8d1709",
+        "sha256": "5cdd1a5683ad196e6c5f9aa6bd35fa036a32ad3e1317b8e336e5723d6ce48112",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r1_c0.wmat",
-        "sha256": "11c6797c06d554d876c0ea328a08d298242c40d207937dc310e6371929e9ab4c",
+        "sha256": "c02916c3b6a41e86a53a0178301e247741ae29e5056ea99c95dbffea5353a8da",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r1_c1.wmat",
-        "sha256": "6eeac656125b4da042214c8516601a4aee2e40e3ee5dcc99cace67efa5a57624",
+        "sha256": "505ecb7339e9923290f6a95a5ded96e8590bf2f9ae7399c22de98e75c271daa2",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r1_c2.wmat",
-        "sha256": "bd8e7858625d9a5154c5740e58e570589fc9d274f267fb559dcc6f6bb27fd7bd",
+        "sha256": "d48832f0d89f81ae88bc0fd3ee9a17f24d45460674d9502d26acd085e1eb6b18",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r1_c3.wmat",
-        "sha256": "63c41ebcec197bc935dc31046b6a52e1b8c7236087ba59ea4f28326f8c6c06a3",
+        "sha256": "ed6b97d4b27def7de069aa717c65a546e6eb49f5f41c779a2a31d3346e58af5e",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r1_c4.wmat",
-        "sha256": "0a3e416ef9774c5e69e05557d9ab566d84f455bce180c3ce8a89533b78618055",
+        "sha256": "1f60b6e4fee256e757cdf97cf5c717cf14ca38881ef847068206dab8effa3e71",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r1_c5.wmat",
-        "sha256": "0d423fea8dcf32395840a6f2370ed82a17810b11ca8fd79c7ab14a03ba2c8a02",
+        "sha256": "457793cd5be60d941718a4298d285d82ddaae1fbd58a3a318ed012cfa7725f17",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r1_c6.wmat",
-        "sha256": "177272fef083f3aae01101f09996e95a0f5c63b93228575ae013031789b14054",
+        "sha256": "b0213ba354d88178fd6094c2e264069d0497cb03f7408c01293b254eb1e1e3fa",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_gate/r1_c7.wmat",
-        "sha256": "10bbe6088f16a6d3f68ec62f096088e446f88c895dd3bfc6cdebcd0ff6b60d7e",
+        "sha256": "6a78b7037f5d4d7dac3d09122f259abd8d74b926c47501b9facf1e7104ada56f",
         "bytes": 2112,
         "present": true
       },
       {
         "path": "runs/tiny/bundle/b0_down/r0_c0.wmat",
-        "sha256": "6b2797d626cab8460e0eaca9cba4c67f258e6af3b70bfc82bbd1e59b6da1917c",
+        "sha256": "83fe78f07fc4f5a32d93094580d0002a8ccd17a4697bc48f770f925e1810beaa",
         "bytes": 2112,
         "present": true
       }
     ],
     "tools": {
-      "yosys": "Yosys 0.33 (git sha1 2584903a060)",
-      "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
-      "nextpnr_ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version 0.6-3build5)"
+      "yosys": "unavailable: [Errno 2] No such file or directory: 'yosys'",
+      "nextpnr_xilinx": "unavailable: [Errno 2] No such file or directory: 'nextpnr-xilinx'",
+      "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
     }
   },
   "exit_code": null,

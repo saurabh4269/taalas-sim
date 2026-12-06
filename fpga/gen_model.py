@@ -23,6 +23,7 @@ from model.arch import D_MODEL, N_LAYERS, PROJECTIONS
 from model.reference import TinyModel
 
 from fpga.fixed import ATTN_SCALE, COS, EPS_Q32, EXP, ONE, SIN, T_MAX, FixedModel, toq
+from fpga.lut_trit import decode_lut, lut6_pair
 
 GEN = Path(__file__).resolve().parent / "gen"
 BUNDLE = ROOT / "runs" / "tiny" / "bundle"
@@ -31,28 +32,6 @@ CODE = {1: 1, -1: 2, 0: 0}  # 2'b01 = +1, 2'b10 = -1, 2'b00 = 0
 
 def hex32(v: int) -> str:
     return f"{v & 0xFFFFFFFF:08x}"
-
-
-def lut6_pair(trits: list[int]) -> int:
-    """32 trits -> LUT6_2 INIT. Bit k of the low half is trit bit0 (O5)."""
-    if len(trits) != 32:
-        raise ValueError(len(trits))
-    lo = hi = 0
-    for k, trit in enumerate(trits):
-        if trit & 1:
-            lo |= 1 << k
-        if trit & 2:
-            hi |= 1 << k
-    return (hi << 32) | lo
-
-
-def decode_lut(init: int) -> list[int]:
-    out = []
-    for k in range(32):
-        bit0 = (init >> k) & 1
-        bit1 = (init >> (32 + k)) & 1
-        out.append(bit0 | (bit1 << 1))
-    return out
 
 
 def macros(model: TinyModel) -> list[tuple[str, int, int, list[int]]]:
