@@ -23,14 +23,15 @@
       "worst_setup_corner": "max_ss_100C_1v60"
     },
     "power_w": {
-      "label": "measured",
+      "label": "projected_post_route",
       "source": "results/physical_proj_proj3r.json",
       "total": 0.08765065670013428,
       "at_period_ns": 40.0,
-      "rom_on_die": false
+      "rom_on_die": false,
+      "note": "OpenROAD report_power total at the signoff constraint period, not DC bench measurement or activity from Verilator."
     },
     "one_signed_gate_matmul": {
-      "label": "simulated_cycles_times_measured_power",
+      "label": "simulated_cycles_times_projected_power",
       "cycles": 3328,
       "time_s_at_constraint": 0.00013312,
       "energy_j_at_constraint": 1.1668055419921875e-05,
@@ -38,9 +39,9 @@
     },
     "token_ternary_products_only": {
       "name": "this_model",
-      "label": "simulated_cycles_times_measured_power",
+      "label": "simulated_cycles_times_projected_power",
       "weights": 655360,
-      "how": "measured cycle sum of the 28 projections, times one gate controller's power",
+      "how": "measured cycle sum of the 28 projections, times OpenROAD reported power at constraint",
       "sequential_cycles_per_token": 92160,
       "tokens_per_s_at_proj3r_constraint_25mhz": 271.2673611111111,
       "tokens_per_s_at_proj3r_slack_implied_clock": 304.6266477913973,
@@ -125,9 +126,9 @@
     "rows": [
       {
         "name": "this_model",
-        "label": "simulated_cycles_times_measured_power",
+        "label": "simulated_cycles_times_projected_power",
         "weights": 655360,
-        "how": "measured cycle sum of the 28 projections, times one gate controller's power",
+        "how": "measured cycle sum of the 28 projections, times OpenROAD reported power at constraint",
         "sequential_cycles_per_token": 92160,
         "tokens_per_s_at_proj3r_constraint_25mhz": 271.2673611111111,
         "tokens_per_s_at_proj3r_slack_implied_clock": 304.6266477913973,

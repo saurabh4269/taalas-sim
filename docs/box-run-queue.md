@@ -118,7 +118,10 @@ fpga/box_queue/run_board.sh place
 
 Digilent Nexys Video (`XC7A200T-1SBG484C`). Core at 25 MHz from the 100 MHz pin. Confirm `xc7a200tsbg484` chipdb under `ARTIX7_CHIPDB` before nextpnr; the default openXC7 install on this box is FBG676 only. Vivado fallback: `vivado -mode batch -source fpga/vivado/nexys_video.tcl`.
 
+`run_nexys_video.sh` calls `check_nexys_smoke_gate.sh` first (bringup bit + pass receipt). Do not skip.
+
 ```bash
+fpga/box_queue/check_nexys_smoke_gate.sh
 fpga/box_queue/run_nexys_video.sh place
 fpga/box_queue/run_nexys_video.sh route
 fpga/host/taalas_board.sh mock-test
@@ -127,6 +130,20 @@ fpga/host/taalas_board.sh test --repeats 2
 ```
 
 Host script logs wall time to `results/nexys_video_host.log`. Bitstream path defaults to `runs/fpga/nexys_video_vivado/nexys_video.bit` when Vivado is used.
+
+### (j) Out-of-context read-width sweep (P × style)
+
+`chip_core` today reads **P=1** trit per cycle; a P=1 LUT-vs-BRAM study is unfair to LUT-INIT. RTL `weight_storage_*_p.sv` implements **P-wide** reads (LUT-INIT, distributed ROM, BRAM, constant-folded). Verilator checks bit-exact at P∈{1, 32, 64} in CI. On the box, pack **out-of-context** tiles (one macro worth of storage, no full `chip_core`) for each combination:
+
+| Read width P | LUT-INIT | dist ROM | BRAM | const-fold |
+|---|:---:|:---:|:---:|:---:|
+| 1 | yes | yes | yes | yes |
+| 8 | yes | yes | yes | yes |
+| 16 | yes | yes | yes | yes |
+| 32 | yes | yes | yes | yes |
+| 64 | yes | yes | yes | yes |
+
+Twenty pack-only runs → `results/p_storage_P{P}_{style}.json` (script TBD: `fpga/box_queue/run_storage_width.sh`). Match registered read latency across styles; paper Fig.~A is LUT vs BRAM **area/LUT cost vs P** at fixed throughput target. Optional fifth style: sparsity-aware selector (queue after bank-local step (i)).
 
 ### (f) One macro and its controller
 

@@ -31,7 +31,8 @@ def main() -> None:
 
     token = asic["token_ternary_products_only"]
     assert abs(token["tokens_per_s_at_proj3r_constraint_25mhz"] - 25e6 / 92160) < 1e-9
-    assert token["label"] == "simulated_cycles_times_measured_power"
+    assert token["label"] == "simulated_cycles_times_projected_power"
+    assert asic["power_w"]["label"] == "projected_post_route"
 
     assert doc["ecp5"]["tokens_per_s"] is None
     assert doc["ecp5"]["energy_j_per_token"] is None

@@ -171,6 +171,11 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `chip_uart_host.py` / `taalas_board.sh`: mock-test, benchmark split, frozen JSON goldens (ADR-039).
 - `rom_integrity.py`, Nexys `nexys_bringup_top`, `parse_bel.py`, `docs/third-party-licenses.md`.
 
+## Phase 22: Opus review — P-wide storage and labels (2026-12-06)
+
+- `weight_storage_*_p.sv`, Verilator CI, box queue (j); Nexys `check_nexys_smoke_gate.sh` (ADR-041).
+- `efficiency.json`: OpenROAD power `projected_post_route`; `paper/citation_audit_fccm.md` for TOM/PENSA/BitROM/LEAF.
+
 ## Phase 21: Full-paper review bindings (2026-12-06)
 
 - Golden/parity bound to checkpoint and `weights.hex` digests; paired-window fidelity only (ADR-040).

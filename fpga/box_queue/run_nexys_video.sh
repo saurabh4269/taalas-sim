@@ -17,6 +17,10 @@ OUT=$ROOT/runs/box_queue/nexys_video
 # shellcheck disable=SC1091
 . "$HERE/guard.sh"
 box_queue_guard "$OUT"
+if ! sh "$HERE/check_nexys_smoke_gate.sh"; then
+  echo "refusing full Nexys P&R until bringup smoke gate passes" >&2
+  exit 3
+fi
 mkdir -p "$OUT" "$ROOT/results"
 if [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091

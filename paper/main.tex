@@ -181,13 +181,26 @@ implement the block interfaces only. The Artix model instead uses a
 for the surrounding operations. These include RMSNorm, RoPE,
 attention with an exponential lookup table, squared ReLU, and the
 tied embedding/head. The head and other operators use multiplication.
-The Artix KV cache supports up to 160 positions.
+The Artix KV cache supports up to 160 positions in on-chip block RAM; only
+projection weights are fixed in ROM or LUT-INIT. This work is not
+``memory-free'' inference.
+
+The integrated core reads one trit per cycle into the signed accumulator
+(\texttt{P=1}). A storage study that compares only \texttt{P=1} LUT-INIT to
+BRAM understates LUT cost when BRAM offers a wider native port. We add
+\texttt{P}-parameterized storage RTL and out-of-context place estimates for
+read widths $P\in\{1,8,16,32,64\}$ with matched registered latency
+(Fig.~\ref{fig:crossover}). CI proves bit-exact agreement across LUT-INIT,
+distributed ROM, BRAM, and constant-folded implementations at
+$P\in\{1,32,64\}$.
 
 One \texttt{LUT6\_2} row\footnote{\href{https://docs.amd.com/r/en-US/ug953-vivado-7series-libraries/LUT6_2}{AMD UG953, \texttt{LUT6\_2} primitive.}} holds 32 trits with codes \texttt{00} for zero,
 \texttt{01} for $+1$, and \texttt{10} for $-1$. Five column-address bits
 index \texttt{O5} at \texttt{INIT[col]} and, with \texttt{I5} held high,
 \texttt{O6} at \texttt{INIT[32+col]}. There are 20{,}480 such
-primitives plus row and macro selectors. A separate Artix generator
+primitives plus row and macro selectors. Dual-output \texttt{LUT6\_2} packing
+is a standard Xilinx mapping convention (also used in gateGPT-style flows),
+not a contribution by itself. A separate Artix generator
 can emit the \texttt{.wmat} chunks from the checkpoint directly.
 The Artix functional simulation reads a behavioral initialized memory.
 The synthesized LUT file supplies an alternate implementation of that
@@ -196,9 +209,18 @@ interface.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figs/dataflow.pdf}
-\caption{Archived hardware data paths. The SKY130 projection controller drives array-control ports and receives bitlines from outside its die. The separate 4-bit SKY130 tile includes a physical weight macro. The ECP5 projection emulates bitlines using a row-shifted surrogate. The Artix core selects one trit per projection-loop cycle.}
+\caption{Archived hardware data paths. The SKY130 projection controller drives array-control ports and receives bitlines from outside its die. The separate 4-bit SKY130 tile includes a physical weight macro. The ECP5 projection emulates bitlines using a row-shifted surrogate. The Artix core selects one trit per projection-loop cycle (\texttt{P=1}; matched-\texttt{P} storage studies use separate RTL).}
 \label{fig:dataflow}
 \end{figure*}
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox[c][1.2in][c]{0.95\linewidth}{\centering
+\textbf{Fig.~A (planned).} Out-of-context LUT vs BRAM vs distributed ROM\\
+area or \texttt{SLICE\_LUTX} vs read width $P$ at matched latency.}}
+\caption{Crossover sketch: when LUT-resident projection weights beat initialized BRAM on XC7A200T as a function of $P$. Points from box queue step~(j); not yet filled.}
+\label{fig:crossover}
+\end{figure}
 
 \section{ASIC flow and results}
 
