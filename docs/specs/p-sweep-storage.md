@@ -1,6 +1,6 @@
 # P-sweep storage receipts (out-of-context)
 
-Box queue step **(j)** in [box-run-queue.md](../box-run-queue.md) packs one macro worth of ternary weights (2,048 trits per macro; full model 655,360 trits) for each **read width** `P` and **storage style** `s`. Verilator bit-exact checks for the RTL live in CI (`eval/test_weight_storage_p.py`); these JSON files are the **pack-only** Yosys/nextpnr receipts for falsifying the analytical model in [storage-cost-model.md](../storage-cost-model.md).
+Box queue step **(j)** in [box-run-queue.md](../box-run-queue.md) packs one macro worth of ternary weights (2,048 trits per macro; full model 655,360 trits) for each **read width** `P` and **storage style** `s`. **Simulated (bit-exact vs integer reference):** Verilator in CI (`eval/test_weight_storage_p.py`, `eval/test_p_storage_reference.py`). These JSON files are **pack / synth** Yosys and optional nextpnr receipts (**measured** when nextpnr pack counts land) for falsifying [storage-cost-model.md](../storage-cost-model.md) (`eval/storage_model.py`).
 
 ## Filename convention
 
@@ -10,10 +10,10 @@ results/p_storage_P{P}_{style}.json
 
 | Field | Values |
 |---|---|
-| `P` | `1`, `8`, `16`, `32`, `64` |
+| `P` | `1`, `8`, `32`, `64`, `128` (same grid as `eval/storage_model.py` `P_SWEEP`) |
 | `style` | `lut`, `dist`, `bram`, `const` |
 
-Aliases accepted by the receipt reader: `lut_init`→`lut`, `distributed_rom`→`dist`, `constant_folded`→`const`.
+Aliases accepted by `eval/receipts.py`: `lut_init`→`lut`, `distributed_rom`→`dist`, `constant_folded`→`const`.
 
 ## JSON schema (version 1)
 
@@ -34,7 +34,7 @@ Top-level object. Every numeric metric that is not `null` must carry a sibling o
 | `exit_code` | int | yes | Process exit code |
 | `timing` | object | no | `wall_s`, `peak_rss_kb` |
 | `resources` | object | yes | Counts below |
-| `resources.slice_lutx` | int \| null | yes | Packed `SLICE_LUTX` from nextpnr `--pack-only` |
+| `resources.slice_lutx` | int \| null | yes | Packed `SLICE_LUTX` from nextpnr |
 | `resources.slice_lutx_label` | string | yes | Usually `measured` |
 | `resources.lut6_2` | int \| null | no | Yosys `LUT6_2` cell count |
 | `resources.ff` | int \| null | no | Flip-flop count |
@@ -45,7 +45,9 @@ Top-level object. Every numeric metric that is not `null` must carry a sibling o
 | `resources.preroute_fmax_mhz_label` | string | no | `estimated` when pre-route |
 | `notes` | string | no | Free text |
 
-The producer script (`fpga/box_queue/run_storage_width.sh`, TBD on the box) should embed the manifest and refuse to start beside `runs/fpga/full`.
+Producer on the **box** (after `runs/fpga/full` is free): `fpga/box_queue/run_storage_width.sh` (20 corners). CI smoke: `fpga/p_storage/synth_smoke.sh lut 1` (Yosys only, `slice_lutx` null). Writer: `fpga/p_storage/write_receipt.py`; validator: `eval/receipts.py` on `main`.
+
+RTL emitter: `fpga/p_storage/emit.py` (LUT6_2 INIT macro 0, const-fold cases, OOC tops). Matched latency: one storage register + one `ternary_mac_p` register (two clocks).
 
 ## Model comparison fields (optional)
 
@@ -65,4 +67,4 @@ When comparing to `eval/storage_model.py`, writers may add:
 }
 ```
 
-Falsification: `make storage-model` writes `results/storage_model.json`; `make paper-figs` overlays measured points from these receipts on the crossover figure.
+Falsification: `make storage-model` writes `results/storage_model.json`; `make paper-figs` overlays **measured** pack points from these receipts on the crossover figure.

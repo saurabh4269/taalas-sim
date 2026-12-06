@@ -42,7 +42,7 @@ STYLES: tuple[StorageStyle, ...] = (
     "constant_folded",
 )
 
-P_SWEEP = (1, 8, 16, 32, 64)
+P_SWEEP = (1, 8, 32, 64, 128)
 
 # Max trits per RAMB36 read per cycle in the optimistic device ceiling.
 BRAM_WIDE_TRITS_PER_BLOCK = 32
