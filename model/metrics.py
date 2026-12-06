@@ -15,11 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fpga.fixed import FixedModel
+from fpga.fixed import ONE, FixedModel
 from model.arch import ternary_weight_count
+from model.checkpoint_hash import checkpoint_manifest
 from model.dataset_tinystories import load_tinystories, sample_windows
+from model.export_infer import load_ternary_lm_exported
 from model.reference import TinyModel
-from model.train import TernaryLM, load_ternary_lm_from_checkpoint, set_seed
+from model.train import TernaryLM, set_seed
+from model.val_windows import load_manifest
 
 
 def ce_to_bpc(loss: float) -> float:
@@ -49,8 +52,47 @@ def eval_ce(
     return float(np.mean(losses))
 
 
+def eval_ce_fixed_tokens(model: torch.nn.Module, token_ids: list[int]) -> float:
+    if len(token_ids) < 2:
+        raise ValueError("need at least two tokens")
+    model.eval()
+    with torch.no_grad():
+        x = torch.tensor([token_ids], dtype=torch.long)
+        logits = model(x[:, :-1])
+        loss = F.cross_entropy(
+            logits.reshape(-1, logits.shape[-1]),
+            x[:, 1:].reshape(-1),
+        )
+    return float(loss.item())
+
+
+def eval_ce_integer(ref: TinyModel, token_ids: list[int]) -> float:
+    logits = ref.forward(token_ids)
+    targets = np.asarray(token_ids[1:], dtype=np.int64)
+    rows = logits[:-1].astype(np.float64)
+    rows = rows - np.max(rows, axis=-1, keepdims=True)
+    prob = np.exp(rows)
+    prob /= np.sum(prob, axis=-1, keepdims=True)
+    nll = -np.log(prob[np.arange(len(targets)), targets] + 1e-30)
+    return float(np.mean(nll))
+
+
+def eval_ce_q16(fixed: FixedModel, text: str) -> float:
+    _, logits_q = fixed.run(text, 0)
+    ids = fixed.model.encode(text)
+    targets = ids[1:]
+    losses: list[float] = []
+    for t, row_q in zip(targets, logits_q[:-1]):
+        row = np.asarray(row_q, dtype=np.float64) / ONE
+        row = row - np.max(row)
+        prob = np.exp(row)
+        prob /= prob.sum()
+        losses.append(-math.log(prob[t] + 1e-30))
+    return float(np.mean(losses))
+
+
 @torch.no_grad()
-def teacher_forced_prefix(model: TernaryLM, ids: list[int]) -> np.ndarray:
+def teacher_forced_prefix(model: torch.nn.Module, ids: list[int]) -> np.ndarray:
     model.eval()
     return model(torch.tensor([ids], dtype=torch.long))[0].numpy()
 
@@ -58,11 +100,11 @@ def teacher_forced_prefix(model: TernaryLM, ids: list[int]) -> np.ndarray:
 def logit_agreement(
     float_logits: np.ndarray,
     int_logits: np.ndarray,
-    fixed_logits: np.ndarray,
+    fixed_logits_real: np.ndarray,
 ) -> dict:
     fi = float_logits.astype(np.float64)
     ii = int_logits.astype(np.float64)
-    fx = fixed_logits.astype(np.float64)
+    fx = fixed_logits_real.astype(np.float64)
     return {
         "float_vs_int_max_abs": float(np.max(np.abs(fi - ii))),
         "float_vs_int_argmax_agree": float(
@@ -80,7 +122,7 @@ def logit_agreement(
 
 
 def held_out_logit_report(
-    ter: TernaryLM,
+    ter: torch.nn.Module,
     ckpt_dir: Path,
     val_ids: list[int],
     *,
@@ -95,11 +137,60 @@ def held_out_logit_report(
     int_logits = ref.forward(prefix)
     fixed = FixedModel(ref)
     text = ref.decode(prefix)
-    fixed_logits = np.stack(
+    fixed_logits_q = np.stack(
         [np.asarray(row, dtype=np.float64) for row in fixed.run(text, 0)[1]],
         axis=0,
     )
-    return logit_agreement(float_logits, int_logits, fixed_logits)
+    fixed_logits_real = fixed_logits_q / ONE
+    return logit_agreement(float_logits, int_logits, fixed_logits_real)
+
+
+def paired_window_metrics(ckpt_dir: Path) -> dict:
+    manifest = load_manifest()
+    ref = TinyModel.from_checkpoint(ckpt_dir)
+    fixed = FixedModel(ref)
+    exported = load_ternary_lm_exported(ckpt_dir)
+    from model.train import load_ternary_lm_latent
+
+    latent = load_ternary_lm_latent(ckpt_dir)
+    rows: list[dict] = []
+    for win in manifest["windows"]:
+        ids = win["token_ids"]
+        text = ref.decode(ids)
+        row = {
+            "name": win["name"],
+            "length": len(ids),
+            "qat_bpc": ce_to_bpc(eval_ce_fixed_tokens(latent, ids)),
+            "exported_torch_bpc": ce_to_bpc(eval_ce_fixed_tokens(exported, ids)),
+            "integer_bpc": ce_to_bpc(eval_ce_integer(ref, ids)),
+            "q16_bpc": ce_to_bpc(eval_ce_q16(fixed, text)),
+            "qat_vs_integer_top1": float(
+                np.mean(
+                    np.argmax(teacher_forced_prefix(latent, ids), -1)
+                    == np.argmax(ref.forward(ids), -1)
+                )
+            ),
+            "exported_vs_integer_top1": float(
+                np.mean(
+                    np.argmax(teacher_forced_prefix(exported, ids), -1)
+                    == np.argmax(ref.forward(ids), -1)
+                )
+            ),
+            "q16_vs_integer_top1": float(
+                np.mean(
+                    np.argmax(np.asarray(fixed.run(text, 0)[1], dtype=np.float64) / ONE, -1)
+                    == np.argmax(ref.forward(ids), -1)
+                )
+            ),
+        }
+        rows.append(row)
+    return {
+        "manifest_sha256": __import__("hashlib")
+        .sha256(json.dumps(manifest, sort_keys=True).encode())
+        .hexdigest(),
+        "checkpoint": checkpoint_manifest(ckpt_dir),
+        "windows": rows,
+    }
 
 
 def checkpoint_summary(name: str, ckpt_dir: Path) -> dict:
@@ -114,6 +205,7 @@ def checkpoint_summary(name: str, ckpt_dir: Path) -> dict:
     }
     if meta.is_file():
         out["train_meta"] = json.loads(meta.read_text())
+    out.update(checkpoint_manifest(ckpt_dir))
     return out
 
 
@@ -136,7 +228,7 @@ def build_accuracy_report(*, seed: int = 42) -> dict:
     rng = np.random.default_rng(seed)
     curves_path = ROOT / "results" / "training_curves.json"
 
-    ter = load_ternary_lm_from_checkpoint(primary)
+    ter = load_ternary_lm_exported(primary)
     if curves_path.is_file():
         curves = json.loads(curves_path.read_text())
         ce_val = curves["ternary"]["final_val_loss"]
@@ -153,6 +245,11 @@ def build_accuracy_report(*, seed: int = 42) -> dict:
     if tmeta.is_file():
         parity = json.loads(tmeta.read_text()).get("export_parity", {})
 
+    diagnostic_path = ROOT / "results" / "export_diagnostic.json"
+    diagnostic = {}
+    if diagnostic_path.is_file():
+        diagnostic = json.loads(diagnostic_path.read_text())
+
     report: dict = {
         "dataset": "TinyStories character, vocab 32",
         "seed": seed,
@@ -165,6 +262,7 @@ def build_accuracy_report(*, seed: int = 42) -> dict:
             "val_bits_per_char": ce_to_bpc(ce_val),
             "held_out_logit_agreement": logit,
             "export_parity_val_prefix": parity,
+            "paired_validation_windows": paired_window_metrics(primary),
         },
         "fp_baseline": {
             "val_cross_entropy": ce_fp_val,
@@ -172,17 +270,26 @@ def build_accuracy_report(*, seed: int = 42) -> dict:
         },
         "checkpoints": [],
     }
+    if diagnostic:
+        report["export_diagnostic_summary"] = {
+            "live_qat_vs_integer_argmax": diagnostic.get("live_qat_vs_integer", {}).get(
+                "argmax_agree"
+            ),
+            "exported_torch_vs_integer_argmax": diagnostic.get("exported_torch_vs_integer", {}).get(
+                "argmax_agree"
+            ),
+            "first_divergent_stage": diagnostic.get("last_token_stage_divergence_qat_vs_ref"),
+        }
     if curves_path.is_file():
         curves = json.loads(curves_path.read_text())
         report["ternary_minus_fp_val_loss"] = (
             curves["ternary"]["final_val_loss"] - curves["fp"]["final_val_loss"]
         )
-        if "generations" not in report:
-            old = ROOT / "results" / "model_accuracy.json"
-            if old.is_file():
-                prev = json.loads(old.read_text())
-                if "generations" in prev:
-                    report["generations"] = prev["generations"]
+        old = ROOT / "results" / "model_accuracy.json"
+        if old.is_file():
+            prev = json.loads(old.read_text())
+            if "generations" in prev:
+                report["generations"] = prev["generations"]
 
     for name, sub in (
         ("primary", primary),
@@ -215,6 +322,16 @@ def build_accuracy_report(*, seed: int = 42) -> dict:
 
 def main() -> None:
     set_seed(42)
+    from model.export_diagnostic import build_export_diagnostic
+    from model.block0_stripe import run_stripe_check
+
+    ROOT.joinpath("results").mkdir(exist_ok=True)
+    (ROOT / "results" / "block0_stripe_check.json").write_text(
+        json.dumps(run_stripe_check(), indent=2) + "\n"
+    )
+    (ROOT / "results" / "export_diagnostic.json").write_text(
+        json.dumps(build_export_diagnostic(), indent=2) + "\n"
+    )
     out_path = ROOT / "results" / "model_accuracy.json"
     report = build_accuracy_report()
     out_path.write_text(json.dumps(report, indent=2) + "\n")
@@ -223,7 +340,6 @@ def main() -> None:
     la = p["held_out_logit_agreement"]
     print(
         f"val bpc {p['val_bits_per_char']:.3f}  "
-        f"train bpc {p['train_bits_per_char']:.3f}  "
         f"float/int {la['float_vs_int_argmax_agree']:.3f}  "
         f"float/fixed {la['float_vs_fixed_argmax_agree']:.3f}"
     )

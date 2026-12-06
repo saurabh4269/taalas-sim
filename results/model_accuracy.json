@@ -9,10 +9,10 @@
     "val_cross_entropy": 1.044622540473938,
     "val_bits_per_char": 1.5070717587425808,
     "held_out_logit_agreement": {
-      "float_vs_int_max_abs": 5.480459331423288,
-      "float_vs_int_argmax_agree": 0.75,
-      "float_vs_fixed_max_abs": 698983.0610551834,
-      "float_vs_fixed_argmax_agree": 0.75,
+      "float_vs_int_max_abs": 0.059120460057752844,
+      "float_vs_int_argmax_agree": 1.0,
+      "float_vs_fixed_max_abs": 0.15321269631385803,
+      "float_vs_fixed_argmax_agree": 1.0,
       "int_vs_fixed_argmax_agree": 1.0,
       "tokens": 64
     },
@@ -20,6 +20,62 @@
       "tokens": 96,
       "max_abs_logit": 8.085930887579856,
       "argmax_agree": 0.8125
+    },
+    "paired_validation_windows": {
+      "manifest_sha256": "2e7d2cc0b349b31283d40222ab0e22d833764c4e4aff2c525fa759432a3f4377",
+      "checkpoint": {
+        "path": "/agent/repos/taalas-sim/model/checkpoint",
+        "model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+        "vocab_sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "vocab_itos": " etaohnisdrlymwu.gcpbf\nk,v\"'!jxz",
+        "train_meta_sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499"
+      },
+      "windows": [
+        {
+          "name": "val_w0",
+          "length": 64,
+          "qat_bpc": 1.717085449138635,
+          "exported_torch_bpc": 1.5748243240499844,
+          "integer_bpc": 1.5748243846741454,
+          "q16_bpc": 1.582353612929418,
+          "qat_vs_integer_top1": 0.75,
+          "exported_vs_integer_top1": 1.0,
+          "q16_vs_integer_top1": 1.0
+        },
+        {
+          "name": "val_w1",
+          "length": 64,
+          "qat_bpc": 1.8250546095064484,
+          "exported_torch_bpc": 1.5212113123832667,
+          "integer_bpc": 1.5211970393603882,
+          "q16_bpc": 1.5177996327744698,
+          "qat_vs_integer_top1": 0.84375,
+          "exported_vs_integer_top1": 1.0,
+          "q16_vs_integer_top1": 1.0
+        },
+        {
+          "name": "val_w2",
+          "length": 96,
+          "qat_bpc": 2.164213168123101,
+          "exported_torch_bpc": 1.6015715818601208,
+          "integer_bpc": 1.6015714161597074,
+          "q16_bpc": 1.6010937273963821,
+          "qat_vs_integer_top1": 0.71875,
+          "exported_vs_integer_top1": 1.0,
+          "q16_vs_integer_top1": 1.0
+        },
+        {
+          "name": "val_w3",
+          "length": 96,
+          "qat_bpc": 2.212341481071153,
+          "exported_torch_bpc": 1.6442506245155846,
+          "integer_bpc": 1.6442506799587147,
+          "q16_bpc": 1.6447640163634252,
+          "qat_vs_integer_top1": 0.6666666666666666,
+          "exported_vs_integer_top1": 1.0,
+          "q16_vs_integer_top1": 0.9895833333333334
+        }
+      ]
     }
   },
   "fp_baseline": {
@@ -29,7 +85,7 @@
   "checkpoints": [
     {
       "name": "primary",
-      "path": "model/checkpoint",
+      "path": "/agent/repos/taalas-sim/model/checkpoint",
       "exported_nonzero_trits": 430398,
       "exported_sparsity": 0.34326477050781246,
       "train_meta": {
@@ -53,11 +109,15 @@
           "max_abs_logit": 8.085930887579856,
           "argmax_agree": 0.8125
         }
-      }
+      },
+      "model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "vocab_sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+      "vocab_itos": " etaohnisdrlymwu.gcpbf\nk,v\"'!jxz",
+      "train_meta_sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499"
     },
     {
       "name": "regression",
-      "path": "model/checkpoint_regression",
+      "path": "/agent/repos/taalas-sim/model/checkpoint_regression",
       "exported_nonzero_trits": 438947,
       "exported_sparsity": 0.3302200317382813,
       "train_meta": {
@@ -76,11 +136,15 @@
           "max_abs_logit": 0.040752897152025014,
           "argmax_agree": 1.0
         }
-      }
+      },
+      "model_sha256": "5fe9a0c0e2d3e84ce23a9d8fa49d2a81c37eae1541b1dad6231bb1e988eed274",
+      "vocab_sha256": "07e9366911261d2ad0606767fab4cf7f0b0d66a497cf63c545a3751857e93765",
+      "vocab_itos": "\n ,.AFRTabcdefghiklmnoprstuvwxyz",
+      "train_meta_sha256": "0e8bfaa275db8be4c1181b56de6919b1177fefece2c20c34bef81928a5aa22f9"
     },
     {
       "name": "sparse",
-      "path": "model/checkpoint_sparse",
+      "path": "/agent/repos/taalas-sim/model/checkpoint_sparse",
       "exported_nonzero_trits": 339896,
       "exported_sparsity": 0.48135986328125,
       "train_meta": {
@@ -93,9 +157,22 @@
         "ternary_weights": 655360,
         "ternary_nonzero": 339896,
         "expected_ternary_weights": 655360
-      }
+      },
+      "model_sha256": "cdf1978c7961111e2729db0a34358597653c4f4658a61eae3bf63505b757ae2f",
+      "vocab_sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+      "vocab_itos": " etaohnisdrlymwu.gcpbf\nk,v\"'!jxz",
+      "train_meta_sha256": "1809a8450ee31fd8ebbabc90ee13f33c3fae2a799c0e428750970745d5d94610"
     }
   ],
+  "export_diagnostic_summary": {
+    "live_qat_vs_integer_argmax": 0.71875,
+    "exported_torch_vs_integer_argmax": 1.0,
+    "first_divergent_stage": {
+      "stage": "b0_after_attn",
+      "max_abs": 1.0229983635089783,
+      "argmax_match": null
+    }
+  },
   "ternary_minus_fp_val_loss": 0.01838850975036621,
   "generations": [
     {

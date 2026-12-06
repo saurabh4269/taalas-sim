@@ -114,7 +114,29 @@ def greedy(model: TinyModel, prompt: str, vecs: list[list[int]], n_new: int) -> 
     return model.decode(ids)
 
 
-def expect(model: TinyModel, fixed: FixedModel, prompt: str, n_new: int, got: list[list[int]], name: str) -> None:
+def load_golden_vectors(name: str) -> list[list[int]] | None:
+    path = HERE / "test_vectors" / f"{name}.json"
+    if not path.is_file():
+        return None
+    import json
+
+    payload = json.loads(path.read_text())
+    return [list(map(int, row)) for row in payload["logits_q16"]]
+
+
+def expect(
+    model: TinyModel,
+    fixed: FixedModel,
+    prompt: str,
+    n_new: int,
+    got: list[list[int]],
+    name: str,
+    *,
+    golden_file: str | None = None,
+) -> None:
+    golden = load_golden_vectors(golden_file) if golden_file else None
+    if golden is not None:
+        check(name, got, golden)
     text, logits = fixed.run(prompt, n_new)
     check(name, got, logits)
     decoded = greedy(model, prompt, got, n_new)
@@ -143,10 +165,12 @@ def main() -> None:
     one, two = _smoke_tokens(model)
 
     # One process: two AXI prompts (load-state restart, KV left in place) then UART.
+    tok_one = model.encode(one)[0]
     session = (
-        f"AXI 0 {model.encode(one)[0]:02x}\n"
+        f"AXI 0 {tok_one:02x}\n"
         f"AXI 0 {''.join(f'{i:02x}' for i in model.encode(two))}\n"
-        f"UART 0 {model.encode(one)[0]:02x}\n"
+        f"UART 0 {tok_one:02x}\n"
+        f"UART 0 {tok_one:02x}\n"
         "QUIT\n"
     )
     proc = subprocess.run([str(BIN)], input=session, text=True, capture_output=True)
@@ -167,8 +191,8 @@ def main() -> None:
             cur.append(ln)
     if cur:
         blocks.append(cur)
-    if len(blocks) != 3:
-        raise SystemExit(f"expected 3 results, got {len(blocks)}\n{proc.stdout}")
+    if len(blocks) != 4:
+        raise SystemExit(f"expected 4 results, got {len(blocks)}\n{proc.stdout}")
 
     def parse(block: list[str]) -> list[list[int]]:
         nvec = int(block[0].split()[2])
@@ -179,6 +203,20 @@ def main() -> None:
     expect(model, fixed, one, 0, parse(blocks[0]), f"AXI {one!r}")
     expect(model, fixed, two, 0, parse(blocks[1]), f"AXI {two!r}")
     expect(model, fixed, one, 0, parse(blocks[2]), f"UART {one!r}")
+    expect(model, fixed, one, 0, parse(blocks[3]), f"UART rearm {one!r}")
+
+    golden_prompt = "once upon a time "
+    if all(c in model.stoi for c in golden_prompt):
+        _cyc, got = run("AXI", 0, model.encode(golden_prompt))
+        expect(
+            model,
+            fixed,
+            golden_prompt,
+            0,
+            got,
+            "AXI golden independent",
+            golden_file="primary_once_upon",
+        )
 
     from fpga.chip_prompts import chip_test_cases
 

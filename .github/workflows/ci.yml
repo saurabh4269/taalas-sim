@@ -22,7 +22,7 @@ jobs:
       - name: Reference tests
         run: |
           .venv/bin/python model/test_reference.py
-          .venv/bin/python model/test_logit_agreement.py
+          .venv/bin/python model/test_regression_golden.py
       - name: Regression checkpoint
         run: .venv/bin/python model/train.py --out model/checkpoint_regression --steps 80
       - name: Train (short smoke)
@@ -30,5 +30,12 @@ jobs:
           .venv/bin/python model/train_real.py --steps 120 --batch 8 --eval-every 60 \
             --train-chars 200000 --val-chars 40000 --sparse-steps 60 --sparse-l1 3e-4
           .venv/bin/python model/plot_training.py || true
+      - name: Golden vectors and metrics
+        run: |
+          .venv/bin/python model/val_windows.py
+          .venv/bin/python fpga/gen_test_vectors.py || true
+          .venv/bin/python model/test_logit_agreement.py
       - name: Compile and bit-exact RTL
-        run: .venv/bin/python model/test_rtl_logit_match.py
+        run: |
+          .venv/bin/python fpga/gen_test_vectors.py
+          .venv/bin/python model/test_rtl_logit_match.py

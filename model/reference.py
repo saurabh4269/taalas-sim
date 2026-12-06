@@ -92,17 +92,10 @@ def signed_mvm(weights: np.ndarray, activation: np.ndarray, *, check_int16: bool
 
 
 def act_quant(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Per-token symmetric int8, clamped to [-127, 127].
+    """Per-token symmetric int8; shared rule in ``model.quant``."""
+    from model.quant import act_quant_np
 
-    Scale is ``127 / absmax``. The clamp drops the single code -128 so the
-    negative pass stays inside the int16 accumulator bound.
-    """
-    x = np.asarray(x, dtype=np.float64)
-    amax = np.max(np.abs(x), axis=-1, keepdims=True)
-    amax = np.maximum(amax, 1e-5)
-    scale = ACT_MAX / amax
-    q = np.clip(np.rint(x * scale), -ACT_MAX, ACT_MAX).astype(np.int32)
-    return q, scale
+    return act_quant_np(x)
 
 
 def rms_norm(x: np.ndarray, weight: np.ndarray, eps: float) -> np.ndarray:

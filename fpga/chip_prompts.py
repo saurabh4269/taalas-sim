@@ -24,6 +24,21 @@ def chip_test_cases(model: TinyModel) -> list[tuple[str, int]]:
         ("once upon a time", 16),
         (_fold(model, "the little girl went"), 8),
     ]
+    if len(letters) >= 2:
+        unit = one + space
+        for n_char in (159, 160):
+            if n_char > T_MAX:
+                continue
+            reps = (n_char + len(unit) - 1) // len(unit)
+            long_p = (unit * reps)[:n_char]
+            if len(long_p) != n_char:
+                continue
+            try:
+                if len(model.encode(long_p)) != n_char:
+                    continue
+            except ValueError:
+                continue
+            cases.append((long_p, 0))
     if len(letters) >= 3:
         long_p = (one + space) * 30 + one
         if len(long_p) <= min(127, T_MAX - 1):
