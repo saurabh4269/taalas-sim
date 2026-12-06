@@ -42,7 +42,7 @@ docker build -f docker/Dockerfile --target quick -t taalas-sim-quick .
 docker run --rm taalas-sim-quick make artifact-quick
 ```
 
-GitHub Actions workflow `.github/workflows/artifact.yml` builds the `quick` image with cache and runs the same target.
+GitHub Actions workflow `.github/workflows/artifact.yml` runs `make artifact-quick` on the runner (Verilator needs disk for 28 grid sims) and separately builds the Docker `quick` image with cache for reproducibility smoke.
 
 ## Reproduction entry points
 

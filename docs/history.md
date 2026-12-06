@@ -210,7 +210,7 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 
 ## Phase 19: FCCM artifact scaffolding (2026-12-06)
 
-- Added `flake.nix`, `toolchain/pins.json`, `docker/Dockerfile`, `.github/workflows/artifact.yml`, `make artifact-quick` / `make artifact-full`, `scripts/receipt_lib.py`, `scripts/decode_init.py`, `scripts/verify_receipts.py`, `scripts/archive_manifest.py`, and `docs/ARTIFACT.md` (ADR-038, L-43). Docker quick image installs `build-essential` for Verilator C++ sims.
+- Added `flake.nix`, `toolchain/pins.json`, `docker/Dockerfile`, `.github/workflows/artifact.yml`, `make artifact-quick` / `make artifact-full`, `scripts/receipt_lib.py`, `scripts/decode_init.py`, `scripts/verify_receipts.py`, `scripts/archive_manifest.py`, and `docs/ARTIFACT.md` (ADR-038, L-43). CI runs `artifact-quick` on the runner; Docker `quick` image is build-smoke only (28 Verilator sims exhaust default container disk).
 - Shared LUT encode/decode in `fpga/lut_trit.py` (same 32-trit `LUT6_2` packing as `fpga/gen_model.py`).
 
 ## Phase 18: box queue, not run (2026-12-06)
