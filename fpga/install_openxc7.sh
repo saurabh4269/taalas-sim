@@ -49,9 +49,16 @@ if [ -z "$NIX_BIN" ] || [ "${NIX_BIN#/}" = "$NIX_BIN" ]; then
   echo "nix not found as an absolute path (sudo's secure_path does not include it)" >&2
   exit 1
 fi
-# Call that absolute path. `sudo nix` fails with "nix: command not found".
+# Call that absolute path. `sudo nix` fails with "nix: command not found"
+# because sudo's secure_path does not include it. Single-user Nix (this box
+# has systemd offline, so a daemon install will not start) should be invoked
+# directly with NIX_NO_SUDO=1.
 nix_cmd() {
-  sudo --preserve-env=PATH,NIX_CONFIG,GITHUB_TOKEN,HOME "$NIX_BIN" "$@"
+  if [ "${NIX_NO_SUDO:-0}" = 1 ]; then
+    "$NIX_BIN" "$@"
+  else
+    sudo --preserve-env=PATH,NIX_CONFIG,GITHUB_TOKEN,HOME "$NIX_BIN" "$@"
+  fi
 }
 
 echo "flake: $FLAKE"
@@ -102,7 +109,7 @@ for cand in \
   "$CHIPDB_DIR/xc7a200tsbg484.bin" \
   "$CHIPDB_DIR/xc7a200tsbg484-1.bin"
 do
-  if [ -e "$cand" ]; then CHIPDB=$(readlink -f "$cand"); break; fi
+  if [ -e "$cand" ]; then CHIPDB=$cand; break; fi
 done
 if [ -z "${CHIPDB:-}" ]; then
   echo "no xc7a200t chipdb (fbg676 or sbg484) under $CHIPDB_DIR" >&2

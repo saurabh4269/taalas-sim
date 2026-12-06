@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# One-at-a-time 200T box queue (written after the 6 Dec 2026 box reset).
+#   nohup setsid nice -n 19 bash fpga/box_queue/run_reset_queue.sh > runs/fpga/full/queue.out 2>&1 &
+# Jobs, strictly in order, never two at once (flock):
+#   1. storage_width : fpga/box_queue/run_storage_width.sh (20 OOC corners)
+#   2. pack_factorial: run_pack_matrix.sh corners, then analyze_pack_factorial.py
+#   3. nexys_sbg484  : INIT gate, then full chip_top_nexys_video place, route
+# Watcher contract: logs/fpga_driver.pid (this script's PID), runs/fpga/full/build.pid,
+# runs/fpga/full/status.log, runs/fpga/full/nextpnr-route.log (symlink to the live
+# route log once job 3 routes). No tool is started with runs/fpga/full in its
+# command line; the old guard stays valid. The pre-reset FBG676 route lives in
+# runs/fpga/full_fbg676_pretinystories/ and is never written.
+set -u
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$ROOT"
+FULL=$ROOT/runs/fpga/full
+mkdir -p "$FULL" "$ROOT/logs" "$ROOT/runs/box_queue" "$ROOT/results"
+STATUS=$FULL/status.log
+exec 9>"$ROOT/runs/box_queue/queue.lock"
+if ! flock -n 9; then echo "another queue holds the lock" >&2; exit 2; fi
+echo $$ > "$ROOT/logs/fpga_driver.pid"
+echo $$ > "$FULL/build.pid"
+if [ -z "${PYTHON:-}" ] || [ ! -x "${PYTHON:-}" ]; then
+  for cand in /workspace/taalas-research/venv-sim/bin/python \
+      "$ROOT/.venv/bin/python" \
+      "$(command -v python3 || true)"; do
+    if [ -n "$cand" ] && [ -x "$cand" ]; then
+      export PYTHON=$cand
+      break
+    fi
+  done
+fi
+if [ -z "${PYTHON:-}" ] || [ ! -x "${PYTHON:-}" ]; then
+  echo "no python interpreter" >&2
+  exit 1
+fi
+log() { echo "$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S') $*" >> "$STATUS"; }
+# shellcheck disable=SC1091
+. "$ROOT/env/openxc7.sh"
+# Yosys 0.71 (nixpkgs; sv-elab/read_slang built in). /workspace/taalas-research/yosys-nix
+# is a gc root: nix build --out-link /workspace/taalas-research/yosys-nix nixpkgs#yosys
+YOSYS_NIX=${YOSYS_NIX:-/workspace/taalas-research/yosys-nix}
+export PATH=$YOSYS_NIX/bin:$PATH
+export YOSYS_XILINX_CELLS=$YOSYS_NIX/share/yosys/xilinx/cells_sim.v
+# env/openxc7.sh defaults CHIPDB to FBG676 when that file is listed first.
+# Nexys Video is XC7A200T-1SBG484C; override to the package-named SBG484 db (L-29).
+if [ -n "${ARTIX7_CHIPDB:-}" ]; then
+  for cand in "$ARTIX7_CHIPDB/xc7a200tsbg484.bin" "$ARTIX7_CHIPDB/xc7a200tsbg484-1.bin"; do
+    if [ -e "$cand" ]; then
+      export CHIPDB=$cand
+      break
+    fi
+  done
+fi
+if [ -z "${CHIPDB:-}" ] || [ ! -f "$CHIPDB" ]; then
+  echo "missing CHIPDB (need a package-named xc7a200tsbg484*.bin)" >&2
+  exit 1
+fi
+CAP_STORAGE=${CAP_STORAGE:-4h}; CAP_PACK=${CAP_PACK:-90m}; CAP_PLACE=${CAP_PLACE:-8h}; CAP_ROUTE=${CAP_ROUTE:-30h}
+log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx)"
+run() { # run NAME CAP CMD...
+  local name=$1 cap=$2; shift 2
+  log "job=$name start cap=$cap free=$(free -m | awk '/Mem:/{print $7}')MB_avail"
+  timeout -k 60 "$cap" "$@" >> "$ROOT/logs/queue_$name.log" 2>&1
+  local rc=$?
+  log "job=$name exit=$rc"
+  return $rc
+}
+# Job 1
+run storage_width "$CAP_STORAGE" bash fpga/box_queue/run_storage_width.sh
+# Job 2
+for c in rom_vcc rom_literal weightless_seq weightless_combo seq_vcc seq_literal combo_vcc combo_literal; do
+  run "pack_$c" "$CAP_PACK" sh fpga/box_queue/run_pack_matrix.sh "$c"
+  [ $? -eq 2 ] && { log "pack matrix refused (guard); stopping job 2"; break; }
+done
+run pack_analyze 30m "$PYTHON" fpga/box_queue/analyze_pack_factorial.py
+# Job 3: Nexys Video SBG484, TinyStories weights, behind the INIT gate
+log "job=nexys_sbg484 INIT gate on fpga/gen/weight_rom_lut.sv"
+if ! sh fpga/bitstream_init_gate.sh --lut fpga/gen/weight_rom_lut.sv >> "$ROOT/logs/queue_nexys_gate.log" 2>&1; then
+  log "job=nexys_sbg484 REFUSED: INIT gate mismatch (stale weight ROM)"; exit 3
+fi
+export NEXYS_PNR_ONLY=1
+NX=$ROOT/runs/box_queue/nexys_video
+run nexys_place "$CAP_PLACE" sh fpga/box_queue/run_nexys_video.sh place || { log "nexys place failed"; exit 4; }
+if ! sh fpga/bitstream_init_gate.sh --json "$NX/chip.json" >> "$ROOT/logs/queue_nexys_gate.log" 2>&1; then
+  log "job=nexys_sbg484 REFUSED before route: synthesized INIT does not match checkpoint"; exit 3
+fi
+ln -sfn "$NX/nextpnr-route.log" "$FULL/nextpnr-route.log"
+ln -sfn "$NX/nextpnr-place.log" "$FULL/nextpnr-place.log"
+( while sleep 300; do pgrep -f "nextpnr-xilinx.*nexys_video" >/dev/null && log "nextpnr still running stage=route placer=static router=router2 target=xc7a200tsbg484 (TinyStories ead5edb)"; done ) &
+HB=$!
+run nexys_route "$CAP_ROUTE" sh fpga/box_queue/run_nexys_video.sh route
+rc=$?
+kill $HB 2>/dev/null
+log "queue done route_exit=$rc"

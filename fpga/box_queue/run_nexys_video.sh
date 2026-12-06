@@ -17,7 +17,12 @@ OUT=$ROOT/runs/box_queue/nexys_video
 # shellcheck disable=SC1091
 . "$HERE/guard.sh"
 box_queue_guard "$OUT"
-if ! sh "$HERE/check_nexys_smoke_gate.sh"; then
+# NEXYS_PNR_ONLY=1 skips the board-smoke gate for place-and-route only. P&R
+# programs nothing. Bitstream packing and programming stay behind that gate
+# and behind bitstream_init_gate.sh. The skip is logged so receipts show it.
+if [ "${NEXYS_PNR_ONLY:-0}" = 1 ]; then
+  echo "NEXYS_PNR_ONLY=1: smoke gate skipped for P&R only (no bitstream, no programming)" >&2
+elif ! sh "$HERE/check_nexys_smoke_gate.sh"; then
   echo "refusing full Nexys P&R until bringup smoke gate passes" >&2
   exit 3
 fi
