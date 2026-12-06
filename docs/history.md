@@ -140,3 +140,10 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - One signed 128×256 matmul is 3,328 cycles and 11.67 µJ on the `proj3r` controller, ROM off the die. The 28 projections are 92,160 cycles, 271.3 tok/s at 25 MHz. Attention is not in that count. No target has a measured full-token rate.
 - The FPGA top takes 792,993 cycles for one prompt token at vocabulary 32. Artix tokens/s stays empty because there is no routed fmax. A figure of 36.8 tok/s from the 29.22 MHz pre-route estimate is stored as not a result.
 - The 2B and 8B rows reuse this model's cycles per weight on one controller. That is a projection. Ankhdjet's own 2B estimate (13,981 mm², 183,318 tok/s at an ideal 200 MHz) is stored beside it and is not mixed into it. A pitch-squared scale uses SKY130 met1 at 0.34 µm and the ASAP7 predictive M1 pitch of 36 nm.
+
+## Phase 15: the I5 tie, measured on four cells (2026-12-06)
+
+- Four `LUT6_2` cells were synthesized with Yosys 0.33 and packed with nextpnr 1.0.0. A kept VCC and a literal `1'b1` both split all four cells and both report SLICE_LUTX 10 (`results/pack_study.json`, L-39, ADR-034).
+- The archived full-chip packs (281,221 and 100,787) both report 20,480 splits. The divider change and the VCC change are one commit. The full-chip 2×2 was not started. nextpnr is routing `runs/fpga/full`.
+- After that process exits: `fpga/pack_study/run_study.sh rom`, then `mem`, then `chip`. `rom` is the 20,480-cell ROM. `mem` is distributed ROM versus block RAM of the same weight image. `chip` is the 2×2. The script exits if a tool is still using `runs/fpga/full`.
+- The preprint no longer calls `proj3r` a signoff of a weight-bearing die. `make -C paper anon` drops the author block.

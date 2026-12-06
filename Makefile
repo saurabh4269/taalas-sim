@@ -22,6 +22,7 @@ test:
 	$(PYTHON) model/test_reference.py
 	$(PYTHON) physical/test_hier.py
 	$(PYTHON) eval/test_efficiency.py
+	$(PYTHON) eval/test_pack_study.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py
@@ -50,6 +51,10 @@ fpga-test:
 
 # Training, compile, bit-exact sim, and the tiny-model estimate.
 all-light: test train compile sim estimate
+
+# Python checks only. Does not start Yosys, nextpnr, or OpenROAD.
+reproduce: test
+	@echo "EDA flows are not in this target. See docs/artifact.md."
 
 # The EDA box: everything above, the 2B block, and place-and-route.
 box: all-light estimate-bitnet compile-bitnet physical

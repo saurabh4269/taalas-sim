@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06 15:58 IST** (efficiency file records RTL cycles and OpenROAD power; full-model tokens/s still open; Artix route still open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06 16:18 IST** (four-LUT I5 pack measured; full-chip 2x2 waiting on the Artix route; Artix fmax still open; update this line on every change, see [../AGENTS.md](../AGENTS.md)).
 
 ## One-line summary
 
@@ -16,6 +16,7 @@ ASIC (SKY130, `proj_ctrl`) is final and signoff-clean (`proj3r`). ECP5 FPGA bloc
 | `proj_ctrl` `proj3r` | **final** | max-cap 0; max-slew 7,123 at worst ss corner (13 at tt), recorded as a warning; setup +4.38 ns ss; DRC/LVS/antenna 0; GDS `results/proj_ctrl_proj3r.png`, metrics `results/physical_proj_proj3r.json` |
 | Whole model P&R | **not run** | 28 controllers do not fit a 15 GB machine ([L-36](lessons-learned.md), [ADR-031](decisions.md)). ROM-only LEF abutment is 1.7105 mm², 383,137 weights/mm², zero channel, labelled extrapolated in `results/hier_extrapolation.json`. The cloud VM probe (`results/hier_status.json`) had no OpenROAD and no sky130 PDK, so place-and-route did not start. Box command is in [asic-flow.md](asic-flow.md) |
 | Tokens/s, energy/token | **partial** | `make efficiency` writes `results/efficiency.json`. One signed gate matmul is 3,328 RTL cycles and 11.67 µJ at the 40 ns / 87.7 mW controller (ROM off the die). A full-model token rate is not measured on any target ([L-37](lessons-learned.md), [ADR-032](decisions.md), [efficiency.md](efficiency.md)) |
+| Packing 2×2 | **partial** | Four LUT6_2 cells: kept VCC and literal `1'b1` both pack to SLICE_LUTX 10, with all four cells split (`results/pack_study.json`). The full-chip 2×2 is not run while nextpnr is on `runs/fpga/full` ([L-39](lessons-learned.md), [ADR-034](decisions.md)) |
 
 ## FPGA
 

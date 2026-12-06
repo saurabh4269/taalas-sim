@@ -88,7 +88,7 @@ def block_diagram(path):
         0.70,
         0.32,
         0.26,
-        "SKY130 signoff\ntile: mask on the die\nslice, proj_ctrl:\nROM is a port",
+        "SKY130 routed layouts\ntile: mask on the die\nslice, proj_ctrl:\nROM is a port",
         asic,
     )
     box(
@@ -189,9 +189,29 @@ def utilization(path):
     plt.close(fig)
 
 
+def dataflow(path):
+    """One trit, three places it can live. Not a micrograph."""
+    fig, ax = plt.subplots(figsize=(7.16, 2.55))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    cols = [
+        (0.02, "#e7f0e4", "SKY130 proj_ctrl\nROM is a port\nprecharge and bitlines\nare not in this die"),
+        (0.35, "#f6e6d4", "ECP5 block\nLUT constants\nemulate the bitlines\nrow-shifted gate ROM"),
+        (0.68, "#d9e4f0", "Artix-7 chip_core\nLUT6_2 row, then a mux\none signed add per clock\nQ16.16 around it"),
+    ]
+    for x, color, text in cols:
+        box(ax, x, 0.18, 0.30, 0.64, text, color)
+    ax.text(0.5, 0.08, "Same checkpoint. Three netlists. None of these boxes is a token rate.", ha="center", va="center", fontsize=8)
+    fig.tight_layout(pad=0.15)
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     block_diagram(OUT / "block.pdf")
     utilization(OUT / "util.pdf")
+    dataflow(OUT / "dataflow.pdf")
 
 
 if __name__ == "__main__":
