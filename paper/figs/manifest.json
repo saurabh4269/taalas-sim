@@ -1,0 +1,14 @@
+{
+  "label": "generated",
+  "figures": [
+    "block.pdf",
+    "dataflow.pdf",
+    "util.pdf",
+    "crossover.pdf",
+    "scaling.pdf",
+    "val_loss.pdf",
+    "val_perplexity.pdf"
+  ],
+  "measured_receipts": 0,
+  "storage_model": "/agent/repos/taalas-sim/results/storage_model.json"
+}

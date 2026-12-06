@@ -43,6 +43,7 @@ ternary neural networks, mask ROM, SKY130, FPGA, open-source EDA
 \end{IEEEkeywords}
 
 \section{Introduction}
+% evidence-label: estimated
 
 Projection-weight traffic can limit low-batch decode when weights are
 fetched from a separate memory. A mask ROM or an FPGA configuration can
@@ -155,6 +156,7 @@ SKY130 and ECP5 blocks, Artix-7 pack and place & No measured full-model throughp
 \end{table*}
 
 \section{Architecture}
+% evidence-label: architectural
 
 Each layer has $Q$, $K$, $V$, and $O$ projections of $128\times128$,
 gate and up projections of $128\times256$, and a down projection of
@@ -215,14 +217,13 @@ interface.
 
 \begin{figure}[t]
 \centering
-\fbox{\parbox[c][1.2in][c]{0.95\linewidth}{\centering
-\textbf{Fig.~A (planned).} Out-of-context LUT vs BRAM vs distributed ROM\\
-area or \texttt{SLICE\_LUTX} vs read width $P$ at matched latency.}}
-\caption{Crossover sketch: when LUT-resident projection weights beat initialized BRAM on XC7A200T as a function of $P$. Points from box queue step~(j); not yet filled.}
+\includegraphics[width=0.98\linewidth]{figs/crossover.pdf}
+\caption{Estimated analytical LUT site cost vs read width~$P$ for one macro (2{,}048 trits) from \texttt{eval/storage\_model.py} (dotted, estimated). Measured \texttt{SLICE\_LUTX} from box queue step~(j) receipts under \texttt{results/p\_storage\_*.json} appear as markers when present (measured). Pre-route pack receipts falsify the model; not a routed fmax claim.}
 \label{fig:crossover}
 \end{figure}
 
 \section{ASIC flow and results}
+% evidence-label: archived
 
 LibreLane 3.0.3 drives the SKY130A flow with the high-density
 standard-cell library.\footnote{\href{https://github.com/librelane/librelane}{LibreLane} and \href{https://skywater-pdk.readthedocs.io/}{SkyWater open PDK}.} Table~\ref{tab:asic} lists the archived routed
@@ -285,6 +286,7 @@ projection weights, peripherals, KV, attention, and overhead, with the
 vocabulary head external. Each area is a model-dependent estimate.
 
 \section{FPGA results}
+% evidence-label: archived
 
 \subsection{ECP5 block implementations}
 
@@ -358,6 +360,7 @@ reports four splits and ten \texttt{SLICE\_LUTX} cells for each tie. The full-ch
 \end{figure*}
 
 \section{Observed routing outcomes}
+% evidence-label: archived
 
 The first full-model HeAP attempt printed a per-cell placement-attempt
 cap of 2{,}147{,}483{,}646. The archived process was terminated about
@@ -376,7 +379,7 @@ unverified. The sampled iterations differ between the two designs, and
 intermediate layer counts remain untested in this series.
 
 \begin{table}[t]
-\caption{Logged router2 overused wires for the concurrent static runs with a configured 10\,h cap. Blanks indicate unrecorded samples.}
+\caption{Measured logged router2 overused wires for the concurrent static runs with a configured 10\,h cap. Blanks indicate unrecorded samples.}
 \label{tab:route}
 \centering
 \scriptsize
@@ -464,6 +467,7 @@ logs. A complete archived-run manifest and a blinded artifact remain
 pending.
 
 \section{Limitations and conclusion}
+% evidence-label: archived
 
 The experiments establish behavioral grid correctness on bounded tests,
 one weight-bearing SKY130 tile layout, three ECP5 block bitstreams with
