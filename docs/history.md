@@ -115,3 +115,15 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - The full model placed; pre-route estimate 29.22 MHz. Overuse 203134, 92862, 39858 at iters 1–3. Cap at 08:06 IST. No bitstream. Logs kept as `runs/fpga/full/nextpnr_10h_cap.log` and `status_10h_cap.log`. Counts in `results/fpga_slice1_static_10h.json` and `results/fpga_full_static_10h.json` (L-33).
 - 08:13 IST: the full model was relaunched alone with `PN_TIMEOUT=40h` and is placing again. That job is left running.
 - `ROUTER` selects `router1` or `router2`. The 10 h runs did not pass `--router`; the Xilinx default is router2. `STAGE=place` writes `chip_placed.json`. `STAGE=route` routes it with `--no-pack --no-place` and does not rebuild the measured delay matrix. `CLK_NS` overrides the 11.111 ns clock for one run. The two pre-route estimates match, so the critical path is the shared controller. This nextpnr has no pblock. The slice rerun uses `CLK_NS=40` (25 MHz), under the 29.28 MHz estimate (ADR-028).
+
+## Phase 11: preprint (2026-12-06)
+
+- `paper/main.tex` is an IEEEtran preprint. `make -C paper` writes `paper/main.pdf`. Figures come from `paper/figs/make_figs.py`, which reads `results/*.json`.
+- The literature notes are `paper/related_work_notes.md`. The preprint does not claim Ankhdjet's compiler, a full-model ASIC, or an Artix bitstream (ADR-029, L-34). Routed Artix fmax and the bitstream are marked TODO. The full-model build was still routing when this was written.
+- A GitHub Actions job builds the PDF when `paper/` changes.
+
+## Phase 12: Scite closest works in the preprint (2026-12-06)
+
+- `main` (PR #5, `32f5a10`) added `paper/related_work_scite.md` and `paper/refs_scite.bib` (45 works, DOIs resolved by Scite). That history was merged into the preprint branch before the prose change.
+- `paper/main.tex` and `paper/refs.bib` now cite the closest works that the first draft lacked: TOM; DCiROM, DSC-ROM, SPIDER, and the A-SSCC QLC CiROM; PENSA, TerEffic, and TeLLMe v2; PolyLUT; and Table-Lookup MAC (ADR-030, L-35).
+- The preprint still does not claim Ankhdjet's compiler, a whole-model ASIC place-and-route, or an Artix-7 post-route fmax. Those two Artix results stay as TODO marks. The full-model build was still routing.
