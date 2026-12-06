@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (UART vector-count fix ADR-037/L-43, Nexys Video scaffold ADR-038, round-3 paper/review; PR #14 pending merge; Artix route open; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (host `taalas_board.sh` mock CI, ROM integrity, Nexys bring-up ADR-039; Artix route open; see [../AGENTS.md](../AGENTS.md)).
 
 ## Model quality (TinyStories)
 

@@ -17,6 +17,7 @@ module uart_axis #(
     output logic               s_tlast,
     input  logic               s_tready,
     output logic [7:0]         n_new_q,
+    output logic               transaction_idle,
     input  logic signed [31:0] m_tdata,
     input  logic               m_tvalid,
     input  logic               m_tlast,
@@ -123,6 +124,7 @@ module uart_axis #(
         end
     end
     assign tx_ready = (tx_st == T_IDLE) && !tx_send;
+    assign transaction_idle = (wst == W_A5) && (rx_st == R_IDLE) && !tx_busy;
 
     typedef enum logic [3:0] {
         W_A5, W_NN, W_NP, W_TOK, W_ACK, W_LOG, W_TX0, W_TX1, W_TX2

@@ -166,6 +166,11 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - Nexys Video constraints, top, box queue (g), host smoke script, Vivado Tcl (ADR-038).
 - Paper contribution reframe and related-work citations; `paper/review_codex_round3.md`.
 
+## Phase 20: Prior-work host tools and ROM checks (2026-12-06)
+
+- `chip_uart_host.py` / `taalas_board.sh`: mock-test, benchmark split, frozen JSON goldens (ADR-039).
+- `rom_integrity.py`, Nexys `nexys_bringup_top`, `parse_bel.py`, `docs/third-party-licenses.md`.
+
 ## Phase 17: TinyStories training, checkpoint sensitivity (2026-12-06)
 
 - Trained the fixed-shape BitNet model on a TinyStories stream (`model/train_real.py`). Primary export `model/checkpoint/`; toy memorization in `model/checkpoint_regression/`; sparse alternate `model/checkpoint_sparse/`. Metrics in `results/model_accuracy.json`. Codex review items 6 and 10 (`paper/review_codex.md`).

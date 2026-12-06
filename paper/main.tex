@@ -116,8 +116,15 @@ binary networks into LUT fabric~\cite{bitlogic}. Open repositories
 gateGPT, ZyboGPT, and Baked-Weights synthesize transformer weights into
 LUT or constant structures on Xilinx boards~\cite{gategpt,zybogpt,bakedweights}.
 Geens et al.\ generate LUT datapaths for 1.58-bit matrix
-multiplication~\cite{geens}. Our mapper uses each \texttt{LUT6\_2} as an
-addressed ROM row and performs accumulation separately.
+multiplication~\cite{geens}. gateGPT and ZyboGPT are close precedents
+that map small character transformers onto Xilinx boards; ZyboGPT stores
+weights in BRAM, whereas gateGPT reported LUT synthesis on Virtex-5
+(unverified here)~\cite{gategpt,zybogpt}. The question we pursue is when
+explicit ternary \texttt{LUT6\_2} initialization beats inferred
+distributed ROM or initialized BRAM on the \emph{same} device at
+matched read latency, and where selector logic or BRAM pressure reverses
+that ordering. Our mapper uses each \texttt{LUT6\_2} as an addressed ROM
+row and performs accumulation separately.
 
 We use BitNet b1.58-style ternary weight and int8 activation
 quantization~\cite{bitnet}. TENET studies sparsity-aware LUT-centric

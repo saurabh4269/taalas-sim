@@ -208,6 +208,7 @@ int main(int argc, char** argv) {
                 t->uart_sel = 1;
                 t->uart_rx = 1;
                 t->m_axis_tready = 0;
+                for (int i = 0; i < kClks * 24; ++i) tick(t);
             }
             uint64_t cycles = 0;
             send_byte(t, 0xA5);

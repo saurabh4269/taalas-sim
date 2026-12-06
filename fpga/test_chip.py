@@ -171,6 +171,7 @@ def main() -> None:
         f"AXI 0 {''.join(f'{i:02x}' for i in model.encode(two))}\n"
         f"UART 0 {tok_one:02x}\n"
         f"UART 0 {tok_one:02x}\n"
+        f"UART 0 {tok_one:02x}\n"
         "QUIT\n"
     )
     proc = subprocess.run([str(BIN)], input=session, text=True, capture_output=True)
@@ -191,8 +192,8 @@ def main() -> None:
             cur.append(ln)
     if cur:
         blocks.append(cur)
-    if len(blocks) != 4:
-        raise SystemExit(f"expected 4 results, got {len(blocks)}\n{proc.stdout}")
+    if len(blocks) != 5:
+        raise SystemExit(f"expected 5 results, got {len(blocks)}\n{proc.stdout}")
 
     def parse(block: list[str]) -> list[list[int]]:
         nvec = int(block[0].split()[2])
@@ -203,7 +204,8 @@ def main() -> None:
     expect(model, fixed, one, 0, parse(blocks[0]), f"AXI {one!r}")
     expect(model, fixed, two, 0, parse(blocks[1]), f"AXI {two!r}")
     expect(model, fixed, one, 0, parse(blocks[2]), f"UART {one!r}")
-    expect(model, fixed, one, 0, parse(blocks[3]), f"UART rearm no-reset {one!r}")
+    expect(model, fixed, one, 0, parse(blocks[3]), f"UART rearm no-reset #1 {one!r}")
+    expect(model, fixed, one, 0, parse(blocks[4]), f"UART rearm no-reset #2 {one!r}")
 
     # One UART request must stream every logit vector (not stop after lane 31).
     n_new_uart = 4

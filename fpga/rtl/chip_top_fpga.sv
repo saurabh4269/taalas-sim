@@ -29,6 +29,7 @@ module chip_top_fpga #(
     logic u_tvalid, u_tlast, u_tready_m;
     logic u_rst_n;
     wire s_axis_tready_core;
+    wire uart_idle;
 
     assign u_rst_n = rst_n & uart_sel;
 
@@ -42,6 +43,7 @@ module chip_top_fpga #(
         .s_tlast(u_tlast),
         .s_tready(s_axis_tready_core),
         .n_new_q(u_nnew),
+        .transaction_idle(uart_idle),
         .m_tdata(m_axis_tdata),
         .m_tvalid(m_axis_tvalid),
         .m_tlast(m_axis_tlast),

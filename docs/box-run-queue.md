@@ -49,7 +49,24 @@ fpga/box_queue/run_pack_matrix.sh weightless_seq
 fpga/box_queue/run_pack_matrix.sh weightless_combo
 ```
 
-Yosys on this machine may be 0.33. That does not replace the archived Yosys 0.62 counts 130,044 and 281,221.
+Yosys on this machine may be 0.33. That does not replace the archived Yosys 0.62 counts 130,044 and 281,221. The 281,221 → 100,787 drop changed **both** the restoring divider and the I5 tie in one commit; interpret it only together with corners in (b) and BEL summaries from `fpga/box_queue/parse_bel.py`:
+
+```bash
+python3 fpga/box_queue/parse_bel.py runs/box_queue/pack/seq_vcc/chip.json results/pack_seq_vcc_bel.json
+```
+
+Repeat per corner after a successful pack. (a) writes matched-latency LUT, distributed, and BRAM variants from the **same** `fpga/gen/weights.hex`; run `python3 fpga/rom_integrity.py` before each synth to catch zero-tied ROM macros.
+
+### (h) Nexys bring-up bitstream (Vivado)
+
+Smoke image before full `chip_top_nexys_video` route: heartbeat LED, UART banner/echo, ROM signature on LEDs. Optional board temperature via Vivado XADC ILA is **not** in-repo yet.
+
+```bash
+vivado -mode batch -source fpga/vivado/nexys_bringup.tcl
+openFPGALoader -b nexysVideo -f runs/fpga/nexys_bringup_vivado/nexys_bringup.bit
+```
+
+Full chip host flow: `fpga/host/taalas_board.sh mock-test` (CI) or `program` / `test` / `benchmark` on hardware.
 
 ### (c) One layer setting at a time
 
@@ -100,7 +117,9 @@ Digilent Nexys Video (`XC7A200T-1SBG484C`). Core at 25 MHz from the 100 MHz pin.
 ```bash
 fpga/box_queue/run_nexys_video.sh place
 fpga/box_queue/run_nexys_video.sh route
-fpga/host/nexys_video_smoke.sh
+fpga/host/taalas_board.sh mock-test
+openFPGALoader -b nexysVideo -f runs/fpga/nexys_video_vivado/nexys_video.bit
+fpga/host/taalas_board.sh test --repeats 2
 ```
 
 Host script logs wall time to `results/nexys_video_host.log`. Bitstream path defaults to `runs/fpga/nexys_video_vivado/nexys_video.bit` when Vivado is used.

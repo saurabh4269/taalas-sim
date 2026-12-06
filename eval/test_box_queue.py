@@ -98,7 +98,7 @@ def main() -> None:
     assert "create_generated_clock" in xdc
     assert "divide_by 4" in xdc
     uart = (ROOT / "fpga/rtl/uart_axis.sv").read_text()
-    assert "n_out_vecs" in uart and "vec_tlast" in uart
+    assert "n_out_vecs" in uart and "transaction_idle" in uart
     nexys = (ROOT / "fpga/rtl/chip_top_nexys_video.sv").read_text()
     assert "chip_top_nexys_video" in nexys and "CLKS_PER_BIT(217)" in nexys
 
@@ -122,6 +122,7 @@ def main() -> None:
         "run_ecp5_gate.sh real",
         "run_board.sh place",
         "run_nexys_video.sh place",
+        "parse_bel.py",
         "run_slice_probe.sh slice",
         "runs/fpga/full",
     ):
