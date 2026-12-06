@@ -1,14 +1,9 @@
 # Codex handoff: P-wide storage baseline (PR #16)
 
-Cloud agent merged a **prototype** only. **Codex box worker owns** all follow-on work on `codex/*` branches:
+PR #16 merged a **prototype** on `main` (`weight_storage_*_p.sv`, `eval/test_weight_storage_p.py`).
 
-- Extend `fpga/rtl/weight_storage_*_p.sv` and Verilator proofs (P=1/32/64+).
-- Box queue step **(j)**: 4 styles × 5 read widths, out-of-context pack recipes.
-- Divider×I5 pack factorial and BEL attribution (`parse_bel.py` rollups).
+**Follow-on (landed on `cursor/p-sweep-storage-9367` / ADR-044):** LUT6_2 emitter (`fpga/p_storage/emit.py`), four styles + `ternary_mac_p`, Verilator at P∈{1,8,32,64,128} (**simulated**, bit-exact vs integer reference), receipt writer (`fpga/p_storage/write_receipt.py` → `eval/receipts.py` on `main`), `fpga/box_queue/run_storage_width.sh`.
 
-Files on `main` from PR #16 (do not delete; extend in place or supersede in Codex PRs):
+**Box:** after `runs/fpga/full` is free, run step **(j)** yourself — not a separate Codex worker. Spec: [specs/p-sweep-storage.md](specs/p-sweep-storage.md).
 
-- `fpga/rtl/weight_storage_mem_p.sv`
-- `fpga/sim/weight_storage_tb.sv`, `eval/test_weight_storage_p.py` (CI may be re-enabled on Codex branches)
-
-Cloud agent will **not** implement pack-factorial or P-sweep scripts. Coordinate in [status.md](status.md#agent-work-split-coordinate-here).
+**Still separate queue items:** divider×I5 pack factorial (b), `parse_bel.py` rollups (other agents/docs).

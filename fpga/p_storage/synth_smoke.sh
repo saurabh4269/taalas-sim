@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# CI-sized out-of-context Yosys synth for one P-storage tile (macro 0).
+# Usage: fpga/p_storage/synth_smoke.sh [style] [P]
+# Writes results/p_storage_smoke_{style}_P{P}.json
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$ROOT"
+STYLE=${1:-lut}
+P=${2:-1}
+if [[ ! "$P" =~ ^[0-9]+$ ]]; then
+  echo "bad P" >&2
+  exit 2
+fi
+for s in lut dist bram const; do
+  if [[ "$STYLE" == "$s" ]]; then
+    break
+  fi
+done
+if [[ "$STYLE" != "$s" ]]; then
+  echo "style must be lut|dist|bram|const" >&2
+  exit 2
+fi
+PYTHON=${PYTHON:-python3}
+"$PYTHON" fpga/p_storage/emit.py --p "$P" --styles "$STYLE"
+OUT="runs/fpga/p_storage_smoke_${STYLE}_P${P}"
+mkdir -p "$OUT"
+TOP="p_storage_${STYLE}_P${P}"
+LOG="$OUT/yosys.log"
+cat >"$OUT/synth.ys" <<EOF
+read_verilog -sv -DWEIGHT_STORAGE_SLICE \\
+  fpga/rtl/lut6_trit_cell.sv \\
+  fpga/rtl/ternary_mac_p.sv \\
+  fpga/rtl/weight_storage_mem_p.sv \\
+  fpga/gen/p_storage/weight_lut_macro0.sv \\
+  fpga/gen/p_storage/weight_const_fold_P${P}.sv \\
+  fpga/gen/p_storage/top_${STYLE}_P${P}.sv
+hierarchy -check -top ${TOP}
+synth_xilinx -flatten -abc9 -family xc7
+stat -json
+EOF
+if ! command -v yosys >/dev/null; then
+  echo "skip smoke: no yosys"
+  exit 0
+fi
+set +e
+/usr/bin/time -o "$OUT/time.txt" yosys -l "$LOG" -s "$OUT/synth.ys" >"$OUT/stdout.log" 2>&1
+RC=$?
+set -e
+DEST="results/p_storage_smoke_${STYLE}_P${P}.json"
+"$PYTHON" fpga/p_storage/write_receipt.py \
+  --out-dir "$OUT" \
+  --dest "$DEST" \
+  --style "$STYLE" \
+  --p "$P" \
+  --routed false \
+  --exit-code "$RC"
+echo "wrote $DEST (exit $RC)"
+exit "$RC"
