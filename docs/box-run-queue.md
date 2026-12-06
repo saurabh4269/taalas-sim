@@ -1,0 +1,102 @@
+# Box run queue
+
+Run this after the nextpnr process on `runs/fpga/full` has exited. One step at a time, in a second worktree, so that directory is left as the archive of the route that was already running. Do not delete it. Do not start a second Yosys or nextpnr beside a step that is still running.
+
+```bash
+git worktree add /workspace/taalas-research/box-queue main
+cd /workspace/taalas-research/box-queue
+```
+
+Every EDA script exits immediately if a tool command line still contains `runs/fpga/full`. Every report JSON embeds `fpga/box_queue/manifest.py`: sha256 of the checkpoint, vocab, weight image, and `b0_gate` wmats when those files are present, plus the tool version strings and the process exit code. A missing file is `present: false`, not a guessed hash.
+
+The manifest itself does not start EDA. It can be refreshed before the queue:
+
+```bash
+python3 fpga/box_queue/manifest.py --write results/artifact_manifest.json
+```
+
+## Order
+
+The 40 ns clock in (a) and (c) is a timing constraint on that run. It is not the AC701 oscillator. The board wrapper in (e) divides the 90 MHz pin by 4 and runs the core at 22.5 MHz (44.444 ns). `q16_div` is eight restoring cycles plus the start cycle in the RTL; these steps do not re-simulate that.
+
+### (a) Latency-matched full core
+
+LUT6_2, distributed ROM, and block ROM all register `trit` and use `S_MVM_LAT`, so each weight is two core clocks. The weight image is the same file. The constraint is 40 ns.
+
+```bash
+fpga/box_queue/run_artix_rom.sh lut place
+fpga/box_queue/run_artix_rom.sh lut route
+fpga/box_queue/run_artix_rom.sh dist place
+fpga/box_queue/run_artix_rom.sh dist route
+fpga/box_queue/run_artix_rom.sh bram place
+fpga/box_queue/run_artix_rom.sh bram route
+```
+
+Reports: `results/artix_rom_lut.json`, `results/artix_rom_dist.json`, `results/artix_rom_bram.json`. Route keeps the clock stored at place. `CLK` on the route line would not retarget it, and these scripts do not pass a second period.
+
+### (b) Divider × I5, with controls
+
+Eight pack-only corners. `seq` is the current restoring divider. `combo` is `chip_core.sv` at `12ff2f3`. `vcc` and `literal` are the two I5 ties. `rom_*` is the ROM module alone. `weightless_*` ties the trit to 0. Each corner writes `pack.exit` and, when nextpnr emits it, paired-BEL and unique-site counts. A non-zero pack exit is the report's exit code.
+
+```bash
+fpga/box_queue/run_pack_matrix.sh seq_vcc
+fpga/box_queue/run_pack_matrix.sh seq_literal
+fpga/box_queue/run_pack_matrix.sh combo_vcc
+fpga/box_queue/run_pack_matrix.sh combo_literal
+fpga/box_queue/run_pack_matrix.sh rom_vcc
+fpga/box_queue/run_pack_matrix.sh rom_literal
+fpga/box_queue/run_pack_matrix.sh weightless_seq
+fpga/box_queue/run_pack_matrix.sh weightless_combo
+```
+
+Yosys on this machine may be 0.33. That does not replace the archived Yosys 0.62 counts 130,044 and 281,221.
+
+### (c) One layer setting at a time
+
+`fpga/box_queue/run_layers.sh list` prints the same order. Baseline is 1 layer, 40 ns, static placer, router2, place then route, `NEXTPNR_DEBUG=router`, 10 h cap. Layer 2, 3, and 4 repeat that baseline. The four runs after that change one knob on layer 1: clock 11.111 ns, router1, HeAP, or `STAGE=all` (the measured delay matrix, instead of place-then-route). Directories are `runs/fpga/boxq_*`. A 10 h exit is a censored run. The parser leaves per-iteration seconds, overuse, net class, and path endpoints null when the log does not contain them.
+
+```bash
+fpga/box_queue/run_layers.sh L1_base_place
+fpga/box_queue/run_layers.sh L1_base_route
+fpga/box_queue/run_layers.sh L2_base_place
+fpga/box_queue/run_layers.sh L2_base_route
+fpga/box_queue/run_layers.sh L3_base_place
+fpga/box_queue/run_layers.sh L3_base_route
+fpga/box_queue/run_layers.sh L4_base_place
+fpga/box_queue/run_layers.sh L4_base_route
+fpga/box_queue/run_layers.sh L1_clk11_place
+fpga/box_queue/run_layers.sh L1_clk11_route
+fpga/box_queue/run_layers.sh L1_router1_place
+fpga/box_queue/run_layers.sh L1_router1_route
+fpga/box_queue/run_layers.sh L1_heap_place
+fpga/box_queue/run_layers.sh L1_heap_route
+fpga/box_queue/run_layers.sh L1_matrix_all
+```
+
+`L4_*` sets `FPGA_RUN=boxq_L4_base`. It does not write `runs/fpga/full`.
+
+### (d) Trained b0_gate on ECP5, and a block ROM
+
+`fpga/gen_rom.py --real-gate` reads `runs/tiny/bundle/b0_gate/r*_c*.wmat` (2×8 chunks). The no-flag write remains the rolled `b0_down/r0_c0` proxy, which is the 54.5 MHz result in `results/fpga_proj.json`. These three runs use the pipelined controller and the 2-cycle bitline sample. They write `runs/box_queue/ecp5_*` and do not rewrite `fpga/gen`.
+
+```bash
+fpga/box_queue/run_ecp5_gate.sh real
+fpga/box_queue/run_ecp5_gate.sh roll
+fpga/box_queue/run_ecp5_gate.sh bram
+```
+
+### (e) Board clock
+
+`chip_top_fpga_board` clocks `chip_core` and `uart_axis_rearm` from `core_clk`. The pin stays at 11.111 ns in `fpga/constraints/chip_board.xdc`, with a generated clock divided by 4. The UART divisor is 195. After a word marked `m_tlast`, the parser returns to the header state. If nextpnr rejects `create_generated_clock`, keep that exit. Do not point the core at the pin to make the warning go away.
+
+```bash
+fpga/box_queue/run_board.sh place
+```
+
+### (f) One macro and its controller
+
+`physical/run_slice_probe.sh slice` is `physical/run_hier_box.sh slice` plus the same guard and a manifest. It is one 64×32 macro beside `slice_ctrl`. It does not place `b0_gate`. There is still no Liberty and no SPICE, so a placed black box is not an extracted bitline. `proj3r` remains the controller whose macro area is zero until `results/hier_slice.json` exists.
+
+```bash
+physical/run_slice_probe.sh slice
+```

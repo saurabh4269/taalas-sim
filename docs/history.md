@@ -164,3 +164,9 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 
 - Trained the fixed-shape BitNet model on a TinyStories stream (`model/train_real.py`). Primary export `model/checkpoint/`; toy memorization in `model/checkpoint_regression/`; sparse alternate `model/checkpoint_sparse/`. Metrics in `results/model_accuracy.json`. Codex review items 6 and 10 (`paper/review_codex.md`).
 - RTL CI expanded for multiple prompts and boundary lengths (`fpga/chip_prompts.py`, `model/test_rtl_logit_match.py`, ADR-035, L-40).
+
+## Phase 18: box queue, not run (2026-12-06)
+
+- `docs/box-run-queue.md` is the order for the latency-matched Artix ROM comparison, the divider × I5 pack matrix, the isolated 1/2/3/4-layer runs, the real 16-chunk ECP5 `b0_gate` plus a block ROM, the divided board clock, and the one-macro SKY130 probe (ADR-036, L-41).
+- None of those steps was started. The Artix route on `runs/fpga/full` was still alive. Each script exits if that command line is still present.
+- `fpga/gen_rom.py --real-gate` stitches `b0_gate`. The no-argument write is still the rolled proxy behind `results/fpga_proj.json`.

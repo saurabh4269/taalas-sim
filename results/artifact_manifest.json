@@ -1,0 +1,184 @@
+{
+  "manifest": {
+    "kind": "input manifest",
+    "host": "cursor",
+    "git_head": "da2d133d25ad5802ed9f07f6bde0e169b6e4e1d5",
+    "files": [
+      {
+        "path": "model/checkpoint/train_meta.json",
+        "sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499",
+        "bytes": 474,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/config.json",
+        "sha256": "5e68d4071b9e2782134f4fab2e691b79480195968a83323beec90314c2067f37",
+        "bytes": 415,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/vocab.json",
+        "sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "bytes": 47,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/model.safetensors",
+        "sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+        "bytes": 2653424,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_regression/train_meta.json",
+        "sha256": "0e8bfaa275db8be4c1181b56de6919b1177fefece2c20c34bef81928a5aa22f9",
+        "bytes": 324,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_regression/vocab.json",
+        "sha256": "07e9366911261d2ad0606767fab4cf7f0b0d66a497cf63c545a3751857e93765",
+        "bytes": 46,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_sparse/train_meta.json",
+        "sha256": "1809a8450ee31fd8ebbabc90ee13f33c3fae2a799c0e428750970745d5d94610",
+        "bytes": 280,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_sparse/vocab.json",
+        "sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "bytes": 47,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/weights.hex",
+        "sha256": "6d039996e047e79ff340d8aa4d3dcc74e400c2169c39a784060e65a73bfd05db",
+        "bytes": 1310720,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/weight_rom_lut.sv",
+        "sha256": "0edda8d3ac80d5206d9f9986b85a6071c899b52b2e18ceac31719c37b779b2ee",
+        "bytes": 3440179,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/const.svh",
+        "sha256": "88a6b895bcdaaa8a1a7fa80c67c2c153a0231ad0c493a64643dcf67d90cc94a5",
+        "bytes": 226,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c0.wmat",
+        "sha256": "19ba802bd405c9a9670937033f19bc06d378fde7d1fb2a21ae58993b0fa578bb",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c1.wmat",
+        "sha256": "cbe78256894a1567ac364bb9a4488771b3d16ca6d10fccd4ca489fce3a52343d",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c2.wmat",
+        "sha256": "7b4b8a20428df837d4b51ab03d629feaf35a26ea004f9ed7e0b356e168571307",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c3.wmat",
+        "sha256": "c3d195942d997ff65c5710efc8b0ee9106db9a3d755eb291e120c4aebb320882",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c4.wmat",
+        "sha256": "8c641e68604de2810fc931e40ebcf9071c015729461ce61e40f2d205d0cc6e7a",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c5.wmat",
+        "sha256": "47a70492d8df6efa0299512e3a40f3008262e92f15d9af4fc766045f31aa87ed",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c6.wmat",
+        "sha256": "c9bee9e2c6982be8e369dcd9679708f5e885754ef177017c0c26ffe2c34b266c",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c7.wmat",
+        "sha256": "0c3b91590f606e9a7ab180a7a19d95b2216a27a55297be0abbb58417ee8d1709",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c0.wmat",
+        "sha256": "11c6797c06d554d876c0ea328a08d298242c40d207937dc310e6371929e9ab4c",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c1.wmat",
+        "sha256": "6eeac656125b4da042214c8516601a4aee2e40e3ee5dcc99cace67efa5a57624",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c2.wmat",
+        "sha256": "bd8e7858625d9a5154c5740e58e570589fc9d274f267fb559dcc6f6bb27fd7bd",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c3.wmat",
+        "sha256": "63c41ebcec197bc935dc31046b6a52e1b8c7236087ba59ea4f28326f8c6c06a3",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c4.wmat",
+        "sha256": "0a3e416ef9774c5e69e05557d9ab566d84f455bce180c3ce8a89533b78618055",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c5.wmat",
+        "sha256": "0d423fea8dcf32395840a6f2370ed82a17810b11ca8fd79c7ab14a03ba2c8a02",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c6.wmat",
+        "sha256": "177272fef083f3aae01101f09996e95a0f5c63b93228575ae013031789b14054",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c7.wmat",
+        "sha256": "10bbe6088f16a6d3f68ec62f096088e446f88c895dd3bfc6cdebcd0ff6b60d7e",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_down/r0_c0.wmat",
+        "sha256": "6b2797d626cab8460e0eaca9cba4c67f258e6af3b70bfc82bbd1e59b6da1917c",
+        "bytes": 2112,
+        "present": true
+      }
+    ],
+    "tools": {
+      "yosys": "Yosys 0.33 (git sha1 2584903a060)",
+      "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+      "nextpnr_ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version 0.6-3build5)"
+    }
+  },
+  "exit_code": null,
+  "evidence": "not run"
+}
