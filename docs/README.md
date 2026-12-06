@@ -5,6 +5,8 @@ Start with [../AGENTS.md](../AGENTS.md) (rules, including the mandatory docs upk
 | Doc | Read it for |
 |---|---|
 | [status.md](status.md) | Current state of every flow, open items, next steps |
+| [box-toolchain-restore.md](box-toolchain-restore.md) | How to rebuild Nix, openXC7, Yosys, venv-fasm, and swap after a box replace |
+| [box-run-queue.md](box-run-queue.md) | One-at-a-time 200T FPGA queue on the box |
 | [history.md](history.md) | Dated timeline, including Phase 0 research (why Ankhdjet, kev-gpt, MiniTaalas, OpenTaalas) |
 | [architecture.md](architecture.md) | Model, mask ROM, module hierarchy, LUT6_2 packing, IO, mapping to Taalas |
 | [asic-flow.md](asic-flow.md) | SKY130 / LibreLane flow, env, commands, table of every ASIC run |

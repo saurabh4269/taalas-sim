@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run fasm2frames with the box Python 3.12 venv only for this process.
+# Do not source this file, and do not export its PYTHONPATH into the parent
+# shell: a 3.12 venv on the global PYTHONPATH makes system Python 3.13 import
+# a 3.12 numpy and fail.
+set -euo pipefail
+VENV=${VENV_FASM:-/workspace/taalas-research/venv-fasm}
+PY=$VENV/bin/python
+if [ ! -x "$PY" ]; then
+  echo "fasm2frames-wrap: missing $PY (run fpga/restore_box_toolchain.sh)" >&2
+  exit 1
+fi
+# Prefer the venv's console script when present; otherwise "python -m".
+if [ -x "$VENV/bin/fasm2frames" ]; then
+  exec "$VENV/bin/fasm2frames" "$@"
+fi
+exec "$PY" -m fasm2frames "$@"
