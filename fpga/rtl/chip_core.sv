@@ -32,6 +32,15 @@ module chip_core (
     `include "const.svh"
     `include "q16_funcs.svh"
 
+    // Unset, this is the 4-layer model the token test checks. The slice
+    // flow defines FPGA_LAYERS (1 or 2) and ships a ROM with only those
+    // layers' macros. A slice bitstream is not the 4-layer result.
+`ifdef FPGA_LAYERS
+    localparam int NLAY = `FPGA_LAYERS;
+`else
+    localparam int NLAY = 4;
+`endif
+
     typedef enum logic [5:0] {
         S_LOAD, S_EMB0, S_EMB1, S_EMB2,
         S_SUM, S_VAR, S_SQRTGO, S_SQRTW, S_SCL0, S_SCL1, S_SCL2,
@@ -607,7 +616,7 @@ module chip_core (
                     end
                 end
                 S_LAYER: begin
-                    if (layer == 2'd3) go_stage(5'd20);
+                    if (int'(layer) == NLAY - 1) go_stage(5'd20);
                     else begin
                         layer <= layer + 2'd1;
                         micro <= S_LAYER2;

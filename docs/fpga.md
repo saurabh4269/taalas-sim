@@ -10,7 +10,7 @@ The ECP5 builds place the ASIC controllers (`cirom_grid_ctrl`, `cirom_dig_ctrl`)
 
 Option A is the one that was built: Yosys `synth_xilinx -family xc7` targeting an Artix-7 **xc7a200t** (134,600 LUT sites, 269,200 flip-flops, 365 RAMB36, 740 DSP48E1; those four capacities are the part datasheet, not a measurement of this run).
 
-The synthesis cell count fits that part. A Kintex part and a split across several ECP5-85F were left unused because this count fits one device. The 01:37 IST pack did not: `SLICE_LUTX` was 208% after the carry legalizer ([L-30](lessons-learned.md)). Quant, dequant, softmax, and the sqrt divisions are now sequential ([L-31](lessons-learned.md)). That netlist has not been packed. There is no bitstream and no fmax for the full model. Earlier failed attempts are in [fpga-flow.md](fpga-flow.md).
+The synthesis cell count fits that part. A Kintex part and a split across several ECP5-85F were left unused because this count fits one device. The 01:37 IST pack did not: `SLICE_LUTX` was 208% after the carry legalizer ([L-30](lessons-learned.md)). Quant, dequant, softmax, and the sqrt divisions are now sequential ([L-31](lessons-learned.md)). That netlist packed at 74.9% on 02:11 IST. The HeAP place was killed after 41 h ([L-32](lessons-learned.md)). The later static place finished, and the router hit a 10 h cap with no bitstream ([L-33](lessons-learned.md)). There is still no routed fmax. `fpga/run_xc7_box.sh slice` is a 1-layer run of the same device, not the 4-layer result. Earlier failed attempts are in [fpga-flow.md](fpga-flow.md).
 
 ## Weight packing
 
@@ -130,7 +130,7 @@ No block uses block RAM. A 25 MHz target passes on the published slice run. The 
 
 ## Limits
 
-- The full model fits an xc7a200t at synthesis (124,966 of 134,600 LUT sites, Yosys 0.33, `-noiopad`). The 01:37 IST pack was 208% `SLICE_LUTX` ([L-30](lessons-learned.md)). The divider shrink ([L-31](lessons-learned.md)) has not been packed. There is no bitstream and no fmax.
+- The full model fits an xc7a200t at synthesis (124,966 of 134,600 LUT sites, Yosys 0.33, `-noiopad`). The 01:37 IST pack was 208% `SLICE_LUTX` ([L-30](lessons-learned.md)). The divider shrink ([L-31](lessons-learned.md)) packed at 74.9% (`SLICE_LUTX` 100,787 / 134,600). The HeAP place was killed ([L-32](lessons-learned.md)). A later static place finished and the router hit a 10 h cap ([L-33](lessons-learned.md)). There is no bitstream and no routed fmax. A slice (`LAYERS=1` or `2`) is a separate, smaller run.
 - `chip_top_fpga` contains the Q16.16 math. The SKY130 fabric is still the ternary matmul only.
 - The ECP5 block rows use one rolled chunk. Bit-exact text is `make fpga-test` and the ASIC `make sim` run.
 - The local 0.6 fmax table and the published 0.8 bitstream table are different tools. Read them separately.

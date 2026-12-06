@@ -102,3 +102,16 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 
 - 03:02 IST: PR #1 merged into `main` (`1ace2a8`). Branch `cursor/ternary-mask-rom-asic-1e3b` stayed. [ADR-026](decisions.md): push that branch, open or reuse a pull request into `main`, merge with a merge commit once CI is green, and leave the branch in place, because the box builds run from it.
 - Place-and-route started at 02:40 IST is still running. This change does not edit `fpga/`.
+
+## Phase 9: the 41-hour place, then a cap and a slice (2026-12-05)
+
+- The 02:40 IST full-model place (74.9% pack, `REUSE_SYNTH=1`, xc7a200tfbg676) printed `Running main analytical placer, max placement attempts per cell = 2147483646` and nothing further. It sat at 100% CPU, RSS swapped, on the 15 GB box with 8 GB swap, and was killed at 20:07 IST on 5 Dec. That cap is nextpnr 1.0.0's default HeAP divisor (L-32).
+- `PLACER` selects `sa`, `heap`, or `static` (default `static`). Heap gets a finite attempt divisor. `PN_TIMEOUT` (default 10h) stops nextpnr and logs exit 124 as a failure. `-v` is on, and the wrapper writes a status line every 5 minutes.
+- `fpga/run_xc7_box.sh slice` places the first layer (80 of 320 macros; `LAYERS=2` is 160) into `runs/fpga/sliceN`. The 4-layer stamp `chip_top_fpga_io iopad-seqdiv` is unchanged and is still the bit-exact target. A slice result is not that result. No routed fmax and no bitstream yet, for either run.
+
+## Phase 10: static place, then the router cap (2026-12-06)
+
+- 20:35 IST on 5 Dec, commit `5019f4c`, placer `static`, 10 h cap, both jobs at once on the 15 GB box (5 GB swap in use). slice1 placed; pre-route estimate 29.28 MHz at the 90 MHz target. Router overuse 5023, 4771, 4596 at iters 6–8. Cap at 08:11 IST on 6 Dec. No bitstream.
+- The full model placed; pre-route estimate 29.22 MHz. Overuse 203134, 92862, 39858 at iters 1–3. Cap at 08:06 IST. No bitstream. Logs kept as `runs/fpga/full/nextpnr_10h_cap.log` and `status_10h_cap.log`. Counts in `results/fpga_slice1_static_10h.json` and `results/fpga_full_static_10h.json` (L-33).
+- 08:13 IST: the full model was relaunched alone with `PN_TIMEOUT=40h` and is placing again. That job is left running.
+- `ROUTER` selects `router1` or `router2`. The 10 h runs did not pass `--router`; the Xilinx default is router2. `STAGE=place` writes `chip_placed.json`. `STAGE=route` routes it with `--no-pack --no-place` and does not rebuild the measured delay matrix. `CLK_NS` overrides the 11.111 ns clock for one run. The two pre-route estimates match, so the critical path is the shared controller. This nextpnr has no pblock. The slice rerun uses `CLK_NS=40` (25 MHz), under the 29.28 MHz estimate (ADR-028).
