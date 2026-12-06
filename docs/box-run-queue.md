@@ -87,11 +87,23 @@ fpga/box_queue/run_ecp5_gate.sh bram
 
 ### (e) Board clock
 
-`chip_top_fpga_board` clocks `chip_core` and `uart_axis_rearm` from `core_clk`. The pin stays at 11.111 ns in `fpga/constraints/chip_board.xdc`, with a generated clock divided by 4. The UART divisor is 195. After a word marked `m_tlast`, the parser returns to the header state. If nextpnr rejects `create_generated_clock`, keep that exit. Do not point the core at the pin to make the warning go away.
+`chip_top_fpga_board` clocks `chip_core` and `uart_axis_rearm` from `core_clk`. The pin stays at 11.111 ns in `fpga/constraints/chip_board.xdc`, with a generated clock divided by 4. The UART divisor is 195. `m_axis_tlast` marks the last lane of each logit vector; the UART bridge counts `n_prompt + n_new` vectors before returning to `W_A5`. If nextpnr rejects `create_generated_clock`, keep that exit. Do not point the core at the pin to make the warning go away.
 
 ```bash
 fpga/box_queue/run_board.sh place
 ```
+
+### (g) Nexys Video (SBG484)
+
+Digilent Nexys Video (`XC7A200T-1SBG484C`). Core at 25 MHz from the 100 MHz pin. Confirm `xc7a200tsbg484` chipdb under `ARTIX7_CHIPDB` before nextpnr; the default openXC7 install on this box is FBG676 only. Vivado fallback: `vivado -mode batch -source fpga/vivado/nexys_video.tcl`.
+
+```bash
+fpga/box_queue/run_nexys_video.sh place
+fpga/box_queue/run_nexys_video.sh route
+fpga/host/nexys_video_smoke.sh
+```
+
+Host script logs wall time to `results/nexys_video_host.log`. Bitstream path defaults to `runs/fpga/nexys_video_vivado/nexys_video.bit` when Vivado is used.
 
 ### (f) One macro and its controller
 

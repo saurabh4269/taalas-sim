@@ -129,6 +129,7 @@ int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
     Vchip_top_fpga* t = new Vchip_top_fpga;
     reset(t, 0);
+    bool uart_session = false;
 
     std::string line;
     while (std::getline(std::cin, line)) {
@@ -152,6 +153,7 @@ int main(int argc, char** argv) {
         }
         const int nvec = static_cast<int>(toks.size()) + n_new;
         if (op == "AXI") {
+            uart_session = false;
             reset(t, 0);
             t->n_new = n_new;
             t->m_axis_tready = 1;
@@ -199,8 +201,14 @@ int main(int argc, char** argv) {
             }
             print_vecs(cycles, vecs);
         } else {
-            reset(t, 1);
-            t->m_axis_tready = 0;
+            if (!uart_session) {
+                reset(t, 1);
+                uart_session = true;
+            } else {
+                t->uart_sel = 1;
+                t->uart_rx = 1;
+                t->m_axis_tready = 0;
+            }
             uint64_t cycles = 0;
             send_byte(t, 0xA5);
             send_byte(t, static_cast<uint8_t>(n_new));

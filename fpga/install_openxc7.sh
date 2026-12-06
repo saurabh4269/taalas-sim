@@ -95,11 +95,17 @@ echo "nextpnr: $NPNR_BIN"
 
 # Package must be in the filename. The generic chipdb-xc7a200t.bin
 # makes nextpnr-xilinx abort: Assertion failure: package_info (L-29).
-for cand in "$CHIPDB_DIR/xc7a200tfbg676.bin" "$CHIPDB_DIR/xc7a200tfbg676-1.bin"; do
+# Nexys Video needs xc7a200tsbg484*.bin; install may ship only FBG676.
+for cand in \
+  "$CHIPDB_DIR/xc7a200tfbg676.bin" \
+  "$CHIPDB_DIR/xc7a200tfbg676-1.bin" \
+  "$CHIPDB_DIR/xc7a200tsbg484.bin" \
+  "$CHIPDB_DIR/xc7a200tsbg484-1.bin"
+do
   if [ -e "$cand" ]; then CHIPDB=$(readlink -f "$cand"); break; fi
 done
 if [ -z "${CHIPDB:-}" ]; then
-  echo "no xc7a200tfbg676 chipdb under $CHIPDB_DIR" >&2
+  echo "no xc7a200t chipdb (fbg676 or sbg484) under $CHIPDB_DIR" >&2
   exit 1
 fi
 test -n "$CHIPDB" && test -f "$CHIPDB"

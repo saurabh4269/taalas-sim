@@ -164,7 +164,7 @@ def main() -> None:
     fixed = FixedModel(model)
     one, two = _smoke_tokens(model)
 
-    # One process: two AXI prompts (load-state restart, KV left in place) then UART.
+    # One process: AXI prompts, UART without harness reset between frames, multi-vector UART.
     tok_one = model.encode(one)[0]
     session = (
         f"AXI 0 {tok_one:02x}\n"
@@ -203,7 +203,12 @@ def main() -> None:
     expect(model, fixed, one, 0, parse(blocks[0]), f"AXI {one!r}")
     expect(model, fixed, two, 0, parse(blocks[1]), f"AXI {two!r}")
     expect(model, fixed, one, 0, parse(blocks[2]), f"UART {one!r}")
-    expect(model, fixed, one, 0, parse(blocks[3]), f"UART rearm {one!r}")
+    expect(model, fixed, one, 0, parse(blocks[3]), f"UART rearm no-reset {one!r}")
+
+    # One UART request must stream every logit vector (not stop after lane 31).
+    n_new_uart = 4
+    _cyc, got_multi = run("UART", n_new_uart, model.encode(one))
+    expect(model, fixed, one, n_new_uart, got_multi, f"UART multi-vector n_new={n_new_uart}")
 
     golden_prompt = "once upon a time "
     if all(c in model.stoi for c in golden_prompt):
