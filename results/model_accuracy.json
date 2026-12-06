@@ -8,19 +8,6 @@
     "train_bits_per_char": 1.5365796820643673,
     "val_cross_entropy": 1.044622540473938,
     "val_bits_per_char": 1.5070717587425808,
-    "held_out_logit_agreement": {
-      "float_vs_int_max_abs": 0.059120460057752844,
-      "float_vs_int_argmax_agree": 1.0,
-      "float_vs_fixed_max_abs": 0.15321269631385803,
-      "float_vs_fixed_argmax_agree": 1.0,
-      "int_vs_fixed_argmax_agree": 1.0,
-      "tokens": 64
-    },
-    "export_parity_val_prefix": {
-      "tokens": 96,
-      "max_abs_logit": 8.085930887579856,
-      "argmax_agree": 0.8125
-    },
     "paired_validation_windows": {
       "manifest_sha256": "2e7d2cc0b349b31283d40222ab0e22d833764c4e4aff2c525fa759432a3f4377",
       "checkpoint": {
@@ -29,6 +16,14 @@
         "vocab_sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
         "vocab_itos": " etaohnisdrlymwu.gcpbf\nk,v\"'!jxz",
         "train_meta_sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499"
+      },
+      "summary": {
+        "windows": 4,
+        "held_out_bpc_min_integer": 1.5211970393603882,
+        "held_out_bpc_max_integer": 1.6442506799587147,
+        "exported_vs_integer_top1_min": 1.0,
+        "qat_vs_integer_top1_min": 0.6666666666666666,
+        "max_bpc_spread_exported_minus_integer": 1.4273022878485975e-05
       },
       "windows": [
         {
@@ -76,7 +71,8 @@
           "q16_vs_integer_top1": 0.9895833333333334
         }
       ]
-    }
+    },
+    "fidelity_note": "Use paired_validation_windows for cross-path BPC and logit top-1; not a random val substring."
   },
   "fp_baseline": {
     "val_cross_entropy": 1.0262340307235718,

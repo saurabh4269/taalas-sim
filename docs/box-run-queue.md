@@ -66,7 +66,11 @@ vivado -mode batch -source fpga/vivado/nexys_bringup.tcl
 openFPGALoader -b nexysVideo -f runs/fpga/nexys_bringup_vivado/nexys_bringup.bit
 ```
 
-Full chip host flow: `fpga/host/taalas_board.sh mock-test` (CI) or `program` / `test` / `benchmark` on hardware.
+Full chip host flow: `fpga/host/taalas_board.sh mock-test` (CI) or `program` / `test` / `benchmark` on hardware. Set `BOARD_CAPTURE_ID` when capturing board logs; receipts land in `results/stage_receipts/`.
+
+### (i) Bank-local macro selector (prototype)
+
+RTL `macro_index_banked.sv` and behavioral `weight_rom_bank_local.sv`; CI algebra in `eval/test_bank_local_sel.py`. A routed xc7a200t experiment substituting the bank-local ROM for the flat `macro_i` mux is queued after step (a).
 
 ### (c) One layer setting at a time
 

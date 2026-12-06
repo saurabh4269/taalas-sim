@@ -16,6 +16,7 @@ fpga/gen/*.hex
 fpga/gen/*.svh
 fpga/gen/weight_rom_lut.sv
 fpga/gen/obj/
+results/stage_receipts/
 
 # Machine-local openXC7 nix env
 env/openxc7.sh

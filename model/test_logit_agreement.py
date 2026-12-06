@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from model.dataset_tinystories import load_tinystories
-from model.metrics import build_accuracy_report, ce_to_bpc, held_out_logit_report
+from model.metrics import build_accuracy_report, ce_to_bpc, paired_window_metrics
+from model.golden_bind import assert_checkpoint_match
 from model.export_diagnostic import build_export_diagnostic
 from model.export_infer import load_ternary_lm_exported
 from model.train import load_ternary_lm_latent
@@ -63,32 +64,28 @@ def test_regression_memorization() -> None:
     print("regression memorization ok")
 
 
-def test_exported_matches_integer() -> None:
+def test_paired_windows_fidelity() -> None:
     ckpt = ROOT / "model" / "checkpoint"
     if not (ckpt / "model.safetensors").is_file():
-        print("skip exported/integer test")
+        print("skip paired fidelity test")
         return
-    from model.reference import TinyModel
-    from model.val_windows import load_manifest
+    paired = paired_window_metrics(ckpt)
+    s = paired["summary"]
+    assert s["exported_vs_integer_top1_min"] >= 0.98, s
+    assert s["max_bpc_spread_exported_minus_integer"] < 0.01, s
+    vec = ROOT / "fpga" / "test_vectors" / "primary_once_upon.json"
+    if vec.is_file():
+        import json
 
-    win = load_manifest()["windows"][0]
-    ids = win["token_ids"]
-    ref = TinyModel.from_checkpoint(ckpt)
-    exp = load_ternary_lm_exported(ckpt)
-    import torch
-
-    with torch.no_grad():
-        fl = exp(torch.tensor([ids]))[0].numpy()
-    il = ref.forward(ids)
-    agree = float((fl.argmax(-1) == il.argmax(-1)).mean())
-    assert agree >= 0.99, agree
-    print("exported/int argmax", agree)
+        payload = json.loads(vec.read_text())
+        assert_checkpoint_match(payload, ckpt, label="primary_once_upon")
+    print("paired fidelity ok", s)
 
 
 def main() -> None:
     test_regression_export_parity()
     test_regression_memorization()
-    test_exported_matches_integer()
+    test_paired_windows_fidelity()
     from model.block0_stripe import run_stripe_check
     from model.val_windows import write_manifest_if_missing
 
@@ -105,7 +102,11 @@ def main() -> None:
     assert acc["val_bits_per_char"] is not None
     assert acc["val_bits_per_char"] > 0.5
     bpc = ce_to_bpc(acc["val_cross_entropy"] or 0)
-    print(f"val bpc {bpc:.3f}")
+    pw = acc["paired_validation_windows"]["summary"]
+    print(
+        f"val bpc {bpc:.3f}  "
+        f"paired exported top1 min {pw['exported_vs_integer_top1_min']:.3f}"
+    )
     (ROOT / "results" / "model_accuracy.json").write_text(json.dumps(report, indent=2) + "\n")
     print("logit_agreement tests passed")
 

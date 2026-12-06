@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 GEN = ROOT / "fpga" / "gen"
 LUT_RE = re.compile(r"INIT\(64'h([0-9a-fA-F]{16})\)")
 
@@ -84,7 +86,14 @@ def main() -> None:
         raise SystemExit(f"ROM tied empty at macro(s): {report['zero_macro_boundaries']}")
     if report.get("zero_inits", 0) == report.get("lut_cells") and report.get("nonzero_trit_weights"):
         raise SystemExit("all LUT INIT zero while weights are not")
-    print("rom_integrity ok", report)
+    from fpga.stage_receipt import StageTimer, attach_artifact, new_receipt
+
+    receipt = new_receipt("rom_integrity")
+    timer = StageTimer(receipt)
+    attach_artifact(receipt, "fpga/gen/weights.hex")
+    attach_artifact(receipt, "fpga/gen/weight_rom_lut.sv")
+    out = timer.finish(ROOT / "results" / "stage_receipts" / "rom_integrity.json", report=report)
+    print("rom_integrity ok", report, "receipt", out)
 
 
 if __name__ == "__main__":

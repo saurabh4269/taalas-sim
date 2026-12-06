@@ -1,0 +1,20 @@
+{
+  "vectors": [
+    {
+      "file": "primary_once_upon.json",
+      "sha256": "dc4103346f0096ed165f2c55918be746d7a0a008507f2e438c3e6bbe4b4ca1f3"
+    },
+    {
+      "file": "regression_golden.json",
+      "sha256": "1a4f419752bbdc4f61c20a1862183a6926ca0eb217771c77772480188585da43"
+    }
+  ],
+  "checkpoint": {
+    "path": "/agent/repos/taalas-sim/model/checkpoint",
+    "model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+    "vocab_sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+    "vocab_itos": " etaohnisdrlymwu.gcpbf\nk,v\"'!jxz",
+    "train_meta_sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499"
+  },
+  "weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b"
+}

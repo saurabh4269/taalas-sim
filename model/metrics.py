@@ -184,11 +184,22 @@ def paired_window_metrics(ckpt_dir: Path) -> dict:
             ),
         }
         rows.append(row)
+    summary = {
+        "windows": len(rows),
+        "held_out_bpc_min_integer": min(r["integer_bpc"] for r in rows),
+        "held_out_bpc_max_integer": max(r["integer_bpc"] for r in rows),
+        "exported_vs_integer_top1_min": min(r["exported_vs_integer_top1"] for r in rows),
+        "qat_vs_integer_top1_min": min(r["qat_vs_integer_top1"] for r in rows),
+        "max_bpc_spread_exported_minus_integer": max(
+            abs(r["exported_torch_bpc"] - r["integer_bpc"]) for r in rows
+        ),
+    }
     return {
         "manifest_sha256": __import__("hashlib")
         .sha256(json.dumps(manifest, sort_keys=True).encode())
         .hexdigest(),
         "checkpoint": checkpoint_manifest(ckpt_dir),
+        "summary": summary,
         "windows": rows,
     }
 
@@ -239,11 +250,7 @@ def build_accuracy_report(*, seed: int = 42) -> dict:
         ce_train = eval_ce(ter, corpus.train_ids, batch=16, seq_len=127, rng=rng)
         ce_fp_val = None
 
-    logit = held_out_logit_report(ter, primary, corpus.val_ids, seed=seed + 3)
-    parity = {}
-    tmeta = primary / "train_meta.json"
-    if tmeta.is_file():
-        parity = json.loads(tmeta.read_text()).get("export_parity", {})
+    paired = paired_window_metrics(primary)
 
     diagnostic_path = ROOT / "results" / "export_diagnostic.json"
     diagnostic = {}
@@ -260,9 +267,11 @@ def build_accuracy_report(*, seed: int = 42) -> dict:
             "train_bits_per_char": ce_to_bpc(ce_train),
             "val_cross_entropy": ce_val,
             "val_bits_per_char": ce_to_bpc(ce_val),
-            "held_out_logit_agreement": logit,
-            "export_parity_val_prefix": parity,
-            "paired_validation_windows": paired_window_metrics(primary),
+            "paired_validation_windows": paired,
+            "fidelity_note": (
+                "Use paired_validation_windows for cross-path BPC and logit top-1; "
+                "not a random val substring."
+            ),
         },
         "fp_baseline": {
             "val_cross_entropy": ce_fp_val,

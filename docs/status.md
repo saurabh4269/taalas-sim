@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (host `taalas_board.sh` mock CI, ROM integrity, Nexys bring-up ADR-039; Artix route open; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (digest-bound goldens, paired-window fidelity, stage receipts ADR-040; PR #16; Artix route open; see [../AGENTS.md](../AGENTS.md)).
 
 ## Model quality (TinyStories)
 

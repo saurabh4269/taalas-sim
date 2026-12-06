@@ -42,6 +42,7 @@ test:
 	$(PYTHON) eval/test_box_queue.py
 	$(PYTHON) eval/test_rom_integrity.py
 	$(PYTHON) eval/test_host_uart_mock.py
+	$(PYTHON) eval/test_bank_local_sel.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py

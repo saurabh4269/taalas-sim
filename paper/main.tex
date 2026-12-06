@@ -24,21 +24,18 @@ Mumbai, India}}
 \maketitle
 
 \begin{abstract}
-We study three open-tool hardware flows for fixed ternary weights using a
-four-layer character model with 655{,}360 projection weights. We generate
-SKY130 mask programs with Ankhdjet and generate Artix-7 LUT initializations
-with a separate mapper. In archived SKY130 layouts, a 4-bit tile includes
-one $64\times32$ weight macro. A separate projection controller exposes
-ROM signals at its ports and meets the applied 40\,ns constraint with
-$+4.38$\,ns worst-corner setup slack over a 1.69\,mm$^2$ die. Its post-route
-power estimate is 87.7\,mW. Three ECP5 block bitstreams were generated with
-timing failures allowed. The archived Artix-7 sequential-divider design
-packs at 100{,}787 \texttt{SLICE\_LUTX} cells on a device with 134{,}600 LUT
-sites. The full Artix-7 netlist placed, and routing remains incomplete in
-the available records. A separate TinyStories checkpoint of the same
-shape adds a software validation result of 1.507 bits per character for
-the training forward pass. Full-model hardware throughput and energy per
-token remain unmeasured.
+We contribute a latency-matched comparison on one Artix-7 part
+(XC7A200T): explicit \texttt{LUT6\_2} initialization versus inferred
+distributed ROM and initialized BRAM from the same weight image, plus a
+controlled packing and routing study that separates divider and constant
+choices. A four-layer character model with 655{,}360 ternary projection
+weights is validated in software with paired held-out windows and
+board-checked UART execution (exact integer logits). Archived open-tool
+layouts include SKY130 block controllers compiled with Ankhdjet (not
+claimed as our compiler), ECP5 block bitstreams, and an Artix-7 pack
+count of 100{,}787 \texttt{SLICE\_LUTX} cells with routing incomplete in
+the available records. We do not claim ASIC silicon results, energy per
+token without DC measurement, or comparisons to commercial HC1 products.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -52,27 +49,21 @@ fetched from a separate memory. A mask ROM or an FPGA configuration can
 hold fixed weights locally. A ternary inner product then selects addition,
 subtraction, or no update. The FPGA design still selects and reads a trit
 each cycle, and the mask-ROM array has a precharge, evaluate, and sample
-sequence. Taalas's HC1 product motivates this design question on a different
-model and process~\cite{taalas-blog}. Ankhdjet supplies the open SKY130
-compiler, bitcell, and digital tile used here~\cite{ankhdjet}.
+sequence. Commercial hardwired inference products exist on other models
+and nodes; we cite them only as related context and make no performance
+comparison~\cite{taalas-blog}. Ankhdjet supplies the open SKY130 mask
+compiler and tile used in our ASIC experiments~\cite{ankhdjet}; we do
+not claim novelty over that compiler or its bitcell.
 
-We contribute a reproducible \texttt{LUT6\_2} initialization mapping for
-fixed ternary projections, latency-matched comparisons of that LUT ROM
-against inferred distributed ROM and initialized BRAM from the same
-weight image, a controlled packing factorial that separates restoring
-divider and constant-input choices (with ROM-only and zero-trit
-controls), and board-checked UART inference. SKY130 mask programs use
-Ankhdjet~\cite{ankhdjet}; we do not claim its compiler or bitcell
-architecture. We report behavioral grid simulation, three routed SKY130
-block layouts, three ECP5 block bitstreams, and the synthesis, packing,
-and placement outcomes of an Artix-7 model. The network shape is shared
-across the flows. The archived weight-dependent physical results predate
-the current TinyStories checkpoint. They use weights from the earlier
-short-corpus experiment, or the stated ECP5 surrogate derived from its
-tile. The later TinyStories software metrics and behavioral tests are
-reported separately in Sec.~\ref{sec:validation}. The archived Artix pack
-comparison changes the divider and LUT constant together. A separate
-four-primitive experiment varies the constant alone.
+Our FPGA contribution is the latency-matched \texttt{LUT6\_2}-INIT ROM
+versus distributed ROM versus BRAM experiment on XC7A200T, a controlled
+explanation of packing and routing cost (divider $\times$ constant-input
+factorial with ROM-only controls), and board-verified inference with
+frozen checkpoint digests. SKY130 and ECP5 results in the paper are
+archived open-tool outcomes on earlier weight snapshots; TinyStories
+paired-window metrics and UART goldens apply to the current checkpoint
+(Sec.~\ref{sec:validation}). The 281{,}221$\rightarrow$100{,}787 pack drop
+changed two knobs at once; factorial corners attribute them separately.
 
 \section{Related work}
 

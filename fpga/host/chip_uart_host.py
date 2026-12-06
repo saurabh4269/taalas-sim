@@ -57,7 +57,13 @@ class TimingReport:
 
 
 def load_golden(path: Path) -> dict:
-    return json.loads(path.read_text())
+    from model.golden_bind import assert_checkpoint_match, assert_weights_binding
+
+    payload = json.loads(path.read_text())
+    ckpt = ROOT / "model" / "checkpoint"
+    assert_checkpoint_match(payload, ckpt, label=str(path.name))
+    assert_weights_binding(payload, ROOT / "fpga" / "gen" / "weights.hex")
+    return payload
 
 
 def frame_bytes(n_new: int, tokens: list[int]) -> bytes:
@@ -241,6 +247,10 @@ def cmd_probe(args: argparse.Namespace) -> None:
 
 
 def cmd_mock_test(args: argparse.Namespace) -> None:
+    from fpga.stage_receipt import StageTimer, new_receipt
+
+    receipt = new_receipt("host_mock_test")
+    timer = StageTimer(receipt)
     g = load_golden(Path(args.golden))
     from model.reference import TinyModel
 
@@ -261,10 +271,15 @@ def cmd_mock_test(args: argparse.Namespace) -> None:
             compare_logits(got2, exp, "mock decode")
     finally:
         mock.close()
+    timer.finish(ROOT / "results" / "stage_receipts" / "host_mock_test.json", outcome="ok")
     print("mock-test ok")
 
 
 def cmd_test(args: argparse.Namespace) -> None:
+    from fpga.stage_receipt import StageTimer, new_receipt
+
+    receipt = new_receipt("host_board_test")
+    timer = StageTimer(receipt)
     g = load_golden(Path(args.golden))
     from model.reference import TinyModel
 
@@ -285,6 +300,11 @@ def cmd_test(args: argparse.Namespace) -> None:
     out = Path(args.log)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(log, indent=2) + "\n")
+    timer.finish(
+        ROOT / "results" / "stage_receipts" / "host_board_test.json",
+        outcome="ok",
+        uart_log=str(out),
+    )
     print("test ok", out)
 
 

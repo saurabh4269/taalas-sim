@@ -171,6 +171,12 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `chip_uart_host.py` / `taalas_board.sh`: mock-test, benchmark split, frozen JSON goldens (ADR-039).
 - `rom_integrity.py`, Nexys `nexys_bringup_top`, `parse_bel.py`, `docs/third-party-licenses.md`.
 
+## Phase 21: Full-paper review bindings (2026-12-06)
+
+- Golden/parity bound to checkpoint and `weights.hex` digests; paired-window fidelity only (ADR-040).
+- `stage_receipt.py` for host and ROM stages; bank-local selector RTL + `test_bank_local_sel`.
+- Paper abstract/intro: XC7A200T latency-matched ROM contribution; no HC1/energy/first claims.
+
 ## Phase 17: TinyStories training, checkpoint sensitivity (2026-12-06)
 
 - Trained the fixed-shape BitNet model on a TinyStories stream (`model/train_real.py`). Primary export `model/checkpoint/`; toy memorization in `model/checkpoint_regression/`; sparse alternate `model/checkpoint_sparse/`. Metrics in `results/model_accuracy.json`. Codex review items 6 and 10 (`paper/review_codex.md`).

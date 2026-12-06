@@ -120,7 +120,11 @@ def load_golden_vectors(name: str) -> list[list[int]] | None:
         return None
     import json
 
+    from model.golden_bind import assert_checkpoint_match, assert_weights_binding
+
     payload = json.loads(path.read_text())
+    assert_checkpoint_match(payload, ROOT / "model" / "checkpoint")
+    assert_weights_binding(payload, HERE / "gen" / "weights.hex")
     return [list(map(int, row)) for row in payload["logits_q16"]]
 
 
