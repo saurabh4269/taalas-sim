@@ -36,7 +36,7 @@ Reports: `results/artix_rom_lut.json`, `results/artix_rom_dist.json`, `results/a
 
 ### (b) Divider × I5, with controls
 
-Eight pack-only corners (**Codex box worker owns** factorial automation and BEL rollups). `seq` is the current restoring divider. `combo` is `chip_core.sv` at `12ff2f3`. `vcc` and `literal` are the two I5 ties. `rom_*` is the ROM module alone. `weightless_*` ties the trit to 0. Each corner writes `pack.exit` and, when nextpnr emits it, paired-BEL and unique-site counts. A non-zero pack exit is the report's exit code.
+Eight pack-only corners (**builder bc-1f76feff** owns factorial automation and BEL rollups). `seq` is the current restoring divider. `combo` is `chip_core.sv` at `12ff2f3`. `vcc` and `literal` are the two I5 ties. `rom_*` is the ROM module alone. `weightless_*` ties the trit to 0. Each corner writes `pack.exit` and, when nextpnr emits it, paired-BEL and unique-site counts. A non-zero pack exit is the report's exit code.
 
 ```bash
 fpga/box_queue/run_pack_matrix.sh seq_vcc
@@ -142,9 +142,9 @@ fpga/host/taalas_board.sh test --repeats 2
 
 Host script logs wall time to `results/nexys_video_host.log`. Bitstream path defaults to `runs/fpga/nexys_video_vivado/nexys_video.bit` when Vivado is used.
 
-### (j) Out-of-context read-width sweep (P × style)
+### (j) Out-of-context read-width sweep (P × style) — **builder bc-2d6be89e**
 
-`chip_core` today reads **P=1** trit per cycle; a P=1 LUT-vs-BRAM study is unfair to LUT-INIT. Baseline RTL `weight_storage_*_p.sv` landed in PR #16; **further P sweep scripts and OOC recipes are implemented on `codex/*` branches, not by the cloud agent.** On the box, pack **out-of-context** tiles (one macro worth of storage, no full `chip_core`) for each combination:
+`chip_core` today reads **P=1** trit per cycle; a P=1 LUT-vs-BRAM study is unfair to LUT-INIT. Baseline RTL `weight_storage_*_p.sv` landed in PR #16; extend via `codex/p-storage-pr16-baseline`. On the box, pack **out-of-context** tiles (one macro worth of storage, no full `chip_core`) for each combination:
 
 | Read width P | LUT-INIT | dist ROM | BRAM | const-fold |
 |---|:---:|:---:|:---:|:---:|
