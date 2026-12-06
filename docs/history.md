@@ -141,7 +141,18 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - The FPGA top takes 792,993 cycles for one prompt token at vocabulary 32. Artix tokens/s stays empty because there is no routed fmax. A figure of 36.8 tok/s from the 29.22 MHz pre-route estimate is stored as not a result.
 - The 2B and 8B rows reuse this model's cycles per weight on one controller. That is a projection. Ankhdjet's own 2B estimate (13,981 mm², 183,318 tok/s at an ideal 200 MHz) is stored beside it and is not mixed into it. A pitch-squared scale uses SKY130 met1 at 0.34 µm and the ASAP7 predictive M1 pitch of 36 nm.
 
-## Phase 15: TinyStories training, checkpoint sensitivity (2026-12-06)
+## Phase 15: open-tool scaling, with the missing layer (2026-12-06)
 
-- Trained the fixed-shape BitNet model on a TinyStories stream (`model/train_real.py`). Primary export `model/checkpoint/`; toy memorization moved to `model/checkpoint_regression/`; sparse alternate `model/checkpoint_sparse/`. Metrics in `results/model_accuracy.json` (BPC, float/int/fixed agreement). Codex review item 10 (`paper/review_codex.md`).
-- RTL CI expanded for multiple prompts and boundary lengths (`model/test_rtl_logit_match.py`, ADR-033, L-38).
+- `make scaling` writes `results/scaling.json` and `results/scaling.pdf`. A 2-layer slice has no result file. The 1-layer and 4-layer nextpnr-xilinx runs both ended at the 10 h cap while sharing the box, so wall time and RSS are not fitted. Their router-overuse logs are at different iterations (6–8 and 1–3) and are plotted as two series (ADR-033, L-38).
+- nextpnr-ecp5 0.8 finished tile, slice, and proj. Log-log least squares of nextpnr seconds against LUT4 has slope 1.68 on those three points, with a relative residual under 1.1%. The proj point is the 45k part; the other two are the 25k part. RSS against LUT4 has slope 0.63 and a relative residual up to 8.2%. These are not layer sweeps.
+- OpenROAD tile and slice wall times were not recorded. The proj rows are one controller. No size fit.
+- `docs/heap-upstream-issue.md` is a draft for YosysHQ/nextpnr. It was not filed. Master on this day caps the default at 1e9 attempts. The 2147483646 line is what openXC7's nextpnr 1.0.0 printed. YosysHQ tags do not include 1.0.0.
+- `eval/slice2_box.sh` prints the 2-layer commands and does not start nextpnr. Place with `CLK_NS=40` first. The route step keeps that clock.
+
+## Phase 16: the I5 tie, measured on four cells (2026-12-06)
+
+- Four `LUT6_2` cells were synthesized with Yosys 0.33 and packed with nextpnr 1.0.0. A kept VCC and a literal `1'b1` both split all four cells and both report SLICE_LUTX 10 (`results/pack_study.json`, L-39, ADR-034).
+- The archived full-chip packs (281,221 and 100,787) both report 20,480 splits. The divider change and the VCC change are one commit. The full-chip 2×2 was not started. nextpnr is routing `runs/fpga/full`.
+- After that process exits: `fpga/pack_study/run_study.sh rom`, then `mem`, then `chip`. `rom` is the 20,480-cell ROM. `mem` is distributed ROM versus block RAM of the same weight image. `chip` is the 2×2. The script exits if a tool is still using `runs/fpga/full`.
+- The preprint no longer calls `proj3r` a signoff of a weight-bearing die. `make -C paper anon` drops the author block.
+>>>>>>> origin/main

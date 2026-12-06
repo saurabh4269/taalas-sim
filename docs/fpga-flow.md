@@ -104,3 +104,28 @@ JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.js
 ## Cycle counts (not an fmax)
 
 On 6 Dec the already-built `runs/fpga/chip_obj/chip_sim` was run with AXI, `n_new=0`, and prompt bytes `0x54`. One prompt token took 792,993 cycles. Prompt lengths 1, 2, 4, 8, 16, and 32 are in `results/efficiency.json`. The vocabulary is 32. This is RTL Verilator, not a gate-level simulation, and it is not a routed fmax. ECP5 has no power report, so it has no energy/token. The Artix pre-route 29.22 MHz is not used as a tokens/s result.
+
+## 2-layer route, after the full job
+
+`sh eval/slice2_box.sh` prints the commands and does not start nextpnr. There is no `runs/fpga/slice2/chip_placed.json` in this repo, so a route-only launch stops before nextpnr. `STAGE=route` keeps the clock stored at place time. `CLK_NS=40` has to be on the place step. `ROUTER=router1` is untried. Use a second worktree, after the 08:13 IST full-model job has exited:
+
+```bash
+git worktree add /workspace/taalas-research/slice2 main
+cd /workspace/taalas-research/slice2
+LAYERS=2 STAGE=place CLK_NS=40 PLACER=static fpga/run_xc7_box.sh slice
+LAYERS=2 STAGE=route CLK_NS=40 ROUTER=router1 fpga/run_xc7_box.sh slice
+```
+
+The second `CLK_NS=40` does not rewrite the period. The placed JSON already has it. A 2-layer bitstream would not be the 4-layer result.
+
+## Packing study, after the full route
+
+`fpga/pack_study/run_study.sh` exits immediately if a Yosys or nextpnr process still has `runs/fpga/full` in its command line. It does not write that directory. The four-cell result is already in `results/pack_study.json`: both I5 ties pack to SLICE_LUTX 10. The remaining modes, in order, once the route has exited:
+
+```bash
+fpga/pack_study/run_study.sh rom
+fpga/pack_study/run_study.sh mem
+fpga/pack_study/run_study.sh chip
+```
+
+`chip` synthesizes the combinational RTL of commit `12ff2f3` and the current sequential RTL, each with literal `1'b1` and with a kept VCC, then runs nextpnr `--pack-only`. It does not place and it does not route.
