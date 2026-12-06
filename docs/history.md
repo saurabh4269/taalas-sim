@@ -171,6 +171,11 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - `chip_uart_host.py` / `taalas_board.sh`: mock-test, benchmark split, frozen JSON goldens (ADR-039).
 - `rom_integrity.py`, Nexys `nexys_bringup_top`, `parse_bel.py`, `docs/third-party-licenses.md`.
 
+## Phase 23: Storage cost model and paper figure pipeline (2026-12-06)
+
+- `eval/storage_model.py` (7-series first-principles LUT/BRAM vs `P`), `eval/receipts.py`, docs [storage-cost-model.md](storage-cost-model.md), [specs/p-sweep-storage.md](specs/p-sweep-storage.md), [specs/crossover-hypothesis.md](specs/crossover-hypothesis.md).
+- `make paper-figs` (`paper/figs/paper_pipeline.py`) with evidence marker styles; `make lint-paper` in CI; Fig. A `figs/crossover.pdf` in the preprint (ADR-042).
+
 ## Phase 22: Opus review — P-wide storage and labels (2026-12-06)
 
 - `weight_storage_*_p.sv`, Verilator CI, box queue (j); Nexys `check_nexys_smoke_gate.sh` (ADR-041).

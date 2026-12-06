@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (P-wide storage RTL ADR-041, efficiency labels, Nexys smoke gate; PR #16; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (storage cost model, `make paper-figs`, paper number lint; P-sweep receipts still pending on box; see [../AGENTS.md](../AGENTS.md)).
 
 ## Model quality (TinyStories)
 
@@ -29,7 +29,9 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | Tokens/s, energy/token | **partial** | `make efficiency` writes `results/efficiency.json`. One signed gate matmul is 3,328 RTL cycles and 11.67 µJ using **projected** OpenROAD post-route power at 40 ns (not DC bench). A full-model token rate is not measured on any target ([L-37](lessons-learned.md), [ADR-032](decisions.md), [ADR-041](decisions.md), [efficiency.md](efficiency.md)) |
 | Open-tool scaling | **partial** | Layers 1 and 4 of nextpnr-xilinx both stopped at the 10 h cap. Layer 2 was not run. `make scaling` writes `results/scaling.json`. The ECP5 0.8 wall-versus-LUT4 slope on three blocks is 1.68 (descriptive). HeAP draft: [heap-upstream-issue.md](heap-upstream-issue.md), not filed ([L-38](lessons-learned.md), [ADR-033](decisions.md)) |
 | Packing 2×2 | **partial** | Four LUT6_2 cells: kept VCC and literal `1'b1` both pack to SLICE_LUTX 10, with all four cells split (`results/pack_study.json`). The full-chip 2×2 is not run while nextpnr is on `runs/fpga/full` ([L-39](lessons-learned.md), [ADR-034](decisions.md)) |
-| Box queue | **not started** | Scripts for the latency-matched ROM comparison, the divider × I5 matrix, isolated layer runs, the real `b0_gate` ECP5 projection, the divided board clock, Nexys Video SBG484 P&R, and the one-macro SKY130 probe. Order: [box-run-queue.md](box-run-queue.md) ([L-41](lessons-learned.md), [ADR-036](decisions.md), [ADR-038](decisions.md)) |
+| Box queue | **not started** | Scripts for the latency-matched ROM comparison, the divider × I5 matrix, isolated layer runs, the real `b0_gate` ECP5 projection, the divided board clock, Nexys Video SBG484 P&R, P×style out-of-context pack (`run_storage_width.sh`), and the one-macro SKY130 probe. Order: [box-run-queue.md](box-run-queue.md) ([L-41](lessons-learned.md), [ADR-036](decisions.md), [ADR-038](decisions.md)) |
+| LUT/BRAM cost model | **done (estimated)** | `eval/storage_model.py`, [storage-cost-model.md](storage-cost-model.md), [specs/crossover-hypothesis.md](specs/crossover-hypothesis.md), [specs/p-sweep-storage.md](specs/p-sweep-storage.md). `make storage-model` → `results/storage_model.json`. `make paper-figs` regenerates Fig. A crossover + scaling/util/block. Measured falsification: `results/p_storage_P*_*.json` (not on disk yet) |
+| Paper evidence lint | **done** | `make lint-paper` / CI; captions, abstract, and scoped `% evidence-label:` rules ([ADR-042](decisions.md)) |
 
 ## FPGA
 
