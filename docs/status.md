@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (export fidelity ADR-037, box run queue written not started; Artix route open; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (UART vector-count fix ADR-037/L-43, Nexys Video scaffold ADR-038, round-3 paper/review; PR #14 pending merge; Artix route open; see [../AGENTS.md](../AGENTS.md)).
 
 ## Model quality (TinyStories)
 
@@ -10,7 +10,7 @@
 | Regression corpus | **done** | `model/checkpoint_regression/` — memorized toy corpus (`make train-regression`) |
 | Sparse alternate | **done** | `model/checkpoint_sparse/` — L1-regularized second weight set |
 | Metrics | **done** | Train/test BPC, logit agreement — `results/model_accuracy.json` |
-| RTL logit CI | **done** | Multi-prompt, 159/160 context, UART rearm, golden vectors — `fpga/test_chip.py` |
+| RTL logit CI | **done** | Multi-prompt, 159/160 context, UART vector-count rearm (no harness reset between frames), multi-vector `n_new`, golden vectors — `fpga/test_chip.py` |
 | Export fidelity | **done** | `model/export_infer.py`, `results/export_diagnostic.json`, Q16 metrics scaled by `ONE` |
 
 ## One-line summary
@@ -29,7 +29,7 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | Tokens/s, energy/token | **partial** | `make efficiency` writes `results/efficiency.json`. One signed gate matmul is 3,328 RTL cycles and 11.67 µJ at the 40 ns / 87.7 mW controller (ROM off the die). A full-model token rate is not measured on any target ([L-37](lessons-learned.md), [ADR-032](decisions.md), [efficiency.md](efficiency.md)) |
 | Open-tool scaling | **partial** | Layers 1 and 4 of nextpnr-xilinx both stopped at the 10 h cap. Layer 2 was not run. `make scaling` writes `results/scaling.json`. The ECP5 0.8 wall-versus-LUT4 slope on three blocks is 1.68 (descriptive). HeAP draft: [heap-upstream-issue.md](heap-upstream-issue.md), not filed ([L-38](lessons-learned.md), [ADR-033](decisions.md)) |
 | Packing 2×2 | **partial** | Four LUT6_2 cells: kept VCC and literal `1'b1` both pack to SLICE_LUTX 10, with all four cells split (`results/pack_study.json`). The full-chip 2×2 is not run while nextpnr is on `runs/fpga/full` ([L-39](lessons-learned.md), [ADR-034](decisions.md)) |
-| Box queue | **not started** | Scripts for the latency-matched ROM comparison, the divider × I5 matrix, isolated layer runs, the real `b0_gate` ECP5 projection, the divided board clock, and the one-macro SKY130 probe. Order: [box-run-queue.md](box-run-queue.md) ([L-41](lessons-learned.md), [ADR-036](decisions.md)) |
+| Box queue | **not started** | Scripts for the latency-matched ROM comparison, the divider × I5 matrix, isolated layer runs, the real `b0_gate` ECP5 projection, the divided board clock, Nexys Video SBG484 P&R, and the one-macro SKY130 probe. Order: [box-run-queue.md](box-run-queue.md) ([L-41](lessons-learned.md), [ADR-036](decisions.md), [ADR-038](decisions.md)) |
 
 ## FPGA
 
@@ -43,6 +43,7 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | numpy / Python for xc7 synth | **fixed** | 23:44 fail was L-10. `76af246` points synth at a venv with numpy. The 23:49 relaunch got past `gen_model.py` |
 | xc7a200t P&R, fmax, bitstream | **placed; router hit the 10 h cap; full model still routing** | Pack `SLICE_LUTX` 100,787 / 134,600 in `results/fpga_full_pack_seqdiv.json`. The 20:35 IST static runs are in `results/fpga_slice1_static_10h.json` and `results/fpga_full_static_10h.json`. Pre-route 29.28 / 29.22 MHz, no routed fmax, no bitstream ([L-33](lessons-learned.md)). Relaunched at 08:13 IST with `PN_TIMEOUT=40h` (PID in `logs/fpga_driver.pid`) and still routing as of the preprint. Leave it alone. The Yosys 0.33 row in `results/fpga_full_synth.json` is unchanged |
 | Full-model Verilator | done | bit-exact 16-token generation through `chip_top_fpga`. The P&R wrapper does not change that top |
+| Nexys Video top | **scaffold** | `chip_top_nexys_video`, `nexys_video.xdc`, host `fpga/host/nexys_video_smoke.sh`; SBG484 P&R unverified on box ([ADR-038](decisions.md)) |
 
 The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST sequential-divider pack is the full-model netlist to place. The 02:40 IST process is dead. Older logs (the truncated json, the 4,096-byte wrapper log) are in [fpga-flow.md](fpga-flow.md#runs). Step logs are `runs/fpga/step_*.log`.
 

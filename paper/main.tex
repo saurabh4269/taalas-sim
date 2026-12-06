@@ -56,16 +56,23 @@ sequence. Taalas's HC1 product motivates this design question on a different
 model and process~\cite{taalas-blog}. Ankhdjet supplies the open SKY130
 compiler, bitcell, and digital tile used here~\cite{ankhdjet}.
 
-We report behavioral grid simulation, three routed SKY130 block layouts,
-three ECP5 block bitstreams, and the synthesis, packing, and placement
-outcomes of an Artix-7 model. The network shape is shared across the
-flows. The archived weight-dependent physical results predate the current
-TinyStories checkpoint. They use weights from the earlier short-corpus
-experiment, or the stated ECP5 surrogate derived from its tile. The
-later TinyStories software metrics and behavioral tests are reported
-separately in Sec.~\ref{sec:validation}. The archived Artix pack comparison
-changes the divider and LUT constant together. A separate four-primitive
-experiment varies the constant alone.
+We contribute a reproducible \texttt{LUT6\_2} initialization mapping for
+fixed ternary projections, latency-matched comparisons of that LUT ROM
+against inferred distributed ROM and initialized BRAM from the same
+weight image, a controlled packing factorial that separates restoring
+divider and constant-input choices (with ROM-only and zero-trit
+controls), and board-checked UART inference. SKY130 mask programs use
+Ankhdjet~\cite{ankhdjet}; we do not claim its compiler or bitcell
+architecture. We report behavioral grid simulation, three routed SKY130
+block layouts, three ECP5 block bitstreams, and the synthesis, packing,
+and placement outcomes of an Artix-7 model. The network shape is shared
+across the flows. The archived weight-dependent physical results predate
+the current TinyStories checkpoint. They use weights from the earlier
+short-corpus experiment, or the stated ECP5 surrogate derived from its
+tile. The later TinyStories software metrics and behavioral tests are
+reported separately in Sec.~\ref{sec:validation}. The archived Artix pack
+comparison changes the divider and LUT constant together. A separate
+four-primitive experiment varies the constant alone.
 
 \section{Related work}
 
@@ -99,11 +106,18 @@ simulation~\cite{tom}.
 LogicNets, NullaNet, and PolyLUT map learned functions to
 LUT logic~\cite{logicnets,nullanet,polylut}. LUTNet uses learned LUT
 operators~\cite{lutnet}, while FINN streams binary XNOR and popcount
-operations~\cite{finn}. Table-Lookup MAC is a close fixed-weight precedent.
-It embeds the effects of trained weights in soft-logic tables and studies
-routing congestion~\cite{tlmac}. Geens et al.\ generate LUT datapaths for
-1.58-bit matrix multiplication~\cite{geens}. Our mapper uses each
-\texttt{LUT6\_2} as an addressed ROM row and performs accumulation separately.
+operations~\cite{finn}. NeuraLUT and TreeLUT train tree-structured
+functions into LUTs~\cite{neuralut,treelut}. Table-Lookup MAC is a close
+fixed-weight precedent; it embeds trained weights in soft-logic tables and
+studies routing congestion~\cite{tlmac}. DWN and LUT-LLM target ternary
+or table-lookup LLM operators on FPGAs~\cite{dwn,lutllm}. LEAF and
+LL-ViT study LUT-style ViT inference~\cite{leaf,llvit}. BitLogic maps
+binary networks into LUT fabric~\cite{bitlogic}. Open repositories
+gateGPT, ZyboGPT, and Baked-Weights synthesize transformer weights into
+LUT or constant structures on Xilinx boards~\cite{gategpt,zybogpt,bakedweights}.
+Geens et al.\ generate LUT datapaths for 1.58-bit matrix
+multiplication~\cite{geens}. Our mapper uses each \texttt{LUT6\_2} as an
+addressed ROM row and performs accumulation separately.
 
 We use BitNet b1.58-style ternary weight and int8 activation
 quantization~\cite{bitnet}. TENET studies sparsity-aware LUT-centric

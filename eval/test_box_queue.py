@@ -97,8 +97,10 @@ def main() -> None:
     assert "create_clock -period 11.111" in xdc
     assert "create_generated_clock" in xdc
     assert "divide_by 4" in xdc
-    uart = (ROOT / "fpga/rtl/uart_axis_rearm.sv").read_text()
-    assert "saw_tlast" in uart and "wst <= W_A5" in uart
+    uart = (ROOT / "fpga/rtl/uart_axis.sv").read_text()
+    assert "n_out_vecs" in uart and "vec_tlast" in uart
+    nexys = (ROOT / "fpga/rtl/chip_top_nexys_video.sv").read_text()
+    assert "chip_top_nexys_video" in nexys and "CLKS_PER_BIT(217)" in nexys
 
     listed = _run(["sh", "fpga/box_queue/run_layers.sh", "list"])
     assert listed.returncode == 0, listed.stderr
@@ -119,6 +121,7 @@ def main() -> None:
         "run_layers.sh L1_base_place",
         "run_ecp5_gate.sh real",
         "run_board.sh place",
+        "run_nexys_video.sh place",
         "run_slice_probe.sh slice",
         "runs/fpga/full",
     ):

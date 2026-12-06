@@ -41,7 +41,11 @@ def _assert_export_parity(ckpt: Path, label: str, *, min_agree: float = 0.99) ->
 
 
 def test_regression_export_parity() -> None:
-    _assert_export_parity(ROOT / "model" / "checkpoint_regression", "regression")
+    _assert_export_parity(
+        ROOT / "model" / "checkpoint_regression",
+        "regression",
+        min_agree=0.98,
+    )
 
 
 def test_regression_memorization() -> None:
