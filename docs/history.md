@@ -140,3 +140,11 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - One signed 128×256 matmul is 3,328 cycles and 11.67 µJ on the `proj3r` controller, ROM off the die. The 28 projections are 92,160 cycles, 271.3 tok/s at 25 MHz. Attention is not in that count. No target has a measured full-token rate.
 - The FPGA top takes 792,993 cycles for one prompt token at vocabulary 32. Artix tokens/s stays empty because there is no routed fmax. A figure of 36.8 tok/s from the 29.22 MHz pre-route estimate is stored as not a result.
 - The 2B and 8B rows reuse this model's cycles per weight on one controller. That is a projection. Ankhdjet's own 2B estimate (13,981 mm², 183,318 tok/s at an ideal 200 MHz) is stored beside it and is not mixed into it. A pitch-squared scale uses SKY130 met1 at 0.34 µm and the ASAP7 predictive M1 pitch of 36 nm.
+
+## Phase 15: open-tool scaling, with the missing layer (2026-12-06)
+
+- `make scaling` writes `results/scaling.json` and `results/scaling.pdf`. A 2-layer slice has no result file. The 1-layer and 4-layer nextpnr-xilinx runs both ended at the 10 h cap while sharing the box, so wall time and RSS are not fitted. Their router-overuse logs are at different iterations (6–8 and 1–3) and are plotted as two series (ADR-033, L-38).
+- nextpnr-ecp5 0.8 finished tile, slice, and proj. Log-log least squares of nextpnr seconds against LUT4 has slope 1.68 on those three points, with a relative residual under 1.1%. The proj point is the 45k part; the other two are the 25k part. RSS against LUT4 has slope 0.63 and a relative residual up to 8.2%. These are not layer sweeps.
+- OpenROAD tile and slice wall times were not recorded. The proj rows are one controller. No size fit.
+- `docs/heap-upstream-issue.md` is a draft for YosysHQ/nextpnr. It was not filed. Master on this day caps the default at 1e9 attempts. The 2147483646 line is what openXC7's nextpnr 1.0.0 printed. YosysHQ tags do not include 1.0.0.
+- `eval/slice2_box.sh` prints the 2-layer commands and does not start nextpnr. Place with `CLK_NS=40` first. The route step keeps that clock.
