@@ -35,6 +35,12 @@ jobs:
           .venv/bin/python model/val_windows.py
           .venv/bin/python fpga/gen_test_vectors.py || true
           .venv/bin/python model/test_logit_agreement.py
+      - name: Storage model and paper lint
+        run: |
+          .venv/bin/pip install matplotlib
+          .venv/bin/python eval/test_storage_model.py
+          .venv/bin/python eval/test_receipts.py
+          .venv/bin/python eval/lint_paper_numbers.py
       - name: Compile and bit-exact RTL
         run: |
           .venv/bin/python fpga/gen_test_vectors.py
