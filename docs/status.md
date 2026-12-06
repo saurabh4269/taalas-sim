@@ -1,6 +1,17 @@
 # Status
 
-**Last updated: 2026-12-06** (pack-factorial builder spec added, docs only; P-wide storage RTL ADR-041, efficiency labels, Nexys smoke gate; PR #16; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (pack-factorial builder spec added, docs only; storage cost model ADR-043, `make paper-figs`, INIT digest gate ADR-042; PR #19; see [../AGENTS.md](../AGENTS.md)).
+
+## Agent work split (coordinate here)
+
+| Owner | Scope | Branch naming |
+|---|---|---|
+| **Codex box worker** | P-parameterized storage RTL, Verilator P proofs, OOC P×style sweep recipes; `parse_bel.py` / BEL attribution; divider×I5 pack factorial | `codex/*` (own PRs) |
+| **Cloud agent** | UART + PR #14 follow-ups; Nexys wrapper/XDC/smoke/Vivado fallback; `chip_uart_host` / `taalas_board.sh`; digest-bound goldens; `efficiency.json` labels; stage receipts; paper/docs; analytical storage model + `make paper-figs` | `cursor/*` |
+
+**Handoff:** a minimal P-wide storage baseline merged in PR #16 (`weight_storage_*_p.sv`, `eval/test_weight_storage_p.py` on `main`). Codex extends on `codex/p-storage-pr16-baseline` — cloud agent added `eval/storage_model.py` and receipt schema, not box `run_storage_width.sh`.
+
+**INIT digest (TinyStories):** intended `weights_hex_sha256` is `964fe29f…` (`manifest.json`, checkpoint `model_sha256` `ead5edb…`). Box `scripts/decode_init.py` on the live FBG676 `chip.json` reportedly decodes to the **old** `250efb0f…` weight image — **do not** run `xc7frames2bit` or `program` until decode matches intended. Gate: `fpga/bitstream_init_gate.sh`, `fpga/run_xc7_box.sh` (before `.bit`), host `program` (use `--skip-init-check` only for Nexys bringup smoke).
 
 ## Model quality (TinyStories)
 
@@ -29,7 +40,9 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | Tokens/s, energy/token | **partial** | `make efficiency` writes `results/efficiency.json`. One signed gate matmul is 3,328 RTL cycles and 11.67 µJ using **projected** OpenROAD post-route power at 40 ns (not DC bench). A full-model token rate is not measured on any target ([L-37](lessons-learned.md), [ADR-032](decisions.md), [ADR-041](decisions.md), [efficiency.md](efficiency.md)) |
 | Open-tool scaling | **partial** | Layers 1 and 4 of nextpnr-xilinx both stopped at the 10 h cap. Layer 2 was not run. `make scaling` writes `results/scaling.json`. The ECP5 0.8 wall-versus-LUT4 slope on three blocks is 1.68 (descriptive). HeAP draft: [heap-upstream-issue.md](heap-upstream-issue.md), not filed ([L-38](lessons-learned.md), [ADR-033](decisions.md)) |
 | Packing 2×2 | **partial** | Four LUT6_2 cells: kept VCC and literal `1'b1` both pack to SLICE_LUTX 10, with all four cells split (`results/pack_study.json`). The full-chip 2×2 is not run while nextpnr is on `runs/fpga/full` ([L-39](lessons-learned.md), [ADR-034](decisions.md)) |
-| Box queue | **not started** | Scripts for the latency-matched ROM comparison, the divider × I5 matrix, isolated layer runs, the real `b0_gate` ECP5 projection, the divided board clock, Nexys Video SBG484 P&R, and the one-macro SKY130 probe. Order: [box-run-queue.md](box-run-queue.md) ([L-41](lessons-learned.md), [ADR-036](decisions.md), [ADR-038](decisions.md)) |
+| Box queue | **not started** | Scripts for the latency-matched ROM comparison, the divider × I5 matrix, isolated layer runs, the real `b0_gate` ECP5 projection, the divided board clock, Nexys Video SBG484 P&R, P×style out-of-context pack (`run_storage_width.sh`), and the one-macro SKY130 probe. Order: [box-run-queue.md](box-run-queue.md) ([L-41](lessons-learned.md), [ADR-036](decisions.md), [ADR-038](decisions.md)) |
+| LUT/BRAM cost model | **done (estimated)** | `eval/storage_model.py`, [storage-cost-model.md](storage-cost-model.md), [specs/crossover-hypothesis.md](specs/crossover-hypothesis.md), [specs/p-sweep-storage.md](specs/p-sweep-storage.md). `make storage-model` → `results/storage_model.json`. `make paper-figs` regenerates Fig. A crossover + scaling/util/block. Measured falsification: `results/p_storage_P*_*.json` (not on disk yet) |
+| Paper evidence lint | **done** | `make lint-paper` / CI; captions, abstract, and scoped `% evidence-label:` rules ([ADR-043](decisions.md)) |
 
 ## FPGA
 

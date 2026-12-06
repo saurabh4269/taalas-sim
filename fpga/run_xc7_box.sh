@@ -143,6 +143,17 @@ fi
 test -n "$PART_YAML" && test -f "$PART_YAML"
 echo "part.yaml=$PART_YAML"
 
+if [ -f "$O/chip_routed.json" ]; then
+  sh "$ROOT/fpga/bitstream_init_gate.sh" --json "$O/chip_routed.json"
+elif [ -f "$O/chip.json" ]; then
+  sh "$ROOT/fpga/bitstream_init_gate.sh" --json "$O/chip.json"
+elif [ -f "$ROOT/fpga/gen/weight_rom_lut.sv" ]; then
+  sh "$ROOT/fpga/bitstream_init_gate.sh" --lut "$ROOT/fpga/gen/weight_rom_lut.sv"
+else
+  echo "refusing bitstream: no netlist or weight_rom_lut.sv for INIT digest gate" >&2
+  exit 3
+fi
+
 pack() {
   if command -v fasm2frames >/dev/null 2>&1; then
     fasm2frames --part "$PART" --db-root "$ARTIX" "$O/chip.fasm" > "$O/chip.frames" \

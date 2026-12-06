@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Fail if paper/*.tex quantitative claims lack an evidence label or source.
+
+Rules:
+- Every \\caption{...} must contain an evidence keyword.
+- The abstract must contain an evidence keyword somewhere in the block.
+- Lines that assert hardware/tool quantities must contain an evidence keyword
+  on the same line or use \\evid{value}{label}{source}.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER = ROOT / "paper"
+
+EVIDENCE_WORDS = re.compile(
+    r"\b(measured|simulated|estimated|projected|published|press|unmeasured|"
+    r"unverified|derived|descriptive|archived|model-dependent|reported|"
+    r"planned|not yet|tool estimate|post-route)\b",
+    re.I,
+)
+
+EVID_MACRO = re.compile(r"\\evid\s*\{")
+
+NUMBER = re.compile(r"\d[\d,{}\.]*\d|\d{2,}")
+
+# Quantitative hardware / tool claim triggers (not bare architecture dimensions).
+CLAIM = re.compile(
+    r"(SLICE[_\\]LUT|LUT4|LUT6|RAMB|BRAM|MHz|mW|mm\^?\{?2\}?|tok/s|tokens/s|"
+    r"RSS|overused|bitstream|utilization|slack|power|violation|Yosys|nextpnr|"
+    r"OpenSTA|LibreLane|peak|wall|pack|route|fmax|GHz|TOPS/W)",
+    re.I,
+)
+
+EXEMPT_LINE = re.compile(
+    r"\\(cite|ref|label|bibitem|usepackage|documentclass|ifdefined|else|fi|"
+    r"input|includegraphics|href|texttt\{b9e3643|footnote)"
+)
+
+
+def strip_comments(text: str) -> str:
+    out = []
+    for line in text.splitlines():
+        if SECTION_LABEL.search(line):
+            out.append(line)
+            continue
+        if line.strip().startswith("%"):
+            continue
+        out.append(re.sub(r"(?<!\\)%.*", "", line))
+    return "\n".join(out)
+
+
+def extract_caption_blocks(tex: str) -> list[str]:
+    return re.findall(r"\\caption\{([^}]*)\}", tex, re.S)
+
+
+def extract_abstract(tex: str) -> str | None:
+    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex, re.S)
+    return m.group(1) if m else None
+
+
+SECTION_LABEL = re.compile(r"%\s*evidence-label:\s*(\w+)", re.I)
+
+
+def lint_file(path: Path) -> list[str]:
+    raw = strip_comments(path.read_text())
+    errors: list[str] = []
+    section_scope: str | None = None
+
+    for cap in extract_caption_blocks(raw):
+        if not EVIDENCE_WORDS.search(cap):
+            errors.append(f"{path}: caption missing evidence keyword: {cap[:90]!r}")
+
+    abstract = extract_abstract(raw)
+    if abstract is not None and not EVIDENCE_WORDS.search(abstract):
+        errors.append(f"{path}: abstract lacks any evidence keyword")
+
+    in_tabular = False
+    in_abstract = False
+    for lineno, line in enumerate(raw.splitlines(), start=1):
+        m_scope = SECTION_LABEL.search(line)
+        if m_scope:
+            section_scope = m_scope.group(1).lower()
+            continue
+        if re.match(r"\\section", line.strip()):
+            section_scope = None
+        if EXEMPT_LINE.search(line):
+            continue
+        if "\\begin{abstract}" in line:
+            in_abstract = True
+        if "\\end{abstract}" in line:
+            in_abstract = False
+            continue
+        if "\\begin{tabular" in line:
+            in_tabular = True
+        if "\\end{tabular" in line:
+            in_tabular = False
+        if in_tabular or in_abstract:
+            continue
+        if "\\begin{abstract}" in line or "\\end{abstract}" in line:
+            continue
+        if not NUMBER.search(line) or not CLAIM.search(line):
+            continue
+        if section_scope in {
+            "archived",
+            "estimated",
+            "architectural",
+            "published",
+            "simulated",
+            "projected",
+        }:
+            continue
+        if EVID_MACRO.search(line) or EVIDENCE_WORDS.search(line):
+            continue
+        errors.append(
+            f"{path}:{lineno}: quantitative claim without evidence label: {line.strip()[:110]}"
+        )
+
+    return errors
+
+
+def main() -> int:
+    paths = sorted(PAPER.glob("*.tex")) + sorted((PAPER / "sections").glob("*.tex"))
+    if not paths:
+        print("no paper tex files", file=sys.stderr)
+        return 1
+    all_err: list[str] = []
+    for path in paths:
+        all_err.extend(lint_file(path))
+    if all_err:
+        print("paper number lint failed:", file=sys.stderr)
+        for e in all_err:
+            print(e, file=sys.stderr)
+        return 1
+    print(f"paper number lint ok ({len(paths)} files)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

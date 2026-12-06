@@ -1,6 +1,6 @@
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
-.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper hier efficiency scaling reproduce
+.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper paper-figs hier efficiency scaling storage-model reproduce lint-paper
 
 # ROM abutment from measured JSON. Not a place-and-route.
 # python3, not the venv: matplotlib is the system package.
@@ -15,8 +15,20 @@ efficiency:
 scaling:
 	python3 eval/scaling.py
 
+# Analytical LUT/BRAM vs P model → results/storage_model.json
+storage-model:
+	python3 eval/storage_model.py
+
+# Figures under paper/figs from results/*.json (honesty marker styles).
+paper-figs: storage-model
+	python3 paper/figs/paper_pipeline.py
+
+# Fail if paper/*.tex numbers lack evidence labels (eval/lint_paper_numbers.py).
+lint-paper:
+	python3 eval/lint_paper_numbers.py
+
 # IEEEtran preprint. Needs pdflatex, bibtex, and python3-matplotlib.
-paper:
+paper: paper-figs lint-paper
 	$(MAKE) -C paper
 
 train:
@@ -40,10 +52,12 @@ test:
 	$(PYTHON) eval/test_scaling.py
 	$(PYTHON) eval/test_pack_study.py
 	$(PYTHON) eval/test_box_queue.py
+	$(PYTHON) eval/test_storage_model.py
+	$(PYTHON) eval/test_receipts.py
 	$(PYTHON) eval/test_rom_integrity.py
 	$(PYTHON) eval/test_host_uart_mock.py
 	$(PYTHON) eval/test_bank_local_sel.py
-	$(PYTHON) eval/test_weight_storage_p.py
+	$(PYTHON) eval/test_init_decode.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py
