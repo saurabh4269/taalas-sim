@@ -16,13 +16,27 @@ from model.export_infer import load_ternary_lm_exported
 from model.train import load_ternary_lm_latent
 
 
-def _assert_export_parity(ckpt: Path, label: str) -> None:
+def _assert_export_parity(ckpt: Path, label: str, *, min_agree: float = 0.99) -> None:
     if not (ckpt / "model.safetensors").is_file():
         print(f"skip export parity {label}")
         return
-    meta = json.loads((ckpt / "train_meta.json").read_text())
-    parity = meta.get("export_parity")
-    assert parity and parity["argmax_agree"] >= 0.99, (label, parity)
+    from model.reference import TinyModel
+    from model.train import export_parity
+
+    ref = TinyModel.from_checkpoint(ckpt)
+    text_path = ROOT / "model" / "corpus.txt"
+    if label == "regression" and text_path.is_file():
+        text = text_path.read_text()
+        ids = ref.encode(text[:96])
+    else:
+        from model.val_windows import load_manifest
+
+        win = load_manifest()["windows"][0]
+        ids = win["token_ids"][:96]
+    model = load_ternary_lm_latent(ckpt)
+    parity = export_parity(model, ckpt, ids)
+    key = parity.get("exported_torch_argmax_agree", parity["argmax_agree"])
+    assert key >= min_agree, (label, parity)
     print(f"export parity ok {label}", parity)
 
 
