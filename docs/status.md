@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-06** (pack factorial phase-1 tooling ADR-046 / PR #18; builder split ADR-045; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-06** (pack factorial ADR-046; INIT gate ADR-042; FCCM `make artifact-quick` ADR-047; see [../AGENTS.md](../AGENTS.md)).
 
 **P-storage:** Verilator at P∈{1,8,32,64,128} is **simulated (bit-exact vs integer reference)**. **Measured** pack receipts come from the box running `fpga/box_queue/run_storage_width.sh` after `runs/fpga/full` is free. Cost model: `eval/storage_model.py` (`P_SWEEP` matches).
 
@@ -64,6 +64,7 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | P-storage RTL + Verilator | **done (simulated)** | Four styles, `ternary_mac_p`, P∈{1,8,32,64,128}; `fpga/p_storage/emit.py`, CI tests (ADR-044) |
 | LUT/BRAM cost model | **done (estimated)** | `eval/storage_model.py`, `P_SWEEP` includes 128; `make paper-figs`; measured falsification when box receipts exist ([ADR-043](decisions.md)) |
 | Paper evidence lint | **done** | `make lint-paper` / CI ([ADR-043](decisions.md)) |
+| FCCM artifact quick path | **CI + docs** | `make artifact-quick`, `docs/ARTIFACT.md`, `toolchain/pins.json`, `.github/workflows/artifact.yml`; complements `fpga/stage_receipt.py` (ADR-047). Zenodo DOI still absent. |
 
 ## FPGA
 

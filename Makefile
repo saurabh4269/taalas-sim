@@ -1,6 +1,6 @@
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
-.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper paper-figs hier efficiency scaling storage-model reproduce lint-paper
+.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper paper-figs hier efficiency scaling storage-model reproduce lint-paper artifact-quick artifact-full archive-manifest
 
 # ROM abutment from measured JSON. Not a place-and-route.
 # python3, not the venv: matplotlib is the system package.
@@ -93,7 +93,20 @@ all-light: test train compile sim estimate
 
 # Python checks only. Does not start Yosys, nextpnr, or OpenROAD.
 reproduce: test
-	@echo "EDA flows are not in this target. See docs/artifact.md."
+	@echo "EDA flows are not in this target. See docs/ARTIFACT.md."
+
+# ACM artifact evaluation: fast path with receipts (<1 h laptop). Needs Verilator.
+artifact-quick:
+	$(PYTHON) scripts/artifact_quick.py
+	$(PYTHON) scripts/test_lut_trit.py
+
+# Heavy box runs from docs/box-run-queue.md (plan only unless ARTIFACT_FULL_RUN=id).
+artifact-full:
+	$(PYTHON) scripts/artifact_full.py --list
+	@if [ -n "$(ARTIFACT_FULL_RUN)" ]; then $(PYTHON) scripts/artifact_full.py --run "$(ARTIFACT_FULL_RUN)"; fi
+
+archive-manifest:
+	$(PYTHON) scripts/archive_manifest.py --write results/archive_manifest.json
 
 # The EDA box: everything above, the 2B block, and place-and-route.
 box: all-light estimate-bitnet compile-bitnet physical

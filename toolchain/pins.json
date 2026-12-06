@@ -1,0 +1,43 @@
+{
+  "schema": "taalas-sim-toolchain-v1",
+  "note": "Pin every external tool and dataset revision used in artifact receipts. Nix flake.lock is authoritative for nix-built tools.",
+  "python": {
+    "requirements_sha256": "computed at receipt time from requirements.txt"
+  },
+  "ankhdjet": {
+    "repo": "https://github.com/mpai17/ankhdjet.git",
+    "commit": "b9e364327afff441051560daf61434af6e3d95b2"
+  },
+  "openxc7_toolchain_nix": {
+    "url": "git+https://github.com/openXC7/toolchain-nix",
+    "rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "note": "HEAD on 2026-12-06; install via fpga/install_openxc7.sh or nix flake input openxc7"
+  },
+  "librelane": {
+    "tag": "3.0.3",
+    "url": "git+https://github.com/librelane/librelane?ref=refs/tags/3.0.3",
+    "pdk": "sky130A",
+    "pdk_source": "ciel via LibreLane devshell (PDK_ROOT on the box)"
+  },
+  "yosys_box_full_model": {
+    "version": "0.62",
+    "note": "Artix full-model netlist synthesis on the EDA box; openXC7 nix flake may ship another Yosys build"
+  },
+  "yosys_ci_reference": {
+    "version": "0.33",
+    "note": "results/fpga_full_synth.json row only; not interchangeable with 0.62 measurements"
+  },
+  "nextpnr": {
+    "xilinx_reported_version": "1.0.0",
+    "source": "openXC7 nix package nextpnr",
+    "ecp5_tag": "nextpnr-0.8",
+    "note": "ECP5 block builds in docs/fpga-flow.md used distribution nextpnr-ecp5 0.8"
+  },
+  "prjxray_db": {
+    "source": "openXC7 nix package prjxray-db"
+  },
+  "verilator": {
+    "min_major": 5,
+    "source": "nixpkgs pin in flake.lock or distro package for artifact-quick"
+  }
+}

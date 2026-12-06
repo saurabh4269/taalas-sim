@@ -208,6 +208,11 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - Trained the fixed-shape BitNet model on a TinyStories stream (`model/train_real.py`). Primary export `model/checkpoint/`; toy memorization in `model/checkpoint_regression/`; sparse alternate `model/checkpoint_sparse/`. Metrics in `results/model_accuracy.json`. Codex review items 6 and 10 (`paper/review_codex.md`).
 - RTL CI expanded for multiple prompts and boundary lengths (`fpga/chip_prompts.py`, `model/test_rtl_logit_match.py`, ADR-035, L-40).
 
+## Phase 20: FCCM artifact scaffolding (2026-12-06)
+
+- Added `flake.nix`, `toolchain/pins.json`, `docker/Dockerfile`, `.github/workflows/artifact.yml`, `make artifact-quick` / `make artifact-full`, `scripts/receipt_lib.py`, `scripts/verify_receipts.py`, `scripts/archive_manifest.py`, and `docs/ARTIFACT.md` (ADR-047, L-48). CI runs `artifact-quick` on the runner; Docker `quick` image is build-smoke only.
+- `fpga/lut_trit.py` shares LUT pack helpers with `fpga/gen_model.py`; INIT digest decode stays `fpga/init_decode.py` / `scripts/decode_init.py` (ADR-042).
+
 ## Phase 18: box queue, not run (2026-12-06)
 
 - `docs/box-run-queue.md` is the order for the latency-matched Artix ROM comparison, the divider × I5 pack matrix, the isolated 1/2/3/4-layer runs, the real 16-chunk ECP5 `b0_gate` plus a block ROM, the divided board clock, and the one-macro SKY130 probe (ADR-036, L-41).

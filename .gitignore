@@ -23,3 +23,6 @@ results/stage_receipts/
 env/openxc7.sh
 env/openxc7-bin/
 fpga/sim/weight_slice2048.hex
+receipts/**
+!receipts/.keep
+results/archive_manifest.json
