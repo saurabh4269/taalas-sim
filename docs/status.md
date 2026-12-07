@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-07** (queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
+**Last updated: 2026-12-07** (SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
@@ -46,9 +46,12 @@ The relaunched driver exited at 13:12:33 IST, Asia/Calcutta, with no `chip.bit` 
 
 **Pack factorial** is incomplete and is not a measured result. `rom_*` and `weightless_*` synthesized but nextpnr pack failed (exit 125) on pins that do not exist on `xc7a200tsbg484` (e.g. U19, A22). `seq_vcc` / `seq_literal` hit the 9 GiB cap (exit 152). `combo_vcc` / `combo_literal` recorded exit 124 after ~2h11m and ~2h25m against a 90-minute cap. The late 124 is from GNU `timeout` not reliably expiring under swap, and `run_memcap.sh` had `setsid`'d Yosys into a new session, so the timer could not reap the tree. combo_literal left `/usr/bin/time` 652358, Yosys 652360, and yosys-abc 657712/657713 running; that group was SIGTERM'd at 13:39 IST. combo_literal is recorded as a timeout `tooling_failure` and is not re-run in front of the Nexys route.
 
-**nexys_place** exited 1 in about 0.6 s because `run_nexys_video.sh` wrote `synth.ys` with a trailing `\` after the last Verilog file, so `hierarchy -check` was folded into `read_verilog`. Yosys: `ERROR: Command syntax error: Found option, expected arguments.` No `chip.json` was written. The INIT gate had already matched (`964fe29f…`, 20,480 LUT cells). After the fix, place was relaunched alone (`QUEUE_FROM=nexys`) under the memcap, same pid/status paths: driver pid 852315 starting 13:46:12 IST, Asia/Calcutta, job `nexys_place` (cap 8 h). Yosys is in `runs/box_queue/nexys_video/yosys.log` (also symlinked from `runs/fpga/full/yosys.log`); nextpnr logs will appear there after synth. There is still no bitstream and no board-measured fmax.
+**nexys_place** exited 1 in about 0.6 s because `run_nexys_video.sh` wrote `synth.ys` with a trailing `\` after the last Verilog file, so `hierarchy -check` was folded into `read_verilog`. Yosys: `ERROR: Command syntax error: Found option, expected arguments.` No `chip.json` was written. The INIT gate had already matched (`964fe29f…`, 20,480 LUT cells). After the fix, place was relaunched alone (`QUEUE_FROM=nexys`) under the memcap, same pid/status paths: driver pid 852315 starting 13:46:12 IST, Asia/Calcutta, job `nexys_place` (cap 8 h). That job hit the 9 GiB RSS+swap cap at 14:07:12 IST during Yosys `SYNTH_XILINX` (stamp `used_kib=9443956`, exit 152); no `chip.json`, no nextpnr log, no bitstream. This is a `tooling_failure`, not a routed or board-measured result. The follow-on waiter then starts storage-width for P=8,32,64,128 and the pack factorial (`QUEUE_UNTIL=pack`) on the same pid/status paths; Nexys is not retried beside that work.
 
 The queue now `setsid`s each job and, on a wall-clock cap (`date +%s`), `kill -TERM` / `kill -KILL` the negative pgid. `run_memcap.sh` no longer `setsid`s, so the job stays in that group.
+
+Pack chip corners now use `fpga/constraints/chip_sbg484.xdc` (R4/G4/V18/AA19); `write_xdc.py` selects the SBG484 package CSV so rom/weightless pack is not assigned FBG676 balls (A22, A17, U19). `seq_*` memcap and `combo_*` timeouts were ABC9 on the full TinyStories chip under the 9 GiB cap, not the P-storage multi-port `$mem` bug, and stay `tooling_failure` until a later isolated retry. `P_SWEEP` defaults to `P_SWEEP_BOX` `{1, 8, 32, 64, 128}` unless `P_SWEEP_FORCE=1`. The follow-on waiter (`fpga/box_queue/run_after_pid.sh 852315`) started at 14:07:51 IST after that exit: driver pid 901026, `QUEUE_FROM=storage QUEUE_UNTIL=pack P_SWEEP_FORCE=1 P_SWEEP='8 32 64 128'`, same `logs/fpga_driver.pid` and `runs/fpga/full/status.log`. First job is `storage_width` (P8_lut). There is still no bitstream and no board-measured fmax.
+
 
 
 
@@ -143,7 +146,7 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 
 ## Next steps
 
-1. After the OOC/memory-cap fixes land, run `fpga/box_queue/run_reset_queue.sh` (nice'd, one 200T job at a time, 9 GiB RSS+swap cap per Yosys/nextpnr tree). Do not start a second `nextpnr-xilinx` beside it. Storage-width restarts from scratch; then the pack factorial; then the Nexys Video SBG484 TinyStories route behind the INIT gate. A failure receipt is not a result.
+1. Driver 852315 ended at 14:07:12 IST with nexys_place exit 152 (9 GiB memcap during Yosys). The follow-on queue runs storage-width for P=8,32,64,128 × 4 styles, then the pack factorial (`QUEUE_UNTIL=pack`), one job at a time, 9 GiB cap. Do not restart Nexys beside that work. A failure receipt is not a result. Routed fmax is nextpnr-timed, never board-measured.
 2. A slice rerun, if still needed after the queue, is `CLK_NS=40 ROUTER=router1 STAGE=place` then `STAGE=route` on `fpga/run_xc7_box.sh slice`. Commands are in [fpga-flow.md](fpga-flow.md). A slice fmax is not the 4-layer fmax. Do not place the 01:37 IST 208% netlist. Do not resume the archived FBG676 route.
 3. When a run exits, record the log outcome here, in [history.md](history.md), and in [fpga-flow.md](fpga-flow.md). Do not call a simulation or a pre-route estimate "measured".
 4. The preprint is `make -C paper` (output `paper/main.pdf`). When a routed or board-measured Artix result exists, replace the two Artix `\TODO` marks from that log. Do not fill them in before that.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Out-of-context P-storage sweep: 4 styles x P in {1,8,32,64,128} (override with P_SWEEP).
+# Out-of-context P-storage sweep: 4 styles x P in {1,8,32,64,128}.
+# The default is P_SWEEP_BOX; a leftover P_SWEEP does not shrink it unless P_SWEEP_FORCE=1.
 # Heavy runs belong on the box; each step writes results/p_storage_P{P}_{style}.json
 # Yosys and nextpnr run under a 9 GiB RSS+swap cap (MEMCAP_KIB). A cap kill or
 # a tooling abort is recorded as a failure receipt, not a measured result.
@@ -36,8 +37,11 @@ fi
 CHIPDB=${CHIPDB:-}
 CLK_NS=${CLK_NS:-10}
 XDC_OOC="$ROOT/fpga/constraints/p_storage_ooc.xdc"
+# Ignore a leftover P_SWEEP unless P_SWEEP_FORCE=1.
+# shellcheck disable=SC1091
+. "$ROOT/fpga/box_queue/p_sweep_env.sh"
 # shellcheck disable=SC2206
-P_LIST=(${P_SWEEP:-1 8 32 64 128})
+P_LIST=($P_SWEEP)
 STYLE_LIST=(${STYLE_SWEEP:-lut dist bram const})
 
 write_receipt() {

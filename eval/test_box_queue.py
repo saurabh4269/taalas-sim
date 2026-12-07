@@ -134,6 +134,69 @@ def main() -> None:
     ):
         assert needle in queue, needle
     assert "manifest" in queue
+    assert "QUEUE_UNTIL=pack" in queue
+    assert "run_after_pid.sh" in queue
+
+    xdc484 = (ROOT / "fpga/constraints/chip_sbg484.xdc").read_text()
+    assert "PACKAGE_PIN R4" in xdc484 and "PACKAGE_PIN G4" in xdc484
+    assert "PACKAGE_PIN V18" in xdc484 and "PACKAGE_PIN AA19" in xdc484
+    assert "PACKAGE_PIN U19" not in xdc484
+    pack_sh = (ROOT / "fpga/box_queue/run_pack_matrix.sh").read_text()
+    assert "chip_sbg484.xdc" in pack_sh
+    assert "xc7a200tfbg676-1/package_pins.csv" not in pack_sh
+    assert "--package-csv" in pack_sh
+    queue_sh = (ROOT / "fpga/box_queue/run_reset_queue.sh").read_text()
+    assert "QUEUE_UNTIL" in queue_sh and "p_sweep_env.sh" in queue_sh
+    stor_sh = (ROOT / "fpga/box_queue/run_storage_width.sh").read_text()
+    assert "p_sweep_env.sh" in stor_sh
+
+    env_sh = ROOT / "fpga/box_queue/p_sweep_env.sh"
+    leaked = _run(["bash", "-c", f"export P_SWEEP=1; . {env_sh}; printf '%s' \"$P_SWEEP\""])
+    assert leaked.returncode == 0, leaked.stderr
+    assert leaked.stdout == "1 8 32 64 128", leaked.stdout
+    forced = _run([
+        "bash",
+        "-c",
+        f"export P_SWEEP_FORCE=1 P_SWEEP='8 32 64 128'; . {env_sh}; printf '%s' \"$P_SWEEP\"",
+    ])
+    assert forced.returncode == 0, forced.stderr
+    assert forced.stdout == "8 32 64 128", forced.stdout
+
+    import tempfile
+    from box_queue.write_xdc import package_csv_for_chipdb, io_pins_from_csv, write_xdc, ports_from_json
+
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        sbg = td / "artix7" / "xc7a200tsbg484-1"
+        fbg = td / "artix7" / "xc7a200tfbg676-1"
+        sbg.mkdir(parents=True)
+        fbg.mkdir(parents=True)
+        (sbg / "package_pins.csv").write_text(
+            "pin,bank,site,tile,pin_function\n"
+            "R4,34,IOB_X0Y0,RIOB33,IO_L13P_T2_MRCC_34\n"
+            "A1,35,IOB_X1Y197,RIOB33,IO_L1N_T0_AD4N_35\n"
+            "V18,14,IOB_X0Y1,RIOB33,IO_L14P_T2_SRCC_14\n"
+            "A22,16,IOB_X0Y0,RIOB33,MGTPTXN0_216\n"
+        )
+        (fbg / "package_pins.csv").write_text(
+            "pin,bank,site,tile,pin_function\n"
+            "A22,16,IOB_X0Y0,RIOB33,IO_L17N_T2_16\n"
+            "U19,13,IOB_X0Y1,RIOB33,IO_L17N_T2_13\n"
+        )
+        csv = package_csv_for_chipdb(td / "xc7a200tsbg484.bin", td)
+        assert csv == sbg / "package_pins.csv"
+        pins = io_pins_from_csv(csv)
+        assert pins == ["R4", "A1", "V18"]
+        assert "A22" not in pins and "U19" not in pins
+        chip = td / "tiny.json"
+        chip.write_text(
+            '{"modules":{"top":{"ports":{"clk":{"bits":[0]},"bus":{"bits":[1,2]}}}}}'
+        )
+        dest = td / "pins.xdc"
+        write_xdc(ports_from_json(chip, "top"), pins, dest)
+        text = dest.read_text()
+        assert "PACKAGE_PIN R4" in text and "get_ports {clk}" in text
+        assert "PACKAGE_PIN A1" in text and "U19" not in text and "A22" not in text
 
     guard = (ROOT / "fpga/box_queue/guard.sh").read_text()
     assert "runs/fpga/full" in guard

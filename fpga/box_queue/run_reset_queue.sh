@@ -5,6 +5,7 @@
 #   1. storage_width : fpga/box_queue/run_storage_width.sh (20 OOC corners)
 #   2. pack_factorial: run_pack_matrix.sh corners, then analyze_pack_factorial.py
 #   3. nexys_sbg484  : INIT gate, then full chip_top_nexys_video place, route
+# QUEUE_UNTIL=pack skips job 3. A leftover P_SWEEP cannot shrink job 1 unless P_SWEEP_FORCE=1.
 # Watcher contract: logs/fpga_driver.pid (this script's PID), runs/fpga/full/build.pid,
 # runs/fpga/full/status.log, runs/fpga/full/nextpnr-route.log (symlink to the live
 # route log once job 3 routes). No tool is started with runs/fpga/full in its
@@ -72,12 +73,14 @@ CAP_STORAGE=${CAP_STORAGE:-4h}; CAP_PACK=${CAP_PACK:-90m}; CAP_PLACE=${CAP_PLACE
 export MEMCAP_KIB=${MEMCAP_KIB:-9437184}
 # Do not inherit a leftover P_SWEEP=1 from a smoke test (that is why the
 # relaunched storage-width job only ran P=1). The box sweep is P_SWEEP_BOX.
-if [ -z "${P_SWEEP_FORCE:-}" ]; then
-  unset P_SWEEP
-fi
-export P_SWEEP="${P_SWEEP:-${P_SWEEP_BOX:-1 8 32 64 128}}"
+# Override only with P_SWEEP_FORCE=1 (used by the post-Nexys follow-on for
+# the remaining P=8,32,64,128 corners).
+# shellcheck disable=SC1091
+. "$ROOT/fpga/box_queue/p_sweep_env.sh"
 # QUEUE_FROM=storage|pack|nexys  (default: run the full sequence)
+# QUEUE_UNTIL=storage|pack|nexys (default: nexys). pack skips the 200T route.
 QUEUE_FROM=${QUEUE_FROM:-storage}
+QUEUE_UNTIL=${QUEUE_UNTIL:-nexys}
 
 cap_to_sec() {
   local d=$1 n
@@ -91,7 +94,7 @@ cap_to_sec() {
   esac
 }
 
-log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx) from=$QUEUE_FROM p_sweep=$P_SWEEP"
+log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx) from=$QUEUE_FROM until=$QUEUE_UNTIL p_sweep=$P_SWEEP"
 run() { # run NAME CAP CMD...
   # Start the job in its own session (pgid == pid). On cap, TERM then KILL
   # the negative pgid so memcap/yosys/abc cannot outlive the timer.
@@ -141,7 +144,7 @@ if [ "$QUEUE_FROM" = storage ]; then
   run storage_width "$CAP_STORAGE" bash fpga/box_queue/run_storage_width.sh
 fi
 # Job 2
-if [ "$QUEUE_FROM" = storage ] || [ "$QUEUE_FROM" = pack ]; then
+if { [ "$QUEUE_FROM" = storage ] || [ "$QUEUE_FROM" = pack ]; } && { [ "$QUEUE_UNTIL" = pack ] || [ "$QUEUE_UNTIL" = nexys ]; }; then
 for c in rom_vcc rom_literal weightless_seq weightless_combo seq_vcc seq_literal combo_vcc combo_literal; do
   run "pack_$c" "$CAP_PACK" sh fpga/box_queue/run_pack_matrix.sh "$c"
   [ $? -eq 2 ] && { log "pack matrix refused (guard); stopping job 2"; break; }
@@ -149,6 +152,7 @@ done
 run pack_analyze 30m "$PYTHON" fpga/box_queue/analyze_pack_factorial.py
 fi
 # Job 3: Nexys Video SBG484, TinyStories weights, behind the INIT gate
+if [ "$QUEUE_UNTIL" = nexys ]; then
 log "job=nexys_sbg484 INIT gate on fpga/gen/weight_rom_lut.sv"
 if ! sh fpga/bitstream_init_gate.sh --lut fpga/gen/weight_rom_lut.sv >> "$ROOT/logs/queue_nexys_gate.log" 2>&1; then
   log "job=nexys_sbg484 REFUSED: INIT gate mismatch (stale weight ROM)"; exit 3
@@ -167,3 +171,6 @@ run nexys_route "$CAP_ROUTE" sh fpga/box_queue/run_nexys_video.sh route
 rc=$?
 kill $HB 2>/dev/null
 log "queue done route_exit=$rc"
+else
+log "queue done skipped_nexys until=$QUEUE_UNTIL"
+fi

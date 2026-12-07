@@ -68,7 +68,11 @@ SEQ="$ROOT/fpga/rtl/q16_div.sv $ROOT/fpga/rtl/q16_sqrt.sv $ROOT/fpga/rtl/uart_ax
 COMB="$COMBO/q16_sqrt.sv $ROOT/fpga/rtl/uart_axis.sv $COMBO/chip_core.sv $ROOT/fpga/rtl/chip_top_fpga.sv $ROOT/fpga/rtl/chip_top_fpga_io.sv"
 BANK_ROM="$ROOT/fpga/rtl/weight_rom_bank_local.sv $HERE/rtl/weight_rom_banklocal_shim.sv"
 TOP=chip_top_fpga_io
-XDC=$ROOT/fpga/constraints/chip.xdc
+# chip.xdc is AC701 FBG676 (U19 etc. do not exist on SBG484).
+case "${CHIPDB:-}" in
+  *sbg484*) XDC=$ROOT/fpga/constraints/chip_sbg484.xdc ;;
+  *) XDC=$ROOT/fpga/constraints/chip.xdc ;;
+esac
 case "$CORNER" in
   seq_vcc) FILES="$SEQ $SRC/weight_rom_vcc.sv" ;;
   seq_literal) FILES="$SEQ $SRC/weight_rom_literal.sv" ;;
@@ -114,7 +118,8 @@ if [ "$yrc" -ne 0 ]; then
   rc=$yrc
 fi
 if [ "$yrc" -eq 0 ] && [ "$XDC" = auto ]; then
-  CSV=${PRJXRAY_DB_DIR:-}/artix7/xc7a200tfbg676-1/package_pins.csv
+  : "${PRJXRAY_DB_DIR:?PRJXRAY_DB_DIR unset}"
+  CSV=$("$PY" "$HERE/write_xdc.py" --package-csv "$CHIPDB" "$PRJXRAY_DB_DIR")
   "$PY" "$HERE/write_xdc.py" "$OUT/chip.json" "$TOP" "$CSV" "$OUT/pins.xdc"
   XDC=$OUT/pins.xdc
 fi
