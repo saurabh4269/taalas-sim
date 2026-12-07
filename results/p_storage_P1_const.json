@@ -10,7 +10,7 @@
   "inputs": {
     "kind": "input manifest",
     "host": "grok-bot-vm-53821501",
-    "git_head": "84e90819acfac1f1af160e83a1b11c08715b1658",
+    "git_head": "54c8c9a7a9ae9b0e13bf03de8c2ed74421867c08",
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -188,7 +188,7 @@
     }
   },
   "tools": {
-    "git_head": "84e90819acfac1f1af160e83a1b11c08715b1658",
+    "git_head": "54c8c9a7a9ae9b0e13bf03de8c2ed74421867c08",
     "python": "3.13.5",
     "verilator": "Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)",
     "yosys": "Yosys 0.71+post (git sha1 v0.71, Release, GNU /nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
@@ -196,8 +196,8 @@
   },
   "exit_code": 0,
   "timing": {
-    "wall_s": 11,
-    "peak_rss_kb": 2243080
+    "wall_s": 12,
+    "peak_rss_kb": 2243084
   },
   "resources": {
     "slice_lutx": 311,

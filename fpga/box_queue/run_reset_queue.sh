@@ -70,23 +70,84 @@ fi
 CAP_STORAGE=${CAP_STORAGE:-4h}; CAP_PACK=${CAP_PACK:-90m}; CAP_PLACE=${CAP_PLACE:-8h}; CAP_ROUTE=${CAP_ROUTE:-30h}
 # 9 GiB RSS+swap per yosys/nextpnr tree. Linux does not enforce RLIMIT_RSS.
 export MEMCAP_KIB=${MEMCAP_KIB:-9437184}
-log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx)"
+# Do not inherit a leftover P_SWEEP=1 from a smoke test (that is why the
+# relaunched storage-width job only ran P=1). The box sweep is P_SWEEP_BOX.
+if [ -z "${P_SWEEP_FORCE:-}" ]; then
+  unset P_SWEEP
+fi
+export P_SWEEP="${P_SWEEP:-${P_SWEEP_BOX:-1 8 32 64 128}}"
+# QUEUE_FROM=storage|pack|nexys  (default: run the full sequence)
+QUEUE_FROM=${QUEUE_FROM:-storage}
+
+cap_to_sec() {
+  local d=$1 n
+  n=${d%[smhd]}
+  case $d in
+    *s) echo "$n" ;;
+    *m) echo $((n * 60)) ;;
+    *h) echo $((n * 3600)) ;;
+    *d) echo $((n * 86400)) ;;
+    *) echo "$d" ;;
+  esac
+}
+
+log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx) from=$QUEUE_FROM p_sweep=$P_SWEEP"
 run() { # run NAME CAP CMD...
+  # Start the job in its own session (pgid == pid). On cap, TERM then KILL
+  # the negative pgid so memcap/yosys/abc cannot outlive the timer.
+  # A wall-clock deadline (date +%s) is used instead of relying only on
+  # GNU timeout: under heavy swap the timeout process can be delayed, and
+  # a setsid grandchild is outside timeout's process group anyway.
   local name=$1 cap=$2; shift 2
-  log "job=$name start cap=$cap free=$(free -m | awk '/Mem:/{print $7}')MB_avail"
-  timeout -k 60 "$cap" "$@" >> "$ROOT/logs/queue_$name.log" 2>&1
-  local rc=$?
+  local logf="$ROOT/logs/queue_$name.log"
+  local cap_s start now pid pgid rc t
+  cap_s=$(cap_to_sec "$cap")
+  log "job=$name start cap=$cap (${cap_s}s) free=$(free -m | awk '/Mem:/{print $7}')MB_avail"
+  setsid "$@" >> "$logf" 2>&1 &
+  pid=$!
+  pgid=$pid
+  echo "$pid" > "$FULL/job.pid"
+  echo "$pgid" > "$FULL/job.pgid"
+  start=$(date +%s)
+  rc=0
+  while kill -0 "$pid" 2>/dev/null; do
+    now=$(date +%s)
+    if [ $((now - start)) -ge "$cap_s" ]; then
+      echo "queue: $name cap $cap exceeded after $((now-start))s; TERM -$pgid" >> "$logf"
+      kill -TERM -- "-$pgid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+      t=0
+      while kill -0 "$pid" 2>/dev/null && [ "$t" -lt 60 ]; do
+        sleep 1
+        t=$((t + 1))
+      done
+      if kill -0 "$pid" 2>/dev/null; then
+        echo "queue: $name still alive after TERM; KILL -$pgid" >> "$logf"
+        kill -KILL -- "-$pgid" 2>/dev/null || kill -KILL "$pid" 2>/dev/null || true
+      fi
+      wait "$pid" 2>/dev/null || true
+      rc=124
+      log "job=$name exit=$rc"
+      return $rc
+    fi
+    sleep 1
+  done
+  wait "$pid"
+  rc=$?
   log "job=$name exit=$rc"
   return $rc
 }
 # Job 1
-run storage_width "$CAP_STORAGE" bash fpga/box_queue/run_storage_width.sh
+if [ "$QUEUE_FROM" = storage ]; then
+  run storage_width "$CAP_STORAGE" bash fpga/box_queue/run_storage_width.sh
+fi
 # Job 2
+if [ "$QUEUE_FROM" = storage ] || [ "$QUEUE_FROM" = pack ]; then
 for c in rom_vcc rom_literal weightless_seq weightless_combo seq_vcc seq_literal combo_vcc combo_literal; do
   run "pack_$c" "$CAP_PACK" sh fpga/box_queue/run_pack_matrix.sh "$c"
   [ $? -eq 2 ] && { log "pack matrix refused (guard); stopping job 2"; break; }
 done
 run pack_analyze 30m "$PYTHON" fpga/box_queue/analyze_pack_factorial.py
+fi
 # Job 3: Nexys Video SBG484, TinyStories weights, behind the INIT gate
 log "job=nexys_sbg484 INIT gate on fpga/gen/weight_rom_lut.sv"
 if ! sh fpga/bitstream_init_gate.sh --lut fpga/gen/weight_rom_lut.sv >> "$ROOT/logs/queue_nexys_gate.log" 2>&1; then
