@@ -300,8 +300,10 @@ reuse. Use `--series` to identify one pinned tool suite and input manifest.
 
 **R-B14.** Queue the following with the proposed caps. Use
 `synth_xilinx -top TOP -family xc7` with IO pads, no `-compat-int`, and
-version-appropriate scopeinfo flags. Use `fpga/constraints/chip.xdc` for
-chip corners and `write_xdc.py` for standalone ROM corners.
+version-appropriate scopeinfo flags. Use `fpga/constraints/chip_sbg484.xdc` for
+chip corners on the Nexys Video SBG484 box queue (not AC701 `chip.xdc`, whose
+U19 ball is missing on SBG484) and `write_xdc.py` for standalone ROM corners
+(package CSV must match CHIPDB).
 Match `nextpnr-xilinx --chipdb CHIPDB --json chip.json --xdc XDC --seed SEED
 --placer static --router router2 --pack-only --write packed.json -v -l nextpnr.log`.
 Reserve runner exit 2 for guard or preflight refusal. Record stage exits,
