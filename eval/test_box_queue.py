@@ -136,6 +136,16 @@ def main() -> None:
     assert "manifest" in queue
     assert "QUEUE_UNTIL=pack" in queue
     assert "run_after_pid.sh" in queue
+    nexys_sh = (ROOT / "fpga/box_queue/run_nexys_video.sh").read_text()
+    assert "synth_xilinx -top chip_top_nexys_video -family xc7 -run begin:map_luts" in nexys_sh
+    assert "abc -lut 6" in nexys_sh
+    assert "-D LUT_WIDTH=6" in nexys_sh
+    assert "Executing ABC9" not in nexys_sh
+    assert "NEXYS_MEMCAP_KIB" in nexys_sh
+    assert "12582912" in (ROOT / "fpga/box_queue/run_reset_queue.sh").read_text()
+    after = (ROOT / "fpga/box_queue/run_after_pid.sh").read_text()
+    assert "pgrep -x yosys" in after
+    assert (ROOT / "fpga/box_queue/fixtures/tiny_nexys_rom.sv").is_file()
 
     xdc484 = (ROOT / "fpga/constraints/chip_sbg484.xdc").read_text()
     assert "PACKAGE_PIN R4" in xdc484 and "PACKAGE_PIN G4" in xdc484

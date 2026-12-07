@@ -37,18 +37,30 @@ def _parse_init_value(raw: object) -> int | None:
     m = _INIT_JSON_RE.search(s)
     if m:
         return int(m.group(1), 16)
+    # Yosys write_json stores INIT as a bit string (e.g. 64 chars of 0/1).
+    # That string is also isdigit(), so it must be parsed as binary first.
+    if s and set(s) <= {"0", "1"} and len(s) >= 16:
+        return int(s, 2) & ((1 << max(len(s), 64)) - 1)
     if s.isdigit():
         return int(s)
     return None
 
 
+def _is_weight_rom_module(name: str) -> bool:
+    # The INIT gate must ignore LUT6 cells from chip_core / IO. Only the
+    # hardwired wmacro_* LUT6_2 INIT bits are the weight image.
+    return name == "weight_rom" or name.startswith("wmacro_")
+
+
 def inits_from_nextpnr_json(path: Path) -> list[int]:
     doc = json.loads(path.read_text())
     inits: list[int] = []
-    for mod in doc.get("modules", {}).values():
+    for mod_name, mod in doc.get("modules", {}).items():
+        if not _is_weight_rom_module(str(mod_name)):
+            continue
         for cell in mod.get("cells", {}).values():
             ctype = str(cell.get("type", ""))
-            if "LUT6_2" not in ctype and "LUT6" not in ctype:
+            if "LUT6_2" not in ctype:
                 continue
             params = cell.get("parameters") or cell.get("attributes") or {}
             init = _parse_init_value(params.get("INIT"))

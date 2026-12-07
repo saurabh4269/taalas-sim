@@ -16,6 +16,15 @@ log "follow-on waiter pid=$$ waiting for driver $WAIT_PID (QUEUE_FROM=${QUEUE_FR
 while kill -0 "$WAIT_PID" 2>/dev/null; do
   sleep 15
 done
+# After the driver exits, wait until no leftover Yosys/nextpnr remains
+# so a 12 GiB Nexys cap is only used when the box is otherwise idle.
+WAIT_IDLE=${WAIT_IDLE:-1}
+if [ "$WAIT_IDLE" = 1 ]; then
+  while pgrep -x yosys >/dev/null || pgrep -x yosys-abc >/dev/null || pgrep -x nextpnr-xilinx >/dev/null; do
+    log "follow-on waiter: driver $WAIT_PID exited; waiting for idle (yosys/nextpnr still running)"
+    sleep 15
+  done
+fi
 # Do not inherit a CHIPDB that env/openxc7.sh or a shell pointed at FBG676.
 unset CHIPDB
 log "follow-on waiter: driver $WAIT_PID exited; starting queue"
