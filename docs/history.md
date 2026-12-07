@@ -228,6 +228,10 @@ Phase 4's "still open" ended when the driver printed `ALL_DONE`. The owner repor
 - Added `docs/specs/pack-factorial.md`: the builder spec for work item B (BEL-attribution parser, divider × I5 factorial with ROM-only and constant-trit controls, deferred box recipes). Written by Codex as architect/reviewer; nothing in it was run. No EDA was started and `runs/fpga/full` was not touched.
 - Codex's critical review of PR #19's storage model was posted on that PR, not committed here.
 
+## 2026-12-07 — Queue timeout reap and Nexys synth.ys fix
+
+Driver pid 116123 exited at 13:12:33 IST with no bitstream. nexys_place failed in ~0.6 s because a trailing backslash in `synth.ys` merged `hierarchy` into `read_verilog`. combo_literal (and combo_vcc) recorded timeout 124 well after the 90 m cap, and `setsid` in `run_memcap.sh` left Yosys/abc running; that tree was reaped. combo_literal is a timeout tooling_failure and is not re-run ahead of the Nexys route. Storage-width on that relaunch only did P=1 (`P_SWEEP=1` leaked from the smoke). Pack factorial is incomplete (wrong-package IO, memcap, timeouts). Queue jobs are now session leaders and a wall-clock cap kills `-$pgid`.
+
 ## 2026-12-07 — OOC memory cap, tiny-IO wrapper, and P=1 smoke
 
 The storage-width queue restarted after the third reset (driver pid 59308) was stopped during `P32_bram` Yosys: MEMORY_LIBMAP on a 32-port unpacked trit array reached ~12.5 GiB RSS + 6.1 GiB swap. P=1 lut/bram/const had failed nextpnr (`unconstrained IO not supported`); P=1 dist had failed mapping (`no valid mapping found for memory` because LUTRAM rules prune ROMs). Those were tooling failures, not results. Packed two-port memory + dummy write, tiny-IO OOC XDC, 9 GiB RSS+swap watchdog (24 GiB AS backstop; not a 9 GiB `ulimit -v`), CHIPDB preserved after `env/openxc7.sh`. P=1 all four styles placed and routed (see `results/p_storage_P1_{lut,dist,bram,const}.json`; nextpnr routed fmax is not board-measured). The 8 GB swapfile is kept. Full sweep relaunches after this.

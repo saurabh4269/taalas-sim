@@ -59,19 +59,23 @@ fi
 if [ "$STAGE" = place ] || [ ! -f "$OUT/chip.json" ]; then
 {
   echo "read_verilog -lib $CELLS"
-  printf 'read_verilog -I %s/fpga/rtl -I %s/fpga/gen -sv \\\n' "$ROOT" "$ROOT"
-  printf '  %s \\\n' \
-    "$ROOT/fpga/rtl/q16_div.sv" \
-    "$ROOT/fpga/rtl/q16_sqrt.sv" \
-    "$ROOT/fpga/rtl/uart_axis.sv" \
-    "$ROOT/fpga/rtl/uart_axis_rearm.sv" \
-    "$ROOT/fpga/rtl/board_clk_div.sv" \
-    "$ROOT/fpga/rtl/chip_core.sv" \
-    "$ROOT/fpga/rtl/chip_top_nexys_video.sv" \
-    "$ROM"
-  echo "hierarchy -check -top chip_top_nexys_video"
-  echo "synth_xilinx -top chip_top_nexys_video -family xc7"
-  echo "write_json $OUT/chip.json"
+  # Last source file must not end with a backslash: otherwise the next
+  # command (hierarchy) is folded into read_verilog and Yosys errors
+  # "Found option, expected arguments" in under a second.
+  cat <<YS
+read_verilog -I $ROOT/fpga/rtl -I $ROOT/fpga/gen -sv \
+  $ROOT/fpga/rtl/q16_div.sv \
+  $ROOT/fpga/rtl/q16_sqrt.sv \
+  $ROOT/fpga/rtl/uart_axis.sv \
+  $ROOT/fpga/rtl/uart_axis_rearm.sv \
+  $ROOT/fpga/rtl/board_clk_div.sv \
+  $ROOT/fpga/rtl/chip_core.sv \
+  $ROOT/fpga/rtl/chip_top_nexys_video.sv \
+  $ROM
+hierarchy -check -top chip_top_nexys_video
+synth_xilinx -top chip_top_nexys_video -family xc7
+write_json $OUT/chip.json
+YS
 } > "$OUT/synth.ys"
   MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$MEMCAP_KIB" /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
 fi
