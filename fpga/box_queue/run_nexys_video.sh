@@ -50,7 +50,9 @@ fi
 export CHIPDB=$CHIPDB_SBG
 CELLS=${YOSYS_XILINX_CELLS:-/usr/share/yosys/xilinx/cells_sim.v}
 PY=${PYTHON:-python3}
-MEMCAP_KIB=${MEMCAP_KIB:-9437184}
+# 9 GiB default; the Nexys headline job may raise this via NEXYS_MEMCAP_KIB
+# (12 GiB) only when no other 200T job is running.
+MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-${MEMCAP_KIB:-9437184}}
 MEMCAP="$ROOT/fpga/box_queue/run_memcap.sh"
 ROM=$ROOT/fpga/gen/weight_rom_lut.sv
 if [ ! -f "$ROM" ]; then
@@ -73,7 +75,24 @@ read_verilog -I $ROOT/fpga/rtl -I $ROOT/fpga/gen -sv \
   $ROOT/fpga/rtl/chip_top_nexys_video.sv \
   $ROM
 hierarchy -check -top chip_top_nexys_video
-synth_xilinx -top chip_top_nexys_video -family xc7
+# Yosys 0.71 synth_xilinx always runs abc9 in map_luts (there is no
+# -noabc9). The 852315 run was killed at 9 GiB in 11.47 ABC9 while it
+# remapped already-kept LUT6_2 INIT cells in wmacro_235 (of 320). ABC9
+# would then have mapped chip_core, the same pass that memcapped
+# seq_*/combo_*. Stop before map_luts, leave the weight ROM modules
+# untouched, and use plain combinational abc (no -dff) on the rest.
+synth_xilinx -top chip_top_nexys_video -family xc7 -run begin:map_luts
+# Map leftover generic gates (including the 64:1 trit mux inside each
+# wmacro) with plain abc. Invert-select already-mapped Xilinx primitives
+# so kept LUT6_2 INIT cells are not remade. Do not pass -dff.
+select t:LUT6_2 t:LUT6 t:LUT5 t:LUT4 t:LUT3 t:LUT2 t:LUT1 t:VCC t:GND t:INV t:IBUF t:IBUFG t:OBUF t:OBUFT t:BUFG t:FDRE t:FDSE t:FDCE t:FDPE t:CARRY4 t:DSP48E1 t:MUXF7 t:MUXF8 t:XORCY t:MUXCY %n
+abc -lut 6
+select -clear
+clean
+techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
+xilinx_dffopt
+opt_lut_ins -tech xilinx
+synth_xilinx -top chip_top_nexys_video -family xc7 -run finalize:
 write_json $OUT/chip.json
 YS
 } > "$OUT/synth.ys"

@@ -94,7 +94,7 @@ cap_to_sec() {
   esac
 }
 
-log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx) from=$QUEUE_FROM until=$QUEUE_UNTIL p_sweep=$P_SWEEP"
+log "queue start pid=$$ chipdb=$CHIPDB yosys=$(yosys -V 2>&1 | head -1) nextpnr=$(command -v nextpnr-xilinx) from=$QUEUE_FROM until=$QUEUE_UNTIL p_sweep=$P_SWEEP nexys_memcap_kib=${NEXYS_MEMCAP_KIB:-12582912}"
 run() { # run NAME CAP CMD...
   # Start the job in its own session (pgid == pid). On cap, TERM then KILL
   # the negative pgid so memcap/yosys/abc cannot outlive the timer.
@@ -158,8 +158,12 @@ if ! sh fpga/bitstream_init_gate.sh --lut fpga/gen/weight_rom_lut.sv >> "$ROOT/l
   log "job=nexys_sbg484 REFUSED: INIT gate mismatch (stale weight ROM)"; exit 3
 fi
 export NEXYS_PNR_ONLY=1
+# 12 GiB RSS+swap for the Nexys headline job only (box is 16 GiB + 8 GB
+# swap). Storage and pack keep the 9 GiB default. The follow-on waiter
+# starts this after the previous driver exits and the box is idle.
+NEXYS_MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-12582912}
 NX=$ROOT/runs/box_queue/nexys_video
-run nexys_place "$CAP_PLACE" sh fpga/box_queue/run_nexys_video.sh place || { log "nexys place failed"; exit 4; }
+run nexys_place "$CAP_PLACE" env NEXYS_MEMCAP_KIB="$NEXYS_MEMCAP_KIB" MEMCAP_KIB="$NEXYS_MEMCAP_KIB" sh fpga/box_queue/run_nexys_video.sh place || { log "nexys place failed"; exit 4; }
 if ! sh fpga/bitstream_init_gate.sh --json "$NX/chip.json" >> "$ROOT/logs/queue_nexys_gate.log" 2>&1; then
   log "job=nexys_sbg484 REFUSED before route: synthesized INIT does not match checkpoint"; exit 3
 fi
@@ -167,7 +171,7 @@ ln -sfn "$NX/nextpnr-route.log" "$FULL/nextpnr-route.log"
 ln -sfn "$NX/nextpnr-place.log" "$FULL/nextpnr-place.log"
 ( while sleep 300; do pgrep -f "nextpnr-xilinx.*nexys_video" >/dev/null && log "nextpnr still running stage=route placer=static router=router2 target=xc7a200tsbg484 (TinyStories ead5edb)"; done ) &
 HB=$!
-run nexys_route "$CAP_ROUTE" sh fpga/box_queue/run_nexys_video.sh route
+run nexys_route "$CAP_ROUTE" env NEXYS_MEMCAP_KIB="$NEXYS_MEMCAP_KIB" MEMCAP_KIB="$NEXYS_MEMCAP_KIB" sh fpga/box_queue/run_nexys_video.sh route
 rc=$?
 kill $HB 2>/dev/null
 log "queue done route_exit=$rc"
