@@ -1,15 +1,56 @@
 {
   "dataset": "TinyStories character, vocab 32",
+  "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
   "seed": 42,
   "ternary_weights": 655360,
+  "data_provenance": {
+    "official_validation": {
+      "dataset": "roneneldan/TinyStories",
+      "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "split_mode": "official_hf_validation_only",
+      "val_chars": 400000,
+      "val_char_budget": 400000,
+      "validation_folded_text_sha256": "cc4343fbae8a723aeb8eae66826a565c8dc699194bcf81ca192d7b2035dd977d",
+      "story_count": 493,
+      "held_out_claim_valid": true
+    },
+    "training_run_validation": {
+      "split_mode": "legacy_train_stream_tail",
+      "held_out_claim_valid": false,
+      "note": "Primary checkpoint train_meta records corpus_chars=6_000_000 from the HF train stream only. Validation CE in training_curves.json used a tail of that same stream (val_fraction=0.02), not the official HF validation split.",
+      "paired_windows_legacy_manifest": "model/val_windows_manifest_legacy.json",
+      "overlap_risk": "Legacy paired windows were drawn from ~500k train-stream chars; their offsets lie inside the historical 6M training prefix (Astra P0-8).",
+      "evidence": "documented_reconstruction"
+    }
+  },
   "primary": {
     "checkpoint": "model/checkpoint",
     "train_cross_entropy": 1.0650758743286133,
     "train_bits_per_char": 1.5365796820643673,
-    "val_cross_entropy": 1.044622540473938,
-    "val_bits_per_char": 1.5070717587425808,
+    "training_run_val_cross_entropy": 1.044622540473938,
+    "training_run_val_bits_per_char": 1.5070717587425808,
+    "training_run_val_label": "measured_software_legacy_split_not_held_out",
+    "official_validation_mass_eval": {
+      "evidence": "measured_software",
+      "sampling": "uniform_random_windows batch=32 seed=42",
+      "seq_len": 127,
+      "min_predictions_target": 100000,
+      "next_character_predictions": 101600,
+      "next_character_predictions_integer": 101600,
+      "batch_iterations": 25,
+      "integer_batch_iterations": 25,
+      "integer_bpc": 1.485852899219866,
+      "exported_torch_bpc": 1.485827161519166,
+      "qat_bpc": 2.0949826045521007,
+      "exported_vs_integer_top1_mean": 0.99876968503937,
+      "q16_note": "Q16.16 BPC and top-1 on identical fixed tokens are in paired_validation_windows (measured_software).",
+      "per_window_integer_bpc_std": 0.3027417962949913
+    },
     "paired_validation_windows": {
-      "manifest_sha256": "2e7d2cc0b349b31283d40222ab0e22d833764c4e4aff2c525fa759432a3f4377",
+      "manifest_sha256": "f13089e819ac0883690f29a549979666a501a015195a19a20ce11405164eac1e",
+      "split_mode": "official_hf_validation",
+      "held_out_claim_valid": true,
+      "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
       "checkpoint": {
         "path": "/agent/repos/taalas-sim/model/checkpoint",
         "model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
@@ -19,60 +60,60 @@
       },
       "summary": {
         "windows": 4,
-        "held_out_bpc_min_integer": 1.5211970393603882,
-        "held_out_bpc_max_integer": 1.6442506799587147,
-        "exported_vs_integer_top1_min": 1.0,
-        "qat_vs_integer_top1_min": 0.6666666666666666,
-        "max_bpc_spread_exported_minus_integer": 1.4273022878485975e-05
+        "held_out_bpc_min_integer": 1.2119387842426033,
+        "held_out_bpc_max_integer": 2.407135407987009,
+        "exported_vs_integer_top1_min": 0.9894736842105263,
+        "qat_vs_integer_top1_min": 0.6031746031746031,
+        "max_bpc_spread_exported_minus_integer": 0.002427376324834807
       },
       "windows": [
         {
           "name": "val_w0",
           "length": 64,
-          "qat_bpc": 1.717085449138635,
-          "exported_torch_bpc": 1.5748243240499844,
-          "integer_bpc": 1.5748243846741454,
-          "q16_bpc": 1.582353612929418,
-          "qat_vs_integer_top1": 0.75,
+          "qat_bpc": 2.2022856554752046,
+          "exported_torch_bpc": 1.9130108367239604,
+          "integer_bpc": 1.9150042337908815,
+          "q16_bpc": 1.91844779771803,
+          "qat_vs_integer_top1": 0.6031746031746031,
           "exported_vs_integer_top1": 1.0,
           "q16_vs_integer_top1": 1.0
         },
         {
           "name": "val_w1",
           "length": 64,
-          "qat_bpc": 1.8250546095064484,
-          "exported_torch_bpc": 1.5212113123832667,
-          "integer_bpc": 1.5211970393603882,
-          "q16_bpc": 1.5177996327744698,
-          "qat_vs_integer_top1": 0.84375,
+          "qat_bpc": 1.8916302975339978,
+          "exported_torch_bpc": 1.2119389529289732,
+          "integer_bpc": 1.2119387842426033,
+          "q16_bpc": 1.215714896767794,
+          "qat_vs_integer_top1": 0.8095238095238095,
           "exported_vs_integer_top1": 1.0,
-          "q16_vs_integer_top1": 1.0
+          "q16_vs_integer_top1": 0.9841269841269841
         },
         {
           "name": "val_w2",
           "length": 96,
-          "qat_bpc": 2.164213168123101,
-          "exported_torch_bpc": 1.6015715818601208,
-          "integer_bpc": 1.6015714161597074,
-          "q16_bpc": 1.6010937273963821,
-          "qat_vs_integer_top1": 0.71875,
+          "qat_bpc": 2.0525248829303795,
+          "exported_torch_bpc": 1.5129671520315071,
+          "integer_bpc": 1.5129148342532555,
+          "q16_bpc": 1.5153742537971424,
+          "qat_vs_integer_top1": 0.6947368421052632,
           "exported_vs_integer_top1": 1.0,
-          "q16_vs_integer_top1": 1.0
+          "q16_vs_integer_top1": 0.9789473684210527
         },
         {
           "name": "val_w3",
           "length": 96,
-          "qat_bpc": 2.212341481071153,
-          "exported_torch_bpc": 1.6442506245155846,
-          "integer_bpc": 1.6442506799587147,
-          "q16_bpc": 1.6447640163634252,
-          "qat_vs_integer_top1": 0.6666666666666666,
-          "exported_vs_integer_top1": 1.0,
-          "q16_vs_integer_top1": 0.9895833333333334
+          "qat_bpc": 2.6382725103194287,
+          "exported_torch_bpc": 2.404708031662174,
+          "integer_bpc": 2.407135407987009,
+          "q16_bpc": 2.408092584212132,
+          "qat_vs_integer_top1": 0.7052631578947368,
+          "exported_vs_integer_top1": 0.9894736842105263,
+          "q16_vs_integer_top1": 0.9789473684210527
         }
       ]
     },
-    "fidelity_note": "Use paired_validation_windows for cross-path BPC and logit top-1; not a random val substring."
+    "fidelity_note": "paired_validation_windows uses model/val_windows_manifest.json on the official HF validation split. training_run_val_* is from the historical train-stream tail used during training (not held-out)."
   },
   "fp_baseline": {
     "val_cross_entropy": 1.0262340307235718,
@@ -161,11 +202,11 @@
     }
   ],
   "export_diagnostic_summary": {
-    "live_qat_vs_integer_argmax": 0.71875,
+    "live_qat_vs_integer_argmax": 0.6979166666666666,
     "exported_torch_vs_integer_argmax": 1.0,
     "first_divergent_stage": {
       "stage": "b0_after_attn",
-      "max_abs": 1.0229983635089783,
+      "max_abs": 1.6941221603937346,
       "argmax_match": null
     }
   },

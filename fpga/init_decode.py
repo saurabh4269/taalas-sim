@@ -106,7 +106,7 @@ def intended_weights_digest(manifest: Path | None = None, weights_hex: Path | No
     weights_hex = weights_hex or root / "fpga" / "gen" / "weights.hex"
     if manifest.is_file():
         doc = json.loads(manifest.read_text())
-        want = doc.get("weights_hex_sha256")
+        want = doc.get("weights_hex_sha256") or doc.get("primary_weights_hex_sha256")
         if want:
             return want
     if not weights_hex.is_file():

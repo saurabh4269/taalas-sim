@@ -2,7 +2,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-12** (Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
+**Last updated: 2026-12-12** (Brief J: official TinyStories validation split, `results/model_accuracy.json` held-out metrics, regression golden digest fix; Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
@@ -133,7 +133,7 @@ The `bram` style fails Yosys MEMORY_LIBMAP for every P ≥ 8 (`found attribute '
 | Primary checkpoint | **done** | `model/checkpoint/` — TinyStories export for compile/RTL |
 | Regression corpus | **done** | `model/checkpoint_regression/` — memorized toy corpus (`make train-regression`) |
 | Sparse alternate | **done** | `model/checkpoint_sparse/` — L1-regularized second weight set |
-| Metrics | **done** | Train/test BPC, logit agreement — `results/model_accuracy.json` |
+| Metrics | **done** | Held-out official validation + legacy training-run val labeled separately — `results/model_accuracy.json`, [model-evaluation.md](model-evaluation.md) |
 | RTL logit CI | **done** | Multi-prompt, 159/160 context, UART vector-count rearm (no harness reset between frames), multi-vector `n_new`, golden vectors — `fpga/test_chip.py` |
 | Export fidelity | **done** | `model/export_infer.py`, `results/export_diagnostic.json`, Q16 metrics scaled by `ONE` |
 

@@ -251,3 +251,9 @@ Driver 852315's nexys_place died at 14:07:12 IST in `synth_xilinx` pass 11.47 AB
 ## 2026-12-12 — Nexys route exit 125: duplicate XDC on the placed JSON
 
 The 7 Dec chain finished storage-width and the pack factorial (still incomplete: no 2×2 cell packed). The lean-synth Nexys place succeeded at 21:46:52 IST (SLICE_LUTX 93,131 / 134,600, SLICE_FFX 54,647, RAMB36E1 164, RAMB18E1 13, DSP48E1 59; pre-route core_clk estimate 29.25 MHz). nexys_route exited 125 ten seconds later because it re-applied `nexys_video.xdc` to `chip_placed.json`, which already holds those pin constraints ("found multiple properties 'PACKAGE_PIN'"). The route stage now routes a copy of the placed JSON with no `--xdc` and `--no-pack --no-place`, and `QUEUE_FROM=route` runs only that stage. Route relaunched 19:20 IST on 12 Dec as driver 978435; router2 started. No bitstream and no routed or board-measured fmax.
+
+## 2026-12-12 — Brief J: held-out TinyStories evaluation (W11)
+
+- Pinned `roneneldan/TinyStories` revision `f54c09fd23315a6f9c86f9dc80f725de7d8f9c64`. Validation metrics use the official HF `validation` split with story-hash disjointness checks; legacy train-stream tail documented as not held-out (`docs/model-evaluation.md`).
+- Regenerated `model/val_windows_manifest.json`, `results/model_accuracy.json` (101,600 next-char predictions on held-out stream, measured software), and golden vectors. Regression golden no longer binds primary `weights.hex` digest.
+- Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest.

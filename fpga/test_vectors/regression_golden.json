@@ -6,7 +6,6 @@
     "vocab_itos": "\n ,.AFRTabcdefghiklmnoprstuvwxyz",
     "train_meta_sha256": "0e8bfaa275db8be4c1181b56de6919b1177fefece2c20c34bef81928a5aa22f9"
   },
-  "weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
   "prompt": "The mask holds every weight.\n",
   "n_new": 0,
   "logits_q16": [
@@ -997,5 +996,6 @@
       88023
     ]
   ],
-  "decoded": "The mask holds every weight.\n"
+  "decoded": "The mask holds every weight.\n",
+  "weights_binding": "checkpoint_only_software_golden"
 }

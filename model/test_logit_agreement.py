@@ -72,6 +72,7 @@ def test_paired_windows_fidelity() -> None:
     paired = paired_window_metrics(ckpt)
     s = paired["summary"]
     assert s["exported_vs_integer_top1_min"] >= 0.98, s
+    assert paired.get("held_out_claim_valid") is True, paired
     assert s["max_bpc_spread_exported_minus_integer"] < 0.01, s
     vec = ROOT / "fpga" / "test_vectors" / "primary_once_upon.json"
     if vec.is_file():
@@ -89,7 +90,7 @@ def main() -> None:
     from model.block0_stripe import run_stripe_check
     from model.val_windows import write_manifest_if_missing
 
-    write_manifest_if_missing()
+    write_manifest_if_missing(force=False)
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "export_diagnostic.json").write_text(
         __import__("json").dumps(build_export_diagnostic(), indent=2) + "\n"
@@ -97,11 +98,12 @@ def main() -> None:
     (ROOT / "results" / "block0_stripe_check.json").write_text(
         __import__("json").dumps(run_stripe_check(), indent=2) + "\n"
     )
-    report = build_accuracy_report()
+    report = build_accuracy_report(run_mass_eval=False)
     acc = report["primary"]
-    assert acc["val_bits_per_char"] is not None
-    assert acc["val_bits_per_char"] > 0.5
-    bpc = ce_to_bpc(acc["val_cross_entropy"] or 0)
+    mass = acc["official_validation_mass_eval"]
+    assert mass["next_character_predictions"] >= 100_000
+    assert mass["integer_bpc"] > 0.5
+    bpc = mass["integer_bpc"]
     pw = acc["paired_validation_windows"]["summary"]
     print(
         f"val bpc {bpc:.3f}  "
