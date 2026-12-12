@@ -2,7 +2,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-12** (Brief A / W01: public claims aligned with [astra-6.3 review](../reviews/astra-6.3-review-2026-12-12.md); paper, README, pitch, receipts, factorial JSON.) (Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
+**Last updated: 2026-12-12** (Brief A / W01 claims correction ADR-050; Brief I bibliography ADR-049; Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
