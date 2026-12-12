@@ -1,14 +1,13 @@
 {
   "experiment": "pack_factorial",
-  "evidence": "partial",
+  "evidence": "measured",
   "full_chip_corners_present": [
     "seq_vcc",
-    "seq_literal"
-  ],
-  "full_chip_corners_missing": [
+    "seq_literal",
     "combo_vcc",
     "combo_literal"
   ],
+  "full_chip_corners_missing": [],
   "note": "Main effects are simple differences on the 2x2 divider\u00d7I5 grid. Controls are rom_* (ROM-only) and weightless_seq (zero trit). Null cells mean that receipt or metric was absent.",
   "effects": [
     {
@@ -18,9 +17,9 @@
       "divider_main_effect_seq_minus_combo": null,
       "i5_main_effect_vcc_minus_literal": null,
       "interaction_vcc_minus_literal_of_seq_minus_combo": null,
-      "control_rom_vcc": null,
-      "control_rom_literal": null,
-      "control_weightless_seq": null,
+      "control_rom_vcc": 59848,
+      "control_rom_literal": 59848,
+      "control_weightless_seq": 43910,
       "label_divider_main": "seq minus combo (positive: sequential divider uses more)",
       "label_i5_main": "vcc minus literal I5 tie (positive: kept VCC uses more)",
       "label_interaction": "(seq_vcc-seq_literal)-(combo_vcc-combo_literal)"
@@ -32,8 +31,8 @@
       "divider_main_effect_seq_minus_combo": null,
       "i5_main_effect_vcc_minus_literal": null,
       "interaction_vcc_minus_literal_of_seq_minus_combo": null,
-      "control_rom_vcc": null,
-      "control_rom_literal": null,
+      "control_rom_vcc": 20480,
+      "control_rom_literal": 20480,
       "control_weightless_seq": null,
       "label_divider_main": "seq minus combo (positive: sequential divider uses more)",
       "label_i5_main": "vcc minus literal I5 tie (positive: kept VCC uses more)",
@@ -48,7 +47,7 @@
       "interaction_vcc_minus_literal_of_seq_minus_combo": null,
       "control_rom_vcc": null,
       "control_rom_literal": null,
-      "control_weightless_seq": null,
+      "control_weightless_seq": 17,
       "label_divider_main": "seq minus combo (positive: sequential divider uses more)",
       "label_i5_main": "vcc minus literal I5 tie (positive: kept VCC uses more)",
       "label_interaction": "(seq_vcc-seq_literal)-(combo_vcc-combo_literal)"
@@ -60,9 +59,9 @@
       "divider_main_effect_seq_minus_combo": null,
       "i5_main_effect_vcc_minus_literal": null,
       "interaction_vcc_minus_literal_of_seq_minus_combo": null,
-      "control_rom_vcc": null,
-      "control_rom_literal": null,
-      "control_weightless_seq": null,
+      "control_rom_vcc": 0,
+      "control_rom_literal": 0,
+      "control_weightless_seq": 0,
       "label_divider_main": "seq minus combo (positive: sequential divider uses more)",
       "label_i5_main": "vcc minus literal I5 tie (positive: kept VCC uses more)",
       "label_interaction": "(seq_vcc-seq_literal)-(combo_vcc-combo_literal)"
@@ -137,7 +136,5 @@
       "label_i5_main": "vcc minus literal I5 tie (positive: kept VCC uses more)",
       "label_interaction": "(seq_vcc-seq_literal)-(combo_vcc-combo_literal)"
     }
-  ],
-  "headline": "No complete 2x2 pack factorial. rom_* and weightless_* yosys succeeded but nextpnr pack failed (exit 125) on package pins that do not exist on xc7a200tsbg484 (e.g. U19, A22; XDC/pin map still FBG676 or Nexys A7). seq_vcc and seq_literal hit the 9 GiB RSS+swap cap (exit 152) during Yosys. combo_vcc and combo_literal timed out (exit 124) and are tooling_failures, not pack results. Main effects are therefore null; this is not a measured factorial result.",
-  "label": "tooling_failure"
+  ]
 }

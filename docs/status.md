@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2026-12-07** (Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
+**Last updated: 2026-12-12** (Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
@@ -55,6 +55,44 @@ Pack chip corners now use `fpga/constraints/chip_sbg484.xdc` (R4/G4/V18/AA19); `
 
 
 
+
+
+### Chain result, 7 Dec 2026, and the Nexys route exit 125 (updated 12 Dec 2026)
+
+All times IST (Asia/Calcutta). Nothing here is board-measured.
+
+**Storage-width** (driver 901026, `storage_width` exit 0 at 14:37:13). OOC corners, CHIPDB `xc7a200tsbg484`. Routed fmax is nextpnr-timed. `run_storage_width.sh` does not pass `--timing-allow-fail`, so a corner that routed cleanly (overuse 0) but came in under the 100 MHz constraint exits 1, and `write_receipt.py` labels that receipt `tooling_failure`. Those are routed nextpnr-timed results that missed 100 MHz, not tool crashes. The table says so.
+
+| P | style | SLICE_LUTX | BRAM | routed fmax (nextpnr-timed) | result |
+|---|---|---:|---|---:|---|
+| 1 | lut | 275 | 0 | 177.81 MHz | pass |
+| 1 | dist | 198 | 0 (LUTRAM) | 250.50 MHz | pass |
+| 1 | bram | 34 | 1× RAMB18E1 | 213.54 MHz | pass |
+| 1 | const | 311 | 0 | 171.26 MHz | pass |
+| 8 | lut | 2754 | 0 | 87.67 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 8 | dist | 750 | 0 (LUTRAM) | 123.40 MHz | pass |
+| 8 | bram | — | — | — | tooling_failure: Yosys `no valid mapping found for memory` (`ram_style = block`) |
+| 8 | const | 2783 | 0 | 93.29 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 32 | lut | 9861 | 0 | 69.82 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 32 | dist | 2628 | 0 (LUTRAM) | 96.14 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 32 | bram | — | — | — | tooling_failure: Yosys `no valid mapping found for memory` |
+| 32 | const | 9900 | 0 | 75.03 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 64 | lut | 13705 | 0 | 63.98 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 64 | dist | 4667 | 0 (LUTRAM) | 78.41 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 64 | bram | — | — | — | tooling_failure: Yosys `no valid mapping found for memory` |
+| 64 | const | 13634 | 0 | 59.31 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 128 | lut | 21997 | 0 | 61.87 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 128 | dist | 9671 | 0 (LUTRAM) | 70.09 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+| 128 | bram | — | — | — | tooling_failure: Yosys `no valid mapping found for memory` |
+| 128 | const | 21999 | 0 | 65.42 MHz | routed, FAIL at 100 MHz (receipt `tooling_failure`) |
+
+The `bram` style fails Yosys MEMORY_LIBMAP for every P ≥ 8 (`found attribute 'ram_style = block' … forced mapping to block RAM`, then `no valid mapping found`). Only P=1 bram mapped. Those four corners have no result.
+
+**Pack factorial** is still incomplete; main effects are null. After the SBG484 pin fix, `rom_vcc` and `rom_literal` packed (exit 0, SLICE_LUTX 59,848 / 134,600, 20,480 LUT6_2) and `weightless_seq` packed (exit 0, SLICE_LUTX 43,910). `weightless_combo` hit the 90-minute wall-clock cap (status.log exit 124 at 16:35:55); its receipt still describes the earlier exit-125 pin failure and was not rewritten. `seq_vcc` / `seq_literal` hit the 9 GiB cap (exit 152). `combo_vcc` / `combo_literal` timed out (exit 124; combo_literal ended 21:05:47). `pack_analyze` exit 0 at 21:05:48. No 2×2 cell packed, so there is no measured factorial result.
+
+**Nexys place** (lean synth, 12 GiB cap, driver 954093): `nexys_place` exit 0 at 21:46:52. Lean synth took 2:18 wall, peak RSS 1,952,344 KiB. INIT gate on `chip.json` matched `964fe29f…`, 20,480 LUT cells. From `nextpnr-place.log`, device utilisation after placement: SLICE_LUTX 93,131 / 134,600 (69%), SLICE_FFX 54,647 / 269,200 (20%), RAMB36E1 164 / 365 (44%), RAMB18E1 13 / 730 (1%), DSP48E1 59 / 740 (7%), CARRY4 1,425 / 33,650 (4%). Pre-route fmax (estimate, not routed, not board-measured): `core_clk` 29.25 MHz. That clock has no timing constraint and is checked against nextpnr's default 12.00 MHz. `board_clk` 1070.66 MHz is checked against 100.00 MHz. The core runs at board_clk/4 (25 MHz intended).
+
+**Nexys route** started 21:46:55 and exited 125 at 21:47:05. Cause: the route stage passed `--xdc fpga/constraints/nexys_video.xdc` again on `chip_placed.json`, which already carries the PACKAGE_PIN/IOSTANDARD constraints that place applied. nextpnr: `ERROR: found multiple properties 'PACKAGE_PIN' for cell 'board_clk'` (8 errors, one pair per port). Fix: route like `fpga/run_full.sh` STAGE=route, with no `--xdc`, `--no-pack --no-place`, `--router router2`, from `chip_route_in.json` (a copy of the placed JSON with the saved `router` setting removed). `QUEUE_FROM=route` runs only that stage behind the INIT gate. Relaunched 19:20:13 on 12 Dec as driver pid 978435, nice 19, 12 GiB cap, 30 h cap, same pid/status paths. At 19:21 the log showed `Running router2...` with no XDC error. The failed log is kept as `runs/box_queue/nexys_video/nextpnr-route.failed-125.log`. There is still no routed netlist, no bitstream, and no routed or board-measured fmax.
 
 
 ## Agent work split
@@ -146,7 +184,7 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 
 ## Next steps
 
-1. Leave driver 901026 (storage-width, then pack, 9 GiB cap) running. When it exits, the Nexys waiter starts place-and-route with the lean synth and a 12 GiB cap, 8 h place, one job at a time. Do not start a second 200T job beside 901026. Routed fmax is nextpnr-timed, never board-measured. The INIT gate on the synthesized netlist must still show 20,480 LUT cells and digest `964fe29f…`.
+1. Nexys route relaunched 12 Dec 19:20 IST as driver pid 978435 (`QUEUE_FROM=route`, router2, 12 GiB cap, 30 h cap) from the existing placed JSON. Let it finish; do not start another 200T job beside it. `bram` storage corners for P ≥ 8 fail Yosys block-RAM mapping and have no result. Routed fmax is nextpnr-timed, never board-measured.
 2. A slice rerun, if still needed after the queue, is `CLK_NS=40 ROUTER=router1 STAGE=place` then `STAGE=route` on `fpga/run_xc7_box.sh slice`. Commands are in [fpga-flow.md](fpga-flow.md). A slice fmax is not the 4-layer fmax. Do not place the 01:37 IST 208% netlist. Do not resume the archived FBG676 route.
 3. When a run exits, record the log outcome here, in [history.md](history.md), and in [fpga-flow.md](fpga-flow.md). Do not call a simulation or a pre-route estimate "measured".
 4. The preprint is `make -C paper` (output `paper/main.pdf`). When a routed or board-measured Artix result exists, replace the two Artix `\TODO` marks from that log. Do not fill them in before that.
