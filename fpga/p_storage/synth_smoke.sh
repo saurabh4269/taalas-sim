@@ -42,9 +42,13 @@ else
   SLANG_TOP=""
 fi
 printf '`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%s.hex"\n' "$P" > "$OUT/word_hex.svh"
+DIST_DEF=""
+if [ "$STYLE" = dist ]; then
+  DIST_DEF="-DWEIGHT_STORAGE_LUTRAM_COMB_READ"
+fi
 cat >"$OUT/synth.ys" <<EOF
 read_verilog -lib +/xilinx/cells_sim.v
-$READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLICE \\
+$READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLICE $DIST_DEF \\
   fpga/rtl/lut6_trit_cell.sv \\
   fpga/rtl/ternary_mac_p.sv \\
   fpga/rtl/weight_storage_mem_p.sv \\

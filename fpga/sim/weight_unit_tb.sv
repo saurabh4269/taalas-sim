@@ -60,7 +60,9 @@ module weight_unit_tb #(
     integer i, bad, layer_acc;
 
     function automatic logic [ADDR_W-1:0] rand_base(input logic [ADDR_W-1:0] r);
-        rand_base = r % (DEPTH - P + 1);
+        integer words;
+        words = DEPTH / P;
+        rand_base = (r % words) * P;
     endfunction
 
     function automatic logic signed [7:0] rand_act(input logic [15:0] r);

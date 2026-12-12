@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-13** (Brief J held-out TinyStories eval W11 / ADR-052; S0 experiment spec W03 / ADR-051 G0 sign-off pending; Brief A W01 ADR-050; Brief I bibliography ADR-049; Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
+**Last updated: 2026-12-12** (Brief E W06 matched memory RTL on PR `cursor/fccm-matched-memory-f3f9`, **simulated** Verilator at P∈{1,2,4,8,16,32,64,128} aligned plus P∈{8,32,128} unaligned T16; RAMB mapping **unverified** until PILOT7 box receipt; hold-until-route-exits / ADR-053; Brief J W11 ADR-052; S0 spec W03 ADR-051; Nexys route pid 978435 still running — do not merge `fpga/` until it exits).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
