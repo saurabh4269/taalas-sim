@@ -1,0 +1,43 @@
+% Laboratory pitch — evidence-consistent (Brief A / ADR-049), 12 Dec 2026.
+% Private repo; circulate only with matching claim labels.
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\title{Ternary projection weights in mask ROM and FPGA LUTs\\{\large Lab pitch (claims corrected)}}
+\author{Saurabh Gupta}
+\date{12 December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{What exists today (with evidence labels)}
+
+\begin{itemize}
+  \item \textbf{Measured inventory:} four-layer character model, 655{,}360 ternary projection weights, 32-symbol vocabulary; primary checkpoint digests in \texttt{manifest.json}.
+  \item \textbf{Measured (LibreLane):} SKY130 \texttt{proj3r} projection controller (ROM off die); ECP5 block bitstreams with \textbf{nextpnr-timed} post-route fmax (all three blocks miss their high targets).
+  \item \textbf{Simulated:} Verilator grid 28/28 projection checks and bounded chip UART/logit tests---\textbf{no board execution yet}.
+  \item \textbf{Measured pack cells (historical FBG676, pre-TinyStories):} sequential-divider netlist packed \textbf{100{,}787 \texttt{SLICE\_LUTX} cells} out of 134{,}600 nominal LUT-site capacity (74.9\%). That is a \emph{cell} count, not a physical site census; routing never completed on that archive.
+  \item \textbf{Measured placement-stage inventory (current Nexys SBG484, TinyStories):} \textbf{93{,}131} packed \texttt{SLICE\_LUTX} cells (69\%); pre-route core estimate \textbf{29.25\,MHz} (\textbf{pre-route}, checked against nextpnr's 12\,MHz default). Full-model route was relaunched Dec 2026; \textbf{no bitstream} and \textbf{no board-measured fmax}.
+\end{itemize}
+
+\section*{What is \emph{not} done (do not claim)}
+
+\begin{itemize}
+  \item Board-checked or board-verified UART inference.
+  \item A completed, latency-matched LUT6\_2 INIT versus distributed ROM versus BRAM comparison (OOC receipts mix read contracts; the labeled \texttt{lut} arm does not instantiate LUT6\_2 primitives).
+  \item A completed divider$\times$I5 packing factorial (\texttt{results/pack\_factorial\_analysis.json}: \textbf{zero} valid full-chip cells).
+  \item Verified held-out language-model quality (paired windows are numerical-regression fixtures; train-split overlap is unverified).
+  \item Energy per token on hardware (Nexys Video uses a \textbf{12\,V barrel input}; a USB port power meter cannot measure that supply---use an inline DC monitor on the 12\,V input when lab power is measured).
+\end{itemize}
+
+\section*{Research direction}
+
+Map immutable ternary transformer projection weights into explicit \texttt{LUT6\_2} INIT, inferred LUTRAM, and synchronous BRAM under \textbf{one} read contract, with a predictive resource model and (planned) board goldens. The open question is when LUT residency pays versus memory-capable slice and BRAM pressure---not whether today's OOC \texttt{dist} packed-cell counts ``beat'' the mislabeled \texttt{lut} arm at every~$P$.
+
+\section*{Near-term lab needs}
+
+Borrowed Digilent Nexys Video (XC7A200T-1SBG484C): volatile SRAM programming only for bring-up; INIT-bound bitstream when the SBG484 route completes; inline 12\,V DC metering for any energy claim.
+
+\end{document}

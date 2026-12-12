@@ -1,14 +1,26 @@
 {
   "experiment": "pack_factorial",
-  "evidence": "measured",
-  "full_chip_corners_present": [
+  "evidence": "incomplete",
+  "status": "zero_valid_full_chip_cells",
+  "full_chip_corners_present": [],
+  "full_chip_corners_missing": [
     "seq_vcc",
     "seq_literal",
     "combo_vcc",
     "combo_literal"
   ],
-  "full_chip_corners_missing": [],
-  "note": "Main effects are simple differences on the 2x2 divider\u00d7I5 grid. Controls are rom_* (ROM-only) and weightless_seq (zero trit). Null cells mean that receipt or metric was absent.",
+  "full_chip_corners_failed": [
+    "seq_vcc",
+    "seq_literal",
+    "combo_vcc",
+    "combo_literal"
+  ],
+  "controls_completed": [
+    "rom_vcc",
+    "rom_literal",
+    "weightless_seq"
+  ],
+  "note": "Incomplete factorial: all four full-chip 2x2 corners failed (memcap, timeout, or tooling). ROM-only and weightless_seq pack controls succeeded (nextpnr-timed pack-cell counts). Main effects are null until valid full-chip cells exist. Do not treat four receipt files as four observations.",
   "effects": [
     {
       "metric": "slice_lutx_used",

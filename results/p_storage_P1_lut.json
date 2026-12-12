@@ -204,18 +204,18 @@
     "slice_lutx_label": "measured",
     "lut6_2": null,
     "lut_cells_yosys": 255,
-    "lut_cells_yosys_label": "simulated",
+    "lut_cells_yosys_label": "measured",
     "ff": 117,
-    "ff_label": "simulated",
+    "ff_label": "measured",
     "ramb36_equiv": null,
-    "ramb36_equiv_label": "simulated",
+    "ramb36_equiv_label": "measured",
     "carry4": 2,
     "preroute_fmax_mhz": 230.04,
-    "preroute_fmax_mhz_label": "estimated",
+    "preroute_fmax_mhz_label": "pre-route",
     "routed_fmax_mhz": 177.81,
-    "routed_fmax_mhz_label": "nextpnr_routed",
+    "routed_fmax_mhz_label": "nextpnr-timed",
     "wire_overuse": null,
-    "wire_overuse_label": "simulated",
+    "wire_overuse_label": "n/a",
     "cells_by_type": {
       "FDRE": 117,
       "IBUF": 2,
@@ -230,8 +230,8 @@
       "LUT6": 49,
       "MUXF7": 2
     },
-    "cells_by_type_label": "simulated"
+    "cells_by_type_label": "measured"
   },
-  "notes": "Yosys synth counts are pre-place (simulated). slice_lutx is measured only when nextpnr pack/placement ran.",
+  "notes": "Yosys synth counts are measured at synthesis (pre-place). slice_lutx is measured only when nextpnr pack/placement ran; routed_fmax is nextpnr-timed.",
   "_path": "results/p_storage_P1_lut.json"
 }
