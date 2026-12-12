@@ -118,7 +118,9 @@ def crossover_figure(path: Path) -> None:
 
     ax.set_xlabel("Read parallelism P (trits/cycle)")
     ax.set_ylabel("Projected LUT sites (INIT leaves + read mux + control)")
-    ax.set_title("Fig. A: LUT-INIT vs BRAM LUT-site cost vs P (macro tile, projected)")
+    ax.set_title(
+        "Fig. A: projected LUT-site model vs P; overlays are packed SLICE_LUTX cells (lut arm not LUT6_2)"
+    )
     ax.set_xscale("log", base=2)
     ax.legend(fontsize=6, loc="upper left")
     fig.tight_layout(pad=0.35)

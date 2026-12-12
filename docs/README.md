@@ -14,5 +14,6 @@ Start with [../AGENTS.md](../AGENTS.md) (rules, including the mandatory docs upk
 | [fpga.md](fpga.md) | Original deep FPGA notes (packing, tokens in/logits out, pipelined ROM, ECP5 tables) |
 | [lessons-learned.md](lessons-learned.md) | Every problem: symptom, cause, fix |
 | [decisions.md](decisions.md) | Numbered ADRs |
+| [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) | S0 experiment contract (W03, candidate for G0) with review reconciliation in Appendix R; [specs/S0-claude-review.md](specs/S0-claude-review.md) is the Claude second review |
 
 The repo [../README.md](../README.md) holds the full measured-results table and the reproduction commands. Numbers there and in the flow docs are the source of truth; other docs link rather than copy.

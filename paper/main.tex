@@ -24,18 +24,25 @@ Mumbai, India}}
 \maketitle
 
 \begin{abstract}
-We contribute a latency-matched comparison on one Artix-7 part
-(XC7A200T): explicit \texttt{LUT6\_2} initialization versus inferred
-distributed ROM and initialized BRAM from the same weight image, plus a
-controlled packing and routing study that separates divider and constant
-choices. A four-layer character model with 655{,}360 ternary projection
-weights is validated in software with paired held-out windows and
-board-checked UART execution (exact integer logits). Archived open-tool
-layouts include SKY130 block controllers compiled with Ankhdjet (not
-claimed as our compiler), ECP5 block bitstreams, and an Artix-7 pack
-count of 100{,}787 \texttt{SLICE\_LUTX} cells with routing incomplete in
-the available records. We do not claim ASIC silicon results, energy per
-token without DC measurement, or comparisons to commercial HC1 products.
+We map a four-layer character model with 655{,}360 ternary projection
+weights into mask-ROM and FPGA flows using open tools. Archived SKY130
+block controllers (Ankhdjet; not claimed as our compiler), ECP5 block
+bitstreams (nextpnr-timed post-route), and a historical Artix-7 FBG676
+pack of 100{,}787 \texttt{SLICE\_LUTX} \emph{cells} (measured pack count,
+74.9\% of nominal LUT-site capacity; unique occupied sites unreported;
+full-model routing incomplete in the available records) document
+integration scale. Software checks on the current checkpoint combine
+paired TinyStories windows (simulated numerical regression; disjoint
+held-out evaluation unverified) with Verilator UART and logit tests
+(simulated; no board execution). A latency-matched XC7A200T storage
+comparison (explicit \texttt{LUT6\_2} initialization versus distributed
+ROM and BRAM) and a divider$\times$I5 packing factorial are planned; the
+existing out-of-context sweep uses mismatched read contracts and the
+labeled \texttt{lut} arm does not instantiate \texttt{LUT6\_2}
+primitives, so lower packed-cell counts for \texttt{dist} must not be read
+as a verified LUT-INIT versus LUTRAM result. We do not claim ASIC silicon,
+energy per token without DC measurement, or comparisons to commercial HC1
+products.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -56,15 +63,16 @@ comparison~\cite{taalas-blog}. Ankhdjet supplies the open SKY130 mask
 compiler and tile used in our ASIC experiments~\cite{ankhdjet}; we do
 not claim novelty over that compiler or its bitcell.
 
-Our FPGA contribution is the latency-matched \texttt{LUT6\_2}-INIT ROM
-versus distributed ROM versus BRAM experiment on XC7A200T, a controlled
-explanation of packing and routing cost (divider $\times$ constant-input
-factorial with ROM-only controls), and board-verified inference with
-frozen checkpoint digests. SKY130 and ECP5 results in the paper are
-archived open-tool outcomes on earlier weight snapshots; TinyStories
-paired-window metrics and UART goldens apply to the current checkpoint
-(Sec.~\ref{sec:validation}). The 281{,}221$\rightarrow$100{,}787 pack drop
-changed two knobs at once; factorial corners attribute them separately.
+Our FPGA direction is a reproducible \texttt{LUT6\_2}-INIT mapping flow,
+a planned latency-matched storage comparison on XC7A200T (explicit INIT
+versus distributed ROM and BRAM under one read contract), and packing or
+routing characterization on archived netlists. Board execution, a
+completed factorial attribution of the 281{,}221$\rightarrow$100{,}787
+\texttt{SLICE\_LUTX} pack drop, and a routed SBG484 bitstream remain
+planned or in progress (Sec.~\ref{sec:validation}). SKY130 and ECP5 rows
+are archived open-tool outcomes on earlier weight snapshots. TinyStories
+paired-window metrics and UART or logit checks are simulated on the
+current checkpoint, not board-verified.
 
 \section{Related work}
 
@@ -98,25 +106,31 @@ simulation~\cite{tom}.
 LogicNets, NullaNet, and PolyLUT map learned functions to
 LUT logic~\cite{logicnets,nullanet,polylut}. LUTNet uses learned LUT
 operators~\cite{lutnet}, while FINN streams binary XNOR and popcount
-operations~\cite{finn}. NeuraLUT and TreeLUT train tree-structured
-functions into LUTs~\cite{neuralut,treelut}. Table-Lookup MAC is a close
-fixed-weight precedent; it embeds trained weights in soft-logic tables and
-studies routing congestion~\cite{tlmac}. DWN and LUT-LLM target ternary
-or table-lookup LLM operators on FPGAs~\cite{dwn,lutllm}. LEAF and
-LL-ViT study LUT-style ViT inference~\cite{leaf,llvit}. BitLogic maps
-binary networks into LUT fabric~\cite{bitlogic}. Open repositories
+operations~\cite{finn}. Tridgell et al.\ unroll fixed ternary weights into
+a customized datapath~\cite{tridgell2019}; hls4ml maps compact networks to
+FPGA logic with microsecond-scale latency~\cite{hls4ml}. NeuraLUT absorbs
+sub-networks into Boolean-synthesizable LUT partitions~\cite{neuralut},
+while TreeLUT accelerates gradient-boosted decision trees in FPGA
+LUTs~\cite{treelut}. Table-Lookup MAC is a close fixed-weight precedent;
+it embeds trained weights in soft-logic tables and studies routing
+congestion~\cite{tlmac}. DWN trains interconnected LUT tables for edge
+platforms~\cite{dwn}; LUT-LLM shifts LLM layers toward on-chip memory-based
+lookups~\cite{lutllm}. LEAF tabulates transformer linear layers for
+ultra-low-latency attention on FPGAs~\cite{leaf}; LL-ViT integrates LUT
+neurons in edge vision transformers~\cite{llvit}. BitLogic unifies
+gradient-based LUT-native training under one evaluation
+protocol~\cite{bitlogic}. Open repositories
 gateGPT, ZyboGPT, and Baked-Weights synthesize transformer weights into
 LUT or constant structures on Xilinx boards~\cite{gategpt,zybogpt,bakedweights}.
 Geens et al.\ generate LUT datapaths for 1.58-bit matrix
 multiplication~\cite{geens}. gateGPT and ZyboGPT are close precedents
 that map small character transformers onto Xilinx boards; ZyboGPT stores
 weights in BRAM, whereas gateGPT reported LUT synthesis on Virtex-5
-(unverified here)~\cite{gategpt,zybogpt}. The question we pursue is when
-explicit ternary \texttt{LUT6\_2} initialization beats inferred
-distributed ROM or initialized BRAM on the \emph{same} device at
-matched read latency, and where selector logic or BRAM pressure reverses
-that ordering. Our mapper uses each \texttt{LUT6\_2} as an addressed ROM
-row and performs accumulation separately.
+(unverified here)~\cite{gategpt,zybogpt}. The question we pursue is under which bandwidth, locality, and resource
+constraints explicit ternary \texttt{LUT6\_2} initialization might improve
+over inferred distributed ROM or initialized BRAM on the \emph{same}
+device at matched read latency. Our mapper uses each \texttt{LUT6\_2} as an
+addressed ROM row and performs accumulation separately.
 
 We use BitNet b1.58-style ternary weight and int8 activation
 quantization~\cite{bitnet}. TENET studies sparsity-aware LUT-centric
@@ -189,12 +203,13 @@ projection weights are fixed in ROM or LUT-INIT. This work is not
 
 The integrated core reads one trit per cycle into the signed accumulator
 (\texttt{P=1}). A storage study that compares only \texttt{P=1} LUT-INIT to
-BRAM understates LUT cost when BRAM offers a wider native port. We add
-\texttt{P}-parameterized storage RTL and out-of-context place estimates for
-read widths $P\in\{1,8,16,32,64\}$ with matched registered latency
-(Fig.~\ref{fig:crossover}). CI proves bit-exact agreement across LUT-INIT,
-distributed ROM, BRAM, and constant-folded implementations at
-$P\in\{1,32,64\}$.
+BRAM understates LUT cost when BRAM offers a wider native port. We add \texttt{P}-parameterized storage RTL and out-of-context
+place-and-route receipts for read widths $P\in\{1,8,32,64,128\}$ on
+Nexys Video SBG484 (Fig.~\ref{fig:crossover}). Those receipts mix read
+contracts and omit \texttt{LUT6\_2} in the labeled \texttt{lut} arm;
+Verilator CI reports simulated bit-exact agreement on bounded vectors at
+$P\in\{1,32,64\}$ for behavioral implementations, not post-synthesis
+netlists.
 
 One \texttt{LUT6\_2} row\footnote{\href{https://docs.amd.com/r/en-US/ug953-vivado-7series-libraries/LUT6_2}{AMD UG953, \texttt{LUT6\_2} primitive.}} holds 32 trits with codes \texttt{00} for zero,
 \texttt{01} for $+1$, and \texttt{10} for $-1$. Five column-address bits
@@ -218,7 +233,7 @@ interface.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\linewidth]{figs/crossover.pdf}
-\caption{Projected analytical LUT-site cost vs read width~$P$ for one macro (2{,}048 trits) from \texttt{eval/storage\_model.py} (UG474/UG473 geometry; projected). Measured \texttt{SLICE\_LUTX} from box queue step~(j) receipts under \texttt{results/p\_storage\_*.json} appear as markers when present (measured). Dominance at $P{=}1$ is not a crossover; see \texttt{macro\_tile\_lut\_vs\_bram} in \texttt{results/storage\_model.json}.}
+\caption{Projected analytical LUT-site cost vs read width~$P$ for one macro (2{,}048 trits) from \texttt{eval/storage\_model.py} (UG474/UG473 geometry; projected). When present, box receipts plot packed \texttt{SLICE\_LUTX} \emph{cells} (measured pack; nextpnr-timed fmax in receipts). The \texttt{lut} markers are constant-folded logic, not verified \texttt{LUT6\_2} INIT; do not treat lower \texttt{dist} cell counts as a LUT-INIT versus LUTRAM conclusion. Dominance at $P{=}1$ is not a crossover; see \texttt{macro\_tile\_lut\_vs\_bram} in \texttt{results/storage\_model.json}.}
 \label{fig:crossover}
 \end{figure}
 
@@ -331,26 +346,31 @@ Peak RSS (kB) & 157{,}200 & 224{,}764 & 938{,}660 \\
 
 \subsection{Artix-7 synthesis and packing}
 
-The archived Artix-7 flow targets the XC7A200T-FBG676 with Yosys 0.62
-and the openXC7 nextpnr build reported as 1.0.0 in the archived route records.\footnote{\href{https://github.com/openXC7/toolchain-nix}{openXC7 toolchain} and \href{https://github.com/f4pga/prjxray}{Project X-Ray}.} For the sequential-divider
-\texttt{chip\_top\_fpga\_io} netlist Yosys reports 68{,}235 LUT sites,
-including 20{,}480 \texttt{LUT6\_2} primitives, plus 54{,}626 FFs
-(20.3\%), 59 DSP48E1s (8.0\%), and 164 RAMB36 plus 13 RAMB18
-(170.5 RAMB36 equivalents, 46.7\% of 365).
-Figure~\ref{fig:util} shows the pack count and selected synthesis
-classes. Its RAMB36 bar covers the 164 full-size blocks.
+The archived Artix-7 flow targets XC7A200T-FBG676 with Yosys 0.62 and
+openXC7 nextpnr 1.0.0 (historical pre-TinyStories checkpoint). For the
+sequential-divider \texttt{chip\_top\_fpga\_io} netlist Yosys reports
+68{,}235 synthesized LUT cells (measured synthesis inventory), including
+20{,}480 \texttt{LUT6\_2} primitives, plus 54{,}626 FFs (20.3\%), 59
+DSP48E1s (8.0\%), and 164 RAMB36 plus 13 RAMB18 (170.5 RAMB36
+equivalents, 46.7\% of 365). Figure~\ref{fig:util} shows the measured
+pack-cell count and selected synthesis classes. Its RAMB36 bar covers the
+164 full-size blocks.
 
-The earlier combinational-divider netlist used a literal-high
-\texttt{I5}, while the sequential-divider version uses a kept \texttt{VCC}.
-Across these two archives the Yosys LUT-site estimate falls from 130{,}044
-to 68{,}235, and \texttt{SLICE\_LUTX} falls from 281{,}221 to 100{,}787.
-Each archive reports 20{,}480 \texttt{LUT6\_2} splits. Duplicated carry
-input LUTs fall from 16{,}895 to 9. The sequential pack's 74.9\% ratio
-divides packed cells by device LUT-site capacity. The physical occupied
-site count remains unreported. The two archives measure the combined
-change, so the split between divider and tie effects remains unverified.
-A four-\texttt{LUT6\_2} experiment using Yosys 0.33 and openXC7 nextpnr
-reports four splits and ten \texttt{SLICE\_LUTX} cells for each tie. The full-chip $2\times2$ is pending.
+The earlier combinational-divider netlist used a literal-high \texttt{I5},
+while the sequential-divider version uses a kept \texttt{VCC}. Across these
+two FBG676 archives the Yosys LUT-cell estimate falls from 130{,}044 to
+68{,}235, and measured packed \texttt{SLICE\_LUTX} falls from 281{,}221 to
+100{,}787 \emph{cells} (74.9\% of nominal LUT-site capacity; not a
+physical site census). Each archive reports 20{,}480 \texttt{LUT6\_2}
+splits. Duplicated carry input LUTs fall from 16{,}895 to 9. The two
+archives change divider and tie together; factorial attribution is
+incomplete (zero valid full-chip $2\times2$ cells in
+\texttt{results/pack\_factorial\_analysis.json}). A four-\texttt{LUT6\_2}
+micro-study using Yosys 0.33 reports four splits and ten \texttt{SLICE\_LUTX}
+cells for each tie.
+The current Nexys Video SBG484 placement for TinyStories records
+93{,}131 packed \texttt{SLICE\_LUTX} cells (69\%, measured placement-stage
+inventory; pre-route core estimate 29.25\,MHz, not routed).
 
 \begin{figure*}[t]
 \centering
@@ -402,9 +422,10 @@ status 143 at 08:25. A separate static placement saved the netlist
 at 08:48, followed by a router2-only run with a configured 40\,h cap.
 The staged command skips packing and placement and retains the saved
 90\,MHz target. It removes the saved router override and omits the
-placement-time measured delay matrix. The staged run remained in
-routing in the reviewed status log. Routed timing and the Artix-7
-bitstream remain unavailable.
+placement-time measured delay matrix. The FBG676 staged route was censored when the box reset mid-router2; the
+Nexys SBG484 route was relaunched in December 2026 and had not completed
+in the reviewed status log. Routed timing and an Artix-7 model bitstream
+remain unavailable.
 
 The ECP5 runtime and memory measurements in Table~\ref{tab:ecp5} span
 three different blocks and two device sizes. The SKY130 projection
@@ -449,10 +470,13 @@ wrapper selects UART and ties off AXI. One UART frame begins with
 \texttt{0xA5}, the requested generation length, the prompt length, and token bytes. Each token step emits 32 signed
 Q16.16 logit words, serialized as four little-endian bytes per word on
 UART. The RTL uses 104 clocks/bit, which implies about 115{,}200 baud at
-12\,MHz and about 865\,kbaud at the wired 90\,MHz AC701 oscillator.\footnote{\href{https://docs.amd.com/v/u/en-US/ug952-ac701-a7-eval-bd}{AMD UG952, AC701 board guide.}}
-The wrapper feeds that clock directly to the core. Board clock,
-speed-grade configuration, and successive transactions without reset
-remain unverified. The UART smoke test uses one frame per reset.
+12\,MHz and scales with the wired board oscillator (the archived AC701
+wrapper used 90\,MHz measured wire; Nexys Video uses 100\,MHz with a
+divided core clock, per the board reference).\footnote{\href{https://digilent.com/reference/programmable-logic/nexys-video/reference-manual}{Digilent Nexys Video reference manual.}}
+The simulation wrapper feeds the oscillator directly to the core. Board
+clock, speed-grade configuration, and successive transactions without
+reset remain unverified on hardware. The UART smoke test uses one frame
+per reset in simulation.
 
 \texttt{physical/run\_box.sh} prepares the slice and tile flows and
 synthesizes the projection controller. The \texttt{proj3r} reproduction

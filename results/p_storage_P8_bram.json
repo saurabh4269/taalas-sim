@@ -204,22 +204,22 @@
     "slice_lutx_label": "unavailable",
     "lut6_2": null,
     "lut_cells_yosys": 0,
-    "lut_cells_yosys_label": "simulated",
+    "lut_cells_yosys_label": "measured",
     "ff": null,
-    "ff_label": "simulated",
+    "ff_label": "measured",
     "ramb36_equiv": null,
-    "ramb36_equiv_label": "simulated",
+    "ramb36_equiv_label": "measured",
     "carry4": null,
     "preroute_fmax_mhz": null,
     "preroute_fmax_mhz_label": "unavailable",
     "routed_fmax_mhz": null,
     "routed_fmax_mhz_label": "unavailable",
     "wire_overuse": null,
-    "wire_overuse_label": "simulated",
+    "wire_overuse_label": "n/a",
     "cells_by_type": {},
-    "cells_by_type_label": "simulated"
+    "cells_by_type_label": "measured"
   },
-  "notes": "TOOLING FAILURE (tooling_failure), not a storage result. Yosys synth counts are pre-place (simulated). slice_lutx is measured only when nextpnr pack/placement ran.",
+  "notes": "Yosys synth counts are measured at synthesis (pre-place). slice_lutx is measured only when nextpnr pack/placement ran; routed_fmax is nextpnr-timed.",
   "failure_class": "tooling_failure",
   "_path": "results/p_storage_P8_bram.json"
 }

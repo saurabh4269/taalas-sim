@@ -252,8 +252,20 @@ Driver 852315's nexys_place died at 14:07:12 IST in `synth_xilinx` pass 11.47 AB
 
 The 7 Dec chain finished storage-width and the pack factorial (still incomplete: no 2×2 cell packed). The lean-synth Nexys place succeeded at 21:46:52 IST (SLICE_LUTX 93,131 / 134,600, SLICE_FFX 54,647, RAMB36E1 164, RAMB18E1 13, DSP48E1 59; pre-route core_clk estimate 29.25 MHz). nexys_route exited 125 ten seconds later because it re-applied `nexys_video.xdc` to `chip_placed.json`, which already holds those pin constraints ("found multiple properties 'PACKAGE_PIN'"). The route stage now routes a copy of the placed JSON with no `--xdc` and `--no-pack --no-place`, and `QUEUE_FROM=route` runs only that stage. Route relaunched 19:20 IST on 12 Dec as driver 978435; router2 started. No bitstream and no routed or board-measured fmax.
 
+## 2026-12-12 — Bibliography audit (Brief I)
+
+Audited all keys in `paper/refs.bib` against arXiv, Crossref, and live URLs. Fixed six wrong titles (`treelut`, `dwn`, `lutllm`, `leaf`, `llvit`, `bitlogic`), added `tridgell2019` and `hls4ml`, and aligned the FPGA related-work paragraph in `paper/main.tex`. Verification table: `docs/bib-audit.md` (ADR-049).
+
+## 2026-12-12 — Brief A (W01): public claims correction
+
+GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md)) flagged overclaims in the paper abstract, README evidence labels, pitch, `pack_factorial_analysis.json`, and P-storage receipts. Cloud agent corrected those sources (no `fpga/` edits while Nexys route pid 978435 runs): retract board-checked inference and completed storage/factorial claims; distinguish simulated Verilator checks, measured synthesis/pack counts, nextpnr-timed fmax, and projected cost-model curves; note that OOC `lut` receipts are not verified LUT6_2 INIT and that lower `dist` packed-cell counts must not be read as a LUT-INIT vs LUTRAM result (ADR-050).
+
 ## 2026-12-12 — Brief J: held-out TinyStories evaluation (W11)
 
 - Pinned `roneneldan/TinyStories` revision `f54c09fd23315a6f9c86f9dc80f725de7d8f9c64`. Validation metrics use the official HF `validation` split with story-hash disjointness checks; legacy train-stream tail documented as not held-out (`docs/model-evaluation.md`).
 - Regenerated `model/val_windows_manifest.json`, `results/model_accuracy.json` (101,600 next-char predictions on held-out stream, measured software), and golden vectors. Regression golden no longer binds primary `weights.hex` digest.
-- Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest.
+- Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest (ADR-052).
+
+## 2026-12-13 — S0 experiment specification (W03)
+
+GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contract; Claude reviewed it independently (*Major revision (targeted)*: 1 blocker, 13 major, 21 minor, 14 missing items); Astra reconciled all 49 findings (none rejected) into S0.2-reconciled. Landed as [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) with Appendix R and the review in [specs/S0-claude-review.md](specs/S0-claude-review.md); ADR-051. The ~00:18 IST box reset truncated the saved Claude review and killed the first reconciliation run; the review was restored from the executor's earlier read and reconciliation rerun. Status: candidate for G0, owner/orchestrator sign-off pending. No EDA ran; `fpga/` untouched; Nexys route not touched.
