@@ -11,7 +11,9 @@
 // KV and the table ROMs are synchronous so synthesis can map them to
 // block RAM. A read is issued, waited, then used (three phases).
 `default_nettype none
-module chip_core (
+module chip_core #(
+    parameter int PROJ_P = 1 // 1=historical serial; 8/16/32=output-parallel integration (Brief N)
+) (
     input  logic                 clk,
     input  logic                 rst_n,
     input  logic [7:0]           s_axis_tdata,
@@ -44,7 +46,7 @@ module chip_core (
     typedef enum logic [5:0] {
         S_LOAD, S_EMB0, S_EMB1, S_EMB2,
         S_SUM, S_VAR, S_SQRTGO, S_SQRTW, S_SCL0, S_SCL1, S_SCL2,
-        S_AMAX, S_QUANT, S_QWAIT, S_MVM, S_DEQ, S_DWAIT,
+        S_AMAX, S_QUANT, S_QWAIT, S_MVM, S_OPWAIT, S_DEQ, S_DWAIT,
         S_RP0, S_RP1, S_RP2, S_V0,
         S_DOT0, S_DOT1, S_DOT2, S_EXP,
         S_MIX0, S_MIX1, S_MWAIT, S_MIX2,
@@ -146,6 +148,38 @@ module chip_core (
     wire [8:0] macro_i = mbase + ir_gc + {5'b0, j[7:5]};
     wire [10:0] waddr = {i[5:0], j[4:0]};
     weight_rom u_w (.macro_i(macro_i), .addr(waddr), .trit(trit));
+
+    logic op_start, op_busy, op_done;
+    logic [31:0] op_issue_cycles, op_drain_cycles;
+    localparam bit USE_OP_ENGINE = (PROJ_P > 1);
+    generate
+        if (PROJ_P > 1) begin : g_op_eng
+            proj_op_engine #(
+                .P(PROJ_P),
+                .MAX_IO(256),
+                .STORAGE_STYLE(0)
+            ) u_proj_op (
+                .clk(clk),
+                .rst_n(rst_n),
+                .start(op_start),
+                .busy(op_busy),
+                .done(op_done),
+                .mbase(mbase),
+                .gc8(gc8),
+                .n_in(n_in),
+                .n_out(n_out),
+                .qmem(qmem),
+                .acc_mem(acc_mem),
+                .op_issue_cycles(op_issue_cycles),
+                .op_drain_cycles(op_drain_cycles)
+            );
+        end else begin : g_no_op_eng
+            assign op_busy = 1'b0;
+            assign op_done = 1'b0;
+            assign op_issue_cycles = '0;
+            assign op_drain_cycles = '0;
+        end
+    endgenerate
 
     wire signed [31:0] q_sx = {{24{qmem[i[7:0]][7]}}, qmem[i[7:0]]};
     wire signed [31:0] acc_next =
@@ -304,6 +338,7 @@ module chip_core (
             m_axis_tdata <= '0;
             sqrt_start <= 1'b0;
             cdiv_start <= 1'b0;
+            op_start <= 1'b0;
             k_we <= 1'b0;
             v_we <= 1'b0;
             out_i <= '0;
@@ -394,7 +429,11 @@ module chip_core (
                             i <= '0;
                             j <= '0;
                             acc <= '0;
-                            micro <= S_MVM;
+                            if (USE_OP_ENGINE) begin
+                                op_start <= 1'b1;
+                                micro <= S_OPWAIT;
+                            end else
+                                micro <= S_MVM;
                         end else i <= i + 9'd1;
                     end else begin
                         cdiv_n <= sx64(hb[i[7:0]]) * 64'sd127;
@@ -412,11 +451,19 @@ module chip_core (
                         i <= '0;
                         j <= '0;
                         acc <= '0;
-                        micro <= S_MVM;
+                        if (USE_OP_ENGINE) begin
+                            op_start <= 1'b1;
+                            micro <= S_OPWAIT;
+                        end else
+                            micro <= S_MVM;
                     end else begin
                         i <= i + 9'd1;
                         micro <= S_QUANT;
                     end
+                end
+                S_OPWAIT: begin
+                    op_start <= 1'b0;
+                    if (op_done) micro <= S_DEQ;
                 end
                 S_MVM: begin
                     if (i + 9'd1 == n_in) begin

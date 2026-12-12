@@ -1,6 +1,6 @@
 # FPGA flow
 
-Deep technical notes (packing, token interface, pipelined ROM rationale, bit-exact test list) stay in [fpga.md](fpga.md). This file is the operating guide and run log.
+Deep technical notes (packing, token interface, pipelined ROM rationale, bit-exact test list) stay in [fpga.md](fpga.md). Output-parallel projection integration (Brief N): [fpga-op-engine.md](fpga-op-engine.md). This file is the operating guide and run log.
 
 ## Tools
 
