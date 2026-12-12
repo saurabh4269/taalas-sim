@@ -269,3 +269,7 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 ## 2026-12-13 — S0 experiment specification (W03)
 
 GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contract; Claude reviewed it independently (*Major revision (targeted)*: 1 blocker, 13 major, 21 minor, 14 missing items); Astra reconciled all 49 findings (none rejected) into S0.2-reconciled. Landed as [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) with Appendix R and the review in [specs/S0-claude-review.md](specs/S0-claude-review.md); ADR-051. The ~00:18 IST box reset truncated the saved Claude review and killed the first reconciliation run; the review was restored from the executor's earlier read and reconciliation rerun. Status: candidate for G0, owner/orchestrator sign-off pending. No EDA ran; `fpga/` untouched; Nexys route not touched.
+
+## 2026-12-13 — Brief D (W05): explicit INIT-P / INIT-S emitter
+
+Cloud agent implemented S0 word-packed explicit storage generation on branch `cursor/fccm-explicit-init-bb19` (FCCM plan §12.1 Brief D): `fpga/p_storage/layout.py`, `explicit_init.py`, refactored `emit.py` API, `lut6_bit_plane` for INIT-S, and **simulated** regressions in `eval/test_explicit_init.py` (exhaustive aligned words through 32,768 coefficients). Replaces per-lane replicated `weight_lut_macro_0` readers; box `lut` sweep file list now uses `weight_lut_read_P{P}.sv`. No heavy EDA; Nexys route not inspected (ADR-053). PR labelled `hold-until-route-exits`; merge deferred while `fpga/` is frozen.

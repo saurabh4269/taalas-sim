@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit P-storage macro RTL and out-of-context tops from fpga/gen/weights.hex."""
+"""Common P-storage emitter API: INIT-P, INIT-S, LOGIC and legacy sweep tops."""
 
 from __future__ import annotations
 
@@ -7,24 +7,38 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fpga.gen_model import decode_lut, lut6_pair  # noqa: E402
+from fpga.p_storage.explicit_init import (  # noqa: E402
+    emit_init_p_read_sv,
+    emit_init_s_read_sv,
+    emit_legacy_trit_addr_wrapper,
+    emit_logic_inferred_sv,
+    expected_init_p_leaves,
+    expected_init_s_leaves,
+    word_depth,
+    write_text,
+)
+from fpga.p_storage.layout import PRIMARY_P_VALUES, build_bank_layout  # noqa: E402
 
 GEN = ROOT / "fpga" / "gen" / "p_storage"
-TRITS_PER_LUT = 32
-LUTS_PER_MACRO = 64
 TRITS_PER_MACRO = 2048
 
-STYLE_LUT = "lut"
+# Public storage-family identifiers (distinct; no silent substitution).
+STYLE_INIT_P = "init_p"
+STYLE_INIT_S = "init_s"
+STYLE_LOGIC = "logic_inferred"
+STYLE_LUT = "lut"  # box receipt alias → INIT-P
 STYLE_DIST = "dist"
 STYLE_BRAM = "bram"
 STYLE_CONST = "const"
-STYLES = (STYLE_LUT, STYLE_DIST, STYLE_BRAM, STYLE_CONST)
-P_VALUES = (1, 8, 32, 64, 128)
+EXPLICIT_STYLES = (STYLE_INIT_P, STYLE_INIT_S, STYLE_LOGIC)
+SWEEP_STYLES = (STYLE_LUT, STYLE_DIST, STYLE_BRAM, STYLE_CONST)
+P_VALUES = PRIMARY_P_VALUES
 
 
 def load_macro_trits(macro_index: int = 0) -> list[int]:
@@ -45,61 +59,31 @@ def load_macro_trits(macro_index: int = 0) -> list[int]:
     return codes
 
 
-def emit_lut_macro(trits: list[int], path: Path) -> None:
-    inits: list[int] = []
-    for li in range(LUTS_PER_MACRO):
-        group = trits[li * TRITS_PER_LUT : (li + 1) * TRITS_PER_LUT]
-        init = lut6_pair(group)
-        if decode_lut(init) != group:
-            raise SystemExit(f"LUT round-trip failed lut {li}")
-        inits.append(init)
-    lines = [
-        "`default_nettype none",
-        "// One 64x32 macro: 64 LUT6_2 cells, 32 trits each (generated).",
-        "module weight_lut_macro_0 (",
-        "  input  wire [10:0] addr,",
-        "  output wire [1:0]  trit",
-        ");",
-        "  wire vcc;",
-        "  wire [63:0] b0, b1;",
-        "  (* keep *) VCC u_vcc (.P(vcc));",
-    ]
-    for li, init in enumerate(inits):
-        lines.append(
-            f"  lut6_trit_cell #(.INIT(64'h{init:016x})) u{li:02d} ("
-            f".col(addr[4:0]), .vcc(vcc), .o5(b0[{li}]), .o6(b1[{li}]));"
-        )
-    lines += [
-        "  assign trit = {b1[addr[10:5]], b0[addr[10:5]]};",
-        "endmodule",
-        "",
-        "module weight_lut_read_p #(",
-        "  parameter int P = 1",
-        ") (",
-        "  input  wire             clk,",
-        "  input  wire [10:0]      base_addr,",
-        "  output logic [2*P-1:0]  trit_pack",
-        ");",
-        "  wire [10:0] a_lane [0:P-1];",
-        "  wire [1:0]  t_lane [0:P-1];",
-        "  genvar g;",
-        "  generate",
-        "    for (g = 0; g < P; g = g + 1) begin : g_lane",
-        "      assign a_lane[g] = base_addr + g[10:0];",
-        "      weight_lut_macro_0 u_macro (.addr(a_lane[g]), .trit(t_lane[g]));",
-        "    end",
-        "  endgenerate",
-        "  integer k;",
-        "  always_ff @(posedge clk) begin",
-        "    for (k = 0; k < P; k = k + 1)",
-        "      trit_pack[2*k +: 2] <= t_lane[k];",
-        "  end",
-        "endmodule",
-        "`default_nettype wire",
-        "",
-    ]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines))
+def emit_explicit_family(trits: list[int], p: int, gen_dir: Path) -> dict:
+    layout = build_bank_layout(trits, p)
+    dw = layout.depth_words
+    init_p = emit_init_p_read_sv(trits, p, len(trits))
+    init_s = emit_init_s_read_sv(trits, p, len(trits))
+    logic = emit_logic_inferred_sv(trits, p, len(trits))
+    lut_wrap = emit_legacy_trit_addr_wrapper(
+        init_p,
+        p,
+        len(trits),
+        module="weight_lut_read_p",
+        read_mod="weight_init_p_read_p",
+    )
+    write_text(gen_dir / f"weight_init_p_P{p}.sv", init_p)
+    write_text(gen_dir / f"weight_init_s_P{p}.sv", init_s)
+    write_text(gen_dir / f"weight_logic_inferred_P{p}.sv", logic)
+    write_text(gen_dir / f"weight_lut_read_P{p}.sv", lut_wrap)
+    return {
+        "p": p,
+        "depth_words": dw,
+        "init_p_leaves_projected": expected_init_p_leaves(p, dw),
+        "init_s_leaves_projected": expected_init_s_leaves(p, dw),
+        "logical_digest": layout.logical_digest,
+        "word_digest": layout.word_digest,
+    }
 
 
 def emit_const_fold_p(trits: list[int], p: int, path: Path) -> None:
@@ -137,10 +121,20 @@ def emit_const_fold_p(trits: list[int], p: int, path: Path) -> None:
 
 def emit_ooc_top(style: str, p: int, path: Path) -> None:
     mod = f"p_storage_{style}_P{p}"
-    if style == STYLE_LUT:
+    if style in (STYLE_LUT, STYLE_INIT_P):
         rom_inst = (
             f"  weight_lut_read_p #(.P({p})) u_rom ("
             f".clk(clk), .base_addr(base_addr), .trit_pack(trit_pack));\n"
+        )
+    elif style == STYLE_INIT_S:
+        rom_inst = (
+            f"  weight_init_s_read_p #(.P({p})) u_rom ("
+            f".clk(clk), .word_addr(base_addr[10:0]), .trit_pack(trit_pack));\n"
+        )
+    elif style == STYLE_LOGIC:
+        rom_inst = (
+            f"  weight_logic_inferred_p #(.P({p})) u_rom ("
+            f".clk(clk), .word_addr(base_addr[10:0]), .trit_pack(trit_pack));\n"
         )
     elif style == STYLE_DIST:
         rom_inst = (
@@ -157,8 +151,6 @@ def emit_ooc_top(style: str, p: int, path: Path) -> None:
             f"  weight_const_fold_p #(.P({p})) u_rom ("
             f".clk(clk), .base_addr(base_addr), .trit_pack(trit_pack));\n"
         )
-    # Tiny IO so nextpnr-himbaechel can place (it errors on unconstrained IO).
-    # The wide core stays inside; stim/probe are the only board pins.
     path.write_text(
         f"""`default_nettype none
 module {mod} (
@@ -182,7 +174,6 @@ module {mod} (
     .partial_sum(partial_sum), .valid(valid)
   );
 
-  // 8'() zero-extends when 2*P < 8 (P=1 is two bits) and truncates when wider.
   logic [7:0] trit_obs;
   always_comb trit_obs = 8'(trit_pack);
 
@@ -202,10 +193,6 @@ endmodule
 
 
 def emit_word_hex(trits: list[int], p: int, path: Path) -> None:
-    """Pack P trits per word (plus a zero padding word) for $readmemh into memw.
-
-    slang will not unroll a DEPTH-sized packing loop; this file is the image.
-    """
     if len(trits) % p != 0:
         raise SystemExit(f"macro length {len(trits)} is not a multiple of P={p}")
     nwords = len(trits) // p
@@ -221,33 +208,41 @@ def emit_word_hex(trits: list[int], p: int, path: Path) -> None:
     path.write_text("\n".join(lines) + "\n")
 
 
-def manifest(trits: list[int]) -> dict:
+def emit_all(trits: list[int], p_list: Sequence[int], styles: Sequence[str]) -> dict:
+    GEN.mkdir(parents=True, exist_ok=True)
+    meta: dict = {"macro_trits": len(trits), "banks": []}
+    for p in p_list:
+        bank = emit_explicit_family(trits, p, GEN)
+        emit_const_fold_p(trits, p, GEN / f"weight_const_fold_P{p}.sv")
+        emit_word_hex(trits, p, GEN / f"weight_words_P{p}.hex")
+        for st in styles:
+            emit_ooc_top(st, p, GEN / f"top_{st}_P{p}.sv")
+        meta["banks"].append(bank)
+    return meta
+
+
+def manifest(trits: list[int], banks: list[dict]) -> dict:
     hist = {0: trits.count(0), 1: trits.count(1), 2: trits.count(2)}
     return {
         "macro_index": 0,
         "trits": TRITS_PER_MACRO,
-        "lut_cells": LUTS_PER_MACRO,
         "code_histogram": hist,
         "p_values": list(P_VALUES),
-        "styles": list(STYLES),
+        "explicit_families": list(EXPLICIT_STYLES),
+        "sweep_styles": list(SWEEP_STYLES),
+        "banks": banks,
     }
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description="Emit matched P-storage RTL (Brief D/W05 API).")
     ap.add_argument("--macro", type=int, default=0)
     ap.add_argument("--p", type=int, nargs="*", default=list(P_VALUES))
-    ap.add_argument("--styles", nargs="*", default=list(STYLES))
+    ap.add_argument("--styles", nargs="*", default=list(SWEEP_STYLES))
     args = ap.parse_args()
     trits = load_macro_trits(args.macro)
-    GEN.mkdir(parents=True, exist_ok=True)
-    emit_lut_macro(trits, GEN / "weight_lut_macro0.sv")
-    for p in args.p:
-        emit_const_fold_p(trits, p, GEN / f"weight_const_fold_P{p}.sv")
-        emit_word_hex(trits, p, GEN / f"weight_words_P{p}.hex")
-        for st in args.styles:
-            emit_ooc_top(st, p, GEN / f"top_{st}_P{p}.sv")
-    (GEN / "manifest.json").write_text(json.dumps(manifest(trits), indent=2) + "\n")
+    meta = emit_all(trits, args.p, args.styles)
+    (GEN / "manifest.json").write_text(json.dumps(manifest(trits, meta["banks"]), indent=2) + "\n")
     print("wrote", GEN)
 
 

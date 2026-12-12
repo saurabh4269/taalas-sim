@@ -103,15 +103,17 @@ def run_unit_p(p: int) -> None:
 
 
 def run_lut_init_roundtrip() -> None:
-    """Generated LUT INIT must match weights.hex for macro 0 (packing regression)."""
-    macro = ROOT / "fpga" / "gen" / "p_storage" / "weight_lut_macro0.sv"
+    """Generated INIT-P must be word-packed (64 leaves at P=8), not per-lane macro replicas."""
+    macro = ROOT / "fpga" / "gen" / "p_storage" / "weight_init_p_P8.sv"
     if not macro.is_file():
-        raise SystemExit("missing generated LUT macro; run emit.py")
+        raise SystemExit("missing generated INIT-P; run emit.py")
     text = macro.read_text()
-    if "lut6_trit_cell" not in text or "weight_lut_macro_0" not in text:
-        raise SystemExit("LUT macro file malformed")
+    if "lut6_trit_cell" not in text or "weight_init_p_read_p" not in text:
+        raise SystemExit("INIT-P file malformed")
     if text.count("lut6_trit_cell") != 64:
-        raise SystemExit(f"expected 64 lut cells, got {text.count('lut6_trit_cell')}")
+        raise SystemExit(f"expected 64 lut cells at P=8, got {text.count('lut6_trit_cell')}")
+    if "weight_lut_macro_0" in text:
+        raise SystemExit("replicated narrow-reader macro must not be emitted")
 
 
 def main() -> None:
