@@ -7,6 +7,10 @@
     {
       "file": "regression_golden.json",
       "sha256": "9b6c82d22ce995b212a44deb73a2715c4cedb8279d4ae4f1b567aab999e2feb1"
+    },
+    {
+      "file": "s0_corpus.json",
+      "sha256": "241e70d4fbc0f01852f15fcbbfb69aa438a09215f2c68dd471a6eaee65376ff4"
     }
   ],
   "checkpoint": {
@@ -17,5 +21,10 @@
     "train_meta_sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499"
   },
   "primary_weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
-  "primary_weights_hex_path": "fpga/gen/weights.hex"
+  "primary_weights_hex_path": "fpga/gen/weights.hex",
+  "s0_corpus": {
+    "processed_positions": 2606,
+    "logit_comparisons": 83392,
+    "evidence": "measured_software"
+  }
 }

@@ -1,0 +1,49 @@
+name: frozen-checkpoint
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  immutable-checkpoint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python deps
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+      - name: Record primary checkpoint fingerprints (before)
+        id: before
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          from model.golden_bind import checkpoint_dir_fingerprint
+          fp = checkpoint_dir_fingerprint(Path("model/checkpoint"))
+          print(json.dumps(fp))
+          Path("/tmp/ckpt_before.json").write_text(json.dumps(fp))
+          PY
+      - name: Immutable golden validation (measured_software)
+        run: |
+          .venv/bin/python eval/test_s0_goldens.py
+          .venv/bin/python model/test_regression_golden.py
+          .venv/bin/python model/test_reference.py
+          .venv/bin/python eval/test_s0_goldens.py --full
+      - name: Record primary checkpoint fingerprints (after)
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          from model.golden_bind import checkpoint_dir_fingerprint
+          after = checkpoint_dir_fingerprint(Path("model/checkpoint"))
+          before = json.loads(Path("/tmp/ckpt_before.json").read_text())
+          if before != after:
+              raise SystemExit("primary checkpoint files changed during immutable test")
+          print("checkpoint immutable ok")
+          PY
