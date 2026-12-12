@@ -251,3 +251,7 @@ Driver 852315's nexys_place died at 14:07:12 IST in `synth_xilinx` pass 11.47 AB
 ## 2026-12-12 — Nexys route exit 125: duplicate XDC on the placed JSON
 
 The 7 Dec chain finished storage-width and the pack factorial (still incomplete: no 2×2 cell packed). The lean-synth Nexys place succeeded at 21:46:52 IST (SLICE_LUTX 93,131 / 134,600, SLICE_FFX 54,647, RAMB36E1 164, RAMB18E1 13, DSP48E1 59; pre-route core_clk estimate 29.25 MHz). nexys_route exited 125 ten seconds later because it re-applied `nexys_video.xdc` to `chip_placed.json`, which already holds those pin constraints ("found multiple properties 'PACKAGE_PIN'"). The route stage now routes a copy of the placed JSON with no `--xdc` and `--no-pack --no-place`, and `QUEUE_FROM=route` runs only that stage. Route relaunched 19:20 IST on 12 Dec as driver 978435; router2 started. No bitstream and no routed or board-measured fmax.
+
+## 2026-12-12 — Bibliography audit (Brief I)
+
+Audited all keys in `paper/refs.bib` against arXiv, Crossref, and live URLs. Fixed six wrong titles (`treelut`, `dwn`, `lutllm`, `leaf`, `llvit`, `bitlogic`), added `tridgell2019` and `hls4ml`, and aligned the FPGA related-work paragraph in `paper/main.tex`. Verification table: `docs/bib-audit.md` (ADR-049).
