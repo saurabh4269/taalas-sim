@@ -23,7 +23,7 @@ Never invent numbers. If you could not verify something, write `unverified`. A P
   `/usr/bin/time` cannot exec a bash function (exit 127). Wrap in a script file. Foreground tool calls and executors get interrupted; detached jobs survive. Record the PID and watch it (`kill -0`).
 - **Memory:** one big job at a time. Check `free -g` first. OOM kills show as `Killed` / exit 137.
 - Box logs live in `/workspace/taalas-research/logs` (`*.time` has wall time and peak RSS). They are not in git.
-- **GitHub ([ADR-026](docs/decisions.md)):** After every change, push `cursor/ternary-mask-rom-asic-1e3b`, open a pull request into `main` (or reuse the open one), and merge with a merge commit once CI is green. Leave that branch in place: the box builds run from it. Pull before pushing; other agents push here too. Use `gh` auth on the box.
+- **GitHub ([ADR-026](docs/decisions.md)):** After every change, push `cursor/ternary-mask-rom-asic-1e3b`, open a pull request into `main` (or reuse the open one), and merge with a merge commit once CI is green. Leave that branch in place: the box builds run from it. Pull before pushing; other agents push here too. Use `gh` auth on the box. **FCCM cloud assignments** may use direct `cursor/fccm-*` (or `cursor/*-99f3`) branches into `main` per [docs/specs/S0-fccm-execution.md](docs/specs/S0-fccm-execution.md) Amendment 2 only after **G0** owner acceptance (**Q7**, **Q21**); until then, follow the ADR-026 bullet above for box-facing work and treat conflicting briefs as requiring orchestrator clarification.
 - No timing constraints beyond a single clock were requested; fmax is "slack-implied", not a sweep.
 
 ## Architecture in one paragraph
@@ -55,3 +55,9 @@ Flow details and exact LibreLane commands: [docs/asic-flow.md](docs/asic-flow.md
 - Do not state fmax/area for a flow that was not run.
 - Do not delete `cursor/ternary-mask-rom-asic-1e3b`.
 - Do not edit `fpga/` while a box place-and-route of the current netlist is running.
+
+### Proposed FPGA / box isolation (pending G0)
+
+> **Not in force until the owner/orchestrator accepts [S0-fccm-execution.md](docs/specs/S0-fccm-execution.md) Amendment 3 at G0.** Until acceptance, the rule above remains strict: no `fpga/` edits and no `fpga/` merges while the protected route runs.
+>
+> A **protected implementation reservation** freezes the running box checkout, its complete input closure, executable environment, generated files, run directories, and shared status paths. Independent cloud checkouts may develop `fpga/` and merge through reviewed PRs into `main` only when they share no writable filesystem, runner, deployment hook, or automatic synchronization with that checkout. The protected checkout must not pull, switch branches, regenerate inputs, or consume merged changes until the executor archives the attempt and explicitly releases the reservation. See [docs/fccm-dashboard.md](docs/fccm-dashboard.md) and [plans/fccm-2027-plan.md](plans/fccm-2027-plan.md) §4.1.
