@@ -260,6 +260,12 @@ Audited all keys in `paper/refs.bib` against arXiv, Crossref, and live URLs. Fix
 
 GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md)) flagged overclaims in the paper abstract, README evidence labels, pitch, `pack_factorial_analysis.json`, and P-storage receipts. Cloud agent corrected those sources (no `fpga/` edits while Nexys route pid 978435 runs): retract board-checked inference and completed storage/factorial claims; distinguish simulated Verilator checks, measured synthesis/pack counts, nextpnr-timed fmax, and projected cost-model curves; note that OOC `lut` receipts are not verified LUT6_2 INIT and that lower `dist` packed-cell counts must not be read as a LUT-INIT vs LUTRAM result (ADR-050).
 
+## 2026-12-12 — Brief J: held-out TinyStories evaluation (W11)
+
+- Pinned `roneneldan/TinyStories` revision `f54c09fd23315a6f9c86f9dc80f725de7d8f9c64`. Validation metrics use the official HF `validation` split with story-hash disjointness checks; legacy train-stream tail documented as not held-out (`docs/model-evaluation.md`).
+- Regenerated `model/val_windows_manifest.json`, `results/model_accuracy.json` (101,600 next-char predictions on held-out stream, measured software), and golden vectors. Regression golden no longer binds primary `weights.hex` digest.
+- Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest (ADR-052).
+
 ## 2026-12-13 — S0 experiment specification (W03)
 
 GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contract; Claude reviewed it independently (*Major revision (targeted)*: 1 blocker, 13 major, 21 minor, 14 missing items); Astra reconciled all 49 findings (none rejected) into S0.2-reconciled. Landed as [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) with Appendix R and the review in [specs/S0-claude-review.md](specs/S0-claude-review.md); ADR-051. The ~00:18 IST box reset truncated the saved Claude review and killed the first reconciliation run; the review was restored from the executor's earlier read and reconciliation rerun. Status: candidate for G0, owner/orchestrator sign-off pending. No EDA ran; `fpga/` untouched; Nexys route not touched.

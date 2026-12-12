@@ -233,6 +233,7 @@ def main() -> None:
         train_char_budget=args.train_chars,
         val_char_budget=args.val_chars,
         seed=args.seed,
+        split_mode="official",
     )
     if len(corpus.itos) != VOCAB_SIZE:
         raise SystemExit(f"vocab {len(corpus.itos)} != hardware limit {VOCAB_SIZE}")

@@ -22,7 +22,7 @@ Training runs and SKY130/ECP5/Artix EDA jobs below were executed in the cloud VM
 
 | What | Value | Kind |
 |---|---|---|
-| Training | TinyStories character stream (`make train-real`), 2500 steps, seed 42: ternary val CE 1.045 (ppl 2.84), FP baseline val CE 1.026 (ppl 2.79). See `results/model_accuracy.json` | measured |
+| Training | TinyStories (`make train-real`), 2500 steps, seed 42. **Legacy** train-stream val CE 1.045 (not held-out). **Held-out** official validation: see `official_validation_mass_eval` in `results/model_accuracy.json` and [docs/model-evaluation.md](docs/model-evaluation.md) | measured (software) |
 | Float training forward vs integer reference | max abs logit 5.7e-6 on 96 teacher-forced tokens, argmax agreement 1.000 | measured |
 | Compile | 320 macros of 64×32, 655,360 weights, 0 padding, `act_w=8`, `acc_w=16`. `lm_head` is tied to the embedding and skipped | measured |
 | Verilator 5.020 | 28/28 projections bit-exact against `signed_mvm` / `unsigned_mvm`. Generated text matches the integer model and the corpus prefix | simulated |

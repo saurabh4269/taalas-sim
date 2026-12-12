@@ -46,6 +46,7 @@ metrics:
 
 test:
 	$(PYTHON) model/test_reference.py
+	$(PYTHON) model/test_held_out_split.py
 	$(PYTHON) model/test_logit_agreement.py
 	$(PYTHON) physical/test_hier.py
 	$(PYTHON) eval/test_efficiency.py

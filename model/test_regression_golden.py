@@ -23,7 +23,8 @@ def main() -> None:
 
     payload = json.loads(vec_path.read_text())
     assert_checkpoint_match(payload, ROOT / "model" / "checkpoint_regression")
-    assert_weights_binding(payload, ROOT / "fpga" / "gen" / "weights.hex")
+    if payload.get("weights_hex_sha256"):
+        assert_weights_binding(payload, ROOT / "fpga" / "gen" / "weights.hex")
     model = TinyModel.from_checkpoint(reg)
     fixed = FixedModel(model)
     prompt = payload["prompt"]

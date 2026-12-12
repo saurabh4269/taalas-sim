@@ -6,7 +6,6 @@
     "vocab_itos": " etaohnisdrlymwu.gcpbf\nk,v\"'!jxz",
     "train_meta_sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499"
   },
-  "weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
   "prompt": "once upon a time ",
   "n_new": 0,
   "logits_q16": [
@@ -589,5 +588,7 @@
       -121414
     ]
   ],
-  "decoded": "once upon a time "
+  "decoded": "once upon a time ",
+  "weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+  "weights_hex_path": "fpga/gen/weights.hex"
 }
