@@ -1,0 +1,392 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "index_kind": "e22_device_transfer",
+  "evidence_label": "projected",
+  "count": 48,
+  "configurations": [
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "1",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "1",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "1",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "1",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "8",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "8",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "8",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "8",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "32",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "32",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "32",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "32",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "128",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "128",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "128",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T2",
+      "p": "128",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "1",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "1",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "1",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "1",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "8",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "8",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "8",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "8",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "32",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "32",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "32",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "32",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "128",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "128",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "128",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T16",
+      "p": "128",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "1",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "1",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "1",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "1",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "8",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "8",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "8",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "8",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "32",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "32",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "32",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "32",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "128",
+      "storage_realization": "INIT-P",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "128",
+      "storage_realization": "LOGIC",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "128",
+      "storage_realization": "LUTRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    },
+    {
+      "experiment_id": "E22",
+      "image_id": "T32",
+      "p": "128",
+      "storage_realization": "BRAM",
+      "part": "xc7a100tcsg324-1",
+      "partition": "holdout_device"
+    }
+  ]
+}

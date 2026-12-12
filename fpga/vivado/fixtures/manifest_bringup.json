@@ -1,0 +1,47 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "manifest_kind": "vivado_implementation",
+  "tool": "vivado",
+  "evidence_label": "unverified",
+  "measurement_kind": null,
+  "partition": "development",
+  "fit_eligible": false,
+  "clock_cohort": "smoke_100mhz",
+  "clock_period_ns": 10.0,
+  "strategy_id": "vivado_default",
+  "stages_required": [
+    "synth",
+    "impl",
+    "open_implemented_design",
+    "reports"
+  ],
+  "bitstream_allowed": false,
+  "parent_hashes": {},
+  "forbidden_sources": [
+    "fpga/rtl/weight_rom_mem.sv"
+  ],
+  "created_at_utc": "2026-12-12T23:53:00Z",
+  "top": "nexys_bringup_board",
+  "part": "xc7a200tsbg484-1",
+  "board_part": "digilentinc.com:nexys_video:part0:1.1",
+  "sources_verilog": [
+    "/agent/repos/taalas-sim/fpga/rtl/board_clk_div.sv",
+    "/agent/repos/taalas-sim/fpga/rtl/nexys_bringup_top.sv",
+    "/agent/repos/taalas-sim/fpga/rtl/nexys_bringup_board.sv"
+  ],
+  "include_dirs": [
+    "/agent/repos/taalas-sim/fpga/rtl"
+  ],
+  "constraints": [
+    "/agent/repos/taalas-sim/fpga/constraints/nexys_bringup.xdc"
+  ],
+  "verilog_defines": [],
+  "generics": {
+    "ROM_SIG": "32'h00000000"
+  },
+  "configuration_id": "smoke_nexys_bringup",
+  "experiment_id": "E12",
+  "image_id": "smoke_bringup",
+  "configuration_sha256": "8a4039974d0760afd4b873e4cb62dfbe4bf8433e4f8f96dd83842c5a5b454672",
+  "workload_class": "smoke"
+}

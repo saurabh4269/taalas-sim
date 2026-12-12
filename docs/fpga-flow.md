@@ -133,3 +133,16 @@ fpga/pack_study/run_study.sh chip
 ## Queue after that route
 
 The ordered commands, including the latency-matched ROM comparison, the divider × I5 matrix, the one-knob layer runs, the real `b0_gate` ECP5 projection, the divided board clock, and the one-macro SKY130 probe, are in [box-run-queue.md](box-run-queue.md). They are not started while `runs/fpga/full` is in use.
+
+## Vivado cross-check (S0 E12, external host only)
+
+The open-tool primary flow stays Yosys plus nextpnr. A **manifest-driven** Vivado implementation path lives under `fpga/vivado/` for independent cross-checks (S0 E12/E22/E24). It is **not** installed on the build box.
+
+| Artifact | Role |
+|---|---|
+| `fpga/vivado/s0_manifest.py` | Projected E12 inventory (**182** native configs, **569** primary external attempts with strategies/smoke/netlist) |
+| `fpga/vivado/run_manifest.tcl` | Synth, impl, `open_run`, reports; bitstream gated |
+| `fpga/vivado/generate_manifests.py` | Write manifests and partition indices |
+| `eval/test_s0_vivado.py` | Static tests (no Vivado execution) |
+
+Primary part is `xc7a200tsbg484-1`. The old `p_storage_ooc.tcl` FBG676 default is withdrawn. Host qualification and commands: [vivado-host.md](vivado-host.md). Until a run completes on an authorized host, all Vivado timing and utilization numbers remain **unverified**.

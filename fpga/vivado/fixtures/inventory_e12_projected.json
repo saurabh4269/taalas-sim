@@ -1,0 +1,23 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "inventory_kind": "vivado_e12_e22_e24",
+  "evidence_label": "projected",
+  "e12": {
+    "e01_aligned_o5": 120,
+    "e01_shared_free": 8,
+    "e05a_larger_depth_o5": 30,
+    "e03_unaligned_o5": 15,
+    "integrated_o4": 8,
+    "integrated_candidate": 1,
+    "non_smoke_total": 182,
+    "strategies": 3,
+    "primary_external_attempts_projected": 569,
+    "smoke_configs": 3,
+    "common_mapped_netlist": 20,
+    "e22_attempts_projected": 48,
+    "e24_attempts_projected": 144
+  },
+  "e22_count": 12,
+  "e24_count": 18,
+  "generated_at_utc": "2026-12-12T23:52:54Z"
+}
