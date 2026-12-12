@@ -63,6 +63,8 @@ test:
 	$(PYTHON) eval/test_init_decode.py
 	$(PYTHON) eval/test_p_storage_reference.py
 	$(PYTHON) eval/test_weight_storage_p.py
+	$(PYTHON) eval/test_protocol_v2.py
+	$(PYTHON) eval/test_nexys_board_constraints.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py
