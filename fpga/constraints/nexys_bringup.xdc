@@ -1,6 +1,6 @@
 # Digilent Nexys Video Rev. A (XC7A200T-1SBG484C)
 # Pins from https://github.com/Digilent/digilent-xdc/blob/master/Nexys-Video-Master.xdc
-# board_clk R4 100 MHz; cpu_resetn G4 (active low, LVCMOS15)
+# board_clk R4 100 MHz; cpu_resetn G4 (active low, LVCMOS15); nexys_clk_shell B25
 # FPGA uart_tx = AA19 (Sch=uart_rx_out); FPGA uart_rx = V18 (Sch=uart_tx_in)
 # 8 user LEDs, LVCMOS25
 
