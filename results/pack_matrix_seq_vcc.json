@@ -7,7 +7,7 @@
     "scope": "full_chip"
   },
   "run_dir": "/workspace/taalas-research/taalas-sim/runs/box_queue/pack/seq_vcc",
-  "evidence": "tooling_failure",
+  "evidence": "tool_exit_recorded",
   "exit_code": 152,
   "yosys_exit": 152,
   "pack_exit": null,
@@ -36,7 +36,7 @@
   "manifest": {
     "kind": "input manifest",
     "host": "grok-bot-vm-53821501",
-    "git_head": "54c8c9a7a9ae9b0e13bf03de8c2ed74421867c08",
+    "git_head": "ae1d526a4d35af0a131575ff257fdd9dc154f7e8",
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -212,8 +212,5 @@
       "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
       "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
     }
-  },
-  "label": "tooling_failure",
-  "failure_class": "memory_cap",
-  "notes": "Yosys hit the 9 GiB RSS+swap cap (exit 152; stamp used_kib=9453736). tooling_failure, not a pack result."
+  }
 }

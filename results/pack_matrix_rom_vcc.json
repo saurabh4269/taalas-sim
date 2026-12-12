@@ -7,17 +7,17 @@
     "scope": "rom_only"
   },
   "run_dir": "/workspace/taalas-research/taalas-sim/runs/box_queue/pack/rom_vcc",
-  "evidence": "tooling_failure",
-  "exit_code": 125,
+  "evidence": "measured",
+  "exit_code": 0,
   "yosys_exit": 0,
-  "pack_exit": 125,
+  "pack_exit": 0,
   "yosys": {
-    "wall": "17:03.97",
-    "peak_rss_kb": 5363664
+    "wall": "10:57.98",
+    "peak_rss_kb": 5388616
   },
   "pack": {
-    "wall": "0:03.56",
-    "peak_rss_kb": 913760
+    "wall": "0:05.35",
+    "peak_rss_kb": 915772
   },
   "yosys_cells": {
     "IBUF": 20,
@@ -29,8 +29,24 @@
     "LUT6": 9075
   },
   "yosys_parse": "text-0.62",
-  "pack_util": null,
-  "bel_lut6_2": null,
+  "pack_util": {
+    "tool": "nextpnr-xilinx",
+    "source": "/workspace/taalas-research/taalas-sim/runs/box_queue/pack/rom_vcc/nextpnr.log",
+    "slice_lutx_used": 59848,
+    "slice_lutx_avail": 134600,
+    "slice_lutx_pct": 44.5,
+    "under_100": true,
+    "lut6_2_split": 20480,
+    "carry_luts_duplicated": null,
+    "note": "Pack only. Place only when slice_lutx_used is under slice_lutx_avail."
+  },
+  "bel_lut6_2": {
+    "lut6_2_cells": 0,
+    "sites_with_both_5_and_6": 0,
+    "sites_with_one_half_recorded": 0,
+    "unique_slice_sites": 0,
+    "note": "A packed LUT6_2 is often recorded as only the 6LUT BEL; sites_with_one_half_recorded is that case, not proof of a split. sites_with_both_5_and_6 means both halves were named. unique_slice_sites is distinct SLICE_XnYn values."
+  },
   "attribution": {
     "evidence": "synth_json_only",
     "top": "weight_rom",
@@ -377,7 +393,97 @@
       }
     ],
     "unclassified_truncated": 159815,
-    "placement_overlay": null
+    "placement_overlay": {
+      "source": "/workspace/taalas-research/taalas-sim/runs/box_queue/pack/rom_vcc/packed.json",
+      "totals": {
+        "lut_cells": 59848,
+        "ff_cells": 0,
+        "carry4_cells": 0,
+        "unique_slice_half_sites": null
+      },
+      "by_bucket": {
+        "rom": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "selector": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "divider": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "datapath": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "uart": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "kv_cache": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "io_pad": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "other": {
+          "lut_cells": 59848,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 46,
+          "unique_slice_half_sites": null
+        }
+      }
+    }
   },
   "router": {
     "iterations": [],
@@ -390,7 +496,7 @@
   "manifest": {
     "kind": "input manifest",
     "host": "grok-bot-vm-53821501",
-    "git_head": "54c8c9a7a9ae9b0e13bf03de8c2ed74421867c08",
+    "git_head": "ae1d526a4d35af0a131575ff257fdd9dc154f7e8",
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -566,8 +672,5 @@
       "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
       "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
     }
-  },
-  "label": "tooling_failure",
-  "failure_class": "unconstrained_or_unknown_io",
-  "notes": "nextpnr pack exit 125: Unable to constrain IO; device does not have pin A22 (SBG484 vs FBG676/A7 pin map). tooling_failure, not a pack result."
+  }
 }

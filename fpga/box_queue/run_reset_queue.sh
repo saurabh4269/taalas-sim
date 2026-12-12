@@ -77,7 +77,7 @@ export MEMCAP_KIB=${MEMCAP_KIB:-9437184}
 # the remaining P=8,32,64,128 corners).
 # shellcheck disable=SC1091
 . "$ROOT/fpga/box_queue/p_sweep_env.sh"
-# QUEUE_FROM=storage|pack|nexys  (default: run the full sequence)
+# QUEUE_FROM=storage|pack|nexys|route  (default: full sequence; route = route existing placed JSON only)
 # QUEUE_UNTIL=storage|pack|nexys (default: nexys). pack skips the 200T route.
 QUEUE_FROM=${QUEUE_FROM:-storage}
 QUEUE_UNTIL=${QUEUE_UNTIL:-nexys}
@@ -152,7 +152,26 @@ done
 run pack_analyze 30m "$PYTHON" fpga/box_queue/analyze_pack_factorial.py
 fi
 # Job 3: Nexys Video SBG484, TinyStories weights, behind the INIT gate
-if [ "$QUEUE_UNTIL" = nexys ]; then
+# QUEUE_FROM=route skips synth/place and routes the existing chip_placed.json.
+if [ "$QUEUE_UNTIL" = nexys ] && [ "$QUEUE_FROM" = route ]; then
+NX=$ROOT/runs/box_queue/nexys_video
+export NEXYS_PNR_ONLY=1
+NEXYS_MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-12582912}
+if [ ! -f "$NX/chip_placed.json" ] || ! grep -q NEXTPNR_BEL "$NX/chip_placed.json"; then
+  log "job=nexys_route REFUSED: no placed $NX/chip_placed.json"; exit 4
+fi
+if ! sh fpga/bitstream_init_gate.sh --json "$NX/chip.json" >> "$ROOT/logs/queue_nexys_gate.log" 2>&1; then
+  log "job=nexys_sbg484 REFUSED before route: synthesized INIT does not match checkpoint"; exit 3
+fi
+ln -sfn "$NX/nextpnr-route.log" "$FULL/nextpnr-route.log"
+ln -sfn "$NX/nextpnr-place.log" "$FULL/nextpnr-place.log"
+( while sleep 300; do pgrep -x nextpnr-xilinx >/dev/null && log "nextpnr still running stage=route placer=static router=router2 target=xc7a200tsbg484 (TinyStories ead5edb)"; done ) &
+HB=$!
+run nexys_route "$CAP_ROUTE" env NEXYS_MEMCAP_KIB="$NEXYS_MEMCAP_KIB" MEMCAP_KIB="$NEXYS_MEMCAP_KIB" sh fpga/box_queue/run_nexys_video.sh route
+rc=$?
+kill $HB 2>/dev/null
+log "queue done route_exit=$rc"
+elif [ "$QUEUE_UNTIL" = nexys ]; then
 log "job=nexys_sbg484 INIT gate on fpga/gen/weight_rom_lut.sv"
 if ! sh fpga/bitstream_init_gate.sh --lut fpga/gen/weight_rom_lut.sv >> "$ROOT/logs/queue_nexys_gate.log" 2>&1; then
   log "job=nexys_sbg484 REFUSED: INIT gate mismatch (stale weight ROM)"; exit 3

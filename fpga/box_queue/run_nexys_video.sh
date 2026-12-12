@@ -107,9 +107,44 @@ case "$STAGE" in
       -l "$OUT/nextpnr-place.log"
     ;;
   route)
-    MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$MEMCAP_KIB" nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip_placed.json" \
-      --xdc "$ROOT/fpga/constraints/nexys_video.xdc" \
-      --placer static --router router2 \
+    # chip_placed.json already carries the XDC pin constraints that place
+    # applied (PACKAGE_PIN/IOSTANDARD on the 4 PAD cells). Passing --xdc
+    # again made nextpnr exit 125 in ~10 s: "found multiple properties
+    # 'PACKAGE_PIN' for cell 'board_clk'". Route like fpga/run_full.sh
+    # STAGE=route: no --xdc, --no-pack --no-place, from a copy of the
+    # placed JSON with the saved "router" setting removed so --router
+    # router2 applies. Timing constraints stored at place are kept.
+    if [ ! -f "$OUT/chip_placed.json" ]; then
+      echo "route needs $OUT/chip_placed.json from a finished place stage" >&2
+      exit 1
+    fi
+    if ! grep -q NEXTPNR_BEL "$OUT/chip_placed.json"; then
+      echo "$OUT/chip_placed.json has no NEXTPNR_BEL; not a placed netlist" >&2
+      exit 1
+    fi
+    "$PY" - "$OUT/chip_placed.json" "$OUT/chip_route_in.json" << 'PY'
+import json, sys
+src, dst = sys.argv[1], sys.argv[2]
+with open(src) as f:
+    design = json.load(f)
+def drop_router(obj):
+    if not isinstance(obj, dict):
+        return
+    settings = obj.get("settings")
+    if isinstance(settings, dict):
+        settings.pop("router", None)
+    modules = obj.get("modules")
+    if isinstance(modules, dict):
+        for module in modules.values():
+            drop_router(module)
+drop_router(design)
+with open(dst, "w") as f:
+    json.dump(design, f)
+    f.write("\n")
+PY
+    MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$MEMCAP_KIB" nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip_route_in.json" \
+      --no-pack --no-place \
+      --router router2 \
       --write "$OUT/chip_routed.json" --fasm "$OUT/chip.fasm" --timing-allow-fail -v \
       -l "$OUT/nextpnr-route.log"
     ;;

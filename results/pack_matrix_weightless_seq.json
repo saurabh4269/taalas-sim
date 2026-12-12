@@ -7,17 +7,17 @@
     "scope": "constant_trit"
   },
   "run_dir": "/workspace/taalas-research/taalas-sim/runs/box_queue/pack/weightless_seq",
-  "evidence": "tooling_failure",
-  "exit_code": 125,
+  "evidence": "measured",
+  "exit_code": 0,
   "yosys_exit": 0,
-  "pack_exit": 125,
+  "pack_exit": 0,
   "yosys": {
-    "wall": "7:24.02",
-    "peak_rss_kb": 1918400
+    "wall": "7:06.79",
+    "peak_rss_kb": 1886292
   },
   "pack": {
-    "wall": "0:04.28",
-    "peak_rss_kb": 1086568
+    "wall": "0:08.61",
+    "peak_rss_kb": 1088752
   },
   "yosys_cells": {
     "CARRY4": 1301,
@@ -41,8 +41,24 @@
     "BUFG": 1
   },
   "yosys_parse": "text-0.62",
-  "pack_util": null,
-  "bel_lut6_2": null,
+  "pack_util": {
+    "tool": "nextpnr-xilinx",
+    "source": "/workspace/taalas-research/taalas-sim/runs/box_queue/pack/weightless_seq/nextpnr.log",
+    "slice_lutx_used": 43910,
+    "slice_lutx_avail": 134600,
+    "slice_lutx_pct": 32.6,
+    "under_100": true,
+    "lut6_2_split": null,
+    "carry_luts_duplicated": 17,
+    "note": "Pack only. Place only when slice_lutx_used is under slice_lutx_avail."
+  },
+  "bel_lut6_2": {
+    "lut6_2_cells": 0,
+    "sites_with_both_5_and_6": 0,
+    "sites_with_one_half_recorded": 0,
+    "unique_slice_sites": 0,
+    "note": "A packed LUT6_2 is often recorded as only the 6LUT BEL; sites_with_one_half_recorded is that case, not proof of a split. sites_with_both_5_and_6 means both halves were named. unique_slice_sites is distinct SLICE_XnYn values."
+  },
   "attribution": {
     "evidence": "synth_json_only",
     "top": "chip_top_fpga_io",
@@ -389,7 +405,97 @@
       }
     ],
     "unclassified_truncated": 189707,
-    "placement_overlay": null
+    "placement_overlay": {
+      "source": "/workspace/taalas-research/taalas-sim/runs/box_queue/pack/weightless_seq/packed.json",
+      "totals": {
+        "lut_cells": 43910,
+        "ff_cells": 0,
+        "carry4_cells": 1313,
+        "unique_slice_half_sites": null
+      },
+      "by_bucket": {
+        "rom": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "selector": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "divider": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "datapath": {
+          "lut_cells": 131,
+          "ff_cells": 0,
+          "carry4_cells": 19,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 13,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "uart": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "kv_cache": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 0,
+          "unique_slice_half_sites": null
+        },
+        "io_pad": {
+          "lut_cells": 0,
+          "ff_cells": 0,
+          "carry4_cells": 0,
+          "muxf_cells": 0,
+          "bram_cells": 0,
+          "dsp_cells": 0,
+          "other_cells": 1,
+          "unique_slice_half_sites": null
+        },
+        "other": {
+          "lut_cells": 43779,
+          "ff_cells": 0,
+          "carry4_cells": 1294,
+          "muxf_cells": 0,
+          "bram_cells": 177,
+          "dsp_cells": 46,
+          "other_cells": 54657,
+          "unique_slice_half_sites": null
+        }
+      }
+    }
   },
   "router": {
     "iterations": [],
@@ -402,7 +508,7 @@
   "manifest": {
     "kind": "input manifest",
     "host": "grok-bot-vm-53821501",
-    "git_head": "54c8c9a7a9ae9b0e13bf03de8c2ed74421867c08",
+    "git_head": "ae1d526a4d35af0a131575ff257fdd9dc154f7e8",
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -578,8 +684,5 @@
       "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
       "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
     }
-  },
-  "label": "tooling_failure",
-  "failure_class": "unconstrained_or_unknown_io",
-  "notes": "nextpnr pack exit 125: Unable to constrain IO 'uart_tx'; device does not have pin U19 (chip.xdc is not Nexys Video SBG484). tooling_failure, not a pack result."
+  }
 }
