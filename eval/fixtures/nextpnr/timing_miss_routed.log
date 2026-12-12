@@ -1,0 +1,9 @@
+Info: Device utilisation:
+Info: 	       SLICE_LUTX:     2754/  134600
+Info: Running router2...
+Info: iter=1 wires=10000 overused=0 overuse=0 archfail=0
+Info: iter=9 wires=62845 overused=0 overuse=0 archfail=0
+Info: Routing complete.
+Info: Max frequency for clock 'clk': 94.28 MHz (FAIL at 100.00 MHz)
+Info: Program finished normally.
+Warning: Max frequency for clock 'clk': 87.67 MHz (FAIL at 100.00 MHz)
