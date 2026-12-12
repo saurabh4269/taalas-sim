@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write results/p_storage_P{P}_{style}.json per docs/specs/p-sweep-storage.md."""
+"""Write results/p_storage_P{P}_{style}.json (taalas-experiment-v2)."""
 
 from __future__ import annotations
 
@@ -7,14 +7,18 @@ import argparse
 import json
 import re
 import sys
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from eval.receipts import SCHEMA_VERSION, validate_receipt  # noqa: E402
+from eval.receipts import SCHEMA_V2, count_distributed_and_srl, validate_receipt  # noqa: E402
+from fpga.box_queue.clock_manifest import target_mhz_from_period_ns  # noqa: E402
 from fpga.box_queue.manifest import build as input_manifest  # noqa: E402
+from fpga.box_queue.route_log import analyze_nextpnr_files  # noqa: E402
 from fpga.parse_xilinx_stat import load_cells  # noqa: E402
 from fpga.stage_receipt import tool_revisions  # noqa: E402
 
@@ -37,60 +41,21 @@ def _read_time_txt(path: Path) -> dict[str, Any]:
         out["wall_s"] = h * 3600 + mn * 60 + s
     m = re.search(r"Maximum resident set size \(kbytes\): (\d+)", text)
     if m:
-        out["peak_rss_kb"] = int(m.group(1))
+        out["peak_rss_kib"] = int(m.group(1))
     return out
 
 
 def _pack_lutx(nextpnr_log: Path | None) -> tuple[int | None, str]:
     if nextpnr_log is None or not nextpnr_log.is_file():
-        return None, "simulated"
+        return None, "unverified"
     text = nextpnr_log.read_text(errors="replace")
     m = re.search(r"SLICE_LUTX:\s*(\d+)", text)
     if m:
-        return int(m.group(1)), "measured"
+        return int(m.group(1)), "measured_eda"
     m = re.search(r"Slice LUTs\*?\s+(\d+)", text)
     if m:
-        return int(m.group(1)), "measured"
-    return None, "simulated"
-
-
-_CLK_FMAX = re.compile(
-    r"Max frequency for clock '[^']+':\s*([\d.]+)\s*MHz \((PASS|FAIL) at"
-)
-_BARE_FMAX = re.compile(r"Max frequency:\s*([\d.]+)\s*MHz")
-
-
-def _clock_fmax_values(text: str) -> list[float]:
-    vals = [float(m.group(1)) for m in _CLK_FMAX.finditer(text)]
-    if not vals:
-        vals = [float(m.group(1)) for m in _BARE_FMAX.finditer(text)]
-    return vals
-
-
-def _preroute_fmax(nextpnr_log: Path | None) -> tuple[float | None, str]:
-    """Place-stage nextpnr estimate (not board-measured)."""
-    if nextpnr_log is None or not nextpnr_log.is_file():
-        return None, "estimated"
-    text = nextpnr_log.read_text(errors="replace")
-    # Prefer the first report (typically post-place, pre-route).
-    vals = _clock_fmax_values(text)
-    if vals:
-        return vals[0], "estimated"
-    return None, "estimated"
-
-
-def _routed_fmax(nextpnr_log: Path | None) -> tuple[float | None, str]:
-    """Last nextpnr clock fmax after route. Tool-timed, not board-measured."""
-    if nextpnr_log is None or not nextpnr_log.is_file():
-        return None, "unavailable"
-    text = nextpnr_log.read_text(errors="replace")
-    if "Program finished normally." not in text and "Routing complete" not in text:
-        return None, "unavailable"
-    vals = _clock_fmax_values(text)
-    if vals:
-        # Last report is after routing / legalisation.
-        return vals[-1], "nextpnr_routed"
-    return None, "unavailable"
+        return int(m.group(1)), "measured_eda"
+    return None, "unverified"
 
 
 def build_receipt(
@@ -99,83 +64,202 @@ def build_receipt(
     p: int,
     dest: Path,
     out_dir: Path,
-    exit_code: int,
-    routed: bool,
+    synth_exit: int,
+    nextpnr_exit: int | None,
+    period_ns: float,
+    implementation_seed: int = 1,
+    attempt_id: str | None = None,
     wire_overuse: int | None = None,
     failure_class: str | None = None,
 ) -> dict[str, Any]:
-    cells, _how = load_cells(out_dir)
+    out_dir = Path(out_dir)
+    cells, parse_how = load_cells(out_dir)
     lut_cells = sum(cells.get(c, 0) for c in LUT_CELLS)
     ff = sum(cells.get(c, 0) for c in FF_CELLS)
     r36 = cells.get("RAMB36E1", 0)
     r18 = cells.get("RAMB18E1", 0)
     slice_lutx, lutx_label = _pack_lutx(out_dir / "nextpnr.log")
-    fmax, fmax_label = _preroute_fmax(out_dir / "nextpnr.log")
-    rfmax, rfmax_label = _routed_fmax(out_dir / "nextpnr.log")
-    timing = _read_time_txt(out_dir / "yosys.time")
-    timing.update(_read_time_txt(out_dir / "nextpnr.time"))
-    if failure_class:
-        # A tooling abort (memory cap, unconstrained IO, failed mapping) is
-        # not a measured or simulated storage result.
-        run_label = "tooling_failure"
-    elif routed:
-        run_label = "measured"
-    elif exit_code == 0 and slice_lutx is not None:
-        run_label = "measured"
+    target_mhz = target_mhz_from_period_ns(period_ns)
+
+    route_evidence: dict[str, Any] = {}
+    np_exit = nextpnr_exit if nextpnr_exit is not None else synth_exit
+    if (out_dir / "nextpnr.log").is_file():
+        route_evidence = analyze_nextpnr_files(
+            out_dir / "nextpnr.log",
+            target_mhz=target_mhz,
+            routed_json=out_dir / "routed.json",
+            exit_code=np_exit,
+        )
+    elif wire_overuse is not None:
+        route_evidence["wire_overuse"] = wire_overuse
+
+    if wire_overuse is not None and route_evidence.get("wire_overuse") is None:
+        route_evidence["wire_overuse"] = wire_overuse
+
+    synth_time = _read_time_txt(out_dir / "yosys.time")
+    route_time = _read_time_txt(out_dir / "nextpnr.time")
+
+    synth_completed = synth_exit == 0 and (out_dir / "netlist.json").is_file()
+    pack_completed = synth_completed  # combined synth_xilinx in current recipe
+    route_completed = bool(route_evidence.get("route_completed"))
+    route_legal = route_evidence.get("route_legal")
+    timing_met = route_evidence.get("timing_met")
+
+    fc = failure_class or route_evidence.get("failure_class")
+    if not synth_completed:
+        fc = fc or ("mapping_failure" if style == "bram" and synth_exit != 0 else "synthesis_failure")
+    elif failure_class == "memory_cap":
+        fc = "memory_cap"
+    elif route_completed and timing_met is False:
+        fc = "timing_miss"
+    elif route_completed and fc in (None, "tooling_failure"):
+        fc = None if timing_met else fc
+
+    exit_code = np_exit if nextpnr_exit is not None else synth_exit
+
+    if fc in ("memory_cap", "synthesis_failure", "mapping_failure"):
+        run_label = "censored"
+    elif route_completed:
+        run_label = "measured_eda"
+    elif synth_completed and slice_lutx is not None:
+        run_label = "measured_eda"
     else:
-        run_label = "simulated"
+        run_label = "unverified"
+
+    dist_srl = count_distributed_and_srl(cells)
     rel_source = str(dest.relative_to(ROOT)) if dest.is_relative_to(ROOT) else str(dest)
+    cfg_id = f"p_sweep_ooc_P{p}_{style}"
+    if attempt_id is None:
+        attempt_id = f"{cfg_id}::seed{implementation_seed}::{uuid.uuid4().hex[:12]}"
+
+    preroute = route_evidence.get("preroute_fmax_mhz")
+    routed_fmax = route_evidence.get("routed_fmax_mhz")
+
+    stages: dict[str, Any] = {
+        "synthesis": {
+            "status": "pass" if synth_completed else "fail",
+            "completed": synth_completed,
+            "valid": synth_completed,
+            "exit_code": synth_exit,
+            "wall_s": synth_time.get("wall_s"),
+            "peak_rss_kib": synth_time.get("peak_rss_kib"),
+        },
+        "routing": {
+            "status": "pass" if route_completed else ("not_applicable" if not synth_completed else "fail"),
+            "completed": route_completed,
+            "valid": route_completed and route_legal is not False,
+            "exit_code": nextpnr_exit,
+            "wall_s": route_time.get("wall_s"),
+            "peak_rss_kib": route_time.get("peak_rss_kib"),
+        },
+        "timing": {
+            "status": (
+                "pass"
+                if timing_met
+                else "fail"
+                if timing_met is False
+                else "not_applicable"
+                if not route_completed
+                else "censored"
+            ),
+            "completed": route_completed,
+            "valid": timing_met is not None,
+            "exit_code": nextpnr_exit,
+        },
+    }
+
     receipt: dict[str, Any] = {
-        "schema_version": SCHEMA_VERSION,
-        "experiment": "p_sweep_ooc",
-        "device": "xc7a200t",
-        "macro_trits": MACRO_TRITS,
-        "read_parallelism_p": p,
+        "schema_version": SCHEMA_V2,
+        "series_id": "openxc7_sbg484_p_sweep",
+        "experiment_id": "E01",
+        "configuration_id": cfg_id,
+        "configuration_sha256": None,
+        "image_id": "M0",
+        "attempt_id": attempt_id,
+        "parent_attempt_id": None,
+        "partition": "development",
+        "source_partition": None,
+        "fit_eligible": False,
+        "clock_cohort": "OOC_100MHz",
+        "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "seed": {"implementation": implementation_seed},
+        "strategy_id": "openxc7_ooc_default",
         "storage_style": style,
+        "read_parallelism_p": p,
+        "macro_trits": MACRO_TRITS,
+        "device": "xc7a200t-sbg484-1",
         "label": run_label,
         "source": rel_source,
         "inputs": input_manifest(ROOT),
         "tools": tool_revisions(),
+        "clock": {
+            "period_ns": period_ns,
+            "target_mhz": target_mhz,
+            "constraint_origin": "generated_manifest",
+            "evidence": "projected",
+        },
         "exit_code": exit_code,
-        "timing": timing,
+        "raw_exit_code": exit_code,
+        "synth_completed": synth_completed,
+        "pack_completed": pack_completed,
+        "place_completed": route_completed,
+        "route_completed": route_completed,
+        "route_legal": route_legal,
+        "timing_met": timing_met,
+        "timing_constraint_mhz": target_mhz,
+        "timing_evidence": route_evidence.get("timing_evidence", "unverified"),
+        "failure_class": fc,
+        "board_verified": False,
+        "stages": stages,
+        "timing": {"synthesis": synth_time, "nextpnr": route_time},
         "resources": {
             "slice_lutx": slice_lutx,
-            "slice_lutx_label": lutx_label,
+            "slice_lutx_label": lutx_label if route_completed or slice_lutx else "unverified",
             "lut6_2": cells.get("LUT6_2"),
             "lut_cells_yosys": lut_cells,
-            "lut_cells_yosys_label": "simulated",
+            "lut_cells_yosys_label": "measured_eda" if synth_completed else "unverified",
             "ff": ff or None,
-            "ff_label": "simulated",
+            "ff_label": "measured_eda" if synth_completed else "unverified",
             "ramb36_equiv": (r36 + 0.5 * r18) if (r36 or r18) else None,
-            "ramb36_equiv_label": "simulated",
+            "ramb36_equiv_label": "measured_eda" if synth_completed else "unverified",
             "carry4": cells.get("CARRY4"),
-            "preroute_fmax_mhz": fmax,
-            "preroute_fmax_mhz_label": fmax_label,
-            "routed_fmax_mhz": rfmax,
-            "routed_fmax_mhz_label": rfmax_label,
-            "wire_overuse": wire_overuse,
-            "wire_overuse_label": "measured" if wire_overuse is not None else "simulated",
+            "preroute_fmax_mhz": preroute,
+            "preroute_fmax_mhz_label": "preroute_estimate" if preroute else "unverified",
+            "routed_fmax_mhz": routed_fmax,
+            "routed_fmax_mhz_label": "nextpnr_timed" if routed_fmax else "unverified",
+            "wire_overuse": route_evidence.get("wire_overuse"),
+            "wire_overuse_label": "measured_eda"
+            if route_evidence.get("wire_overuse") is not None
+            else "unverified",
+            "architecture_failures": route_evidence.get("architecture_failures"),
             "cells_by_type": cells,
-            "cells_by_type_label": "simulated",
+            "cells_by_type_label": "measured_eda" if synth_completed else "unverified",
+            "cells_parse": parse_how,
+            **dist_srl,
+        },
+        "route_analysis": {
+            k: route_evidence.get(k)
+            for k in (
+                "router2_final",
+                "router2_iterations",
+                "clocks",
+                "placement_only",
+                "routed_json_present",
+            )
         },
         "notes": (
-            "Yosys synth counts are pre-place (simulated). "
-            "slice_lutx is measured only when nextpnr pack/placement ran."
+            "Yosys synth counts are measured_eda at synthesis. "
+            "slice_lutx is measured_eda when nextpnr reports utilisation. "
+            "routed_fmax is nextpnr_timed, not board-measured."
         ),
     }
-    if failure_class:
-        cap = ""
+    if fc == "memory_cap":
         stamp = out_dir / "memory_cap"
-        if stamp.is_file():
-            cap = " " + stamp.read_text().strip()
-        receipt["failure_class"] = failure_class
-        receipt["notes"] = (
-            f"TOOLING FAILURE ({failure_class}), not a storage result.{cap} "
-            + str(receipt["notes"])
-        )
-        if not routed:
-            receipt["resources"]["slice_lutx_label"] = "unavailable"
-            receipt["resources"]["preroute_fmax_mhz_label"] = "unavailable"
+        cap_note = stamp.read_text().strip() if stamp.is_file() else ""
+        receipt["failure_class"] = "memory_cap"
+        receipt["censor_reason"] = "memory_cap"
+        receipt["notes"] = f"CENSORED (memory_cap). {cap_note} " + receipt["notes"]
+        receipt["resources"]["slice_lutx_label"] = "unverified"
     return validate_receipt(receipt, path=dest)
 
 
@@ -185,18 +269,30 @@ def main() -> None:
     ap.add_argument("--dest", type=Path, required=True)
     ap.add_argument("--style", required=True)
     ap.add_argument("--p", type=int, required=True)
-    ap.add_argument("--routed", choices=("true", "false"), default="false")
-    ap.add_argument("--exit-code", type=int, default=0)
+    ap.add_argument("--period-ns", type=float, default=10.0)
+    ap.add_argument("--implementation-seed", type=int, default=1)
+    ap.add_argument("--attempt-id", default=None)
+    ap.add_argument("--synth-exit", type=int, default=0)
+    ap.add_argument("--nextpnr-exit", type=int, default=None)
+    ap.add_argument("--routed", choices=("true", "false"), default=None)  # legacy; ignored
+    ap.add_argument("--exit-code", type=int, default=None)  # legacy alias
     ap.add_argument("--wire-overuse", type=int, default=None)
     ap.add_argument("--failure-class", default=None)
     args = ap.parse_args()
+    synth_exit = args.synth_exit
+    nextpnr_exit = args.nextpnr_exit
+    if args.exit_code is not None and nextpnr_exit is None:
+        nextpnr_exit = args.exit_code
     doc = build_receipt(
         style=args.style,
         p=args.p,
         dest=args.dest,
         out_dir=args.out_dir,
-        exit_code=args.exit_code,
-        routed=args.routed == "true",
+        synth_exit=synth_exit,
+        nextpnr_exit=nextpnr_exit,
+        period_ns=args.period_ns,
+        implementation_seed=args.implementation_seed,
+        attempt_id=args.attempt_id,
         wire_overuse=args.wire_overuse,
         failure_class=args.failure_class,
     )
