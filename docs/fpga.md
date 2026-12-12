@@ -130,7 +130,7 @@ No block uses block RAM. A 25 MHz target passes on the published slice run. The 
 
 ## Limits
 
-- The full model fits an xc7a200t at synthesis (124,966 of 134,600 LUT sites, Yosys 0.33, `-noiopad`). The 01:37 IST pack was 208% `SLICE_LUTX` ([L-30](lessons-learned.md)). The divider shrink ([L-31](lessons-learned.md)) packed at 74.9% (`SLICE_LUTX` 100,787 / 134,600). The HeAP place was killed ([L-32](lessons-learned.md)). A later static place finished and the router hit a 10 h cap ([L-33](lessons-learned.md)). There is no bitstream and no routed fmax. A slice (`LAYERS=1` or `2`) is a separate, smaller run.
+- Yosys 0.33 synthesis reports 124,966 synthesized LUT cells (not a pack or site census). The 01:37 IST FBG676 pack was 208% `SLICE_LUTX` cells ([L-30](lessons-learned.md)). The sequential-divider shrink ([L-31](lessons-learned.md)) packed at 74.9% (`SLICE_LUTX` 100,787 / 134,600 cells). Current TinyStories SBG484 placement records 93,131 packed cells (69%). The archived FBG676 route was censored at a box reset ([L-33](lessons-learned.md)); Nexys route is pending. There is no model bitstream and no routed or board-measured fmax. A slice (`LAYERS=1` or `2`) is a separate, smaller run.
 - `chip_top_fpga` contains the Q16.16 math. The SKY130 fabric is still the ternary matmul only.
 - The ECP5 block rows use one rolled chunk. Bit-exact text is `make fpga-test` and the ASIC `make sim` run.
 - The local 0.6 fmax table and the published 0.8 bitstream table are different tools. Read them separately.

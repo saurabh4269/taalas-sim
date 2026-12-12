@@ -255,3 +255,7 @@ The 7 Dec chain finished storage-width and the pack factorial (still incomplete:
 ## 2026-12-12 — Bibliography audit (Brief I)
 
 Audited all keys in `paper/refs.bib` against arXiv, Crossref, and live URLs. Fixed six wrong titles (`treelut`, `dwn`, `lutllm`, `leaf`, `llvit`, `bitlogic`), added `tridgell2019` and `hls4ml`, and aligned the FPGA related-work paragraph in `paper/main.tex`. Verification table: `docs/bib-audit.md` (ADR-049).
+
+## 2026-12-12 — Brief A (W01): public claims correction
+
+GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md)) flagged overclaims in the paper abstract, README evidence labels, pitch, `pack_factorial_analysis.json`, and P-storage receipts. Cloud agent corrected those sources (no `fpga/` edits while Nexys route pid 978435 runs): retract board-checked inference and completed storage/factorial claims; distinguish simulated Verilator checks, measured synthesis/pack counts, nextpnr-timed fmax, and projected cost-model curves; note that OOC `lut` receipts are not verified LUT6_2 INIT and that lower `dist` packed-cell counts must not be read as a LUT-INIT vs LUTRAM result (ADR-050).

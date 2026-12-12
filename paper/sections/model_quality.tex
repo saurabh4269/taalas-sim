@@ -2,12 +2,14 @@
 
 The primary checkpoint uses the same four-layer shape as the archived
 hardware and a 32-symbol character vocabulary. It was trained with
-BitNet-style quantization-aware training for 2{,}500 steps. The dataset
-loader takes the tail of a streamed TinyStories training
-subset\footnote{\href{https://arxiv.org/abs/2305.07759}{Eldan and Li, TinyStories.}} as a
-local validation split. The run records 6{,}000{,}000 training characters
-and 126{,}007 validation characters after normalization and vocabulary
-folding. The 699-character story is a separate regression corpus. Its checked-in
+BitNet-style quantization-aware training for 2{,}500 steps. The dataset loader takes the tail of a streamed TinyStories \emph{train}
+split\footnote{\href{https://arxiv.org/abs/2305.07759}{Eldan and Li, TinyStories.}} as a
+local validation slice. That construction overlaps the recorded
+6{,}000{,}000-character training prefix unless a pinned story-level split
+is enforced; treat the windows as simulated numerical-regression fixtures,
+not verified held-out language-model evaluation. The run records
+6{,}000{,}000 training characters and 126{,}007 validation characters after
+normalization and vocabulary folding. The 699-character story is a separate regression corpus. Its checked-in
 regression checkpoint records full argmax agreement in a 96-token export
 check on the training text.
 A second TinyStories checkpoint uses L1 regularization as an alternate
@@ -32,10 +34,10 @@ units.
 
 \subsection{Checkpoint-linked simulation}
 
-The checked-in simulation report records a behavioral grid check and
-a chip simulation pass. The chip bench compares exact Q16.16 logits
-with the Python fixed-point twin for multiple AXI prompts and a
-one-character UART smoke case. AXI cases include one- and two-character
+The checked-in simulation report (simulated; not board-measured) records a
+behavioral grid check and a chip simulation pass. The chip bench compares
+exact Q16.16 logits with the Python fixed-point twin for multiple AXI
+prompts and a one-character UART smoke case. AXI cases include one- and two-character
 prefills, a 61-character prefill, and up to 16 generated characters.
 For generation, the bench also compares greedy text with the exported
 integer reference on those prompts. The harness resets before each
