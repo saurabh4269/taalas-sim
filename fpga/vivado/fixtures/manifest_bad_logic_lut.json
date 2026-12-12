@@ -1,0 +1,13 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "manifest_kind": "vivado_implementation",
+  "tool": "vivado",
+  "part": "xc7a200tsbg484-1",
+  "top": "p_storage_const_P32",
+  "sources_verilog": [
+    "fpga/rtl/ternary_mac_p.sv"
+  ],
+  "constraints": [],
+  "storage_realization": "LOGIC",
+  "emit_style": "lut"
+}

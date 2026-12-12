@@ -63,6 +63,7 @@ test:
 	$(PYTHON) eval/test_init_decode.py
 	$(PYTHON) eval/test_p_storage_reference.py
 	$(PYTHON) eval/test_weight_storage_p.py
+	$(PYTHON) eval/test_s0_vivado.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py

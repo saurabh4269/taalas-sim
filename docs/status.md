@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-13** (Brief J held-out TinyStories eval W11 / ADR-052; S0 experiment spec W03 / ADR-051 G0 sign-off pending; Brief A W01 ADR-050; Brief I bibliography ADR-049; Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
+**Last updated: 2026-12-13** (Brief M Vivado manifest flow W13 / ADR-053, scripts only, unverified until external host; Brief J held-out TinyStories eval W11 / ADR-052; S0 experiment spec W03 / ADR-051 G0 sign-off pending; Brief A W01 ADR-050; Brief I bibliography ADR-049; Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
@@ -198,4 +198,5 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 4. The preprint is `make -C paper` (output `paper/main.pdf`). When a routed or board-measured Artix result exists, replace the two Artix `\TODO` marks from that log. Do not fill them in before that.
 5. The hierarchical ASIC run is a second worktree, not this checkout: `git worktree add /workspace/taalas-research/hier-asic main` then `bash physical/run_hier_box.sh proj`. `slice` is the smaller one-macro run. Do not start either beside a 200T FPGA route.
 6. GitHub ([ADR-026](decisions.md)): every change goes through a pull request into `main` and merges with a merge commit once CI is green.
+7. **W13 Vivado (Brief M):** manifest scripts land in `fpga/vivado/`; qualify an external host per [vivado-host.md](vivado-host.md) before W21 bulk E12. Hold `fpga/` PRs until the live Nexys route exits. All Vivado timing/util remains **unverified** until external `run_manifest.tcl` completes.
 
