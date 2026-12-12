@@ -198,4 +198,5 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 4. The preprint is `make -C paper` (output `paper/main.pdf`). When a routed or board-measured Artix result exists, replace the two Artix `\TODO` marks from that log. Do not fill them in before that.
 5. The hierarchical ASIC run is a second worktree, not this checkout: `git worktree add /workspace/taalas-research/hier-asic main` then `bash physical/run_hier_box.sh proj`. `slice` is the smaller one-macro run. Do not start either beside a 200T FPGA route.
 6. GitHub ([ADR-026](decisions.md)): every change goes through a pull request into `main` and merges with a merge commit once CI is green.
+7. **W13 Vivado (Brief M):** manifest scripts land in `fpga/vivado/`; qualify an external host per [vivado-host.md](vivado-host.md) before W21 bulk E12. Hold `fpga/` PRs until the live Nexys route exits. All Vivado timing/util remains **unverified** until external `run_manifest.tcl` completes.
 
