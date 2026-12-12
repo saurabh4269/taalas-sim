@@ -98,13 +98,20 @@ simulation~\cite{tom}.
 LogicNets, NullaNet, and PolyLUT map learned functions to
 LUT logic~\cite{logicnets,nullanet,polylut}. LUTNet uses learned LUT
 operators~\cite{lutnet}, while FINN streams binary XNOR and popcount
-operations~\cite{finn}. NeuraLUT and TreeLUT train tree-structured
-functions into LUTs~\cite{neuralut,treelut}. Table-Lookup MAC is a close
-fixed-weight precedent; it embeds trained weights in soft-logic tables and
-studies routing congestion~\cite{tlmac}. DWN and LUT-LLM target ternary
-or table-lookup LLM operators on FPGAs~\cite{dwn,lutllm}. LEAF and
-LL-ViT study LUT-style ViT inference~\cite{leaf,llvit}. BitLogic maps
-binary networks into LUT fabric~\cite{bitlogic}. Open repositories
+operations~\cite{finn}. Tridgell et al.\ unroll fixed ternary weights into
+a customized datapath~\cite{tridgell2019}; hls4ml maps compact networks to
+FPGA logic with microsecond-scale latency~\cite{hls4ml}. NeuraLUT absorbs
+sub-networks into Boolean-synthesizable LUT partitions~\cite{neuralut},
+while TreeLUT accelerates gradient-boosted decision trees in FPGA
+LUTs~\cite{treelut}. Table-Lookup MAC is a close fixed-weight precedent;
+it embeds trained weights in soft-logic tables and studies routing
+congestion~\cite{tlmac}. DWN trains interconnected LUT tables for edge
+platforms~\cite{dwn}; LUT-LLM shifts LLM layers toward on-chip memory-based
+lookups~\cite{lutllm}. LEAF tabulates transformer linear layers for
+ultra-low-latency attention on FPGAs~\cite{leaf}; LL-ViT integrates LUT
+neurons in edge vision transformers~\cite{llvit}. BitLogic unifies
+gradient-based LUT-native training under one evaluation
+protocol~\cite{bitlogic}. Open repositories
 gateGPT, ZyboGPT, and Baked-Weights synthesize transformer weights into
 LUT or constant structures on Xilinx boards~\cite{gategpt,zybogpt,bakedweights}.
 Geens et al.\ generate LUT datapaths for 1.58-bit matrix
