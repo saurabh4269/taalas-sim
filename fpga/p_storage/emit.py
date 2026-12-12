@@ -13,6 +13,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.gen_model import decode_lut, lut6_pair  # noqa: E402
+from fpga.p_storage.memory import (  # noqa: E402
+    emit_aligned_word_hex,
+    emit_bank_hex,
+    write_pilot7_manifest,
+)
 
 GEN = ROOT / "fpga" / "gen" / "p_storage"
 TRITS_PER_LUT = 32
@@ -201,24 +206,9 @@ endmodule
     )
 
 
-def emit_word_hex(trits: list[int], p: int, path: Path) -> None:
-    """Pack P trits per word (plus a zero padding word) for $readmemh into memw.
-
-    slang will not unroll a DEPTH-sized packing loop; this file is the image.
-    """
-    if len(trits) % p != 0:
-        raise SystemExit(f"macro length {len(trits)} is not a multiple of P={p}")
-    nwords = len(trits) // p
-    width = 2 * p
-    hexwidth = (width + 3) // 4
-    lines: list[str] = []
-    for i in range(nwords):
-        bits = 0
-        for k in range(p):
-            bits |= (int(trits[i * p + k]) & 3) << (2 * k)
-        lines.append(f"{bits:0{hexwidth}X}")
-    lines.append("0" * hexwidth)
-    path.write_text("\n".join(lines) + "\n")
+def emit_word_hex(trits: list[int], p: int, path: Path) -> dict:
+    """Pack P trits per aligned word for $readmemh (no extra padding word; S0 §5.6)."""
+    return emit_aligned_word_hex(trits, p, path)
 
 
 def manifest(trits: list[int]) -> dict:
@@ -242,12 +232,22 @@ def main() -> None:
     trits = load_macro_trits(args.macro)
     GEN.mkdir(parents=True, exist_ok=True)
     emit_lut_macro(trits, GEN / "weight_lut_macro0.sv")
+    packing_meta: dict = {}
     for p in args.p:
         emit_const_fold_p(trits, p, GEN / f"weight_const_fold_P{p}.sv")
-        emit_word_hex(trits, p, GEN / f"weight_words_P{p}.hex")
+        packing_meta[str(p)] = emit_word_hex(trits, p, GEN / f"weight_words_P{p}.hex")
+        emit_bank_hex(
+            trits,
+            p,
+            GEN / f"weight_words_P{p}_even.hex",
+            GEN / f"weight_words_P{p}_odd.hex",
+        )
         for st in args.styles:
             emit_ooc_top(st, p, GEN / f"top_{st}_P{p}.sv")
-    (GEN / "manifest.json").write_text(json.dumps(manifest(trits), indent=2) + "\n")
+    write_pilot7_manifest(GEN / "pilot7_bram_plan.json")
+    man = manifest(trits)
+    man["packing"] = packing_meta
+    (GEN / "manifest.json").write_text(json.dumps(man, indent=2) + "\n")
     print("wrote", GEN)
 
 

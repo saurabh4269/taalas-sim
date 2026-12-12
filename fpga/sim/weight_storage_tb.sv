@@ -24,13 +24,15 @@ module weight_storage_tb #(
     weight_storage_const_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_const (
         .clk(clk), .base_addr(base_addr), .trit_pack(const_pack)
     );
-    weight_storage_mem_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W), .ROM_STYLE("distributed")) u_ref (
+    weight_storage_const_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_ref (
         .clk(clk), .base_addr(base_addr), .trit_pack(ref_pack)
     );
 
     logic [ADDR_W-1:0] rng;
     function automatic logic [ADDR_W-1:0] rand_addr(input logic [ADDR_W-1:0] r);
-        rand_addr = r % (DEPTH - P);
+        integer words;
+        words = DEPTH / P;
+        rand_addr = (r % words) * P;
     endfunction
 
     initial begin

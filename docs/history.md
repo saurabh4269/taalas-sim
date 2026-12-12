@@ -266,6 +266,10 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 - Regenerated `model/val_windows_manifest.json`, `results/model_accuracy.json` (101,600 next-char predictions on held-out stream, measured software), and golden vectors. Regression golden no longer binds primary `weights.hex` digest.
 - Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest (ADR-052).
 
+## 2026-12-12 — Brief E: matched BRAM, LUTRAM and unaligned memory (W06)
+
+Cloud agent on `cursor/fccm-matched-memory-f3f9`: replaced the combined `weight_storage_mem_p` shifter/dummy-write pattern with S0 family A aligned synchronous BRAM (`trit_pack <= mem[word_addr]`, exactly `N/P` words) and a separately identified LUTRAM path (`WEIGHT_STORAGE_LUTRAM_COMB_READ`). Added family U `weight_storage_unaligned.sv` (even/odd banks, `Lr=2`) with exhaustive T16-slice Verilator regressions at P∈{8,32,128} and aligned sweeps at P∈{1,2,4,8,16,32,64,128} (**simulated**, not measured). Added `fpga/p_storage/memory.py`, PILOT7 preflight script `fpga/p_storage/pilot7_preflight.sh` (projected checklist; RAMB audit box-gated). No box EDA; Nexys route untouched. PR labelled `hold-until-route-exits` (ADR-053).
+
 ## 2026-12-13 — S0 experiment specification (W03)
 
 GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contract; Claude reviewed it independently (*Major revision (targeted)*: 1 blocker, 13 major, 21 minor, 14 missing items); Astra reconciled all 49 findings (none rejected) into S0.2-reconciled. Landed as [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) with Appendix R and the review in [specs/S0-claude-review.md](specs/S0-claude-review.md); ADR-051. The ~00:18 IST box reset truncated the saved Claude review and killed the first reconciliation run; the review was restored from the executor's earlier read and reconciliation rerun. Status: candidate for G0, owner/orchestrator sign-off pending. No EDA ran; `fpga/` untouched; Nexys route not touched.
