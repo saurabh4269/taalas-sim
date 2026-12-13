@@ -40,6 +40,15 @@ EXPLICIT_STYLES = (STYLE_INIT_P, STYLE_INIT_S, STYLE_LOGIC)
 SWEEP_STYLES = (STYLE_LUT, STYLE_DIST, STYLE_BRAM, STYLE_CONST)
 P_VALUES = PRIMARY_P_VALUES
 
+# weight_unit_p STYLE parameter (see docs/fpga-streaming-mac-interface.md).
+STYLE_INDEX = {
+    STYLE_LUT: 0,
+    STYLE_INIT_P: 0,
+    STYLE_DIST: 1,
+    STYLE_BRAM: 2,
+    STYLE_CONST: 3,
+}
+
 
 def load_macro_trits(macro_index: int = 0) -> list[int]:
     weights = ROOT / "fpga" / "gen" / "weights.hex"
@@ -120,69 +129,110 @@ def emit_const_fold_p(trits: list[int], p: int, path: Path) -> None:
 
 
 def emit_ooc_top(style: str, p: int, path: Path) -> None:
+    """Tiny-IO OOC top driving S0 weight_unit_p (Brief C req/rsp, Brief D storage)."""
     mod = f"p_storage_{style}_P{p}"
-    if style in (STYLE_LUT, STYLE_INIT_P):
-        rom_inst = (
-            f"  weight_lut_read_p #(.P({p})) u_rom ("
-            f".clk(clk), .base_addr(base_addr), .trit_pack(trit_pack));\n"
-        )
-    elif style == STYLE_INIT_S:
-        rom_inst = (
-            f"  weight_init_s_read_p #(.P({p})) u_rom ("
-            f".clk(clk), .word_addr(base_addr[10:0]), .trit_pack(trit_pack));\n"
-        )
-    elif style == STYLE_LOGIC:
-        rom_inst = (
-            f"  weight_logic_inferred_p #(.P({p})) u_rom ("
-            f".clk(clk), .word_addr(base_addr[10:0]), .trit_pack(trit_pack));\n"
-        )
-    elif style == STYLE_DIST:
-        rom_inst = (
-            f"  weight_storage_dist_p #(.P({p}), .DEPTH({TRITS_PER_MACRO}), .ADDR_W(11)) "
-            f"u_rom (.clk(clk), .base_addr(base_addr), .trit_pack(trit_pack));\n"
-        )
-    elif style == STYLE_BRAM:
-        rom_inst = (
-            f"  weight_storage_bram_p #(.P({p}), .DEPTH({TRITS_PER_MACRO}), .ADDR_W(11)) "
-            f"u_rom (.clk(clk), .base_addr(base_addr), .trit_pack(trit_pack));\n"
-        )
-    else:
-        rom_inst = (
-            f"  weight_const_fold_p #(.P({p})) u_rom ("
-            f".clk(clk), .base_addr(base_addr), .trit_pack(trit_pack));\n"
-        )
+    if style in (STYLE_INIT_S, STYLE_LOGIC):
+        raise SystemExit(f"OOC sweep style {style!r} is not wired through weight_unit_p yet")
+    style_ix = STYLE_INDEX[style]
     path.write_text(
         f"""`default_nettype none
+// OOC probe top: S0 req/rsp through weight_unit_p (OP primary, A8).
 module {mod} (
   input  wire       clk,
   input  wire       stim,
   output logic [7:0] probe
 );
-  (* keep *) logic [10:0] base_addr;
-  (* keep *) logic signed [8*{p}-1:0] act_pack;
-  logic [2*{p}-1:0] trit_pack;
-  (* keep *) wire signed [31:0] partial_sum;
-  (* keep *) wire valid;
+  localparam int P = {p};
+  localparam int STYLE_IX = {style_ix};
+
+  (* keep *) logic rst_n;
+  (* keep *) logic req_valid;
+  (* keep *) wire  req_ready;
+  (* keep *) logic [10:0] req_addr;
+  (* keep *) logic [7:0] req_tag;
+  (* keep *) logic signed [7:0] req_act_op;
+  (* keep *) logic signed [8*P-1:0] req_act_ip;
+  (* keep *) logic req_first;
+  (* keep *) logic req_last;
+
+  logic rsp_valid;
+  wire  rsp_ready;
+  logic signed [32*P-1:0] rsp_partial_op;
+  logic signed [31:0] rsp_partial_ip;
+  logic [2*P-1:0] rsp_trits;
+  logic [7:0] rsp_tag;
+  logic rsp_first;
+  logic rsp_last;
+  logic rsp_error;
+  logic [3:0] rsp_error_code;
+  logic diagnostic_error;
+  logic fatal_error;
+
+  assign rst_n = 1'b1;
+  assign rsp_ready = 1'b1;
 
   always_ff @(posedge clk) begin
-    base_addr <= {{base_addr[9:0], stim}};
-    act_pack  <= {{act_pack[8*{p}-2:0], stim}};
+    req_valid <= !fatal_error;
+    if (req_valid && req_ready) begin
+      req_addr <= {{req_addr[9:0], stim}};
+      req_act_op <= {{req_act_op[6:0], stim}};
+      req_act_ip <= {{req_act_ip[8*P-2:0], stim}};
+      req_tag <= {{req_tag[6:0], stim}};
+    end
+    req_first <= (req_addr == '0);
+    req_last  <= stim;
   end
 
-{rom_inst}  ternary_mac_p #(.P({p}), .ACT_W(8)) u_mac (
-    .clk(clk), .trit_pack(trit_pack), .act_pack(act_pack),
-    .partial_sum(partial_sum), .valid(valid)
+  weight_unit_p #(
+    .P(P),
+    .DEPTH({TRITS_PER_MACRO}),
+    .ADDR_W(11),
+    .ACT_W(8),
+    .STYLE(STYLE_IX),
+    .SCHEDULE_IP(0)
+  ) u_unit (
+    .clk(clk),
+    .rst_n(rst_n),
+    .req_valid(req_valid),
+    .req_ready(req_ready),
+    .req_addr(req_addr),
+    .req_tag(req_tag),
+    .req_act_op(req_act_op),
+    .req_act_ip(req_act_ip),
+    .req_first(req_first),
+    .req_last(req_last),
+    .rsp_valid(rsp_valid),
+    .rsp_ready(rsp_ready),
+    .rsp_partial_ip(rsp_partial_ip),
+    .rsp_partial_op(rsp_partial_op),
+    .rsp_trits(rsp_trits),
+    .rsp_tag(rsp_tag),
+    .rsp_first(rsp_first),
+    .rsp_last(rsp_last),
+    .rsp_error(rsp_error),
+    .rsp_error_code(rsp_error_code),
+    .diagnostic_error(diagnostic_error),
+    .fatal_error(fatal_error)
   );
 
   logic [7:0] trit_obs;
-  always_comb trit_obs = 8'(trit_pack);
+  always_comb trit_obs = 8'(rsp_trits);
+
+  integer ki;
+  logic [31:0] fold_op;
+  always_comb begin
+    fold_op = 32'd0;
+    for (ki = 0; ki < P; ki = ki + 1)
+      fold_op ^= rsp_partial_op[32*ki +: 32];
+  end
 
   always_ff @(posedge clk) begin
-    probe <= partial_sum[7:0]
-           ^ partial_sum[15:8]
-           ^ partial_sum[23:16]
-           ^ partial_sum[31:24]
-           ^ {{7'b0, valid}}
+    probe <= fold_op[7:0]
+           ^ fold_op[15:8]
+           ^ fold_op[23:16]
+           ^ fold_op[31:24]
+           ^ {{7'b0, rsp_valid}}
+           ^ {{7'b0, rsp_error}}
            ^ trit_obs
            ^ {{7'b0, stim}};
   end
