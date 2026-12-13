@@ -16,8 +16,9 @@ create_project -force p_storage_ooc $outdir -part $part
 set v [list \
   [file join $root fpga/rtl/lut6_trit_cell.sv] \
   [file join $root fpga/rtl/ternary_mac_p.sv] \
+  [file join $root fpga/rtl/weight_unit_p.sv] \
   [file join $root fpga/rtl/weight_storage_mem_p.sv] \
-  [file join $root fpga/gen/p_storage/weight_lut_macro0.sv] \
+  [file join $root fpga/gen/p_storage/weight_lut_read_P${p}.sv] \
   [file join $root fpga/gen/p_storage/weight_const_fold_P${p}.sv] \
   [file join $root fpga/gen/p_storage/top_${style}_P${p}.sv] \
 ]

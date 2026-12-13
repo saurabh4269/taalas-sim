@@ -11,6 +11,7 @@ Start with [../AGENTS.md](../AGENTS.md) (rules, including the mandatory docs upk
 | [architecture.md](architecture.md) | Model, mask ROM, module hierarchy, LUT6_2 packing, IO, mapping to Taalas |
 | [asic-flow.md](asic-flow.md) | SKY130 / LibreLane flow, env, commands, table of every ASIC run |
 | [fpga-flow.md](fpga-flow.md) | FPGA flow summary, commands, table of every FPGA build; links to [fpga.md](fpga.md) for detail |
+| [fpga-streaming-mac-interface.md](fpga-streaming-mac-interface.md) | W04 streaming `weight_unit_p` req/rsp contract (simulated verification) |
 | [fpga.md](fpga.md) | Original deep FPGA notes (packing, tokens in/logits out, pipelined ROM, ECP5 tables) |
 | [lessons-learned.md](lessons-learned.md) | Every problem: symptom, cause, fix |
 | [decisions.md](decisions.md) | Numbered ADRs |
