@@ -93,7 +93,8 @@ def main() -> None:
 
     if (ckpt / "model.safetensors").is_file():
         s0_path = write_s0_corpus()
-        print("wrote", s0_path)
+        if s0_path is not None:
+            print("wrote", s0_path)
 
 
 if __name__ == "__main__":

@@ -266,8 +266,19 @@ def bind_primary_payload(extra: dict[str, Any]) -> dict[str, Any]:
     return base
 
 
+def is_frozen_primary_checkpoint(ckpt_dir: Path | None = None) -> bool:
+    ckpt = ckpt_dir or (ROOT / "model" / "checkpoint")
+    man = checkpoint_manifest(ckpt)
+    return man.get("model_sha256") == PRIMARY_MODEL_SHA256
+
+
 def generate_s0_corpus(ckpt_dir: Path | None = None) -> dict[str, Any]:
     ckpt = ckpt_dir or (ROOT / "model" / "checkpoint")
+    man = checkpoint_manifest(ckpt)
+    if man.get("model_sha256") != PRIMARY_MODEL_SHA256:
+        raise SystemExit(
+            f"checkpoint model_sha256 {man.get('model_sha256')!r} != anchor {PRIMARY_MODEL_SHA256}"
+        )
     model = TinyModel.from_checkpoint(ckpt)
     fixed = FixedModel(model)
     prescribed = build_prescribed_corpus(model, fixed)
@@ -285,15 +296,14 @@ def generate_s0_corpus(ckpt_dir: Path | None = None) -> dict[str, Any]:
             "expected_primary_model_sha256": PRIMARY_MODEL_SHA256,
         }
     )
-    man = checkpoint_manifest(ckpt)
-    if man.get("model_sha256") != PRIMARY_MODEL_SHA256:
-        raise SystemExit(
-            f"checkpoint model_sha256 {man.get('model_sha256')!r} != anchor {PRIMARY_MODEL_SHA256}"
-        )
     return manifest
 
 
-def write_s0_corpus(path: Path | None = None) -> Path:
+def write_s0_corpus(path: Path | None = None) -> Path | None:
+    """Write corpus only for the immutable primary checkpoint (see frozen-checkpoint CI)."""
+    if not is_frozen_primary_checkpoint():
+        print("skip s0_corpus: model/checkpoint is not the frozen primary anchor")
+        return None
     path = path or (ROOT / "fpga" / "test_vectors" / "s0_corpus.json")
     payload = generate_s0_corpus()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -303,5 +313,7 @@ def write_s0_corpus(path: Path | None = None) -> Path:
 
 if __name__ == "__main__":
     dest = write_s0_corpus()
+    if dest is None:
+        raise SystemExit(1)
     stats = json.loads(dest.read_text())["coverage"]
     print("wrote", dest, stats)
