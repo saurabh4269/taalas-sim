@@ -16,4 +16,6 @@ cp $R/netlist.json $W/netlist.json
   > $W/nextpnr.log 2>&1; rc=$?; echo "nextpnr_rc=$rc" >> $W/rc
 sha256sum $W/routed.json $W/routed.fasm > $W/routed.sha256
 grep -E "Max frequency|SLICE_LUTX|LUT" $W/nextpnr.log | tail -12 > $W/summary.txt
+grep -q '=[^0]' $W/rc && exit 1
+[ -s $W/routed.json ] || exit 1
 exit 0

@@ -42,6 +42,11 @@ def sh(cmd):
         return f"unavailable: {e}"
 
 
+EXPECTED_SHA256 = {  # the box's binaries (sha256 of the resolved files)
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "nextpnr_bin_sha256": "ff8f90e4021e6b7f731fe546041f993289e714718cf019e96d75149616afbebe",
+    "yosys_bin_sha256": "6d04563825610cbfeb7d932d488882e72cdfb9dd5ae09840ed998f14ba8a818b",
+}
 HOST = None
 TOOLS = None
 
@@ -116,6 +121,13 @@ def main():
              "nextpnr_bin_sha256": sh("sha256sum $(readlink -f $NEXTPNR_XILINX_DIR/bin/nextpnr-himbaechel) | cut -c1-64"),
              "yosys_bin_sha256": sh("sha256sum $(readlink -f $YOSYS_NIX/bin/yosys) | cut -c1-64")}
     jobs = [json.loads(l) for l in open(a.batch) if l.strip()]
+    bad = {k: TOOLS.get(k) for k, v in EXPECTED_SHA256.items() if TOOLS.get(k) != v}
+    if bad:  # 13 Dec 2026: image 20261213-0553 had zero-byte store files and an empty 'yosys' "succeeded"
+        for j in jobs:
+            finish(j, {"schema": "azure_burst_job_receipt/1", "host": HOST, "tools": TOOLS, "cmd": j["cmd"],
+                       "exit_code": None, "failure_class": "infra_error",
+                       "note": f"toolchain hash mismatch on VM, nothing run: {bad}"})
+        return 3
     with ThreadPoolExecutor(a.slots) as ex:
         recs = list(ex.map(lambda j: run_job(j, a.deadline_min * 60, a.memcap_kib), jobs))
     with open(os.path.join(OUT, "worker_done.json"), "w") as f:
