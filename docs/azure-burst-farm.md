@@ -57,3 +57,30 @@ projected 150 min makespan so one eviction loses at most one batch.
 ## What cannot run here
 Full-model 200T routes (~30 h each, W23) exceed the 480-min TTL and stay on the box, one at a time.
 Jobs with `est_min` above the TTL budget are marked `not_farmable` by `farm.py` and left for the box.
+
+
+## Parity check (13 Dec 2026)
+P=128 dist OOC storage build, same command as the box (default nextpnr seed, `--freq 100000000`, chipdb
+xc7a200tsbg484), run on a Spot Standard_D16as_v5 in centralindia from image `burst-openxc7-20261213-0610`.
+Tool hashes on the VM matched the box (chipdb `3de06982…`, nextpnr `ff8f90e4…`, yosys `6d045638…`).
+
+| | Box (runs/fpga/p_storage_P128_dist) | Farm A: box netlist → nextpnr | Farm B: Yosys → nextpnr |
+|---|---|---|---|
+| SLICE_LUTX | 9,671 | 9,671 | 9,671 |
+| Pre-route fmax (estimate) | 78.09 MHz | 78.09 MHz | 78.09 MHz |
+| Routed fmax (nextpnr-timed) | 70.09 MHz | 70.09 MHz | 70.09 MHz |
+| netlist.json sha256 | 3a3d9550… | (box file) | f22e9539… (differs) |
+| routed.json sha256 | 0bb30f76… | 0bb30f76… (identical) | d44570cc… (differs) |
+| routed.fasm sha256 | 47928033… | 47928033… (identical) | 47928033… (identical) |
+| nextpnr wall / peak RSS | 141 s / 2,398,692 KB | 136 s / 2,409,416 KB | 137 s / 2,409,612 KB |
+
+Routing the box's netlist is byte-identical. Re-synthesising gives a JSON netlist with different bytes but the
+same placed-and-routed fabric (identical FASM). The byte difference is not yet diagnosed (likely non-functional
+JSON content such as attributes/paths), so compare farm results on FASM or on the timing/resource numbers, not
+on netlist.json bytes. nextpnr exits 1 when a design misses the `--freq` target, so the farm records that as a
+non-zero-exit final receipt; the job's own receipt writer decides timing-met vs timing-missed.
+
+The first image (20261213-0553) came back with zero-byte files in /nix/store (unflushed disk at capture) and an
+empty "yosys" that exited 0. Fixed by `sync` before capture, and `vm_worker.py` now refuses to run (infra_error,
+retried, never a result) unless the VM's chipdb/nextpnr/yosys hashes match the box.
+
