@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-12** (Brief I2 FCCM prior-work matrix W14 / ADR-053: [prior-work-matrix.md](prior-work-matrix.md), `paper/sections/fccm_related_work.tex`; Brief J W11 / ADR-052; S0 spec W03 / ADR-051 G0 pending; Brief A W01 ADR-050; Brief I bib ADR-049; Nexys route XDC-duplicate fix; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
+**Last updated: 2026-12-13** (Brief I2 FCCM prior-work matrix W14 / ADR-054: [prior-work-matrix.md](prior-work-matrix.md), `paper/sections/fccm_related_work.tex`; Brief C2 independent S0 oracle W04/W15 / ADR-053; Brief J W11 / ADR-052; S0 spec W03 / ADR-051 G0 pending; Brief A W01 ADR-050; Brief I bib ADR-049; Nexys route XDC-duplicate fix; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 

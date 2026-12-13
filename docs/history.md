@@ -270,8 +270,12 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 
 - Built [prior-work-matrix.md](prior-work-matrix.md) (E16 comparison matrix, claim inventory, reviewer objections, supported novelty sentences).
 - Added anonymous related work: [../paper/sections/fccm_related_work.tex](../paper/sections/fccm_related_work.tex).
-- Extended [../paper/refs.bib](../paper/refs.bib) with `finnr`, `fixynn`, `hybrid_bram_lut`; updated [bib-audit.md](bib-audit.md) and [../paper/citation_audit_fccm.md](../paper/citation_audit_fccm.md). ADR-053.
+- Extended [../paper/refs.bib](../paper/refs.bib) with `finnr`, `fixynn`, `hybrid_bram_lut`; updated [bib-audit.md](bib-audit.md) and [../paper/citation_audit_fccm.md](../paper/citation_audit_fccm.md). ADR-054.
 
 ## 2026-12-13 — S0 experiment specification (W03)
 
 GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contract; Claude reviewed it independently (*Major revision (targeted)*: 1 blocker, 13 major, 21 minor, 14 missing items); Astra reconciled all 49 findings (none rejected) into S0.2-reconciled. Landed as [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) with Appendix R and the review in [specs/S0-claude-review.md](specs/S0-claude-review.md); ADR-051. The ~00:18 IST box reset truncated the saved Claude review and killed the first reconciliation run; the review was restored from the executor's earlier read and reconciliation rerun. Status: candidate for G0, owner/orchestrator sign-off pending. No EDA ran; `fpga/` untouched; Nexys route not touched.
+
+## 2026-12-13 — Brief C2: independent S0 oracle (W04/W15)
+
+Cloud agent added `eval/s0_oracle.py`, `eval/s0_scoreboard.py`, unit and mutation tests, and [specs/S0-oracle.md](specs/S0-oracle.md). Primary checkpoint digests match S0 §2.6 anchors (**measured_software**). Reference arithmetic and scoreboard checks are **simulated**. No `fpga/` edits; no EDA. Documented float-scale vs Q16 dequant discrepancy with `fpga/fixed.py` (ADR-053, L-52).
