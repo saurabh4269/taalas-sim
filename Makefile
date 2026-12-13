@@ -99,6 +99,7 @@ reproduce: test
 	@echo "EDA flows are not in this target. See docs/ARTIFACT.md."
 
 # ACM artifact evaluation: fast path with receipts (<1 h laptop). Needs Verilator.
+# Includes eval/test_box_queue.py (Nexys top must keep CLKS_PER_BIT(217) literal).
 artifact-quick:
 	$(PYTHON) scripts/artifact_quick.py
 	$(PYTHON) scripts/test_lut_trit.py
