@@ -268,7 +268,7 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 
 ## 2026-12-13 — Brief N: integrated output-parallel projection engine (W15)
 
-Cloud agent on `cursor/fccm-parallel-core-df50`: `proj_op_engine` / `proj_layer_store` / `proj_serial_engine`, `chip_core` `PROJ_P` hook, `eval/test_proj_op.py` (**measured_software**, 28 projections × P∈{1,8,16,32}), optional Verilator path in `eval/test_proj_op_sim.py` (**simulated**), and `eval/s0_cycle_breakdown.py` (**simulated/projected**). Documented in [fpga-op-engine.md](fpga-op-engine.md); ADR-053. No box EDA; Nexys route untouched. PR labeled `hold-until-route-exits` (fpga/ edits).
+Cloud agent on `cursor/fccm-parallel-core-df50`: `proj_op_engine` / `proj_layer_store` / `proj_serial_engine`, `chip_core` `PROJ_P` hook, `eval/test_proj_op.py` (**measured_software**, 28 projections × P∈{1,8,16,32}), optional Verilator path in `eval/test_proj_op_sim.py` (**simulated**), and `eval/s0_cycle_breakdown.py` (**simulated/projected**). Documented in [fpga-op-engine.md](fpga-op-engine.md); ADR-053. No box EDA; Nexys route untouched. PR labeled `hold-until-route-exits` (fpga/ edits). CI: `lat1.py` enum anchor updated for `S_OPWAIT` so `artifact-quick` passes.
 
 ## 2026-12-13 — S0 experiment specification (W03)
 
