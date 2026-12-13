@@ -1,12 +1,12 @@
 # Status
 
-> **Plan pointer (2026-12-13):** Venue retargeted to **FCCM 2027 long paper** (abstract 10 Jan 2027 AoE, paper 17 Jan 2027 AoE, verified on fccm.org). Plan: [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (GPT-6.3 Astra; projected schedule, gates G0-G12, fallback Tracks A-D, cloud briefs in section 12). Supersedes the FPL timeline in [../plans/publication-plan-2026-12-12.md](../plans/publication-plan-2026-12-12.md); evidence scope unchanged. Planning only; no EDA run.
+> **Plan pointer (2026-12-13):** Venue retargeted to **FCCM 2027 long paper** (abstract 10 Jan 2027 AoE, paper 17 Jan 2027 AoE, verified on fccm.org). Plan: [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (GPT-6.3 Astra; projected schedule, gates G0-G12, fallback Tracks A-D, cloud briefs in section 12). Proposed S0 execution amendment: [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md); daily dashboard: [fccm-dashboard.md](fccm-dashboard.md). Supersedes the FPL timeline in [../plans/publication-plan-2026-12-12.md](../plans/publication-plan-2026-12-12.md) for scheduling only; S0 thresholds unchanged until G0. Planning only; no EDA run.
 
 > **Spec pointer (2026-12-13):** S0 experiment contract (W03): [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md). Candidate for G0; owner/orchestrator acceptance pending. No EDA run, no `fpga/` edits.
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-13** (Brief J2 S0 E15 story manifest + `model_accuracy_s0.json` / ADR-053; Brief J held-out TinyStories eval W11 / ADR-052; S0 experiment spec W03 / ADR-051 G0 sign-off pending; Brief A W01 ADR-050; Brief I bibliography ADR-049; Nexys route XDC-duplicate fix, chain results; Nexys lean synth: skip ABC9, keep ROM INIT, 12 GiB cap after idle; SBG484 pack pins + P_SWEEP default + post-Nexys follow-on; queue timeout reap + Nexys synth.ys fix; OOC memory cap + tiny-IO P-storage fix; third box reset tonight; storage model ADR-048 / PR #25; pack factorial ADR-046; FCCM artifact ADR-047; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md) and [box-toolchain-restore.md](box-toolchain-restore.md)).
+**Last updated: 2026-12-13** (Brief J2 S0 E15 `model_accuracy_s0.json` / ADR-056; Brief Q FCCM execution + dashboard ADR-055 proposed G0 pending; Brief I2 prior-work ADR-054; Brief C2 oracle ADR-053; Brief J ADR-052; S0 ADR-051; see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud; Nexys route unchanged; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
@@ -192,7 +192,8 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 
 ## Next steps
 
-1. Nexys route relaunched 12 Dec 19:20 IST as driver pid 978435 (`QUEUE_FROM=route`, router2, 12 GiB cap, 30 h cap) from the existing placed JSON. Let it finish; do not start another 200T job beside it. `bram` storage corners for P ≥ 8 fail Yosys block-RAM mapping and have no result. Routed fmax is nextpnr-timed, never board-measured.
+0. **G0 (owner/orchestrator):** Accept or reject S0.2-reconciled (**Q21**) and the proposed [S0-fccm-execution.md](specs/S0-fccm-execution.md) amendment; resolve Q1–Q20 per [fccm-dashboard.md](fccm-dashboard.md). No policy in the amendment is granted until recorded. Launch parallel cloud briefs from [fccm-2027-plan.md §12](../plans/fccm-2027-plan.md) only as authorized.
+1. Nexys route relaunched 12 Dec 19:20 IST as driver pid 978435 (`QUEUE_FROM=route`, router2, 12 GiB cap, 30 h cap) from the existing placed JSON). **Live state unverified** from this assignment; executor reconciles with [fccm-dashboard.md](fccm-dashboard.md). Do not start another 200T job beside a running route. `bram` storage corners for P ≥ 8 fail Yosys block-RAM mapping and have no result. Routed fmax is **nextpnr-timed**, never board-measured.
 2. A slice rerun, if still needed after the queue, is `CLK_NS=40 ROUTER=router1 STAGE=place` then `STAGE=route` on `fpga/run_xc7_box.sh slice`. Commands are in [fpga-flow.md](fpga-flow.md). A slice fmax is not the 4-layer fmax. Do not place the 01:37 IST 208% netlist. Do not resume the archived FBG676 route.
 3. When a run exits, record the log outcome here, in [history.md](history.md), and in [fpga-flow.md](fpga-flow.md). Do not call a simulation or a pre-route estimate "measured".
 4. The preprint is `make -C paper` (output `paper/main.pdf`). When a routed or board-measured Artix result exists, replace the two Artix `\TODO` marks from that log. Do not fill them in before that.
