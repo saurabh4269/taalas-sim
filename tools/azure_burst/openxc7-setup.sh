@@ -45,3 +45,4 @@ sha256sum $DB/chipdb-xc7a200t.bin
   echo "nextpnr $NP"; echo "chipdb $DB $(sha256sum $DB/chipdb-xc7a200t.bin | cut -c1-64)"; echo "yosys $($YO/bin/yosys -V)"; } > /etc/burst-image
 apt-get clean; rm -rf /var/lib/apt/lists/* /tmp/*
 cat /etc/burst-image
+sync  # build-image.sh deallocates right after; unflushed files came back zero-byte in 20261213-0553

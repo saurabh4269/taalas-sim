@@ -10,6 +10,17 @@ import argparse, json, os, shutil, signal, socket, subprocess, sys, tarfile, tim
 from concurrent.futures import ThreadPoolExecutor
 
 OUT = os.environ.get("OUT", "/work/out")
+# Same store paths as env/openxc7.sh on the box and /etc/profile.d/burst-openxc7.sh in the image. Set here too:
+# the first openxc7 image (20261213-0553) has a zero-byte profile file (written after the last disk flush).
+NP = "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0"
+DB = "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0"
+PX = "/nix/store/9d8r7i2cs9mwy2r97masmgm2yqsi2whv-prjxray-0.9.2"
+FA = "/nix/store/4ycq35ighvm51pqjnf1lyy466pbdviyb-python3.12-fasm"
+YO = "/nix/store/xngv22p0rslhvxkqq96cpcn4fv6ayfaz-yosys-0.71"
+TOOL_ENV = {"NEXTPNR_XILINX_DIR": NP, "ARTIX7_CHIPDB": DB, "CHIPDB": DB + "/xc7a200tsbg484.bin",
+            "PRJXRAY_DB_DIR": NP + "/share/nextpnr/external/prjxray-db", "PRJXRAY": PX, "FASM": FA, "YOSYS_NIX": YO}
+os.environ.update(TOOL_ENV)
+os.environ["PATH"] = ":".join([NP + "/bin", YO + "/bin", PX + "/bin", FA + "/bin", os.environ.get("PATH", "")])
 REPO = "/work/repo"
 T0 = time.time()
 
@@ -75,7 +86,7 @@ def run_job(job, deadline_s, memcap_kib):
             os.makedirs(os.path.dirname(os.path.join(jd, "outputs", o)), exist_ok=True)
             shutil.copy2(src, os.path.join(jd, "outputs", o))
     rec.update(exit_code=rc, failure_class=fc, wall_s=round(time.time() - start, 1), peak_rss_kb=peak,
-               result_label=(job.get("label") if fc is None else None))
+               result_label=(job.get("label") if fc is None and rc == 0 else None))
     return finish(job, rec)
 
 
@@ -99,9 +110,11 @@ def main():
     os.makedirs(REPO, exist_ok=True)
     with tarfile.open(a.bundle) as tf:
         tf.extractall(REPO)
-    HOST = dict(imds(), hostname=socket.gethostname(), farm="azure-burst spot", image=sh("cat /etc/burst-image"))
+    HOST = dict(imds(), hostname=socket.gethostname(), farm="azure-burst spot", image=sh("cat /etc/burst-image") or "openxc7 (no /etc/burst-image)")
     TOOLS = {"yosys": sh("yosys -V"), "nextpnr": sh("command -v nextpnr-xilinx || command -v nextpnr-himbaechel"),
-             "chipdb_sha256": sh("sha256sum $ARTIX7_CHIPDB/chipdb-xc7a200t.bin | cut -c1-64")}
+             "chipdb_sha256": sh("sha256sum $ARTIX7_CHIPDB/chipdb-xc7a200t.bin | cut -c1-64"),
+             "nextpnr_bin_sha256": sh("sha256sum $(readlink -f $NEXTPNR_XILINX_DIR/bin/nextpnr-himbaechel) | cut -c1-64"),
+             "yosys_bin_sha256": sh("sha256sum $(readlink -f $YOSYS_NIX/bin/yosys) | cut -c1-64")}
     jobs = [json.loads(l) for l in open(a.batch) if l.strip()]
     with ThreadPoolExecutor(a.slots) as ex:
         recs = list(ex.map(lambda j: run_job(j, a.deadline_min * 60, a.memcap_kib), jobs))
