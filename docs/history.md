@@ -279,3 +279,7 @@ GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contr
 ## 2026-12-13 — Brief C2: independent S0 oracle (W04/W15)
 
 Cloud agent added `eval/s0_oracle.py`, `eval/s0_scoreboard.py`, unit and mutation tests, and [specs/S0-oracle.md](specs/S0-oracle.md). Primary checkpoint digests match S0 §2.6 anchors (**measured_software**). Reference arithmetic and scoreboard checks are **simulated**. No `fpga/` edits; no EDA. Documented float-scale vs Q16 dequant discrepancy with `fpga/fixed.py` (ADR-053, L-52).
+
+## 2026-12-13 — FCCM 2027 plan and Brief Q execution controls (W00/W03)
+
+Merged [plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (PR #40) retargeting venue to FCCM 2027 long paper with accelerated gate calendar and §12 cloud briefs. Cursor cloud agent Brief Q added proposed numbered amendment [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md) (nine amendments, Appendix R Q1–Q21 checklist), orchestration [fccm-dashboard.md](fccm-dashboard.md), AGENTS.md proposed FPGA/box isolation pending G0, README index links, ADR-055. Reconciles ADR-026 direct-`main` PR workflow vs permanent branch as a G0 decision (Q7); preserves strict AGENTS.md:57 until owner accepts isolated-cloud rule. No box access, no EDA, no `fpga/` edits; protected Nexys reservation not inspected.
