@@ -37,7 +37,7 @@
 
 2.3 **ADR-026 historical wording.** ADR-026 (push `cursor/ternary-mask-rom-asic-1e3b` after every change) conflicts with §2.2. Until G0, **both** remain on record: agents MUST follow the stricter interpretation currently written in [AGENTS.md](../../AGENTS.md) for box-facing pushes, while FCCM cloud briefs use §2.2 subject to owner approval (**Q7**, **Q21**).
 
-2.4 **Proposed ADR-054** records this reconciliation if G0 accepts §2.2. ADR-026 text is retained for history.
+2.4 **Proposed ADR-055** records this reconciliation if G0 accepts §2.2. ADR-026 text is retained for history.
 
 2.5 **Box checkout rule.** The protected box checkout MUST NOT `git pull`, switch branches, regenerate ROMs, or consume merged `main` commits until the active executor archives the protected attempt and releases the reservation (Amendment 4).
 
