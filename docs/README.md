@@ -18,5 +18,6 @@ Start with [../AGENTS.md](../AGENTS.md) (rules, including the mandatory docs upk
 | [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md) | Proposed FCCM 2027 numbered execution amendment (G0 acceptance pending) |
 | [fccm-dashboard.md](fccm-dashboard.md) | FCCM orchestration dashboard (gates, capacity, Q1–Q21 checklist) |
 | [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) | FCCM 2027 full-paper plan and cloud briefs (§12) |
+| [specs/S0-oracle.md](specs/S0-oracle.md) | Independent S0 checkpoint decode, Q16/RTL reference, transaction scoreboard (`eval/s0_oracle.py`, Brief C2) |
 
 The repo [../README.md](../README.md) holds the full measured-results table and the reproduction commands. Numbers there and in the flow docs are the source of truth; other docs link rather than copy.

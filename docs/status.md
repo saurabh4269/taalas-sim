@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-13** (Brief Q FCCM execution amendment + dashboard W00/W03 / ADR-053 proposed, G0 pending; FCCM 2027 plan on `main` PR #40; Brief J held-out eval ADR-052; S0 spec ADR-051; Brief A ADR-050; Brief I ADR-049; Nexys route XDC-duplicate fix and chain results; lean synth / memcap / queue — see [fccm-dashboard.md](fccm-dashboard.md) for gate forecast; box live state **unverified** from cloud doc assignment).
+**Last updated: 2026-12-13** (Brief Q FCCM execution amendment + dashboard W00/W03 / ADR-054 proposed, G0 pending; Brief C2 S0 oracle ADR-053; Brief J ADR-052; S0 spec ADR-051; FCCM plan PR #40; Brief A ADR-050; Brief I ADR-049; Nexys route chain — see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud doc assignment).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
