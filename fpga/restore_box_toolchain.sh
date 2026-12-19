@@ -80,6 +80,16 @@ if [ ! -d "$VENV_FASM" ] || [ ! -x "$VENV_FASM/bin/python" ]; then
   rm -rf "$VENV_FASM"
   "$PY312_LINK/bin/python3" -m venv "$VENV_FASM"
 fi
+# A venv copied back after a box replace can be missing packages or hold
+# zero-byte files (13 Dec 2026: fasm was gone and pip itself failed to
+# import). pip cannot repair itself, so rebuild such a venv from scratch.
+# "pip --version" can pass while "pip install" fails on a missing submodule,
+# so probe the install command itself.
+if ! "$VENV_FASM/bin/python" -m pip install --help >/dev/null 2>&1; then
+  log "venv-fasm at $VENV_FASM has a broken pip; recreating it"
+  rm -rf "$VENV_FASM"
+  "$PY312_LINK/bin/python3" -m venv "$VENV_FASM"
+fi
 "$VENV_FASM/bin/pip" install -U pip wheel
 "$VENV_FASM/bin/pip" install cython pyyaml simplejson intervaltree fasm
 # The wrap script in the repo execs this venv. Do not 'export PYTHONPATH=...'.

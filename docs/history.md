@@ -266,10 +266,28 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 - Regenerated `model/val_windows_manifest.json`, `results/model_accuracy.json` (101,600 next-char predictions on held-out stream, measured software), and golden vectors. Regression golden no longer binds primary `weights.hex` digest.
 - Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest (ADR-052).
 
+## 2026-12-13 — Brief J2: S0 E15 story manifest and numerical-path report (W11)
+
+Cloud agent added `model/s0_story_manifest.py`, `model/s0_evaluation.py`, `model/test_s0_evaluation.py`, frozen `model/s0_eval_manifest.json` (800 stories, 101,600 scored predictions, measured software), and `results/model_accuracy_s0.json`. PR #38 `results/model_accuracy.json` unchanged in role (official random-window mass eval + paired Q16 windows). Live QAT and full-precision checkpoints remain unavailable on the primary hardware image (`unverified`). No `fpga/` edits; no EDA. ADR-056.
+
+## 2026-12-12 — Brief I2: prior-work and novelty matrix (FCCM W14)
+
+- Built [prior-work-matrix.md](prior-work-matrix.md) (E16 comparison matrix, claim inventory, reviewer objections, supported novelty sentences).
+- Added anonymous related work: [../paper/sections/fccm_related_work.tex](../paper/sections/fccm_related_work.tex).
+- Extended [../paper/refs.bib](../paper/refs.bib) with `finnr`, `fixynn`, `hybrid_bram_lut`; updated [bib-audit.md](bib-audit.md) and [../paper/citation_audit_fccm.md](../paper/citation_audit_fccm.md). ADR-054.
+
 ## 2026-12-12 — Brief C (W04): streaming MAC and transaction interface
 
-Cloud agent on `cursor/fccm-streaming-mac-d77c`: replaced misaligned `weight_unit_p` / `ternary_mac_p` with S0-style reset, `req`/`rsp` handshake, OP broadcast + IP reduction schedules, recoverable address errors, and ROM address hold for aligned trit reads. Added `weight_unit_smoke_tb` scoreboard (simulated), `weight_unit_defect_tb` for legacy MAC misalignment, and [fpga-streaming-mac-interface.md](fpga-streaming-mac-interface.md). `eval/test_weight_storage_p.py` covers P∈{1,2,4,8,16,32,64,128} in quick mode (`n_random=256`); full E04 4096/10k cycles per seed when `WEIGHT_STORAGE_FULL=1`. Evidence: **simulated** only. PR labelled `hold-until-route-exits` (ADR-053).
+Cloud agent on `cursor/fccm-streaming-mac-d77c`: replaced misaligned `weight_unit_p` / `ternary_mac_p` with S0-style reset, `req`/`rsp` handshake, OP broadcast + IP reduction schedules, recoverable address errors, and ROM address hold for aligned trit reads. Added `weight_unit_smoke_tb` scoreboard (simulated), `weight_unit_defect_tb` for legacy MAC misalignment, and [fpga-streaming-mac-interface.md](fpga-streaming-mac-interface.md). `eval/test_weight_storage_p.py` covers P∈{1,2,4,8,16,32,64,128} in quick mode (`n_random=256`); full E04 4096/10k cycles per seed when `WEIGHT_STORAGE_FULL=1`. Evidence: **simulated** only. PR labelled `hold-until-route-exits` (ADR-057).
 
 ## 2026-12-13 — S0 experiment specification (W03)
 
 GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contract; Claude reviewed it independently (*Major revision (targeted)*: 1 blocker, 13 major, 21 minor, 14 missing items); Astra reconciled all 49 findings (none rejected) into S0.2-reconciled. Landed as [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) with Appendix R and the review in [specs/S0-claude-review.md](specs/S0-claude-review.md); ADR-051. The ~00:18 IST box reset truncated the saved Claude review and killed the first reconciliation run; the review was restored from the executor's earlier read and reconciliation rerun. Status: candidate for G0, owner/orchestrator sign-off pending. No EDA ran; `fpga/` untouched; Nexys route not touched.
+
+## 2026-12-13 — Brief C2: independent S0 oracle (W04/W15)
+
+Cloud agent added `eval/s0_oracle.py`, `eval/s0_scoreboard.py`, unit and mutation tests, and [specs/S0-oracle.md](specs/S0-oracle.md). Primary checkpoint digests match S0 §2.6 anchors (**measured_software**). Reference arithmetic and scoreboard checks are **simulated**. No `fpga/` edits; no EDA. Documented float-scale vs Q16 dequant discrepancy with `fpga/fixed.py` (ADR-053, L-52).
+
+## 2026-12-13 — FCCM 2027 plan and Brief Q execution controls (W00/W03)
+
+Merged [plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (PR #40) retargeting venue to FCCM 2027 long paper with accelerated gate calendar and §12 cloud briefs. Cursor cloud agent Brief Q added proposed numbered amendment [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md) (nine amendments, Appendix R Q1–Q21 checklist), orchestration [fccm-dashboard.md](fccm-dashboard.md), AGENTS.md proposed FPGA/box isolation pending G0, README index links, ADR-055. Reconciles ADR-026 direct-`main` PR workflow vs permanent branch as a G0 decision (Q7); preserves strict AGENTS.md:57 until owner accepts isolated-cloud rule. No box access, no EDA, no `fpga/` edits; protected Nexys reservation not inspected.
