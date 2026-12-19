@@ -276,6 +276,10 @@ Cloud agent added `model/s0_story_manifest.py`, `model/s0_evaluation.py`, `model
 - Added anonymous related work: [../paper/sections/fccm_related_work.tex](../paper/sections/fccm_related_work.tex).
 - Extended [../paper/refs.bib](../paper/refs.bib) with `finnr`, `fixynn`, `hybrid_bram_lut`; updated [bib-audit.md](bib-audit.md) and [../paper/citation_audit_fccm.md](../paper/citation_audit_fccm.md). ADR-054.
 
+## 2026-12-12 — Brief C (W04): streaming MAC and transaction interface
+
+Cloud agent on `cursor/fccm-streaming-mac-d77c`: replaced misaligned `weight_unit_p` / `ternary_mac_p` with S0-style reset, `req`/`rsp` handshake, OP broadcast + IP reduction schedules, recoverable address errors, and ROM address hold for aligned trit reads. Added `weight_unit_smoke_tb` scoreboard (simulated), `weight_unit_defect_tb` for legacy MAC misalignment, and [fpga-streaming-mac-interface.md](fpga-streaming-mac-interface.md). `eval/test_weight_storage_p.py` covers P∈{1,2,4,8,16,32,64,128} in quick mode (`n_random=256`); full E04 4096/10k cycles per seed when `WEIGHT_STORAGE_FULL=1`. Evidence: **simulated** only. PR labelled `hold-until-route-exits` (ADR-057).
+
 ## 2026-12-13 — S0 experiment specification (W03)
 
 GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contract; Claude reviewed it independently (*Major revision (targeted)*: 1 blocker, 13 major, 21 minor, 14 missing items); Astra reconciled all 49 findings (none rejected) into S0.2-reconciled. Landed as [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) with Appendix R and the review in [specs/S0-claude-review.md](specs/S0-claude-review.md); ADR-051. The ~00:18 IST box reset truncated the saved Claude review and killed the first reconciliation run; the review was restored from the executor's earlier read and reconciliation rerun. Status: candidate for G0, owner/orchestrator sign-off pending. No EDA ran; `fpga/` untouched; Nexys route not touched.

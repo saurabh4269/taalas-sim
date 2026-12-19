@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-13** (Brief J2 S0 E15 `model_accuracy_s0.json` / ADR-056; Brief Q FCCM execution + dashboard ADR-055 proposed G0 pending; Brief I2 prior-work ADR-054; Brief C2 oracle ADR-053; Brief J ADR-052; S0 ADR-051; see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud; Nexys route unchanged; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-13 (Brief C W04 streaming MAC merged, ADR-057)** (Brief J2 S0 E15 `model_accuracy_s0.json` / ADR-056; Brief Q FCCM execution + dashboard ADR-055 proposed G0 pending; Brief I2 prior-work ADR-054; Brief C2 oracle ADR-053; Brief J ADR-052; S0 ADR-051; see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud; Nexys route unchanged; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
@@ -160,7 +160,7 @@ ASIC (SKY130, `proj3r`) is a routed projection controller with the ROM off the d
 | Open-tool scaling | **partial** | Layers 1 and 4 of nextpnr-xilinx both stopped at the 10 h cap. Layer 2 was not run. `make scaling` writes `results/scaling.json`. The ECP5 0.8 wall-versus-LUT4 slope on three blocks is 1.68 (descriptive). HeAP draft: [heap-upstream-issue.md](heap-upstream-issue.md), not filed ([L-38](lessons-learned.md), [ADR-033](decisions.md)) |
 | Packing 2×2 | **partial** | Four LUT6_2 cells measured (`results/pack_study.json`). Phase-1 tooling: `attribute.py`, `pack_receipt.py`, `analyze_pack_factorial.py` on `run_pack_matrix.sh` ([L-39](lessons-learned.md), [L-44](lessons-learned.md), [ADR-034](decisions.md), [ADR-046](decisions.md)). Full-chip box runs not started while nextpnr uses `runs/fpga/full`. Target spec: [specs/pack-factorial.md](specs/pack-factorial.md). |
 | Box queue | **restarting after two box resets** | Driver is `fpga/box_queue/run_reset_queue.sh` (storage-width, pack factorial, then SBG484 TinyStories P&R). Order: [box-run-queue.md](box-run-queue.md) ([ADR-036](decisions.md), [ADR-045](decisions.md)). The FBG676 pre-TinyStories route is archived and is not resumed. |
-| P-storage RTL + Verilator | **done (simulated)** | Four styles, `ternary_mac_p`, P∈{1,8,32,64,128}; `fpga/p_storage/emit.py`, CI tests (ADR-044) |
+| P-storage RTL + Verilator | **streaming MAC W04 (simulated)** | S0 `req`/`rsp` on `weight_unit_p`, OP/IP `ternary_mac_p`, defect demo + smoke scoreboard P∈{1,2,4,8,16,32,64,128}; `docs/fpga-streaming-mac-interface.md`; `emit.py` wrapper update deferred to Brief D (ADR-044, ADR-057). Quick CI: `eval/test_weight_storage_p.py`; full E04 counts via `WEIGHT_STORAGE_FULL=1`. **Hold:** `fpga/` PR until Nexys route exits. |
 | LUT/BRAM cost model | **done (projected)** | UG474/UG473 geometry; dominance/sign-change JSON (no P=1 “crossover”); macro: BRAM lower **projected** LUT-site total across `P_SWEEP_BOX` (not a measured sweep conclusion); `make paper-figs` ([ADR-043](decisions.md), [ADR-048](decisions.md), PR #25) |
 | Paper evidence lint | **done** | `make lint-paper` / CI ([ADR-043](decisions.md)) |
 | FCCM artifact quick path | **CI + docs** | `make artifact-quick`, `docs/ARTIFACT.md`, `toolchain/pins.json`, `.github/workflows/artifact.yml`; complements `fpga/stage_receipt.py` (ADR-047). Zenodo DOI still absent. |
