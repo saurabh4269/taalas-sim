@@ -1,0 +1,78 @@
+% Anonymous FCCM related work (Brief I2). Include from the manuscript owner via
+% \input{sections/fccm_related_work} — do not merge into main.tex in this assignment.
+
+\section{Related work}
+\label{sec:fccm-related}
+
+\subsection{Immutable and ROM-resident weights}
+
+Commercial hardwired inference (Taalas HC1) and patent filings describe model
+weights encoded in mask ROM with a small mutable overlay; published product
+throughput and die details are author- or press-reported and outside our
+measurement scope~\cite{taalas-blog,taalas-patent,taalas-eetimes,taalas-nextplatform}.
+Ankhdjet compiles ternary checkpoints into SKY130 mask-ROM geometry with
+open-tool signoff at macro scale; we pin that compiler and do not claim
+novelty over it~\cite{ankhdjet}.
+Digital compute-in-ROM lines (DCiROM, QLC macro, DSC-ROM, SPIDER) store
+quantized activations or weights in ROM arrays at commercial nodes, evaluated
+with layout or task-level energy models rather than an open Xilinx
+flow~\cite{dcirom,qlccirom,dscrom,spider}.
+BitROM and TOM target billion-parameter ternary LLMs in ROM-centric ASICs with
+simulation- or synthesis-based energy and throughput
+reports~\cite{bitrom,tom}.
+FixyNN splits a CNN into a fixed-weight feature extractor and a programmable
+tail, illustrating a specialization trade-off distinct from per-layer storage
+selection on one FPGA~\cite{fixynn}.
+
+\subsection{FPGA weight mapping and lookup arithmetic}
+
+Learned LUT networks (NullaNet, LogicNets, LUTNet, PolyLUT, NeuraLUT) store
+\emph{trained Boolean or polynomial functions} in LUT INIT, not a frozen
+ternary weight tensor packed as ROM rows~\cite{nullanet,logicnets,lutnet,polylut,neuralut}.
+TreeLUT maps gradient-boosted trees, not transformer
+projections~\cite{treelut}.
+FINN and FINN-R generate streaming binarized accelerators with folding and
+on-chip parameter memories~\cite{finn,finnr}; hls4ml maps compact networks
+through HLS with microsecond latency goals~\cite{hls4ml}.
+Tridgell et al.\ unroll fixed ternary networks into customized adder
+datapaths---the closest FPGA precedent for immutable ternary arithmetic, but
+without a storage-family allocation study across LUT, LUTRAM, and
+BRAM~\cite{tridgell2019}.
+Table-Lookup MAC embeds quantised products in soft-logic tables and reports
+routing-limited scaling on small CNNs~\cite{tlmac}.
+Recent LLM-oriented FPGA work (LUT-LLM, LEAF, LL-ViT, BitLogic, DWN) shifts
+layers toward memory-based or LUT-native compute while weights remain
+programmable or retrained~\cite{lutllm,leaf,llvit,bitlogic,dwn}.
+GateGPT, ZyboGPT, and Baked-Weights are open repositories that map small
+transformers to Xilinx fabric; they do not publish a preregistered resource
+predictor for heterogeneous immutable
+storage~\cite{gategpt,zybogpt,bakedweights}.
+Sekertzis and Dimitrakopoulos partition synaptic weight \emph{bits} between BRAM
+and LUTs for SNNs using a heuristic mapper---directly adjacent to our question,
+but on spiking models, without ternary LLM projection geometry or blind
+validation~\cite{hybrid_bram_lut}.
+
+\subsection{Ternary LLM accelerators}
+
+BitNet b1.58 defines the ternary weight alphabet we
+compile~\cite{bitnet}.
+TENET, Geens et al., TeLLMe~v2, TerEffic, and PENSA implement ternary or
+BitNet LLM inference on FPGAs with weights streamed from URAM, on-chip SRAM, or
+HBM; reported throughputs are at each paper's model scale and measurement
+boundary~\cite{tenet,geens,tellme,tereffic,pensa}.
+Our 32-symbol character model supplies no direct subword throughput ranking
+against those systems.
+
+\subsection{Positioning of this work}
+
+Prior art establishes (i)~ternary LLM quantization, (ii)~LUT-as-neuron and
+table-lookup MAC arithmetic, (iii)~ROM-resident or hardwired weights at ASIC
+scale, and (iv)~memory-fed FPGA LLM accelerators.
+What remains open for a reviewer-grade claim is a \emph{controlled, matched}
+comparison of explicit \texttt{LUT6\_2} initialization, inferred distributed
+ROM, and initialized BRAM under one read contract on a commercial 7-series
+FPGA, coupled to a predictive resource model whose parameters are fit only on
+calibration partitions and tested on held-out configurations (S0 E16--O).
+Until those receipts exist, we state mapping and tool-scaling observations from
+this repository as simulated, projected, nextpnr-timed, or unverified---never
+as cross-system performance leadership.

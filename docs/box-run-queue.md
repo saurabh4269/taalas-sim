@@ -4,7 +4,7 @@ The live one-at-a-time box driver is `fpga/box_queue/run_reset_queue.sh` (storag
 
 Each Yosys and nextpnr invocation runs under `fpga/box_queue/run_memcap.sh` (default 9 GiB of RSS+swap for the process tree, plus a 24 GiB `RLIMIT_AS` backstop). Linux does not enforce `RLIMIT_RSS`; a 9 GiB `ulimit -v` would also be the wrong cap, because Yosys can reserve a large virtual size while RSS is still modest. A cap kill exits 152 and must be written as a `tooling_failure` receipt, not a measured storage result. `run_storage_width.sh` and `run_pack_matrix.sh` keep a pre-set `CHIPDB` after sourcing `env/openxc7.sh` (the installer template uses `${CHIPDB:-…}` so a default FBG676 path does not clobber an SBG484 override). The P-storage OOC tops expose only `clk`, `stim`, and an 8-bit `probe`, constrained in `fpga/constraints/p_storage_ooc.xdc` (Nexys Video SBG484 pins). Wide core ports are not board pins; nextpnr-himbaechel rejects unconstrained IO.
 
-The incomplete FBG676 pre-TinyStories route is archived at `runs/fpga/full_fbg676_pretinystories/` and is not resumed. `runs/fpga/full/` is reserved for the new queue's `status.log`, pid files, and log symlinks. Do not delete the archive.
+The incomplete FBG676 pre-TinyStories route was archived at `runs/fpga/full_fbg676_pretinystories/` and is not resumed. On 15 Dec 2026 that local directory was removed to free disk space; it is kept in the private HF dataset `saurabh4269/taalas-sim-runs` (curated archive under `taalas-sim/runs/fpga/full/`, plus `archive/2026-12-15/physical-intermediates-and-fbg676-archive-20261215.tar.zst`). `runs/fpga/full/` is reserved for the new queue's `status.log`, pid files, and log symlinks. Do not delete the archive.
 
 The older worktree instructions below still describe individual steps. Prefer `run_reset_queue.sh` on the main checkout unless you have a reason to isolate a step.
 
@@ -179,3 +179,28 @@ Twenty out-of-context runs → `results/p_storage_P{P}_{style}.json` via `fpga/b
 ```bash
 physical/run_slice_probe.sh slice
 ```
+
+
+## Swapfile (removed 15 Dec 2026)
+
+The 8 GB swapfile at `/workspace/taalas-research/swapfile` was removed on 15 Dec 2026, while no FPGA job was running, to free disk space on `/workspace`. Recreate it **before the next large route or full-model P&R**, and check that no other job needs the space first (`df -h /workspace`):
+
+```bash
+fallocate -l 8G /workspace/taalas-research/swapfile
+chmod 600 /workspace/taalas-research/swapfile
+sudo /sbin/mkswap /workspace/taalas-research/swapfile
+sudo /sbin/swapon /workspace/taalas-research/swapfile
+cat /proc/swaps   # swapon may not be on PATH
+```
+
+When FPGA work is idle again, it can be turned off with `sudo /sbin/swapoff /workspace/taalas-research/swapfile` and removed. `fpga/restore_box_toolchain.sh` only re-enables an existing swapfile; it does not create one.
+
+## Disk cleanup, 15 Dec 2026
+
+Removed from the box after backup to the private HF dataset `saurabh4269/taalas-sim-runs` under `archive/2026-12-15/`:
+
+- SKY130 LibreLane per-step intermediates (`.odb`, `.def`, `.gds`, `.sdf`, `.spef`, step netlists, Magic `.ext`) under `runs/physical/*/runs/*/`. Every `final/` view except `final/mag_gds/` stays on the box, as do the step logs, reports, configs and JSON kept by the curated backup. The intermediates are in `archive/2026-12-15/physical-intermediates-and-fbg676-archive-20261215.tar.zst` with a sha256 manifest beside it.
+- `runs/fpga/full_fbg676_pretinystories/` (same archive).
+- `final/mag_gds/` in each finished physical run: byte-identical to `final/gds/`, which is kept.
+
+The Nexys Video route-retry inputs `runs/box_queue/nexys_video/chip.json`, `chip_placed.json` and `chip_route_in.json` stay on the box and are backed up at `archive/2026-12-15/taalas-sim/runs/box_queue/nexys_video/`.
