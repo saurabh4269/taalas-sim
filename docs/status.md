@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-20 (W12 Nexys clock shell + UART protocol v2, ADR-061; Brief F W07 runner/receipts merged, ADR-059; Brief D explicit INIT W05 merged, ADR-058; Brief C W04 ADR-057)** (Brief J2 S0 E15 `model_accuracy_s0.json` / ADR-056; Brief Q FCCM execution + dashboard ADR-055 proposed G0 pending; Brief I2 prior-work ADR-054; Brief C2 oracle ADR-053; Brief J ADR-052; S0 ADR-051; see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud; Nexys route unchanged; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-20 (W12 Nexys clock shell + UART protocol v2, ADR-061; Brief M Vivado manifest flow W13, ADR-060, scripts only, unverified until external host; Brief F W07 runner/receipts merged, ADR-059; Brief D explicit INIT W05 merged, ADR-058; Brief C W04 ADR-057)** (Brief J2 S0 E15 `model_accuracy_s0.json` / ADR-056; Brief Q FCCM execution + dashboard ADR-055 proposed G0 pending; Brief I2 prior-work ADR-054; Brief C2 oracle ADR-053; Brief J ADR-052; S0 ADR-051; see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud; Nexys route unchanged; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
@@ -199,4 +199,5 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 4. The preprint is `make -C paper` (output `paper/main.pdf`). When a routed or board-measured Artix result exists, replace the two Artix `\TODO` marks from that log. Do not fill them in before that.
 5. The hierarchical ASIC run is a second worktree, not this checkout: `git worktree add /workspace/taalas-research/hier-asic main` then `bash physical/run_hier_box.sh proj`. `slice` is the smaller one-macro run. Do not start either beside a 200T FPGA route.
 6. GitHub ([ADR-026](decisions.md)): every change goes through a pull request into `main` and merges with a merge commit once CI is green.
+7. **W13 Vivado (Brief M):** manifest scripts land in `fpga/vivado/`; qualify an external host per [vivado-host.md](vivado-host.md) before W21 bulk E12. Hold `fpga/` PRs until the live Nexys route exits. All Vivado timing/util remains **unverified** until external `run_manifest.tcl` completes.
 
