@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 import sys
+import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,8 @@ SEEDS = (101, 103, 107)
 N_RANDOM_QUICK = 256
 N_RANDOM_FULL = 10_000
 N_CONSEC_FULL = 4096
+P_UNALIGNED = (8, 32, 128)  # Brief E family U
+T16_DEPTH = 2048
 
 
 def _ensure_slice() -> None:
@@ -176,9 +179,62 @@ def run_lut_init_roundtrip() -> None:
         raise SystemExit("replicated narrow-reader macro must not be emitted")
 
 
+def run_unaligned_p(p: int) -> None:
+    sv = [
+        SIM / "weight_storage_unaligned_tb.sv",
+        RTL / "weight_storage_unaligned.sv",
+        RTL / "weight_storage_mem_p.sv",
+    ]
+    _run_tb(
+        "weight_storage_unaligned_tb",
+        sv,
+        [f"-GP={p}", f"-GDEPTH={DEPTH}", f"-GADDR_W={ADDR_W}"],
+        SIM / "weight_storage_unaligned_harness.cpp",
+    )
+
+
+class MemoryPyTests(unittest.TestCase):
+    def test_t16_packing_no_padding_word(self) -> None:
+        from fpga.p_storage.memory import emit_aligned_word_hex, pack_trits_to_words
+
+        _ensure_slice()
+        trits = [int(x, 16) for x in SLICE.read_text().splitlines()[:T16_DEPTH]]
+        for p in (8, 32, 128):
+            words = pack_trits_to_words(trits, p)
+            self.assertEqual(len(words), T16_DEPTH // p)
+            tmp = ROOT / "runs" / "fpga" / f"pack_test_P{p}.hex"
+            meta = emit_aligned_word_hex(trits, p, tmp)
+            lines = tmp.read_text().splitlines()
+            self.assertEqual(len(lines), meta["n_words"])
+            self.assertEqual(meta["divisible_image"], True)
+
+    def test_oracle_matches_shift(self) -> None:
+        from fpga.p_storage.memory import iter_legal_bases, oracle_pack, oracle_shift_pack
+
+        _ensure_slice()
+        trits = [int(x, 16) for x in SLICE.read_text().splitlines()[:T16_DEPTH]]
+        p = 8
+        for base in list(iter_legal_bases(len(trits), p))[:500]:
+            self.assertEqual(oracle_pack(trits, base, p), oracle_shift_pack(trits, base, p))
+
+    def test_pilot7_plan(self) -> None:
+        from fpga.p_storage.memory import PILOT7_N, PILOT7_P, pilot7_plan
+
+        plan = pilot7_plan()
+        self.assertEqual(plan["n_trits"], PILOT7_N)
+        self.assertEqual(plan["p"], PILOT7_P)
+        self.assertEqual(plan["n_words"], 256)
+        self.assertEqual(plan["word_width_bits"], 16)
+
+
 def main() -> None:
+    py_result = unittest.TextTestRunner(verbosity=2).run(
+        unittest.defaultTestLoader.loadTestsFromTestCase(MemoryPyTests)
+    )
+    if not py_result.wasSuccessful():
+        raise SystemExit(1)
     if shutil.which("verilator") is None:
-        print("skip weight_storage_p (no verilator)")
+        print("skip weight_storage verilator (no verilator); python packing tests ok")
         return
     _link_slice()
     _emit_assets()
@@ -189,6 +245,9 @@ def main() -> None:
     run_defect_demo()
     for p in P_VALUES:
         run_read_p(p)
+    for p in P_UNALIGNED:
+        run_unaligned_p(p)
+        print(f"unaligned storage simulated P={p} ok")
     act_values = ACT_VALUES if full else (8,)
     seeds = SEEDS if full else (101,)
     for p in P_VALUES:

@@ -266,6 +266,10 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 - Regenerated `model/val_windows_manifest.json`, `results/model_accuracy.json` (101,600 next-char predictions on held-out stream, measured software), and golden vectors. Regression golden no longer binds primary `weights.hex` digest.
 - Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest (ADR-052).
 
+## 2026-12-12 — Brief E: matched BRAM, LUTRAM and unaligned memory (W06)
+
+Cloud agent on `cursor/fccm-matched-memory-f3f9`: replaced the combined `weight_storage_mem_p` shifter/dummy-write pattern with S0 family A aligned synchronous BRAM (`trit_pack <= mem[word_addr]`, exactly `N/P` words) and a separately identified LUTRAM path (`WEIGHT_STORAGE_LUTRAM_COMB_READ`). Added family U `weight_storage_unaligned.sv` (even/odd banks, `Lr=2`) with exhaustive T16-slice Verilator regressions at P∈{8,32,128} and aligned sweeps at P∈{1,2,4,8,16,32,64,128} (**simulated**, not measured). Added `fpga/p_storage/memory.py`, PILOT7 preflight script `fpga/p_storage/pilot7_preflight.sh` (projected checklist; RAMB audit box-gated). Integration with main kept the legacy trit-linear `weight_storage_mem_p` reader used by Brief C `weight_unit_p` (arbitrary legal bases); family A/U modules are added alongside. No box EDA; Nexys route untouched. PR labelled `hold-until-route-exits` (ADR-062).
+
 ## 2026-12-13 — Brief N: integrated output-parallel projection engine (W15)
 
 Cloud agent on `cursor/fccm-parallel-core-df50`: `proj_op_engine` / `proj_layer_store` / `proj_serial_engine`, `chip_core` `PROJ_P` hook, `eval/test_proj_op.py` (**measured_software**, 28 projections × P∈{1,8,16,32}), optional Verilator path in `eval/test_proj_op_sim.py` (**simulated**), and `eval/s0_cycle_breakdown.py` (**simulated/projected**). Documented in [fpga-op-engine.md](fpga-op-engine.md); ADR-063. No box EDA; Nexys route untouched. PR labeled `hold-until-route-exits` (fpga/ edits). CI: `lat1.py` enum anchor updated for `S_OPWAIT` so `artifact-quick` passes.
