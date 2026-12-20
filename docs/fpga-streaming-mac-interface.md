@@ -27,7 +27,7 @@ Aligned trit-linear addresses: legal `req_addr` satisfies `req_addr + P - 1 < DE
 
 ## Generated OOC wrapper
 
-`fpga/p_storage/emit.py` emits OOC tops (`p_storage_{style}_P{P}`) that exercise **`weight_unit_p`** req/rsp ports (Brief D/W05). Sweep styles `lut|dist|bram|const` map to the `STYLE` parameter (0–3). INIT-S / `logic_inferred` experiment arms are emitted separately and are not yet selected through `weight_unit_p` in the box sweep.
+`fpga/p_storage/emit.py` emits OOC tops (`p_storage_{style}_P{P}`) that exercise **`weight_unit_p`** req/rsp ports (Brief D/W05). Legacy sweep aliases `lut|dist|bram|const` map to `STYLE` 0–3; matched families `init_p`, `init_s`, `logic_inferred`, and `free` map to `STYLE` 0, 4, 5, and 6 respectively. `req_ready` stays low while a transaction is in flight so back-to-back stimulus cannot overwrite accepted metadata.
 
 ## Regression
 

@@ -43,8 +43,17 @@ STYLE_CONST = "const"
 STYLE_FREE = "free"
 EXPLICIT_STYLES = (STYLE_INIT_P, STYLE_INIT_S, STYLE_LOGIC)
 SWEEP_STYLES = (STYLE_LUT, STYLE_DIST, STYLE_BRAM, STYLE_CONST)
+OOC_STORAGE_FAMILIES = (
+    STYLE_INIT_P,
+    STYLE_INIT_S,
+    STYLE_LOGIC,
+    STYLE_DIST,
+    STYLE_BRAM,
+    STYLE_FREE,
+)
 OOC_STORAGE_STYLES = SWEEP_STYLES + (STYLE_FREE,)
 P_VALUES = PRIMARY_P_VALUES
+RTL = ROOT / "fpga" / "rtl"
 
 # weight_unit_p STYLE parameter (see docs/fpga-streaming-mac-interface.md).
 STYLE_INDEX = {
@@ -53,6 +62,9 @@ STYLE_INDEX = {
     STYLE_DIST: 1,
     STYLE_BRAM: 2,
     STYLE_CONST: 3,
+    STYLE_INIT_S: 4,
+    STYLE_LOGIC: 5,
+    STYLE_FREE: 6,
 }
 
 
@@ -142,6 +154,51 @@ def emit_const_fold_p(trits: list[int], p: int, path: Path) -> None:
     path.write_text("\n".join(lines))
 
 
+def ooc_verilator_defines(style: str) -> list[str]:
+    defs = ["-DWEIGHT_STORAGE_SLICE"]
+    if style in (STYLE_LUT, STYLE_INIT_P):
+        defs.append("-DWEIGHT_STORAGE_USE_GEN_LUT")
+    elif style == STYLE_DIST:
+        defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_LUTRAM_COMB_READ"])
+    elif style == STYLE_BRAM:
+        defs.append("-DWEIGHT_STORAGE_USE_WORD_HEX")
+    elif style == STYLE_INIT_S:
+        defs.append("-DWEIGHT_STORAGE_USE_GEN_INIT_S")
+    elif style == STYLE_LOGIC:
+        defs.append("-DWEIGHT_STORAGE_USE_GEN_LOGIC")
+    return defs
+
+
+def ooc_verilator_sources(style: str, p: int) -> list[Path]:
+    """Elaboration closure for one OOC storage family (Verilator lint / sim)."""
+    if style not in STYLE_INDEX:
+        raise ValueError(f"unknown OOC style {style!r}")
+    gen = GEN
+    if style == STYLE_FREE:
+        return [
+            RTL / "weight_free_read_p.sv",
+            gen / f"top_{style}_P{p}.sv",
+        ]
+    files = [
+        RTL / "lut6_trit_cell.sv",
+        RTL / "ternary_mac_p.sv",
+        RTL / "weight_free_read_p.sv",
+        RTL / "weight_unit_p.sv",
+        RTL / "weight_storage_mem_p.sv",
+        gen / f"weight_const_fold_P{p}.sv",
+        gen / f"top_{style}_P{p}.sv",
+    ]
+    if style in (STYLE_LUT, STYLE_INIT_P):
+        files.insert(5, gen / f"weight_lut_read_P{p}.sv")
+    elif style == STYLE_INIT_S:
+        files.insert(5, gen / f"weight_init_s_P{p}.sv")
+    elif style == STYLE_LOGIC:
+        files.insert(5, gen / f"weight_logic_inferred_P{p}.sv")
+    elif style == STYLE_CONST:
+        pass
+    return files
+
+
 def _free_ooc_top_sv(mod: str, p: int) -> str:
     return f"""`default_nettype none
 // OOC FREE macro: dynamic trit producer (S0 §5.7 closure for Vivado manifests).
@@ -173,12 +230,12 @@ endmodule
 def emit_ooc_top(style: str, p: int, path: Path) -> None:
     """Tiny-IO OOC top driving S0 weight_unit_p (Brief C req/rsp, Brief D storage)."""
     mod = f"p_storage_{style}_P{p}"
-    if style == STYLE_LOGIC:
-        raise SystemExit(f"OOC sweep style {style!r} is not wired through weight_unit_p yet")
     if style == STYLE_FREE:
         path.write_text(_free_ooc_top_sv(mod, p))
         return
-    style_ix = STYLE_INDEX.get(style, STYLE_INDEX[STYLE_LUT])
+    if style not in STYLE_INDEX:
+        raise SystemExit(f"unknown OOC style {style!r}")
+    style_ix = STYLE_INDEX[style]
     path.write_text(
         f"""`default_nettype none
 // OOC probe top: S0 req/rsp through weight_unit_p (OP primary, A8).
@@ -310,7 +367,8 @@ def emit_all(trits: list[int], p_list: Sequence[int], styles: Sequence[str]) -> 
         bank = emit_explicit_family(trits, p, GEN)
         emit_const_fold_p(trits, p, GEN / f"weight_const_fold_P{p}.sv")
         emit_word_hex(trits, p, GEN / f"weight_words_P{p}.hex")
-        for st in styles:
+        ooc_styles = dict.fromkeys([*styles, *OOC_STORAGE_FAMILIES])
+        for st in ooc_styles:
             emit_ooc_top(st, p, GEN / f"top_{st}_P{p}.sv")
         meta["banks"].append(bank)
     return meta
