@@ -87,10 +87,10 @@ Vivado ML Standard is **not** installed on this box. It is the fallback if the o
 
 ```bash
 # Open-flow bit (already built on the box):
-openFPGALoader -b nexysVideo -f runs/fpga/nexys_bringup/nexys_bringup.bit
+openFPGALoader -b nexysVideo -m runs/fpga/nexys_bringup/nexys_bringup.bit
 # Vivado fallback, if installed:
 # vivado -mode batch -source fpga/vivado/nexys_bringup.tcl
-# openFPGALoader -b nexysVideo -f runs/fpga/nexys_bringup_vivado/nexys_bringup.bit
+# openFPGALoader -b nexysVideo -m runs/fpga/nexys_bringup_vivado/nexys_bringup.bit
 ```
 
 Full chip host flow: `fpga/host/taalas_board.sh mock-test` (CI) or `program` / `test` / `benchmark` on hardware. Set `BOARD_CAPTURE_ID` when capturing board logs; receipts land in `results/stage_receipts/`.
@@ -152,7 +152,7 @@ fpga/box_queue/check_nexys_smoke_gate.sh
 fpga/box_queue/run_nexys_video.sh place
 fpga/box_queue/run_nexys_video.sh route
 fpga/host/taalas_board.sh mock-test
-openFPGALoader -b nexysVideo -f runs/fpga/nexys_video_vivado/nexys_video.bit
+openFPGALoader -b nexysVideo -m runs/fpga/nexys_video_vivado/nexys_video.bit
 fpga/host/taalas_board.sh test --repeats 2
 ```
 

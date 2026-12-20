@@ -1,19 +1,34 @@
-// Nexys Video top. Core and UART run at board_clk/4 (25 MHz from 100 MHz pin).
+// Nexys Video integrated top: S0 clock shell + protocol v2 or legacy A5 UART (parameter).
 `default_nettype none
-module chip_top_nexys_video (
+module chip_top_nexys_video #(
+    parameter int COHORT = 0,
+    parameter bit USE_PROTOCOL_V2 = 1'b1,
+    parameter logic [31:0] BUILD_ID = 32'h2026_1213,
+    parameter int CLKS_PER_BIT = 217
+)(
     input  wire board_clk,
     input  wire cpu_resetn,
     input  wire uart_rx,
     output wire uart_tx
 );
-    // CPU_RESETN is active-low on the Nexys Video; board_clk_div.rst is active-high.
-    wire rst = ~cpu_resetn;
+    wire board_rst = ~cpu_resetn;
     wire core_clk;
-    wire rst_n = cpu_resetn;
-    board_clk_div u_div (
+    wire locked;
+    wire [15:0] cpb_shell;
+    wire core_rst_n;
+
+    nexys_clk_shell #(.COHORT(COHORT)) u_clk (
         .board_clk(board_clk),
-        .rst(rst),
-        .core_clk(core_clk)
+        .rst(board_rst),
+        .core_clk(core_clk),
+        .locked(locked),
+        .clks_per_bit(cpb_shell)
+    );
+    nexys_reset_ctrl u_rst (
+        .core_clk(core_clk),
+        .board_rst(board_rst),
+        .locked(locked),
+        .core_rst_n(core_rst_n)
     );
 
     wire [7:0] u_tdata, u_nnew;
@@ -21,25 +36,51 @@ module chip_top_nexys_video (
     wire signed [31:0] m_tdata;
     wire m_tvalid, m_tlast, m_tready;
 
-    uart_axis_rearm #(.CLKS_PER_BIT(217)) u_uart (
-        .clk(core_clk),
-        .rst_n(rst_n),
-        .rx(uart_rx),
-        .tx(uart_tx),
-        .s_tdata(u_tdata),
-        .s_tvalid(u_tvalid),
-        .s_tlast(u_tlast),
-        .s_tready(u_tready),
-        .n_new_q(u_nnew),
-        .m_tdata(m_tdata),
-        .m_tvalid(m_tvalid),
-        .m_tlast(m_tlast),
-        .m_tready(m_tready)
-    );
+    if (USE_PROTOCOL_V2) begin : gen_v2
+        taalas_protocol_v2 #(
+            .CLKS_PER_BIT(217),
+            .BUILD_ID(BUILD_ID),
+            .CLOCK_COHORT(COHORT[7:0]),
+            .BYTE_TIMEOUT_CYCLES(500_000)
+        ) u_proto (
+            .clk(core_clk),
+            .rst_n(core_rst_n),
+            .uart_rx(uart_rx),
+            .uart_tx(uart_tx),
+            .s_axis_tdata(u_tdata),
+            .s_axis_tvalid(u_tvalid),
+            .s_axis_tlast(u_tlast),
+            .s_axis_tready(u_tready),
+            .n_new_q(u_nnew),
+            .m_axis_tdata(m_tdata),
+            .m_axis_tvalid(m_tvalid),
+            .m_axis_tlast(m_tlast),
+            .m_axis_tready(m_tready),
+            .core_exclusive_sel(4'd0),
+            .output_stall(1'b0),
+            .division_active(1'b0)
+        );
+    end else begin : gen_legacy
+        uart_axis_rearm #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_uart (
+            .clk(core_clk),
+            .rst_n(core_rst_n),
+            .rx(uart_rx),
+            .tx(uart_tx),
+            .s_tdata(u_tdata),
+            .s_tvalid(u_tvalid),
+            .s_tlast(u_tlast),
+            .s_tready(u_tready),
+            .n_new_q(u_nnew),
+            .m_tdata(m_tdata),
+            .m_tvalid(m_tvalid),
+            .m_tlast(m_tlast),
+            .m_tready(m_tready)
+        );
+    end
 
     chip_core u_core (
         .clk(core_clk),
-        .rst_n(rst_n),
+        .rst_n(core_rst_n),
         .s_axis_tdata(u_tdata),
         .s_axis_tvalid(u_tvalid),
         .s_axis_tlast(u_tlast),
