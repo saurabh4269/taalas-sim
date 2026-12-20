@@ -339,3 +339,7 @@ Cloud agent on `cursor/pilot7-ooc-sweep-7658`: installed openXC7 via `fpga/resto
 ## 2026-12-20 — Codex P0 defects A+B (streaming MAC + six-family OOC) (#59)
 
 Cloud agent fixed `weight_unit_p` in-flight `req_ready` gating (defect A; L-68), added `weight_unit_b2b_tb` CI at P=8, extended `emit.py` / `weight_unit_p` `STYLE` for `init_s`, `logic_inferred`, and `free` (using `weight_free_read_p`), cleaned INIT primitive emission nets, corrected `pilot7_preflight.sh` source closure, and mapped PILOT7 C6 to `free` in `eval/s0_matrix.py`. **Simulated** evidence: `eval/test_weight_storage_p.py` (Verilator back-to-back + `--lint-only` on all six OOC families). ADR-067. No box EDA.
+
+## 2026-12-20 — S0 E15 `model_accuracy_s0.json` refresh after paired Q16 fix (#58)
+
+Cloud agent re-ran `python model/s0_evaluation.py` on the frozen TinyStories revision `f54c09fd…`, manifest digest `90e0b40c…`, and primary checkpoint `ead5edb…` / `weights.hex` digest `964fe29f…`. Committed `results/model_accuracy_s0.json` now reports **measured_software** paired Q16−integer ΔBPC −0.0004285 on 32 strided windows (replacing the stale unpooled −0.0863 headline), plus story-grouped bootstrap seed 9001 with 10 000 draws. `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`, and `model/test_s0_evaluation.py` pass locally. No `fpga/` edits; no box EDA.
