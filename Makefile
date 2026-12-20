@@ -68,6 +68,8 @@ test:
 	$(PYTHON) eval/test_s0_oracle.py
 	$(PYTHON) eval/test_s0_mutations.py
 	$(PYTHON) eval/test_s0_vivado.py
+	$(PYTHON) eval/test_protocol_v2.py
+	$(PYTHON) eval/test_nexys_board_constraints.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py
@@ -102,6 +104,7 @@ reproduce: test
 	@echo "EDA flows are not in this target. See docs/ARTIFACT.md."
 
 # ACM artifact evaluation: fast path with receipts (<1 h laptop). Needs Verilator.
+# Includes eval/test_box_queue.py (Nexys top must keep CLKS_PER_BIT(217) literal).
 artifact-quick:
 	$(PYTHON) scripts/artifact_quick.py
 	$(PYTHON) scripts/test_lut_trit.py

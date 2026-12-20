@@ -380,8 +380,8 @@ def cmd_program(args: argparse.Namespace) -> None:
             raise SystemExit("refusing program: no netlist or weight_rom_lut.sv for INIT digest check")
     if args.board == "nexys_video":
         if subprocess.run(["which", "openFPGALoader"], capture_output=True).returncode == 0:
-            subprocess.check_call(["openFPGALoader", "-b", "nexysVideo", "-f", str(bit)])
-            print("programmed via openFPGALoader")
+            subprocess.check_call(["openFPGALoader", "-b", "nexysVideo", "-m", str(bit)])
+            print("programmed via openFPGALoader (-m volatile SRAM)")
             return
     print("no programmer found (unverified)", file=sys.stderr)
 

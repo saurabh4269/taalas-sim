@@ -1,9 +1,8 @@
-// Minimal Nexys Video bring-up before full chip P&R: heartbeat LED + UART echo shell.
-// 25 MHz core from 100 MHz / 4. After reset, transmits ASCII N,E,X,Y,\\n once.
-// Host may send 0xE0 ... 0xE1 to echo bytes (FTDI USB-UART on A16/A17).
+// Nexys Video D1 smoke shell: clock/reset, NEXY\\n bootstrap, heartbeat, UART echo (S0 §11.4).
 `default_nettype none
 module nexys_bringup_top #(
-    parameter logic [31:0] ROM_SIG = 32'h0000_0000
+    parameter logic [31:0] BUILD_ID = 32'h2026_1213,
+    parameter int COHORT = 0
 )(
     input  wire board_clk,
     input  wire rst,
@@ -12,21 +11,37 @@ module nexys_bringup_top #(
     output wire [15:0] led
 );
     wire core_clk;
-    wire rst_n = ~rst;
-    board_clk_div u_div (.board_clk(board_clk), .rst(rst), .core_clk(core_clk));
+    wire locked;
+    wire [15:0] cpb;
+    wire core_rst_n;
+
+    nexys_clk_shell #(.COHORT(COHORT)) u_clk (
+        .board_clk(board_clk),
+        .rst(rst),
+        .core_clk(core_clk),
+        .locked(locked),
+        .clks_per_bit(cpb)
+    );
+    nexys_reset_ctrl u_rst (
+        .core_clk(core_clk),
+        .board_rst(rst),
+        .locked(locked),
+        .core_rst_n(core_rst_n)
+    );
 
     localparam int CPB = 217;
     localparam logic [7:0] BOOT [0:4] = '{8'h4e, 8'h45, 8'h58, 8'h59, 8'h0a};
 
     logic [25:0] hb;
-    always_ff @(posedge core_clk or negedge rst_n) begin
-        if (!rst_n)
+    always_ff @(posedge core_clk or negedge core_rst_n) begin
+        if (!core_rst_n)
             hb <= '0;
         else
             hb <= hb + 26'd1;
     end
     assign led[0] = hb[24];
-    assign led[15:1] = ROM_SIG[14:0] ^ ROM_SIG[30:16];
+    assign led[1] = locked;
+    assign led[7:2] = BUILD_ID[5:0] ^ BUILD_ID[11:6];
 
     logic [15:0] tx_cnt, rx_cnt;
     logic [2:0] tx_bit, rx_bit;
@@ -39,8 +54,8 @@ module nexys_bringup_top #(
     typedef enum logic [1:0] {TX_IDLE, TX_START, TX_DATA, TX_STOP} txst_e;
     txst_e txst;
 
-    always_ff @(posedge core_clk or negedge rst_n) begin
-        if (!rst_n) begin
+    always_ff @(posedge core_clk or negedge core_rst_n) begin
+        if (!core_rst_n) begin
             uart_tx <= 1'b1;
             txst <= TX_IDLE;
             tx_cnt <= '0;
@@ -50,7 +65,7 @@ module nexys_bringup_top #(
             echo_armed <= 1'b0;
         end else begin
             case (txst)
-                TX_IDLE: if (!tx_busy) begin
+                TX_IDLE: if (!tx_busy && core_rst_n) begin
                     if (boot_i < 3'd5) begin
                         tx_sh <= BOOT[boot_i];
                         boot_i <= boot_i + 3'd1;
@@ -97,10 +112,21 @@ module nexys_bringup_top #(
         end
     end
 
+    logic rx_sync1, rx_sync2;
+    always_ff @(posedge core_clk or negedge core_rst_n) begin
+        if (!core_rst_n) begin
+            rx_sync1 <= 1'b1;
+            rx_sync2 <= 1'b1;
+        end else begin
+            rx_sync1 <= uart_rx;
+            rx_sync2 <= rx_sync1;
+        end
+    end
+
     typedef enum logic [1:0] {RX_IDLE, RX_START, RX_DATA, RX_STOP} rxst_e;
     rxst_e rxst;
-    always_ff @(posedge core_clk or negedge rst_n) begin
-        if (!rst_n) begin
+    always_ff @(posedge core_clk or negedge core_rst_n) begin
+        if (!core_rst_n) begin
             rxst <= RX_IDLE;
             rx_cnt <= '0;
             rx_bit <= '0;
@@ -109,7 +135,7 @@ module nexys_bringup_top #(
         end else begin
             rx_valid <= 1'b0;
             case (rxst)
-                RX_IDLE: if (!uart_rx) begin
+                RX_IDLE: if (!rx_sync2) begin
                     rxst <= RX_START;
                     rx_cnt <= '0;
                 end
@@ -120,7 +146,7 @@ module nexys_bringup_top #(
                 end else rx_cnt <= rx_cnt + 16'd1;
                 RX_DATA: if (rx_cnt == CPB - 1) begin
                     rx_cnt <= '0;
-                    rx_sh <= {uart_rx, rx_sh[7:1]};
+                    rx_sh <= {rx_sync2, rx_sh[7:1]};
                     if (rx_bit == 3'd7) rxst <= RX_STOP;
                     else rx_bit <= rx_bit + 3'd1;
                 end else rx_cnt <= rx_cnt + 16'd1;

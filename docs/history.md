@@ -266,6 +266,9 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 - Regenerated `model/val_windows_manifest.json`, `results/model_accuracy.json` (101,600 next-char predictions on held-out stream, measured software), and golden vectors. Regression golden no longer binds primary `weights.hex` digest.
 - Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest (ADR-052).
 
+## 2026-12-13 — Brief L1/L2: Nexys clock shell and UART protocol v2 (W12)
+
+Cloud agent on branch `cursor/w12-clock-protocol-9030`: `nexys_clk_shell` (B25/B20/B12P5 projected cohorts), `nexys_reset_ctrl`, D1 `nexys_bringup_top` with nonzero `BUILD_ID`, `chip_top_nexys_video` integration, `taalas_protocol_v2` + `taalas_counters` + `fpga/host/protocol_v2.py`, CI tests `eval/test_protocol_v2.py` and `eval/test_nexys_board_constraints.py` (**simulated** host/constraint checks only). Host and `docs/box-run-queue.md` now mandate `openFPGALoader -m` (ADR-061). No box EDA, no bitstream, no board program; PR labeled **hold-until-route-exits** per AGENTS.md while `fpga/` edits cannot merge beside the live Nexys route.
 ## 2026-12-13 — Brief M: manifest-driven Vivado flow (W13)
 
 Cloud agent replaced broad Vivado RTL globs and FBG676 OOC defaults with manifest-driven filesets (`fpga/vivado/s0_manifest.py`, `s0_filesets.py`, `run_manifest.tcl`, `generate_manifests.py`, `validate_reports.py`), static tests `eval/test_s0_vivado.py`, fixtures, and external-host documentation `docs/vivado-host.md`. Projected E12 inventory: 182 native configurations, 569 primary external attempts (three strategies, smoke, common-netlist); E22/E24 indices 48 and 144. No Vivado execution on the cloud VM or build box. ADR-060.
