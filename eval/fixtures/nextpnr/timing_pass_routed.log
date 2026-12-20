@@ -1,0 +1,5 @@
+Info: Running router2...
+Info: iter=3 wires=5000 overused=0 overuse=0 archfail=0
+Info: Routing complete.
+Info: Max frequency for clock 'clk': 120.00 MHz (PASS at 100.00 MHz)
+Info: Program finished normally.

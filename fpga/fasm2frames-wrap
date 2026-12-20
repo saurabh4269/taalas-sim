@@ -4,14 +4,34 @@
 # shell: a 3.12 venv on the global PYTHONPATH makes system Python 3.13 import
 # a 3.12 numpy and fail.
 set -euo pipefail
+HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 VENV=${VENV_FASM:-/workspace/taalas-research/venv-fasm}
 PY=$VENV/bin/python
 if [ ! -x "$PY" ]; then
   echo "fasm2frames-wrap: missing $PY (run fpga/restore_box_toolchain.sh)" >&2
   exit 1
 fi
-# Prefer the venv's console script when present; otherwise "python -m".
+# Prefer the venv's console script when present.
 if [ -x "$VENV/bin/fasm2frames" ]; then
   exec "$VENV/bin/fasm2frames" "$@"
 fi
-exec "$PY" -m fasm2frames "$@"
+# Otherwise run prjxray's fasm2frames.py with the venv interpreter. Only the
+# prjxray Python dir goes on this process's PYTHONPATH: env/openxc7.sh also
+# lists the nix fasm package, whose parser imports pyximport (Cython), which
+# that package does not ship.
+if [ -z "${PRJXRAY:-}" ] && [ -f "$HERE/../env/openxc7.sh" ]; then
+  set +u
+  # shellcheck disable=SC1091
+  . "$HERE/../env/openxc7.sh" >/dev/null 2>&1 || true
+  set -u
+fi
+SCRIPT=""
+if [ -n "${PRJXRAY:-}" ] && [ -f "$PRJXRAY/usr/share/python3/prjxray/fasm2frames.py" ]; then
+  SCRIPT=$PRJXRAY/usr/share/python3/prjxray/fasm2frames.py
+fi
+if [ -z "$SCRIPT" ]; then
+  echo "fasm2frames-wrap: prjxray fasm2frames.py not found (PRJXRAY=${PRJXRAY:-unset})" >&2
+  exit 1
+fi
+export PYTHONPATH="$PRJXRAY/usr/share/python3"
+exec "$PY" "$SCRIPT" "$@"

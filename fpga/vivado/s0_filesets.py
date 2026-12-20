@@ -97,28 +97,28 @@ def p_storage_ooc_sources(style: str, p: int, *, part: str = PRIMARY_PART) -> di
         raise ValueError(f"unknown emit style {style!r}")
     top = f"p_storage_{style_key}_P{p}"
     gen_top = P_GEN / f"top_{style_key}_P{p}.sv"
+    # Match the main-branch open-flow OOC source list (Brief C weight_unit_p,
+    # Brief D explicit INIT-P reader) so the Vivado fileset elaborates.
     defines = ["WEIGHT_STORAGE_SLICE"]
-    extra: list[Path] = [P_GEN / f"weight_const_fold_P{p}.sv"]
+    vlist = [
+        RTL / "lut6_trit_cell.sv",
+        RTL / "ternary_mac_p.sv",
+        RTL / "weight_unit_p.sv",
+        RTL / "weight_storage_mem_p.sv",
+    ]
     if style_key == "lut":
         defines.append("WEIGHT_STORAGE_USE_GEN_LUT")
-        macro = P_GEN / "weight_lut_macro0.sv"
-        vlist = [
-            RTL / "lut6_trit_cell.sv",
-            RTL / "ternary_mac_p.sv",
-            RTL / "weight_storage_mem_p.sv",
-            macro,
-            *extra,
-            gen_top,
-        ]
-    else:
-        vlist = [
-            RTL / "ternary_mac_p.sv",
-            RTL / "weight_storage_mem_p.sv",
-            *extra,
-            gen_top,
-        ]
+        vlist.append(P_GEN / f"weight_lut_read_P{p}.sv")
+    vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     word_hex = P_GEN / f"weight_words_P{p}.hex"
     if word_hex.is_file():
+        # weight_storage_mem_p.sv reads the pre-packed image through the
+        # WEIGHT_STORAGE_WORD_HEX macro defined in word_hex.svh (same file the
+        # open-flow synth scripts write; see fpga/p_storage/synth_smoke.sh).
+        hdr = P_GEN / "word_hex.svh"
+        want = chr(96) + 'define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%d.hex"' % p + "\n"
+        if not hdr.is_file() or hdr.read_text() != want:
+            hdr.write_text(want)
         defines.extend(["WEIGHT_STORAGE_USE_WORD_HEX", "WEIGHT_STORAGE_SLICE"])
     return {
         "top": top,
