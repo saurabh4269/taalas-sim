@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-20 (Brief E W06 matched BRAM/LUTRAM + unaligned memory, ADR-062; Brief M Vivado manifest flow W13, ADR-060, scripts only, unverified until external host; Brief F W07 runner/receipts merged, ADR-059; Brief D explicit INIT W05 merged, ADR-058; Brief C W04 ADR-057)** (Brief J2 S0 E15 `model_accuracy_s0.json` / ADR-056; Brief Q FCCM execution + dashboard ADR-055 proposed G0 pending; Brief I2 prior-work ADR-054; Brief C2 oracle ADR-053; Brief J ADR-052; S0 ADR-051; see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud; Nexys route unchanged; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-20 (Brief E W06 matched BRAM/LUTRAM + unaligned memory, ADR-062; W12 Nexys clock shell + UART protocol v2, ADR-061; Brief M Vivado manifest flow W13, ADR-060, scripts only, unverified until external host; Brief F W07 runner/receipts merged, ADR-059; Brief D explicit INIT W05 merged, ADR-058; Brief C W04 ADR-057)** (Brief J2 S0 E15 `model_accuracy_s0.json` / ADR-056; Brief Q FCCM execution + dashboard ADR-055 proposed G0 pending; Brief I2 prior-work ADR-054; Brief C2 oracle ADR-053; Brief J ADR-052; S0 ADR-051; see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud; Nexys route unchanged; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
