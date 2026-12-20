@@ -12,6 +12,8 @@ box_queue_guard "$ROOT/runs/fpga/p_storage"
 PYTHON=${PYTHON:-python3}
 MEMCAP_KIB=${MEMCAP_KIB:-9437184}  # 9 GiB
 MEMCAP=("$ROOT/fpga/box_queue/run_memcap.sh" "$MEMCAP_KIB")
+IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-1}
+CLK_NS=${CLK_NS:-10}
 # Prerequisite for WEIGHT_STORAGE_SLICE: first 2048 words of weights.hex.
 mkdir -p runs/fpga
 head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
@@ -35,8 +37,8 @@ if [ -n "$SAVED_CHIPDB" ] && [ -f "$SAVED_CHIPDB" ]; then
   export CHIPDB=$SAVED_CHIPDB
 fi
 CHIPDB=${CHIPDB:-}
-CLK_NS=${CLK_NS:-10}
-XDC_OOC="$ROOT/fpga/constraints/p_storage_ooc.xdc"
+XDC_TEMPLATE="$ROOT/fpga/constraints/p_storage_ooc.xdc"
+FREQ_MHZ=$("$PYTHON" -c "print(1000.0/float('${CLK_NS%.*}'))")
 # Ignore a leftover P_SWEEP unless P_SWEEP_FORCE=1.
 # shellcheck disable=SC1091
 . "$ROOT/fpga/box_queue/p_sweep_env.sh"
@@ -45,25 +47,25 @@ P_LIST=($P_SWEEP)
 STYLE_LIST=(${STYLE_SWEEP:-lut dist bram const})
 
 write_receipt() {
-  local out=$1 style=$2 p=$3 routed=$4 rc=$5
+  local out=$1 style=$2 p=$3 synth_rc=$4 nextpnr_rc=$5
   local extra=()
   if [ "${6:-}" = "--wire-overuse" ]; then
     extra=(--wire-overuse "$7")
   fi
   if [ -f "$out/memory_cap" ]; then
     extra+=(--failure-class memory_cap)
-  elif [ "$rc" -eq 152 ]; then
+  elif [ "$nextpnr_rc" -eq 152 ] || [ "$synth_rc" -eq 152 ]; then
     extra+=(--failure-class memory_cap)
-  elif [ "$rc" -ne 0 ]; then
-    extra+=(--failure-class tooling_failure)
   fi
   "$PYTHON" fpga/p_storage/write_receipt.py \
     --out-dir "$out" \
     --dest "results/p_storage_P${p}_${style}.json" \
     --style "$style" \
     --p "$p" \
-    --routed "$routed" \
-    --exit-code "$rc" \
+    --period-ns "$CLK_NS" \
+    --implementation-seed "$IMPLEMENTATION_SEED" \
+    --synth-exit "$synth_rc" \
+    --nextpnr-exit "$nextpnr_rc" \
     "${extra[@]}"
 }
 
@@ -73,6 +75,11 @@ for P in "${P_LIST[@]}"; do
     OUT="runs/fpga/p_storage_${TAG}"
     mkdir -p "$OUT"
     rm -f "$OUT/memory_cap"
+    "$PYTHON" fpga/box_queue/clock_manifest.py \
+      --template "$XDC_TEMPLATE" \
+      --period-ns "$CLK_NS" \
+      --out "$OUT/ooc.xdc"
+    XDC_OOC="$OUT/ooc.xdc"
     TOP="p_storage_${STYLE}_P${P}"
     # --top stops slang elaborating every module in weight_storage_mem_p.sv
     # at the default DEPTH=655360 (packing loop exceeds --unroll-limit=4000).
@@ -97,7 +104,7 @@ synth_xilinx -flatten -abc9 -family xc7
 write_json -noscopeinfo $OUT/netlist.json
 stat -json
 YS
-    echo "=== synth ${TAG} ==="
+    echo "=== synth ${TAG} (target ${FREQ_MHZ} MHz, seed ${IMPLEMENTATION_SEED}) ==="
     set +e
     MEMCAP_STAMP="$OUT/memory_cap" "${MEMCAP[@]}" \
       /usr/bin/time -v -o "$OUT/yosys.time" yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
@@ -105,21 +112,26 @@ YS
     set -e
     if [ "$YRC" -ne 0 ]; then
       echo "yosys exit $YRC for ${TAG}; recording failure receipt and continuing" >&2
-      write_receipt "$OUT" "$STYLE" "$P" false "$YRC"
+      write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC"
       continue
     fi
+    NPR=$YRC
     if command -v nextpnr-xilinx >/dev/null && [ -n "$CHIPDB" ] && [ -f "$CHIPDB" ]; then
       if [ ! -f "$XDC_OOC" ]; then
         echo "missing $XDC_OOC" >&2
-        write_receipt "$OUT" "$STYLE" "$P" false 2
+        write_receipt "$OUT" "$STYLE" "$P" "$YRC" 2
         continue
       fi
-      echo "=== place_route ${TAG} chipdb=$CHIPDB ==="
+      echo "=== place_route ${TAG} chipdb=$CHIPDB freq=${FREQ_MHZ}MHz seed=${IMPLEMENTATION_SEED} ==="
       set +e
       MEMCAP_STAMP="$OUT/memory_cap" "${MEMCAP[@]}" \
         /usr/bin/time -v -o "$OUT/nextpnr.time" nextpnr-xilinx \
           --xdc "$XDC_OOC" \
-          --freq "$((1000000000 / ${CLK_NS%.*}))" \
+          --freq "$FREQ_MHZ" \
+          --timing-allow-fail \
+          --placer static \
+          --router router2 \
+          --seed "$IMPLEMENTATION_SEED" \
           --chipdb "$CHIPDB" \
           --json "$OUT/netlist.json" \
           --write "$OUT/routed.json" \
@@ -129,17 +141,11 @@ YS
       set -e
       # also tee a short tail for the queue log
       tail -20 "$OUT/nextpnr.log" || true
-      FMAX="null"
       OVER="null"
       if [ -f "$OUT/routed.json" ]; then
-        FMAX=$("$PYTHON" -c "import json; d=json.load(open('$OUT/routed.json')); print(d.get('fmax', 'null'))" 2>/dev/null || echo null)
         OVER=$("$PYTHON" -c "import json; d=json.load(open('$OUT/routed.json')); print(d.get('overutilized', 'null'))" 2>/dev/null || echo null)
       fi
-      ROUTED=true
-      [ "$NPR" -ne 0 ] && ROUTED=false
     else
-      ROUTED=false
-      FMAX="null"
       OVER="null"
       NPR=0
     fi
@@ -147,7 +153,7 @@ YS
     if [ "$OVER" != "null" ] && [ -n "$OVER" ]; then
       WO_ARGS=(--wire-overuse "$OVER")
     fi
-    write_receipt "$OUT" "$STYLE" "$P" "$ROUTED" "${NPR:-0}" "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
+    write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$NPR" "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
   done
 done
 echo "p_storage sweep done"

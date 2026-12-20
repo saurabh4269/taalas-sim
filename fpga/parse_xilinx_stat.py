@@ -19,7 +19,8 @@ from pathlib import Path
 
 CELL_RE = re.compile(
     r"^(?:LUT[1-6](?:_2)?|FD[A-Z0-9]+|RAMB(?:18|36)E1|DSP48E1|"
-    r"CARRY4|MUXF[78]|BUFG|INV|IBUF|OBUF|OBUFT|IOBUF)$"
+    r"RAM(?:32|64|128|256|512)X1[DS]|RAM32M|RAM64M|"
+    r"SRL(?:16E|C32E)|CARRY4|MUXF[78]|BUFG|INV|IBUF|OBUF|OBUFT|IOBUF)$"
 )
 LUT_CELLS = ("LUT1", "LUT2", "LUT3", "LUT4", "LUT5", "LUT6", "LUT6_2")
 NOTE = (
