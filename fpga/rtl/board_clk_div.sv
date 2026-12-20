@@ -1,9 +1,5 @@
-// Board oscillator to the core clock.
-//
-// The AC701 EMCCLK pin is 90 MHz (11.111 ns). This divides it by 4, so
-// the core clock is 22.5 MHz and its period is 44.444 ns. 90/25 is not
-// an integer, so this is not a 40 ns clock. The 40 ns period used by the
-// ROM comparison is a timing constraint, not this pin.
+// Legacy board_clk/4 divider (Verilator and non-Nexys wrappers).
+// Nexys Video production images use nexys_clk_shell (MMCM B25/B20/B12P5, S0 §11.2).
 `default_nettype none
 module board_clk_div (
     input  logic board_clk,

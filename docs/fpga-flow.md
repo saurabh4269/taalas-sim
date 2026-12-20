@@ -2,6 +2,8 @@
 
 Deep technical notes (packing, token interface, pipelined ROM rationale, bit-exact test list) stay in [fpga.md](fpga.md). Output-parallel projection integration (Brief N): [fpga-op-engine.md](fpga-op-engine.md). This file is the operating guide and run log.
 
+Nexys Video clock cohorts, D1 smoke shell, UART protocol v2, and volatile-only programming (`openFPGALoader -m`) are documented in [fpga-board-shell.md](fpga-board-shell.md) (W12; no board timing or bitstream results claimed from this doc).
+
 ## Tools
 
 | Flow | Tools |
