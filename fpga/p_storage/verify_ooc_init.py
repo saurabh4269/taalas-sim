@@ -20,7 +20,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--style", required=True, choices=(STYLE_INIT_P, STYLE_INIT_S, STYLE_LUT))
     ap.add_argument("--netlist", type=Path, required=True)
-    ap.add_argument("--weights-hex", type=Path, default=ROOT / "fpga" / "gen" / "weights.hex")
+    pilot7_hex = ROOT / "fpga" / "gen" / "p_storage" / "pilot7_trits.hex"
+    default_hex = pilot7_hex if pilot7_hex.is_file() else ROOT / "fpga" / "gen" / "weights.hex"
+    ap.add_argument("--weights-hex", type=Path, default=default_hex)
     ap.add_argument("--n-trits", type=int, default=MACRO_TRITS)
     ap.add_argument("--p", type=int, default=8)
     args = ap.parse_args()

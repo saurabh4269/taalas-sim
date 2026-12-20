@@ -112,9 +112,14 @@ def p_storage_ooc_sources(
     if style_key == "free":
         top = f"p_storage_free_P{p}"
         gen_top = P_GEN / f"top_free_P{p}.sv"
-        defines: list[str] = []
+        defines: list[str] = ["WEIGHT_STORAGE_SLICE"]
         vlist = [
+            RTL / "lut6_trit_cell.sv",
+            RTL / "ternary_mac_p.sv",
             RTL / "weight_free_read_p.sv",
+            RTL / "weight_unit_p.sv",
+            RTL / "weight_storage_mem_p.sv",
+            P_GEN / f"weight_const_fold_P{p}.sv",
             gen_top,
         ]
         return {
