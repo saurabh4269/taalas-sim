@@ -41,7 +41,7 @@ module chip_top_nexys_video #(
 
     if (USE_PROTOCOL_V2) begin : gen_v2
         taalas_protocol_v2 #(
-            .CLKS_PER_BIT(CLKS_PER_BIT),
+            .CLKS_PER_BIT(217),
             .BUILD_ID(BUILD_ID),
             .CLOCK_COHORT(COHORT[7:0]),
             .BYTE_TIMEOUT_CYCLES(500_000)
