@@ -41,7 +41,7 @@ def _verilator(p: int, n_in: int, n_out: int, gc8: int, mbase: int, qv: list[int
     srcs = [
         RTL / "proj_layer_store.sv",
         RTL / "proj_op_engine.sv",
-        RTL / "weight_rom_mem.sv",
+        RTL / "weight_rom_mem.sv",  # weight_rom for P==1 serial read
         RTL / "weight_storage_mem_p.sv",
         SIM / "proj_op_tb.sv",
         SIM / "proj_op_harness.cpp",
@@ -52,10 +52,13 @@ def _verilator(p: int, n_in: int, n_out: int, gc8: int, mbase: int, qv: list[int
             "--cc",
             "--exe",
             "--build",
+            "--timing",
             "-O3",
             "--x-assign",
             "fast",
             "-Wno-fatal",
+            "-Wno-BLKLOOPINIT",
+            "-Wno-MULTIDRIVEN",
             "-Wno-WIDTHEXPAND",
             "-Wno-WIDTHTRUNC",
             "--build-jobs",
@@ -101,6 +104,43 @@ def _verilator(p: int, n_in: int, n_out: int, gc8: int, mbase: int, qv: list[int
     return accs
 
 
+def test_basis_vector_row_alignment_p8() -> None:
+    """Catch 1-cycle trit skew: input rows 0, 1, and last at P=8, every acc bit-exact."""
+    if not _have_verilator():
+        print(
+            "test_basis_vector_row_alignment_p8 skip: verilator not installed "
+            "(simulated path unverified here)"
+        )
+        return
+    if not (GEN / "weights_init.svh").is_file():
+        subprocess.check_call([sys.executable, str(ROOT / "fpga" / "gen_model.py")], cwd=ROOT)
+    model = TinyModel.from_checkpoint(ROOT / "model" / "checkpoint")
+    wmem = load_weight_mem(model)
+    # down: n_in=256 with P=8 runs multiple output groups; row 1 catches i vs i-1 trit skew.
+    layer, suffix, n_in, n_out, gc8 = 0, "down", 256, 128, False
+    mbase = projection_mbase(layer, 6)
+    p = 8
+    assert n_out % p == 0
+    row_idxs = (0, 1, n_in - 1)
+    watch_out = (0, 1, n_out - 1)
+    for i_row in row_idxs:
+        qv = [0] * n_in
+        qv[i_row] = 127
+        expect = op_int32_accumulate(wmem, mbase, gc8, n_in, n_out, qv, p)
+        got = _verilator(p, n_in, n_out, int(gc8), mbase, qv)
+        if got != expect:
+            for j in watch_out:
+                if got[j] != expect[j]:
+                    raise AssertionError(
+                        f"basis P={p} input_row={i_row} output_col={j} "
+                        f"rtl={got[j]} expect={expect[j]}"
+                    )
+            raise AssertionError(
+                f"basis P={p} input_row={i_row} "
+                f"first mismatch col={next(k for k,(a,b) in enumerate(zip(got,expect)) if a!=b)}"
+            )
+
+
 def test_verilator_shapes() -> None:
     if not _have_verilator():
         print("test_proj_op_sim skip: verilator not installed (simulated path unverified here)")
@@ -129,6 +169,7 @@ def test_verilator_shapes() -> None:
 
 
 def main() -> None:
+    test_basis_vector_row_alignment_p8()
     test_verilator_shapes()
     print("test_proj_op_sim ok (simulated)")
 
