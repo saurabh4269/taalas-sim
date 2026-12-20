@@ -101,8 +101,8 @@ module weight_unit_p #(
             );
         end else if (STYLE == 4) begin : g_init_s
 `ifdef WEIGHT_STORAGE_USE_GEN_INIT_S
-            weight_init_s_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
-                .clk(clk), .word_addr(rom_addr / P[ADDR_W-1:0]), .trit_pack(trit_pack)
+            weight_init_s_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
 `else
             weight_storage_lut_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
@@ -111,8 +111,8 @@ module weight_unit_p #(
 `endif
         end else if (STYLE == 5) begin : g_logic
 `ifdef WEIGHT_STORAGE_USE_GEN_LOGIC
-            weight_logic_inferred_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
-                .clk(clk), .word_addr(rom_addr / P[ADDR_W-1:0]), .trit_pack(trit_pack)
+            weight_logic_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
 `else
             weight_storage_lut_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (

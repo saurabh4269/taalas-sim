@@ -8,6 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
+import numpy as np
+
+from fpga.p_storage.layout import digest_trits
+
 # Legal Xilinx 7-series block modes (payload-oriented); see S0 §5.6.
 RAMB18_MODES: tuple[tuple[int, int], ...] = (
     (16384, 1),
@@ -29,6 +33,12 @@ RAMB36_MODES: tuple[tuple[int, int], ...] = (
 
 PILOT7_N = 2048
 PILOT7_P = 8
+PILOT7_GENERATION_SEED = 7
+PILOT7_ZERO_FRACTION = 0.33
+# S0 E05 domain tags for SeedSequence (independent pattern).
+PILOT7_DOMAIN_SIGN = 0x5349474E  # "SIGN"
+PILOT7_DOMAIN_PERM = 0x5045524D  # "PERM"
+PILOT7_PATTERN_INDEPENDENT = 0
 PRIMARY_WIDTHS = (1, 2, 4, 8, 16, 32, 64, 128)
 EXPANSION_WIDTHS = (8, 32, 64, 128)
 
@@ -156,6 +166,9 @@ def pilot7_plan() -> dict:
         "p": PILOT7_P,
         "n_words": n_words,
         "word_width_bits": word_w,
+        "generation_seed": PILOT7_GENERATION_SEED,
+        "zero_fraction": PILOT7_ZERO_FRACTION,
+        "sha256": pilot7_digest(),
         "evidence": "projected",
         "bram_candidates": [
             {
@@ -199,3 +212,66 @@ def oracle_shift_pack(trits: list[int], base: int, p: int) -> int:
 
 def iter_legal_bases(n_trits: int, p: int) -> range:
     return range(0, n_trits - p + 1)
+
+
+def generate_independent_trits(
+    n: int,
+    *,
+    zero_fraction: float,
+    generation_seed: int,
+) -> list[int]:
+    """S0 E05 independent pattern: uniform permutation, floor(N*z+0.5) zeros, shared sign field."""
+    if n < 1:
+        raise ValueError("n must be positive")
+    n0 = int(math.floor(n * zero_fraction + 0.5))
+    ss_sign = np.random.SeedSequence(
+        [generation_seed, PILOT7_DOMAIN_SIGN, PILOT7_PATTERN_INDEPENDENT]
+    )
+    ss_perm = np.random.SeedSequence(
+        [generation_seed, PILOT7_DOMAIN_PERM, PILOT7_PATTERN_INDEPENDENT]
+    )
+    rng_sign = np.random.Generator(np.random.PCG64(ss_sign))
+    rng_perm = np.random.Generator(np.random.PCG64(ss_perm))
+    perm = rng_perm.permutation(n)
+    signs = rng_sign.integers(0, 2, size=n, dtype=np.int64)
+    codes = [0] * n
+    for rank, coord in enumerate(perm):
+        if rank < n0:
+            codes[int(coord)] = 0
+        else:
+            codes[int(coord)] = 1 if signs[int(coord)] == 0 else 2
+    return codes
+
+
+def pilot7_trits() -> list[int]:
+    """Canonical PILOT7 development image (N=2048, 33%-zero, generation seed 7)."""
+    trits = generate_independent_trits(
+        PILOT7_N,
+        zero_fraction=PILOT7_ZERO_FRACTION,
+        generation_seed=PILOT7_GENERATION_SEED,
+    )
+    if len(trits) != PILOT7_N:
+        raise SystemExit("PILOT7 length mismatch")
+    return trits
+
+
+def pilot7_digest() -> str:
+    return digest_trits(pilot7_trits())
+
+
+def write_pilot7_hex(path: Path) -> dict:
+    """Write one-trit-per-line hex file and return metadata including sha256."""
+    trits = pilot7_trits()
+    dig = digest_trits(trits)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(f"{t & 3:x}" for t in trits) + "\n")
+    hist = {0: trits.count(0), 1: trits.count(1), 2: trits.count(2)}
+    return {
+        "image_id": "PILOT7",
+        "n_trits": len(trits),
+        "generation_seed": PILOT7_GENERATION_SEED,
+        "zero_fraction": PILOT7_ZERO_FRACTION,
+        "pattern": "independent",
+        "sha256": dig,
+        "code_histogram": hist,
+    }
