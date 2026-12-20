@@ -266,6 +266,9 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 - Regenerated `model/val_windows_manifest.json`, `results/model_accuracy.json` (101,600 next-char predictions on held-out stream, measured software), and golden vectors. Regression golden no longer binds primary `weights.hex` digest.
 - Integer BPC uses teacher-forced `forward_parallel` for throughput; Q16 paired metrics stay on the four-window manifest (ADR-052).
 
+## 2026-12-13 — Brief M: manifest-driven Vivado flow (W13)
+
+Cloud agent replaced broad Vivado RTL globs and FBG676 OOC defaults with manifest-driven filesets (`fpga/vivado/s0_manifest.py`, `s0_filesets.py`, `run_manifest.tcl`, `generate_manifests.py`, `validate_reports.py`), static tests `eval/test_s0_vivado.py`, fixtures, and external-host documentation `docs/vivado-host.md`. Projected E12 inventory: 182 native configurations, 569 primary external attempts (three strategies, smoke, common-netlist); E22/E24 indices 48 and 144. No Vivado execution on the cloud VM or build box. ADR-060.
 ## 2026-12-13 — Brief J2: S0 E15 story manifest and numerical-path report (W11)
 
 Cloud agent added `model/s0_story_manifest.py`, `model/s0_evaluation.py`, `model/test_s0_evaluation.py`, frozen `model/s0_eval_manifest.json` (800 stories, 101,600 scored predictions, measured software), and `results/model_accuracy_s0.json`. PR #38 `results/model_accuracy.json` unchanged in role (official random-window mass eval + paired Q16 windows). Live QAT and full-precision checkpoints remain unavailable on the primary hardware image (`unverified`). No `fpga/` edits; no EDA. ADR-056.

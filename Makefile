@@ -67,6 +67,7 @@ test:
 	$(PYTHON) eval/test_weight_storage_p.py
 	$(PYTHON) eval/test_s0_oracle.py
 	$(PYTHON) eval/test_s0_mutations.py
+	$(PYTHON) eval/test_s0_vivado.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py
