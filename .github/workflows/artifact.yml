@@ -10,6 +10,8 @@ on:
       - "scripts/**"
       - "Makefile"
       - "fpga/lut_trit.py"
+      - "fpga/box_queue/**"
+      - "eval/test_box_queue.py"
       - ".github/workflows/artifact.yml"
   pull_request:
     paths:
@@ -19,6 +21,8 @@ on:
       - "scripts/**"
       - "Makefile"
       - "fpga/lut_trit.py"
+      - "fpga/box_queue/**"
+      - "eval/test_box_queue.py"
       - ".github/workflows/artifact.yml"
 
 jobs:

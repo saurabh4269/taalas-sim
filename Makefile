@@ -1,5 +1,6 @@
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
+# artifact-quick includes eval/test_box_queue.py (lat1 anchors track chip_core FSM).
 .PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper paper-figs hier efficiency scaling storage-model reproduce lint-paper artifact-quick artifact-full archive-manifest
 
 # ROM abutment from measured JSON. Not a place-and-route.
@@ -70,6 +71,8 @@ test:
 	$(PYTHON) eval/test_s0_vivado.py
 	$(PYTHON) eval/test_protocol_v2.py
 	$(PYTHON) eval/test_nexys_board_constraints.py
+	$(PYTHON) eval/test_proj_op.py
+	$(PYTHON) eval/test_proj_op_sim.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py

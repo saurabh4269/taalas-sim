@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-ENUM_OLD = "S_AMAX, S_QUANT, S_QWAIT, S_MVM, S_DEQ, S_DWAIT,"
-ENUM_NEW = "S_AMAX, S_QUANT, S_QWAIT, S_MVM, S_MVM_LAT, S_DEQ, S_DWAIT,"
+ENUM_OLD = "S_AMAX, S_QUANT, S_QWAIT, S_MVM, S_OPWAIT, S_DEQ, S_DWAIT,"
+ENUM_NEW = "S_AMAX, S_QUANT, S_QWAIT, S_MVM, S_MVM_LAT, S_OPWAIT, S_DEQ, S_DWAIT,"
 
 ROM_OLD = """    wire [1:0] trit;
     wire [2:0] ir3 = i[8:6];

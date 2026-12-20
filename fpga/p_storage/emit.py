@@ -24,6 +24,10 @@ from fpga.p_storage.explicit_init import (  # noqa: E402
     write_text,
 )
 from fpga.p_storage.layout import PRIMARY_P_VALUES, build_bank_layout  # noqa: E402
+from fpga.p_storage.memory import (  # noqa: E402
+    emit_bank_hex,
+    write_pilot7_manifest,
+)
 
 GEN = ROOT / "fpga" / "gen" / "p_storage"
 TRITS_PER_MACRO = 2048
@@ -292,6 +296,15 @@ def main() -> None:
     args = ap.parse_args()
     trits = load_macro_trits(args.macro)
     meta = emit_all(trits, args.p, args.styles)
+    # Brief E (W06): even/odd bank images for family U and projected PILOT7 plan.
+    for p in args.p:
+        emit_bank_hex(
+            trits,
+            p,
+            GEN / f"weight_words_P{p}_even.hex",
+            GEN / f"weight_words_P{p}_odd.hex",
+        )
+    write_pilot7_manifest(GEN / "pilot7_bram_plan.json")
     (GEN / "manifest.json").write_text(json.dumps(manifest(trits, meta["banks"]), indent=2) + "\n")
     print("wrote", GEN)
 

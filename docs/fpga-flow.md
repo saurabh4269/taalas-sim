@@ -1,6 +1,6 @@
 # FPGA flow
 
-Deep technical notes (packing, token interface, pipelined ROM rationale, bit-exact test list) stay in [fpga.md](fpga.md). This file is the operating guide and run log.
+Deep technical notes (packing, token interface, pipelined ROM rationale, bit-exact test list) stay in [fpga.md](fpga.md). Output-parallel projection integration (Brief N): [fpga-op-engine.md](fpga-op-engine.md). This file is the operating guide and run log.
 
 Nexys Video clock cohorts, D1 smoke shell, UART protocol v2, and volatile-only programming (`openFPGALoader -m`) are documented in [fpga-board-shell.md](fpga-board-shell.md) (W12; no board timing or bitstream results claimed from this doc).
 
@@ -27,7 +27,12 @@ fpga/run_xc7_box.sh                       # full model: place, route, bitstream
 fpga/run_xc7_box.sh slice                 # 1 layer (80 macros); LAYERS=2 for 160
 fpga/run_box_builds.sh                    # driver: install, then pack (not place)
 make fpga-test                            # Verilator of chip_top_fpga, needs make compile
+fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PILOT7); RAMB audit on box only
 ```
+
+### S0 matched memory (W06, ADR-062)
+
+Aligned family A lives in `fpga/rtl/weight_storage_mem_p.sv` (`weight_storage_bram_aligned_p`, `weight_storage_lutram_p`): packed `N/P` words, one useful register stage, no dummy write and no aligned padding word. Family U is `fpga/rtl/weight_storage_unaligned.sv` (even/odd banks, `Lr=2`). Packing scripts: `fpga/p_storage/memory.py` and `emit.py` (even/odd bank hex, `pilot7_bram_plan.json` is **projected**). `eval/test_weight_storage_p.py` labels functional checks **simulated**. Box `run_storage_width.sh` adds `-DWEIGHT_STORAGE_LUTRAM_COMB_READ` for `dist`. First BRAM mapping gate remains PILOT7 on the box after the Nexys route exits; do not treat cloud Yosys alone as `measured_eda` for RAMB ports.
 
 `fpga/run_full.sh pnr` writes `results/fpga_full_pnr_synth.json` from `yosys.log`. `fpga/run_full.sh pack` writes `results/fpga_full_shrunk_synth.json` and `runs/fpga/full/pack_util.json`, and does not place. The area number stays in `results/fpga_full_synth.json`. `REUSE_SYNTH=1` reuses `chip.json` only when `runs/fpga/full/synth.stamp` is `chip_top_fpga_io iopad-seqdiv` and `python3` can `json.load` the file. The 01:37 IST stamp (`iopad` without `seqdiv`) does not match, so that 208% netlist is not reused. The 02:11 IST pack is in `results/fpga_full_pack_seqdiv.json` (`SLICE_LUTX` 100,787 / 134,600, 74.9%). The 02:40 IST place of that netlist was killed at 20:07 IST on 5 Dec (L-32). A `-noiopad` netlist is never reused. A file that does not end with `}` is not stamped. Q16 division in the full model is `q16_div` ([L-31](lessons-learned.md)).
 
