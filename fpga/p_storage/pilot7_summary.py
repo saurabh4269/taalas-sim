@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fpga.p_storage.explicit_init import expected_init_p_leaves  # noqa: E402
+from fpga.p_storage.explicit_init import (  # noqa: E402
+    expected_init_p_leaves,
+    expected_init_s_leaves,
+)
 from fpga.p_storage.memory import PILOT7_P  # noqa: E402
 from fpga.p_storage.layout import word_depth  # noqa: E402
 
@@ -31,9 +34,12 @@ def _status(doc: dict, style: str, lut_cells: int | None) -> tuple[str, str | No
     if not doc.get("synth_completed"):
         return "failed", doc.get("failure_class") or "synthesis_failure"
     if style in ("init_p", "init_s"):
-        exp = expected_init_p_leaves(PILOT7_P, word_depth(MACRO_TRITS, PILOT7_P))
-        if style == "init_s":
-            exp *= 2
+        dw = word_depth(MACRO_TRITS, PILOT7_P)
+        exp = (
+            expected_init_s_leaves(PILOT7_P, dw)
+            if style == "init_s"
+            else expected_init_p_leaves(PILOT7_P, dw)
+        )
         if (lut_cells or 0) < exp // 2:
             return "failed", "mapping_failure"
     if not doc.get("route_completed"):
@@ -69,10 +75,14 @@ def main() -> None:
         status, fc = _status(doc, style, res.get("lut_cells_yosys"))
         routed_f = res.get("routed_fmax_mhz")
         fmax_disp = f"{routed_f:.2f} MHz (nextpnr_routed)" if routed_f and status.startswith("nextpnr") else "—"
+        leaf = res.get("lut6_2")
+        if leaf is None and style == "init_s":
+            leaf = (cells.get("LUT6") if cells else None)
         rows.append(
             {
                 "family": label,
                 "storage_style": style,
+                "init_leaf_cells": leaf,
                 "lut_cells_yosys": res.get("lut_cells_yosys"),
                 "ff": res.get("ff"),
                 "lutram_cells": lutram or res.get("distributed_ram_cells"),

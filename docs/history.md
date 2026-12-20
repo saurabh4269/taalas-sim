@@ -332,6 +332,10 @@ Merged squash commit `574559b`: registered trit hold in `proj_op_engine`, `PROJ_
 
 Merged squash commit `557e120`: `experiment_paths.py` canonical layout, `write_receipt.py` / `run_storage_width.sh` integrity fields, `eval/test_experiment_receipt_integrity.py`, FREE Vivado fileset via `weight_free_read_p` + `_free_ooc_top_sv`, and CI wiring. Fixture tests **measured_software**. No box EDA.
 
+## 2026-12-20 — PILOT7 P=8 INIT-P/S OOC primitive fix (ADR-070, L-71)
+
+Cloud agent remeasured PILOT7 on openXC7 (Yosys 0.72, `xc7a200tsbg484.bin`): `write_synth_ys.py` uses `read_verilog` + `WEIGHT_STORAGE_YOSYS_OOC`/`WEIGHT_STORAGE_YOSYS_PRIM`, dual Xilinx libs, and Nexys `begin:map_luts` / `abc -lut 6`; post-synth `verify_ooc_init.py` checks macro-slice `weights.hex` digest. **Measured_eda:** INIT-P **64** `LUT6_2` leaves (236.41 MHz nextpnr on `u_unit.clk`), INIT-S **112** `LUT6` leaves (226.35 MHz); LUTRAM/BRAM/LOGIC unchanged from PR #62; FREE still `timing_unverified` (no interior paths). Committed receipts `results/p_storage_P8_*_s1_pilot7_c6.json` and `results/pilot7_p8_ooc_summary.json`.
+
 ## 2026-12-20 — Cloud PILOT7 P=8 openXC7 six-family OOC (measured_eda subset)
 
 Cloud agent on `cursor/pilot7-ooc-sweep-7658`: installed openXC7 via `fpga/restore_box_toolchain.sh` (Nix pin `68a64b21…`, Yosys 0.72 `read_slang`, `xc7a200tsbg484.bin`); passed `fpga/p_storage/pilot7_preflight.sh` (RAMB18E1 on M0 macro slice); ran PILOT7 `run_storage_width.sh` for `init_p`, `init_s`, `logic_inferred`, `dist`, `bram`, `free` at P=8 with receipts under `results/p_storage_P8_*_s1_pilot7_c6.json` and summary `results/pilot7_p8_ooc_summary.json`. **Measured_eda:** LUTRAM, BRAM, LOGIC, and INIT-S routed (nextpnr post-route fmax on `u_unit.clk`); FREE routed after `weight_free_read_p` addr-width fix. **Failed / censored:** INIT-P (and INIT-S leaf inventory) **mapping_failure** — Yosys `flatten+abc9` collapsed explicit INIT storage to ~3 LUTs (expected 64+ LUT6_2 for INIT-P); follow-up uses Nexys-style `begin:map_luts` in `write_synth_ys.py` (ADR-069, L-70). Scratch under `runs/fpga/` gitignored.

@@ -108,7 +108,7 @@ def emit_init_p_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
                 f"    .I3(word_addr[3]), .I4(word_addr[4]), .I5(vcc),\n"
                 f"    .O5({cell}_o5), .O6({cell}_o6));\n"
                 f"`else\n"
-                f"  (* keep *) lut6_trit_cell #(.INIT(64'h{init:016x})) {cell} ("
+                f"  lut6_trit_cell #(.INIT(64'h{init:016x})) {cell} ("
                 f".col(word_addr[4:0]), .vcc(vcc), .o5({cell}_o5), .o6({cell}_o6));\n"
                 f"`endif"
             )
@@ -186,9 +186,9 @@ def emit_init_s_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
                 f"    .I0(word_addr[0]), .I1(word_addr[1]), .I2(word_addr[2]),\n"
                 f"    .I3(word_addr[3]), .I4(word_addr[4]), .I5(word_addr[5]), .O({cell1}_y));\n"
                 f"`else\n"
-                f"  (* keep *) lut6_bit_plane #(.INIT(64'h{init0:016x})) {cell0} ("
+                f"  lut6_bit_plane #(.INIT(64'h{init0:016x})) {cell0} ("
                 f".addr(word_addr[5:0]), .out({cell0}_y));\n"
-                f"  (* keep *) lut6_bit_plane #(.INIT(64'h{init1:016x})) {cell1} ("
+                f"  lut6_bit_plane #(.INIT(64'h{init1:016x})) {cell1} ("
                 f".addr(word_addr[5:0]), .out({cell1}_y));\n"
                 f"`endif"
             )
@@ -287,7 +287,7 @@ def emit_legacy_trit_addr_wrapper(
         ");",
         f"  wire [{aw - 1}:0] word_addr;",
         "  assign word_addr = base_addr / P;",
-        f"  {read_mod} #(.P(P), .DEPTH(DEPTH), .ADDR_W({aw})) u_core (",
+        f"  {read_mod} #(.P(P)) u_core (",
         "    .clk(clk), .word_addr(word_addr), .trit_pack(trit_pack)",
         "  );",
         "endmodule",

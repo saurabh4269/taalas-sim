@@ -92,16 +92,16 @@ def emit_explicit_family(trits: list[int], p: int, gen_dir: Path) -> dict:
     init_p = emit_init_p_read_sv(trits, p, len(trits))
     init_s = emit_init_s_read_sv(trits, p, len(trits))
     logic = emit_logic_inferred_sv(trits, p, len(trits))
+    write_text(gen_dir / f"weight_init_p_P{p}.sv", init_p)
     lut_wrap = emit_legacy_trit_addr_wrapper(
-        init_p,
+        "",
         p,
         len(trits),
         module="weight_lut_read_p",
         read_mod="weight_init_p_read_p",
     )
-    write_text(gen_dir / f"weight_init_p_P{p}.sv", init_p)
     init_s_wrap = emit_legacy_trit_addr_wrapper(
-        init_s,
+        "",
         p,
         len(trits),
         module="weight_init_s_trit_read_p",
@@ -160,7 +160,7 @@ def ooc_verilator_defines(style: str) -> list[str]:
         defs.append("-DWEIGHT_STORAGE_USE_GEN_LUT")
     if style in (STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S):
         defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
-    elif style == STYLE_INIT_S:
+    if style == STYLE_INIT_S:
         defs.append("-DWEIGHT_STORAGE_USE_GEN_INIT_S")
     elif style == STYLE_DIST:
         defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_LUTRAM_COMB_READ"])
@@ -191,7 +191,8 @@ def ooc_verilator_sources(style: str, p: int) -> list[Path]:
         gen / f"top_{style}_P{p}.sv",
     ]
     if style in (STYLE_LUT, STYLE_INIT_P):
-        files.insert(5, gen / f"weight_lut_read_P{p}.sv")
+        files.insert(5, gen / f"weight_init_p_P{p}.sv")
+        files.insert(6, gen / f"weight_lut_read_P{p}.sv")
     elif style == STYLE_INIT_S:
         files.insert(5, gen / f"weight_init_s_P{p}.sv")
     elif style == STYLE_LOGIC:

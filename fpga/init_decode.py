@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 LUT_RE = re.compile(r"INIT\(64'h([0-9a-fA-F]{16})\)")
 _INIT_JSON_RE = re.compile(r"64'?h([0-9a-fA-F]{16})", re.I)
@@ -54,6 +55,9 @@ def _is_weight_rom_module(name: str) -> bool:
 
 _ROM_LUT_CELL_RE = re.compile(r"(?:^|\.)(u\d{2})$")
 _MACRO_PATH_RE = re.compile(r"(?:wmacro_|\.u_)(\d{3})")
+_P_STORAGE_MOD_MARKERS = ("weight_init_p_read_p", "weight_init_s_read_p", "weight_lut_read_p")
+_P_STORAGE_CELL_P = re.compile(r"^u_p(\d+)_g(\d+)$")
+_P_STORAGE_CELL_S = re.compile(r"^u_s(\d+)_g(\d+)_p([01])$")
 
 
 def _rom_sort_key(mod_name: str, cell_name: str) -> tuple[int, int, str, str]:
@@ -71,7 +75,33 @@ def _rom_sort_key(mod_name: str, cell_name: str) -> tuple[int, int, str, str]:
     return (macro, lut, mod_name, cell_name)
 
 
+def _is_p_storage_init_cell(mod_name: str, cell_name: str, ctype: str) -> bool:
+    if "LUT6" not in ctype:
+        return False
+    mod_s = str(mod_name)
+    if not any(m in mod_s for m in _P_STORAGE_MOD_MARKERS):
+        return False
+    cell_s = str(cell_name)
+    return bool(_P_STORAGE_CELL_P.match(cell_s) or _P_STORAGE_CELL_S.match(cell_s))
+
+
+def _p_storage_sort_key(mod_name: str, cell_name: str) -> tuple[int, int, int, str, str]:
+    """Word-major macro order: group (32/64-word chunk), lane, plane (INIT-S)."""
+    cell_s = str(cell_name)
+    m = _P_STORAGE_CELL_P.match(cell_s)
+    if m:
+        lane, group = int(m.group(1)), int(m.group(2))
+        return (group, lane, 0, str(mod_name), cell_s)
+    m = _P_STORAGE_CELL_S.match(cell_s)
+    if m:
+        lane, group, plane = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        return (group, lane, plane, str(mod_name), cell_s)
+    return (9999, 9999, 9, str(mod_name), cell_s)
+
+
 def _is_weight_rom_lut_cell(mod_name: str, cell_name: str, ctype: str) -> bool:
+    if _is_p_storage_init_cell(mod_name, cell_name, ctype):
+        return False
     if "LUT6_2" not in ctype:
         return False
     if _is_weight_rom_module(mod_name):
@@ -99,6 +129,80 @@ def _collect_rom_inits(doc: dict) -> list[tuple[tuple[int, int, str, str], int]]
     return found
 
 
+def _collect_p_storage_inits(doc: dict) -> list[tuple[tuple[int, int, int, str, str], int, str]]:
+    found: list[tuple[tuple[int, int, int, str, str], int, str]] = []
+    for mod_name, mod in doc.get("modules", {}).items():
+        mod_s = str(mod_name)
+        for cell_name, cell in mod.get("cells", {}).items():
+            cell_s = str(cell_name)
+            ctype = str(cell.get("type", ""))
+            if not _is_p_storage_init_cell(mod_s, cell_s, ctype):
+                continue
+            params = cell.get("parameters") or cell.get("attributes") or {}
+            init = _parse_init_value(params.get("INIT"))
+            if init is None:
+                continue
+            found.append((_p_storage_sort_key(mod_s, cell_s), init, ctype))
+    return found
+
+
+def decode_init_s_planes(init0: int, init1: int) -> list[int]:
+    return [((init0 >> t) & 1) | (((init1 >> t) & 1) << 1) for t in range(64)]
+
+
+def flat_trits_from_p_storage_netlist(path: Path, storage_style: str, *, p: int, n_trits: int) -> list[int]:
+    doc = json.loads(path.read_text())
+    found = _collect_p_storage_inits(doc)
+    if not found:
+        raise SystemExit(f"no P-storage LUT INIT parameters in {path}")
+    found.sort(key=lambda triple: triple[0])
+    flat = [0] * n_trits
+    from fpga.p_storage.layout import word_depth
+
+    dw = word_depth(n_trits, p)
+    if storage_style in ("init_p", "lut"):
+        for key, init, ctype in found:
+            if "LUT6_2" not in ctype:
+                raise SystemExit(f"expected LUT6_2 for {storage_style}, saw {ctype} in {path}")
+            group, lane = key[0], key[1]
+            for t, code in enumerate(decode_lut_init(init)):
+                w = group * 32 + t
+                if w < dw:
+                    idx = w * p + lane
+                    if idx < n_trits:
+                        flat[idx] = code
+        return flat
+    if storage_style == "init_s":
+        by_group: dict[tuple[int, int], dict[int, int]] = {}
+        for key, init, ctype in found:
+            if "LUT6" not in ctype or "LUT6_2" in ctype:
+                raise SystemExit(f"expected LUT6 planes for init_s, saw {ctype} in {path}")
+            group, lane, plane = key[0], key[1], key[2]
+            by_group.setdefault((group, lane), {})[plane] = init
+        for pair_key in sorted(by_group.keys()):
+            planes = by_group[pair_key]
+            if set(planes.keys()) != {0, 1}:
+                raise SystemExit(f"missing INIT-S plane pair for group/lane {pair_key} in {path}")
+            group, lane = pair_key
+            for t, code in enumerate(decode_init_s_planes(planes[0], planes[1])):
+                w = group * 64 + t
+                if w < dw:
+                    idx = w * p + lane
+                    if idx < n_trits:
+                        flat[idx] = code
+        return flat
+    raise SystemExit(f"unsupported P-storage style for INIT decode: {storage_style!r}")
+
+
+def inits_from_p_storage_json(path: Path) -> list[int]:
+    doc = json.loads(path.read_text())
+    found = _collect_p_storage_inits(doc)
+    if not found:
+        raise SystemExit(f"no P-storage LUT INIT parameters in {path}")
+    found.sort(key=lambda triple: triple[0])
+    return [init for _, init, _ctype in found]
+
+
 def inits_from_nextpnr_json(path: Path) -> list[int]:
     doc = json.loads(path.read_text())
     found = _collect_rom_inits(doc)
@@ -122,6 +226,50 @@ def digest_flat_trits(flat: list[int]) -> str:
 
 def digest_weights_hex(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def digest_weights_hex_lines(path: Path, n_lines: int) -> str:
+    lines = path.read_text().splitlines()[:n_lines]
+    if len(lines) < n_lines:
+        raise SystemExit(f"{path}: need {n_lines} lines, got {len(lines)}")
+    payload = "".join(f"{ln.rstrip()}\n" for ln in lines)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def assert_p_storage_netlist_matches_weights(
+    *,
+    netlist_json: Path,
+    weights_hex: Path,
+    n_trits: int,
+    storage_style: str,
+    read_parallelism_p: int,
+    label: str = "P-storage INIT gate",
+) -> dict[str, Any]:
+    """Macro-slice digest: decoded LUT INITs must match the first n_trits of weights.hex."""
+    flat = flat_trits_from_p_storage_netlist(
+        netlist_json, storage_style, p=read_parallelism_p, n_trits=n_trits
+    )
+    n_leaves = len(inits_from_p_storage_json(netlist_json))
+    if len(flat) < n_trits:
+        raise SystemExit(
+            f"{label}: decoded {len(flat)} trits from {n_leaves} INIT leaves "
+            f"but need {n_trits} (netlist {netlist_json})"
+        )
+    flat = flat[:n_trits]
+    got = digest_flat_trits(flat)
+    want = digest_weights_hex_lines(weights_hex, n_trits)
+    if got != want:
+        raise SystemExit(
+            f"{label}: decoded digest {got[:16]}… != weights.hex[{n_trits}] "
+            f"{want[:16]}… ({n_leaves} INIT leaves, {netlist_json})"
+        )
+    return {
+        "decoded_digest": got,
+        "weights_hex_prefix_digest": want,
+        "lut_cells": n_leaves,
+        "n_trits": n_trits,
+        "source": str(netlist_json),
+    }
 
 
 def decode_digest_from_lut_sv(path: Path) -> tuple[str, int]:
