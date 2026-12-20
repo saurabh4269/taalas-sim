@@ -38,9 +38,17 @@ STYLE_ALIASES = {
     "lut_init": "lut",
     "dist": "dist",
     "distributed_rom": "dist",
+    "lutram": "dist",
     "bram": "bram",
     "const": "const",
     "constant_folded": "const",
+    "init_p": "init_p",
+    "init-p": "init_p",
+    "init_s": "init_s",
+    "init-s": "init_s",
+    "logic_inferred": "logic_inferred",
+    "logic": "logic_inferred",
+    "free": "free",
 }
 
 RECEIPT_GLOB = "p_storage_P*_*.json"

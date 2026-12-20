@@ -165,6 +165,8 @@ def main() -> None:
         doc = _sample_v1()
         doc["read_parallelism_p"] = 8
         doc["storage_style"] = "bram"
+        validate_receipt({**doc, "storage_style": "init_p"}, path=None)
+        validate_receipt({**doc, "storage_style": "free"}, path=None)
         doc["resources"]["slice_lutx"] = 40
         p.write_text(json.dumps(doc))
         pts = measured_points(td_path)

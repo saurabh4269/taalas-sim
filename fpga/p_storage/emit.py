@@ -158,12 +158,14 @@ def ooc_verilator_defines(style: str) -> list[str]:
     defs = ["-DWEIGHT_STORAGE_SLICE"]
     if style in (STYLE_LUT, STYLE_INIT_P):
         defs.append("-DWEIGHT_STORAGE_USE_GEN_LUT")
+    if style in (STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S):
+        defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
+    elif style == STYLE_INIT_S:
+        defs.append("-DWEIGHT_STORAGE_USE_GEN_INIT_S")
     elif style == STYLE_DIST:
         defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_LUTRAM_COMB_READ"])
     elif style == STYLE_BRAM:
         defs.append("-DWEIGHT_STORAGE_USE_WORD_HEX")
-    elif style == STYLE_INIT_S:
-        defs.append("-DWEIGHT_STORAGE_USE_GEN_INIT_S")
     elif style == STYLE_LOGIC:
         defs.append("-DWEIGHT_STORAGE_USE_GEN_LOGIC")
     return defs

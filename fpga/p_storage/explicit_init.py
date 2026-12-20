@@ -76,6 +76,7 @@ def emit_init_p_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
     lines: list[str] = [
         "`default_nettype none",
         f"// INIT-P aligned storage: {leaves} projected LUT6_2 leaves, P={p}, Dw={dw}.",
+        "(* keep_hierarchy = \"yes\" *)",
         "module weight_init_p_read_p #(",
         "  parameter int P = 1,",
         f"  parameter int {depth_label} = {n_trits},",
@@ -87,8 +88,8 @@ def emit_init_p_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
         ");",
         "  logic vcc;",
         "  assign vcc = 1'b1;",
-        f"  wire [P-1:0] lane_o5;",
-        f"  wire [P-1:0] lane_o6;",
+        f"  logic [P-1:0] lane_o5;",
+        f"  logic [P-1:0] lane_o6;",
     ]
     if groups > 1:
         lines.append(f"  wire [{groups - 1}:0] grp_sel = word_addr[ADDR_W-1:5];")
@@ -101,8 +102,15 @@ def emit_init_p_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
             cell = f"u_p{lane}_g{group}"
             lines.append(f"  wire {cell}_o5, {cell}_o6;")
             lines.append(
-                f"  lut6_trit_cell #(.INIT(64'h{init:016x})) {cell} ("
-                f".col(word_addr[4:0]), .vcc(vcc), .o5({cell}_o5), .o6({cell}_o6));"
+                f"`ifdef WEIGHT_STORAGE_YOSYS_PRIM\n"
+                f"  (* keep *) LUT6_2 #(.INIT(64'h{init:016x})) {cell} (\n"
+                f"    .I0(word_addr[0]), .I1(word_addr[1]), .I2(word_addr[2]),\n"
+                f"    .I3(word_addr[3]), .I4(word_addr[4]), .I5(vcc),\n"
+                f"    .O5({cell}_o5), .O6({cell}_o6));\n"
+                f"`else\n"
+                f"  (* keep *) lut6_trit_cell #(.INIT(64'h{init:016x})) {cell} ("
+                f".col(word_addr[4:0]), .vcc(vcc), .o5({cell}_o5), .o6({cell}_o6));\n"
+                f"`endif"
             )
             o5s.append(f"{cell}_o5")
             o6s.append(f"{cell}_o6")
@@ -144,6 +152,7 @@ def emit_init_s_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
     lines: list[str] = [
         "`default_nettype none",
         f"// INIT-S aligned storage: {leaves} projected LUT6 leaves, P={p}, Dw={dw}.",
+        "(* keep_hierarchy = \"yes\" *)",
         "module weight_init_s_read_p #(",
         "  parameter int P = 1,",
         f"  parameter int {depth_label} = {n_trits},",
@@ -153,8 +162,8 @@ def emit_init_s_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
         "  input  wire [ADDR_W-1:0] word_addr,",
         "  output logic [2*P-1:0] trit_pack",
         ");",
-        f"  wire [P-1:0] lane_b0;",
-        f"  wire [P-1:0] lane_b1;",
+        f"  logic [P-1:0] lane_b0;",
+        f"  logic [P-1:0] lane_b1;",
     ]
     if groups > 1:
         lines.append(f"  wire [{groups - 1}:0] grp_sel = word_addr[ADDR_W-1:6];")
@@ -169,12 +178,19 @@ def emit_init_s_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
             cell1 = f"u_s{lane}_g{group}_p1"
             lines.append(f"  wire {cell0}_y, {cell1}_y;")
             lines.append(
-                f"  lut6_bit_plane #(.INIT(64'h{init0:016x})) {cell0} ("
-                f".addr(word_addr[5:0]), .out({cell0}_y));"
-            )
-            lines.append(
-                f"  lut6_bit_plane #(.INIT(64'h{init1:016x})) {cell1} ("
-                f".addr(word_addr[5:0]), .out({cell1}_y));"
+                f"`ifdef WEIGHT_STORAGE_YOSYS_PRIM\n"
+                f"  (* keep *) LUT6 #(.INIT(64'h{init0:016x})) {cell0} (\n"
+                f"    .I0(word_addr[0]), .I1(word_addr[1]), .I2(word_addr[2]),\n"
+                f"    .I3(word_addr[3]), .I4(word_addr[4]), .I5(word_addr[5]), .O({cell0}_y));\n"
+                f"  (* keep *) LUT6 #(.INIT(64'h{init1:016x})) {cell1} (\n"
+                f"    .I0(word_addr[0]), .I1(word_addr[1]), .I2(word_addr[2]),\n"
+                f"    .I3(word_addr[3]), .I4(word_addr[4]), .I5(word_addr[5]), .O({cell1}_y));\n"
+                f"`else\n"
+                f"  (* keep *) lut6_bit_plane #(.INIT(64'h{init0:016x})) {cell0} ("
+                f".addr(word_addr[5:0]), .out({cell0}_y));\n"
+                f"  (* keep *) lut6_bit_plane #(.INIT(64'h{init1:016x})) {cell1} ("
+                f".addr(word_addr[5:0]), .out({cell1}_y));\n"
+                f"`endif"
             )
             p0s.append(f"{cell0}_y")
             p1s.append(f"{cell1}_y")
