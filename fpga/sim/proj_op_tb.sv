@@ -1,4 +1,4 @@
-// Verilator harness top for proj_op_engine (one projection multiply).
+// Simulation top for proj_op_engine (one projection multiply).
 `default_nettype none
 
 module proj_op_tb #(
