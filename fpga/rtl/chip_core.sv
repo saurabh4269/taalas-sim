@@ -89,8 +89,9 @@ module chip_core #(
     logic signed [31:0] acc_mem [0:255];
     logic signed [7:0]  qmem [0:255];
     logic signed [31:0] scores [0:159];
-    logic signed [31:0] exps [0:159];
-    logic signed [31:0] logits [0:31];
+    // 1W1R softmax exp buffer — `ram_style` steers synth to LUTRAM (see exps_lutram.sv).
+    (* ram_style = "distributed" *) logic signed [31:0] exps_mem [0:159];
+    logic signed [31:0]    logits [0:31];
 
     logic [31:0] embed_mem [0:4095];
     logic [31:0] norm_mem [0:2687];
@@ -549,7 +550,7 @@ module chip_core #(
                     end
                 end
                 S_EXP: begin
-                    exps[i[7:0]] <= exp_now;
+                    exps_mem[i[7:0]] <= exp_now;
                     den <= den + exp_now;
                     // head stays: the next head's dot already advanced it, and
                     // this softmax belongs to that head.
@@ -562,7 +563,7 @@ module chip_core #(
                 end
                 S_MIX0: begin
                     v_raddr <= kv_addr(layer, t, {head, lane});
-                    cdiv_n <= sx64(exps[t]) * sx64(ONE_Q);
+                    cdiv_n <= sx64(exps_mem[t]) * sx64(ONE_Q);
                     cdiv_d <= sx64(den_use);
                     cdiv_round <= 1'b1;
                     cdiv_start <= 1'b1;

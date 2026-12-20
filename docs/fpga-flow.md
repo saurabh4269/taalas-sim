@@ -30,6 +30,10 @@ make fpga-test                            # Verilator of chip_top_fpga, needs ma
 fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PILOT7); RAMB audit on box only
 ```
 
+### Softmax `exps` LUTRAM (ADR-065)
+
+`chip_core` softmax exponentials use `(* ram_style = "distributed" *) exps_mem[0:159]` (1W1R, no reset). Reference pattern: `fpga/rtl/exps_lutram.sv`. **Simulated:** Verilator logit agreement unchanged (`fpga/test_chip.py`, `model/test_rtl_logit_match.py`). **Synthesis/pre-route estimate (Yosys 0.33, isolated module):** 30× `RAM32M`, 342 cells vs **measured** **2720** `FDRE` on full-chip placed `u_core.exps` before this fix (box `chip_placed.json`; full-chip resynth **unverified** from cloud).
+
 ### S0 matched memory (W06, ADR-062)
 
 Aligned family A lives in `fpga/rtl/weight_storage_mem_p.sv` (`weight_storage_bram_aligned_p`, `weight_storage_lutram_p`): packed `N/P` words, one useful register stage, no dummy write and no aligned padding word. Family U is `fpga/rtl/weight_storage_unaligned.sv` (even/odd banks, `Lr=2`). Packing scripts: `fpga/p_storage/memory.py` and `emit.py` (even/odd bank hex, `pilot7_bram_plan.json` is **projected**). `eval/test_weight_storage_p.py` labels functional checks **simulated**. Box `run_storage_width.sh` adds `-DWEIGHT_STORAGE_LUTRAM_COMB_READ` for `dist`. First BRAM mapping gate remains PILOT7 on the box after the Nexys route exits; do not treat cloud Yosys alone as `measured_eda` for RAMB ports.
