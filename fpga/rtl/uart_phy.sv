@@ -2,7 +2,8 @@
 `default_nettype none
 module uart_phy #(
     parameter int CLKS_PER_BIT = 217,
-    parameter int BYTE_TIMEOUT_CYCLES = 500_000 // ~20 ms at 25 MHz (projected)
+    parameter int BYTE_TIMEOUT_CYCLES = 500_000, // ~20 ms at 25 MHz (projected)
+    parameter bit SIM_TX_TAP = 1'b0
 )(
     input  logic clk,
     input  logic rst_n,
@@ -14,8 +15,14 @@ module uart_phy #(
     output logic timeout_pulse,
     input  logic [7:0] tx_data,
     input  logic tx_send,
-    output logic tx_busy
+    output logic tx_busy,
+    output logic sim_tx_valid,
+    output logic [7:0] sim_tx_data,
+    output logic [11:0] sim_tap_count
 );
+    logic [7:0] sim_tap_mem [0:4095];
+    logic [11:0] sim_tap_w;
+    assign sim_tap_count = sim_tap_w;
     localparam int CPB = CLKS_PER_BIT;
     localparam int HLF = CLKS_PER_BIT / 2;
 
@@ -78,11 +85,7 @@ module uart_phy #(
                 R_START: if (rx_cnt == HLF - 1) begin
                     rx_cnt <= '0;
                     rx_bit <= '0;
-                    if (!rx) rx_st <= R_DATA;
-                    else begin
-                        rx_st <= R_IDLE;
-                        frame_err_r <= 1'b1;
-                    end
+                    rx_st <= rx ? R_IDLE : R_DATA;
                 end else rx_cnt <= rx_cnt + 16'd1;
                 R_DATA: if (rx_cnt == CPB - 1) begin
                     rx_cnt <= '0;
@@ -93,9 +96,8 @@ module uart_phy #(
                 R_STOP: if (rx_cnt == CPB - 1) begin
                     rx_data <= rx_sh;
                     rx_valid <= 1'b1;
-                    framing_error <= frame_err_r || !rx;
+                    framing_error <= frame_err_r | rx;
                     rx_st <= R_IDLE;
-                    rx_cnt <= '0;
                 end else rx_cnt <= rx_cnt + 16'd1;
                 default: rx_st <= R_IDLE;
             endcase
@@ -118,7 +120,11 @@ module uart_phy #(
             tx_sh <= '0;
             tx_busy <= 1'b0;
             tx_arm <= 1'b0;
+            sim_tx_valid <= 1'b0;
+            sim_tx_data <= '0;
+            sim_tap_w <= '0;
         end else begin
+            sim_tx_valid <= 1'b0;
             if (tx_send && tx_st == T_IDLE && !tx_busy)
                 tx_arm <= 1'b1;
             case (tx_st)
@@ -151,6 +157,12 @@ module uart_phy #(
                     tx_busy <= 1'b0;
                     tx <= 1'b1;
                     tx_cnt <= '0;
+                    if (SIM_TX_TAP) begin
+                        sim_tap_mem[sim_tap_w] <= tx_sh;
+                        sim_tap_w <= sim_tap_w + 12'd1;
+                        sim_tx_data <= tx_sh;
+                        sim_tx_valid <= 1'b1;
+                    end
                 end else tx_cnt <= tx_cnt + 16'd1;
                 default: tx_st <= T_IDLE;
             endcase

@@ -51,3 +51,5 @@ jobs:
           .venv/bin/python fpga/gen_model.py
           .venv/bin/python eval/test_proj_op.py
           .venv/bin/python eval/test_proj_op_sim.py
+      - name: Protocol v2 UART RTL (simulated)
+        run: .venv/bin/python fpga/test_protocol_v2_uart.py
