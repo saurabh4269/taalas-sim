@@ -47,6 +47,14 @@ Top-level object. Every numeric metric that is not `null` must carry a sibling o
 
 Producer on the **box** (after `runs/fpga/full` is free): `fpga/box_queue/run_storage_width.sh` (20 corners). CI smoke: `fpga/p_storage/synth_smoke.sh lut 1` (Yosys only, `slice_lutx` null). Writer: `fpga/p_storage/write_receipt.py`; validator: `eval/receipts.py` on `main`.
 
+## taalas-experiment-v2 (new runs)
+
+New box corners write `schema_version: "taalas-experiment-v2"` per [S0-experiment-spec.md](S0-experiment-spec.md) §10. Required outcome fields include `route_completed`, `route_legal`, `timing_met`, `failure_class`, and per-stage `stages.synthesis` / `stages.routing` / `stages.timing`. Evidence labels use S0 §0.6 (`measured_eda`, `nextpnr_timed`, `preroute_estimate`, `unverified` — not bare `measured`).
+
+Clock target uses `target_mhz = 1000.0 / period_ns` from a single manifest: `fpga/box_queue/clock_manifest.py` generates per-run `runs/fpga/p_storage_P{P}_{style}/ooc.xdc` from `fpga/constraints/p_storage_ooc.xdc`. nextpnr is invoked with `--timing-allow-fail`, `--placer static`, `--router router2`, and `--seed`.
+
+A legal route with a missed constraint is `failure_class: timing_miss` (raw exit may be nonzero); that is **nextpnr_timed** implementation evidence, not a tooling crash. Legacy `schema_version: 1` files in `results/` remain; `eval/migrate_historical_p_sweep.py --summary` reclassifies them for analysis without fabricating log evidence.
+
 RTL emitter: `fpga/p_storage/emit.py` (LUT6_2 INIT macro 0, const-fold cases, OOC tops). Matched latency: one storage register + one `ternary_mac_p` register (two clocks).
 
 ## Model comparison fields (optional)

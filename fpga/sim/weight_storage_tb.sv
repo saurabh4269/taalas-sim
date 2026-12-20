@@ -42,7 +42,8 @@ module weight_storage_tb #(
         repeat (4) @(posedge clk);
         for (i = 0; i < NVEC; i = i + 1) begin
             rng = {rng[ADDR_W-2:0], rng[ADDR_W-1]} ^ (rng << 3);
-            base_addr = rand_addr(rng);
+            // Primary aligned OP: INIT-P/LOGIC word reads assume base_addr divisible by P.
+            base_addr = (rand_addr(rng) / P) * P;
             @(posedge clk);
             @(posedge clk);
             if (lut_pack !== ref_pack) bad = bad + 1;

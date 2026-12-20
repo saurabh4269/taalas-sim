@@ -28,7 +28,7 @@ make fpga-test                            # Verilator of chip_top_fpga, needs ma
 fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PILOT7); RAMB audit on box only
 ```
 
-### S0 matched memory (W06, ADR-053)
+### S0 matched memory (W06, ADR-062)
 
 Aligned family A lives in `fpga/rtl/weight_storage_mem_p.sv` (`weight_storage_bram_aligned_p`, `weight_storage_lutram_p`): packed `N/P` words, one useful register stage, no dummy write and no aligned padding word. Family U is `fpga/rtl/weight_storage_unaligned.sv` (even/odd banks, `Lr=2`). Packing scripts: `fpga/p_storage/memory.py` and `emit.py` (even/odd bank hex, `pilot7_bram_plan.json` is **projected**). `eval/test_weight_storage_p.py` labels functional checks **simulated**. Box `run_storage_width.sh` adds `-DWEIGHT_STORAGE_LUTRAM_COMB_READ` for `dist`. First BRAM mapping gate remains PILOT7 on the box after the Nexys route exits; do not treat cloud Yosys alone as `measured_eda` for RAMB ports.
 
@@ -123,6 +123,10 @@ LAYERS=2 STAGE=route CLK_NS=40 ROUTER=router1 fpga/run_xc7_box.sh slice
 
 The second `CLK_NS=40` does not rewrite the period. The placed JSON already has it. A 2-layer bitstream would not be the 4-layer result.
 
+## OOC P-storage sweep (box queue)
+
+`fpga/box_queue/run_storage_width.sh` (20 corners: P ∈ {1,8,32,64,128} × {lut,dist,bram,const}) writes `results/p_storage_P{P}_{style}.json`. New runs use `taalas-experiment-v2` ([specs/p-sweep-storage.md](specs/p-sweep-storage.md)): per-run `ooc.xdc` from `fpga/box_queue/clock_manifest.py` (`target_mhz = 1000.0/period_ns`), nextpnr with `--timing-allow-fail`, `--placer static`, `--router router2`, and `--seed`. Receipt writer: `fpga/p_storage/write_receipt.py`; timing/route parser: `fpga/box_queue/route_log.py`. Routed fmax is **nextpnr_timed**, not board-measured. A legal route that misses the constraint is `timing_miss`, not `tooling_failure`.
+
 ## Packing study, after the full route
 
 `fpga/pack_study/run_study.sh` exits immediately if a Yosys or nextpnr process still has `runs/fpga/full` in its command line. It does not write that directory. The four-cell result is already in `results/pack_study.json`: both I5 ties pack to SLICE_LUTX 10. The remaining modes, in order, once the route has exited:
@@ -138,3 +142,16 @@ fpga/pack_study/run_study.sh chip
 ## Queue after that route
 
 The ordered commands, including the latency-matched ROM comparison, the divider × I5 matrix, the one-knob layer runs, the real `b0_gate` ECP5 projection, the divided board clock, and the one-macro SKY130 probe, are in [box-run-queue.md](box-run-queue.md). They are not started while `runs/fpga/full` is in use.
+
+## Vivado cross-check (S0 E12, external host only)
+
+The open-tool primary flow stays Yosys plus nextpnr. A **manifest-driven** Vivado implementation path lives under `fpga/vivado/` for independent cross-checks (S0 E12/E22/E24). It is **not** installed on the build box.
+
+| Artifact | Role |
+|---|---|
+| `fpga/vivado/s0_manifest.py` | Projected E12 inventory (**182** native configs, **569** primary external attempts with strategies/smoke/netlist) |
+| `fpga/vivado/run_manifest.tcl` | Synth, impl, `open_run`, reports; bitstream gated |
+| `fpga/vivado/generate_manifests.py` | Write manifests and partition indices |
+| `eval/test_s0_vivado.py` | Static tests (no Vivado execution) |
+
+Primary part is `xc7a200tsbg484-1`. The old `p_storage_ooc.tcl` FBG676 default is withdrawn. Host qualification and commands: [vivado-host.md](vivado-host.md). Until a run completes on an authorized host, all Vivado timing and utilization numbers remain **unverified**.

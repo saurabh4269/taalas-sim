@@ -1,20 +1,18 @@
-# Vivado batch fallback for Nexys Video when openXC7 chipdb is unavailable.
-set repo [file normalize [file dirname [info script]]/../..]
-set part xc7a200tsbg484-1
-set top chip_top_nexys_video
+# Nexys Video integrated model — manifest-driven Vivado flow (S0 E12).
+# Do not glob fpga/rtl; the simulation ROM weight_rom_mem.sv is excluded.
+#
+# External host:
+#   python3 fpga/vivado/generate_manifests.py write-integrated runs/vivado/manifest_integrated.json
+#   vivado -mode batch -source fpga/vivado/run_manifest.tcl -tclargs runs/vivado/manifest_integrated.json
+#
+# Legacy one-liner (writes manifest then runs):
+#   vivado -mode batch -source fpga/vivado/nexys_video.tcl
 
-create_project -force nexys_video $repo/runs/fpga/nexys_video_vivado -part $part
-set_property board_part digilentinc.com:nexys_video:part0:1.1 [current_project]
-add_files [glob $repo/fpga/rtl/*.sv]
-add_files $repo/fpga/rtl/q16_funcs.svh
-add_files -fileset constrs_1 $repo/fpga/constraints/nexys_video.xdc
-set_property top $top [current_fileset]
-update_compile_order -fileset sources_1
-launch_runs synth_1 -jobs 4
-wait_on_run synth_1
-if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
-  launch_runs impl_1 -to_step write_bitstream -jobs 4
-  wait_on_run impl_1
+set repo [file normalize [file dirname [info script]]/../..]
+set manifest [file join $repo runs vivado manifest_integrated_nexys.json]
+file mkdir [file dirname $manifest]
+if {![file exists $manifest]} {
+  exec python3 [file join $repo fpga vivado generate_manifests.py] write-integrated $manifest >&@stdout
 }
-report_timing_summary -file $repo/runs/fpga/nexys_video_vivado/timing.rpt
-write_bitstream -force $repo/runs/fpga/nexys_video_vivado/nexys_video.bit
+set argv [list $manifest]
+source [file join $repo fpga/vivado/run_manifest.tcl]

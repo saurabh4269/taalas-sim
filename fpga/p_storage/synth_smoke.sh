@@ -51,8 +51,9 @@ read_verilog -lib +/xilinx/cells_sim.v
 $READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLICE $DIST_DEF \\
   fpga/rtl/lut6_trit_cell.sv \\
   fpga/rtl/ternary_mac_p.sv \\
+  fpga/rtl/weight_unit_p.sv \\
   fpga/rtl/weight_storage_mem_p.sv \\
-  fpga/gen/p_storage/weight_lut_macro0.sv \\
+  fpga/gen/p_storage/weight_lut_read_P8.sv \\
   fpga/gen/p_storage/weight_const_fold_P${P}.sv \\
   fpga/gen/p_storage/top_${STYLE}_P${P}.sv
 hierarchy -check -top ${TOP}
