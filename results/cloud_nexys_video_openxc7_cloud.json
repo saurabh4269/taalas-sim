@@ -1,0 +1,96 @@
+{
+  "schema": "taalas-fpga-receipt-v1",
+  "evidence_label": "measured_eda",
+  "design": "chip_top_nexys_video",
+  "board": "Digilent Nexys Video",
+  "part": "xc7a200tsbg484-1",
+  "commit": "1c9e666ce35760df9cc76a208a8e026c9be14590",
+  "host": "cursor_cloud_vm",
+  "toolchain": {
+    "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, nixpkgs)",
+    "nextpnr": "nextpnr-himbaechel 1.0.0 (nextpnr-xilinx shim)",
+    "chipdb": "xc7a200tsbg484.bin (nix store, 59 MiB symlink)",
+    "note": "Installed via fpga/cloud_nexys_toolchain_install.sh; 8 GiB swap enabled at /home/ubuntu/taalas-ws/swapfile"
+  },
+  "top_parameters": {
+    "USE_PROTOCOL_V2": 0,
+    "comment": "chparam before hierarchy; legacy uart_axis_rearm (protocol v2 not in lean file list)"
+  },
+  "init_gate": {
+    "weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+    "lut6_2_cells": 20480,
+    "match": true,
+    "sources": ["fpga/gen/weight_rom_lut.sv", "runs/cloud_nexys_video/chip.json"]
+  },
+  "synthesis_pre_route": {
+    "label": "synthesis/pre-route (Yosys stat, not nextpnr-timed)",
+    "wall_s": 127,
+    "peak_rss_mib": 1826,
+    "cells": {
+      "LUT6_2": 20480,
+      "LUT6": 32625,
+      "LUT_total_primitive": 63370,
+      "FDRE": 53310,
+      "FDCE": 1330,
+      "RAMB36E1": 164,
+      "RAMB18E1": 13,
+      "RAM32M": 0,
+      "DRAM_LUTRAM": 0,
+      "DSP48E1": 59,
+      "MMCME2_BASE": 1
+    },
+    "exps_mem_lutram": {
+      "intent": "ADR-065 distributed RAM on exps_mem",
+      "observed": "Yosys replaced exps_mem with registers; 0 RAM32M/DRAM in final json",
+      "exps_ff_cells_in_chip_core": "unverified_by_name",
+      "note": "Does not match PR #55 headline ~1,915 FF / LUTRAM pre-route estimate; full-chip resynth on cloud measured 53310 FDRE before route"
+    }
+  },
+  "placement_nextpnr_timed_pre_route": {
+    "label": "nextpnr-timed (post-place, pre-route estimate — not board-measured)",
+    "wall_s": 1820,
+    "peak_rss_mib": 2743,
+    "placer": "static",
+    "utilisation": {
+      "SLICE_LUTX": "93064/134600 (69%)",
+      "SLICE_FFX": "54646/269200 (20%)",
+      "CARRY4": "1424/33650 (4%)",
+      "DSP48E1": "59/740 (7%)",
+      "RAMB36E1": "164/365 (44%)",
+      "RAMB18E1": "13/730 (1%)",
+      "DRAM": "0 (no LUTRAM packed)"
+    },
+    "fmax_mhz": {
+      "core_clk": {
+        "nextpnr_timed_mhz": 32.09,
+        "constraint_mhz": 25.0,
+        "timing": "PASS at 25 MHz (nextpnr-timed, not board-measured)"
+      }
+    }
+  },
+  "route_and_bitstream": {
+    "status": "in_progress",
+    "router": "router2",
+    "started_utc": "2026-12-20T15:12:44Z",
+    "last_log": {
+      "iteration": 2,
+      "overuse": 97157,
+      "note": "router2 iteration 1 wall time exceeded 1h; iteration 2 in flight when receipt was written"
+    },
+    "routed_fmax_mhz": null,
+    "artifacts_expected": {
+      "dir": "runs/cloud_nexys_video",
+      "chip_placed_json": "present_204MiB",
+      "chip_routed_json": "pending",
+      "chip_fasm": "pending",
+      "chip_bit": "pending"
+    },
+    "monitor": "tmux session nexys-pnr on cloud VM; log /home/ubuntu/taalas-ws/nexys-pnr.log"
+  },
+  "scripts": [
+    "fpga/cloud_nexys_toolchain_install.sh",
+    "fpga/cloud_nexys_full_flow.sh",
+    "fpga/cloud_nexys_pnr_only.sh"
+  ]
+}

@@ -60,7 +60,11 @@ if [ ! -f "$ROM" ]; then
 fi
 if [ "$STAGE" = place ] || [ ! -f "$OUT/chip.json" ]; then
 {
+  XTRA="$(dirname "$CELLS")/cells_xtra.v"
   echo "read_verilog -lib $CELLS"
+  if [ -f "$XTRA" ]; then
+    echo "read_verilog -lib $XTRA"
+  fi
   # Last source file must not end with a backslash: otherwise the next
   # command (hierarchy) is folded into read_verilog and Yosys errors
   # "Found option, expected arguments" in under a second.
@@ -72,8 +76,12 @@ read_verilog -I $ROOT/fpga/rtl -I $ROOT/fpga/gen -sv \
   $ROOT/fpga/rtl/uart_axis_rearm.sv \
   $ROOT/fpga/rtl/board_clk_div.sv \
   $ROOT/fpga/rtl/chip_core.sv \
+  $ROOT/fpga/rtl/nexys_clk_shell.sv \
+  $ROOT/fpga/rtl/nexys_reset_ctrl.sv \
+  $ROOT/fpga/rtl/reset_sync.sv \
   $ROOT/fpga/rtl/chip_top_nexys_video.sv \
   $ROM
+chparam -set USE_PROTOCOL_V2 0 chip_top_nexys_video
 hierarchy -check -top chip_top_nexys_video
 # Yosys 0.71 synth_xilinx always runs abc9 in map_luts (there is no
 # -noabc9). The 852315 run was killed at 9 GiB in 11.47 ABC9 while it
