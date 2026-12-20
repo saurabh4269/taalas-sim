@@ -13,10 +13,14 @@ module weight_free_read_p #(
     logic [15:0] lfsr;
     integer k;
 
+    logic [15:0] addr_mix;
+    always_comb
+        addr_mix = {{(16 - ADDR_W) {1'b0}}, base_addr};
+
     always_ff @(posedge clk) begin
         lfsr <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
         if (base_addr != '0)
-            lfsr <= lfsr ^ base_addr[15:0] ^ SEED;
+            lfsr <= lfsr ^ addr_mix ^ SEED;
     end
 
     always_ff @(posedge clk) begin

@@ -28,6 +28,8 @@ fpga/run_xc7_box.sh slice                 # 1 layer (80 macros); LAYERS=2 for 16
 fpga/run_box_builds.sh                    # driver: install, then pack (not place)
 make fpga-test                            # Verilator of chip_top_fpga, needs make compile
 fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PILOT7); RAMB audit on box only
+fpga/p_storage/pilot7_summary.py          # aggregate PILOT7 OOC receipts → results/pilot7_p8_ooc_summary.json
+fpga/p_storage/write_synth_ys.py          # per-family Yosys script writer for run_storage_width.sh
 ```
 
 ### Softmax `exps` LUTRAM (ADR-065)

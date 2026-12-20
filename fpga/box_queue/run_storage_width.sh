@@ -97,25 +97,22 @@ for P in "${P_LIST[@]}"; do
       SLANG_TOP=""
     fi
     printf '`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%s.hex"\n' "$P" > "$OUT/word_hex.svh"
-    DIST_DEF=""
-    if [ "$STYLE" = dist ]; then
-      DIST_DEF="-DWEIGHT_STORAGE_LUTRAM_COMB_READ"
+    WORD_HEX_INC=""
+    case "$STYLE" in
+      bram|dist) WORD_HEX_INC="$OUT" ;;
+    esac
+    WH_INC_ARGS=()
+    if [ -n "$WORD_HEX_INC" ]; then
+      WH_INC_ARGS=(--word-hex-inc "$WORD_HEX_INC")
     fi
-    cat >"$OUT/synth.ys" <<YS
-read_verilog -lib +/xilinx/cells_sim.v
-$READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLICE -DWEIGHT_STORAGE_USE_GEN_LUT $DIST_DEF \\
-  fpga/rtl/lut6_trit_cell.sv \\
-  fpga/rtl/ternary_mac_p.sv \\
-  fpga/rtl/weight_unit_p.sv \\
-  fpga/rtl/weight_storage_mem_p.sv \\
-  fpga/gen/p_storage/weight_lut_read_P${P}.sv \\
-  fpga/gen/p_storage/weight_const_fold_P${P}.sv \\
-  fpga/gen/p_storage/top_${STYLE}_P${P}.sv
-hierarchy -check -top ${TOP}
-synth_xilinx -flatten -abc9 -family xc7
-write_json -noscopeinfo $OUT/netlist.json
-stat -json
-YS
+    "$PYTHON" fpga/p_storage/write_synth_ys.py \
+        --style "$STYLE" \
+        --p "$P" \
+        --out "$OUT/synth.ys" \
+        --read-cmd "$READ_CMD" \
+        --slang-top "$SLANG_TOP" \
+        --top "$TOP" \
+        "${WH_INC_ARGS[@]}"
     echo "=== synth ${TAG} (target ${FREQ_MHZ} MHz, seed ${IMPLEMENTATION_SEED}) ==="
     set +e
     MEMCAP_STAMP="$OUT/memory_cap" "${MEMCAP[@]}" \
@@ -165,7 +162,14 @@ YS
     if [ "$OVER" != "null" ] && [ -n "$OVER" ]; then
       WO_ARGS=(--wire-overuse "$OVER")
     fi
+    set +e
     write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$NPR" "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
+    WRC=$?
+    set -e
+    if [ "$WRC" -ne 0 ]; then
+      echo "write_receipt exit $WRC for ${TAG}" >&2
+      exit "$WRC"
+    fi
   done
 done
 echo "p_storage sweep done"
