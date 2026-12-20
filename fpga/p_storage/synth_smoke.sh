@@ -32,7 +32,9 @@ if command -v yosys >/dev/null 2>&1 && yosys -q -p "help read_slang" >/dev/null 
   READ_CMD="read_slang"
 fi
 "$PYTHON" fpga/p_storage/emit.py --p "$P" --styles "$STYLE"
-OUT="runs/fpga/p_storage_smoke_${STYLE}_P${P}"
+SMOKE_SEED=${SMOKE_SEED:-1}
+SMOKE_ATTEMPT=${SMOKE_ATTEMPT:-smoke}
+OUT=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import run_dir; from pathlib import Path; print(run_dir(Path('$ROOT'), p=$P, style='$STYLE', seed=$SMOKE_SEED, attempt='$SMOKE_ATTEMPT'))")
 mkdir -p "$OUT"
 TOP="p_storage_${STYLE}_P${P}"
 LOG="$OUT/yosys.log"
@@ -68,13 +70,17 @@ set +e
 /usr/bin/time -o "$OUT/time.txt" yosys -l "$LOG" -s "$OUT/synth.ys" >"$OUT/stdout.log" 2>&1
 RC=$?
 set -e
-DEST="results/p_storage_smoke_${STYLE}_P${P}.json"
+DEST=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import receipt_path; from pathlib import Path; print(receipt_path(Path('$ROOT'), p=$P, style='$STYLE', seed=$SMOKE_SEED, attempt='$SMOKE_ATTEMPT'))")
 "$PYTHON" fpga/p_storage/write_receipt.py \
   --out-dir "$OUT" \
   --dest "$DEST" \
   --style "$STYLE" \
   --p "$P" \
-  --routed false \
-  --exit-code "$RC"
+  --period-ns 10 \
+  --implementation-seed "$SMOKE_SEED" \
+  --image-id "${S0_IMAGE_ID:-PILOT7}" \
+  --partition "${S0_PARTITION:-development}" \
+  --synth-exit "$RC" \
+  --nextpnr-exit "$RC"
 echo "wrote $DEST (exit $RC)"
 exit "$RC"

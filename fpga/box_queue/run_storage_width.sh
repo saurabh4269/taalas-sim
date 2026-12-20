@@ -13,6 +13,10 @@ PYTHON=${PYTHON:-python3}
 MEMCAP_KIB=${MEMCAP_KIB:-9437184}  # 9 GiB
 MEMCAP=("$ROOT/fpga/box_queue/run_memcap.sh" "$MEMCAP_KIB")
 IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-1}
+IMPLEMENTATION_ATTEMPT=${IMPLEMENTATION_ATTEMPT:-1}
+S0_IMAGE_ID=${S0_IMAGE_ID:-M0}
+S0_PARTITION=${S0_PARTITION:-development}
+S0_EXPERIMENT_ID=${S0_EXPERIMENT_ID:-E01}
 CLK_NS=${CLK_NS:-10}
 # Prerequisite for WEIGHT_STORAGE_SLICE: first 2048 words of weights.hex.
 mkdir -p runs/fpga
@@ -57,13 +61,17 @@ write_receipt() {
   elif [ "$nextpnr_rc" -eq 152 ] || [ "$synth_rc" -eq 152 ]; then
     extra+=(--failure-class memory_cap)
   fi
+  receipt_dest=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import receipt_path; from pathlib import Path; print(receipt_path(Path('$ROOT'), p=$p, style='$style', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
   "$PYTHON" fpga/p_storage/write_receipt.py \
     --out-dir "$out" \
-    --dest "results/p_storage_P${p}_${style}.json" \
+    --dest "$receipt_dest" \
     --style "$style" \
     --p "$p" \
     --period-ns "$CLK_NS" \
     --implementation-seed "$IMPLEMENTATION_SEED" \
+    --image-id "$S0_IMAGE_ID" \
+    --partition "$S0_PARTITION" \
+    --experiment-id "$S0_EXPERIMENT_ID" \
     --synth-exit "$synth_rc" \
     --nextpnr-exit "$nextpnr_rc" \
     "${extra[@]}"
@@ -72,7 +80,7 @@ write_receipt() {
 for P in "${P_LIST[@]}"; do
   for STYLE in "${STYLE_LIST[@]}"; do
     TAG="P${P}_${STYLE}"
-    OUT="runs/fpga/p_storage_${TAG}"
+    OUT=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import run_dir; from pathlib import Path; print(run_dir(Path('$ROOT'), p=$P, style='$STYLE', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
     mkdir -p "$OUT"
     rm -f "$OUT/memory_cap"
     "$PYTHON" fpga/box_queue/clock_manifest.py \
