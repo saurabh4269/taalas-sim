@@ -1,0 +1,134 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "index_kind": "e24_model_transfer",
+  "evidence_label": "projected",
+  "count": 18,
+  "configurations": [
+    {
+      "experiment_id": "E24",
+      "model_dim": "64",
+      "training_seed": "42",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "64",
+      "training_seed": "42",
+      "p": "32",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "64",
+      "training_seed": "43",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "64",
+      "training_seed": "43",
+      "p": "32",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "64",
+      "training_seed": "44",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "64",
+      "training_seed": "44",
+      "p": "32",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "128",
+      "training_seed": "42",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "128",
+      "training_seed": "42",
+      "p": "32",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "128",
+      "training_seed": "43",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "128",
+      "training_seed": "43",
+      "p": "32",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "128",
+      "training_seed": "44",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "128",
+      "training_seed": "44",
+      "p": "32",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "192",
+      "training_seed": "42",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "192",
+      "training_seed": "42",
+      "p": "32",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "192",
+      "training_seed": "43",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "192",
+      "training_seed": "43",
+      "p": "32",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "192",
+      "training_seed": "44",
+      "p": "8",
+      "partition": "holdout_model"
+    },
+    {
+      "experiment_id": "E24",
+      "model_dim": "192",
+      "training_seed": "44",
+      "p": "32",
+      "partition": "holdout_model"
+    }
+  ]
+}

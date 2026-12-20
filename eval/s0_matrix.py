@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""S0 planned matrix and partition vocabulary (§7.1, §7.4) — configuration generation only."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass
+from typing import Any, Iterator
+
+from eval.receipts import PARTITIONS
+
+WIDTHS_PILOT = (1, 8, 32, 64, 128)
+WIDTHS_PRIMARY = (1, 2, 4, 8, 16, 32, 64, 128)
+WIDTHS_CALIBRATION = (1, 8, 32, 64, 128)
+WIDTHS_HOLDOUT = (2, 4, 16)
+IMPLEMENTATION_SEEDS = (1, 2, 3)
+STORAGE_O5 = ("init_p", "init_s", "logic", "lutram", "bram")
+STORAGE_C6 = STORAGE_O5 + ("const",)
+P_SWEEP_LEGACY_STYLES = ("lut", "dist", "bram", "const")
+
+
+@dataclass(frozen=True)
+class MatrixConfiguration:
+    study: str
+    image_id: str
+    read_parallelism_p: int
+    storage_family: str
+    schedule: str
+    partition: str
+    clock_cohort: str
+    experiment_id: str
+    configuration_id: str
+    fit_eligible: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _legacy_p_sweep_configurations() -> Iterator[MatrixConfiguration]:
+    for p in WIDTHS_PILOT:
+        for style in P_SWEEP_LEGACY_STYLES:
+            cid = f"p_sweep_ooc_P{p}_{style}"
+            yield MatrixConfiguration(
+                study="legacy_p_sweep_ooc",
+                image_id="M0",
+                read_parallelism_p=p,
+                storage_family=style,
+                schedule="OP",
+                partition="historical",
+                clock_cohort="OOC_100MHz",
+                experiment_id="E01",
+                configuration_id=cid,
+                fit_eligible=False,
+            )
+
+
+def _pilot_configurations() -> Iterator[MatrixConfiguration]:
+    for p in WIDTHS_PILOT:
+        for fam in STORAGE_C6:
+            cid = f"PILOT7_OP_{fam}_P{p}"
+            yield MatrixConfiguration(
+                study="engineering_pilot",
+                image_id="PILOT7",
+                read_parallelism_p=p,
+                storage_family=fam,
+                schedule="OP",
+                partition="development",
+                clock_cohort="OOC_100MHz",
+                experiment_id="E01",
+                configuration_id=cid,
+                fit_eligible=False,
+            )
+
+
+def _calibration_configurations() -> Iterator[MatrixConfiguration]:
+    for image in ("T2", "T16"):
+        for p in WIDTHS_CALIBRATION:
+            for fam in STORAGE_O5:
+                cid = f"{image}_OP_{fam}_P{p}"
+                yield MatrixConfiguration(
+                    study="primary_calibration",
+                    image_id=image,
+                    read_parallelism_p=p,
+                    storage_family=fam,
+                    schedule="OP",
+                    partition="calibration",
+                    clock_cohort="OOC_100MHz",
+                    experiment_id="E01",
+                    configuration_id=cid,
+                    fit_eligible=True,
+                )
+
+
+def _holdout_width_configurations() -> Iterator[MatrixConfiguration]:
+    for image in ("T2", "T16"):
+        for p in WIDTHS_HOLDOUT:
+            for fam in STORAGE_O5:
+                cid = f"{image}_OP_{fam}_P{p}"
+                yield MatrixConfiguration(
+                    study="holdout_width",
+                    image_id=image,
+                    read_parallelism_p=p,
+                    storage_family=fam,
+                    schedule="OP",
+                    partition="holdout_width",
+                    clock_cohort="OOC_100MHz",
+                    experiment_id="E01",
+                    configuration_id=cid,
+                    fit_eligible=False,
+                )
+
+
+def planned_matrix(*, include_legacy: bool = True) -> list[dict[str, Any]]:
+    configs: list[MatrixConfiguration] = []
+    if include_legacy:
+        configs.extend(_legacy_p_sweep_configurations())
+    configs.extend(_pilot_configurations())
+    configs.extend(_calibration_configurations())
+    configs.extend(_holdout_width_configurations())
+    return [c.to_dict() for c in configs]
+
+
+def partition_manifest() -> dict[str, Any]:
+    return {
+        "schema_version": "s0-partition-manifest-v1",
+        "partitions": list(PARTITIONS),
+        "implementation_seeds": list(IMPLEMENTATION_SEEDS),
+        "notes": "Projected configuration counts; not executed attempts.",
+    }
+
+
+def main() -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-legacy", action="store_true")
+    args = ap.parse_args()
+    doc = {
+        "partition_manifest": partition_manifest(),
+        "configurations": planned_matrix(include_legacy=not args.no_legacy),
+    }
+    print(json.dumps(doc, indent=2))
+
+
+if __name__ == "__main__":
+    main()
