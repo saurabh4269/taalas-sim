@@ -44,8 +44,8 @@ def _ensure_slice() -> None:
 def _emit_assets() -> None:
     if shutil.which("verilator") is None:
         return
-    macro = ROOT / "fpga" / "gen" / "p_storage" / "weight_lut_macro0.sv"
-    if macro.is_file():
+    init_p = ROOT / "fpga" / "gen" / "p_storage" / "weight_init_p_P8.sv"
+    if init_p.is_file():
         return
     subprocess.run(
         [sys.executable, str(ROOT / "fpga" / "p_storage" / "emit.py")],
@@ -162,12 +162,27 @@ def run_stream_full(p: int, act_w: int, schedule_ip: int, seed: int) -> None:
     _run_tb("weight_unit_tb", sv, defs, SIM / "weight_unit_harness.cpp")
 
 
+def run_lut_init_roundtrip() -> None:
+    """Generated INIT-P must be word-packed (64 leaves at P=8), not per-lane macro replicas."""
+    macro = ROOT / "fpga" / "gen" / "p_storage" / "weight_init_p_P8.sv"
+    if not macro.is_file():
+        raise SystemExit("missing generated INIT-P; run emit.py")
+    text = macro.read_text()
+    if "lut6_trit_cell" not in text or "weight_init_p_read_p" not in text:
+        raise SystemExit("INIT-P file malformed")
+    if text.count("lut6_trit_cell") != 64:
+        raise SystemExit(f"expected 64 lut cells at P=8, got {text.count('lut6_trit_cell')}")
+    if "weight_lut_macro_0" in text:
+        raise SystemExit("replicated narrow-reader macro must not be emitted")
+
+
 def main() -> None:
     if shutil.which("verilator") is None:
         print("skip weight_storage_p (no verilator)")
         return
     _link_slice()
     _emit_assets()
+    run_lut_init_roundtrip()
     full = os.environ.get("WEIGHT_STORAGE_FULL", "").lower() in {"1", "true", "yes"}
     n_random = N_RANDOM_FULL if full else N_RANDOM_QUICK
 

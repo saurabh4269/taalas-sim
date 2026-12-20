@@ -27,7 +27,7 @@ Aligned trit-linear addresses: legal `req_addr` satisfies `req_addr + P - 1 < DE
 
 ## Generated OOC wrapper
 
-`fpga/p_storage/emit.py` still instantiates the pre-W04 `ternary_mac_p` port list. Brief D owns updating the wrapper to drive the new `weight_unit_p` transaction ports.
+`fpga/p_storage/emit.py` emits OOC tops (`p_storage_{style}_P{P}`) that exercise **`weight_unit_p`** req/rsp ports (Brief D/W05). Sweep styles `lut|dist|bram|const` map to the `STYLE` parameter (0–3). INIT-S / `logic_inferred` experiment arms are emitted separately and are not yet selected through `weight_unit_p` in the box sweep.
 
 ## Regression
 
