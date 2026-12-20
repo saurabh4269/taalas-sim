@@ -52,24 +52,60 @@ def _is_weight_rom_module(name: str) -> bool:
     return name == "weight_rom" or name.startswith("wmacro_")
 
 
-def inits_from_nextpnr_json(path: Path) -> list[int]:
-    doc = json.loads(path.read_text())
-    inits: list[int] = []
+_ROM_LUT_CELL_RE = re.compile(r"(?:^|\.)(u\d{2})$")
+_MACRO_PATH_RE = re.compile(r"(?:wmacro_|\.u_)(\d{3})")
+
+
+def _rom_sort_key(mod_name: str, cell_name: str) -> tuple[int, int, str, str]:
+    macro = 9999
+    lut = 99
+    ctx = f"{mod_name}.{cell_name}"
+    m = _MACRO_PATH_RE.search(ctx)
+    if m:
+        macro = int(m.group(1))
+    if _is_weight_rom_module(mod_name) and mod_name.startswith("wmacro_"):
+        macro = int(mod_name.split("_", 1)[1])
+    m = _ROM_LUT_CELL_RE.search(cell_name) or _ROM_LUT_CELL_RE.search(ctx)
+    if m:
+        lut = int(m.group(1).lstrip("u"))
+    return (macro, lut, mod_name, cell_name)
+
+
+def _is_weight_rom_lut_cell(mod_name: str, cell_name: str, ctype: str) -> bool:
+    if "LUT6_2" not in ctype:
+        return False
+    if _is_weight_rom_module(mod_name):
+        return _ROM_LUT_CELL_RE.search(cell_name) is not None
+    ctx = f"{mod_name}.{cell_name}"
+    if "weight_rom" not in ctx and "wmacro_" not in ctx and ".u_" not in ctx:
+        return False
+    return _ROM_LUT_CELL_RE.search(cell_name) is not None or _ROM_LUT_CELL_RE.search(ctx) is not None
+
+
+def _collect_rom_inits(doc: dict) -> list[tuple[tuple[int, int, str, str], int]]:
+    found: list[tuple[tuple[int, int, str, str], int]] = []
     for mod_name, mod in doc.get("modules", {}).items():
-        if not _is_weight_rom_module(str(mod_name)):
-            continue
-        for cell in mod.get("cells", {}).values():
+        mod_s = str(mod_name)
+        for cell_name, cell in mod.get("cells", {}).items():
+            cell_s = str(cell_name)
             ctype = str(cell.get("type", ""))
-            if "LUT6_2" not in ctype:
+            if not _is_weight_rom_lut_cell(mod_s, cell_s, ctype):
                 continue
             params = cell.get("parameters") or cell.get("attributes") or {}
             init = _parse_init_value(params.get("INIT"))
             if init is None:
                 continue
-            inits.append(init)
-    if not inits:
+            found.append((_rom_sort_key(mod_s, cell_s), init))
+    return found
+
+
+def inits_from_nextpnr_json(path: Path) -> list[int]:
+    doc = json.loads(path.read_text())
+    found = _collect_rom_inits(doc)
+    if not found:
         raise SystemExit(f"no LUT INIT parameters in {path}")
-    return inits
+    found.sort(key=lambda pair: pair[0])
+    return [init for _, init in found]
 
 
 def flat_trits_from_inits(inits: list[int]) -> list[int]:
