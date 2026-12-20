@@ -121,10 +121,18 @@ def planned_matrix(*, include_legacy: bool = True) -> list[dict[str, Any]]:
 
 
 def partition_manifest() -> dict[str, Any]:
+    from fpga.p_storage.memory import PILOT7_N, pilot7_digest
+
     return {
         "schema_version": "s0-partition-manifest-v1",
         "partitions": list(PARTITIONS),
         "implementation_seeds": list(IMPLEMENTATION_SEEDS),
+        "pilot7": {
+            "image_id": "PILOT7",
+            "n_trits": PILOT7_N,
+            "generation_seed": 7,
+            "sha256": pilot7_digest(),
+        },
         "notes": "Projected configuration counts; not executed attempts.",
     }
 

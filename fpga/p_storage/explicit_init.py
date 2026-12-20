@@ -263,6 +263,69 @@ def emit_logic_inferred_sv(coeffs: list[int], p: int, n_trits: int, *, depth_lab
     return "\n".join(lines)
 
 
+def emit_trit_linear_word_wrapper(
+    inner: str,
+    p: int,
+    n_trits: int,
+    *,
+    module: str,
+    read_mod: str,
+    depth_label: str = "DEPTH",
+) -> str:
+    """Trit-linear reader: two packed words + shift (matches weight_storage_legacy_p semantics)."""
+    dw = word_depth(n_trits, p)
+    aw = addr_width(dw)
+    addr_w = max(aw, 11)
+    lines = [
+        "`default_nettype none",
+        f"// Trit-linear wrapper over aligned word reader ({read_mod}), P={p}.",
+        f"module {module} #(",
+        "  parameter int P = 1,",
+        f"  parameter int {depth_label} = {n_trits},",
+        f"  parameter int ADDR_W = {addr_w}",
+        ") (",
+        "  input  wire             clk,",
+        "  input  wire [ADDR_W-1:0] base_addr,",
+        "  output logic [2*P-1:0] trit_pack",
+        ");",
+        f"  localparam int WORD_AW = {aw};",
+        "  logic [2*P-1:0] pack_comb;",
+        "  logic [ADDR_W-1:0] word0, word1;",
+        "  integer sh;",
+    ]
+    if p == 1:
+        lines += [
+            "  assign word0 = base_addr;",
+            "  assign word1 = '0;",
+            "  assign sh = 0;",
+        ]
+    else:
+        lines += [
+            "  assign word0 = base_addr / P;",
+            "  assign word1 = word0 + 1'b1;",
+            f"  assign sh = integer'(base_addr %{p}) * 2;",
+        ]
+    lines += [
+        f"  wire [WORD_AW-1:0] wa0 = word0[WORD_AW-1:0];",
+        f"  wire [WORD_AW-1:0] wa1 = word1[WORD_AW-1:0];",
+        f"  logic [2*P-1:0] tr0, tr1;",
+        f"  {read_mod} #(.P(P), .{depth_label}({depth_label}), .ADDR_W(WORD_AW)) u_w0 (",
+        "    .clk(clk), .word_addr(wa0), .trit_pack(tr0)",
+        "  );",
+        f"  {read_mod} #(.P(P), .{depth_label}({depth_label}), .ADDR_W(WORD_AW)) u_w1 (",
+        "    .clk(clk), .word_addr(wa1), .trit_pack(tr1)",
+        "  );",
+        "  always_comb",
+        "    pack_comb = (P == 1) ? tr0[2*P-1:0] : ({tr1, tr0} >> sh)[2*P-1:0];",
+        "  always_ff @(posedge clk)",
+        "    trit_pack <= pack_comb;",
+        "endmodule",
+        "`default_nettype wire",
+        "",
+    ]
+    return inner + "\n" + "\n".join(lines)
+
+
 def emit_legacy_trit_addr_wrapper(
     inner: str,
     p: int,
@@ -271,30 +334,10 @@ def emit_legacy_trit_addr_wrapper(
     module: str,
     read_mod: str,
 ) -> str:
-    """Wrap aligned word reader for legacy trit-base addr (macro slice uses aligned trit bases)."""
-    aw = addr_width(word_depth(n_trits, p))
-    lines = [
-        "`default_nettype none",
-        f"// Legacy trit-base port; aligns to word_addr = base_addr / P (primary OP aligned).",
-        f"module {module} #(",
-        "  parameter int P = 1,",
-        f"  parameter int DEPTH = {n_trits},",
-        f"  parameter int ADDR_W = {max(aw, 11)}",
-        ") (",
-        "  input  wire             clk,",
-        "  input  wire [ADDR_W-1:0] base_addr,",
-        "  output logic [2*P-1:0] trit_pack",
-        ");",
-        f"  wire [{aw - 1}:0] word_addr;",
-        "  assign word_addr = base_addr / P;",
-        f"  {read_mod} #(.P(P)) u_core (",
-        "    .clk(clk), .word_addr(word_addr), .trit_pack(trit_pack)",
-        "  );",
-        "endmodule",
-        "`default_nettype wire",
-        "",
-    ]
-    return inner + "\n" + "\n".join(lines)
+    """Alias for matched trit-linear addressing across OOC families."""
+    return emit_trit_linear_word_wrapper(
+        inner, p, n_trits, module=module, read_mod=read_mod, depth_label="DEPTH"
+    )
 
 
 def write_text(path: Path, text: str) -> None:
