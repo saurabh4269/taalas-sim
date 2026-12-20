@@ -1,6 +1,6 @@
 # Bibliography audit (`paper/refs.bib`)
 
-**Last updated:** 2026-12-12 (Brief I, publication plan §7 / W14). Metadata checked against arXiv abstract pages, Crossref DOI lookups, patent/product URLs, and GitHub repository home pages. External HC1 throughput figures remain author- or press-reported, not measurements from this repository.
+**Last updated:** 2026-12-12 (Brief I2, FCCM W14 / E16). Metadata checked against arXiv abstract pages, Crossref DOI lookups, patent/product URLs, and GitHub repository home pages. External HC1 throughput figures remain author- or press-reported, not measurements from this repository. Full comparison matrix: [prior-work-matrix.md](prior-work-matrix.md).
 
 | BibTeX key | Primary source | Status |
 |------------|----------------|--------|
@@ -39,10 +39,15 @@
 | `gategpt` | https://github.com/fguzman82/gateGPT | **verified** (repository metadata; no peer-reviewed paper) |
 | `zybogpt` | https://github.com/mpai17/ZyboGPT | **verified** (repository metadata) |
 | `bakedweights` | https://github.com/Geometrically/baked-weights | **verified** (repository metadata) |
+| `finnr` | https://doi.org/10.1145/3242897 | **added** (TRETS 2018) |
+| `fixynn` | https://arxiv.org/abs/1902.11128 | **added** (SysML 2019 per arXiv comment) |
+| `hybrid_bram_lut` | https://arxiv.org/abs/2611.32288 | **added** (DATE 2027 accepted per arXiv comment) |
 
 ## Changes in this audit
 
-- Repaired six bibliography keys called out in [astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md) (`treelut`, `dwn`, `lutllm`, `leaf`, `llvit`, `bitlogic`).
+- Repaired six bibliography keys called out in [astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md) (`treelut`, `dwn`, `lutllm`, `leaf`, `llvit`, `bitlogic`); rechecked unchanged in Brief I2.
 - Added `tridgell2019` and `hls4ml` prior work cited from the same review and publication Brief I.
-- Updated `paper/main.tex` FPGA mapping prose to separate NeuraLUT vs TreeLUT and to match corrected titles.
+- Brief I2: added `finnr`, `fixynn`, `hybrid_bram_lut`; matrix in [prior-work-matrix.md](prior-work-matrix.md); LaTeX in `paper/sections/fccm_related_work.tex`.
+- Brief I: updated `paper/main.tex` FPGA mapping prose to separate NeuraLUT vs TreeLUT and to match corrected titles.
 - No entries removed; no fabricated DOIs or titles.
+- **Next refresh:** January 2027 (S0 E16 / FCCM plan Brief I2).

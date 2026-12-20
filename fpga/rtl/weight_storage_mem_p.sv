@@ -146,7 +146,7 @@ module weight_storage_bram_p #(
     );
 endmodule
 
-// LUT-INIT style for simulation (matches hex image). OOC synth uses weight_lut_macro0.sv.
+// LUT-INIT style for simulation (matches hex image). OOC synth uses weight_lut_read_P*.sv (INIT-P).
 module weight_storage_lut_p #(
     parameter int P = 1,
     parameter int DEPTH = 655360,

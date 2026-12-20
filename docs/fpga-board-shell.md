@@ -22,7 +22,7 @@ Program only with volatile SRAM:
 openFPGALoader -b nexysVideo -m /absolute/path/to/image.bit
 ```
 
-Never use `-f` in ordinary entry points (S0 §11.3, ADR-053).
+Never use `-f` in ordinary entry points (S0 §11.3, ADR-061).
 
 ## Integrated top
 

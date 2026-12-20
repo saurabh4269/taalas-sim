@@ -120,6 +120,10 @@ LAYERS=2 STAGE=route CLK_NS=40 ROUTER=router1 fpga/run_xc7_box.sh slice
 
 The second `CLK_NS=40` does not rewrite the period. The placed JSON already has it. A 2-layer bitstream would not be the 4-layer result.
 
+## OOC P-storage sweep (box queue)
+
+`fpga/box_queue/run_storage_width.sh` (20 corners: P ∈ {1,8,32,64,128} × {lut,dist,bram,const}) writes `results/p_storage_P{P}_{style}.json`. New runs use `taalas-experiment-v2` ([specs/p-sweep-storage.md](specs/p-sweep-storage.md)): per-run `ooc.xdc` from `fpga/box_queue/clock_manifest.py` (`target_mhz = 1000.0/period_ns`), nextpnr with `--timing-allow-fail`, `--placer static`, `--router router2`, and `--seed`. Receipt writer: `fpga/p_storage/write_receipt.py`; timing/route parser: `fpga/box_queue/route_log.py`. Routed fmax is **nextpnr_timed**, not board-measured. A legal route that misses the constraint is `timing_miss`, not `tooling_failure`.
+
 ## Packing study, after the full route
 
 `fpga/pack_study/run_study.sh` exits immediately if a Yosys or nextpnr process still has `runs/fpga/full` in its command line. It does not write that directory. The four-cell result is already in `results/pack_study.json`: both I5 ties pack to SLICE_LUTX 10. The remaining modes, in order, once the route has exited:
