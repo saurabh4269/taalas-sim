@@ -1,6 +1,6 @@
 // Yosys techmap: behavioral INIT-S bit plane -> Xilinx LUT6 primitive.
 module lut6_bit_plane #(
-    parameter bit [63:0] INIT = 64'h0
+    parameter [63:0] INIT = 64'h0
 ) (
     input  wire [5:0] addr,
     output wire       out

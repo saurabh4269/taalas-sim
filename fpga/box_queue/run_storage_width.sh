@@ -12,6 +12,21 @@ box_queue_guard "$ROOT/runs/fpga/p_storage"
 PYTHON=${PYTHON:-python3}
 MEMCAP_KIB=${MEMCAP_KIB:-9437184}  # 9 GiB
 MEMCAP=("$ROOT/fpga/box_queue/run_memcap.sh" "$MEMCAP_KIB")
+TIME_WRAP=()
+if command -v /usr/bin/time >/dev/null 2>&1; then
+  TIME_WRAP=(/usr/bin/time -v)
+elif command -v gtime >/dev/null 2>&1; then
+  TIME_WRAP=(gtime -v)
+fi
+run_timed() {
+  local stamp=$1 tlog=$2
+  shift 2
+  if [ "${#TIME_WRAP[@]}" -gt 0 ]; then
+    MEMCAP_STAMP="$stamp" "${MEMCAP[@]}" "${TIME_WRAP[@]}" -o "$tlog" "$@"
+  else
+    MEMCAP_STAMP="$stamp" "${MEMCAP[@]}" "$@"
+  fi
+}
 IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-1}
 IMPLEMENTATION_ATTEMPT=${IMPLEMENTATION_ATTEMPT:-1}
 S0_IMAGE_ID=${S0_IMAGE_ID:-M0}
@@ -115,14 +130,22 @@ for P in "${P_LIST[@]}"; do
         "${WH_INC_ARGS[@]}"
     echo "=== synth ${TAG} (target ${FREQ_MHZ} MHz, seed ${IMPLEMENTATION_SEED}) ==="
     set +e
-    MEMCAP_STAMP="$OUT/memory_cap" "${MEMCAP[@]}" \
-      /usr/bin/time -v -o "$OUT/yosys.time" yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+    run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
+      yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
     YRC=$?
     set -e
     if [ "$YRC" -ne 0 ]; then
       echo "yosys exit $YRC for ${TAG}; recording failure receipt and continuing" >&2
       write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC"
       continue
+    fi
+    if [ "$STYLE" = init_p ] || [ "$STYLE" = init_s ] || [ "$STYLE" = lut ]; then
+      if ! "$PYTHON" fpga/p_storage/verify_ooc_init.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json"; then
+        echo "INIT decode gate failed for ${TAG}" >&2
+        YRC=1
+        write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC" --failure-class mapping_failure
+        continue
+      fi
     fi
     NPR=$YRC
     if command -v nextpnr-xilinx >/dev/null && [ -n "$CHIPDB" ] && [ -f "$CHIPDB" ]; then
@@ -133,8 +156,8 @@ for P in "${P_LIST[@]}"; do
       fi
       echo "=== place_route ${TAG} chipdb=$CHIPDB freq=${FREQ_MHZ}MHz seed=${IMPLEMENTATION_SEED} ==="
       set +e
-      MEMCAP_STAMP="$OUT/memory_cap" "${MEMCAP[@]}" \
-        /usr/bin/time -v -o "$OUT/nextpnr.time" nextpnr-xilinx \
+      run_timed "$OUT/memory_cap" "$OUT/nextpnr.time" \
+        nextpnr-xilinx \
           --xdc "$XDC_OOC" \
           --freq "$FREQ_MHZ" \
           --timing-allow-fail \

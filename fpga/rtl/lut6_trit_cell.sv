@@ -2,6 +2,7 @@
 // Behavioral models match Xilinx INIT semantics for simulation.
 `default_nettype none
 
+(* keep_hierarchy = "yes" *)
 module lut6_bit_plane #(
     parameter bit [63:0] INIT = 64'h0
 ) (
@@ -33,6 +34,7 @@ module lut6_bit_plane_prim #(
 endmodule
 `endif
 
+(* keep_hierarchy = "yes" *)
 module lut6_trit_cell #(
     parameter bit [63:0] INIT = 64'h0
 ) (
