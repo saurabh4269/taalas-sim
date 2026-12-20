@@ -59,6 +59,7 @@ test:
 	$(PYTHON) eval/test_pack_factorial_analysis.py
 	$(PYTHON) eval/test_storage_model.py
 	$(PYTHON) eval/test_receipts.py
+	$(PYTHON) eval/test_experiment_receipt_integrity.py
 	$(PYTHON) eval/test_rom_integrity.py
 	$(PYTHON) eval/test_host_uart_mock.py
 	$(PYTHON) eval/test_bank_local_sel.py

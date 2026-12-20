@@ -1,0 +1,12 @@
+{
+  "label": "FIXTURE / EXAMPLE DATA — NOT MEASURED",
+  "note": "Synthetic monotonic placeholders for figure layout review only.",
+  "p_values": [1, 8, 32, 64, 128],
+  "series": {
+    "INIT-P": {"lut_sites": [420, 380, 340, 310, 290], "fmax_mhz": [95, 102, 108, 111, 114]},
+    "INIT-S": {"lut_sites": [520, 470, 430, 400, 370], "fmax_mhz": [92, 99, 105, 109, 112]},
+    "LOGIC": {"lut_sites": [600, 520, 460, 420, 390], "fmax_mhz": [88, 96, 104, 110, 115]},
+    "LUTRAM": {"lut_sites": [80, 120, 200, 280, 360], "fmax_mhz": [120, 118, 115, 112, 108]},
+    "BRAM": {"lut_sites": [40, 55, 70, 90, 110], "fmax_mhz": [130, 128, 125, 122, 118]}
+  }
+}
