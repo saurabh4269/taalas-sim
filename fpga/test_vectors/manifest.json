@@ -2,7 +2,7 @@
   "vectors": [
     {
       "file": "primary_once_upon.json",
-      "sha256": "3148613e34c98a065fd780dce36e3edd782cf4a2f2056cb4d0a5cda3287b3714"
+      "sha256": "d194ce58400ba3319dc0f308dbf47d0bd9a9c21dcf3847b8b3b55e64dd5b1d9c"
     },
     {
       "file": "regression_golden.json",
@@ -21,10 +21,5 @@
     "train_meta_sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499"
   },
   "primary_weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
-  "primary_weights_hex_path": "fpga/gen/weights.hex",
-  "s0_corpus": {
-    "processed_positions": 2606,
-    "logit_comparisons": 83392,
-    "evidence": "measured_software"
-  }
+  "primary_weights_hex_path": "fpga/gen/weights.hex"
 }

@@ -20,7 +20,7 @@ from fpga.p_storage.emit import (  # noqa: E402
     ooc_verilator_sources,
 )
 
-# -flatten + abc9 folds INIT leaves into glue (L-69). INIT-P/S/LUT use the Nexys-style map_luts split.
+# -flatten + abc9 folds INIT leaves into glue (L-70). INIT-P/S/LUT use the Nexys-style map_luts split.
 _NO_FLATTEN = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S, STYLE_LOGIC}
 _LUT_LEAF_STYLES = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
 _PRIM_SELECT = (

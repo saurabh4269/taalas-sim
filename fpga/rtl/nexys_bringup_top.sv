@@ -29,7 +29,8 @@ module nexys_bringup_top #(
         .core_rst_n(core_rst_n)
     );
 
-    localparam int CPB = 217;
+    wire [15:0] cpb_uart;
+    assign cpb_uart = cpb;
     localparam logic [7:0] BOOT [0:4] = '{8'h4e, 8'h45, 8'h58, 8'h59, 8'h0a};
 
     logic [25:0] hb;
@@ -76,12 +77,12 @@ module nexys_bringup_top #(
                         tx_busy <= 1'b1;
                     end
                 end
-                TX_START: if (tx_cnt == CPB - 1) begin
+                TX_START: if (tx_cnt == cpb_uart - 16'd1) begin
                     tx_cnt <= '0;
                     uart_tx <= tx_sh[0];
                     txst <= TX_DATA;
                 end else tx_cnt <= tx_cnt + 16'd1;
-                TX_DATA: if (tx_cnt == CPB - 1) begin
+                TX_DATA: if (tx_cnt == cpb_uart - 16'd1) begin
                     tx_cnt <= '0;
                     if (tx_bit == 3'd7) begin
                         uart_tx <= 1'b1;
@@ -91,7 +92,7 @@ module nexys_bringup_top #(
                         uart_tx <= tx_sh[tx_bit + 3'd1];
                     end
                 end else tx_cnt <= tx_cnt + 16'd1;
-                TX_STOP: if (tx_cnt == CPB - 1) begin
+                TX_STOP: if (tx_cnt == cpb_uart - 16'd1) begin
                     txst <= TX_IDLE;
                     tx_busy <= 1'b0;
                     uart_tx <= 1'b1;
@@ -139,18 +140,18 @@ module nexys_bringup_top #(
                     rxst <= RX_START;
                     rx_cnt <= '0;
                 end
-                RX_START: if (rx_cnt == CPB / 2 - 1) begin
+                RX_START: if (rx_cnt == (cpb_uart >> 1) - 16'd1) begin
                     rx_cnt <= '0;
                     rx_bit <= '0;
                     rxst <= RX_DATA;
                 end else rx_cnt <= rx_cnt + 16'd1;
-                RX_DATA: if (rx_cnt == CPB - 1) begin
+                RX_DATA: if (rx_cnt == cpb_uart - 16'd1) begin
                     rx_cnt <= '0;
                     rx_sh <= {rx_sync2, rx_sh[7:1]};
                     if (rx_bit == 3'd7) rxst <= RX_STOP;
                     else rx_bit <= rx_bit + 3'd1;
                 end else rx_cnt <= rx_cnt + 16'd1;
-                RX_STOP: if (rx_cnt == CPB - 1) begin
+                RX_STOP: if (rx_cnt == cpb_uart - 16'd1) begin
                     rx_data <= rx_sh;
                     rx_valid <= 1'b1;
                     rxst <= RX_IDLE;
