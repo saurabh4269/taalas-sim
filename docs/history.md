@@ -318,7 +318,7 @@ Cloud agent implemented S0 word-packed explicit storage generation on branch `cu
 
 ## 2026-12-20 — Nexys Video full-chip openXC7 on Cursor Cloud VM (in flight)
 
-Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-071 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
+Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-072 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
 
 ## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
 
@@ -335,6 +335,10 @@ Merged squash commit `574559b`: registered trit hold in `proj_op_engine`, `PROJ_
 ## 2026-12-20 — S0 paired Q16 BPC and experiment receipt integrity (#58)
 
 Merged squash commit `557e120`: `experiment_paths.py` canonical layout, `write_receipt.py` / `run_storage_width.sh` integrity fields, `eval/test_experiment_receipt_integrity.py`, FREE Vivado fileset via `weight_free_read_p` + `_free_ooc_top_sv`, and CI wiring. Fixture tests **measured_software**. No box EDA.
+
+## 2026-12-20 — Matched six-family OOC benchmark (Codex P0 #2)
+
+Cloud agent on `cursor/p0-matched-ooc-six-family-f9c5`: registered PILOT7 independent 33%-zero seed-7 image (`fpga/p_storage/memory.py`, default `emit.py --image pilot7`, digest `15f26362393a12a59224b9b66a600d7f9ed3c118c9e3c867d9438e7a30f9a9a2`); trit-linear two-word wrappers for INIT-P/S/LOGIC; OOC tops expose `rst_n` and share non-canceling `weight_unit_p` probe closure (FREE no longer XOR-cancels lanes); `weight_free_read_p` per-lane legal trits. **Simulated:** exhaustive P=8 MAC/trit match across BRAM/LUTRAM/INIT-P/INIT-S/LOGIC (`fpga/sim/weight_unit_matched_families_tb.sv`) plus FREE nonzero check; Verilator skipped when package absent on cloud VM (CI gate). ADR-071; L-72.
 
 ## 2026-12-20 — PILOT7 P=8 INIT-P/S OOC primitive fix (ADR-070, L-71)
 
