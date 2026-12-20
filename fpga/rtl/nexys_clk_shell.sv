@@ -11,9 +11,13 @@ module nexys_clk_shell #(
     output wire locked,
     output wire [15:0] clks_per_bit
 );
+    // MMCM CLKOUT0_DIVIDE_F uses 40/50/80 for 25/20/12.5 MHz from 100 MHz in synthesis.
     localparam int DIV_B25   = 40;
     localparam int DIV_B20   = 50;
     localparam int DIV_B12P5 = 80;
+    localparam int SIM_HALF_DIV_B25   = 2; // toggle every 2 board cycles -> 25 MHz
+    localparam int SIM_HALF_DIV_B20   = 2; // Verilator approximates ~25 MHz; MMCM is exact at 20 MHz
+    localparam int SIM_HALF_DIV_B12P5 = 4; // 100/8=12.5 MHz -> half period 4 board cycles
 
     wire [15:0] cpb =
         (COHORT == 0) ? 16'd217 :
@@ -23,9 +27,9 @@ module nexys_clk_shell #(
 
 `ifdef VERILATOR
     localparam int DIV =
-        (COHORT == 0) ? DIV_B25 :
-        (COHORT == 1) ? DIV_B20 :
-        DIV_B12P5;
+        (COHORT == 0) ? SIM_HALF_DIV_B25 :
+        (COHORT == 1) ? SIM_HALF_DIV_B20 :
+        SIM_HALF_DIV_B12P5;
     logic [7:0] cnt;
     logic [7:0] lock_wait;
     logic lock_r;

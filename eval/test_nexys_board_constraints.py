@@ -22,6 +22,7 @@ def test_nexys_pins() -> None:
 def test_uartDivisors_documented() -> None:
     shell = (ROOT / "fpga" / "rtl" / "nexys_clk_shell.sv").read_text()
     assert "217" in shell and "174" in shell and "109" in shell
+    assert "SIM_HALF_DIV_B25" in shell and "SIM_HALF_DIV_B25   = 2" in shell
 
 
 def main() -> None:

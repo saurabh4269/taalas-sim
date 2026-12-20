@@ -70,7 +70,11 @@ read_verilog -I $ROOT/fpga/rtl -I $ROOT/fpga/gen -sv \
   $ROOT/fpga/rtl/q16_sqrt.sv \
   $ROOT/fpga/rtl/uart_axis.sv \
   $ROOT/fpga/rtl/uart_axis_rearm.sv \
-  $ROOT/fpga/rtl/board_clk_div.sv \
+  $ROOT/fpga/rtl/nexys_clk_shell.sv \
+  $ROOT/fpga/rtl/nexys_reset_ctrl.sv \
+  $ROOT/fpga/rtl/uart_phy.sv \
+  $ROOT/fpga/rtl/taalas_counters.sv \
+  $ROOT/fpga/rtl/taalas_protocol_v2.sv \
   $ROOT/fpga/rtl/chip_core.sv \
   $ROOT/fpga/rtl/chip_top_nexys_video.sv \
   $ROM

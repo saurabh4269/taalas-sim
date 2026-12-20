@@ -25,7 +25,8 @@
   "part": "xc7a200tsbg484-1",
   "board_part": "digilentinc.com:nexys_video:part0:1.1",
   "sources_verilog": [
-    "/agent/repos/taalas-sim/fpga/rtl/board_clk_div.sv",
+    "/agent/repos/taalas-sim/fpga/rtl/nexys_clk_shell.sv",
+    "/agent/repos/taalas-sim/fpga/rtl/nexys_reset_ctrl.sv",
     "/agent/repos/taalas-sim/fpga/rtl/nexys_bringup_top.sv",
     "/agent/repos/taalas-sim/fpga/rtl/nexys_bringup_board.sv"
   ],
@@ -37,7 +38,7 @@
   ],
   "verilog_defines": [],
   "generics": {
-    "ROM_SIG": "32'h00000000"
+    "BUILD_ID": "32'h2026_1213"
   },
   "configuration_id": "smoke_nexys_bringup",
   "experiment_id": "E12",

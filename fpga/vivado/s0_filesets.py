@@ -53,7 +53,11 @@ def integrated_nexys_sources(*, rom_sv: Path | None = None) -> dict[str, Any]:
             RTL / "q16_sqrt.sv",
             RTL / "uart_axis.sv",
             RTL / "uart_axis_rearm.sv",
-            RTL / "board_clk_div.sv",
+            RTL / "nexys_clk_shell.sv",
+            RTL / "nexys_reset_ctrl.sv",
+            RTL / "uart_phy.sv",
+            RTL / "taalas_counters.sv",
+            RTL / "taalas_protocol_v2.sv",
             RTL / "chip_core.sv",
             RTL / "chip_top_nexys_video.sv",
             rom,
@@ -71,14 +75,15 @@ def integrated_nexys_sources(*, rom_sv: Path | None = None) -> dict[str, Any]:
     }
 
 
-def bringup_sources(*, rom_sig: str = "32'h00000000") -> dict[str, Any]:
+def bringup_sources(*, build_id: str = "32'h2026_1213") -> dict[str, Any]:
     return {
         "top": "nexys_bringup_board",
         "part": PRIMARY_PART,
         "board_part": "digilentinc.com:nexys_video:part0:1.1",
         "sources_verilog": _assert_allowed(
             [
-                RTL / "board_clk_div.sv",
+                RTL / "nexys_clk_shell.sv",
+                RTL / "nexys_reset_ctrl.sv",
                 RTL / "nexys_bringup_top.sv",
                 RTL / "nexys_bringup_board.sv",
             ]
@@ -86,7 +91,7 @@ def bringup_sources(*, rom_sig: str = "32'h00000000") -> dict[str, Any]:
         "include_dirs": [str(RTL.resolve())],
         "constraints": [str((CONSTRAINTS / "nexys_bringup.xdc").resolve())],
         "verilog_defines": [],
-        "generics": {"ROM_SIG": rom_sig},
+        "generics": {"BUILD_ID": build_id},
     }
 
 

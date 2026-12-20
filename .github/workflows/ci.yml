@@ -46,3 +46,5 @@ jobs:
         run: |
           .venv/bin/python fpga/gen_test_vectors.py
           .venv/bin/python model/test_rtl_logit_match.py
+      - name: Protocol v2 UART RTL (simulated)
+        run: .venv/bin/python fpga/test_protocol_v2_uart.py
