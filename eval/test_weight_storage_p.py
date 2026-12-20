@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 SIM = ROOT / "fpga" / "sim"
 RTL = ROOT / "fpga" / "rtl"
 WEIGHTS = ROOT / "fpga" / "gen" / "weights.hex"
@@ -131,6 +132,53 @@ def run_smoke(p: int, act_w: int, schedule_ip: int, seed: int, n_random: int) ->
     _run_tb("weight_unit_smoke_tb", sv, defs, SIM / "weight_unit_smoke_harness.cpp")
 
 
+def run_b2b_burst() -> None:
+    sv = [
+        SIM / "weight_unit_b2b_tb.sv",
+        RTL / "weight_storage_mem_p.sv",
+        RTL / "weight_unit_p.sv",
+        RTL / "ternary_mac_p.sv",
+    ]
+    _run_tb(
+        "weight_unit_b2b_tb",
+        sv,
+        [f"-GP=8", f"-GDEPTH={DEPTH}", f"-GADDR_W={ADDR_W}"],
+        SIM / "weight_unit_b2b_harness.cpp",
+    )
+
+
+def lint_ooc_families(p: int = 8) -> None:
+    from fpga.p_storage.emit import OOC_STORAGE_FAMILIES, ooc_verilator_defines, ooc_verilator_sources
+
+    gen = ROOT / "fpga" / "gen" / "p_storage"
+    hdr = gen / "word_hex.svh"
+    hdr.write_text(
+        f'`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P{p}.hex"\n'
+    )
+    OBJ.mkdir(parents=True, exist_ok=True)
+    for style in OOC_STORAGE_FAMILIES:
+        top = f"p_storage_{style}_P{p}"
+        defs = ooc_verilator_defines(style)
+        sv_files = ooc_verilator_sources(style, p)
+        mdir = OBJ / f"lint_{style}_P{p}"
+        cmd = [
+            "verilator",
+            "--lint-only",
+            "-Wno-fatal",
+            "-Wno-WIDTHEXPAND",
+            "-Wno-WIDTHTRUNC",
+            *defs,
+            "-Mdir",
+            str(mdir),
+            "--top-module",
+            top,
+        ]
+        if "-DWEIGHT_STORAGE_USE_WORD_HEX" in defs:
+            cmd.append(f"-I{gen}")
+        cmd.extend(str(pth) for pth in sv_files)
+        subprocess.run(cmd, cwd=ROOT, check=True)
+
+
 def run_defect_demo() -> None:
     sv = [
         SIM / "weight_unit_defect_tb.sv",
@@ -243,6 +291,8 @@ def main() -> None:
     n_random = N_RANDOM_FULL if full else N_RANDOM_QUICK
 
     run_defect_demo()
+    run_b2b_burst()
+    lint_ooc_families(8)
     for p in P_VALUES:
         run_read_p(p)
     for p in P_UNALIGNED:

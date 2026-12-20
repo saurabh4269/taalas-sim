@@ -43,7 +43,11 @@ module weight_unit_p #(
 
     logic advance;
     assign advance = rst_n && (!rsp_valid || rsp_ready);
-    assign req_ready = rst_n && advance && !fatal_error;
+
+    // One in-flight transaction until its response handshake completes.
+    logic [1:0] inflight;
+    wire txn_complete = advance && rsp_valid && rsp_ready;
+    assign req_ready = rst_n && advance && !fatal_error && (inflight == 2'd0);
 
     function automatic logic addr_legal(input logic [ADDR_W-1:0] base);
         addr_legal = (base <= LAST_ADDR[ADDR_W-1:0]);
@@ -91,8 +95,32 @@ module weight_unit_p #(
             weight_storage_bram_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
-        end else begin : g_const
+        end else if (STYLE == 3) begin : g_const
             weight_storage_const_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+            );
+        end else if (STYLE == 4) begin : g_init_s
+`ifdef WEIGHT_STORAGE_USE_GEN_INIT_S
+            weight_init_s_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .word_addr(rom_addr / P[ADDR_W-1:0]), .trit_pack(trit_pack)
+            );
+`else
+            weight_storage_lut_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+            );
+`endif
+        end else if (STYLE == 5) begin : g_logic
+`ifdef WEIGHT_STORAGE_USE_GEN_LOGIC
+            weight_logic_inferred_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .word_addr(rom_addr / P[ADDR_W-1:0]), .trit_pack(trit_pack)
+            );
+`else
+            weight_storage_lut_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+            );
+`endif
+        end else begin : g_free
+            weight_storage_free_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
         end
@@ -101,6 +129,7 @@ module weight_unit_p #(
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             hold_cnt <= 2'd0;
+            inflight <= 2'd0;
             rd_done_d <= 1'b0;
             rd_done_d2 <= 1'b0;
             trit_aligned <= '0;
@@ -112,6 +141,10 @@ module weight_unit_p #(
             rd_err_d <= rd_err;
             if (rd_done)
                 trit_aligned <= trit_pack;
+            if (req_valid && req_ready)
+                inflight <= inflight + 2'd1;
+            else if (txn_complete && inflight != 2'd0)
+                inflight <= inflight - 2'd1;
             if (req_valid && req_ready) begin
                 hold_cnt <= 2'd2;
                 rom_base <= req_addr;
