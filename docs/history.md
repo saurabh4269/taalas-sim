@@ -351,3 +351,7 @@ Cloud agent re-ran `python model/s0_evaluation.py` on the frozen TinyStories rev
 ## 2026-12-20 — Protocol v2 UART Verilator CI (#61, ADR-068)
 
 Cloud agent merged `origin/main` (#57–#60) into `cursor/protocol-v2-complete-605b`, finished `taalas_protocol_v2` multi-record TX, and closed Codex P0 defect D: `SIM_TX_TAP` FIFO + harness frame assembly, `P_TX` pending-frame queueing, and a second VERIFY→BENCHMARK exchange in one sim session without reset. **Simulated** (cloud VM): `fpga/test_protocol_v2_uart.py`, `eval/test_protocol_v2.py`, `eval/test_nexys_board_constraints.py`. No box EDA; Nexys route not inspected.
+
+## 2026-12-20 — Codex P0 #1 streaming MAC II=1 (ADR-071, L-72)
+
+Refactored `weight_unit_p` to a single `always_ff` driver set (fixes Yosys multi-driver on `fatal_error` that constant-folded the MAC). Restored true **II=1** accepts under global `advance` via a pipelined ROM/MAC shift register (replacing PR #59 single-in-flight gating). **Simulated** (cloud VM, Verilator): `weight_unit_b2b_tb` 10 000 back-to-back accepts with random `rsp_ready` stalls and reset recovery; smoke P=8 unchanged; static `fpga/p_storage/check_weight_unit_p.sh` (Verilator lint pass; Yosys `check -assert` limited by `read_verilog` on `weight_storage_mem_p.sv` in this image). Scoreboard harness tweaks in `weight_unit_tb.sv` for handshake-aligned queue push.
