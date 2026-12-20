@@ -324,6 +324,14 @@ Cloud agent corrected the OOC P-storage runner and receipt pipeline per [fccm-20
 
 Cloud agent on `cursor/yosys-nexys-compat-550c`: Yosys-oriented fixes for `taalas_protocol_v2.sv`, `uart_axis.sv`, and `nexys_clk_shell.sv`; Nexys synthesis now sources the full integrated closure (`fpga/nexys_synth.inc.sh`) and reads Xilinx `cells_sim.v` plus `cells_xtra.v` (`fpga/yosys/xilinx_libs.sh`, `fpga/box_queue/run_nexys_video.sh`). `fpga/init_decode.py` collects weight-ROM `LUT6_2` `INIT` parameters from flattened JSON cell names. **Simulated:** `make compile`, `fpga/test_chip.py`, `eval/test_init_decode.py`, and related pytest targets on the cloud VM with Verilator 5.020 and Yosys 0.33 elaboration smoke (`fpga/yosys/check_nexys_elab.sh`; **not** Yosys 0.72 on that VM). **Synthesis estimate only** for shell/protocol elaboration; no box P&R or bitstream in this PR.
 
-## 2026-12-20 — Codex P0 defects A+B (streaming MAC + six-family OOC)
+## 2026-12-20 — Parallel `proj_op` trit latency (#57)
 
-Cloud agent fixed `weight_unit_p` in-flight `req_ready` gating (defect A), added `weight_unit_b2b_tb` CI at P=8, extended `emit.py` / `weight_unit_p` `STYLE` for `init_s`, `logic_inferred`, and `free`, cleaned INIT primitive emission nets, corrected `pilot7_preflight.sh` source closure, and mapped PILOT7 C6 to `free` in `eval/s0_matrix.py`. **Simulated** evidence: `eval/test_weight_storage_p.py` (Verilator back-to-back + `--lint-only` on all six OOC families). No box EDA.
+Merged squash commit `574559b`: registered trit hold in `proj_op_engine`, `PROJ_STORAGE_STYLE` exposure in `chip_core`, Verilator `proj_op_tb` updates, and `eval/test_proj_op_sim.py` skip when Verilator is absent (ADR-063, L-64). **Simulated** software oracle unchanged in `eval/test_proj_op.py`. No box EDA.
+
+## 2026-12-20 — S0 paired Q16 BPC and experiment receipt integrity (#58)
+
+Merged squash commit `557e120`: `experiment_paths.py` canonical layout, `write_receipt.py` / `run_storage_width.sh` integrity fields, `eval/test_experiment_receipt_integrity.py`, FREE Vivado fileset via `weight_free_read_p` + `_free_ooc_top_sv`, and CI wiring. Fixture tests **measured_software**. No box EDA.
+
+## 2026-12-20 — Codex P0 defects A+B (streaming MAC + six-family OOC) (#59)
+
+Cloud agent fixed `weight_unit_p` in-flight `req_ready` gating (defect A; L-68), added `weight_unit_b2b_tb` CI at P=8, extended `emit.py` / `weight_unit_p` `STYLE` for `init_s`, `logic_inferred`, and `free` (using `weight_free_read_p`), cleaned INIT primitive emission nets, corrected `pilot7_preflight.sh` source closure, and mapped PILOT7 C6 to `free` in `eval/s0_matrix.py`. **Simulated** evidence: `eval/test_weight_storage_p.py` (Verilator back-to-back + `--lint-only` on all six OOC families). ADR-067. No box EDA.

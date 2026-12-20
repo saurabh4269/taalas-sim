@@ -247,31 +247,6 @@ def emit_logic_inferred_sv(coeffs: list[int], p: int, n_trits: int, *, depth_lab
     return "\n".join(lines)
 
 
-def emit_free_read_sv(p: int, n_trits: int, *, depth_label: str = "DEPTH") -> str:
-    """Deterministic dynamic producer wrapped for legacy trit-base ports."""
-    aw = addr_width(word_depth(n_trits, p))
-    lines = [
-        "`default_nettype none",
-        f"// FREE aligned producer, P={p}.",
-        "module weight_free_read_p #(",
-        "  parameter int P = 1,",
-        f"  parameter int {depth_label} = {n_trits},",
-        f"  parameter int ADDR_W = {max(aw, 11)}",
-        ") (",
-        "  input  wire             clk,",
-        "  input  wire [ADDR_W-1:0] base_addr,",
-        "  output logic [2*P-1:0] trit_pack",
-        ");",
-        "  weight_storage_free_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_free (",
-        "    .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)",
-        "  );",
-        "endmodule",
-        "`default_nettype wire",
-        "",
-    ]
-    return "\n".join(lines)
-
-
 def emit_legacy_trit_addr_wrapper(
     inner: str,
     p: int,

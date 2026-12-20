@@ -120,7 +120,7 @@ module weight_unit_p #(
             );
 `endif
         end else begin : g_free
-            weight_storage_free_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+            weight_free_read_p #(.P(P), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
         end

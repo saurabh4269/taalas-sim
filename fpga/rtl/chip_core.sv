@@ -12,7 +12,8 @@
 // block RAM. A read is issued, waited, then used (three phases).
 `default_nettype none
 module chip_core #(
-    parameter int PROJ_P = 1 // 1=historical serial; 8/16/32=output-parallel integration (Brief N)
+    parameter int PROJ_P = 1, // 1=historical serial; 8/16/32=output-parallel integration (Brief N)
+    parameter int PROJ_STORAGE_STYLE = 0 // proj_layer_store: 0=INIT, 1=distributed, 2=block (P>1 only)
 ) (
     input  logic                 clk,
     input  logic                 rst_n,
@@ -158,7 +159,7 @@ module chip_core #(
             proj_op_engine #(
                 .P(PROJ_P),
                 .MAX_IO(256),
-                .STORAGE_STYLE(0)
+                .STORAGE_STYLE(PROJ_STORAGE_STYLE)
             ) u_proj_op (
                 .clk(clk),
                 .rst_n(rst_n),

@@ -28,7 +28,7 @@ $READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLIC
   fpga/rtl/ternary_mac_p.sv \\
   fpga/rtl/weight_unit_p.sv \\
   fpga/rtl/weight_storage_mem_p.sv \\
-  fpga/rtl/weight_storage_free_p.sv \\
+  fpga/rtl/weight_free_read_p.sv \\
   fpga/gen/p_storage/weight_lut_read_P${P}.sv \\
   fpga/gen/p_storage/weight_const_fold_P${P}.sv \\
   fpga/gen/p_storage/top_${STYLE}_P${P}.sv
