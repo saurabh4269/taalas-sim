@@ -51,10 +51,14 @@ def integrated_nexys_sources(*, rom_sv: Path | None = None) -> dict[str, Any]:
         [
             RTL / "q16_div.sv",
             RTL / "q16_sqrt.sv",
+            RTL / "chip_core.sv",
+            RTL / "nexys_clk_shell.sv",
+            RTL / "nexys_reset_ctrl.sv",
+            RTL / "uart_phy.sv",
+            RTL / "taalas_counters.sv",
+            RTL / "taalas_protocol_v2.sv",
             RTL / "uart_axis.sv",
             RTL / "uart_axis_rearm.sv",
-            RTL / "board_clk_div.sv",
-            RTL / "chip_core.sv",
             RTL / "chip_top_nexys_video.sv",
             rom,
         ]
