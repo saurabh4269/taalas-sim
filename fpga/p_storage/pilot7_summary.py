@@ -30,7 +30,12 @@ FAMILIES = (
 MACRO_TRITS = 2048
 
 
-def _status(doc: dict, style: str, lut_cells: int | None) -> tuple[str, str | None]:
+def _status(
+    doc: dict,
+    style: str,
+    weight_leaves: int | None,
+    lut_cells: int | None,
+) -> tuple[str, str | None]:
     if not doc.get("synth_completed"):
         return "failed", doc.get("failure_class") or "synthesis_failure"
     if style in ("init_p", "init_s"):
@@ -40,8 +45,11 @@ def _status(doc: dict, style: str, lut_cells: int | None) -> tuple[str, str | No
             if style == "init_s"
             else expected_init_p_leaves(PILOT7_P, dw)
         )
-        if (lut_cells or 0) < exp // 2:
+        leaves = weight_leaves if weight_leaves is not None else (lut_cells or 0)
+        if leaves < exp // 2:
             return "failed", "mapping_failure"
+        if weight_leaves is not None and weight_leaves != exp:
+            return "failed", doc.get("failure_class") or "datapath_pruned"
     if not doc.get("route_completed"):
         return "failed", doc.get("failure_class") or "routing_failure"
     routed = doc.get("resources", {}).get("routed_fmax_mhz")
@@ -72,17 +80,22 @@ def main() -> None:
             "RAM32M", "RAM64M", "RAM32X1D", "RAM64X1D", "RAM128X1D",
             "RAM256X1D", "RAM512X1D", "RAM32X1S", "RAM64X1S",
         ))
-        status, fc = _status(doc, style, res.get("lut_cells_yosys"))
+        weight_leaves = res.get("weight_init_leaves")
+        status, fc = _status(
+            doc, style, weight_leaves, res.get("lut_cells_yosys")
+        )
         routed_f = res.get("routed_fmax_mhz")
         fmax_disp = f"{routed_f:.2f} MHz (nextpnr_routed)" if routed_f and status.startswith("nextpnr") else "—"
-        leaf = res.get("lut6_2")
-        if leaf is None and style == "init_s":
-            leaf = (cells.get("LUT6") if cells else None)
+        leaf = weight_leaves
+        if leaf is None and style == "init_p":
+            leaf = res.get("lut6_2")
         rows.append(
             {
                 "family": label,
                 "storage_style": style,
                 "init_leaf_cells": leaf,
+                "lut6_total": cells.get("LUT6"),
+                "lut6_2_total": cells.get("LUT6_2"),
                 "lut_cells_yosys": res.get("lut_cells_yosys"),
                 "ff": res.get("ff"),
                 "lutram_cells": lutram or res.get("distributed_ram_cells"),

@@ -332,6 +332,10 @@ Merged squash commit `574559b`: registered trit hold in `proj_op_engine`, `PROJ_
 
 Merged squash commit `557e120`: `experiment_paths.py` canonical layout, `write_receipt.py` / `run_storage_width.sh` integrity fields, `eval/test_experiment_receipt_integrity.py`, FREE Vivado fileset via `weight_free_read_p` + `_free_ooc_top_sv`, and CI wiring. Fixture tests **measured_software**. No box EDA.
 
+## 2026-12-20 — OOC post-synth datapath gate (Codex P0 #3, ADR-071, L-72)
+
+Added `fpga/p_storage/verify_ooc_datapath.py` (handshake/RAM/MAC/INIT-leaf checks on Yosys JSON), wired into `run_storage_width.sh` and `write_receipt.py`, fixed `pilot7_summary.py` to use `weight_init_leaves` instead of total `LUT6` for INIT-S; `eval/test_ooc_datapath.py` in CI. **Simulated** fixtures only; no box re-sweep in this change.
+
 ## 2026-12-20 — PILOT7 P=8 INIT-P/S OOC primitive fix (ADR-070, L-71)
 
 Cloud agent remeasured PILOT7 on openXC7 (Yosys 0.72, `xc7a200tsbg484.bin`): `write_synth_ys.py` uses `read_verilog` + `WEIGHT_STORAGE_YOSYS_OOC`/`WEIGHT_STORAGE_YOSYS_PRIM`, dual Xilinx libs, and Nexys `begin:map_luts` / `abc -lut 6`; post-synth `verify_ooc_init.py` checks macro-slice `weights.hex` digest. **Measured_eda:** INIT-P **64** `LUT6_2` leaves (236.41 MHz nextpnr on `u_unit.clk`), INIT-S **112** `LUT6` leaves (226.35 MHz); LUTRAM/BRAM/LOGIC unchanged from PR #62; FREE still `timing_unverified` (no interior paths). Committed receipts `results/p_storage_P8_*_s1_pilot7_c6.json` and `results/pilot7_p8_ooc_summary.json`.

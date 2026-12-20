@@ -20,6 +20,7 @@ from fpga.box_queue.clock_manifest import target_mhz_from_period_ns  # noqa: E40
 from fpga.box_queue.manifest import build as input_manifest  # noqa: E402
 from fpga.box_queue.route_log import analyze_nextpnr_files  # noqa: E402
 from fpga.parse_xilinx_stat import load_cells  # noqa: E402
+from fpga.p_storage.verify_ooc_datapath import analyze_ooc_datapath  # noqa: E402
 from fpga.stage_receipt import tool_revisions  # noqa: E402
 
 MACRO_TRITS = 2048
@@ -83,6 +84,22 @@ def build_receipt(
     r18 = cells.get("RAMB18E1", 0)
     slice_lutx, lutx_label = _pack_lutx(out_dir / "nextpnr.log")
     target_mhz = target_mhz_from_period_ns(period_ns)
+
+    datapath_metrics: dict[str, Any] = {}
+    netlist_path = out_dir / "netlist.json"
+    if netlist_path.is_file():
+        try:
+            design = json.loads(netlist_path.read_text())
+            dp = analyze_ooc_datapath(design, style=style, p=p)
+            datapath_metrics = {
+                "weight_init_leaves": dp.weight_init_leaves,
+                "expected_weight_init_leaves": dp.expected_weight_init_leaves,
+                "lut6_total_yosys": dp.lut6_total,
+                "lut6_2_total_yosys": dp.lut6_2_total,
+                "datapath_gate_ok": dp.ok,
+            }
+        except (json.JSONDecodeError, OSError):
+            pass
 
     route_evidence: dict[str, Any] = {}
     np_exit = nextpnr_exit if nextpnr_exit is not None else synth_exit
@@ -219,6 +236,11 @@ def build_receipt(
             "slice_lutx": slice_lutx,
             "slice_lutx_label": lutx_label if route_completed or slice_lutx else "unverified",
             "lut6_2": cells.get("LUT6_2"),
+            "weight_init_leaves": datapath_metrics.get("weight_init_leaves"),
+            "expected_weight_init_leaves": datapath_metrics.get("expected_weight_init_leaves"),
+            "lut6_total_yosys": datapath_metrics.get("lut6_total_yosys"),
+            "lut6_2_total_yosys": datapath_metrics.get("lut6_2_total_yosys"),
+            "datapath_gate_ok": datapath_metrics.get("datapath_gate_ok"),
             "lut_cells_yosys": lut_cells,
             "lut_cells_yosys_label": "measured_eda" if synth_completed else "unverified",
             "ff": ff or None,
