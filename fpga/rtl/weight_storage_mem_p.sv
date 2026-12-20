@@ -17,7 +17,9 @@ module weight_storage_aligned_p #(
     parameter int DEPTH = 655360,
     parameter int ADDR_W = 20,
 `endif
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
     parameter string RAM_ATTR = "block"
+`endif
 ) (
     input  wire              clk,
     input  wire              rst_n,
@@ -39,7 +41,11 @@ module weight_storage_aligned_p #(
     wire [WORD_AW-1:0] word_addr =
         WORD_AW'(word_trit_base / P[ADDR_W-1:0]);
 
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    (* ram_style = "block", rom_style = "block" *)
+`else
     (* ram_style = RAM_ATTR, rom_style = RAM_ATTR *)
+`endif
     logic [WWORD-1:0] mem [0:NWORDS-1];
 `ifdef WEIGHT_STORAGE_LUTRAM_COMB_READ
     logic [WWORD-1:0] mem_rd;
@@ -82,7 +88,9 @@ module weight_storage_legacy_p #(
     parameter int DEPTH = 655360,
     parameter int ADDR_W = 20,
 `endif
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
     parameter string ROM_STYLE = "distributed"
+`endif
 ) (
     input  wire              clk,
     input  wire [ADDR_W-1:0] base_addr,
@@ -93,7 +101,12 @@ module weight_storage_legacy_p #(
     // padding word so an unaligned read at base in [0, DEPTH-P) never walks off the end
     localparam int NWORDS_PAD = NWORDS + 1;
 
-    (* ram_style = ROM_STYLE, rom_style = ROM_STYLE *) logic [2*P-1:0] memw [0:NWORDS_PAD-1];
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    (* ram_style = "distributed", rom_style = "distributed" *)
+`else
+    (* ram_style = ROM_STYLE, rom_style = ROM_STYLE *)
+`endif
+    logic [2*P-1:0] memw [0:NWORDS_PAD-1];
 
     // slang exhausts --unroll-limit=4000 on the packing loop even at DEPTH=2048
     // (nested part-select). Synth passes -DWEIGHT_STORAGE_WORD_HEX to a pre-packed
@@ -157,15 +170,21 @@ endmodule
 module weight_storage_mem_p #(
     parameter int P = 1,
     parameter int DEPTH = 2048,
-    parameter int ADDR_W = 11,
+    parameter int ADDR_W = 11
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+    ,
     parameter string ROM_STYLE = "distributed"
+`endif
 ) (
     input  wire              clk,
     input  wire [ADDR_W-1:0] base_addr,
     output logic [2*P-1:0]   trit_pack
 );
     weight_storage_legacy_p #(
-        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W), .ROM_STYLE(ROM_STYLE)
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        , .ROM_STYLE(ROM_STYLE)
+`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );

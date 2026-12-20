@@ -165,6 +165,8 @@ def main() -> None:
         doc = _sample_v1()
         doc["read_parallelism_p"] = 8
         doc["storage_style"] = "bram"
+        validate_receipt({**doc, "storage_style": "init_p"}, path=None)
+        validate_receipt({**doc, "storage_style": "free"}, path=None)
         doc["resources"]["slice_lutx"] = 40
         p.write_text(json.dumps(doc))
         pts = measured_points(td_path)
@@ -198,9 +200,13 @@ def main() -> None:
             synth_exit=0,
             nextpnr_exit=1,
             period_ns=10.0,
+            image_id="T16",
+            partition="development",
         )
         assert rec["schema_version"] == SCHEMA_V2
         assert rec["route_completed"] is True
+        assert rec["route_legal"] is True
+        assert rec["stages"]["routing"]["valid"] is True
         assert rec["timing_met"] is False
         assert rec["failure_class"] == "timing_miss"
         validate_receipt(rec)

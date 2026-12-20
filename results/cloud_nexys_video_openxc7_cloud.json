@@ -15,7 +15,7 @@
   },
   "top_parameters": {
     "USE_PROTOCOL_V2": 0,
-    "comment": "chparam before hierarchy; legacy uart_axis_rearm (protocol v2 not in lean file list)"
+    "comment": "measured run used NEXYS_USE_LEGACY_UART=1; default closure follows nexys_synth.inc.sh (protocol v2)"
   },
   "init_gate": {
     "weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",

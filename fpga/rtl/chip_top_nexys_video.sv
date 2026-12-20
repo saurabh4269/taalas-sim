@@ -35,6 +35,9 @@ module chip_top_nexys_video #(
     wire u_tvalid, u_tlast, u_tready;
     wire signed [31:0] m_tdata;
     wire m_tvalid, m_tlast, m_tready;
+    wire sim_uart_tx_valid;
+    wire [7:0] sim_uart_tx_data;
+    wire [11:0] sim_uart_tap_count;
 
     if (USE_PROTOCOL_V2) begin : gen_v2
         taalas_protocol_v2 #(
@@ -58,7 +61,10 @@ module chip_top_nexys_video #(
             .m_axis_tready(m_tready),
             .core_exclusive_sel(4'd0),
             .output_stall(1'b0),
-            .division_active(1'b0)
+            .division_active(1'b0),
+            .sim_uart_tx_valid(sim_uart_tx_valid),
+            .sim_uart_tx_data(sim_uart_tx_data),
+            .sim_uart_tap_count(sim_uart_tap_count)
         );
     end else begin : gen_legacy
         uart_axis_rearm #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_uart (

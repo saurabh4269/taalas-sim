@@ -23,9 +23,10 @@ PRIMARY_PART = "xc7a200tsbg484-1"
 SECONDARY_PART_E22 = "xc7a100tcsg324-1"
 WRONG_PART_FBG676 = "xc7a200tfbg676-1"
 
+# S0 storage_realization → emit/style key for OOC tops under fpga/gen/p_storage/.
 STORAGE_TO_EMIT_STYLE: dict[str, str] = {
     "INIT-P": "lut",
-    "INIT-S": "lut",  # distinct INIT organization emitted by p_storage/emit when extended
+    "INIT-S": "init_s",
     "LOGIC": "const",
     "LUTRAM": "dist",
     "BRAM": "bram",
@@ -51,13 +52,15 @@ def integrated_nexys_sources(*, rom_sv: Path | None = None) -> dict[str, Any]:
         [
             RTL / "q16_div.sv",
             RTL / "q16_sqrt.sv",
-            RTL / "uart_axis.sv",
-            RTL / "uart_axis_rearm.sv",
-            RTL / "board_clk_div.sv",
+            RTL / "chip_core.sv",
             RTL / "nexys_clk_shell.sv",
             RTL / "nexys_reset_ctrl.sv",
+            RTL / "uart_phy.sv",
+            RTL / "taalas_counters.sv",
+            RTL / "taalas_protocol_v2.sv",
+            RTL / "uart_axis.sv",
+            RTL / "uart_axis_rearm.sv",
             RTL / "reset_sync.sv",
-            RTL / "chip_core.sv",
             RTL / "chip_top_nexys_video.sv",
             rom,
         ]
@@ -74,14 +77,15 @@ def integrated_nexys_sources(*, rom_sv: Path | None = None) -> dict[str, Any]:
     }
 
 
-def bringup_sources(*, rom_sig: str = "32'h00000000") -> dict[str, Any]:
+def bringup_sources(*, build_id: str = "32'h2026_1213") -> dict[str, Any]:
     return {
         "top": "nexys_bringup_board",
         "part": PRIMARY_PART,
         "board_part": "digilentinc.com:nexys_video:part0:1.1",
         "sources_verilog": _assert_allowed(
             [
-                RTL / "board_clk_div.sv",
+                RTL / "nexys_clk_shell.sv",
+                RTL / "nexys_reset_ctrl.sv",
                 RTL / "nexys_bringup_top.sv",
                 RTL / "nexys_bringup_board.sv",
             ]
@@ -89,35 +93,77 @@ def bringup_sources(*, rom_sig: str = "32'h00000000") -> dict[str, Any]:
         "include_dirs": [str(RTL.resolve())],
         "constraints": [str((CONSTRAINTS / "nexys_bringup.xdc").resolve())],
         "verilog_defines": [],
-        "generics": {"ROM_SIG": rom_sig},
+        "generics": {"BUILD_ID": build_id},
     }
 
 
-def p_storage_ooc_sources(style: str, p: int, *, part: str = PRIMARY_PART) -> dict[str, Any]:
-    """OOC P-storage macro after fpga/p_storage/emit.py has run."""
-    style_key = style.lower()
-    if style_key not in ("lut", "dist", "bram", "const"):
-        raise ValueError(f"unknown emit style {style!r}")
+def p_storage_ooc_sources(
+    storage_or_style: str,
+    p: int,
+    *,
+    part: str = PRIMARY_PART,
+) -> dict[str, Any]:
+    """OOC P-storage macro after fpga/p_storage/emit.py has run.
+
+    Accepts either a sweep style (`lut`, `dist`, …) or an S0 `storage_realization`
+    (`INIT-P`, `INIT-S`, `FREE`, …).
+    """
+    key = storage_or_style.strip()
+    style_key = STORAGE_TO_EMIT_STYLE.get(key, key.lower())
+    if style_key == "free":
+        top = f"p_storage_free_P{p}"
+        gen_top = P_GEN / f"top_free_P{p}.sv"
+        defines: list[str] = []
+        vlist = [
+            RTL / "weight_free_read_p.sv",
+            gen_top,
+        ]
+        return {
+            "top": top,
+            "part": part,
+            "board_part": None,
+            "sources_verilog": _assert_allowed(vlist),
+            "include_dirs": [str(RTL.resolve()), str(P_GEN.resolve())],
+            "constraints": [str((CONSTRAINTS / "p_storage_ooc.xdc").resolve())],
+            "verilog_defines": defines,
+            "generics": {},
+            "emit_style": style_key,
+            "storage_realization": "FREE",
+            "read_parallelism_p": p,
+        }
+
+    if style_key not in ("lut", "dist", "bram", "const", "init_s"):
+        raise ValueError(f"unknown storage or emit style {storage_or_style!r}")
+
+    storage_realization = key if key in STORAGE_TO_EMIT_STYLE else None
+    if storage_realization is None:
+        rev = {v: k for k, v in STORAGE_TO_EMIT_STYLE.items()}
+        storage_realization = rev.get(style_key, key.upper())
+
     top = f"p_storage_{style_key}_P{p}"
     gen_top = P_GEN / f"top_{style_key}_P{p}.sv"
-    # Match the main-branch open-flow OOC source list (Brief C weight_unit_p,
-    # Brief D explicit INIT-P reader) so the Vivado fileset elaborates.
+    if style_key == "init_s":
+        gen_top = P_GEN / f"top_lut_P{p}.sv"
+        top = f"p_storage_lut_P{p}"
+
     defines = ["WEIGHT_STORAGE_SLICE"]
-    vlist = [
+    vlist: list[Path] = [
         RTL / "lut6_trit_cell.sv",
         RTL / "ternary_mac_p.sv",
         RTL / "weight_unit_p.sv",
         RTL / "weight_storage_mem_p.sv",
     ]
-    if style_key == "lut":
-        defines.append("WEIGHT_STORAGE_USE_GEN_LUT")
-        vlist.append(P_GEN / f"weight_lut_read_P{p}.sv")
+    if style_key == "lut" or style_key == "init_s":
+        defines.append("WEIGHT_STORAGE_USE_GEN_LUT" if style_key == "lut" else "WEIGHT_STORAGE_USE_GEN_INIT_S")
+        read_sv = (
+            P_GEN / f"weight_lut_read_P{p}.sv"
+            if style_key == "lut"
+            else P_GEN / f"weight_init_s_read_P{p}.sv"  # trit + word reader modules
+        )
+        vlist.append(read_sv)
     vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     word_hex = P_GEN / f"weight_words_P{p}.hex"
     if word_hex.is_file():
-        # weight_storage_mem_p.sv reads the pre-packed image through the
-        # WEIGHT_STORAGE_WORD_HEX macro defined in word_hex.svh (same file the
-        # open-flow synth scripts write; see fpga/p_storage/synth_smoke.sh).
         hdr = P_GEN / "word_hex.svh"
         want = chr(96) + 'define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%d.hex"' % p + "\n"
         if not hdr.is_file() or hdr.read_text() != want:
@@ -133,6 +179,7 @@ def p_storage_ooc_sources(style: str, p: int, *, part: str = PRIMARY_PART) -> di
         "verilog_defines": defines,
         "generics": {},
         "emit_style": style_key,
+        "storage_realization": storage_realization,
         "read_parallelism_p": p,
     }
 
@@ -150,7 +197,6 @@ def validate_fileset(doc: dict[str, Any]) -> None:
                 base = Path(str(raw)).name
                 if base in FORBIDDEN_SOURCE_BASENAMES:
                     raise ValueError(f"behavioral ROM in fileset: {raw}")
-    storage = doc.get("storage_realization")
     if doc.get("storage_realization") == "LOGIC" and doc.get("emit_style") == "lut":
         raise ValueError("LOGIC treatment must not use generated LUT INIT macro")
     if doc.get("top") == "chip_top_nexys_video":

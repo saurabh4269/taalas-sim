@@ -12,7 +12,26 @@ box_queue_guard "$ROOT/runs/fpga/p_storage"
 PYTHON=${PYTHON:-python3}
 MEMCAP_KIB=${MEMCAP_KIB:-9437184}  # 9 GiB
 MEMCAP=("$ROOT/fpga/box_queue/run_memcap.sh" "$MEMCAP_KIB")
+TIME_WRAP=()
+if command -v /usr/bin/time >/dev/null 2>&1; then
+  TIME_WRAP=(/usr/bin/time -v)
+elif command -v gtime >/dev/null 2>&1; then
+  TIME_WRAP=(gtime -v)
+fi
+run_timed() {
+  local stamp=$1 tlog=$2
+  shift 2
+  if [ "${#TIME_WRAP[@]}" -gt 0 ]; then
+    MEMCAP_STAMP="$stamp" "${MEMCAP[@]}" "${TIME_WRAP[@]}" -o "$tlog" "$@"
+  else
+    MEMCAP_STAMP="$stamp" "${MEMCAP[@]}" "$@"
+  fi
+}
 IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-1}
+IMPLEMENTATION_ATTEMPT=${IMPLEMENTATION_ATTEMPT:-1}
+S0_IMAGE_ID=${S0_IMAGE_ID:-M0}
+S0_PARTITION=${S0_PARTITION:-development}
+S0_EXPERIMENT_ID=${S0_EXPERIMENT_ID:-E01}
 CLK_NS=${CLK_NS:-10}
 # Prerequisite for WEIGHT_STORAGE_SLICE: first 2048 words of weights.hex.
 mkdir -p runs/fpga
@@ -57,13 +76,17 @@ write_receipt() {
   elif [ "$nextpnr_rc" -eq 152 ] || [ "$synth_rc" -eq 152 ]; then
     extra+=(--failure-class memory_cap)
   fi
+  receipt_dest=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import receipt_path; from pathlib import Path; print(receipt_path(Path('$ROOT'), p=$p, style='$style', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
   "$PYTHON" fpga/p_storage/write_receipt.py \
     --out-dir "$out" \
-    --dest "results/p_storage_P${p}_${style}.json" \
+    --dest "$receipt_dest" \
     --style "$style" \
     --p "$p" \
     --period-ns "$CLK_NS" \
     --implementation-seed "$IMPLEMENTATION_SEED" \
+    --image-id "$S0_IMAGE_ID" \
+    --partition "$S0_PARTITION" \
+    --experiment-id "$S0_EXPERIMENT_ID" \
     --synth-exit "$synth_rc" \
     --nextpnr-exit "$nextpnr_rc" \
     "${extra[@]}"
@@ -72,7 +95,7 @@ write_receipt() {
 for P in "${P_LIST[@]}"; do
   for STYLE in "${STYLE_LIST[@]}"; do
     TAG="P${P}_${STYLE}"
-    OUT="runs/fpga/p_storage_${TAG}"
+    OUT=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import run_dir; from pathlib import Path; print(run_dir(Path('$ROOT'), p=$P, style='$STYLE', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
     mkdir -p "$OUT"
     rm -f "$OUT/memory_cap"
     "$PYTHON" fpga/box_queue/clock_manifest.py \
@@ -89,35 +112,40 @@ for P in "${P_LIST[@]}"; do
       SLANG_TOP=""
     fi
     printf '`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%s.hex"\n' "$P" > "$OUT/word_hex.svh"
-    DIST_DEF=""
-    if [ "$STYLE" = dist ]; then
-      DIST_DEF="-DWEIGHT_STORAGE_LUTRAM_COMB_READ"
+    WORD_HEX_INC=""
+    case "$STYLE" in
+      bram|dist) WORD_HEX_INC="$OUT" ;;
+    esac
+    WH_INC_ARGS=()
+    if [ -n "$WORD_HEX_INC" ]; then
+      WH_INC_ARGS=(--word-hex-inc "$WORD_HEX_INC")
     fi
-    cat >"$OUT/synth.ys" <<YS
-read_verilog -lib +/xilinx/cells_sim.v
-$READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLICE -DWEIGHT_STORAGE_USE_GEN_LUT $DIST_DEF \\
-  fpga/rtl/lut6_trit_cell.sv \\
-  fpga/rtl/ternary_mac_p.sv \\
-  fpga/rtl/weight_unit_p.sv \\
-  fpga/rtl/weight_storage_mem_p.sv \\
-  fpga/gen/p_storage/weight_lut_read_P${P}.sv \\
-  fpga/gen/p_storage/weight_const_fold_P${P}.sv \\
-  fpga/gen/p_storage/top_${STYLE}_P${P}.sv
-hierarchy -check -top ${TOP}
-synth_xilinx -flatten -abc9 -family xc7
-write_json -noscopeinfo $OUT/netlist.json
-stat -json
-YS
+    "$PYTHON" fpga/p_storage/write_synth_ys.py \
+        --style "$STYLE" \
+        --p "$P" \
+        --out "$OUT/synth.ys" \
+        --read-cmd "$READ_CMD" \
+        --slang-top "$SLANG_TOP" \
+        --top "$TOP" \
+        "${WH_INC_ARGS[@]}"
     echo "=== synth ${TAG} (target ${FREQ_MHZ} MHz, seed ${IMPLEMENTATION_SEED}) ==="
     set +e
-    MEMCAP_STAMP="$OUT/memory_cap" "${MEMCAP[@]}" \
-      /usr/bin/time -v -o "$OUT/yosys.time" yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+    run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
+      yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
     YRC=$?
     set -e
     if [ "$YRC" -ne 0 ]; then
       echo "yosys exit $YRC for ${TAG}; recording failure receipt and continuing" >&2
       write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC"
       continue
+    fi
+    if [ "$STYLE" = init_p ] || [ "$STYLE" = init_s ] || [ "$STYLE" = lut ]; then
+      if ! "$PYTHON" fpga/p_storage/verify_ooc_init.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json"; then
+        echo "INIT decode gate failed for ${TAG}" >&2
+        YRC=1
+        write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC" --failure-class mapping_failure
+        continue
+      fi
     fi
     NPR=$YRC
     if command -v nextpnr-xilinx >/dev/null && [ -n "$CHIPDB" ] && [ -f "$CHIPDB" ]; then
@@ -128,8 +156,8 @@ YS
       fi
       echo "=== place_route ${TAG} chipdb=$CHIPDB freq=${FREQ_MHZ}MHz seed=${IMPLEMENTATION_SEED} ==="
       set +e
-      MEMCAP_STAMP="$OUT/memory_cap" "${MEMCAP[@]}" \
-        /usr/bin/time -v -o "$OUT/nextpnr.time" nextpnr-xilinx \
+      run_timed "$OUT/memory_cap" "$OUT/nextpnr.time" \
+        nextpnr-xilinx \
           --xdc "$XDC_OOC" \
           --freq "$FREQ_MHZ" \
           --timing-allow-fail \
@@ -157,7 +185,14 @@ YS
     if [ "$OVER" != "null" ] && [ -n "$OVER" ]; then
       WO_ARGS=(--wire-overuse "$OVER")
     fi
+    set +e
     write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$NPR" "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
+    WRC=$?
+    set -e
+    if [ "$WRC" -ne 0 ]; then
+      echo "write_receipt exit $WRC for ${TAG}" >&2
+      exit "$WRC"
+    fi
   done
 done
 echo "p_storage sweep done"

@@ -1,0 +1,341 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "series_id": "openxc7_sbg484_p_sweep",
+  "experiment_id": "E01",
+  "configuration_id": "p_sweep_ooc_P8_init_s",
+  "configuration_sha256": null,
+  "image_id": "PILOT7",
+  "attempt_id": "p_sweep_ooc_P8_init_s::seed1::34fe49c39183",
+  "parent_attempt_id": null,
+  "partition": "development",
+  "source_partition": null,
+  "fit_eligible": false,
+  "clock_cohort": "OOC_100MHz",
+  "created_at_utc": "2026-12-20T19:55:35Z",
+  "seed": {
+    "implementation": 1
+  },
+  "strategy_id": "openxc7_ooc_default",
+  "storage_style": "init_s",
+  "read_parallelism_p": 8,
+  "macro_trits": 2048,
+  "device": "xc7a200t-sbg484-1",
+  "label": "measured_eda",
+  "source": "results/p_storage_P8_init_s_s1_pilot7_c6.json",
+  "inputs": {
+    "kind": "input manifest",
+    "host": "cursor",
+    "git_head": "7094a7e7ef4511404f091a5ae9f28971e839db46",
+    "files": [
+      {
+        "path": "model/checkpoint/train_meta.json",
+        "sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499",
+        "bytes": 474,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/config.json",
+        "sha256": "5e68d4071b9e2782134f4fab2e691b79480195968a83323beec90314c2067f37",
+        "bytes": 415,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/vocab.json",
+        "sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "bytes": 47,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/model.safetensors",
+        "sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+        "bytes": 2653424,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_regression/train_meta.json",
+        "sha256": "0e8bfaa275db8be4c1181b56de6919b1177fefece2c20c34bef81928a5aa22f9",
+        "bytes": 324,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_regression/vocab.json",
+        "sha256": "07e9366911261d2ad0606767fab4cf7f0b0d66a497cf63c545a3751857e93765",
+        "bytes": 46,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_sparse/train_meta.json",
+        "sha256": "1809a8450ee31fd8ebbabc90ee13f33c3fae2a799c0e428750970745d5d94610",
+        "bytes": 280,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_sparse/vocab.json",
+        "sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "bytes": 47,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/weights.hex",
+        "sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+        "bytes": 1310720,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/weight_rom_lut.sv",
+        "sha256": "52776f19b155a96e9c98e3dd0da2437c03968cdb696dca8349344fbb4e48e352",
+        "bytes": 3440257,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/const.svh",
+        "sha256": "88a6b895bcdaaa8a1a7fa80c67c2c153a0231ad0c493a64643dcf67d90cc94a5",
+        "bytes": 226,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c0.wmat",
+        "sha256": "747e20856921da4fd8d80e3a8581c0eb1eb569c0a8fa795845a755cf10478ed8",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c1.wmat",
+        "sha256": "b39fe4caf8c818fc628d5f4c80db248e8f206b5969c71e93172d5b106d5ab984",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c2.wmat",
+        "sha256": "d92876bc30966837cd4d02ce5c4dbce6c077c5d27823589666419bbe0aac20bb",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c3.wmat",
+        "sha256": "9a04d02424dcbecbf20b46d1cb979c27f0057732ac15eaa16670b29a0c83d3ce",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c4.wmat",
+        "sha256": "c005ce2d4d6219ad0f89dca9ed1c1629ad9793c066e51c1f1072d1ef85dbc095",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c5.wmat",
+        "sha256": "850d509b4b6884f927727e9510698cbdeb8855c9d8ae29d1d6d608cde905b75e",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c6.wmat",
+        "sha256": "4c4455126ac04df091ed59088f7852c4ebf793ce13dd8368e223937a814a8927",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r0_c7.wmat",
+        "sha256": "5cdd1a5683ad196e6c5f9aa6bd35fa036a32ad3e1317b8e336e5723d6ce48112",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c0.wmat",
+        "sha256": "c02916c3b6a41e86a53a0178301e247741ae29e5056ea99c95dbffea5353a8da",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c1.wmat",
+        "sha256": "505ecb7339e9923290f6a95a5ded96e8590bf2f9ae7399c22de98e75c271daa2",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c2.wmat",
+        "sha256": "d48832f0d89f81ae88bc0fd3ee9a17f24d45460674d9502d26acd085e1eb6b18",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c3.wmat",
+        "sha256": "ed6b97d4b27def7de069aa717c65a546e6eb49f5f41c779a2a31d3346e58af5e",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c4.wmat",
+        "sha256": "1f60b6e4fee256e757cdf97cf5c717cf14ca38881ef847068206dab8effa3e71",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c5.wmat",
+        "sha256": "457793cd5be60d941718a4298d285d82ddaae1fbd58a3a318ed012cfa7725f17",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c6.wmat",
+        "sha256": "b0213ba354d88178fd6094c2e264069d0497cb03f7408c01293b254eb1e1e3fa",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r1_c7.wmat",
+        "sha256": "6a78b7037f5d4d7dac3d09122f259abd8d74b926c47501b9facf1e7104ada56f",
+        "bytes": 2112,
+        "present": true
+      },
+      {
+        "path": "runs/tiny/bundle/b0_down/r0_c0.wmat",
+        "sha256": "83fe78f07fc4f5a32d93094580d0002a8ccd17a4697bc48f770f925e1810beaa",
+        "bytes": 2112,
+        "present": true
+      }
+    ],
+    "tools": {
+      "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/2kc8y3acq22x2s36q52haxkagvvkj8ag-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+      "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+      "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
+    }
+  },
+  "tools": {
+    "git_head": "7094a7e7ef4511404f091a5ae9f28971e839db46",
+    "python": "3.12.3",
+    "verilator": "unavailable: [Errno 2] No such file or directory: 'verilator'",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/2kc8y3acq22x2s36q52haxkagvvkj8ag-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )"
+  },
+  "clock": {
+    "period_ns": 10.0,
+    "target_mhz": 100.0,
+    "constraint_origin": "generated_manifest",
+    "evidence": "projected"
+  },
+  "exit_code": 0,
+  "raw_exit_code": 0,
+  "synth_completed": true,
+  "pack_completed": true,
+  "place_completed": true,
+  "route_completed": true,
+  "route_legal": true,
+  "timing_met": true,
+  "timing_constraint_mhz": 100.0,
+  "timing_evidence": "nextpnr_timed",
+  "failure_class": null,
+  "board_verified": false,
+  "stages": {
+    "synthesis": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0,
+      "wall_s": null,
+      "peak_rss_kib": null
+    },
+    "routing": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0,
+      "wall_s": null,
+      "peak_rss_kib": null
+    },
+    "timing": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0
+    }
+  },
+  "timing": {
+    "synthesis": {},
+    "nextpnr": {}
+  },
+  "resources": {
+    "slice_lutx": 1075,
+    "slice_lutx_label": "measured_eda",
+    "lut6_2": null,
+    "lut_cells_yosys": 733,
+    "lut_cells_yosys_label": "measured_eda",
+    "ff": 75,
+    "ff_label": "measured_eda",
+    "ramb36_equiv": null,
+    "ramb36_equiv_label": "measured_eda",
+    "carry4": 8,
+    "preroute_fmax_mhz": 276.32,
+    "preroute_fmax_mhz_label": "preroute_estimate",
+    "routed_fmax_mhz": 226.35,
+    "routed_fmax_mhz_label": "nextpnr_timed",
+    "wire_overuse": 0,
+    "wire_overuse_label": "measured_eda",
+    "architecture_failures": 0,
+    "cells_by_type": {
+      "INV": 285,
+      "LUT2": 24,
+      "LUT4": 271,
+      "CARRY4": 8,
+      "FDRE": 75,
+      "LUT3": 299,
+      "LUT5": 27,
+      "LUT6": 112,
+      "BUFG": 1,
+      "IBUF": 2,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "cells_parse": "text-0.62",
+    "distributed_ram_cells": null,
+    "distributed_ram_cells_label": "not_applicable",
+    "srl_cells": null,
+    "srl_cells_label": "not_applicable"
+  },
+  "route_analysis": {
+    "router2_final": {
+      "iteration": 4,
+      "wires": 35925,
+      "overused": 0,
+      "overuse": 0,
+      "archfail": 0
+    },
+    "router2_iterations": [
+      {
+        "iteration": 4,
+        "wires": 35925,
+        "overused": 0,
+        "overuse": 0,
+        "archfail": 0
+      }
+    ],
+    "clocks": [
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 276.32,
+        "timing_met": null,
+        "constraint_mhz": null,
+        "report_kind": "per_clock"
+      },
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 226.35,
+        "timing_met": null,
+        "constraint_mhz": null,
+        "report_kind": "per_clock"
+      },
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 226.35,
+        "timing_met": null,
+        "constraint_mhz": null,
+        "report_kind": "per_clock"
+      }
+    ],
+    "placement_only": false,
+    "routed_json_present": true
+  },
+  "notes": "Yosys synth counts are measured_eda at synthesis. slice_lutx is measured_eda when nextpnr reports utilisation. routed_fmax is nextpnr_timed, not board-measured.",
+  "_path": "/agent/repos/taalas-sim/results/p_storage_P8_init_s_s1_pilot7_c6.json"
+}

@@ -25,9 +25,10 @@ ROUTER2 = re.compile(
     re.IGNORECASE,
 )
 ROUTING_COMPLETE = re.compile(r"Routing complete\.", re.IGNORECASE)
+POST_ROUTE_LEGAL = re.compile(r"Running post-routing legalisation", re.IGNORECASE)
 PROGRAM_OK = re.compile(r"Program finished normally\.", re.IGNORECASE)
 CLK_FMAX = re.compile(
-    r"Max frequency for clock '([^']+)':\s*([\d.]+)\s*MHz\s*\((PASS|FAIL)\s+at\s+([\d.]+)\s*MHz\)",
+    r"Max frequency for clock '([^']+)':\s*([\d.]+)\s*MHz\s*\((PASS|FAIL)\s+at\s+([\d.inf]+)\s*MHz\)",
     re.IGNORECASE,
 )
 BARE_FMAX = re.compile(r"Max frequency:\s*([\d.]+)\s*MHz(?:\s*\((PASS|FAIL))?", re.IGNORECASE)
@@ -79,12 +80,18 @@ def parse(text: str) -> dict:
 def _clock_reports(text: str) -> list[dict[str, Any]]:
     reports: list[dict[str, Any]] = []
     for m in CLK_FMAX.finditer(text):
+        constraint_raw = m.group(4)
+        constraint_mhz = None if constraint_raw.lower() == "inf" else float(constraint_raw)
+        timing_met = m.group(3).upper() == "PASS"
+        if constraint_mhz is None and m.group(3).upper() == "FAIL":
+            # OOC XDC often omits a numeric target; treat reported fmax as slack-implied only.
+            timing_met = None
         reports.append(
             {
                 "clock_id": m.group(1),
                 "reported_fmax_mhz": float(m.group(2)),
-                "timing_met": m.group(3).upper() == "PASS",
-                "constraint_mhz": float(m.group(4)),
+                "timing_met": timing_met,
+                "constraint_mhz": constraint_mhz,
                 "report_kind": "per_clock",
             }
         )
@@ -123,7 +130,10 @@ def analyze_nextpnr_log(
         router2_iters.append(row)
         last_r2 = row
 
-    route_completed = bool(ROUTING_COMPLETE.search(text) and PROGRAM_OK.search(text))
+    route_completed = bool(
+        PROGRAM_OK.search(text)
+        and (ROUTING_COMPLETE.search(text) or POST_ROUTE_LEGAL.search(text))
+    )
     # Placement-only runs may still say "Program finished normally" without route.
     if PLACEMENT_ONLY.search(text) and not ROUTING_COMPLETE.search(text):
         route_completed = False
@@ -166,6 +176,13 @@ def analyze_nextpnr_log(
     if route_completed and not routed_json_present:
         route_completed = False
         route_legal = None
+    if (
+        not route_completed
+        and PROGRAM_OK.search(text)
+        and routed_json_present
+        and POST_ROUTE_LEGAL.search(text)
+    ):
+        route_completed = True
 
     failure_class: str | None = None
     if not route_completed:

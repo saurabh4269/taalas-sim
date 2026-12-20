@@ -18,15 +18,31 @@ if [ ! -f "$BIT" ]; then
 fi
 if [ ! -f "$RECEIPT" ]; then
   echo "nexys smoke gate FAIL: missing receipt $RECEIPT" >&2
-  echo "program the bringup bit, run UART smoke, write receipt with BOARD_CAPTURE_ID" >&2
+  echo "program the bringup bit, run UART smoke, write receipt with board_capture_id" >&2
   exit 1
 fi
-python3 - "$RECEIPT" <<'PY'
-import json, sys
-doc = json.load(open(sys.argv[1]))
+python3 - "$RECEIPT" "$BIT" <<'PY'
+import hashlib
+import json
+import sys
+
+receipt_path, bit_path = sys.argv[1:3]
+doc = json.load(open(receipt_path))
 if doc.get("stage") not in ("nexys_bringup_smoke", "nexys_bringup"):
     raise SystemExit(f"unexpected stage {doc.get('stage')}")
 if doc.get("outcome") != "pass":
     raise SystemExit(f"smoke outcome {doc.get('outcome')}")
-print("nexys smoke gate ok", doc.get("board_capture_id", "no BOARD_CAPTURE_ID"))
+cap = doc.get("board_capture_id") or doc.get("BOARD_CAPTURE_ID")
+if not cap or not str(cap).strip():
+    raise SystemExit("missing or empty board_capture_id")
+exp = doc.get("bitstream_sha256")
+if not exp:
+    prov = doc.get("provenance") or {}
+    exp = prov.get("bitstream_sha256")
+if not exp:
+    raise SystemExit("missing bitstream_sha256 in receipt")
+got = hashlib.sha256(open(bit_path, "rb").read()).hexdigest()
+if got.lower() != str(exp).lower():
+    raise SystemExit(f"bitstream sha256 mismatch: file {got} receipt {exp}")
+print("nexys smoke gate ok", cap)
 PY

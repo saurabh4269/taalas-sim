@@ -589,6 +589,5 @@
     ]
   ],
   "decoded": "once upon a time ",
-  "weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
-  "weights_hex_path": "fpga/gen/weights.hex"
+  "weights_binding": "checkpoint_only_software_golden"
 }

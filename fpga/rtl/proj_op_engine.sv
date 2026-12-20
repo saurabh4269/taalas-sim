@@ -42,7 +42,6 @@ module proj_op_engine #(
     logic [8:0] gi, ii;
     logic [8:0] n_groups;
     logic signed [31:0] acc_lane [0:127];
-    logic [2*P-1:0] trit_pack_r;
     logic [8:0] act_i;
     logic [8:0] j_base;
 
@@ -89,10 +88,6 @@ module proj_op_engine #(
         .trit_pack(trit_pack_comb),
         .valid(store_valid)
     );
-
-    always_ff @(posedge clk) begin
-        trit_pack_r <= trit_pack_comb;
-    end
 
     always_comb begin
         n_groups = n_out / P;
@@ -150,7 +145,7 @@ module proj_op_engine #(
                     ST_WAIT: begin
                         for (lane = 0; lane < P; lane = lane + 1)
                             acc_lane[lane] <= acc_lane[lane] +
-                                trit_contrib(trit_pack_r[2*lane +: 2], q_at(act_i));
+                                trit_contrib(trit_pack_comb[2*lane +: 2], q_at(act_i));
                         if (ii + 9'd1 == n_in) begin
                             ii <= '0;
                             state <= ST_COMMIT;

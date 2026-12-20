@@ -6,11 +6,19 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Iterable
+from typing import Any, Iterable
 
 REQ_MAGIC = 0xA6
 RSP_MAGIC = 0x5A
 PROTO_VERSION = 2
+BUILD_ID = 0x2026_1213
+
+REC_ACCEPT = 1
+REC_LOGITS = 2
+REC_GENID = 3
+REC_DONE = 4
+REC_ERROR = 5
+REC_STATUS = 6
 
 
 class Mode(IntEnum):
@@ -150,3 +158,100 @@ def exclusive_counter_sum(counters: dict[str, int]) -> int:
         "other_cycles",
     ]
     return sum(int(counters.get(k, 0)) for k in keys)
+
+
+def _u64(buf: bytes, off: int) -> tuple[int, int]:
+    return struct.unpack_from("<Q", buf, off)[0], off + 8
+
+
+@dataclass(frozen=True)
+class Response:
+    record_type: int
+    request_id: int
+    payload: bytes
+
+
+def parse_response_frame(buf: bytes, offset: int = 0) -> tuple[Response, int]:
+    if len(buf) - offset < 11:
+        raise ValueError("truncated response header")
+    if buf[offset] != RSP_MAGIC:
+        raise ValueError("bad response magic")
+    if buf[offset + 1] != PROTO_VERSION:
+        raise ValueError("bad response version")
+    rec_type = buf[offset + 2]
+    req_id = struct.unpack_from("<I", buf, offset + 3)[0]
+    plen = struct.unpack_from("<H", buf, offset + 7)[0]
+    pend = offset + 11 + plen
+    if len(buf) < pend + 4:
+        raise ValueError("truncated response payload/crc")
+    body = buf[offset + 1 : pend]
+    expect = struct.unpack_from("<I", buf, pend)[0]
+    if crc32_iso_hdlc(body) != expect:
+        raise ValueError("bad response crc")
+    payload = bytes(buf[offset + 11 : pend])
+    return Response(rec_type, req_id, payload), pend + 4
+
+
+def parse_response_stream(buf: bytes) -> list[Response]:
+    off = 0
+    out: list[Response] = []
+    while off < len(buf):
+        rec, off = parse_response_frame(buf, off)
+        out.append(rec)
+    return out
+
+
+def decode_done_payload(payload: bytes) -> dict[str, Any]:
+    if len(payload) != 192:
+        raise ValueError(f"done payload length {len(payload)}")
+    mode = payload[0]
+    schema = payload[1]
+    overflow = bool(payload[2] & 1)
+    logit_crc = struct.unpack_from("<I", payload, 4)[0]
+    off = 8
+    keys = [
+        "total_core_cycles",
+        "input_cycles",
+        "embedding_cycles",
+        "norm_cycles",
+        "quant_cycles",
+        "projection_issue_cycles",
+        "projection_other_cycles",
+        "writeback_cycles",
+        "attention_kv_cycles",
+        "division_cycles",
+        "mlp_residual_cycles",
+        "head_cycles",
+        "output_service_cycles",
+        "output_stall_cycles",
+        "other_cycles",
+        "accepted_prompt_positions",
+        "processed_positions",
+        "generated_characters",
+        "digested_logits",
+        "uart_rx_bytes",
+        "uart_tx_bytes",
+        "framing_errors",
+        "protocol_errors",
+    ]
+    counters: dict[str, int] = {}
+    for key in keys:
+        val, off = _u64(payload, off)
+        counters[key] = val
+    return {
+        "mode": mode,
+        "schema_version": schema,
+        "overflow": overflow,
+        "logit_crc": logit_crc,
+        "counters": counters,
+    }
+
+
+def decode_logits_payload(payload: bytes) -> tuple[int, list[int]]:
+    if len(payload) != 2 + 4 * 32:
+        raise ValueError("logits payload length")
+    pos = struct.unpack_from("<H", payload, 0)[0]
+    logits: list[int] = []
+    for j in range(32):
+        logits.append(struct.unpack_from("<i", payload, 2 + 4 * j)[0])
+    return pos, logits

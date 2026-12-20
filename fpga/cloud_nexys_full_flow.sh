@@ -14,11 +14,10 @@ export NEXYS_MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-12582912}
 export CHIPDB="${ARTIX7_CHIPDB}/xc7a200tsbg484.bin"
 
 PY=$PYTHON
-CELLS=${YOSYS_XILINX_CELLS:-}
-if [ -z "$CELLS" ] || [ ! -f "$CELLS" ]; then
-  CELLS=$(dirname "$(command -v yosys)")/../share/yosys/xilinx/cells_sim.v
-fi
+# shellcheck disable=SC1091
+. "$ROOT/fpga/yosys/xilinx_libs.sh"
 ROM="$ROOT/fpga/gen/weight_rom_lut.sv"
+export NEXYS_ROM_SV="$ROM"
 
 echo "=== nexys flow $(date -u +%FT%TZ) chipdb=$CHIPDB ===" | tee "$LOG_DIR/flow.log"
 
@@ -26,27 +25,16 @@ echo "=== nexys flow $(date -u +%FT%TZ) chipdb=$CHIPDB ===" | tee "$LOG_DIR/flow
 "$PY" "$ROOT/fpga/rom_integrity.py" || true
 sh "$ROOT/fpga/bitstream_init_gate.sh" --lut "$ROM"
 
-RTL="$ROOT/fpga/rtl"
 {
-  XTRA="$(dirname "$CELLS")/cells_xtra.v"
-  echo "read_verilog -lib $CELLS"
-  if [ -f "$XTRA" ]; then
-    echo "read_verilog -lib $XTRA"
+  echo "read_verilog -lib $CELLS_SIM"
+  if [ -n "${CELLS_XTRA:-}" ] && [ -f "$CELLS_XTRA" ]; then
+    echo "read_verilog -lib $CELLS_XTRA"
+  fi
+  ROOT=$ROOT NEXYS_ROM_SV="$ROM" sh "$ROOT/fpga/nexys_synth.inc.sh"
+  if [ "${NEXYS_USE_LEGACY_UART:-0}" = 1 ]; then
+    echo "chparam -set USE_PROTOCOL_V2 0 chip_top_nexys_video"
   fi
   cat <<YS
-read_verilog -I $RTL -I $ROOT/fpga/gen -sv \\
-  $RTL/q16_div.sv \\
-  $RTL/q16_sqrt.sv \\
-  $RTL/uart_axis.sv \\
-  $RTL/uart_axis_rearm.sv \\
-  $RTL/board_clk_div.sv \\
-  $RTL/nexys_clk_shell.sv \\
-  $RTL/nexys_reset_ctrl.sv \\
-  $RTL/reset_sync.sv \\
-  $RTL/chip_core.sv \\
-  $RTL/chip_top_nexys_video.sv \\
-  $ROM
-chparam -set USE_PROTOCOL_V2 0 chip_top_nexys_video
 hierarchy -check -top chip_top_nexys_video
 synth_xilinx -top chip_top_nexys_video -family xc7 -run begin:map_luts
 select t:LUT6_2 t:LUT6 t:LUT5 t:LUT4 t:LUT3 t:LUT2 t:LUT1 t:VCC t:GND t:INV t:IBUF t:IBUFG t:OBUF t:OBUFT t:BUFG t:FDRE t:FDSE t:FDCE t:FDPE t:CARRY4 t:DSP48E1 t:MUXF7 t:MUXF8 t:XORCY t:MUXCY %n

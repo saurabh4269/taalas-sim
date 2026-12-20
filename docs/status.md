@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-20 (Cloud VM Nexys openXC7 synth+place **measured**, router2 **in flight** `runs/cloud_nexys_video/` receipt `results/cloud_nexys_video_openxc7_cloud.json`, ADR-066; Nexys `exps` LUTRAM/`exps_mem` RTL ADR-065 — **full-chip LUTRAM unverified** on cloud Yosys 0.72; Brief K2 S0 golden corpus + frozen-checkpoint CI, ADR-064; Brief N OP projection engine W15, ADR-063; Brief E W06 matched BRAM/LUTRAM + unaligned memory, ADR-062; W12 Nexys clock shell + UART protocol v2, ADR-061; Brief M Vivado manifest flow W13, ADR-060, scripts only, unverified until external host; Brief F W07 runner/receipts merged, ADR-059; Brief D explicit INIT W05 merged, ADR-058; Brief C W04 ADR-057)** (Brief J2 S0 E15 `model_accuracy_s0.json` / ADR-056; Brief Q FCCM execution + dashboard ADR-055 proposed G0 pending; Brief I2 prior-work ADR-054; Brief C2 oracle ADR-053; Brief J ADR-052; S0 ADR-051; see [fccm-dashboard.md](fccm-dashboard.md); box live state **unverified** from cloud; Nexys route unchanged; INIT gate ADR-042; see [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-20 (cloud full-chip Nexys openXC7 synth+place **measured**, router2 **in flight** `runs/cloud_nexys_video/` receipt `results/cloud_nexys_video_openxc7_cloud.json`, ADR-071 — full-chip `exps_mem` LUTRAM **not** observed on cloud Yosys 0.72; cloud PILOT7 P8 INIT-P **64 LUT6_2** + INIT-S **112 LUT6** **nextpnr_routed** ADR-070 L-71; ADR-069 L-70; protocol v2 UART Verilator E2E ADR-068 L-69; Codex P0 ADR-067 L-68; Yosys 0.72 Nexys closure ADR-066 L-67; Nexys `exps` RTL ADR-065; Brief K2 ADR-064; Brief N ADR-063; Brief E ADR-062; W12 ADR-061; Vivado ADR-060; runner/receipts ADR-059; explicit INIT ADR-058; Brief C ADR-057)** (Brief J2 ADR-056; Brief Q ADR-055 G0 pending; box **unverified** from cloud; Nexys box route unchanged; INIT gate ADR-042; see [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
@@ -140,6 +140,7 @@ The `bram` style fails Yosys MEMORY_LIBMAP for every P ≥ 8 (`found attribute '
 | Regression corpus | **done** | `model/checkpoint_regression/` — memorized toy corpus (`make train-regression`) |
 | Sparse alternate | **done** | `model/checkpoint_sparse/` — L1-regularized second weight set |
 | Metrics | **done** | Held-out official validation + legacy training-run val labeled separately — `results/model_accuracy.json`, [model-evaluation.md](model-evaluation.md) |
+| S0 E15 manifest eval | **done** | **measured_software** on frozen `model/s0_eval_manifest.json` (101 600 preds, checkpoint `ead5edb…`) — `results/model_accuracy_s0.json`: integer BPC 1.5731, exported 1.5731, paired Q16−integer ΔBPC −0.000429 (32 strided windows), story bootstrap seed 9001 / 10 000 draws |
 | RTL logit CI | **done** | Multi-prompt, 159/160 context, UART vector-count rearm (no harness reset between frames), multi-vector `n_new`, golden vectors — `fpga/test_chip.py` |
 | Export fidelity | **done** | `model/export_infer.py`, `results/export_diagnostic.json`, Q16 metrics scaled by `ONE` |
 
