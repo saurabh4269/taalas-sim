@@ -57,9 +57,12 @@ The committed primary checkpoint (`model/checkpoint/train_meta.json`) used a tai
 ## Golden vectors and weight digests
 
 - **Primary** (`fpga/test_vectors/primary_once_upon.json`): binds `fpga/gen/weights.hex` digest per checkpoint ROM.
-- **Regression** (`regression_golden.json`): software-only integer/Q16 logits for `checkpoint_regression`; **no** `weights_hex` binding.
+- **Regression** (`regression_golden.json`): software-only integer/Q16 logits for `checkpoint_regression`; **no** `weights_hex` binding (regression weights are not the shipped Nexys ROM image).
+- **S0 corpus** (`fpga/test_vectors/s0_corpus.json`): S0 §11.5 prescribed 32-prompt workload (2,606 processed positions, 83,392 signed logit comparisons per pass); evidence label `measured_software`. Includes sequence scenarios for board-protocol rehearsal. Golden vectors are not `measured_board` operation.
 
-Regenerate: `python fpga/gen_test_vectors.py`.
+Regenerate: `python fpga/gen_test_vectors.py` (also refreshes `s0_corpus.json`).
+
+Full corpus re-validation: `python eval/test_s0_goldens.py --full`. Immutable checkpoint CI: `.github/workflows/frozen-checkpoint.yml`.
 
 ## Commands
 

@@ -14,8 +14,9 @@ from fpga.fixed import FixedModel
 import hashlib
 
 from model.checkpoint_hash import checkpoint_manifest
-from model.golden_bind import weights_hex_digest
+from model.golden_bind import PRIMARY_WEIGHTS_HEX_SHA256, weights_hex_digest
 from model.reference import TinyModel
+from model.s0_golden_corpus import write_s0_corpus
 
 PRIMARY_WEIGHTS_HEX = ROOT / "fpga" / "gen" / "weights.hex"
 
@@ -81,7 +82,7 @@ def main() -> None:
             {
                 "vectors": entries,
                 "checkpoint": checkpoint_manifest(ckpt),
-                "primary_weights_hex_sha256": primary_wh,
+                "primary_weights_hex_sha256": primary_wh or PRIMARY_WEIGHTS_HEX_SHA256,
                 "primary_weights_hex_path": str(PRIMARY_WEIGHTS_HEX.relative_to(ROOT)),
             },
             indent=2,
@@ -89,6 +90,11 @@ def main() -> None:
         + "\n"
     )
     print("wrote", man)
+
+    if (ckpt / "model.safetensors").is_file():
+        s0_path = write_s0_corpus()
+        if s0_path is not None:
+            print("wrote", s0_path)
 
 
 if __name__ == "__main__":

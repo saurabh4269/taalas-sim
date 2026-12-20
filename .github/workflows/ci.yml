@@ -23,6 +23,7 @@ jobs:
         run: |
           .venv/bin/python model/test_reference.py
           .venv/bin/python model/test_regression_golden.py
+          .venv/bin/python eval/test_s0_goldens.py
       - name: Regression checkpoint
         run: .venv/bin/python model/train.py --out model/checkpoint_regression --steps 80
       - name: Train (short smoke)
