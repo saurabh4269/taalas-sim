@@ -21,9 +21,16 @@ if [[ "$STYLE" != "$s" ]]; then
   exit 2
 fi
 PYTHON=${PYTHON:-python3}
-# Prerequisite for WEIGHT_STORAGE_SLICE: first 2048 words of weights.hex.
-mkdir -p runs/fpga
-head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
+# Prerequisite for WEIGHT_STORAGE_SLICE: PILOT7 trits (default) or weights.hex macro slice.
+mkdir -p runs/fpga fpga/gen/p_storage
+if [[ -f fpga/gen/p_storage/pilot7_trits.hex ]]; then
+  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
+elif [[ -f fpga/gen/weights.hex ]]; then
+  head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
+else
+  echo "missing pilot7_trits.hex or weights.hex; run emit.py" >&2
+  exit 2
+fi
 ln -sfn "$ROOT/runs/fpga/weight_slice2048.hex" fpga/sim/weight_slice2048.hex
 # weight_storage_mem_p.sv uses `parameter string`, which the built-in Verilog
 # frontend rejects. Yosys >= 0.67 ships read_slang; older ones need the plugin.
@@ -31,7 +38,7 @@ READ_CMD="read_verilog -sv"
 if command -v yosys >/dev/null 2>&1 && yosys -q -p "help read_slang" >/dev/null 2>&1; then
   READ_CMD="read_slang"
 fi
-"$PYTHON" fpga/p_storage/emit.py --p "$P" --styles "$STYLE"
+"$PYTHON" fpga/p_storage/emit.py --p "$P" --styles "$STYLE" --image pilot7
 SMOKE_SEED=${SMOKE_SEED:-1}
 SMOKE_ATTEMPT=${SMOKE_ATTEMPT:-smoke}
 OUT=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import run_dir; from pathlib import Path; print(run_dir(Path('$ROOT'), p=$P, style='$STYLE', seed=$SMOKE_SEED, attempt='$SMOKE_ATTEMPT'))")

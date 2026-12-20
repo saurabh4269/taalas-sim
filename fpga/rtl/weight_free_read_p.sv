@@ -18,14 +18,13 @@ module weight_free_read_p #(
         addr_mix = {{(16 - ADDR_W) {1'b0}}, base_addr};
 
     always_ff @(posedge clk) begin
-        lfsr <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
-        if (base_addr != '0)
-            lfsr <= lfsr ^ addr_mix ^ SEED;
-    end
-
-    always_ff @(posedge clk) begin
+        lfsr <= ({lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]}) ^ addr_mix ^ SEED;
         for (k = 0; k < P; k = k + 1) begin
-            trit_pack[2*k +: 2] <= (lfsr[1:0] == 2'b11) ? 2'b00 : 2'(lfsr[1:0] + k[1:0]);
+            logic [15:0] lane_mix;
+            logic [1:0] raw;
+            lane_mix = lfsr ^ SEED ^ (16'(k) * 16'd131) ^ (base_addr + k[ADDR_W-1:0]);
+            raw = lane_mix[1:0];
+            trit_pack[2*k +: 2] <= (raw == 2'b11) ? 2'b10 : raw;
         end
     end
 endmodule
