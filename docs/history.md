@@ -332,6 +332,10 @@ Merged squash commit `574559b`: registered trit hold in `proj_op_engine`, `PROJ_
 
 Merged squash commit `557e120`: `experiment_paths.py` canonical layout, `write_receipt.py` / `run_storage_width.sh` integrity fields, `eval/test_experiment_receipt_integrity.py`, FREE Vivado fileset via `weight_free_read_p` + `_free_ooc_top_sv`, and CI wiring. Fixture tests **measured_software**. No box EDA.
 
+## 2026-12-20 — Matched six-family OOC benchmark (Codex P0 #2)
+
+Cloud agent on `cursor/p0-matched-ooc-six-family-f9c5`: registered PILOT7 independent 33%-zero seed-7 image (`fpga/p_storage/memory.py`, default `emit.py --image pilot7`, digest `15f26362393a12a59224b9b66a600d7f9ed3c118c9e3c867d9438e7a30f9a9a2`); trit-linear two-word wrappers for INIT-P/S/LOGIC; OOC tops expose `rst_n` and share non-canceling `weight_unit_p` probe closure (FREE no longer XOR-cancels lanes); `weight_free_read_p` per-lane legal trits. **Simulated:** exhaustive P=8 MAC/trit match across BRAM/LUTRAM/INIT-P/INIT-S/LOGIC (`fpga/sim/weight_unit_matched_families_tb.sv`) plus FREE nonzero check; Verilator skipped when package absent on cloud VM (CI gate). ADR-071; L-72.
+
 ## 2026-12-20 — PILOT7 P=8 INIT-P/S OOC primitive fix (ADR-070, L-71)
 
 Cloud agent remeasured PILOT7 on openXC7 (Yosys 0.72, `xc7a200tsbg484.bin`): `write_synth_ys.py` uses `read_verilog` + `WEIGHT_STORAGE_YOSYS_OOC`/`WEIGHT_STORAGE_YOSYS_PRIM`, dual Xilinx libs, and Nexys `begin:map_luts` / `abc -lut 6`; post-synth `verify_ooc_init.py` checks macro-slice `weights.hex` digest. **Measured_eda:** INIT-P **64** `LUT6_2` leaves (236.41 MHz nextpnr on `u_unit.clk`), INIT-S **112** `LUT6` leaves (226.35 MHz); LUTRAM/BRAM/LOGIC unchanged from PR #62; FREE still `timing_unverified` (no interior paths). Committed receipts `results/p_storage_P8_*_s1_pilot7_c6.json` and `results/pilot7_p8_ooc_summary.json`.
@@ -352,6 +356,6 @@ Cloud agent re-ran `python model/s0_evaluation.py` on the frozen TinyStories rev
 
 Cloud agent merged `origin/main` (#57–#60) into `cursor/protocol-v2-complete-605b`, finished `taalas_protocol_v2` multi-record TX, and closed Codex P0 defect D: `SIM_TX_TAP` FIFO + harness frame assembly, `P_TX` pending-frame queueing, and a second VERIFY→BENCHMARK exchange in one sim session without reset. **Simulated** (cloud VM): `fpga/test_protocol_v2_uart.py`, `eval/test_protocol_v2.py`, `eval/test_nexys_board_constraints.py`. No box EDA; Nexys route not inspected.
 
-## 2026-12-20 — Codex P0 #1 streaming MAC II=1 (ADR-071, L-72)
+## 2026-12-20 — Codex P0 #1 streaming MAC II=1 (ADR-072, L-73)
 
 Refactored `weight_unit_p` to a single `always_ff` driver set (fixes Yosys multi-driver on `fatal_error` that constant-folded the MAC). Restored true **II=1** accepts under global `advance` via a pipelined ROM/MAC shift register (replacing PR #59 single-in-flight gating). **Simulated** (cloud VM, Verilator): `weight_unit_b2b_tb` 10 000 back-to-back accepts with random `rsp_ready` stalls and reset recovery; smoke P=8 unchanged; static `fpga/p_storage/check_weight_unit_p.sh` (Verilator lint pass; Yosys `check -assert` limited by `read_verilog` on `weight_storage_mem_p.sv` in this image). Scoreboard harness tweaks in `weight_unit_tb.sv` for handshake-aligned queue push.

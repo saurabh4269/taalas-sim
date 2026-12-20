@@ -36,9 +36,21 @@ T16_DEPTH = 2048
 def _ensure_slice() -> None:
     if SLICE.is_file():
         return
-    if not WEIGHTS.is_file():
-        raise SystemExit("missing weights slice; run fpga/gen_model.py or provide runs/fpga/weight_slice2048.hex")
     SLICE.parent.mkdir(parents=True, exist_ok=True)
+    pilot7 = ROOT / "fpga" / "gen" / "p_storage" / "pilot7_trits.hex"
+    if pilot7.is_file():
+        SLICE.write_text(pilot7.read_text())
+        return
+    if not WEIGHTS.is_file():
+        subprocess.run(
+            [sys.executable, str(ROOT / "fpga" / "p_storage" / "emit.py"), "--p", "8"],
+            cwd=ROOT,
+            check=True,
+        )
+        if pilot7.is_file():
+            SLICE.write_text(pilot7.read_text())
+            return
+        raise SystemExit("missing weights slice; run fpga/gen_model.py or emit.py")
     lines = WEIGHTS.read_text().splitlines()[:DEPTH]
     if len(lines) < DEPTH:
         raise SystemExit(f"weights.hex shorter than {DEPTH}")
@@ -156,6 +168,111 @@ def run_b2b_burst(*, n_txn: int = 256) -> None:
             f"-GN_TXN={n_txn}",
         ],
         SIM / "weight_unit_b2b_harness.cpp",
+    )
+
+
+def _matched_family_build(style: str, style_ix: int, p: int = 8) -> None:
+    from fpga.p_storage.emit import (
+        STYLE_BRAM,
+        STYLE_DIST,
+        STYLE_INIT_P,
+        STYLE_INIT_S,
+        STYLE_LOGIC,
+        ooc_verilator_defines,
+    )
+
+    gen = ROOT / "fpga" / "gen" / "p_storage"
+    hdr = gen / "word_hex.svh"
+    hdr.write_text(
+        f'`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P{p}.hex"\n'
+    )
+    defs = ooc_verilator_defines(style) + [f"-GSTYLE={style_ix}", f"-GP={p}"]
+    extras: list[Path] = [gen / f"weight_const_fold_P{p}.sv"]
+    if style in (STYLE_INIT_P,):
+        extras += [gen / f"weight_init_p_P{p}.sv", gen / f"weight_lut_read_P{p}.sv"]
+    elif style == STYLE_INIT_S:
+        extras += [gen / f"weight_init_s_P{p}.sv", gen / f"weight_init_s_read_P{p}.sv"]
+    elif style == STYLE_LOGIC:
+        extras += [gen / f"weight_logic_inferred_P{p}.sv", gen / f"weight_logic_trit_read_P{p}.sv"]
+    elif style in (STYLE_DIST, STYLE_BRAM):
+        pass
+    else:
+        raise ValueError(f"unexpected matched style {style!r}")
+    sv = [
+        SIM / "weight_unit_matched_families_tb.sv",
+        RTL / "lut6_trit_cell.sv",
+        RTL / "ternary_mac_p.sv",
+        RTL / "weight_free_read_p.sv",
+        RTL / "weight_unit_p.sv",
+        RTL / "weight_storage_mem_p.sv",
+        *extras,
+    ]
+    top = "weight_unit_matched_families_tb"
+    mdir = OBJ / f"matched_{style}_P{p}"
+    cmd = [
+        "verilator",
+        "--cc",
+        "--exe",
+        "--build",
+        "--timing",
+        "-Wno-fatal",
+        "-Wno-WIDTHEXPAND",
+        "-Wno-WIDTHTRUNC",
+        "-DWEIGHT_STORAGE_SLICE",
+        *defs,
+        "-CFLAGS",
+        "-std=c++17",
+        "-Mdir",
+        str(mdir),
+        "--top-module",
+        top,
+    ]
+    if "-DWEIGHT_STORAGE_USE_WORD_HEX" in defs:
+        cmd.append(f"-I{gen}")
+    cmd.extend(str(p) for p in sv)
+    cmd.append(str(SIM / "weight_unit_matched_harness.cpp"))
+    subprocess.run(cmd, cwd=ROOT, check=True)
+    built = mdir / f"V{top}"
+    if not built.is_file():
+        built = mdir / f"V{top}.exe"
+    subprocess.run([str(built)], cwd=ROOT, check=True)
+
+
+def run_matched_ooc_equivalence_p8() -> None:
+    """All five PILOT7 weight-bearing families bit-match at every legal P=8 base."""
+    from fpga.p_storage.emit import STYLE_BRAM, STYLE_DIST, STYLE_INDEX, STYLE_INIT_P, STYLE_INIT_S, STYLE_LOGIC
+
+    if not (ROOT / "fpga" / "gen" / "p_storage" / "pilot7_trits.hex").is_file():
+        subprocess.run(
+            [sys.executable, str(ROOT / "fpga" / "p_storage" / "emit.py"), "--p", "8"],
+            cwd=ROOT,
+            check=True,
+        )
+    families = (
+        (STYLE_INIT_P, STYLE_INDEX[STYLE_INIT_P]),
+        (STYLE_INIT_S, STYLE_INDEX[STYLE_INIT_S]),
+        (STYLE_LOGIC, STYLE_INDEX[STYLE_LOGIC]),
+        (STYLE_DIST, STYLE_INDEX[STYLE_DIST]),
+        (STYLE_BRAM, STYLE_INDEX[STYLE_BRAM]),
+    )
+    for name, ix in families:
+        _matched_family_build(name, ix, 8)
+        print(f"matched OOC equivalence simulated {name} P=8 ok")
+
+
+def run_free_nonzero_p8() -> None:
+    sv = [
+        SIM / "weight_unit_free_nonzero_tb.sv",
+        RTL / "ternary_mac_p.sv",
+        RTL / "weight_free_read_p.sv",
+        RTL / "weight_unit_p.sv",
+        RTL / "weight_storage_mem_p.sv",
+    ]
+    _run_tb(
+        "weight_unit_free_nonzero_tb",
+        sv,
+        ["-GP=8", f"-GDEPTH={DEPTH}", f"-GADDR_W={ADDR_W}"],
+        SIM / "weight_unit_free_harness.cpp",
     )
 
 
@@ -278,13 +395,15 @@ class MemoryPyTests(unittest.TestCase):
             self.assertEqual(oracle_pack(trits, base, p), oracle_shift_pack(trits, base, p))
 
     def test_pilot7_plan(self) -> None:
-        from fpga.p_storage.memory import PILOT7_N, PILOT7_P, pilot7_plan
+        from fpga.p_storage.memory import PILOT7_N, PILOT7_P, pilot7_digest, pilot7_plan
 
         plan = pilot7_plan()
         self.assertEqual(plan["n_trits"], PILOT7_N)
         self.assertEqual(plan["p"], PILOT7_P)
         self.assertEqual(plan["n_words"], 256)
         self.assertEqual(plan["word_width_bits"], 16)
+        self.assertEqual(plan["sha256"], pilot7_digest())
+        self.assertEqual(plan["generation_seed"], 7)
 
 
 def main() -> None:
@@ -305,6 +424,8 @@ def main() -> None:
     run_defect_demo()
     run_unit_static_check()
     run_b2b_burst(n_txn=N_RANDOM_FULL if full else 256)
+    run_matched_ooc_equivalence_p8()
+    run_free_nonzero_p8()
     lint_ooc_families(8)
     for p in P_VALUES:
         run_read_p(p)

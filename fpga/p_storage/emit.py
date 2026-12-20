@@ -25,7 +25,11 @@ from fpga.p_storage.explicit_init import (  # noqa: E402
 )
 from fpga.p_storage.layout import PRIMARY_P_VALUES, build_bank_layout  # noqa: E402
 from fpga.p_storage.memory import (  # noqa: E402
+    PILOT7_N,
     emit_bank_hex,
+    pilot7_digest,
+    pilot7_trits,
+    write_pilot7_hex,
     write_pilot7_manifest,
 )
 
@@ -86,6 +90,18 @@ def load_macro_trits(macro_index: int = 0) -> list[int]:
     return codes
 
 
+def load_image_trits(*, image: str = "pilot7", macro: int = 0) -> list[int]:
+    """Default matched storage study image is canonical PILOT7 (seed-7); macro selects checkpoint M0."""
+    if image == "pilot7":
+        trits = pilot7_trits()
+        if len(trits) != PILOT7_N:
+            raise SystemExit("PILOT7 trit length mismatch")
+        return trits
+    if image == "macro":
+        return load_macro_trits(macro)
+    raise SystemExit(f"unknown image {image!r}; use pilot7 or macro")
+
+
 def emit_explicit_family(trits: list[int], p: int, gen_dir: Path) -> dict:
     layout = build_bank_layout(trits, p)
     dw = layout.depth_words
@@ -107,9 +123,17 @@ def emit_explicit_family(trits: list[int], p: int, gen_dir: Path) -> dict:
         module="weight_init_s_trit_read_p",
         read_mod="weight_init_s_read_p",
     )
+    logic_wrap = emit_legacy_trit_addr_wrapper(
+        "",
+        p,
+        len(trits),
+        module="weight_logic_trit_read_p",
+        read_mod="weight_logic_inferred_p",
+    )
     write_text(gen_dir / f"weight_init_s_P{p}.sv", init_s)
     write_text(gen_dir / f"weight_init_s_read_P{p}.sv", init_s_wrap)
     write_text(gen_dir / f"weight_logic_inferred_P{p}.sv", logic)
+    write_text(gen_dir / f"weight_logic_trit_read_P{p}.sv", logic_wrap)
     write_text(gen_dir / f"weight_lut_read_P{p}.sv", lut_wrap)
     return {
         "p": p,
@@ -178,7 +202,12 @@ def ooc_verilator_sources(style: str, p: int) -> list[Path]:
     gen = GEN
     if style == STYLE_FREE:
         return [
+            RTL / "lut6_trit_cell.sv",
+            RTL / "ternary_mac_p.sv",
             RTL / "weight_free_read_p.sv",
+            RTL / "weight_unit_p.sv",
+            RTL / "weight_storage_mem_p.sv",
+            gen / f"weight_const_fold_P{p}.sv",
             gen / f"top_{style}_P{p}.sv",
         ]
     files = [
@@ -195,62 +224,27 @@ def ooc_verilator_sources(style: str, p: int) -> list[Path]:
         files.insert(6, gen / f"weight_lut_read_P{p}.sv")
     elif style == STYLE_INIT_S:
         files.insert(5, gen / f"weight_init_s_P{p}.sv")
+        files.insert(6, gen / f"weight_init_s_read_P{p}.sv")
     elif style == STYLE_LOGIC:
         files.insert(5, gen / f"weight_logic_inferred_P{p}.sv")
+        files.insert(6, gen / f"weight_logic_trit_read_P{p}.sv")
     elif style == STYLE_CONST:
         pass
     return files
 
 
-def _free_ooc_top_sv(mod: str, p: int) -> str:
+def _ooc_top_sv(mod: str, p: int, style_ix: int) -> str:
     return f"""`default_nettype none
-// OOC FREE macro: dynamic trit producer (S0 §5.7 closure for Vivado manifests).
+// OOC probe top: matched six-family closure through weight_unit_p (OP primary, A8).
 module {mod} (
   input  wire       clk,
-  input  wire       stim,
-  output logic [7:0] probe
-);
-  localparam int P = {p};
-  logic [10:0] base_addr;
-  logic [2*P-1:0] trit_pack;
-
-  always_ff @(posedge clk)
-    base_addr <= {{base_addr[9:0], stim}};
-
-  weight_free_read_p #(.P(P)) u_free (
-    .clk(clk),
-    .base_addr(base_addr),
-    .trit_pack(trit_pack)
-  );
-
-  always_ff @(posedge clk)
-    probe <= trit_pack[7:0] ^ trit_pack[15:8] ^ {{6'b0, stim}};
-endmodule
-`default_nettype wire
-"""
-
-
-def emit_ooc_top(style: str, p: int, path: Path) -> None:
-    """Tiny-IO OOC top driving S0 weight_unit_p (Brief C req/rsp, Brief D storage)."""
-    mod = f"p_storage_{style}_P{p}"
-    if style == STYLE_FREE:
-        path.write_text(_free_ooc_top_sv(mod, p))
-        return
-    if style not in STYLE_INDEX:
-        raise SystemExit(f"unknown OOC style {style!r}")
-    style_ix = STYLE_INDEX[style]
-    path.write_text(
-        f"""`default_nettype none
-// OOC probe top: S0 req/rsp through weight_unit_p (OP primary, A8).
-module {mod} (
-  input  wire       clk,
+  input  wire       rst_n,
   input  wire       stim,
   output logic [7:0] probe
 );
   localparam int P = {p};
   localparam int STYLE_IX = {style_ix};
 
-  (* keep *) logic rst_n;
   (* keep *) logic req_valid;
   (* keep *) wire  req_ready;
   (* keep *) logic [10:0] req_addr;
@@ -273,19 +267,28 @@ module {mod} (
   logic diagnostic_error;
   logic fatal_error;
 
-  assign rst_n = 1'b1;
   assign rsp_ready = 1'b1;
 
   always_ff @(posedge clk) begin
-    req_valid <= !fatal_error;
-    if (req_valid && req_ready) begin
-      req_addr <= {{req_addr[9:0], stim}};
-      req_act_op <= {{req_act_op[6:0], stim}};
-      req_act_ip <= {{req_act_ip[8*P-2:0], stim}};
-      req_tag <= {{req_tag[6:0], stim}};
+    if (!rst_n) begin
+      req_valid <= 1'b0;
+      req_addr <= '0;
+      req_act_op <= '0;
+      req_act_ip <= '0;
+      req_tag <= '0;
+      req_first <= 1'b0;
+      req_last <= 1'b0;
+    end else begin
+      req_valid <= !fatal_error;
+      if (req_valid && req_ready) begin
+        req_addr <= {{req_addr[9:0], stim}};
+        req_act_op <= {{req_act_op[6:0], stim}};
+        req_act_ip <= {{req_act_ip[8*P-2:0], stim}};
+        req_tag <= {{req_tag[6:0], stim}};
+      end
+      req_first <= (req_addr == '0);
+      req_last  <= stim;
     end
-    req_first <= (req_addr == '0);
-    req_last  <= stim;
   end
 
   weight_unit_p #(
@@ -332,19 +335,31 @@ module {mod} (
   end
 
   always_ff @(posedge clk) begin
-    probe <= fold_op[7:0]
-           ^ fold_op[15:8]
-           ^ fold_op[23:16]
-           ^ fold_op[31:24]
-           ^ {{7'b0, rsp_valid}}
-           ^ {{7'b0, rsp_error}}
-           ^ trit_obs
-           ^ {{7'b0, stim}};
+    if (!rst_n)
+      probe <= '0;
+    else
+      probe <= fold_op[7:0]
+             ^ fold_op[15:8]
+             ^ fold_op[23:16]
+             ^ fold_op[31:24]
+             ^ rsp_partial_ip[7:0]
+             ^ rsp_partial_ip[15:8]
+             ^ trit_obs
+             ^ {{7'b0, rsp_valid}}
+             ^ {{7'b0, rsp_error}}
+             ^ {{7'b0, stim}};
   end
 endmodule
 `default_nettype wire
 """
-    )
+
+
+def emit_ooc_top(style: str, p: int, path: Path) -> None:
+    """Tiny-IO OOC top driving S0 weight_unit_p (Brief C req/rsp, Brief D storage)."""
+    mod = f"p_storage_{style}_P{p}"
+    if style not in STYLE_INDEX:
+        raise SystemExit(f"unknown OOC style {style!r}")
+    path.write_text(_ooc_top_sv(mod, p, STYLE_INDEX[style]))
 
 
 def emit_word_hex(trits: list[int], p: int, path: Path) -> None:
@@ -377,26 +392,46 @@ def emit_all(trits: list[int], p_list: Sequence[int], styles: Sequence[str]) -> 
     return meta
 
 
-def manifest(trits: list[int], banks: list[dict]) -> dict:
+def manifest(trits: list[int], banks: list[dict], *, image: str, image_meta: dict) -> dict:
     hist = {0: trits.count(0), 1: trits.count(1), 2: trits.count(2)}
-    return {
-        "macro_index": 0,
-        "trits": TRITS_PER_MACRO,
+    base = {
+        "image": image,
+        "trits": len(trits),
         "code_histogram": hist,
         "p_values": list(P_VALUES),
         "explicit_families": list(EXPLICIT_STYLES),
         "sweep_styles": list(SWEEP_STYLES),
+        "ooc_families": list(OOC_STORAGE_FAMILIES),
         "banks": banks,
     }
+    if image == "pilot7":
+        base["image_id"] = "PILOT7"
+        base["sha256"] = image_meta.get("sha256", pilot7_digest())
+        base.update({k: image_meta[k] for k in ("generation_seed", "zero_fraction", "pattern") if k in image_meta})
+    else:
+        base["macro_index"] = image_meta.get("macro_index", 0)
+        base["image_id"] = "M0"
+    return base
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Emit matched P-storage RTL (Brief D/W05 API).")
+    ap.add_argument(
+        "--image",
+        choices=("pilot7", "macro"),
+        default="pilot7",
+        help="PILOT7 seed-7 image (default) or checkpoint macro slice",
+    )
     ap.add_argument("--macro", type=int, default=0)
     ap.add_argument("--p", type=int, nargs="*", default=list(P_VALUES))
     ap.add_argument("--styles", nargs="*", default=list(SWEEP_STYLES))
     args = ap.parse_args()
-    trits = load_macro_trits(args.macro)
+    image_meta: dict = {}
+    if args.image == "pilot7":
+        image_meta = write_pilot7_hex(GEN / "pilot7_trits.hex")
+    else:
+        image_meta = {"macro_index": args.macro}
+    trits = load_image_trits(image=args.image, macro=args.macro)
     meta = emit_all(trits, args.p, args.styles)
     # Brief E (W06): even/odd bank images for family U and projected PILOT7 plan.
     for p in args.p:
@@ -407,7 +442,9 @@ def main() -> None:
             GEN / f"weight_words_P{p}_odd.hex",
         )
     write_pilot7_manifest(GEN / "pilot7_bram_plan.json")
-    (GEN / "manifest.json").write_text(json.dumps(manifest(trits, meta["banks"]), indent=2) + "\n")
+    (GEN / "manifest.json").write_text(
+        json.dumps(manifest(trits, meta["banks"], image=args.image, image_meta=image_meta), indent=2) + "\n"
+    )
     print("wrote", GEN)
 
 
