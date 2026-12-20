@@ -268,8 +268,40 @@ GPT-6.3 Astra + Claude review ([reviews/astra-6.3-review-2026-12-12.md](../revie
 
 ## 2026-12-13 — Brief N: integrated output-parallel projection engine (W15)
 
-Cloud agent on `cursor/fccm-parallel-core-df50`: `proj_op_engine` / `proj_layer_store` / `proj_serial_engine`, `chip_core` `PROJ_P` hook, `eval/test_proj_op.py` (**measured_software**, 28 projections × P∈{1,8,16,32}), optional Verilator path in `eval/test_proj_op_sim.py` (**simulated**), and `eval/s0_cycle_breakdown.py` (**simulated/projected**). Documented in [fpga-op-engine.md](fpga-op-engine.md); ADR-053. No box EDA; Nexys route untouched. PR labeled `hold-until-route-exits` (fpga/ edits). CI: `lat1.py` enum anchor updated for `S_OPWAIT` so `artifact-quick` passes.
+Cloud agent on `cursor/fccm-parallel-core-df50`: `proj_op_engine` / `proj_layer_store` / `proj_serial_engine`, `chip_core` `PROJ_P` hook, `eval/test_proj_op.py` (**measured_software**, 28 projections × P∈{1,8,16,32}), optional Verilator path in `eval/test_proj_op_sim.py` (**simulated**), and `eval/s0_cycle_breakdown.py` (**simulated/projected**). Documented in [fpga-op-engine.md](fpga-op-engine.md); ADR-063. No box EDA; Nexys route untouched. PR labeled `hold-until-route-exits` (fpga/ edits). CI: `lat1.py` enum anchor updated for `S_OPWAIT` so `artifact-quick` passes.
+## 2026-12-13 — Brief M: manifest-driven Vivado flow (W13)
+
+Cloud agent replaced broad Vivado RTL globs and FBG676 OOC defaults with manifest-driven filesets (`fpga/vivado/s0_manifest.py`, `s0_filesets.py`, `run_manifest.tcl`, `generate_manifests.py`, `validate_reports.py`), static tests `eval/test_s0_vivado.py`, fixtures, and external-host documentation `docs/vivado-host.md`. Projected E12 inventory: 182 native configurations, 569 primary external attempts (three strategies, smoke, common-netlist); E22/E24 indices 48 and 144. No Vivado execution on the cloud VM or build box. ADR-060.
+## 2026-12-13 — Brief J2: S0 E15 story manifest and numerical-path report (W11)
+
+Cloud agent added `model/s0_story_manifest.py`, `model/s0_evaluation.py`, `model/test_s0_evaluation.py`, frozen `model/s0_eval_manifest.json` (800 stories, 101,600 scored predictions, measured software), and `results/model_accuracy_s0.json`. PR #38 `results/model_accuracy.json` unchanged in role (official random-window mass eval + paired Q16 windows). Live QAT and full-precision checkpoints remain unavailable on the primary hardware image (`unverified`). No `fpga/` edits; no EDA. ADR-056.
+
+## 2026-12-12 — Brief I2: prior-work and novelty matrix (FCCM W14)
+
+- Built [prior-work-matrix.md](prior-work-matrix.md) (E16 comparison matrix, claim inventory, reviewer objections, supported novelty sentences).
+- Added anonymous related work: [../paper/sections/fccm_related_work.tex](../paper/sections/fccm_related_work.tex).
+- Extended [../paper/refs.bib](../paper/refs.bib) with `finnr`, `fixynn`, `hybrid_bram_lut`; updated [bib-audit.md](bib-audit.md) and [../paper/citation_audit_fccm.md](../paper/citation_audit_fccm.md). ADR-054.
+
+## 2026-12-12 — Brief C (W04): streaming MAC and transaction interface
+
+Cloud agent on `cursor/fccm-streaming-mac-d77c`: replaced misaligned `weight_unit_p` / `ternary_mac_p` with S0-style reset, `req`/`rsp` handshake, OP broadcast + IP reduction schedules, recoverable address errors, and ROM address hold for aligned trit reads. Added `weight_unit_smoke_tb` scoreboard (simulated), `weight_unit_defect_tb` for legacy MAC misalignment, and [fpga-streaming-mac-interface.md](fpga-streaming-mac-interface.md). `eval/test_weight_storage_p.py` covers P∈{1,2,4,8,16,32,64,128} in quick mode (`n_random=256`); full E04 4096/10k cycles per seed when `WEIGHT_STORAGE_FULL=1`. Evidence: **simulated** only. PR labelled `hold-until-route-exits` (ADR-057).
 
 ## 2026-12-13 — S0 experiment specification (W03)
 
 GPT-6.3 Astra (Codex, read-only, xhigh) wrote draft S0.1 of the experiment contract; Claude reviewed it independently (*Major revision (targeted)*: 1 blocker, 13 major, 21 minor, 14 missing items); Astra reconciled all 49 findings (none rejected) into S0.2-reconciled. Landed as [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md) with Appendix R and the review in [specs/S0-claude-review.md](specs/S0-claude-review.md); ADR-051. The ~00:18 IST box reset truncated the saved Claude review and killed the first reconciliation run; the review was restored from the executor's earlier read and reconciliation rerun. Status: candidate for G0, owner/orchestrator sign-off pending. No EDA ran; `fpga/` untouched; Nexys route not touched.
+
+## 2026-12-13 — Brief C2: independent S0 oracle (W04/W15)
+
+Cloud agent added `eval/s0_oracle.py`, `eval/s0_scoreboard.py`, unit and mutation tests, and [specs/S0-oracle.md](specs/S0-oracle.md). Primary checkpoint digests match S0 §2.6 anchors (**measured_software**). Reference arithmetic and scoreboard checks are **simulated**. No `fpga/` edits; no EDA. Documented float-scale vs Q16 dequant discrepancy with `fpga/fixed.py` (ADR-053, L-52).
+
+## 2026-12-13 — FCCM 2027 plan and Brief Q execution controls (W00/W03)
+
+Merged [plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (PR #40) retargeting venue to FCCM 2027 long paper with accelerated gate calendar and §12 cloud briefs. Cursor cloud agent Brief Q added proposed numbered amendment [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md) (nine amendments, Appendix R Q1–Q21 checklist), orchestration [fccm-dashboard.md](fccm-dashboard.md), AGENTS.md proposed FPGA/box isolation pending G0, README index links, ADR-055. Reconciles ADR-026 direct-`main` PR workflow vs permanent branch as a G0 decision (Q7); preserves strict AGENTS.md:57 until owner accepts isolated-cloud rule. No box access, no EDA, no `fpga/` edits; protected Nexys reservation not inspected.
+
+## 2026-12-13 — Brief D (W05): explicit INIT-P / INIT-S emitter
+
+Cloud agent implemented S0 word-packed explicit storage generation on branch `cursor/fccm-explicit-init-bb19` (FCCM plan §12.1 Brief D): `fpga/p_storage/layout.py`, `explicit_init.py`, refactored `emit.py` API, `lut6_bit_plane` for INIT-S, and **simulated** regressions in `eval/test_explicit_init.py` (exhaustive aligned words through 32,768 coefficients). Replaces per-lane replicated `weight_lut_macro_0` readers; box `lut` sweep file list now uses `weight_lut_read_P{P}.sv`. Merged Brief C `weight_unit_p` req/rsp on branch for clean OOC emit; ADR-058 (ADR-057 is Brief C). No heavy EDA; Nexys route not inspected. PR labelled `hold-until-route-exits`; merge deferred while `fpga/` is frozen.
+
+## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
+
+Cloud agent corrected the OOC P-storage runner and receipt pipeline per [fccm-2027-plan.md](../plans/fccm-2027-plan.md) §12.1 Brief F and S0 §§7–10: `taalas-experiment-v2` writer, MHz manifest (`1000.0/period_ns`), nextpnr `router2` / `--timing-allow-fail` / seed, route/timing parsers, distributed-RAM cell inventory in `parse_xilinx_stat.py`, `eval/s0_matrix.py` planned-matrix generator, `eval/migrate_historical_p_sweep.py` (16 completed routes → 5 timing pass, 11 `timing_miss`, 4 BRAM `mapping_failure` on committed v1 JSON), and fixture tests in `eval/test_receipts.py`. No box EDA, no Nexys route inspection. ADR-059; L-59.

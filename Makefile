@@ -48,6 +48,7 @@ metrics:
 test:
 	$(PYTHON) model/test_reference.py
 	$(PYTHON) model/test_held_out_split.py
+	$(PYTHON) model/test_s0_evaluation.py
 	$(PYTHON) model/test_logit_agreement.py
 	$(PYTHON) physical/test_hier.py
 	$(PYTHON) eval/test_efficiency.py
@@ -63,7 +64,11 @@ test:
 	$(PYTHON) eval/test_bank_local_sel.py
 	$(PYTHON) eval/test_init_decode.py
 	$(PYTHON) eval/test_p_storage_reference.py
+	$(PYTHON) eval/test_explicit_init.py
 	$(PYTHON) eval/test_weight_storage_p.py
+	$(PYTHON) eval/test_s0_oracle.py
+	$(PYTHON) eval/test_s0_mutations.py
+	$(PYTHON) eval/test_s0_vivado.py
 	$(PYTHON) eval/test_proj_op.py
 	$(PYTHON) eval/test_proj_op_sim.py
 
