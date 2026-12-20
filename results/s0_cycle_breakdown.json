@@ -1,0 +1,214 @@
+{
+  "benchmark": "17+32 token composite (per-token projection slice only)",
+  "sequential_attn_norm_io": {
+    "value": null,
+    "evidence": "unverified",
+    "note": "await taalas_counters from Brief L"
+  },
+  "rows": [
+    {
+      "shape": "128x128",
+      "p": 1,
+      "projection_multiply_issue_cycles": {
+        "value": 262144,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 2048,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9922480620155039,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "128x128",
+      "p": 8,
+      "projection_multiply_issue_cycles": {
+        "value": 65536,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 256,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9961089494163424,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "128x128",
+      "p": 16,
+      "projection_multiply_issue_cycles": {
+        "value": 32768,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 128,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9961089494163424,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "128x128",
+      "p": 32,
+      "projection_multiply_issue_cycles": {
+        "value": 16384,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 64,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9961089494163424,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "128x256",
+      "p": 1,
+      "projection_multiply_issue_cycles": {
+        "value": 262144,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 2048,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9922480620155039,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "128x256",
+      "p": 8,
+      "projection_multiply_issue_cycles": {
+        "value": 65536,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 256,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9961089494163424,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "128x256",
+      "p": 16,
+      "projection_multiply_issue_cycles": {
+        "value": 32768,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 128,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9961089494163424,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "128x256",
+      "p": 32,
+      "projection_multiply_issue_cycles": {
+        "value": 16384,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 64,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9961089494163424,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "256x128",
+      "p": 1,
+      "projection_multiply_issue_cycles": {
+        "value": 131072,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 512,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9961089494163424,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "256x128",
+      "p": 8,
+      "projection_multiply_issue_cycles": {
+        "value": 32768,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 64,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9980506822612085,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "256x128",
+      "p": 16,
+      "projection_multiply_issue_cycles": {
+        "value": 16384,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 32,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9980506822612085,
+        "evidence": "projected"
+      }
+    },
+    {
+      "shape": "256x128",
+      "p": 32,
+      "projection_multiply_issue_cycles": {
+        "value": 8192,
+        "evidence": "simulated",
+        "note": "proj_op_engine scheduling model"
+      },
+      "projection_group_drain_cycles": {
+        "value": 16,
+        "evidence": "simulated"
+      },
+      "parallelizable_issue_fraction": {
+        "value": 0.9980506822612085,
+        "evidence": "projected"
+      }
+    }
+  ]
+}
