@@ -83,6 +83,32 @@ def test_exported_integer_top1_on_first_window() -> None:
     print("first window top1", row["exported_vs_integer_top1"])
 
 
+def test_q16_integer_bpc_paired_not_unpooled() -> None:
+    from model.s0_evaluation import paired_bpc_difference
+
+    rows = [{"integer_bpc": 1.487235, "q16_bpc": 1.486806} for _ in range(32)]
+    rows.extend({"integer_bpc": 1.57312, "q16_bpc": None} for _ in range(768))
+    paired = paired_bpc_difference(rows, sample_key="q16_bpc")
+    q16_vals = [r["q16_bpc"] for r in rows if r.get("q16_bpc") is not None]
+    wrong_unpaired = float(np.mean(q16_vals)) - float(np.mean([r["integer_bpc"] for r in rows]))
+    assert paired["windows"] == 32
+    assert abs(paired["paired_mean_difference"] - (-0.000429)) < 1e-5
+    assert abs(paired["paired_mean_difference"] - wrong_unpaired) > 0.05
+    assert abs(paired["reference_bpc_mean"] - 1.487235) < 1e-5
+
+
+def test_s0_bootstrap_defaults() -> None:
+    from model.s0_evaluation import S0_BOOTSTRAP_DRAWS, S0_BOOTSTRAP_SEED, story_grouped_bootstrap
+
+    boot = story_grouped_bootstrap(
+        [{"row_index": 1, "integer_bpc": 1.5}, {"row_index": 2, "integer_bpc": 1.6}]
+    )
+    assert boot["bootstrap_draws"] == S0_BOOTSTRAP_DRAWS
+    assert boot["bootstrap_seed"] == S0_BOOTSTRAP_SEED
+    assert S0_BOOTSTRAP_SEED == 9001
+    assert S0_BOOTSTRAP_DRAWS == 10_000
+
+
 def test_e24_hooks_are_projected() -> None:
     from model.s0_evaluation import E24_TRAINING_SEEDS, E24_DIMENSION_PRESETS
 
@@ -98,6 +124,8 @@ def main() -> None:
     test_windows_are_in_story_non_crossing()
     test_s0_results_preserves_pr38_reference()
     test_exported_integer_top1_on_first_window()
+    test_q16_integer_bpc_paired_not_unpooled()
+    test_s0_bootstrap_defaults()
     test_e24_hooks_are_projected()
     print("s0_evaluation tests passed")
 

@@ -40,8 +40,10 @@ STYLE_LUT = "lut"  # box receipt alias → INIT-P
 STYLE_DIST = "dist"
 STYLE_BRAM = "bram"
 STYLE_CONST = "const"
+STYLE_FREE = "free"
 EXPLICIT_STYLES = (STYLE_INIT_P, STYLE_INIT_S, STYLE_LOGIC)
 SWEEP_STYLES = (STYLE_LUT, STYLE_DIST, STYLE_BRAM, STYLE_CONST)
+OOC_STORAGE_STYLES = SWEEP_STYLES + (STYLE_FREE,)
 P_VALUES = PRIMARY_P_VALUES
 
 # weight_unit_p STYLE parameter (see docs/fpga-streaming-mac-interface.md).
@@ -86,7 +88,15 @@ def emit_explicit_family(trits: list[int], p: int, gen_dir: Path) -> dict:
         read_mod="weight_init_p_read_p",
     )
     write_text(gen_dir / f"weight_init_p_P{p}.sv", init_p)
+    init_s_wrap = emit_legacy_trit_addr_wrapper(
+        init_s,
+        p,
+        len(trits),
+        module="weight_init_s_trit_read_p",
+        read_mod="weight_init_s_read_p",
+    )
     write_text(gen_dir / f"weight_init_s_P{p}.sv", init_s)
+    write_text(gen_dir / f"weight_init_s_read_P{p}.sv", init_s_wrap)
     write_text(gen_dir / f"weight_logic_inferred_P{p}.sv", logic)
     write_text(gen_dir / f"weight_lut_read_P{p}.sv", lut_wrap)
     return {
@@ -132,12 +142,43 @@ def emit_const_fold_p(trits: list[int], p: int, path: Path) -> None:
     path.write_text("\n".join(lines))
 
 
+def _free_ooc_top_sv(mod: str, p: int) -> str:
+    return f"""`default_nettype none
+// OOC FREE macro: dynamic trit producer (S0 §5.7 closure for Vivado manifests).
+module {mod} (
+  input  wire       clk,
+  input  wire       stim,
+  output logic [7:0] probe
+);
+  localparam int P = {p};
+  logic [10:0] base_addr;
+  logic [2*P-1:0] trit_pack;
+
+  always_ff @(posedge clk)
+    base_addr <= {{base_addr[9:0], stim}};
+
+  weight_free_read_p #(.P(P)) u_free (
+    .clk(clk),
+    .base_addr(base_addr),
+    .trit_pack(trit_pack)
+  );
+
+  always_ff @(posedge clk)
+    probe <= trit_pack[7:0] ^ trit_pack[15:8] ^ {{6'b0, stim}};
+endmodule
+`default_nettype wire
+"""
+
+
 def emit_ooc_top(style: str, p: int, path: Path) -> None:
     """Tiny-IO OOC top driving S0 weight_unit_p (Brief C req/rsp, Brief D storage)."""
     mod = f"p_storage_{style}_P{p}"
-    if style in (STYLE_INIT_S, STYLE_LOGIC):
+    if style == STYLE_LOGIC:
         raise SystemExit(f"OOC sweep style {style!r} is not wired through weight_unit_p yet")
-    style_ix = STYLE_INDEX[style]
+    if style == STYLE_FREE:
+        path.write_text(_free_ooc_top_sv(mod, p))
+        return
+    style_ix = STYLE_INDEX.get(style, STYLE_INDEX[STYLE_LUT])
     path.write_text(
         f"""`default_nettype none
 // OOC probe top: S0 req/rsp through weight_unit_p (OP primary, A8).

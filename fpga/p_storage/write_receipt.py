@@ -67,6 +67,9 @@ def build_receipt(
     synth_exit: int,
     nextpnr_exit: int | None,
     period_ns: float,
+    image_id: str,
+    partition: str,
+    experiment_id: str = "E01",
     implementation_seed: int = 1,
     attempt_id: str | None = None,
     wire_overuse: int | None = None,
@@ -147,7 +150,7 @@ def build_receipt(
         "routing": {
             "status": "pass" if route_completed else ("not_applicable" if not synth_completed else "fail"),
             "completed": route_completed,
-            "valid": route_completed and route_legal is not False,
+            "valid": route_completed and route_legal is True,
             "exit_code": nextpnr_exit,
             "wall_s": route_time.get("wall_s"),
             "peak_rss_kib": route_time.get("peak_rss_kib"),
@@ -171,13 +174,13 @@ def build_receipt(
     receipt: dict[str, Any] = {
         "schema_version": SCHEMA_V2,
         "series_id": "openxc7_sbg484_p_sweep",
-        "experiment_id": "E01",
+        "experiment_id": experiment_id,
         "configuration_id": cfg_id,
         "configuration_sha256": None,
-        "image_id": "M0",
+        "image_id": image_id,
         "attempt_id": attempt_id,
         "parent_attempt_id": None,
-        "partition": "development",
+        "partition": partition,
         "source_partition": None,
         "fit_eligible": False,
         "clock_cohort": "OOC_100MHz",
@@ -272,6 +275,9 @@ def main() -> None:
     ap.add_argument("--period-ns", type=float, default=10.0)
     ap.add_argument("--implementation-seed", type=int, default=1)
     ap.add_argument("--attempt-id", default=None)
+    ap.add_argument("--image-id", required=True)
+    ap.add_argument("--partition", required=True)
+    ap.add_argument("--experiment-id", default="E01")
     ap.add_argument("--synth-exit", type=int, default=0)
     ap.add_argument("--nextpnr-exit", type=int, default=None)
     ap.add_argument("--routed", choices=("true", "false"), default=None)  # legacy; ignored
@@ -293,6 +299,9 @@ def main() -> None:
         period_ns=args.period_ns,
         implementation_seed=args.implementation_seed,
         attempt_id=args.attempt_id,
+        image_id=args.image_id,
+        partition=args.partition,
+        experiment_id=args.experiment_id,
         wire_overuse=args.wire_overuse,
         failure_class=args.failure_class,
     )

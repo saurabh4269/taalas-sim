@@ -31,6 +31,10 @@ from model.train import load_ternary_lm_latent
 
 S0_RESULTS = ROOT / "results" / "model_accuracy_s0.json"
 
+# S0-experiment-spec.md §6.15: story-grouped bootstrap for integer BPC CIs.
+S0_BOOTSTRAP_SEED = 9001
+S0_BOOTSTRAP_DRAWS = 10_000
+
 # E24 prospective training matrix (no training in this brief).
 E24_DIMENSION_PRESETS = [
     {"name": "dim64", "layers": 4, "heads": 2, "head_dim": 32, "intermediate": 128, "projected_trits": 163_840},
@@ -94,11 +98,37 @@ def projection_sparsity(ref: TinyModel) -> dict:
     }
 
 
+def paired_bpc_difference(
+    per_window: list[dict],
+    *,
+    sample_key: str,
+    reference_key: str = "integer_bpc",
+) -> dict[str, float | int]:
+    """Paired mean(sample_key - reference_key) on windows where sample_key is present."""
+    paired_rows = [r for r in per_window if r.get(sample_key) is not None]
+    if not paired_rows:
+        return {
+            "windows": 0,
+            "reference_bpc_mean": float("nan"),
+            "sample_bpc_mean": float("nan"),
+            "paired_mean_difference": float("nan"),
+        }
+    ref_vals = [float(r[reference_key]) for r in paired_rows]
+    sample_vals = [float(r[sample_key]) for r in paired_rows]
+    diffs = [s - r for s, r in zip(sample_vals, ref_vals)]
+    return {
+        "windows": len(paired_rows),
+        "reference_bpc_mean": float(np.mean(ref_vals)),
+        "sample_bpc_mean": float(np.mean(sample_vals)),
+        "paired_mean_difference": float(np.mean(diffs)),
+    }
+
+
 def story_grouped_bootstrap(
     per_window: list[dict],
     *,
-    seed: int = 701,
-    n_draw: int = 400,
+    seed: int = S0_BOOTSTRAP_SEED,
+    n_draw: int = S0_BOOTSTRAP_DRAWS,
 ) -> dict:
     """Bootstrap mean integer BPC by story (row_index)."""
     by_story: dict[int, list[float]] = {}
@@ -117,6 +147,7 @@ def story_grouped_bootstrap(
     return {
         "stories": len(stories),
         "bootstrap_draws": n_draw,
+        "bootstrap_seed": seed,
         "integer_bpc_mean": float(np.mean(list(story_means.values()))),
         "integer_bpc_ci95_low": lo,
         "integer_bpc_ci95_high": hi,
@@ -290,7 +321,10 @@ def build_s0_accuracy_report(
         "requantized_vs_integer_top1_mean": _mean("requantized_vs_integer_top1"),
         "q16_vs_integer_top1_mean": _mean("q16_vs_integer_top1"),
         "exported_minus_integer_bpc": _mean("exported_torch_bpc") - _mean("integer_bpc"),
-        "q16_minus_integer_bpc": _mean("q16_bpc") - _mean("integer_bpc"),
+        "q16_paired_vs_integer": paired_bpc_difference(per_window, sample_key="q16_bpc"),
+        "q16_minus_integer_bpc": paired_bpc_difference(per_window, sample_key="q16_bpc")[
+            "paired_mean_difference"
+        ],
         "story_bootstrap": story_grouped_bootstrap(per_window),
     }
 

@@ -306,7 +306,13 @@ module weight_storage_lut_p #(
     input  wire [ADDR_W-1:0] base_addr,
     output logic [2*P-1:0]   trit_pack
 );
-`ifdef WEIGHT_STORAGE_USE_GEN_LUT
+`ifdef WEIGHT_STORAGE_USE_GEN_INIT_S
+    weight_init_s_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_gen (
+        .clk(clk),
+        .base_addr(base_addr),
+        .trit_pack(trit_pack)
+    );
+`elsif WEIGHT_STORAGE_USE_GEN_LUT
     weight_lut_read_p #(.P(P)) u_gen (
         .clk(clk),
         .base_addr(base_addr[10:0]),

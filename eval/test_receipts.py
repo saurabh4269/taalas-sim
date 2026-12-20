@@ -198,9 +198,13 @@ def main() -> None:
             synth_exit=0,
             nextpnr_exit=1,
             period_ns=10.0,
+            image_id="T16",
+            partition="development",
         )
         assert rec["schema_version"] == SCHEMA_V2
         assert rec["route_completed"] is True
+        assert rec["route_legal"] is True
+        assert rec["stages"]["routing"]["valid"] is True
         assert rec["timing_met"] is False
         assert rec["failure_class"] == "timing_miss"
         validate_receipt(rec)
