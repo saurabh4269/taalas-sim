@@ -149,10 +149,9 @@ def manifest_p_storage_ooc(
     partition: str = "development",
     part: str = PRIMARY_PART,
 ) -> dict[str, Any]:
-    style = STORAGE_TO_EMIT_STYLE.get(storage)
-    if style is None or style == "free":
+    if storage not in STORAGE_TO_EMIT_STYLE:
         raise ValueError(f"storage {storage!r} has no OOC emit mapping")
-    fs = p_storage_ooc_sources(style, p, part=part)
+    fs = p_storage_ooc_sources(storage, p, part=part)
     validate_fileset(fs)
     body = {
         **fs,
@@ -166,8 +165,6 @@ def manifest_p_storage_ooc(
     }
     if storage == "LOGIC":
         body["emit_style"] = "const"
-    elif storage == "INIT-P":
-        body["emit_style"] = "lut"
     digest = configuration_sha256(body)
     return _base_manifest(
         **body,

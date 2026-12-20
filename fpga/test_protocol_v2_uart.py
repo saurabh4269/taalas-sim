@@ -82,28 +82,38 @@ def build() -> None:
     subprocess.check_call(cmd)
 
 
-def run_v2(hex_pkt: str) -> bytes:
-    proc = subprocess.run(
-        [str(BIN)],
-        input=f"V2 {hex_pkt}\nQUIT\n",
-        text=True,
-        capture_output=True,
-    )
+def _parse_v2_stdout(stdout: str) -> list[bytes]:
+    lines = stdout.splitlines()
+    out: list[bytes] = []
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if not ln.startswith("RSP "):
+            i += 1
+            continue
+        n = int(ln.split()[1])
+        i += 1
+        buf = bytearray()
+        while i < len(lines) and not lines[i].startswith("RSP ") and lines[i] != "BYE":
+            for tok in lines[i].split():
+                buf.append(int(tok, 16))
+            i += 1
+        if len(buf) != n:
+            raise SystemExit(f"short rsp {len(buf)} != {n}\n{stdout}")
+        out.append(bytes(buf))
+    if not out:
+        raise SystemExit("missing RSP line\n" + stdout)
+    return out
+
+
+def run_v2_session(hex_pkts: list[str]) -> list[bytes]:
+    inp = "".join(f"V2 {h}\n" for h in hex_pkts) + "QUIT\n"
+    proc = subprocess.run([str(BIN)], input=inp, text=True, capture_output=True)
     if proc.returncode != 0:
         sys.stderr.write(proc.stdout)
         sys.stderr.write(proc.stderr)
         raise SystemExit(proc.returncode)
-    lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("RSP ")]
-    if not lines:
-        raise SystemExit("missing RSP line\n" + proc.stdout)
-    n = int(lines[0].split()[1])
-    hex_line = " ".join(ln for ln in lines[1:] if ln and not ln.startswith("BYE"))
-    out = bytearray()
-    for tok in hex_line.split():
-        out.append(int(tok, 16))
-    if len(out) != n:
-        raise SystemExit(f"short rsp {len(out)} != {n}")
-    return bytes(out)
+    return _parse_v2_stdout(proc.stdout)
 
 
 def test_one_prompt_verify_and_rearm() -> None:
@@ -116,7 +126,8 @@ def test_one_prompt_verify_and_rearm() -> None:
     exp_vec = exp_logits[0]
 
     req = encode_request(Mode.VERIFY, 42, ids, 0)
-    rsp1 = run_v2(req.hex())
+    req2 = encode_request(Mode.BENCHMARK, 43, ids, 0)
+    rsp1, rsp2 = run_v2_session([req.hex(), req2.hex()])
     recs1 = parse_response_stream(rsp1)
     types1 = [r.record_type for r in recs1]
     assert types1[0] == REC_ACCEPT
@@ -131,8 +142,6 @@ def test_one_prompt_verify_and_rearm() -> None:
     assert ctr["digested_logits"] == 32
     assert exclusive_counter_sum(ctr) == ctr["total_core_cycles"]
 
-    req2 = encode_request(Mode.BENCHMARK, 43, ids, 0)
-    rsp2 = run_v2(req2.hex())
     recs2 = parse_response_stream(rsp2)
     assert recs2[0].record_type == REC_ACCEPT
     done2 = [r for r in recs2 if r.record_type == REC_DONE][0]

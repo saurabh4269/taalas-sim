@@ -14,7 +14,7 @@
 namespace {
 
 constexpr int kClks = 4;
-constexpr uint64_t kLimit = 400'000'000ull;
+constexpr uint64_t kLimit = 20'000'000ull;
 
 void tick(Vprotocol_v2_chip_tb* t) {
     t->clk = 0;
@@ -84,8 +84,8 @@ void push_rx_byte(std::vector<uint8_t>& rsp, bool& in_frame, size_t& frame_start
 bool frame_complete(const std::vector<uint8_t>& rsp, size_t frame_start) {
     if (rsp.size() - frame_start < 11) return false;
     const size_t base = frame_start;
-    const uint16_t plen = static_cast<uint16_t>(rsp[base + 9]) |
-                          (static_cast<uint16_t>(rsp[base + 10]) << 8);
+    const uint16_t plen = static_cast<uint16_t>(rsp[base + 7]) |
+                          (static_cast<uint16_t>(rsp[base + 8]) << 8);
     const size_t flen = 11u + static_cast<size_t>(plen) + 4u;
     return rsp.size() - frame_start >= flen;
 }
@@ -119,6 +119,7 @@ void drain_tap_fifo(void* vctx, Vprotocol_v2_chip_tb* t) {
 
 std::vector<uint8_t> uart_exchange(Vprotocol_v2_chip_tb* t, const std::vector<uint8_t>& req) {
     ExchangeCtx ctx;
+    ctx.tap_r = static_cast<size_t>(t->sim_tap_count);
     uint64_t cycles = 0;
 
     for (uint8_t b : req) send_byte(t, b, &ctx);

@@ -62,40 +62,100 @@ module nexys_clk_shell #(
     wire mmcm_rst = rst;
     wire mmcm_locked;
     wire mmcm_clk0;
-    real div_f =
-        (COHORT == 0) ? 40.0 :
-        (COHORT == 1) ? 50.0 :
-        80.0;
 
-    MMCME2_BASE #(
-        .BANDWIDTH("OPTIMIZED"),
-        .CLKFBOUT_MULT_F(10.0),
-        .CLKFBOUT_PHASE(0.0),
-        .CLKIN1_PERIOD(10.0),
-        .DIVCLK_DIVIDE(1),
-        .CLKOUT0_DIVIDE_F(div_f),
-        .CLKOUT0_PHASE(0.0),
-        .CLKOUT0_DUTY_CYCLE(0.5),
-        .STARTUP_WAIT("FALSE")
-    ) u_mmcm (
-        .CLKIN1(board_clk),
-        .CLKFBIN(clkfb),
-        .CLKFBOUT(clkfb),
-        .CLKOUT0(mmcm_clk0),
-        .CLKOUT0B(),
-        .CLKOUT1(),
-        .CLKOUT1B(),
-        .CLKOUT2(),
-        .CLKOUT2B(),
-        .CLKOUT3(),
-        .CLKOUT3B(),
-        .CLKOUT4(),
-        .CLKOUT5(),
-        .CLKOUT6(),
-        .LOCKED(mmcm_locked),
-        .PWRDWN(1'b0),
-        .RST(mmcm_rst)
-    );
+    generate
+        if (COHORT == 0) begin : gen_mmcm_b25
+            MMCME2_BASE #(
+                .BANDWIDTH("OPTIMIZED"),
+                .CLKFBOUT_MULT_F(10.0),
+                .CLKFBOUT_PHASE(0.0),
+                .CLKIN1_PERIOD(10.0),
+                .DIVCLK_DIVIDE(1),
+                .CLKOUT0_DIVIDE_F(40.0),
+                .CLKOUT0_PHASE(0.0),
+                .CLKOUT0_DUTY_CYCLE(0.5),
+                .STARTUP_WAIT("FALSE")
+            ) u_mmcm (
+                .CLKIN1(board_clk),
+                .CLKFBIN(clkfb),
+                .CLKFBOUT(clkfb),
+                .CLKOUT0(mmcm_clk0),
+                .CLKOUT0B(),
+                .CLKOUT1(),
+                .CLKOUT1B(),
+                .CLKOUT2(),
+                .CLKOUT2B(),
+                .CLKOUT3(),
+                .CLKOUT3B(),
+                .CLKOUT4(),
+                .CLKOUT5(),
+                .CLKOUT6(),
+                .LOCKED(mmcm_locked),
+                .PWRDWN(1'b0),
+                .RST(mmcm_rst)
+            );
+        end else if (COHORT == 1) begin : gen_mmcm_b20
+            MMCME2_BASE #(
+                .BANDWIDTH("OPTIMIZED"),
+                .CLKFBOUT_MULT_F(10.0),
+                .CLKFBOUT_PHASE(0.0),
+                .CLKIN1_PERIOD(10.0),
+                .DIVCLK_DIVIDE(1),
+                .CLKOUT0_DIVIDE_F(50.0),
+                .CLKOUT0_PHASE(0.0),
+                .CLKOUT0_DUTY_CYCLE(0.5),
+                .STARTUP_WAIT("FALSE")
+            ) u_mmcm (
+                .CLKIN1(board_clk),
+                .CLKFBIN(clkfb),
+                .CLKFBOUT(clkfb),
+                .CLKOUT0(mmcm_clk0),
+                .CLKOUT0B(),
+                .CLKOUT1(),
+                .CLKOUT1B(),
+                .CLKOUT2(),
+                .CLKOUT2B(),
+                .CLKOUT3(),
+                .CLKOUT3B(),
+                .CLKOUT4(),
+                .CLKOUT5(),
+                .CLKOUT6(),
+                .LOCKED(mmcm_locked),
+                .PWRDWN(1'b0),
+                .RST(mmcm_rst)
+            );
+        end else begin : gen_mmcm_b12p5
+            MMCME2_BASE #(
+                .BANDWIDTH("OPTIMIZED"),
+                .CLKFBOUT_MULT_F(10.0),
+                .CLKFBOUT_PHASE(0.0),
+                .CLKIN1_PERIOD(10.0),
+                .DIVCLK_DIVIDE(1),
+                .CLKOUT0_DIVIDE_F(80.0),
+                .CLKOUT0_PHASE(0.0),
+                .CLKOUT0_DUTY_CYCLE(0.5),
+                .STARTUP_WAIT("FALSE")
+            ) u_mmcm (
+                .CLKIN1(board_clk),
+                .CLKFBIN(clkfb),
+                .CLKFBOUT(clkfb),
+                .CLKOUT0(mmcm_clk0),
+                .CLKOUT0B(),
+                .CLKOUT1(),
+                .CLKOUT1B(),
+                .CLKOUT2(),
+                .CLKOUT2B(),
+                .CLKOUT3(),
+                .CLKOUT3B(),
+                .CLKOUT4(),
+                .CLKOUT5(),
+                .CLKOUT6(),
+                .LOCKED(mmcm_locked),
+                .PWRDWN(1'b0),
+                .RST(mmcm_rst)
+            );
+        end
+    endgenerate
 
     BUFG u_bufg (.I(mmcm_clk0), .O(core_clk));
     assign locked = mmcm_locked && !FORCE_LOCK_LOSS;

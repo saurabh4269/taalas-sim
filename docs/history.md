@@ -319,3 +319,27 @@ Cloud agent implemented S0 word-packed explicit storage generation on branch `cu
 ## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
 
 Cloud agent corrected the OOC P-storage runner and receipt pipeline per [fccm-2027-plan.md](../plans/fccm-2027-plan.md) §12.1 Brief F and S0 §§7–10: `taalas-experiment-v2` writer, MHz manifest (`1000.0/period_ns`), nextpnr `router2` / `--timing-allow-fail` / seed, route/timing parsers, distributed-RAM cell inventory in `parse_xilinx_stat.py`, `eval/s0_matrix.py` planned-matrix generator, `eval/migrate_historical_p_sweep.py` (16 completed routes → 5 timing pass, 11 `timing_miss`, 4 BRAM `mapping_failure` on committed v1 JSON), and fixture tests in `eval/test_receipts.py`. No box EDA, no Nexys route inspection. ADR-059; L-59.
+
+## 2026-12-20 — Yosys 0.72 Nexys RTL and INIT gate (ADR-066, L-67)
+
+Cloud agent on `cursor/yosys-nexys-compat-550c`: Yosys-oriented fixes for `taalas_protocol_v2.sv`, `uart_axis.sv`, and `nexys_clk_shell.sv`; Nexys synthesis now sources the full integrated closure (`fpga/nexys_synth.inc.sh`) and reads Xilinx `cells_sim.v` plus `cells_xtra.v` (`fpga/yosys/xilinx_libs.sh`, `fpga/box_queue/run_nexys_video.sh`). `fpga/init_decode.py` collects weight-ROM `LUT6_2` `INIT` parameters from flattened JSON cell names. **Simulated:** `make compile`, `fpga/test_chip.py`, `eval/test_init_decode.py`, and related pytest targets on the cloud VM with Verilator 5.020 and Yosys 0.33 elaboration smoke (`fpga/yosys/check_nexys_elab.sh`; **not** Yosys 0.72 on that VM). **Synthesis estimate only** for shell/protocol elaboration; no box P&R or bitstream in this PR.
+
+## 2026-12-20 — Parallel `proj_op` trit latency (#57)
+
+Merged squash commit `574559b`: registered trit hold in `proj_op_engine`, `PROJ_STORAGE_STYLE` exposure in `chip_core`, Verilator `proj_op_tb` updates, and `eval/test_proj_op_sim.py` skip when Verilator is absent (ADR-063, L-64). **Simulated** software oracle unchanged in `eval/test_proj_op.py`. No box EDA.
+
+## 2026-12-20 — S0 paired Q16 BPC and experiment receipt integrity (#58)
+
+Merged squash commit `557e120`: `experiment_paths.py` canonical layout, `write_receipt.py` / `run_storage_width.sh` integrity fields, `eval/test_experiment_receipt_integrity.py`, FREE Vivado fileset via `weight_free_read_p` + `_free_ooc_top_sv`, and CI wiring. Fixture tests **measured_software**. No box EDA.
+
+## 2026-12-20 — Codex P0 defects A+B (streaming MAC + six-family OOC) (#59)
+
+Cloud agent fixed `weight_unit_p` in-flight `req_ready` gating (defect A; L-68), added `weight_unit_b2b_tb` CI at P=8, extended `emit.py` / `weight_unit_p` `STYLE` for `init_s`, `logic_inferred`, and `free` (using `weight_free_read_p`), cleaned INIT primitive emission nets, corrected `pilot7_preflight.sh` source closure, and mapped PILOT7 C6 to `free` in `eval/s0_matrix.py`. **Simulated** evidence: `eval/test_weight_storage_p.py` (Verilator back-to-back + `--lint-only` on all six OOC families). ADR-067. No box EDA.
+
+## 2026-12-20 — S0 E15 `model_accuracy_s0.json` refresh after paired Q16 fix (#58)
+
+Cloud agent re-ran `python model/s0_evaluation.py` on the frozen TinyStories revision `f54c09fd…`, manifest digest `90e0b40c…`, and primary checkpoint `ead5edb…` / `weights.hex` digest `964fe29f…`. Committed `results/model_accuracy_s0.json` now reports **measured_software** paired Q16−integer ΔBPC −0.0004285 on 32 strided windows (replacing the stale unpooled −0.0863 headline), plus story-grouped bootstrap seed 9001 with 10 000 draws. `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`, and `model/test_s0_evaluation.py` pass locally. No `fpga/` edits; no box EDA.
+
+## 2026-12-20 — Protocol v2 UART Verilator CI (#61, ADR-068)
+
+Cloud agent merged `origin/main` (#57–#60) into `cursor/protocol-v2-complete-605b`, finished `taalas_protocol_v2` multi-record TX, and closed Codex P0 defect D: `SIM_TX_TAP` FIFO + harness frame assembly, `P_TX` pending-frame queueing, and a second VERIFY→BENCHMARK exchange in one sim session without reset. **Simulated** (cloud VM): `fpga/test_protocol_v2_uart.py`, `eval/test_protocol_v2.py`, `eval/test_nexys_board_constraints.py`. No box EDA; Nexys route not inspected.

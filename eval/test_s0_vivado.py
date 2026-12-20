@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -95,6 +96,17 @@ class TestS0Vivado(unittest.TestCase):
         from fpga.vivado.s0_manifest import e12_inventory_counts
 
         self.assertEqual(golden["e12"]["non_smoke_total"], e12_inventory_counts()["non_smoke_total"])
+
+    def test_manifest_ooc_free_storage(self) -> None:
+        subprocess.check_call(
+            [sys.executable, str(ROOT / "fpga" / "p_storage" / "emit.py"), "--p", "8", "--styles", "lut", "free"]
+        )
+        from fpga.vivado.s0_manifest import manifest_p_storage_ooc
+
+        man = manifest_p_storage_ooc("FREE", 8, image_id="FREE", partition="calibration")
+        self.assertEqual(man["storage_realization"], "FREE")
+        self.assertEqual(man["image_id"], "FREE")
+        self.assertEqual(man["partition"], "calibration")
 
 
 if __name__ == "__main__":

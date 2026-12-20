@@ -130,10 +130,6 @@ module uart_phy #(
             case (tx_st)
                 T_IDLE: if (tx_arm) begin
                     tx_sh <= tx_data;
-                    if (SIM_TX_TAP) begin
-                        sim_tap_mem[sim_tap_w] <= tx_data;
-                        sim_tap_w <= sim_tap_w + 12'd1;
-                    end
                     tx_arm <= 1'b0;
                     tx <= 1'b0;
                     tx_cnt <= '0;
@@ -162,6 +158,8 @@ module uart_phy #(
                     tx <= 1'b1;
                     tx_cnt <= '0;
                     if (SIM_TX_TAP) begin
+                        sim_tap_mem[sim_tap_w] <= tx_sh;
+                        sim_tap_w <= sim_tap_w + 12'd1;
                         sim_tx_data <= tx_sh;
                         sim_tx_valid <= 1'b1;
                     end

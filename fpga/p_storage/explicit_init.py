@@ -85,8 +85,8 @@ def emit_init_p_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
         "  input  wire [ADDR_W-1:0] word_addr,",
         "  output logic [2*P-1:0] trit_pack",
         ");",
-        "  wire vcc;",
-        "  (* keep *) VCC u_vcc (.P(vcc));",
+        "  logic vcc;",
+        "  assign vcc = 1'b1;",
         f"  wire [P-1:0] lane_o5;",
         f"  wire [P-1:0] lane_o6;",
     ]
@@ -99,6 +99,7 @@ def emit_init_p_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
         for group in range(groups):
             init = init_p_leaf_init(coeffs, p, n_trits, lane, group)
             cell = f"u_p{lane}_g{group}"
+            lines.append(f"  wire {cell}_o5, {cell}_o6;")
             lines.append(
                 f"  lut6_trit_cell #(.INIT(64'h{init:016x})) {cell} ("
                 f".col(word_addr[4:0]), .vcc(vcc), .o5({cell}_o5), .o6({cell}_o6));"
@@ -166,6 +167,7 @@ def emit_init_s_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
             init1 = init_s_plane_init(coeffs, p, n_trits, lane, group, 1)
             cell0 = f"u_s{lane}_g{group}_p0"
             cell1 = f"u_s{lane}_g{group}_p1"
+            lines.append(f"  wire {cell0}_y, {cell1}_y;")
             lines.append(
                 f"  lut6_bit_plane #(.INIT(64'h{init0:016x})) {cell0} ("
                 f".addr(word_addr[5:0]), .out({cell0}_y));"

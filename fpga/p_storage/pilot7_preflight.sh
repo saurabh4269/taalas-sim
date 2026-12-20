@@ -23,11 +23,13 @@ fi
 printf '`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%s.hex"\n' "$P" > "$OUT/word_hex.svh"
 cat >"$OUT/synth.ys" <<EOF
 read_verilog -lib +/xilinx/cells_sim.v
-$READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLICE -DWEIGHT_STORAGE_USE_GEN_LUT \\
+$READ_CMD $SLANG_TOP -I $OUT -DWEIGHT_STORAGE_USE_WORD_HEX -DWEIGHT_STORAGE_SLICE \\
   fpga/rtl/lut6_trit_cell.sv \\
   fpga/rtl/ternary_mac_p.sv \\
+  fpga/rtl/weight_unit_p.sv \\
   fpga/rtl/weight_storage_mem_p.sv \\
-  fpga/gen/p_storage/weight_lut_macro0.sv \\
+  fpga/rtl/weight_free_read_p.sv \\
+  fpga/gen/p_storage/weight_lut_read_P${P}.sv \\
   fpga/gen/p_storage/weight_const_fold_P${P}.sv \\
   fpga/gen/p_storage/top_${STYLE}_P${P}.sv
 hierarchy -check -top p_storage_${STYLE}_P${P}

@@ -76,13 +76,20 @@
     "requantized_vs_integer_top1_mean": 0.6826476377952756,
     "q16_vs_integer_top1_mean": 0.9923720472440944,
     "exported_minus_integer_bpc": -1.69207096312185e-05,
-    "q16_minus_integer_bpc": -0.08631365260967594,
+    "q16_paired_vs_integer": {
+      "windows": 32,
+      "reference_bpc_mean": 1.4872346965730237,
+      "sample_bpc_mean": 1.4868061620251254,
+      "paired_mean_difference": -0.0004285345478983113
+    },
+    "q16_minus_integer_bpc": -0.0004285345478983113,
     "story_bootstrap": {
       "stories": 800,
-      "bootstrap_draws": 400,
+      "bootstrap_draws": 10000,
+      "bootstrap_seed": 9001,
       "integer_bpc_mean": 1.5731198146348013,
-      "integer_bpc_ci95_low": 1.5551520293578776,
-      "integer_bpc_ci95_high": 1.5878890785987494
+      "integer_bpc_ci95_low": 1.5557356282078372,
+      "integer_bpc_ci95_high": 1.5903243930669726
     }
   },
   "per_window": [

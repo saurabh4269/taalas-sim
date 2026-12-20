@@ -154,6 +154,7 @@ module taalas_protocol_v2 #(
     logic [7:0] tx_q [0:511];
     logic [9:0] tx_len, tx_pos;
     logic tx_arm;
+    logic tx_xmit_pending;
 
     logic [5:0] lane_idx;
     logic [15:0] vec_idx, pending_pos;
@@ -369,6 +370,7 @@ module taalas_protocol_v2 #(
             pulse_digest <= 1'b0;
             bench_crc <= 32'hFFFF_FFFF;
             tx_arm <= 1'b0;
+            tx_xmit_pending <= 1'b0;
             tx_len <= '0;
             tx_pos <= '0;
             pending_done <= 1'b0;
@@ -593,12 +595,30 @@ module taalas_protocol_v2 #(
                 end
                 P_TX: begin
                     m_axis_tready <= 1'b0;
-                    if (!tx_busy && tx_len != '0 && tx_pos < tx_len) begin
+                    if (!tx_busy && tx_len == '0 && !tx_xmit_pending) begin
+                        if (pending_logits) begin
+                            pending_logits <= 1'b0;
+                            tx_len <= pack_logits_frame(tx_q, pending_pos);
+                            tx_pos <= '0;
+                        end else if (pending_gen) begin
+                            pending_gen <= 1'b0;
+                            tx_len <= pack_genid_frame(tx_q, pending_gen_idx[7:0], pending_tok);
+                            tx_pos <= '0;
+                        end else if (pending_done) begin
+                            pending_done <= 1'b0;
+                            tx_len <= pack_done_frame(tx_q);
+                            tx_pos <= '0;
+                            busy <= 1'b0;
+                        end
+                    end else if (!tx_busy && tx_len != '0 && tx_pos < tx_len && !tx_xmit_pending) begin
                         tx_byte <= tx_q[tx_pos];
                         tx_send <= 1'b1;
+                        tx_xmit_pending <= 1'b1;
                         pulse_uart_tx <= 1'b1;
+                    end else if (tx_xmit_pending && tx_busy) begin
+                        tx_xmit_pending <= 1'b0;
                         tx_pos <= tx_pos + 10'd1;
-                    end else if (!tx_busy && tx_len != '0 && tx_pos >= tx_len) begin
+                    end else if (!tx_busy && tx_len != '0 && tx_pos >= tx_len && !tx_xmit_pending) begin
                         if (pending_logits) begin
                             pending_logits <= 1'b0;
                             tx_len <= pack_logits_frame(tx_q, pending_pos);
@@ -615,6 +635,7 @@ module taalas_protocol_v2 #(
                         end else begin
                             tx_arm <= 1'b0;
                             tx_len <= '0;
+                            tx_pos <= '0;
                             if (fail_active) begin
                                 fail_active <= 1'b0;
                                 pst <= P_IDLE;

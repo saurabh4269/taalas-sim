@@ -15,7 +15,7 @@ WIDTHS_CALIBRATION = (1, 8, 32, 64, 128)
 WIDTHS_HOLDOUT = (2, 4, 16)
 IMPLEMENTATION_SEEDS = (1, 2, 3)
 STORAGE_O5 = ("init_p", "init_s", "logic", "lutram", "bram")
-STORAGE_C6 = STORAGE_O5 + ("const",)
+STORAGE_C6 = STORAGE_O5 + ("free",)
 P_SWEEP_LEGACY_STYLES = ("lut", "dist", "bram", "const")
 
 

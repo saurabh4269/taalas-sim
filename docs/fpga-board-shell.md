@@ -30,4 +30,6 @@ Never use `-f` in ordinary entry points (S0 §11.3, ADR-061).
 
 Host rehearsal (simulated): `python3 eval/test_protocol_v2.py`, `python3 fpga/host/protocol_v2.py` APIs in `fpga/host/protocol_v2.py`.
 
+Yosys elaboration smoke for the board shell and UART stacks (not full-chip synth): `bash fpga/yosys/check_nexys_elab.sh` after sourcing `fpga/yosys/xilinx_libs.sh`. Nexys place/route synthesis sources are listed in `fpga/nexys_synth.inc.sh` and used from `fpga/box_queue/run_nexys_video.sh` (ADR-066).
+
 Counter FSM ownership and core attribution hooks are specified in S0 §11.7; per-cycle exclusive categories from `chip_core` remain a follow-on (Brief N).
