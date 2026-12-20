@@ -142,6 +142,11 @@ def main() -> None:
     assert "-D LUT_WIDTH=6" in nexys_sh
     assert "Executing ABC9" not in nexys_sh
     assert "NEXYS_MEMCAP_KIB" in nexys_sh
+    assert "nexys_synth.inc.sh" in nexys_sh
+    assert "xilinx_libs.sh" in nexys_sh
+    assert "CELLS_XTRA" in nexys_sh
+    inc = (ROOT / "fpga/nexys_synth.inc.sh").read_text()
+    assert "taalas_protocol_v2.sv" in inc and "nexys_clk_shell.sv" in inc
     assert "12582912" in (ROOT / "fpga/box_queue/run_reset_queue.sh").read_text()
     after = (ROOT / "fpga/box_queue/run_after_pid.sh").read_text()
     assert "pgrep -x yosys" in after

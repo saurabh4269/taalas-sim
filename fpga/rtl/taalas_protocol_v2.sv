@@ -49,24 +49,26 @@ module taalas_protocol_v2 #(
     logic [31:0] crc_running, crc_expected;
     always_comb crc_expected = ~crc_running;
 
+    logic [31:0] crc_step_c;
+    logic [7:0] crc_step_b;
+    logic crc_step_lsb;
+    integer crc_i;
+
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n)
             crc_running <= 32'hFFFF_FFFF;
         else if (crc_init)
             crc_running <= 32'hFFFF_FFFF;
         else if (crc_en) begin
-            logic [31:0] c;
-            logic [7:0] b;
-            c = crc_running;
-            b = crc_byte;
-            for (int i = 0; i < 8; i++) begin
-                logic lsb;
-                lsb = c[0] ^ b[i];
-                c = {1'b0, c[31:1]};
-                if (lsb)
-                    c ^= 32'hEDB8_8320;
+            crc_step_c = crc_running;
+            crc_step_b = crc_byte;
+            for (crc_i = 0; crc_i < 8; crc_i = crc_i + 1) begin
+                crc_step_lsb = crc_step_c[0] ^ crc_step_b[crc_i];
+                crc_step_c = {1'b0, crc_step_c[31:1]};
+                if (crc_step_lsb)
+                    crc_step_c = crc_step_c ^ 32'hEDB8_8320;
             end
-            crc_running <= c;
+            crc_running <= crc_step_c;
         end
     end
 
@@ -123,77 +125,97 @@ module taalas_protocol_v2 #(
     logic [31:0] bench_crc;
     logic [7:0] tx_q [0:511];
     logic [9:0] tx_len, tx_pos;
-
-    function automatic logic [9:0] push_byte(
-        input logic [9:0] n, input logic [7:0] b,
-        ref logic [7:0] mem[]
-    );
-        mem[n] = b;
-        push_byte = n + 10'd1;
-    endfunction
+    logic [9:0] status_tx_len;
+    logic [31:0] rx_crc_tmp;
 
     function automatic logic [31:0] bench_update(input logic [31:0] c, input logic signed [31:0] word);
         logic [31:0] x;
         logic [7:0] bs [0:3];
+        logic lsb;
+        integer k;
+        integer i;
         x = c;
         bs[0] = word[7:0];
         bs[1] = word[15:8];
         bs[2] = word[23:16];
         bs[3] = word[31:24];
-        for (int k = 0; k < 4; k++)
-            for (int i = 0; i < 8; i++) begin
-                logic lsb;
+        for (k = 0; k < 4; k = k + 1)
+            for (i = 0; i < 8; i = i + 1) begin
                 lsb = x[0] ^ bs[k][i];
                 x = {1'b0, x[31:1]};
                 if (lsb)
-                    x ^= 32'hEDB8_8320;
+                    x = x ^ 32'hEDB8_8320;
             end
         bench_update = x;
     endfunction
 
-    task automatic queue_status_response;
+    task automatic queue_status_response(output logic [9:0] out_len);
         logic [9:0] n;
         logic [31:0] fcrc;
+        logic [31:0] c;
+        logic [7:0] b;
+        logic lsb;
+        integer i;
+        integer j;
         n = '0;
-        n = push_byte(n, RSP_MAGIC, tx_q);
-        n = push_byte(n, PROTO_VER, tx_q);
-        n = push_byte(n, 8'd6, tx_q);
-        n = push_byte(n, req_id_hold[7:0], tx_q);
-        n = push_byte(n, req_id_hold[15:8], tx_q);
-        n = push_byte(n, req_id_hold[23:16], tx_q);
-        n = push_byte(n, req_id_hold[31:24], tx_q);
-        n = push_byte(n, 8'd7, tx_q);
-        n = push_byte(n, 8'd0, tx_q);
-        n = push_byte(n, BUILD_ID[7:0], tx_q);
-        n = push_byte(n, BUILD_ID[15:8], tx_q);
-        n = push_byte(n, BUILD_ID[23:16], tx_q);
-        n = push_byte(n, BUILD_ID[31:24], tx_q);
-        n = push_byte(n, PROTO_VER, tx_q);
-        n = push_byte(n, CLOCK_COHORT, tx_q);
-        n = push_byte(n, CLKS_PER_BIT[7:0], tx_q);
-        n = push_byte(n, CLKS_PER_BIT[15:8], tx_q);
+        tx_q[n] = RSP_MAGIC;
+        n = n + 10'd1;
+        tx_q[n] = PROTO_VER;
+        n = n + 10'd1;
+        tx_q[n] = 8'd6;
+        n = n + 10'd1;
+        tx_q[n] = req_id_hold[7:0];
+        n = n + 10'd1;
+        tx_q[n] = req_id_hold[15:8];
+        n = n + 10'd1;
+        tx_q[n] = req_id_hold[23:16];
+        n = n + 10'd1;
+        tx_q[n] = req_id_hold[31:24];
+        n = n + 10'd1;
+        tx_q[n] = 8'd7;
+        n = n + 10'd1;
+        tx_q[n] = 8'd0;
+        n = n + 10'd1;
+        tx_q[n] = BUILD_ID[7:0];
+        n = n + 10'd1;
+        tx_q[n] = BUILD_ID[15:8];
+        n = n + 10'd1;
+        tx_q[n] = BUILD_ID[23:16];
+        n = n + 10'd1;
+        tx_q[n] = BUILD_ID[31:24];
+        n = n + 10'd1;
+        tx_q[n] = PROTO_VER;
+        n = n + 10'd1;
+        tx_q[n] = CLOCK_COHORT;
+        n = n + 10'd1;
+        tx_q[n] = CLKS_PER_BIT[7:0];
+        n = n + 10'd1;
+        tx_q[n] = CLKS_PER_BIT[15:8];
+        n = n + 10'd1;
         fcrc = 32'hFFFF_FFFF;
-        for (int i = 1; i < int'(n); i++) begin
-            logic [31:0] c;
-            logic [7:0] b;
-            c = fcrc;
-            b = tx_q[i];
-            for (int j = 0; j < 8; j++) begin
-                logic lsb;
-                lsb = c[0] ^ b[j];
-                c = {1'b0, c[31:1]};
-                if (lsb)
-                    c ^= 32'hEDB8_8320;
+        for (i = 1; i < 32; i = i + 1) begin
+            if (i < n) begin
+                c = fcrc;
+                b = tx_q[i];
+                for (j = 0; j < 8; j = j + 1) begin
+                    lsb = c[0] ^ b[j];
+                    c = {1'b0, c[31:1]};
+                    if (lsb)
+                        c = c ^ 32'hEDB8_8320;
+                end
+                fcrc = c;
             end
-            fcrc = c;
         end
         fcrc = ~fcrc;
-        n = push_byte(n, fcrc[7:0], tx_q);
-        n = push_byte(n, fcrc[15:8], tx_q);
-        n = push_byte(n, fcrc[23:16], tx_q);
-        n = push_byte(n, fcrc[31:24], tx_q);
-        tx_len <= n;
-        tx_pos <= '0;
+        tx_q[n] = fcrc[7:0];
+        n = n + 10'd1;
+        tx_q[n] = fcrc[15:8];
+        n = n + 10'd1;
+        tx_q[n] = fcrc[23:16];
+        n = n + 10'd1;
+        tx_q[n] = fcrc[31:24];
+        n = n + 10'd1;
+        out_len = n;
     endtask
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -234,7 +256,7 @@ module taalas_protocol_v2 #(
                 pst <= P_DONE;
             end
 
-            unique case (pst)
+            case (pst)
                 P_IDLE: begin
                     counting_en <= 1'b0;
                     m_axis_tready <= 1'b0;
@@ -295,7 +317,9 @@ module taalas_protocol_v2 #(
                             sub <= '0;
                             pst <= P_CRC;
                         end
-                    end else if (np_b == 0 || (int'(np_b) + int'(nn_b) > 160) || (np_b == 8'd0 && nn_b == 8'd0)) begin
+                    end else if (np_b == 0 ||
+                        (({8'd0, np_b} + {8'd0, nn_b}) > 16'd160) ||
+                        (np_b == 8'd0 && nn_b == 8'd0)) begin
                         err_code <= 8'd3;
                         pst <= P_DONE;
                     end else begin
@@ -319,7 +343,6 @@ module taalas_protocol_v2 #(
                     end
                 end
                 P_CRC: if (rx_valid) begin
-                    logic [31:0] rx_crc_tmp;
                     rx_crc_tmp = rx_crc_b;
                     case (sub)
                         3'd0: rx_crc_tmp[7:0] = rx_byte;
@@ -346,7 +369,9 @@ module taalas_protocol_v2 #(
                 P_GO: begin
                     busy <= 1'b1;
                     if (mode_hold == MODE_STATUS) begin
-                        queue_status_response();
+                        queue_status_response(status_tx_len);
+                        tx_len <= status_tx_len;
+                        tx_pos <= '0;
                         pst <= P_SEND;
                     end else begin
                         n_new_q <= nn_b;
@@ -384,7 +409,9 @@ module taalas_protocol_v2 #(
                     end
                 end
                 P_DONE: begin
-                    queue_status_response();
+                    queue_status_response(status_tx_len);
+                    tx_len <= status_tx_len;
+                    tx_pos <= '0;
                     pst <= P_SEND;
                 end
                 P_SEND: begin

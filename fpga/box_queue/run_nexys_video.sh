@@ -48,7 +48,8 @@ if [ -z "$CHIPDB_SBG" ]; then
   exit 1
 fi
 export CHIPDB=$CHIPDB_SBG
-CELLS=${YOSYS_XILINX_CELLS:-/usr/share/yosys/xilinx/cells_sim.v}
+# shellcheck disable=SC1091
+. "$ROOT/fpga/yosys/xilinx_libs.sh"
 PY=${PYTHON:-python3}
 # 9 GiB default; the Nexys headline job may raise this via NEXYS_MEMCAP_KIB
 # (12 GiB) only when no other 200T job is running.
@@ -60,20 +61,13 @@ if [ ! -f "$ROM" ]; then
 fi
 if [ "$STAGE" = place ] || [ ! -f "$OUT/chip.json" ]; then
 {
-  echo "read_verilog -lib $CELLS"
-  # Last source file must not end with a backslash: otherwise the next
-  # command (hierarchy) is folded into read_verilog and Yosys errors
-  # "Found option, expected arguments" in under a second.
+  echo "read_verilog -lib $CELLS_SIM"
+  if [ -n "${CELLS_XTRA:-}" ] && [ -f "$CELLS_XTRA" ]; then
+    echo "read_verilog -lib $CELLS_XTRA"
+  fi
+  # Last source line from nexys_synth.inc.sh must not end with '\\'.
+  ROOT=$ROOT NEXYS_ROM_SV=$ROM sh "$ROOT/fpga/nexys_synth.inc.sh"
   cat <<YS
-read_verilog -I $ROOT/fpga/rtl -I $ROOT/fpga/gen -sv \
-  $ROOT/fpga/rtl/q16_div.sv \
-  $ROOT/fpga/rtl/q16_sqrt.sv \
-  $ROOT/fpga/rtl/uart_axis.sv \
-  $ROOT/fpga/rtl/uart_axis_rearm.sv \
-  $ROOT/fpga/rtl/board_clk_div.sv \
-  $ROOT/fpga/rtl/chip_core.sv \
-  $ROOT/fpga/rtl/chip_top_nexys_video.sv \
-  $ROM
 hierarchy -check -top chip_top_nexys_video
 # Yosys 0.71 synth_xilinx always runs abc9 in map_luts (there is no
 # -noabc9). The 852315 run was killed at 9 GiB in 11.47 ABC9 while it
