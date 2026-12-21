@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (PR #73 PILOT7 P=8 live datapath attempt `pilot7_a59f2` seed 1: all six families **nextpnr-timed** on `xc7a200tsbg484` after datapath gate — INIT-P **191.46 MHz**, INIT-S **232.83 MHz**, LOGIC **200.04 MHz**, LUTRAM/BRAM **92.09 MHz** (timing miss), FREE **233.86 MHz** diagnostic-only, receipts `results/p_storage_P8_*_s1_pilot7_a59f2.json`, ADR-077. PILOT7 **P=4/P=64** seed **7** (`pilot7_c6`, ADR-076): all **12** routed. Pre-fix P=8 seeds 7/13/29 (`pilot7_p8_main`): INIT-P/S only. Box **unverified** from cloud).**
+**Last updated: 2026-12-21 (PR #73 PILOT7 P=8 live datapath `pilot7_a59f2` seed 1, ADR-078: all six families **nextpnr-timed** on `xc7a200tsbg484` — INIT-P **191.46 MHz**, INIT-S **232.83 MHz**, LOGIC **200.04 MHz**, LUTRAM/BRAM **92.09 MHz** (timing miss), FREE **233.86 MHz** diagnostic-only, receipts `results/p_storage_P8_*_s1_pilot7_a59f2.json`. PILOT7 **P=4/P=64** seed **7** (`pilot7_c6`, ADR-076): all **12** routed. Pre-fix P=8 seeds 7/13/29 (`pilot7_p8_main`): INIT-P/S only. `main` #69 protocol v2 Yosys/UART **simulated** (ADR-077). Box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 P=8 openXC7 sweep (pre–live-datapath fix, attempt `pilot7_p8_main`)
 

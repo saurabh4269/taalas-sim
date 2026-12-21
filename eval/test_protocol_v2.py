@@ -92,6 +92,26 @@ def test_counter_sum() -> None:
     assert exclusive_counter_sum(c) == 15
 
 
+def _argmax_vec_last(vec: list[int], last_i: int, last_v: int) -> int:
+    """RTL `argmax_vec_last` semantics (simulated reference)."""
+    best_i = 0
+    best_v = last_v if last_i == 0 else vec[0]
+    for j in range(1, 32):
+        v = last_v if j == last_i else vec[j]
+        if v > best_v:
+            best_v = v
+            best_i = j
+    return best_i
+
+
+def test_argmax_last_lane_wins_when_buffered_stale() -> None:
+    """Lane-31 winner must be visible on the same cycle as AXI `tlast` (simulated)."""
+    stale = [10] * 32
+    stale[31] = 5
+    assert _argmax_vec_last(stale, 31, 50) == 31
+    assert max(range(32), key=lambda j: stale[j]) != 31
+
+
 def main() -> None:
     test_crc_known()
     test_legal_159_plus_1()
@@ -101,6 +121,7 @@ def main() -> None:
     test_truncated()
     test_bench_logit_crc_order()
     test_counter_sum()
+    test_argmax_last_lane_wins_when_buffered_stale()
     print("protocol_v2 ok")
 
 

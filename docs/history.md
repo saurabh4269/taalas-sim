@@ -360,6 +360,10 @@ Cloud agent fixed `weight_unit_p` in-flight `req_ready` gating (defect A; L-68),
 
 Cloud agent re-ran `python model/s0_evaluation.py` on the frozen TinyStories revision `f54c09fd…`, manifest digest `90e0b40c…`, and primary checkpoint `ead5edb…` / `weights.hex` digest `964fe29f…`. Committed `results/model_accuracy_s0.json` now reports **measured_software** paired Q16−integer ΔBPC −0.0004285 on 32 strided windows (replacing the stale unpooled −0.0863 headline), plus story-grouped bootstrap seed 9001 with 10 000 draws. `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`, and `model/test_s0_evaluation.py` pass locally. No `fpga/` edits; no box EDA.
 
+## 2026-12-21 — Codex P0 #4 protocol v2 Yosys + multi-token UART (ADR-077)
+
+Cloud agent on `cursor/protocol-v2-yosys-uart-084a`: refactored `taalas_protocol_v2.sv` for Yosys-friendly task packing, combinational multi-token `P_FEED`, `argmax_vec_last`, `REC_GENID` on generation vectors, Nexys `UART_CPB`, and `chip_core` counter/AXI hooks; expanded `fpga/test_protocol_v2_uart.py` (physical `uart_tx`, prompt lengths 1/2/8/32, `n_gen>0`, lane-31 logits, counters). **Simulated:** `fpga/test_protocol_v2_uart.py`, `eval/test_protocol_v2.py` (includes argmax-last reference), `eval/test_nexys_board_constraints.py`, `eval/test_box_queue.py`; Yosys 0.33 elaboration of `taalas_protocol_v2` on the cloud VM. No box EDA.
+
 ## 2026-12-20 — Protocol v2 UART Verilator CI (#61, ADR-068)
 
 Cloud agent merged `origin/main` (#57–#60) into `cursor/protocol-v2-complete-605b`, finished `taalas_protocol_v2` multi-record TX, and closed Codex P0 defect D: `SIM_TX_TAP` FIFO + harness frame assembly, `P_TX` pending-frame queueing, and a second VERIFY→BENCHMARK exchange in one sim session without reset. **Simulated** (cloud VM): `fpga/test_protocol_v2_uart.py`, `eval/test_protocol_v2.py`, `eval/test_nexys_board_constraints.py`. No box EDA; Nexys route not inspected.
@@ -376,10 +380,14 @@ Refactored `weight_unit_p` to a single `always_ff` driver set (fixes Yosys multi
 
 Cloud agent installed openXC7 on the VM (`fpga/restore_box_toolchain.sh`, Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`), fixed OOC Yosys closure for all six families (ADR-076, L-78), and ran `run_storage_width.sh` for **LOGIC**, **INIT-P**, **INIT-S**, **LUTRAM** (`dist`), **BRAM**, and **FREE** at **P=4** and **P=64** with receipts `results/p_storage_P{4,64}_*_s7_pilot7_c6.json`. **Measured_eda:** every point passed `verify_ooc_datapath.py` (and `verify_ooc_init.py` on INIT arms); all **12** **nextpnr_routed** on `XC7A200T-1SBG484C` (routed fmax **nextpnr-timed** on `u_unit.clk`, 100 MHz OOC constraint). FREE receipts record `fit_eligible: false` (`pilot7_free_timing_unverified`) per ADR-072. Tests: `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`, `eval/test_ooc_datapath.py`, `eval/test_p_storage_synth_ys.py`. Box **unverified**.
 
-## 2026-12-21 — PILOT7 P=8 live OOC datapath all six families (ADR-077, L-77/L-79)
+## 2026-12-21 — PILOT7 P=8 live OOC datapath all six families (ADR-078, L-77/L-80)
 
 Cloud agent on `cursor/ooc-six-family-pilot7-a59f`: OOC synthesis uses per-family `` `ifdef `` storage under `WEIGHT_STORAGE_YOSYS_OOC` (Yosys dead-branches all `generate` style arms), trit-linear shift safe for Yosys 0.72, and word-hex legacy `weight_storage_{dist,bram}_p` for LUTRAM/BRAM. **Measured_eda** openXC7 (Yosys 0.72, `xc7a200tsbg484`, seed 1, attempt `pilot7_a59f2`): all six families pass `verify_ooc_datapath.py` (INIT-P/S also `verify_ooc_init.py`, 64 leaves) and **nextpnr_routed** — **nextpnr-timed** fmax INIT-P **191.46 MHz**, INIT-S **232.83 MHz**, LOGIC **200.04 MHz**, LUTRAM **92.09 MHz** (timing miss vs 100 MHz), BRAM **92.09 MHz** (timing miss), FREE **233.86 MHz** (`diagnostic_only`). Receipts `results/p_storage_P8_*_s1_pilot7_a59f2.json`, summary `results/pilot7_p8_ooc_summary_a59f2.json`.
 
 ## 2026-12-21 — Merge `main` into PR #73 (#72 ADR-076 + PILOT7 P=8)
 
-Merged `origin/main` through `b65e4cc` (ADR-076 P=4/P=64 sweep) into `cursor/ooc-six-family-pilot7-a59f`. Kept ADR-077 P=8 live-datapath synth split (`map_luts` INIT only, `map_ram` LUTRAM/BRAM, plain `synth_xilinx` LOGIC/FREE) while taking ADR-076 `read_verilog -sv`, `FORCE_BLOCK_RAM`, and `OOC_STORAGE_FAMILIES`. **Simulated** tests: `eval` unittest discover OK.
+Merged `origin/main` through `b65e4cc` (ADR-076 P=4/P=64 sweep) into `cursor/ooc-six-family-pilot7-a59f`. Kept ADR-078 P=8 live-datapath synth split (`map_luts` INIT only, `map_ram` LUTRAM/BRAM, plain `synth_xilinx` LOGIC/FREE) while taking ADR-076 `read_verilog -sv`, `FORCE_BLOCK_RAM`, and `OOC_STORAGE_FAMILIES`. **Simulated** tests: `eval` unittest discover OK.
+
+## 2026-12-21 — Merge `main` #69 into PR #73
+
+Merged `origin/main` (`a486e68`, ADR-077 protocol v2 Yosys/UART) into `cursor/ooc-six-family-pilot7-a59f`; renumbered PILOT7 P=8 live-datapath ADR to **ADR-078** and LUT-pack follow-up to **L-80** so ADR-077 / L-79 stay with protocol v2.
