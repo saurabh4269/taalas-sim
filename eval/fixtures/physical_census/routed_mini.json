@@ -1,0 +1,41 @@
+{
+  "overutilized": 0,
+  "modules": {
+    "weight_storage_ooc_top": {
+      "cells": {
+        "u_mac": {
+          "type": "CARRY4",
+          "attributes": { "NEXTPNR_BEL": "SLICE_X10Y20/CARRY4" }
+        },
+        "u_mux": {
+          "type": "MUXF7",
+          "attributes": { "NEXTPNR_BEL": "SLICE_X10Y20/MUXF7" }
+        },
+        "u_ramd": {
+          "type": "RAMD64E",
+          "attributes": { "NEXTPNR_BEL": "SLICE_X12Y30/RAMD64E" }
+        },
+        "u_rom_a": {
+          "type": "LUT6",
+          "attributes": { "NEXTPNR_BEL": "SLICE_X5Y10/A6LUT" }
+        },
+        "u_rom_b": {
+          "type": "LUT5",
+          "attributes": { "NEXTPNR_BEL": "SLICE_X5Y10/A5LUT" }
+        },
+        "u_ff": {
+          "type": "FDRE",
+          "attributes": { "NEXTPNR_BEL": "SLICE_X11Y21/AFF" }
+        },
+        "u_bram": {
+          "type": "RAMB18E1",
+          "attributes": { "NEXTPNR_BEL": "RAMB18_X2Y40/RAMB18E1" }
+        },
+        "u_dsp": {
+          "type": "DSP48E1",
+          "attributes": { "NEXTPNR_BEL": "DSP48_X3Y50/DSP48E1" }
+        }
+      }
+    }
+  }
+}

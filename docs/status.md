@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (Codex P0 #3/#5: `clock_manifest.py` XDC period in ns + `synthesis_manifest.json` provenance + immutable P=8 seed driver — ADR-078 L-80/L-81, tests **simulated**; prior PILOT7 receipts may still show null per-clock `constraint_mhz` until re-run. OpenXC7 cloud: PILOT7 **P=16/P=32** seed **7** `pilot7_c6` — **12** points **nextpnr-timed** (ADR-076); **P=8** seeds **7/13/29** — **18** points; **P=4/P=64** — **12/12** routed; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-21 (Codex P0 #3/#5: `clock_manifest.py` XDC ns periods + `synthesis_manifest.json` provenance — ADR-078 L-80/L-81; Codex P0 #6: `physical_census.py` adds `yosys_synth_cells` / `routed_physical_bels` / `critical_path_breakdown` on new routes — ADR-079 L-82; legacy PILOT7 JSON unchanged; tests **simulated**; prior receipts may lack census fields or per-clock `constraint_mhz` until re-run. OpenXC7 PILOT7 sweeps below; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
