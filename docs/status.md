@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (openXC7 cloud: PILOT7 **P=16/P=32** seed **7** attempt `pilot7_c6` — all **12** six-family points pass datapath + INIT gates + **nextpnr-timed** route (ADR-076); receipts `results/p_storage_P{16,32}_*_s7_pilot7_c6.json`; PILOT7 **P=8** seeds **7/13/29** attempt `pilot7_c6` — all **18** six-family points pass datapath + INIT gates + **nextpnr-timed** route per ADR-076; receipts `results/p_storage_P8_*_s{7,13,29}_pilot7_c6.json` and `results/pilot7_p8_ooc_summary_s*_pilot7_c6.json`; PILOT7 **P=4/P=64** seed **7** attempt `pilot7_c6` — **12/12** routed; device `XC7A200T-1SBG484C`; box **unverified**; PR #69 Codex P0 #4 protocol v2 Yosys/UART **simulated** ADR-077 L-79; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-21 (PILOT7 attempt pilot7_c6 analysis on main 8a43360: 42/42 canonical six-family openXC7 OOC receipts; fit 35/35 (FREE diagnostic); summaries results/pilot7_c6_full_summary.json and results/pilot7_c6_model_fit.json; Track C figures paper/figures/track_c_*.pdf; make pilot7-c6-analysis; ADR-078 L-80; box unverified; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
@@ -35,6 +35,18 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys 0.72, `xc7a200tsbg484.bin`). Dr
 |---|--------|--------|-------|--------|------|------|
 | 16 | 195.12 MHz | 201.21 MHz | 180.96 MHz | 141.62 MHz | 141.62 MHz | 209.91 MHz |
 | 32 | 170.01 MHz | 137.61 MHz | 169.98 MHz | 122.31 MHz | 122.31 MHz | 164.04 MHz |
+
+## PILOT7 `pilot7_c6` predictive model (cloud, measured_eda)
+
+**Ingest:** `eval/pilot7_c6_analysis.py` — only `results/p_storage_P{4,8,16,32,64}_*_pilot7_c6.json` matching seed rules (P8: 7/13/29; other P: 7). Legacy `P8` `s1` receipts excluded. **Artifacts:** `results/pilot7_c6_full_summary.json` (per-receipt table + P8 seed stats + honest per-`P` winners), `results/pilot7_c6_model_fit.json` (ridge on `eval/storage_model.py` features, leave-one-`P`-out MAPE/MAE, automatic mapper). **Figures:** `paper/figures/track_c_lut_vs_p.pdf`, `track_c_fmax_vs_p.pdf`, `track_c_pareto.pdf` (+ PNG). Regenerate: `make pilot7-c6-analysis`. Tests: `eval/test_pilot7_c6_analysis.py`.
+
+**Honest winner snapshot (fit_eligible families, nextpnr-timed fmax):** at P=4/8/16/32 measured **INIT-S** leads LUT and routed fmax; at **P=64** **INIT-P** has lowest LUT (**8509** `slice_lutx`) while **LOGIC** has highest fmax (**141.38 MHz**). LUTRAM/BRAM do not win LUT or fmax at any swept `P`. FREE remains reference-only (`fit_eligible: false`, ADR-072).
+
+| Metric | LOPO (35 points) |
+|---|---|
+| `slice_lutx` MAPE | **0.107** |
+| `routed_fmax_mhz` MAPE | **0.101** |
+| Mapper oracle accuracy (LOPO) | **0.80** (miss at P=64: predicts INIT-S, oracle INIT-P) |
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 

@@ -20,6 +20,10 @@ scaling:
 storage-model:
 	python3 eval/storage_model.py
 
+# PILOT7 pilot7_c6 measured summaries, ridge fit, Track C figures (paper/figures/).
+pilot7-c6-analysis:
+	python3 -m eval.pilot7_c6_analysis
+
 # Figures under paper/figs from results/*.json (honesty marker styles).
 paper-figs: storage-model
 	python3 paper/figs/paper_pipeline.py
@@ -58,6 +62,7 @@ test:
 	$(PYTHON) eval/test_attribute.py
 	$(PYTHON) eval/test_pack_factorial_analysis.py
 	$(PYTHON) eval/test_storage_model.py
+	$(PYTHON) eval/test_pilot7_c6_analysis.py
 	$(PYTHON) eval/test_receipts.py
 	$(PYTHON) eval/test_experiment_receipt_integrity.py
 	$(PYTHON) eval/test_rom_integrity.py

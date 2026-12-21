@@ -1,0 +1,228 @@
+{
+  "label": "measured_eda_fit",
+  "attempt": "pilot7_c6",
+  "provenance": "nextpnr-timed (openXC7, XC7A200T-1SBG484C)",
+  "n_fit_points": 35,
+  "structural_baseline": "eval/storage_model.py projected geometry + ridge residual",
+  "full_sample_fit": {
+    "features": [
+      "intercept",
+      "log2_p",
+      "inv_p",
+      "word_depth",
+      "word_width_bits",
+      "proj_lut_sites",
+      "proj_ff",
+      "proj_ramb36",
+      "is_init_s",
+      "is_init_p",
+      "is_bram",
+      "is_dist",
+      "is_logic"
+    ],
+    "coordinates": {
+      "slice_lutx": {
+        "lambda": 0.0,
+        "coefficients": {
+          "intercept": -24.039284064954654,
+          "log2_p": 293.80248210637365,
+          "inv_p": 0.0012111780961602454,
+          "word_depth": 2.4804927147471405,
+          "word_width_bits": 162.55309735140733,
+          "proj_lut_sites": 0.12909279028384105,
+          "proj_ff": -101.87902736308902,
+          "proj_ramb36": 145.4449874093295,
+          "is_init_s": -94.94276448035954,
+          "is_init_p": 68.48580694820883,
+          "is_bram": -39.75125366612666,
+          "is_dist": 118.17276685486819,
+          "is_logic": -76.00383972154532
+        },
+        "train_mae": 66.60416984588733,
+        "train_mape": 0.039086923694823285,
+        "n": 35
+      },
+      "ff": {
+        "lambda": 0.0,
+        "coefficients": {
+          "intercept": -0.1782820097244749,
+          "log2_p": -3.001293711242711e-14,
+          "inv_p": 2.3886994720484065e-14,
+          "word_depth": 5.860088881696731e-16,
+          "word_width_bits": 2.9805510534846076,
+          "proj_lut_sites": -6.981308393342296e-17,
+          "proj_ff": 1.0194489465153929,
+          "proj_ramb36": -5.0714951032859784e-14,
+          "is_init_s": -0.03565640194490739,
+          "is_init_p": -0.03565640194490001,
+          "is_bram": -0.035656401944832626,
+          "is_dist": -0.03565640194493104,
+          "is_logic": -0.03565640194490388
+        },
+        "train_mae": 1.0313020279032311e-13,
+        "train_mape": 9.464933589584603e-16,
+        "n": 35
+      },
+      "routed_fmax_mhz": {
+        "lambda": 0.0,
+        "coefficients": {
+          "intercept": 5.428181647895464,
+          "log2_p": -30.222432907851367,
+          "inv_p": -0.00010115227191258581,
+          "word_depth": -0.2071598497472375,
+          "word_width_bits": -29.831495860729902,
+          "proj_lut_sites": -0.062428936487981125,
+          "proj_ff": 29.878502266119987,
+          "proj_ramb36": 8.55719888930653,
+          "is_init_s": 37.00959858355519,
+          "is_init_p": 26.63102715498411,
+          "is_bram": -52.620915548522056,
+          "is_dist": -38.82797090080216,
+          "is_logic": 33.23644235868034
+        },
+        "train_mae": 8.581176904322914,
+        "train_mape": 0.055029149093000725,
+        "n": 35
+      },
+      "throughput_macs_per_s": {
+        "lambda": 0.0,
+        "coefficients": {
+          "intercept": -14.732026283851386,
+          "log2_p": 380.8715995051637,
+          "inv_p": -3.17749621892664e-05,
+          "word_depth": -0.06507515211858583,
+          "word_width_bits": 102.34010432549147,
+          "proj_lut_sites": 1.3659676947042634,
+          "proj_ff": -59.712184796867426,
+          "proj_ramb36": 229.97501494914854,
+          "is_init_s": 17.447619702665158,
+          "is_init_p": 4.241905416946779,
+          "is_bram": -191.7280868524394,
+          "is_dist": -16.711707284394812,
+          "is_logic": 172.01824273337104
+        },
+        "train_mae": 153.63700506218925,
+        "train_mape": 0.05844697836270274,
+        "n": 35
+      }
+    }
+  },
+  "lopo": {
+    "coordinates": {
+      "slice_lutx": {
+        "n": 35,
+        "mae": 230.19710094002502,
+        "mape": 0.10722994595336095,
+        "held_out_p_values": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      "ff": {
+        "n": 35,
+        "mae": 0.0005657708632000435,
+        "mape": 1.0817798576657057e-06,
+        "held_out_p_values": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      "routed_fmax_mhz": {
+        "n": 35,
+        "mae": 15.87640931685957,
+        "mape": 0.10069615464349992,
+        "held_out_p_values": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      "throughput_macs_per_s": {
+        "n": 35,
+        "mae": 418.19426773233585,
+        "mape": 0.29106562558591315,
+        "held_out_p_values": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      }
+    },
+    "grouping": "leave_one_P_out_all_seeds"
+  },
+  "automatic_mapper": {
+    "objective": "min_lut",
+    "fmax_floor_mhz": 100.0,
+    "per_P": [
+      {
+        "P": 4,
+        "mapper_choice": "init_s",
+        "predicted_lut": 1130.210047704099,
+        "predicted_fmax_mhz": 191.98140343803476,
+        "oracle_winner": "init_s",
+        "oracle_lut": 996.0,
+        "match": true,
+        "regret_vs_oracle_lut": 0.13474904387961747
+      },
+      {
+        "P": 8,
+        "mapper_choice": "init_s",
+        "predicted_lut": 1287.8244535340089,
+        "predicted_fmax_mhz": 208.67534655788086,
+        "oracle_winner": "init_s",
+        "oracle_lut": 1313.0,
+        "match": true,
+        "regret_vs_oracle_lut": -0.019174064330534004
+      },
+      {
+        "P": 16,
+        "mapper_choice": "init_s",
+        "predicted_lut": 2257.6292433571666,
+        "predicted_fmax_mhz": 194.73399040404956,
+        "oracle_winner": "init_s",
+        "oracle_lut": 2329.0,
+        "match": true,
+        "regret_vs_oracle_lut": -0.0306443781205811
+      },
+      {
+        "P": 32,
+        "mapper_choice": "init_s",
+        "predicted_lut": 4371.42911709834,
+        "predicted_fmax_mhz": 161.29446230497388,
+        "oracle_winner": "init_s",
+        "oracle_lut": 4327.0,
+        "match": true,
+        "regret_vs_oracle_lut": 0.010267880078192675
+      },
+      {
+        "P": 64,
+        "mapper_choice": "init_s",
+        "predicted_lut": 8477.258231238684,
+        "predicted_fmax_mhz": 136.71410417927336,
+        "oracle_winner": "init_p",
+        "oracle_lut": 8509.0,
+        "match": false,
+        "regret_vs_oracle_lut": -0.0037303759268205493
+      }
+    ],
+    "in_sample": {
+      "family_winner_accuracy": 0.8,
+      "mean_regret_vs_oracle_lut": 0.0182936211159749
+    },
+    "lopo": {
+      "family_winner_accuracy": 0.8,
+      "mean_regret_vs_oracle_lut": -0.05657333114821891
+    },
+    "oracle_definition": "min measured slice_lutx among fit_eligible families at P (P8: mean across seeds 7/13/29)"
+  }
+}

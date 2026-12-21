@@ -33,6 +33,7 @@ fpga/p_storage/run_pilot7_p8_seed_sweep.sh # PILOT7 P=8 six-family OOC on xc7a20
 fpga/p_storage/run_pilot7_p16_p32_sweep.sh # PILOT7 P=16 and P=32 six-family OOC (seed 7, attempt pilot7_c6)
 fpga/p_storage/write_synth_ys.py          # per-family Yosys script writer for run_storage_width.sh
 fpga/p_storage/verify_ooc_datapath.py     # post-synth datapath + INIT leaf-count gate (before nextpnr)
+make pilot7-c6-analysis                   # 42 receipt ingest, ridge fit, Track C figs → results/pilot7_c6_*.json, paper/figures/track_c_*
 ```
 
 ### Softmax `exps` LUTRAM (ADR-065)
