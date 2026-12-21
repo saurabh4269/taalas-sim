@@ -20,7 +20,6 @@ Cloud VM (openXC7 via `fpga/restore_box_toolchain.sh`, Yosys 0.72 `taalas-resear
 | LUTRAM (`dist`) | pass | 377 / 0 | 0 | **24× RAM64M** | 245.34 MHz |
 | BRAM | pass | 361 / 0 | **1× RAMB18E1** | 0 | 250.63 MHz |
 | FREE | pass | 361 / 0 | 0 | 0 | 223.06 MHz |
->>>>>>> origin/main
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
