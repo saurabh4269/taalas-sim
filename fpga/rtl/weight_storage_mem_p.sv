@@ -33,6 +33,16 @@ module weight_storage_aligned_p #(
     localparam int NWORDS = DEPTH / P;
     localparam int WWORD = 2 * P;
     localparam int WORD_AW = (NWORDS <= 1) ? 1 : $clog2(NWORDS);
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+`ifdef WEIGHT_STORAGE_FORCE_BLOCK_RAM
+    localparam int STORE_W = (WWORD < 9) ? 9 : WWORD;
+`else
+    // Yosys MEMORY_LIBMAP: match exps_lutram (32-bit LUTRAM geometry at PILOT7 P<=16).
+    localparam int STORE_W = (WWORD < 32) ? 32 : WWORD;
+`endif
+`else
+    localparam int STORE_W = WWORD;
+`endif
 
     wire advance = rst_n && req_valid && req_ready;
     assign req_ready = rst_n;
@@ -43,16 +53,39 @@ module weight_storage_aligned_p #(
         WORD_AW'(word_trit_base / P[ADDR_W-1:0]);
 
 `ifdef WEIGHT_STORAGE_YOSYS_OOC
+`ifdef WEIGHT_STORAGE_FORCE_BLOCK_RAM
     (* ram_style = "block", rom_style = "block" *)
+`else
+    (* ram_style = "distributed", rom_style = "distributed" *)
+`endif
 `else
     (* ram_style = RAM_ATTR, rom_style = RAM_ATTR *)
 `endif
-    logic [WWORD-1:0] mem [0:NWORDS-1];
+    logic [STORE_W-1:0] mem [0:NWORDS-1];
 `ifdef WEIGHT_STORAGE_LUTRAM_COMB_READ
-    logic [WWORD-1:0] mem_rd;
+    logic [STORE_W-1:0] mem_rd;
     always_comb mem_rd = mem[word_addr];
 `endif
 
+`ifdef WEIGHT_STORAGE_LUTRAM_COMB_READ
+    // exps_lutram-style 1W1R (sticky-off write) for MEMORY_LIBMAP / distributed mapping.
+    (* keep *) logic dummy_we = 1'b0;
+    wire [WORD_AW-1:0] lut_waddr = '0;
+    always_ff @(posedge clk) begin
+        dummy_we <= dummy_we;
+        if (dummy_we)
+            mem[lut_waddr] <= mem[lut_waddr];
+    end
+`endif
+
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    initial begin
+`ifdef WEIGHT_STORAGE_USE_WORD_HEX
+        `include "word_hex.svh"
+        $readmemh(`WEIGHT_STORAGE_WORD_HEX, mem);
+`endif
+    end
+`else
     initial begin
 `ifdef WEIGHT_STORAGE_USE_WORD_HEX
         `include "word_hex.svh"
@@ -66,15 +99,16 @@ module weight_storage_aligned_p #(
                 mem[i][2*k +: 2] = raw[i * P + k];
 `endif
     end
+`endif
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             trit_pack <= '0;
         end else if (advance) begin
 `ifdef WEIGHT_STORAGE_LUTRAM_COMB_READ
-            trit_pack <= mem_rd;
+            trit_pack <= mem_rd[WWORD-1:0];
 `else
-            trit_pack <= mem[word_addr];
+            trit_pack <= mem[word_addr][WWORD-1:0];
 `endif
         end
     end
@@ -219,8 +253,11 @@ module weight_storage_lutram_p #(
     weight_storage_aligned_p #(
         .P(P),
         .DEPTH(DEPTH),
-        .ADDR_W(ADDR_W),
+        .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        ,
         .RAM_ATTR("distributed")
+`endif
     ) u (
         .clk(clk),
         .rst_n(rst_n),
@@ -251,8 +288,11 @@ module weight_storage_bram_aligned_p #(
     weight_storage_aligned_p #(
         .P(P),
         .DEPTH(DEPTH),
-        .ADDR_W(ADDR_W),
+        .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        ,
         .RAM_ATTR("block")
+`endif
     ) u (
         .clk(clk),
         .rst_n(rst_n),
@@ -290,6 +330,50 @@ module weight_storage_const_p #(
     end
 endmodule
 
+// OOC-only: exps_lutram-style 1W1R inference (combinational read + tied-off write).
+module weight_storage_dist_ooc_p #(
+    parameter int P = 1,
+    parameter int DEPTH = 2048,
+    parameter int ADDR_W = 11
+) (
+    input  wire              clk,
+    input  wire [ADDR_W-1:0] base_addr,
+    output logic [2*P-1:0]   trit_pack
+);
+    localparam int WWORD = 2 * P;
+    localparam int NWORDS = DEPTH / P;
+    localparam int WORD_AW = (NWORDS <= 1) ? 1 : $clog2(NWORDS);
+    // Yosys memory_libmap maps 32-bit LUTRAM cleanly (exps_lutram); pack 16-bit words.
+    localparam int STORE_W = (WWORD < 32) ? 32 : WWORD;
+
+    (* ram_style = "distributed", rom_style = "distributed" *)
+    logic [STORE_W-1:0] mem [0:NWORDS-1];
+
+    initial begin
+`ifdef WEIGHT_STORAGE_USE_WORD_HEX
+        `include "word_hex.svh"
+        $readmemh(`WEIGHT_STORAGE_WORD_HEX, mem);
+`endif
+    end
+
+    wire [WORD_AW-1:0] raddr = WORD_AW'(base_addr / P[ADDR_W-1:0]);
+    wire [WORD_AW-1:0] waddr = '0;
+    (* keep *) logic                    we = 1'b0;
+    wire [STORE_W-1:0]                  wdata = '0;
+    logic [STORE_W-1:0] rdata;
+
+    assign rdata = mem[raddr];
+
+    always_ff @(posedge clk) begin
+        we <= we;
+        if (we)
+            mem[waddr] <= wdata;
+    end
+
+    always_ff @(posedge clk)
+        trit_pack <= rdata[WWORD-1:0];
+endmodule
+
 module weight_storage_dist_p #(
     parameter int P = 1,
     parameter int DEPTH = 655360,
@@ -299,17 +383,23 @@ module weight_storage_dist_p #(
     input  wire [ADDR_W-1:0] base_addr,
     output logic [2*P-1:0]   trit_pack
 );
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    weight_storage_dist_ooc_p #(
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+    ) u (
+        .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
+    );
+`else
     // Legacy trit-linear reader (main-branch behaviour) so Brief C weight_unit_p
     // keeps correct results on arbitrary legal bases; family A aligned storage is
     // weight_storage_lutram_p.
     weight_storage_legacy_p #(
         .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
-`ifndef WEIGHT_STORAGE_YOSYS_OOC
         , .ROM_STYLE("distributed")
-`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );
+`endif
 endmodule
 
 module weight_storage_bram_p #(
@@ -321,17 +411,30 @@ module weight_storage_bram_p #(
     input  wire [ADDR_W-1:0] base_addr,
     output logic [2*P-1:0]   trit_pack
 );
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    // S0 family A aligned synchronous block ROM (exactly N/P words, Lr=1).
+    weight_storage_bram_aligned_p #(
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+    ) u (
+        .clk(clk),
+        .rst_n(1'b1),
+        .req_valid(1'b1),
+        .req_ready(),
+        .base_addr(base_addr),
+        .trit_pack(trit_pack),
+        .rsp_valid()
+    );
+`else
     // Legacy trit-linear reader (main-branch behaviour) so Brief C weight_unit_p
     // keeps correct results on arbitrary legal bases; family A aligned storage is
     // weight_storage_bram_aligned_p.
     weight_storage_legacy_p #(
         .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
-`ifndef WEIGHT_STORAGE_YOSYS_OOC
         , .ROM_STYLE("block")
-`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );
+`endif
 endmodule
 
 // LUT-INIT style for simulation (matches hex image). OOC synth uses weight_lut_read_P*.sv (INIT-P).

@@ -6,7 +6,20 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (Codex P0 #3/#5: `clock_manifest.py` XDC ns periods + `synthesis_manifest.json` provenance — ADR-078 L-80/L-81; Codex P0 #6: `physical_census.py` adds `yosys_synth_cells` / `routed_physical_bels` / `critical_path_breakdown` on new routes — ADR-079 L-82; legacy PILOT7 JSON unchanged; tests **simulated**; prior receipts may lack census fields or per-clock `constraint_mhz` until re-run. OpenXC7 PILOT7 sweeps below; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-21 (Codex P0 #2 RAM primitive gate — `pilot7_ramgate` P=8 seed **7**, PR [#79](https://github.com/saurabh4269/taalas-sim/pull/79): **6/6** **nextpnr-timed**, real **RAMB18E1** / **RAM64M** on memory arms, ADR-080 L-83. On `main`: P0 #3/#5 clock/provenance ADR-078 L-80/L-81; P0 #6 post-route census ADR-079 L-82 (`physical_census.py`). PILOT7 sweeps below; `pilot7_c6` **bram**/**dist** Yosys RAM counts for seed **7** superseded by `pilot7_ramgate`; legacy JSON may lack census fields or per-clock `constraint_mhz` until re-run; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+
+## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
+
+Cloud VM (openXC7 via `fpga/restore_box_toolchain.sh`, Yosys 0.72 `taalas-research/yosys-nix`, chipdb `xc7a200tsbg484.bin` under nix store). Driver: `IMPLEMENTATION_ATTEMPT=pilot7_ramgate IMPLEMENTATION_SEED=7 P_SWEEP=8 STYLE_SWEEP="init_p init_s logic_inferred dist bram free" fpga/box_queue/run_storage_width.sh` (+ manual nextpnr with SBG484 `CHIPDB` when queue env pointed at a missing path). Routed fmax is **nextpnr-timed** on `u_unit.clk` (100 MHz OOC). Yosys `cells_by_type` below; wall time/RSS **unverified**.
+
+| Family | Datapath + INIT gate | Yosys LUT6 / LUT6_2 | Block RAM | Distributed RAM | Routed fmax |
+|---|---|---:|---:|---:|---:|
+| INIT-P | pass / pass | 433 / 64 | 0 | 0 | 186.43 MHz |
+| INIT-S | pass / pass | 465 / 0 (64 leaves) | 0 | 0 | 211.95 MHz |
+| LOGIC | pass | 469 / 0 | 0 | 0 | 197.98 MHz |
+| LUTRAM (`dist`) | pass | 377 / 0 | 0 | **24× RAM64M** | 245.34 MHz |
+| BRAM | pass | 361 / 0 | **1× RAMB18E1** | 0 | 250.63 MHz |
+| FREE | pass | 361 / 0 | 0 | 0 | 223.06 MHz |
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
