@@ -27,3 +27,4 @@ receipts/**
 !receipts/.keep
 results/archive_manifest.json
 .eda-workspace/
+taalas-research/
