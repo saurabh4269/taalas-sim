@@ -355,3 +355,7 @@ Cloud agent re-ran `python model/s0_evaluation.py` on the frozen TinyStories rev
 ## 2026-12-20 — Protocol v2 UART Verilator CI (#61, ADR-068)
 
 Cloud agent merged `origin/main` (#57–#60) into `cursor/protocol-v2-complete-605b`, finished `taalas_protocol_v2` multi-record TX, and closed Codex P0 defect D: `SIM_TX_TAP` FIFO + harness frame assembly, `P_TX` pending-frame queueing, and a second VERIFY→BENCHMARK exchange in one sim session without reset. **Simulated** (cloud VM): `fpga/test_protocol_v2_uart.py`, `eval/test_protocol_v2.py`, `eval/test_nexys_board_constraints.py`. No box EDA; Nexys route not inspected.
+
+## 2026-12-20 — Codex P0 #5 receipt integrity and Track C freeze (ADR-072, L-73)
+
+Cloud agent on `cursor/receipt-integrity-track-c-3a17`: added `eval/experiment_integrity.py` (`config_digest`, hashed tools/inputs, computed `fit_eligible`, PILOT7 pruned-arm rejection); split `pack_completed` from synthesis in `fpga/p_storage/write_receipt.py`; immutable receipt destinations; fixed `fpga/vivado/s0_filesets.py` (**LOGIC→`logic_inferred`**, **INIT-S→`p_storage_init_s_P*`** tops, non-null `clock_constraints`); frozen Track C matrix + fixture figure templates under `eval/track_c/` and `paper/figures/track_c_templates/`. Re-stamped `results/p_storage_P8_*_s1_pilot7_c6.json` (INIT-P/S `fit_eligible: true`; LOGIC/LUTRAM/BRAM/FREE diagnostic-only) and `results/pilot7_p8_ooc_summary.json`. **Simulated** tests: `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`. No box EDA.

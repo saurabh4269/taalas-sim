@@ -163,8 +163,6 @@ def manifest_p_storage_ooc(
         "schedule": "OOC",
         "partition": partition,
     }
-    if storage == "LOGIC":
-        body["emit_style"] = "const"
     digest = configuration_sha256(body)
     return _base_manifest(
         **body,
