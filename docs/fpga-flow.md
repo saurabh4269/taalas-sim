@@ -33,6 +33,7 @@ fpga/p_storage/run_pilot7_p8_seed_sweep.sh # PILOT7 P=8 six-family OOC on xc7a20
 fpga/p_storage/run_pilot7_p16_p32_sweep.sh # PILOT7 P=16 and P=32 six-family OOC (seed 7, attempt pilot7_c6)
 fpga/p_storage/write_synth_ys.py          # per-family Yosys script writer for run_storage_width.sh
 fpga/p_storage/verify_ooc_datapath.py     # post-synth datapath + INIT leaf-count gate (before nextpnr)
+fpga/p_storage/physical_census.py       # routed BEL census + critical-path breakdown for receipts (ADR-079)
 ```
 
 ### Softmax `exps` LUTRAM (ADR-065)
@@ -136,7 +137,7 @@ The second `CLK_NS=40` does not rewrite the period. The placed JSON already has 
 
 ## OOC P-storage sweep (box queue)
 
-`fpga/box_queue/run_storage_width.sh` (20 corners: P ∈ {1,8,32,64,128} × {lut,dist,bram,const}) writes `results/p_storage_P{P}_{style}.json`. New runs use `taalas-experiment-v2` ([specs/p-sweep-storage.md](specs/p-sweep-storage.md)): per-run `ooc.xdc` from `fpga/box_queue/clock_manifest.py` with `create_clock -period` in **nanoseconds** (`target_mhz = 1000.0/period_ns`; e.g. 10.0 ns for 100 MHz, not `1e-8` seconds), nextpnr with `--timing-allow-fail`, `--placer static`, `--router router2`, and `--seed`. `fpga/p_storage/write_synth_ys.py` emits `synthesis_manifest.json` beside `synth.ys` (parsed RTL paths + sha256, `git_dirty`); receipts digest that closure. Receipt writer: `fpga/p_storage/write_receipt.py`; timing/route parser: `fpga/box_queue/route_log.py` (fills per-clock `constraint_mhz` from manifest when the log says `inf MHz`). Routed fmax is **nextpnr_timed**, not board-measured. A legal route that misses the constraint is `timing_miss`, not `tooling_failure`. `fpga/p_storage/run_pilot7_p8_seed_sweep.sh` keeps immutable receipts unless passed `--allow-overwrite`.
+`fpga/box_queue/run_storage_width.sh` (20 corners: P ∈ {1,8,32,64,128} × {lut,dist,bram,const}) writes `results/p_storage_P{P}_{style}.json`. New runs use `taalas-experiment-v2` ([specs/p-sweep-storage.md](specs/p-sweep-storage.md)): per-run `ooc.xdc` from `fpga/box_queue/clock_manifest.py` with `create_clock -period` in **nanoseconds** (`target_mhz = 1000.0/period_ns`; e.g. 10.0 ns for 100 MHz, not `1e-8` seconds), nextpnr with `--timing-allow-fail`, `--placer static`, `--router router2`, `--write runs/.../routed.json`, and `--seed`. `fpga/p_storage/write_synth_ys.py` emits `synthesis_manifest.json` beside `synth.ys` (parsed RTL paths + sha256, `git_dirty`); receipts digest that closure. Receipt writer: `fpga/p_storage/write_receipt.py`; timing/route parser: `fpga/box_queue/route_log.py` (fills per-clock `constraint_mhz` from manifest when the log says `inf MHz`); physical census: `fpga/p_storage/physical_census.py` (ADR-079). When `route_completed`, receipts add `resources.yosys_synth_cells`, `resources.routed_physical_bels` (utilisation + `NEXTPNR_BEL` census; `occupied_lut_positions` distinct from packed `SLICE_LUTX`), and `resources.critical_path_breakdown`. Legacy `resources.cells_by_type` is unchanged. Routed fmax is **nextpnr_timed**, not board-measured. A legal route that misses the constraint is `timing_miss`, not `tooling_failure`. `fpga/p_storage/run_pilot7_p8_seed_sweep.sh` keeps immutable receipts unless passed `--allow-overwrite`.
 
 ## Packing study, after the full route
 
