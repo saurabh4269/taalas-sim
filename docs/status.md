@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (Codex P0 #1 `weight_unit_p` II=1 + unified `fatal_error` **simulated** 10k b2b; ADR-073 L-74; PR #68 pending merge); Codex P0 #5 `eval/experiment_integrity.py` + Track C fixtures ADR-072 L-73; P0 #2 matched six-family OOC PILOT7 seed-7 sha256 `15f26362393a12a59224b9b66a600d7f9ed3c118c9e3c867d9438e7a30f9a9a2` ADR-071 L-72; cloud PILOT7 P8 INIT-P **64 LUT6_2** + INIT-S **112 LUT6** **nextpnr_routed**; LUTRAM/BRAM/LOGIC **nextpnr_routed**; FREE `timing_unverified`; ADR-070 L-71; PR #61 protocol v2 UART **simulated**; `results/model_accuracy_s0.json` **measured_software** ΔBPC −0.000429; box **unverified** from cloud; see [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).**
+**Last updated: 2026-12-21 (merge #68 Codex P0 #1 `weight_unit_p` II=1 + unified `fatal_error` **simulated** 10k b2b ADR-073 L-74; PR #64 Codex P0 #3 `verify_ooc_datapath.py` ADR-074 L-75; #66 P0 #5 `eval/experiment_integrity.py` ADR-072 L-73; #65 matched six-family OOC PILOT7 seed-7 sha256 `15f26362393a12a59224b9b66a600d7f9ed3c118c9e3c867d9438e7a30f9a9a2` ADR-071 L-72; cloud PILOT7 P8 INIT-P **64 LUT6_2** + INIT-S **112 LUT6** **nextpnr_routed**; LUTRAM/BRAM/LOGIC **nextpnr_routed**; FREE `timing_unverified`; ADR-070 L-71; PILOT7 pruned arms diagnostic-only; PR #61 protocol v2 UART **simulated**; box **unverified** from cloud; see [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).**
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
