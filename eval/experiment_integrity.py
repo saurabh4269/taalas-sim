@@ -85,21 +85,27 @@ def tool_binaries_record() -> dict[str, Any]:
     return out
 
 
-def enrich_inputs_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
+def enrich_inputs_manifest(manifest: dict[str, Any], *, root: Path | None = None) -> dict[str, Any]:
     """Ensure every listed input file carries a sha256 when present on disk."""
+    root = root or ROOT
     doc = dict(manifest)
     files: list[dict[str, Any]] = []
     for rec in doc.get("files") or []:
         row = dict(rec)
         rel = row.get("path")
         if row.get("present") and rel:
-            path = ROOT / str(rel)
+            path = root / str(rel)
             if path.is_file() and not row.get("sha256"):
                 row["sha256"] = sha256_file(path)
         files.append(row)
     doc["files"] = files
+    from fpga.p_storage.synthesis_manifest import git_worktree_status  # noqa: WPS433
+
+    git = git_worktree_status(root)
     if doc.get("git_head") in (None, ""):
-        doc["git_head"] = tool_binaries_record().get("git_head")
+        doc["git_head"] = git.get("git_head")
+    doc["git_dirty"] = git.get("git_dirty")
+    doc["git_dirty_paths"] = git.get("git_dirty_paths")
     return doc
 
 
@@ -114,6 +120,7 @@ def configuration_payload(
     experiment_id: str,
     configuration_id: str,
     root: Path | None = None,
+    yosys_sources: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     root = root or ROOT
     storage = STYLE_TO_S0_STORAGE.get(style.strip().lower(), style)
@@ -127,16 +134,12 @@ def configuration_payload(
         fileset = None
 
     closure: list[dict[str, Any]] = []
-    if fileset:
-        for raw in fileset.get("sources_verilog") or []:
-            path = Path(raw)
-            closure.append(
-                {
-                    "path": str(path.relative_to(root)) if path.is_relative_to(root) else str(path),
-                    "sha256": sha256_file(path),
-                    "present": path.is_file(),
-                }
-            )
+    if yosys_sources is not None:
+        closure = [dict(row) for row in yosys_sources]
+    else:
+        from fpga.p_storage.synthesis_manifest import yosys_verilog_sources  # noqa: WPS433
+
+        closure = yosys_verilog_sources(style, p, root=root)
 
     from fpga.box_queue.clock_manifest import target_mhz_from_period_ns  # noqa: WPS433
 
@@ -305,6 +308,17 @@ def apply_integrity_fields(
     p = int(doc.get("read_parallelism_p") or 0)
     period = float(period_ns if period_ns is not None else (doc.get("clock") or {}).get("period_ns", 10.0))
     cfg_id = str(doc.get("configuration_id") or f"p_sweep_ooc_P{p}_{style}")
+    run_path = out_dir or (Path(doc["_run_dir"]) if doc.get("_run_dir") else None)
+    syn_manifest: dict[str, Any] | None = None
+    if run_path is not None:
+        from fpga.p_storage.synthesis_manifest import (  # noqa: WPS433
+            assert_sources_match_manifest,
+            load_manifest,
+        )
+
+        syn_manifest = load_manifest(run_path / "synthesis_manifest.json")
+        if syn_manifest:
+            assert_sources_match_manifest(syn_manifest, root=root)
     payload = configuration_payload(
         style=style,
         p=p,
@@ -315,24 +329,36 @@ def apply_integrity_fields(
         experiment_id=str(doc.get("experiment_id") or "E01"),
         configuration_id=cfg_id,
         root=root,
+        yosys_sources=syn_manifest.get("sources") if syn_manifest else None,
     )
     digest = configuration_digest(payload)
     doc["configuration_sha256"] = digest
     doc["config_digest"] = digest
     doc["configuration"] = payload
 
-    doc["inputs"] = enrich_inputs_manifest(doc.get("inputs") or {})
+    doc["inputs"] = enrich_inputs_manifest(doc.get("inputs") or {}, root=root)
+    from fpga.p_storage.synthesis_manifest import git_worktree_status  # noqa: WPS433
+
+    git_stat = git_worktree_status(root)
+    doc["git_sha"] = git_stat.get("git_head")
+    doc["git_dirty"] = git_stat.get("git_dirty")
+    if syn_manifest:
+        doc["synthesis_manifest"] = {
+            "path": str((run_path / "synthesis_manifest.json").relative_to(root))
+            if run_path and (run_path / "synthesis_manifest.json").is_relative_to(root)
+            else "synthesis_manifest.json",
+            "sha256": sha256_file(run_path / "synthesis_manifest.json"),
+            "synth_script_sha256": syn_manifest.get("synth_script_sha256"),
+        }
     merged_tools = dict(doc.get("tools") or {})
     for key, val in tool_binaries_record().items():
         if key == "git_head":
-            doc["git_sha"] = val
             continue
         if isinstance(val, dict):
             prior = merged_tools.get(key)
             merged_tools[key] = {**prior, **val} if isinstance(prior, dict) else val
     doc["tools"] = merged_tools
 
-    run_path = out_dir or (Path(doc["_run_dir"]) if doc.get("_run_dir") else None)
     route_completed = bool(doc.get("route_completed"))
     synth_completed = bool(doc.get("synth_completed"))
     if run_path is not None:

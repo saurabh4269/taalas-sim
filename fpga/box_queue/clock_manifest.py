@@ -23,6 +23,28 @@ _CLOCK_LINE = re.compile(
     re.MULTILINE,
 )
 
+# Xilinx/SDC create_clock -period is in nanoseconds (not seconds).
+_MIN_PERIOD_NS = 0.1
+
+
+def format_period_ns_for_xdc(period_ns: float) -> str:
+    if period_ns < _MIN_PERIOD_NS:
+        raise ValueError(
+            f"clock period {period_ns} ns is below {_MIN_PERIOD_NS} ns; "
+            "refusing to emit seconds-scale or bogus XDC"
+        )
+    text = f"{float(period_ns):.3f}"
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text
+
+
+def period_ns_from_xdc_line(text: str) -> float | None:
+    m = re.search(r"create_clock\s+-period\s+([\d.]+)", text)
+    if not m:
+        return None
+    return float(m.group(1))
+
 
 def write_ooc_xdc(
     *,
@@ -33,8 +55,7 @@ def write_ooc_xdc(
 ) -> dict[str, float]:
     """Copy pin constraints from *template*; set clock period from manifest."""
     text = Path(template).read_text(encoding="utf-8")
-    period_s = period_ns / 1.0e9
-    period_fmt = f"{period_s:.9f}".rstrip("0").rstrip(".")
+    period_fmt = format_period_ns_for_xdc(period_ns)
     port_pat = rf"\[get_ports\s+{re.escape(clock_port)}\s*\]"
     new_line = f"create_clock -period {period_fmt} [get_ports {clock_port}]"
     if re.search(port_pat, text):
