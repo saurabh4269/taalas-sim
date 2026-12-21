@@ -103,6 +103,9 @@ def build_receipt(
                 "expected_weight_init_leaves": dp.expected_weight_init_leaves,
                 "lut6_total_yosys": dp.lut6_total,
                 "lut6_2_total_yosys": dp.lut6_2_total,
+                "ramb18_yosys_gate": dp.ramb18_total,
+                "ramb36_yosys_gate": dp.ramb36_total,
+                "distributed_ram_yosys_gate": dp.distributed_ram_total,
                 "datapath_gate_ok": dp.ok,
             }
         except (json.JSONDecodeError, OSError):
