@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (PILOT7 sweeps ADR-076; `pilot7_ramgate` P=8 **6/6** routed ADR-080 L-83; clock/provenance ADR-078; census ADR-079 **simulated**; protocol v2 ADR-077; cloud **full-chip** Nexys router2 iter 5 **in flight** ADR-081 L-84; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-21 (E04 streaming **simulated** ADR-081 L-84; PILOT7/`pilot7_ramgate` ADR-076/080; census ADR-079; protocol v2 ADR-077; cloud **full-chip** Nexys router2 iter 5 **in flight** ADR-082 L-85; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 
