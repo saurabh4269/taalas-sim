@@ -318,7 +318,7 @@ Cloud agent implemented S0 word-packed explicit storage generation on branch `cu
 
 ## 2026-12-20 — Nexys Video full-chip openXC7 on Cursor Cloud VM (in flight)
 
-Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-080 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
+Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-081 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
 
 ## 2026-12-21 — Cloud Nexys full-chip router2 iter 5 (in flight)
 
@@ -391,6 +391,10 @@ Refactored `weight_unit_p` to a single `always_ff` driver set (fixes Yosys multi
 ## 2026-12-21 — Cloud PILOT7 P=4/P=64 openXC7 six-family OOC (implementation seed 7)
 
 Cloud agent installed openXC7 on the VM (`fpga/restore_box_toolchain.sh`, Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`), fixed OOC Yosys closure for all six families (ADR-076, L-78), and ran `run_storage_width.sh` for **LOGIC**, **INIT-P**, **INIT-S**, **LUTRAM** (`dist`), **BRAM**, and **FREE** at **P=4** and **P=64** with receipts `results/p_storage_P{4,64}_*_s7_pilot7_c6.json`. **Measured_eda:** every point passed `verify_ooc_datapath.py` (and `verify_ooc_init.py` on INIT arms); all **12** **nextpnr_routed** on `XC7A200T-1SBG484C` (routed fmax **nextpnr-timed** on `u_unit.clk`, 100 MHz OOC constraint). FREE receipts record `fit_eligible: false` (`pilot7_free_timing_unverified`) per ADR-072. Tests: `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`, `eval/test_ooc_datapath.py`, `eval/test_p_storage_synth_ys.py`. Box **unverified**.
+
+## 2026-12-21 — PILOT7 P=8 RAM primitive gate (`pilot7_ramgate`, seed 7)
+
+Cloud agent on `cursor/pilot7-ram-primitives-5941` fixed Codex P0 #2: OOC `bram`/`dist` no longer synthesize to identical LUT-only netlists. RTL: `weight_storage_bram_aligned_p` for block ROM; `weight_storage_dist_ooc_p` (exps-style distributed 256×32-bit words, word-hex init). Yosys: RAM-preserving `abc` select in `write_synth_ys.py`; dist `-nosrl -widemux 0`. Gate: `verify_ooc_datapath.py` primitive floors + per-cell live-address check on multi-port RAM. **Measured_eda:** `IMPLEMENTATION_ATTEMPT=pilot7_ramgate` at **P=8** seed **7** — all six families pass synth/datapath (INIT arms pass `verify_ooc_init.py`); **nextpnr-timed** route with overuse 0 after SBG484 `CHIPDB` fix (`results/p_storage_P8_*_s7_pilot7_ramgate.json`; e.g. dist **24× RAM64M**, **245.34 MHz**; bram **1× RAMB18E1**, **250.63 MHz**). Tests: `eval/test_ooc_datapath.py`, `eval/test_p_storage_synth_ys.py`, `eval/test_receipts.py`. ADR-080; L-83. Box **unverified**.
 
 ## 2026-12-21 — Cloud PILOT7 P=16/P=32 openXC7 six-family OOC (implementation seed 7)
 

@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from fpga.p_storage.emit import (  # noqa: E402
+    STYLE_BRAM,
+    STYLE_DIST,
     STYLE_INIT_P,
     STYLE_INIT_S,
     STYLE_LOGIC,
@@ -70,6 +72,63 @@ class WriteSynthYsTests(unittest.TestCase):
         from fpga.p_storage.write_synth_ys import _synth_defines
 
         self.assertIn("-DWEIGHT_STORAGE_YOSYS_PRIM", _synth_defines(STYLE_INIT_S))
+
+    def test_bram_script_protects_ramb_from_abc(self) -> None:
+        from fpga.p_storage.write_synth_ys import main as write_main
+
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "synth.ys"
+            argv = [
+                "write_synth_ys.py",
+                "--style",
+                STYLE_BRAM,
+                "--p",
+                "8",
+                "--out",
+                str(out),
+                "--read-cmd",
+                "read_verilog -sv",
+                "--top",
+                "p_storage_bram_P8",
+            ]
+            old = sys.argv
+            try:
+                sys.argv = argv
+                write_main()
+            finally:
+                sys.argv = old
+            text = out.read_text()
+            self.assertIn("RAMB18E1", text)
+            self.assertIn("RAMB36E1", text)
+            self.assertIn("%n", text)
+
+    def test_dist_script_protects_lutram_from_abc(self) -> None:
+        from fpga.p_storage.write_synth_ys import main as write_main
+
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "synth.ys"
+            argv = [
+                "write_synth_ys.py",
+                "--style",
+                STYLE_DIST,
+                "--p",
+                "8",
+                "--out",
+                str(out),
+                "--read-cmd",
+                "read_verilog -sv",
+                "--top",
+                "p_storage_dist_P8",
+            ]
+            old = sys.argv
+            try:
+                sys.argv = argv
+                write_main()
+            finally:
+                sys.argv = old
+            text = out.read_text()
+            self.assertIn("RAM32M", text)
+            self.assertIn("RAM64X1D", text)
 
     def test_logic_uses_map_luts_not_flatten_abc9(self) -> None:
         from fpga.p_storage.write_synth_ys import main as write_main

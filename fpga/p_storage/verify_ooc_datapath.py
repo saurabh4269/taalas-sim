@@ -20,7 +20,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.init_decode import _is_p_storage_init_cell  # noqa: E402
-from fpga.p_storage.emit import STYLE_INIT_P, STYLE_INIT_S, STYLE_LUT  # noqa: E402
+from fpga.p_storage.emit import (  # noqa: E402
+    STYLE_BRAM,
+    STYLE_DIST,
+    STYLE_INIT_P,
+    STYLE_INIT_S,
+    STYLE_LOGIC,
+    STYLE_LUT,
+)
 from fpga.p_storage.explicit_init import (  # noqa: E402
     expected_init_p_leaves,
     expected_init_s_leaves,
@@ -38,8 +45,12 @@ RAM_TYPES = frozenset(
         "RAM64M",
         "RAM32X1D",
         "RAM64X1D",
+        "RAM128X1D",
+        "RAM256X1S",
     }
 )
+
+_DIST_RAM_RE = re.compile(r"^(RAM32|RAM64|RAM128|RAM256|RAMD|RAMS)")
 
 HANDSHAKE_PORTS = (
     "req_ready",
@@ -62,6 +73,9 @@ class DatapathReport:
     lut6_total: int = 0
     lut6_2_total: int = 0
     mac_present: bool = False
+    ramb18_total: int = 0
+    ramb36_total: int = 0
+    distributed_ram_total: int = 0
 
     def raise_on_error(self) -> None:
         if not self.ok:
@@ -262,16 +276,26 @@ def _check_ram_addresses(doc: dict[str, Any], errors: list[str]) -> None:
             if ctype not in RAM_TYPES:
                 continue
             conns = cell.get("connections") or {}
+            addr_ports: list[tuple[str, list[Any]]] = []
             for port, bits in conns.items():
                 if not isinstance(bits, list) or not bits:
                     continue
                 if not STORAGE_ADDR_HINTS.search(port):
                     continue
+                addr_ports.append((port, bits))
+            if not addr_ports:
+                continue
+            live = False
+            for port, bits in addr_ports:
                 cval = _port_bits_const(mod, bits)
-                if cval is not None and cval in "01x":
-                    errors.append(
-                        f"{mod_name}.{cname}.{port} all constant {cval!r} (storage read dead)"
-                    )
+                if cval is None or cval not in "01x":
+                    live = True
+                    break
+            if not live:
+                ports_s = ", ".join(p for p, _ in addr_ports)
+                errors.append(
+                    f"{mod_name}.{cname} all address ports constant (storage read dead; {ports_s})"
+                )
 
 
 def _mac_module_present(doc: dict[str, Any]) -> bool:
@@ -297,6 +321,20 @@ def _check_mac_datapath(doc: dict[str, Any], errors: list[str]) -> None:
             cval = _port_bits_const(mod, bits)
             if cval is not None and cval in "01x":
                 errors.append(f"{mod_name}.{pname} constant {cval!r} (MAC output dead)")
+
+
+def count_ram_primitives(doc: dict[str, Any]) -> tuple[int, int, int]:
+    ramb18 = ramb36 = dist = 0
+    for mod in doc.get("modules", {}).values():
+        for cell in mod.get("cells", {}).values():
+            ctype = str(cell.get("type", ""))
+            if ctype == "RAMB18E1":
+                ramb18 += 1
+            elif ctype == "RAMB36E1":
+                ramb36 += 1
+            elif _DIST_RAM_RE.match(ctype):
+                dist += 1
+    return ramb18, ramb36, dist
 
 
 def count_lut_totals(doc: dict[str, Any]) -> tuple[int, int]:
@@ -355,6 +393,21 @@ def analyze_ooc_datapath(
             f"(total LUT6={lut6}, LUT6_2={lut6_2}; count named INIT leaves only)"
         )
 
+    ramb18, ramb36, dist_ram = count_ram_primitives(doc)
+    if style == STYLE_BRAM and ramb18 + ramb36 == 0:
+        errors.append(
+            "bram style has RAMB18E1+RAMB36E1=0 (block RAM not realized; LUT fallback)"
+        )
+    if style == STYLE_DIST and dist_ram == 0:
+        errors.append(
+            "dist style has 0 Xilinx distributed-RAM primitives (LUTRAM fallback)"
+        )
+    if style == STYLE_LOGIC and ramb18 + ramb36 + dist_ram > 0:
+        errors.append(
+            f"logic_inferred style has RAM primitives "
+            f"(RAMB18={ramb18}, RAMB36={ramb36}, dist={dist_ram})"
+        )
+
     lut6, lut6_2 = count_lut_totals(doc)
     return DatapathReport(
         ok=not errors,
@@ -364,6 +417,9 @@ def analyze_ooc_datapath(
         lut6_total=lut6,
         lut6_2_total=lut6_2,
         mac_present=_mac_module_present(doc),
+        ramb18_total=ramb18,
+        ramb36_total=ramb36,
+        distributed_ram_total=dist_ram,
     )
 
 
@@ -395,7 +451,8 @@ def main() -> None:
     print(
         f"datapath gate ok: weight_init_leaves={report.weight_init_leaves} "
         f"(expected {exp_s}), LUT6={report.lut6_total} LUT6_2={report.lut6_2_total} "
-        f"({args.netlist})"
+        f"RAMB18={report.ramb18_total} RAMB36={report.ramb36_total} "
+        f"dist_ram={report.distributed_ram_total} ({args.netlist})"
     )
 
 

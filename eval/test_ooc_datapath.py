@@ -189,6 +189,36 @@ class OocDatapathGateTests(unittest.TestCase):
             finally:
                 path.unlink(missing_ok=True)
 
+    def test_rejects_bram_without_block_ram_primitives(self) -> None:
+        doc = {
+            "modules": {
+                "weight_unit_p": _living_weight_unit(),
+                "ternary_mac_p": {"cells": {}, "ports": {}, "netnames": {}},
+            }
+        }
+        path = _write_json(doc)
+        try:
+            report = analyze_ooc_datapath(doc, style=STYLE_BRAM, p=8)
+            self.assertFalse(report.ok)
+            self.assertTrue(any("RAMB18E1+RAMB36E1=0" in e for e in report.errors))
+        finally:
+            path.unlink(missing_ok=True)
+
+    def test_rejects_dist_without_distributed_ram(self) -> None:
+        doc = {
+            "modules": {
+                "weight_unit_p": _living_weight_unit(),
+                "ternary_mac_p": {"cells": {}, "ports": {}, "netnames": {}},
+            }
+        }
+        path = _write_json(doc)
+        try:
+            report = analyze_ooc_datapath(doc, style=STYLE_DIST, p=8)
+            self.assertFalse(report.ok)
+            self.assertTrue(any("distributed-RAM primitives" in e for e in report.errors))
+        finally:
+            path.unlink(missing_ok=True)
+
     def test_accepts_bram_with_live_address_and_handshake(self) -> None:
         doc = {
             "modules": {

@@ -6,7 +6,21 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (PILOT7 **42/42** routed ADR-076; clock/provenance ADR-078 L-80/L-81; physical census ADR-079 L-82 **simulated**; protocol v2 ADR-077 L-79; cloud **full-chip** Nexys router2 iter 5 **in flight** ADR-080 L-83; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-21 (PILOT7 sweeps ADR-076; `pilot7_ramgate` P=8 **6/6** routed ADR-080 L-83; clock/provenance ADR-078; census ADR-079 **simulated**; protocol v2 ADR-077; cloud **full-chip** Nexys router2 iter 5 **in flight** ADR-081 L-84; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
+
+## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
+
+Cloud VM (openXC7 via `fpga/restore_box_toolchain.sh`, Yosys 0.72 `taalas-research/yosys-nix`, chipdb `xc7a200tsbg484.bin` under nix store). Driver: `IMPLEMENTATION_ATTEMPT=pilot7_ramgate IMPLEMENTATION_SEED=7 P_SWEEP=8 STYLE_SWEEP="init_p init_s logic_inferred dist bram free" fpga/box_queue/run_storage_width.sh` (+ manual nextpnr with SBG484 `CHIPDB` when queue env pointed at a missing path). Routed fmax is **nextpnr-timed** on `u_unit.clk` (100 MHz OOC). Yosys `cells_by_type` below; wall time/RSS **unverified**.
+
+| Family | Datapath + INIT gate | Yosys LUT6 / LUT6_2 | Block RAM | Distributed RAM | Routed fmax |
+|---|---|---:|---:|---:|---:|
+| INIT-P | pass / pass | 433 / 64 | 0 | 0 | 186.43 MHz |
+| INIT-S | pass / pass | 465 / 0 (64 leaves) | 0 | 0 | 211.95 MHz |
+| LOGIC | pass | 469 / 0 | 0 | 0 | 197.98 MHz |
+| LUTRAM (`dist`) | pass | 377 / 0 | 0 | **24× RAM64M** | 245.34 MHz |
+| BRAM | pass | 361 / 0 | **1× RAMB18E1** | 0 | 250.63 MHz |
+| FREE | pass | 361 / 0 | 0 | 0 | 223.06 MHz |
+>>>>>>> origin/main
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
