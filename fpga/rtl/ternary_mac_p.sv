@@ -3,6 +3,9 @@
 // for the same accepted transaction. Parent supplies stall via advance.
 `default_nettype none
 
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+(* keep *)
+`endif
 module ternary_mac_p #(
     parameter int P = 1,
     parameter int ACT_W = 8,

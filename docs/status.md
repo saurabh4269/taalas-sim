@@ -6,7 +6,35 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (cloud openXC7 PILOT7 **P=16/P=32** six-family OOC, nextpnr seed **7**, `main` @ `24bcf55`: **INIT-P/INIT-S** pass `verify_ooc_datapath.py` + `verify_ooc_init.py` — P16 **198.41** / **199.56 MHz**, P32 **174.40** / **173.28 MHz** (**nextpnr-timed**, not board-measured), receipts `results/p_storage_P{16,32}_init_{p,s}_s7_pilot7_s7_v2.json`; **LOGIC/LUTRAM/BRAM/FREE** fail pre-route gate — `ternary_mac_p` pruned and/or legacy `memw` ADDRD tied **0** (LUTRAM/LOGIC/FREE) or BRAM `mapping_failure` at P=32; honest failure receipts `*_s7_pilot7_s7_v2.json`; summaries `results/pilot7_p{16,32}_ooc_summary.json`; ADR-075 L-76; merge #68 `weight_unit_p` II=1 **simulated**; box **unverified** from cloud; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md)).**
+**Last updated: 2026-12-21 (openXC7 cloud: PILOT7 P=8 sweep seeds **7/13/29** `pilot7_p8_main` + P=**16/P=32** seed **7** `pilot7_s7_v2` on `XC7A200T-1SBG484C`; INIT-P/INIT-S pass datapath + INIT gates and **nextpnr-timed** route where noted; LOGIC/LUTRAM/BRAM/FREE fail post-synth gate — **not board-measured**; receipts `results/p_storage_P8_*_s{7,13,29}_pilot7_p8_main.json`, `results/p_storage_P{16,32}_*_s7_pilot7_s7_v2.json`; ADR-075/076 L-76/L-77; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+
+## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
+
+Cloud VM (`24bcf55`, openXC7 Nix pin `68a64b21…`, Yosys 0.72 `read_slang`, `xc7a200tsbg484.bin`). Receipts: `results/p_storage_P8_{family}_s{seed}_pilot7_p8_main.json` (immutable attempt id). Routed fmax values below are **nextpnr-timed** on `$iopadmap$clk`, not board-measured.
+
+| Family | Seeds 7 / 13 / 29: datapath + INIT gate | Routed fmax (nextpnr-timed) | Notes |
+|---|---|---|---|
+| INIT-P | pass / pass / pass | 200.84 / 196.81 / 192.60 MHz | 64 `weight_init_leaves`; SLICE_LUTX 1515 each seed |
+| INIT-S | pass / pass / pass | 212.90 / 221.34 / 214.41 MHz | 64 named leaves (112 total `LUT6` in netlist) |
+| LOGIC | fail / fail / fail | — | `verify_ooc_datapath.py`: pruned MAC / dead storage addrs (`failure_class` synthesis_failure) |
+| LUTRAM (`dist`) | fail / fail / fail | — | RAM64M `ADDRD` constant 0 + MAC pruned at Yosys `abc9` |
+| BRAM | fail / fail / fail | — | Yosys `no valid mapping found for memory` at P=8 (`mapping_failure`) |
+| FREE | fail / fail / fail | — | MAC pruned after synth (same OOC fold pattern as LOGIC/LUTRAM) |
+
+Driver: `fpga/p_storage/run_pilot7_p8_seed_sweep.sh` (`SEEDS="7 13 29"`). INIT trit-linear wrapper fix (`explicit_init.py` `wide_cat` shift) unblocks Yosys `read_verilog` on `weight_*_read_P8.sv` (L-76).
+
+## PILOT7 P=16/P=32 openXC7 OOC (implementation seed 7)
+
+Cloud attempt `pilot7_s7_v2` via `fpga/p_storage/run_pilot7_p16_p32_s7.sh`. Routed fmax values are **nextpnr-timed**, not board-measured.
+
+| Family | P=16 | P=32 |
+|---|---|---|
+| INIT-P | pass gate; **198.41 MHz** | pass gate; **174.40 MHz** |
+| INIT-S | pass gate; **199.56 MHz** | pass gate; **173.28 MHz** |
+| LOGIC / LUTRAM / FREE | datapath gate (`ternary_mac_p` pruned / ADDRD 0) | same |
+| BRAM | datapath / mapping failure | Yosys `no valid mapping` at P=32 |
+
+Summaries: `results/pilot7_p16_ooc_summary.json`, `results/pilot7_p32_ooc_summary.json`.
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
