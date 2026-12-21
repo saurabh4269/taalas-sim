@@ -97,8 +97,8 @@ def main() -> None:
     read_line = f"{frontend} {slang_top} {inc} {define_s} \\\n  {read_files}"
 
     flat = "-flatten " if args.style not in _NO_FLATTEN else ""
-    if args.style in _LUT_LEAF_STYLES:
-        synth_body = f"""synth_xilinx -top {args.top} {flat}-family xc7 -run begin:map_luts
+    # All matched OOC families use the Nexys-style map_luts split (ADR-074/070).
+    synth_body = f"""synth_xilinx -top {args.top} {flat}-family xc7 -run begin:map_luts
 select {_PRIM_SELECT}
 abc -lut 6
 select -clear
@@ -107,8 +107,6 @@ techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
 xilinx_dffopt
 opt_lut_ins -tech xilinx
 synth_xilinx -top {args.top} -family xc7 -run finalize:"""
-    else:
-        synth_body = f"synth_xilinx {flat}-abc9 -family xc7 -top {args.top}"
     lib_lines = _xilinx_lib_read_verilog()
     text = f"""{lib_lines}{read_line}
 hierarchy -check -top {args.top}

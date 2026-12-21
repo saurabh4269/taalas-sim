@@ -179,7 +179,7 @@ def emit_const_fold_p(trits: list[int], p: int, path: Path) -> None:
 
 
 def ooc_verilator_defines(style: str) -> list[str]:
-    defs = ["-DWEIGHT_STORAGE_SLICE"]
+    defs = ["-DWEIGHT_STORAGE_SLICE", "-DWEIGHT_STORAGE_YOSYS_OOC"]
     if style in (STYLE_LUT, STYLE_INIT_P):
         defs.append("-DWEIGHT_STORAGE_USE_GEN_LUT")
     if style in (STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S):
@@ -189,7 +189,7 @@ def ooc_verilator_defines(style: str) -> list[str]:
     elif style == STYLE_DIST:
         defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_LUTRAM_COMB_READ"])
     elif style == STYLE_BRAM:
-        defs.append("-DWEIGHT_STORAGE_USE_WORD_HEX")
+        defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_BRAM_OOC"])
     elif style == STYLE_LOGIC:
         defs.append("-DWEIGHT_STORAGE_USE_GEN_LOGIC")
     return defs
@@ -280,12 +280,11 @@ module {mod} (
       req_last <= 1'b0;
     end else begin
       req_valid <= !fatal_error;
-      if (req_valid && req_ready) begin
-        req_addr <= {{req_addr[9:0], stim}};
-        req_act_op <= {{req_act_op[6:0], stim}};
-        req_act_ip <= {{req_act_ip[8*P-2:0], stim}};
-        req_tag <= {{req_tag[6:0], stim}};
-      end
+      // OOC probe: free-running address so Yosys does not tie storage ports to const-0.
+      req_addr <= req_addr + 11'd1;
+      req_act_op <= {{req_act_op[6:0], stim}};
+      req_act_ip <= {{req_act_ip[8*P-2:0], stim}};
+      req_tag <= {{req_tag[6:0], stim}};
       req_first <= (req_addr == '0);
       req_last  <= stim;
     end

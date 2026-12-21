@@ -1,0 +1,326 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "series_id": "openxc7_sbg484_p_sweep",
+  "experiment_id": "E01",
+  "configuration_id": "p_sweep_ooc_P32_init_p",
+  "configuration_sha256": "2defde9dbccc9101bc3e50abd7c6e30bbe6ebde12d4db7536a8e1307edc201d6",
+  "config_digest": "2defde9dbccc9101bc3e50abd7c6e30bbe6ebde12d4db7536a8e1307edc201d6",
+  "image_id": "PILOT7",
+  "attempt_id": "p_sweep_ooc_P32_init_p::seed7::81d456bee329",
+  "parent_attempt_id": null,
+  "partition": "development",
+  "source_partition": null,
+  "fit_eligible": true,
+  "fit_rejection_reason": null,
+  "clock_cohort": "OOC_100MHz",
+  "created_at_utc": "2026-12-21T01:49:32Z",
+  "seed": {
+    "implementation": 7
+  },
+  "strategy_id": "openxc7_ooc_default",
+  "storage_style": "init_p",
+  "read_parallelism_p": 32,
+  "macro_trits": 2048,
+  "device": "xc7a200t-sbg484-1",
+  "label": "measured_eda",
+  "source": "results/p_storage_P32_init_p_s7_pilot7_s7_v2.json",
+  "inputs": {
+    "kind": "input manifest",
+    "host": "cursor",
+    "git_head": "24bcf55335f1897f0cbc0fabcf4a891004d3034a",
+    "files": [
+      {
+        "path": "model/checkpoint/train_meta.json",
+        "sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499",
+        "bytes": 474,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/config.json",
+        "sha256": "5e68d4071b9e2782134f4fab2e691b79480195968a83323beec90314c2067f37",
+        "bytes": 415,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/vocab.json",
+        "sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "bytes": 47,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/model.safetensors",
+        "sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+        "bytes": 2653424,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_regression/train_meta.json",
+        "sha256": "0e8bfaa275db8be4c1181b56de6919b1177fefece2c20c34bef81928a5aa22f9",
+        "bytes": 324,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_regression/vocab.json",
+        "sha256": "07e9366911261d2ad0606767fab4cf7f0b0d66a497cf63c545a3751857e93765",
+        "bytes": 46,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_sparse/train_meta.json",
+        "sha256": "1809a8450ee31fd8ebbabc90ee13f33c3fae2a799c0e428750970745d5d94610",
+        "bytes": 280,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_sparse/vocab.json",
+        "sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "bytes": 47,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/weights.hex",
+        "sha256": "15f26362393a12a59224b9b66a600d7f9ed3c118c9e3c867d9438e7a30f9a9a2",
+        "bytes": 4096,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/weight_rom_lut.sv",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      },
+      {
+        "path": "fpga/gen/const.svh",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r*_c*.wmat",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      },
+      {
+        "path": "runs/tiny/bundle/b0_down/r0_c0.wmat",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      }
+    ],
+    "tools": {
+      "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/2kc8y3acq22x2s36q52haxkagvvkj8ag-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+      "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+      "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
+    }
+  },
+  "tools": {
+    "yosys": {
+      "version": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/2kc8y3acq22x2s36q52haxkagvvkj8ag-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+      "path": "/home/ubuntu/taalas-research/yosys-nix/bin/yosys",
+      "sha256": "ea1b87e650c18fb7c9e72d2b9513f90bdfc072e6486a9d1f83f4763224ff727f"
+    },
+    "nextpnr_xilinx": {
+      "version": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+      "path": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/bin/nextpnr-xilinx",
+      "sha256": "b15685f51713ee3e10fa22e704c2391fd05b8228ffc9c678b9826bc3bc0d6b79"
+    },
+    "nextpnr_ecp5": {
+      "version": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'",
+      "path": null,
+      "sha256": null
+    },
+    "git_head": "24bcf55335f1897f0cbc0fabcf4a891004d3034a"
+  },
+  "git_sha": "24bcf55335f1897f0cbc0fabcf4a891004d3034a",
+  "clock": {
+    "period_ns": 10.0,
+    "target_mhz": 100.0,
+    "constraint_origin": "generated_manifest",
+    "evidence": "projected"
+  },
+  "exit_code": 0,
+  "raw_exit_code": 0,
+  "synth_completed": true,
+  "pack_completed": true,
+  "place_completed": true,
+  "route_completed": true,
+  "route_legal": true,
+  "timing_met": true,
+  "timing_constraint_mhz": 100.0,
+  "timing_evidence": "nextpnr_timed",
+  "failure_class": null,
+  "board_verified": false,
+  "stages": {
+    "synthesis": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0,
+      "wall_s": null,
+      "peak_rss_kib": null
+    },
+    "routing": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0,
+      "wall_s": null,
+      "peak_rss_kib": null
+    },
+    "timing": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0
+    }
+  },
+  "timing": {
+    "synthesis": {},
+    "nextpnr": {}
+  },
+  "resources": {
+    "slice_lutx": 4606,
+    "slice_lutx_label": "measured_eda",
+    "lut6_2": 128,
+    "weight_init_leaves": 64,
+    "expected_weight_init_leaves": 64,
+    "lut6_total_yosys": 1442,
+    "lut6_2_total_yosys": 64,
+    "datapath_gate_ok": true,
+    "lut_cells_yosys": 2996,
+    "lut_cells_yosys_label": "measured_eda",
+    "ff": 277,
+    "ff_label": "measured_eda",
+    "ramb36_equiv": null,
+    "ramb36_equiv_label": "measured_eda",
+    "carry4": 3,
+    "preroute_fmax_mhz": 185.01,
+    "preroute_fmax_mhz_label": "preroute_estimate",
+    "routed_fmax_mhz": 174.4,
+    "routed_fmax_mhz_label": "nextpnr_timed",
+    "wire_overuse": 0,
+    "wire_overuse_label": "measured_eda",
+    "architecture_failures": 0,
+    "cells_by_type": {
+      "LUT3": 215,
+      "LUT6_2": 128,
+      "FDRE": 277,
+      "INV": 1387,
+      "LUT2": 12,
+      "LUT4": 1110,
+      "LUT6": 1442,
+      "CARRY4": 3,
+      "LUT5": 89,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "cells_parse": "text-0.62",
+    "distributed_ram_cells": null,
+    "distributed_ram_cells_label": "not_applicable",
+    "srl_cells": null,
+    "srl_cells_label": "not_applicable"
+  },
+  "route_analysis": {
+    "router2_final": {
+      "iteration": 6,
+      "wires": 150975,
+      "overused": 0,
+      "overuse": 0,
+      "archfail": 0
+    },
+    "router2_iterations": [
+      {
+        "iteration": 6,
+        "wires": 150975,
+        "overused": 0,
+        "overuse": 0,
+        "archfail": 0
+      }
+    ],
+    "clocks": [
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 185.01,
+        "timing_met": null,
+        "constraint_mhz": null,
+        "report_kind": "per_clock"
+      },
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 174.4,
+        "timing_met": null,
+        "constraint_mhz": null,
+        "report_kind": "per_clock"
+      },
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 174.4,
+        "timing_met": null,
+        "constraint_mhz": null,
+        "report_kind": "per_clock"
+      }
+    ],
+    "placement_only": false,
+    "routed_json_present": true
+  },
+  "notes": "Yosys synth counts are measured_eda at synthesis. slice_lutx is measured_eda when nextpnr reports utilisation. routed_fmax is nextpnr_timed, not board-measured.",
+  "configuration": {
+    "configuration_id": "p_sweep_ooc_P32_init_p",
+    "experiment_id": "E01",
+    "strategy_id": "openxc7_ooc_default",
+    "device": "xc7a200t-sbg484-1",
+    "read_parallelism_p": 32,
+    "storage_style": "init_p",
+    "storage_realization": "INIT-P",
+    "macro_trits": 2048,
+    "clock": {
+      "period_ns": 10.0,
+      "target_mhz": 100.0,
+      "constraint_template": "fpga/constraints/p_storage_ooc.xdc",
+      "constraint_template_sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877"
+    },
+    "source_closure": [
+      {
+        "path": "fpga/rtl/lut6_trit_cell.sv",
+        "sha256": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "present": true
+      },
+      {
+        "path": "fpga/rtl/ternary_mac_p.sv",
+        "sha256": "bc7ea54ef8bcfc34ad2946b1210d72698b567adbf35704410888a6f20e9b8426",
+        "present": true
+      },
+      {
+        "path": "fpga/rtl/weight_unit_p.sv",
+        "sha256": "f25b5a449124e2fa88a04837e16f2a40e42a3f5b4eb2f5be157c8602802ca199",
+        "present": true
+      },
+      {
+        "path": "fpga/rtl/weight_storage_mem_p.sv",
+        "sha256": "e461a25e02157c7deacd920302bb16c5595fef89daf57aa8e099936012920e53",
+        "present": true
+      },
+      {
+        "path": "fpga/gen/p_storage/weight_lut_read_P32.sv",
+        "sha256": "f8c7a7ea17ebcef62a35b1cc873d8a735c59484ee89d90e046278efa0885abd5",
+        "present": true
+      },
+      {
+        "path": "fpga/gen/p_storage/weight_const_fold_P32.sv",
+        "sha256": "bd94d46f1d90af421163f8f8f8bb9d03147ebec9eee6e6e6f401bd9e1a971cf8",
+        "present": true
+      },
+      {
+        "path": "fpga/gen/p_storage/top_lut_P32.sv",
+        "sha256": "76120f208cfd9fe2a33e23531e1c22dcae21a4bb88fe570565c5d1e069ee5170",
+        "present": true
+      }
+    ],
+    "emit_style": "lut",
+    "top": "p_storage_lut_P32"
+  },
+  "_path": "/agent/repos/taalas-sim/results/p_storage_P32_init_p_s7_pilot7_s7_v2.json"
+}

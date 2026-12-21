@@ -36,15 +36,17 @@ def _status(
     style: str,
     weight_leaves: int | None,
     lut_cells: int | None,
+    *,
+    p: int,
 ) -> tuple[str, str | None]:
     if not doc.get("synth_completed"):
         return "failed", doc.get("failure_class") or "synthesis_failure"
     if style in ("init_p", "init_s"):
-        dw = word_depth(MACRO_TRITS, PILOT7_P)
+        dw = word_depth(MACRO_TRITS, p)
         exp = (
-            expected_init_s_leaves(PILOT7_P, dw)
+            expected_init_s_leaves(p, dw)
             if style == "init_s"
-            else expected_init_p_leaves(PILOT7_P, dw)
+            else expected_init_p_leaves(p, dw)
         )
         leaves = weight_leaves if weight_leaves is not None else (lut_cells or 0)
         if leaves < exp // 2:
@@ -64,14 +66,21 @@ def _status(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--p", type=int, default=PILOT7_P)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--attempt", default="pilot7_c6")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "pilot7_p8_ooc_summary.json")
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="default results/pilot7_p{P}_ooc_summary.json",
+    )
     args = ap.parse_args()
+    out = args.out or (ROOT / "results" / f"pilot7_p{args.p}_ooc_summary.json")
 
     rows: list[dict] = []
     for label, style in FAMILIES:
-        path = ROOT / "results" / f"p_storage_P8_{style}_s{args.seed}_{args.attempt}.json"
+        path = ROOT / "results" / f"p_storage_P{args.p}_{style}_s{args.seed}_{args.attempt}.json"
         if not path.is_file():
             raise SystemExit(f"missing receipt {path}")
         doc = annotate_pilot7_invalid_receipt(json.loads(path.read_text()))
@@ -83,7 +92,7 @@ def main() -> None:
         ))
         weight_leaves = res.get("weight_init_leaves")
         status, fc = _status(
-            doc, style, weight_leaves, res.get("lut_cells_yosys")
+            doc, style, weight_leaves, res.get("lut_cells_yosys"), p=args.p
         )
         routed_f = res.get("routed_fmax_mhz")
         fmax_disp = f"{routed_f:.2f} MHz (nextpnr_routed)" if routed_f and status.startswith("nextpnr") else "—"
@@ -117,7 +126,7 @@ def main() -> None:
 
     summary = {
         "pilot_id": "PILOT7",
-        "read_parallelism_p": PILOT7_P,
+        "read_parallelism_p": args.p,
         "macro_trits": MACRO_TRITS,
         "image_id": "PILOT7",
         "partition": "development",
@@ -127,9 +136,9 @@ def main() -> None:
         "clock_mhz_target": 100.0,
         "families": rows,
     }
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(summary, indent=2) + "\n")
-    print(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, indent=2) + "\n")
+    print(out)
 
 
 if __name__ == "__main__":

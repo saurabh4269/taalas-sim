@@ -9,16 +9,16 @@
 `default_nettype none
 
 module weight_storage_aligned_p #(
-    parameter int P = 1,
+    parameter int P = 1
 `ifdef WEIGHT_STORAGE_SLICE
-    parameter int DEPTH = 2048,
-    parameter int ADDR_W = 11,
+    , parameter int DEPTH = 2048
+    , parameter int ADDR_W = 11
 `else
-    parameter int DEPTH = 655360,
-    parameter int ADDR_W = 20,
+    , parameter int DEPTH = 655360
+    , parameter int ADDR_W = 20
 `endif
 `ifndef WEIGHT_STORAGE_YOSYS_OOC
-    parameter string RAM_ATTR = "block"
+    , parameter string RAM_ATTR = "block"
 `endif
 ) (
     input  wire              clk,
@@ -80,29 +80,38 @@ module weight_storage_aligned_p #(
 endmodule
 
 module weight_storage_legacy_p #(
-    parameter int P = 1,
+    parameter int P = 1
 `ifdef WEIGHT_STORAGE_SLICE
-    parameter int DEPTH = 2048,
-    parameter int ADDR_W = 11,
+    , parameter int DEPTH = 2048
+    , parameter int ADDR_W = 11
 `else
-    parameter int DEPTH = 655360,
-    parameter int ADDR_W = 20,
+    , parameter int DEPTH = 655360
+    , parameter int ADDR_W = 20
 `endif
 `ifndef WEIGHT_STORAGE_YOSYS_OOC
-    parameter string ROM_STYLE = "distributed"
+    , parameter string ROM_STYLE = "distributed"
 `endif
 ) (
     input  wire              clk,
     input  wire [ADDR_W-1:0] base_addr,
     output logic [2*P-1:0]   trit_pack
 );
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    (* keep, dont_touch *) wire [ADDR_W-1:0] base_live = base_addr;
+`else
+    wire [ADDR_W-1:0] base_live = base_addr;
+`endif
     localparam int LG = (P <= 1) ? 0 : $clog2(P);
     localparam int NWORDS = DEPTH / P;
     // padding word so an unaligned read at base in [0, DEPTH-P) never walks off the end
     localparam int NWORDS_PAD = NWORDS + 1;
 
 `ifdef WEIGHT_STORAGE_YOSYS_OOC
+`ifdef WEIGHT_STORAGE_BRAM_OOC
+    (* ram_style = "block", rom_style = "block" *)
+`else
     (* ram_style = "distributed", rom_style = "distributed" *)
+`endif
 `else
     (* ram_style = ROM_STYLE, rom_style = ROM_STYLE *)
 `endif
@@ -134,32 +143,49 @@ module weight_storage_legacy_p #(
     logic [ADDR_W-1:0] word0, word1;
     integer sh;
 
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    always_ff @(posedge clk) begin
+        if (P == 1) begin
+            word0 <= base_live;
+            word1 <= '0;
+            sh <= 0;
+        end else begin
+            word0 <= base_live / P;
+            word1 <= word0 + 1'b1;
+            sh <= integer'(base_live % P) * 2;
+        end
+    end
+`else
     // generate-if so P=1 never elaborates a [LG-1:0] slice with LG=0.
     generate
         if (P == 1) begin : g_aligned
             always_comb begin
-                word0 = base_addr;
+                word0 = base_live;
                 word1 = '0;
                 sh = 0;
             end
         end else begin : g_unaligned
             always_comb begin
-                word0 = base_addr / P;
+                word0 = base_live / P;
                 word1 = word0 + 1'b1;
-                sh = integer'(base_addr % P) * 2;
+                sh = integer'(base_live % P) * 2;
             end
         end
     endgenerate
+`endif
 
     always_ff @(posedge clk) begin
         dummy_we <= dummy_we;
         if (dummy_we)
             memw[0] <= memw[0];
+    end
+    always_comb begin
         w0 = memw[word0];
         w1 = (P == 1) ? '0 : memw[word1];
         pack = {w1, w0} >> sh;
-        trit_pack <= pack[2*P-1:0];
     end
+    always_ff @(posedge clk)
+        trit_pack <= pack[2*P-1:0];
 endmodule
 
 // Compatibility wrapper kept for Brief C weight_unit_p and the legacy testbenches,
@@ -290,7 +316,10 @@ module weight_storage_dist_p #(
     // keeps correct results on arbitrary legal bases; family A aligned storage is
     // weight_storage_lutram_p.
     weight_storage_legacy_p #(
-        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W), .ROM_STYLE("distributed")
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        , .ROM_STYLE("distributed")
+`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );
@@ -309,7 +338,10 @@ module weight_storage_bram_p #(
     // keeps correct results on arbitrary legal bases; family A aligned storage is
     // weight_storage_bram_aligned_p.
     weight_storage_legacy_p #(
-        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W), .ROM_STYLE("block")
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        , .ROM_STYLE("block")
+`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );

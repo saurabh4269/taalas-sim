@@ -84,9 +84,15 @@ module weight_unit_p #(
     rom_meta_t rom_s0, rom_s1;
     mac_meta_t dly_b;
 
-    wire [ADDR_W-1:0] rom_addr =
+    wire [ADDR_W-1:0] rom_addr_pipe =
         rom_s1.v && !rom_s1.req_err ? rom_s1.base :
         rom_s0.v && !rom_s0.req_err ? rom_s0.base : '0;
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    // OOC synthesis closure: drive storage from the probe stream directly (not the ROM skid).
+    (* keep *) wire [ADDR_W-1:0] rom_addr = req_addr;
+`else
+    wire [ADDR_W-1:0] rom_addr = rom_addr_pipe;
+`endif
     logic [2*P-1:0]   trit_pack;
 
     generate
