@@ -98,18 +98,20 @@ module weight_storage_legacy_p #(
     input  wire [ADDR_W-1:0] base_addr,
     output logic [2*P-1:0]   trit_pack
 );
-`ifdef WEIGHT_STORAGE_YOSYS_OOC
-    (* keep, dont_touch *) wire [ADDR_W-1:0] base_live = base_addr;
-`else
-    wire [ADDR_W-1:0] base_live = base_addr;
-`endif
     localparam int LG = (P <= 1) ? 0 : $clog2(P);
     localparam int NWORDS = DEPTH / P;
     // padding word so an unaligned read at base in [0, DEPTH-P) never walks off the end
     localparam int NWORDS_PAD = NWORDS + 1;
+    localparam int PACK_W = 2 * P;
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    // Xilinx MEMORY_LIBMAP needs width >= 9 for block RAM (P=4 → 8-bit packed words).
+    localparam int STORE_W = (PACK_W < 9) ? 9 : PACK_W;
+`else
+    localparam int STORE_W = PACK_W;
+`endif
 
 `ifdef WEIGHT_STORAGE_YOSYS_OOC
-`ifdef WEIGHT_STORAGE_BRAM_OOC
+`ifdef WEIGHT_STORAGE_FORCE_BLOCK_RAM
     (* ram_style = "block", rom_style = "block" *)
 `else
     (* ram_style = "distributed", rom_style = "distributed" *)
@@ -117,7 +119,7 @@ module weight_storage_legacy_p #(
 `else
     (* ram_style = ROM_STYLE, rom_style = ROM_STYLE *)
 `endif
-    logic [2*P-1:0] memw [0:NWORDS_PAD-1];
+    logic [STORE_W-1:0] memw [0:NWORDS_PAD-1];
 
     // slang exhausts --unroll-limit=4000 on the packing loop even at DEPTH=2048
     // (nested part-select). Synth passes -DWEIGHT_STORAGE_WORD_HEX to a pre-packed
@@ -140,54 +142,37 @@ module weight_storage_legacy_p #(
     // Keep a write port so memory_libmap can bind LUTRAM (prune_rom on Xilinx LUTRAM).
     // The FF is sticky 0, so this never updates architectural state.
     (* keep *) logic dummy_we = 1'b0;
-    logic [2*P-1:0] w0, w1;
-    logic [2*P-1:0] pack;
+    logic [STORE_W-1:0] w0, w1;
+    logic [PACK_W-1:0] pack;
     logic [ADDR_W-1:0] word0, word1;
     integer sh;
 
-`ifdef WEIGHT_STORAGE_YOSYS_OOC
-    always_ff @(posedge clk) begin
-        if (P == 1) begin
-            word0 <= base_live;
-            word1 <= '0;
-            sh <= 0;
-        end else begin
-            word0 <= base_live / P;
-            word1 <= word0 + 1'b1;
-            sh <= integer'(base_live % P) * 2;
-        end
-    end
-`else
     // generate-if so P=1 never elaborates a [LG-1:0] slice with LG=0.
     generate
         if (P == 1) begin : g_aligned
             always_comb begin
-                word0 = base_live;
+                word0 = base_addr;
                 word1 = '0;
                 sh = 0;
             end
         end else begin : g_unaligned
             always_comb begin
-                word0 = base_live / P;
+                word0 = base_addr / P;
                 word1 = word0 + 1'b1;
-                sh = integer'(base_live % P) * 2;
+                sh = integer'(base_addr % P) * 2;
             end
         end
     endgenerate
-`endif
 
     always_ff @(posedge clk) begin
         dummy_we <= dummy_we;
         if (dummy_we)
             memw[0] <= memw[0];
-    end
-    always_comb begin
         w0 = memw[word0];
         w1 = (P == 1) ? '0 : memw[word1];
-        pack = {w1, w0} >> sh;
+        pack = ({w1[PACK_W-1:0], w0[PACK_W-1:0]} >> sh);
+        trit_pack <= pack[PACK_W-1:0];
     end
-    always_ff @(posedge clk)
-        trit_pack <= pack[2*P-1:0];
 endmodule
 
 // Compatibility wrapper kept for Brief C weight_unit_p and the legacy testbenches,

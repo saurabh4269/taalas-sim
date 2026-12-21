@@ -189,7 +189,7 @@ def ooc_verilator_defines(style: str) -> list[str]:
     elif style == STYLE_DIST:
         defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_LUTRAM_COMB_READ"])
     elif style == STYLE_BRAM:
-        defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_BRAM_OOC"])
+        defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_FORCE_BLOCK_RAM"])
     elif style == STYLE_LOGIC:
         defs.append("-DWEIGHT_STORAGE_USE_GEN_LOGIC")
     return defs

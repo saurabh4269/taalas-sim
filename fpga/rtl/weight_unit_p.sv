@@ -1,6 +1,9 @@
 // Streaming weight read + ternary MAC (S0 trit-linear access, storage L_r=1 + MAC stage).
 `default_nettype none
 
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+(* keep_hierarchy = "yes" *)
+`endif
 module weight_unit_p #(
     parameter int P = 1,
     parameter int DEPTH = 2048,

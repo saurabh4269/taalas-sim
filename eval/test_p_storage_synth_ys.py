@@ -71,7 +71,7 @@ class WriteSynthYsTests(unittest.TestCase):
 
         self.assertIn("-DWEIGHT_STORAGE_YOSYS_PRIM", _synth_defines(STYLE_INIT_S))
 
-    def test_logic_uses_abc9_not_map_luts_split(self) -> None:
+    def test_logic_uses_map_luts_not_flatten_abc9(self) -> None:
         from fpga.p_storage.write_synth_ys import main as write_main
 
         with tempfile.TemporaryDirectory() as td:
@@ -96,8 +96,10 @@ class WriteSynthYsTests(unittest.TestCase):
             finally:
                 sys.argv = old
             text = out.read_text()
-            self.assertIn("-abc9", text)
-            self.assertNotIn("begin:map_luts", text)
+            self.assertIn("begin:map_luts", text)
+            self.assertIn("abc -lut 6", text)
+            self.assertNotIn("-abc9", text)
+            self.assertNotIn("-flatten", text)
 
 
 class InitDecodePStorageTests(unittest.TestCase):
