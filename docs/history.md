@@ -336,7 +336,7 @@ Merged squash commit `557e120`: `experiment_paths.py` canonical layout, `write_r
 
 Merged PR #65 (`cursor/p0-matched-ooc-six-family-f9c5`): registered PILOT7 independent 33%-zero seed-7 image (`fpga/p_storage/memory.py`, default `emit.py --image pilot7`, digest `15f26362393a12a59224b9b66a600d7f9ed3c118c9e3c867d9438e7a30f9a9a2`); trit-linear two-word wrappers for INIT-P/S/LOGIC; OOC tops expose `rst_n` and share non-canceling `weight_unit_p` probe closure (FREE no longer XOR-cancels lanes); `weight_free_read_p` per-lane legal trits. **Simulated:** exhaustive P=8 MAC/trit match across BRAM/LUTRAM/INIT-P/INIT-S/LOGIC (`fpga/sim/weight_unit_matched_families_tb.sv`) plus FREE nonzero check; Verilator skipped when package absent on cloud VM (CI gate). ADR-071; L-72.
 
-## 2026-12-21 — OOC post-synth datapath gate (Codex P0 #3, PR #64, ADR-073, L-74)
+## 2026-12-21 — OOC post-synth datapath gate (Codex P0 #3, PR #64, ADR-074, L-75)
 
 Added `fpga/p_storage/verify_ooc_datapath.py` (handshake/RAM/MAC/INIT-leaf checks on Yosys JSON), wired into `run_storage_width.sh` and `write_receipt.py`, fixed `pilot7_summary.py` to use `weight_init_leaves` instead of total `LUT6` for INIT-S; `eval/test_ooc_datapath.py` in CI. **Simulated** fixtures only; no box re-sweep in this change.
 
@@ -363,3 +363,7 @@ Cloud agent merged `origin/main` (#57–#60) into `cursor/protocol-v2-complete-6
 ## 2026-12-20 — Codex P0 #5 receipt integrity and Track C freeze (ADR-072, L-73)
 
 Cloud agent on `cursor/receipt-integrity-track-c-3a17`: added `eval/experiment_integrity.py` (`config_digest`, hashed tools/inputs, computed `fit_eligible`, PILOT7 pruned-arm rejection); split `pack_completed` from synthesis in `fpga/p_storage/write_receipt.py`; immutable receipt destinations; fixed `fpga/vivado/s0_filesets.py` (**LOGIC→`logic_inferred`**, **INIT-S→`p_storage_init_s_P*`** tops, non-null `clock_constraints`); frozen Track C matrix + fixture figure templates under `eval/track_c/` and `paper/figures/track_c_templates/`. Re-stamped `results/p_storage_P8_*_s1_pilot7_c6.json` (INIT-P/S `fit_eligible: true`; LOGIC/LUTRAM/BRAM/FREE diagnostic-only) and `results/pilot7_p8_ooc_summary.json`. **Simulated** tests: `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`. No box EDA.
+
+## 2026-12-20 — Codex P0 #1 streaming MAC II=1 (ADR-073, L-74)
+
+Refactored `weight_unit_p` to a single `always_ff` driver set (fixes Yosys multi-driver on `fatal_error` that constant-folded the MAC). Restored true **II=1** accepts under global `advance` via a pipelined ROM/MAC shift register (replacing PR #59 single-in-flight gating). **Simulated** (cloud VM, Verilator): `weight_unit_b2b_tb` 10 000 back-to-back accepts with random `rsp_ready` stalls and reset recovery; smoke P=8 unchanged; static `fpga/p_storage/check_weight_unit_p.sh` (Verilator lint pass; Yosys `check -assert` limited by `read_verilog` on `weight_storage_mem_p.sv` in this image). Scoreboard harness tweaks in `weight_unit_tb.sv` for handshake-aligned queue push.
