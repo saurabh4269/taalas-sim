@@ -9,7 +9,7 @@
 `default_nettype none
 
 module weight_storage_aligned_p #(
-    parameter int P = 1
+    parameter int P = 1,
 `ifdef WEIGHT_STORAGE_SLICE
     parameter int DEPTH = 2048,
     parameter int ADDR_W = 11
@@ -81,7 +81,7 @@ module weight_storage_aligned_p #(
 endmodule
 
 module weight_storage_legacy_p #(
-    parameter int P = 1
+    parameter int P = 1,
 `ifdef WEIGHT_STORAGE_SLICE
     parameter int DEPTH = 2048,
     parameter int ADDR_W = 11
