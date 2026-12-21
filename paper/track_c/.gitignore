@@ -1,0 +1,9 @@
+generated/
+main.aux
+main.bbl
+main.blg
+main.log
+main.out
+main.pdf
+main_anon.*
+anon_driver.tex

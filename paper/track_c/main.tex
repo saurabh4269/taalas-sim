@@ -1,0 +1,101 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Where Should Immutable Ternary Weights Live?\\
+Matched FPGA Storage, Routed BEL Attribution, and Blind-Validated Prediction}
+
+\ifdefined\ANON
+\author{\IEEEauthorblockN{Anonymous submission}
+\IEEEauthorblockA{FCCM 2027 short paper (Track C)}}
+\else
+\author{\IEEEauthorblockN{Saurabh Gupta}
+\IEEEauthorblockA{Indian Institute of Technology Bombay\\
+Mumbai, India}}
+\fi
+
+\maketitle
+
+\begin{abstract}
+We compare five matched storage realizations for immutable ternary projection
+weights on Xilinx Artix-7 under one read contract and a preregistered
+openXC7 out-of-context cohort. Routed post-place-and-route receipts separate
+Yosys synthesis inventories from \texttt{routed\_physical\_bels} and critical-path
+mechanism labels (measured\_eda). A grouped ridge residual model is fit only on
+\texttt{calibration} partitions that pass post-ADR-081 integrity gates; blind widths
+are scored without refitting. Until clean calibration receipts land, tables and
+figures report a projected pending state rather than mixed pre-repair BRAM/LUTRAM
+counts (unverified on withheld runs).
+\end{abstract}
+
+\begin{IEEEkeywords}
+ternary neural networks, FPGA, mask ROM, physical resource model, preregistration
+\end{IEEEkeywords}
+
+% evidence-label: projected
+
+\section{Introduction}
+Immutable coefficients remove off-chip weight traffic but bind implementation to
+on-chip geometry: explicit \texttt{LUT6\_2} initialization, inferred ROM, distributed
+RAM, or block RAM under identical streaming MAC semantics. Track~C freezes width
+$\times$ storage arms for FCCM and requires partition-separated evidence before any
+predictive claim.
+
+\section{Method}
+% evidence-label: projected
+
+\subsection{Receipt contract}
+Each attempt uses schema \texttt{taalas-experiment-v2} with hashed synthesis closure,
+finite nanosecond clock constraints, and post-route census fields introduced after
+physical BEL attribution fixes (simulated integrity tests; measured\_eda only after
+route completion).
+
+\subsection{Predictive model}
+Structural features come from the published geometry model; residuals are fit with
+grouped leave-one-$(N,P)$-workload-out ridge regression on normalized resource
+coordinates (projected). Fitting fails closed on \texttt{development}, \texttt{historical},
+\texttt{FREE}, or receipts lacking verified \texttt{routed\_physical\_bels}.
+
+\subsection{BEL attribution}
+Storage leaves (Yosys \texttt{LUT6}/\texttt{LUT6\_2} or RAM primitives) are separated from
+packed \texttt{SLICE\_LUTX} overhead. Critical-path reports yield routing- versus
+logic-limited classes and RAM-access bottlenecks when endpoints name on-chip memories
+(measured\_eda when logged).
+
+\section{Results}
+% evidence-label: projected
+
+\input{generated/table_calibration_status.tex}
+
+\input{generated/table_mapper_policy.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{generated/figures/track_c_lut_vs_p.png}
+\caption{Slice LUT utilization vs.\ read parallelism $P$ for matched arms (measured\_eda when calibration receipts are committed; otherwise projected pending banner).}
+\label{fig:track-c-lut}
+\end{figure}
+
+\section{Conclusion}
+Track~C couples honest routed receipts with a partition-gated predictor and mapper
+policy table. Scientific claims await clean calibration cohorts; the pipeline refuses
+to blend pre-ADR-080 LUT-fallback memory receipts into paper tables (projected workflow).
+
+\section*{Acknowledgment}
+% evidence-label: projected
+\ifdefined\ANON
+Omitted for double-blind review.
+\else
+The author thanks collaborators on the open-tool FPGA flow.
+\fi
+
+\bibliographystyle{IEEEtran}
+\bibliography{../refs}
+
+\end{document}

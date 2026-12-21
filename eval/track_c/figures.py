@@ -1,99 +1,192 @@
 #!/usr/bin/env python3
-"""Publication figure templates for Track C (fixture data only)."""
+"""Track C FCCM figures: verified calibration receipts or explicit pending state."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, Sequence
 
 import matplotlib.pyplot as plt
 
+from eval.track_c.matrix import TRACK_C_STORAGE_ARMS, TRACK_C_WIDTHS
+from eval.track_c.model import FAMILY_ORDER
+
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "example_sweep.json"
-OUT_DIR = ROOT / "paper" / "figures" / "track_c_templates"
+TEMPLATE_DIR = ROOT / "paper" / "figures" / "track_c_templates"
+DEFAULT_PUB_DIR = ROOT / "paper" / "track_c" / "generated" / "figures"
 
-BANNER = "FIXTURE / EXAMPLE DATA — NOT MEASURED"
+PENDING_BANNER = "PENDING CLEAN CALIBRATION RECEIPTS"
+FIXTURE_BANNER = "FIXTURE / EXAMPLE DATA — NOT MEASURED"
 
 
 def _load_fixture(path: Path = FIXTURE) -> dict:
     return json.loads(path.read_text())
 
 
-def _stamp(ax: plt.Axes, title: str) -> None:
+def _stamp(ax: plt.Axes, title: str, *, pending: bool) -> None:
     ax.set_title(title, fontsize=11)
+    banner = PENDING_BANNER if pending else FIXTURE_BANNER
+    color = "darkorange" if pending else "red"
     ax.text(
         0.5,
         0.5,
-        BANNER,
+        banner,
         transform=ax.transAxes,
-        fontsize=18,
-        color="red",
+        fontsize=14 if pending else 18,
+        color=color,
         alpha=0.35,
         ha="center",
         va="center",
-        rotation=20,
+        rotation=15,
     )
 
 
-def figure_lut_resources(data: dict, dest: Path) -> None:
+def _series_from_receipts(receipts: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+    if not receipts:
+        return None
+    label_map = {style: label for label, style in TRACK_C_STORAGE_ARMS}
+    series: dict[str, dict[str, list[float]]] = {
+        label_map.get(s, s): {"lut_sites": [], "fmax_mhz": []} for s in FAMILY_ORDER
+    }
+    p_vals = list(TRACK_C_WIDTHS)
+    for label, style in TRACK_C_STORAGE_ARMS:
+        for p in p_vals:
+            match = next(
+                (
+                    r
+                    for r in receipts
+                    if int(r.get("read_parallelism_p") or 0) == p
+                    and str(r.get("storage_style") or "").lower() == style
+                ),
+                None,
+            )
+            if match is None:
+                series[label]["lut_sites"].append(float("nan"))
+                series[label]["fmax_mhz"].append(float("nan"))
+                continue
+            bel = (match.get("resources") or {}).get("routed_physical_bels") or {}
+            lut = bel.get("slice_lutx") or (match.get("resources") or {}).get("slice_lutx")
+            fmax = (match.get("resources") or {}).get("routed_fmax_mhz")
+            series[label]["lut_sites"].append(float(lut) if lut is not None else float("nan"))
+            series[label]["fmax_mhz"].append(float(fmax) if fmax is not None else float("nan"))
+    return {"label": "measured_eda", "p_values": p_vals, "series": series}
+
+
+def figure_lut_resources(
+    data: dict,
+    dest: Path,
+    *,
+    pending: bool,
+) -> None:
     p_vals = data["p_values"]
     fig, ax = plt.subplots(figsize=(6.5, 4.0))
     for name, series in data["series"].items():
         ax.plot(p_vals, series["lut_sites"], marker="o", label=name)
     ax.set_xlabel("Read parallelism P")
-    ax.set_ylabel("Slice LUT sites (example)")
+    ax.set_ylabel("Routed SLICE_LUTX (measured_eda)")
     ax.set_xscale("log", base=2)
     ax.legend(loc="best", fontsize=8)
-    _stamp(ax, "LUT / BRAM / LUTRAM vs P (template)")
+    _stamp(ax, "LUT vs P (Track C)", pending=pending)
     fig.tight_layout()
     fig.savefig(dest, dpi=150)
     plt.close(fig)
 
 
-def figure_fmax(data: dict, dest: Path) -> None:
+def figure_fmax(
+    data: dict,
+    dest: Path,
+    *,
+    pending: bool,
+) -> None:
     p_vals = data["p_values"]
     fig, ax = plt.subplots(figsize=(6.5, 4.0))
     for name, series in data["series"].items():
         ax.plot(p_vals, series["fmax_mhz"], marker="s", label=name)
     ax.axhline(100.0, color="gray", linestyle="--", linewidth=0.8, label="100 MHz target")
     ax.set_xlabel("Read parallelism P")
-    ax.set_ylabel("Routed Fmax (MHz, example)")
+    ax.set_ylabel("Routed Fmax (MHz, nextpnr_timed)")
     ax.set_xscale("log", base=2)
     ax.legend(loc="best", fontsize=8)
-    _stamp(ax, "Fmax vs P (template)")
+    _stamp(ax, "Fmax vs P (Track C)", pending=pending)
     fig.tight_layout()
     fig.savefig(dest, dpi=150)
     plt.close(fig)
 
 
-def figure_pareto(data: dict, dest: Path) -> None:
+def figure_pareto(
+    data: dict,
+    dest: Path,
+    *,
+    pending: bool,
+) -> None:
     fig, ax = plt.subplots(figsize=(6.5, 4.0))
     for name, series in data["series"].items():
-        ax.scatter(series["lut_sites"], series["fmax_mhz"], label=name)
-        for p, x, y in zip(data["p_values"], series["lut_sites"], series["fmax_mhz"]):
-            ax.annotate(f"P{p}", (x, y), fontsize=7, alpha=0.7)
-    ax.set_xlabel("Slice LUT sites (example)")
-    ax.set_ylabel("Routed Fmax (MHz, example)")
+        xs = series["lut_sites"]
+        ys = series["fmax_mhz"]
+        ax.scatter(xs, ys, label=name)
+        for p, x, y in zip(data["p_values"], xs, ys):
+            if x == x and y == y:  # not NaN
+                ax.annotate(f"P{p}", (x, y), fontsize=7, alpha=0.7)
+    ax.set_xlabel("Routed SLICE_LUTX")
+    ax.set_ylabel("Routed Fmax (MHz)")
     ax.legend(loc="best", fontsize=8)
-    _stamp(ax, "Pareto / crossover map (template)")
+    _stamp(ax, "Pareto map (Track C)", pending=pending)
     fig.tight_layout()
     fig.savefig(dest, dpi=150)
     plt.close(fig)
 
 
 def render_all(out_dir: Path | None = None) -> list[Path]:
+    """Legacy template figures (fixture data only)."""
     data = _load_fixture()
-    out = out_dir or OUT_DIR
+    out = out_dir or TEMPLATE_DIR
     out.mkdir(parents=True, exist_ok=True)
     paths = [
         out / "track_c_lut_vs_p_template.png",
         out / "track_c_fmax_vs_p_template.png",
         out / "track_c_pareto_template.png",
     ]
-    figure_lut_resources(data, paths[0])
-    figure_fmax(data, paths[1])
-    figure_pareto(data, paths[2])
+    figure_lut_resources(data, paths[0], pending=False)
+    figure_fmax(data, paths[1], pending=False)
+    figure_pareto(data, paths[2], pending=False)
     return paths
+
+
+def render_publication_bundle(
+    calibration_receipts: Sequence[dict[str, Any]],
+    policy_receipts: Sequence[dict[str, Any]],
+    *,
+    out_dir: Path | None = None,
+) -> list[Path]:
+    measured = _series_from_receipts(policy_receipts or calibration_receipts)
+    pending = measured is None or not calibration_receipts
+    data = measured if measured and not pending else _load_fixture()
+    out = out_dir or DEFAULT_PUB_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    paths = [
+        out / "track_c_lut_vs_p.png",
+        out / "track_c_fmax_vs_p.png",
+        out / "track_c_pareto.png",
+    ]
+    figure_lut_resources(data, paths[0], pending=pending)
+    figure_fmax(data, paths[1], pending=pending)
+    figure_pareto(data, paths[2], pending=pending)
+    status_path = out / "figure_status.json"
+    status_path.write_text(
+        json.dumps(
+            {
+                "pending_calibration": pending,
+                "calibration_receipt_count": len(calibration_receipts),
+                "plotted_receipt_count": len(policy_receipts or calibration_receipts),
+                "data_label": "measured_eda" if not pending else "projected_fixture",
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    return paths + [status_path]
 
 
 def main() -> None:

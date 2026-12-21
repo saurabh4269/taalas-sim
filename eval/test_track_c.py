@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Track C predictive model, receipt gates, attribution, and figure pipeline."""
+
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+TEMPLATE = ROOT / "eval" / "track_c" / "fixtures" / "calibration_receipt_template.json"
+
+
+def _base() -> dict:
+    return json.loads(TEMPLATE.read_text())
+
+
+def _calib(
+    *,
+    image: str,
+    p: int,
+    style: str,
+    lutx: int,
+    fmax: float,
+    ramb18: int = 0,
+    dist_ram: int = 0,
+) -> dict:
+    doc = copy.deepcopy(_base())
+    cid = f"{image}_OP_{style}_P{p}"
+    doc.update(
+        {
+            "configuration_id": cid,
+            "image_id": image,
+            "partition": "calibration",
+            "storage_style": style,
+            "read_parallelism_p": p,
+        }
+    )
+    cells = {"LUT6_2": 64, "LUT6": 120, "FDRE": 80}
+    if style == "bram":
+        cells = {"LUT6": 200, "RAMB18E1": max(1, ramb18), "FDRE": 80}
+    elif style == "dist":
+        cells = {"LUT6": 180, "FDRE": 80}
+        if dist_ram > 0:
+            cells["RAM64M"] = dist_ram
+    res = doc["resources"]
+    res["slice_lutx"] = lutx
+    res["routed_fmax_mhz"] = fmax
+    res["cells_by_type"] = cells
+    res["yosys_synth_cells"]["cells_by_type"] = cells
+    res["routed_physical_bels"]["slice_lutx"] = lutx
+    res["routed_physical_bels"]["ramb18e1"] = cells.get("RAMB18E1", 0)
+    res["lut_cells_yosys"] = int(cells.get("LUT6_2", 0) + cells.get("LUT6", 0))
+    return doc
+
+
+def test_pilot7_free_historical_rejected_from_fit() -> None:
+    from eval.track_c.receipt_gate import ReceiptGateError, assert_pool_receipt
+
+    pilot7 = _calib(image="PILOT7", p=8, style="init_p", lutx=300, fmax=180.0)
+    pilot7["partition"] = "development"
+    pilot7["image_id"] = "PILOT7"
+    try:
+        assert_pool_receipt(pilot7, "calibration_fit")
+        assert False, "expected PILOT7 rejection"
+    except ReceiptGateError as exc:
+        assert "PILOT7" in str(exc) or "development" in str(exc)
+
+    free = _calib(image="T2", p=8, style="free", lutx=200, fmax=210.0)
+    free["storage_style"] = "free"
+    try:
+        assert_pool_receipt(free, "calibration_fit")
+        assert False, "expected FREE rejection"
+    except ReceiptGateError as exc:
+        assert "FREE" in str(exc)
+
+    hist = _calib(image="T2", p=8, style="init_p", lutx=300, fmax=180.0)
+    hist["partition"] = "historical"
+    try:
+        assert_pool_receipt(hist, "calibration_fit")
+        assert False
+    except ReceiptGateError as exc:
+        assert "historical" in str(exc)
+
+
+def test_pre_adr080_zero_ramb_bram_rejected() -> None:
+    from eval.track_c.receipt_gate import post_adr081_verified
+
+    bad = _calib(image="T2", p=8, style="bram", lutx=250, fmax=200.0, ramb18=0)
+    bad["resources"]["cells_by_type"] = {"LUT6": 300, "FDRE": 70}
+    bad["resources"]["yosys_synth_cells"]["cells_by_type"] = bad["resources"]["cells_by_type"]
+    ok, reason = post_adr081_verified(bad)
+    assert not ok
+    assert reason == "pre_adr080_bram_lut_fallback"
+
+    bad_dist = _calib(image="T2", p=8, style="dist", lutx=200, fmax=220.0, dist_ram=0)
+    ok2, reason2 = post_adr081_verified(bad_dist)
+    assert not ok2
+    assert "dist_lut_fallback" in (reason2 or "")
+
+
+def test_fit_raises_on_mixed_pool() -> None:
+    from eval.track_c.model import fit_predictive_model
+    from eval.track_c.receipt_gate import ReceiptGateError
+
+    good = _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0)
+    pilot7 = copy.deepcopy(good)
+    pilot7["partition"] = "development"
+    pilot7["image_id"] = "PILOT7"
+    try:
+        fit_predictive_model([good, pilot7])
+        assert False
+    except ReceiptGateError:
+        pass
+
+
+def test_grouped_ridge_fit_and_blind_eval() -> None:
+    from eval.track_c.model import TrackCPredictiveModel, evaluate_blind, fit_predictive_model
+
+    cal = [
+        _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
+        _calib(image="T2", p=8, style="bram", lutx=180, fmax=240.0, ramb18=1),
+        _calib(image="T16", p=8, style="init_p", lutx=340, fmax=180.0),
+        _calib(image="T16", p=8, style="dist", lutx=210, fmax=230.0, dist_ram=12),
+    ]
+    model = fit_predictive_model(cal)
+    assert model.lambda_ in {0.0, 0.01, 0.1, 1.0, 10.0, 100.0}
+    assert model.n_calibration == 4
+
+    hold = copy.deepcopy(cal[0])
+    hold["partition"] = "holdout_width"
+    hold["read_parallelism_p"] = 16
+    hold["configuration_id"] = "T2_OP_init_p_P16"
+    report = evaluate_blind(model, [hold])
+    assert report["evaluations"][0]["partition"] == "holdout_width"
+
+    roundtrip = TrackCPredictiveModel.from_dict(model.to_dict())
+    pred = roundtrip.predict(cal[0])
+    assert "slice_lutx" in pred["coordinates"]
+
+
+def test_attribution_and_mapper_policy() -> None:
+    from eval.track_c.attribution import (
+        classify_critical_path,
+        decompose_storage_overhead,
+        mapper_policy_table,
+    )
+
+    rec = _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0)
+    dec = decompose_storage_overhead(rec)
+    assert dec["storage_lut_leaves_yosys"] == 64
+    assert dec["overhead_slice_lutx"] == 320 - 64
+    cp = classify_critical_path(rec)
+    assert cp["bottleneck_class"] in ("routing_limited", "logic_limited")
+
+    rows = mapper_policy_table(
+        [
+            _calib(image="T2", p=8, style="init_p", lutx=400, fmax=180.0),
+            _calib(image="T2", p=8, style="bram", lutx=150, fmax=250.0, ramb18=1),
+        ],
+        fmax_mhz=100.0,
+    )
+    assert rows[0]["winner"] == "bram"
+
+
+def test_pipeline_pending_and_tables() -> None:
+    from eval.track_c.pipeline import run_all
+
+    with tempfile.TemporaryDirectory() as td:
+        empty_results = Path(td) / "results"
+        empty_results.mkdir()
+        out = Path(td) / "out"
+        manifest = run_all(results_dir=empty_results, out_dir=out)
+        assert manifest["status"] == "pending_clean_calibration_receipts"
+        assert (out / "table_calibration_status.tex").is_file()
+        assert (out / "figures" / "figure_status.json").is_file()
+        st = json.loads((out / "figures" / "figure_status.json").read_text())
+        assert st["pending_calibration"] is True
+
+
+def test_pipeline_fit_with_synthetic_dir() -> None:
+    from eval.track_c.pipeline import run_all
+
+    with tempfile.TemporaryDirectory() as td:
+        results = Path(td) / "results"
+        results.mkdir()
+        for i, doc in enumerate(
+            [
+                _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
+                _calib(image="T16", p=8, style="bram", lutx=150, fmax=250.0, ramb18=1),
+            ]
+        ):
+            name = f"{doc['image_id']}_OP_{doc['storage_style']}_P{doc['read_parallelism_p']}.json"
+            (results / name).write_text(json.dumps(doc))
+        out = Path(td) / "out"
+        manifest = run_all(results_dir=results, out_dir=out)
+        assert manifest["eligible_calibration_count"] == 2
+        assert (out / "track_c_model.json").is_file()
+
+
+def main() -> None:
+    test_pilot7_free_historical_rejected_from_fit()
+    test_pre_adr080_zero_ramb_bram_rejected()
+    test_fit_raises_on_mixed_pool()
+    test_grouped_ridge_fit_and_blind_eval()
+    test_attribution_and_mapper_policy()
+    test_pipeline_pending_and_tables()
+    test_pipeline_fit_with_synthetic_dir()
+    print("track_c tests passed (7 cases)")
+
+
+if __name__ == "__main__":
+    main()
