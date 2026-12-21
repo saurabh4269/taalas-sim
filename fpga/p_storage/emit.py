@@ -14,10 +14,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.p_storage.explicit_init import (  # noqa: E402
+    emit_bram_word_sv,
     emit_init_p_read_sv,
     emit_init_s_read_sv,
     emit_legacy_trit_addr_wrapper,
     emit_logic_inferred_sv,
+    emit_lutram_word_sv,
     expected_init_p_leaves,
     expected_init_s_leaves,
     word_depth,
@@ -135,6 +137,26 @@ def emit_explicit_family(trits: list[int], p: int, gen_dir: Path) -> dict:
     write_text(gen_dir / f"weight_logic_inferred_P{p}.sv", logic)
     write_text(gen_dir / f"weight_logic_trit_read_P{p}.sv", logic_wrap)
     write_text(gen_dir / f"weight_lut_read_P{p}.sv", lut_wrap)
+    lutram_word = emit_lutram_word_sv(trits, p, len(trits))
+    bram_word = emit_bram_word_sv(trits, p, len(trits))
+    write_text(gen_dir / f"weight_lutram_word_P{p}.sv", lutram_word)
+    write_text(gen_dir / f"weight_bram_word_P{p}.sv", bram_word)
+    dist_wrap = emit_legacy_trit_addr_wrapper(
+        "",
+        p,
+        len(trits),
+        module="weight_dist_trit_read_p",
+        read_mod="weight_lutram_word_p",
+    )
+    bram_wrap = emit_legacy_trit_addr_wrapper(
+        "",
+        p,
+        len(trits),
+        module="weight_bram_trit_read_p",
+        read_mod="weight_bram_word_p",
+    )
+    write_text(gen_dir / f"weight_dist_trit_read_P{p}.sv", dist_wrap)
+    write_text(gen_dir / f"weight_bram_trit_read_P{p}.sv", bram_wrap)
     return {
         "p": p,
         "depth_words": dw,
@@ -183,15 +205,29 @@ def ooc_verilator_defines(style: str) -> list[str]:
     if style in (STYLE_LUT, STYLE_INIT_P):
         defs.append("-DWEIGHT_STORAGE_USE_GEN_LUT")
     if style in (STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S):
-        defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
+        defs.extend(["-DWEIGHT_STORAGE_YOSYS_PRIM", "-DWEIGHT_STORAGE_YOSYS_OOC"])
     if style == STYLE_INIT_S:
         defs.append("-DWEIGHT_STORAGE_USE_GEN_INIT_S")
     elif style == STYLE_DIST:
-        defs.extend(["-DWEIGHT_STORAGE_USE_WORD_HEX", "-DWEIGHT_STORAGE_LUTRAM_COMB_READ"])
+        defs.extend(
+            [
+                "-DWEIGHT_STORAGE_USE_WORD_HEX",
+                "-DWEIGHT_STORAGE_OOC_DIST_LEGACY",
+                "-DWEIGHT_STORAGE_YOSYS_OOC",
+            ]
+        )
     elif style == STYLE_BRAM:
-        defs.append("-DWEIGHT_STORAGE_USE_WORD_HEX")
+        defs.extend(
+            [
+                "-DWEIGHT_STORAGE_USE_WORD_HEX",
+                "-DWEIGHT_STORAGE_OOC_BRAM_LEGACY",
+                "-DWEIGHT_STORAGE_YOSYS_OOC",
+            ]
+        )
     elif style == STYLE_LOGIC:
-        defs.append("-DWEIGHT_STORAGE_USE_GEN_LOGIC")
+        defs.extend(["-DWEIGHT_STORAGE_USE_GEN_LOGIC", "-DWEIGHT_STORAGE_YOSYS_OOC"])
+    elif style == STYLE_FREE:
+        defs.extend(["-DWEIGHT_STORAGE_YOSYS_OOC", "-DWEIGHT_STORAGE_OOC_STYLE_FREE"])
     return defs
 
 
@@ -206,7 +242,6 @@ def ooc_verilator_sources(style: str, p: int) -> list[Path]:
             RTL / "ternary_mac_p.sv",
             RTL / "weight_free_read_p.sv",
             RTL / "weight_unit_p.sv",
-            RTL / "weight_storage_mem_p.sv",
             gen / f"weight_const_fold_P{p}.sv",
             gen / f"top_{style}_P{p}.sv",
         ]
@@ -215,10 +250,11 @@ def ooc_verilator_sources(style: str, p: int) -> list[Path]:
         RTL / "ternary_mac_p.sv",
         RTL / "weight_free_read_p.sv",
         RTL / "weight_unit_p.sv",
-        RTL / "weight_storage_mem_p.sv",
         gen / f"weight_const_fold_P{p}.sv",
         gen / f"top_{style}_P{p}.sv",
     ]
+    if style in (STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S, STYLE_CONST, STYLE_DIST, STYLE_BRAM):
+        files.insert(4, RTL / "weight_storage_mem_p.sv")
     if style in (STYLE_LUT, STYLE_INIT_P):
         files.insert(5, gen / f"weight_init_p_P{p}.sv")
         files.insert(6, gen / f"weight_lut_read_P{p}.sv")
@@ -228,6 +264,8 @@ def ooc_verilator_sources(style: str, p: int) -> list[Path]:
     elif style == STYLE_LOGIC:
         files.insert(5, gen / f"weight_logic_inferred_P{p}.sv")
         files.insert(6, gen / f"weight_logic_trit_read_P{p}.sv")
+    elif style in (STYLE_DIST, STYLE_BRAM):
+        pass
     elif style == STYLE_CONST:
         pass
     return files

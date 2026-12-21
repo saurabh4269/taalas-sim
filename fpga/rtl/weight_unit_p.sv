@@ -89,19 +89,68 @@ module weight_unit_p #(
         rom_s0.v && !rom_s0.req_err ? rom_s0.base : '0;
     logic [2*P-1:0]   trit_pack;
 
+`ifdef WEIGHT_STORAGE_YOSYS_OOC
+    `ifdef WEIGHT_STORAGE_USE_GEN_LUT
+        weight_lut_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+            .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+        );
+    `elsif WEIGHT_STORAGE_USE_GEN_INIT_S
+        weight_init_s_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+            .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+        );
+    `elsif WEIGHT_STORAGE_USE_GEN_LOGIC
+        weight_logic_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+            .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+        );
+    `elsif WEIGHT_STORAGE_OOC_DIST_LEGACY
+        weight_storage_dist_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+            .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+        );
+    `elsif WEIGHT_STORAGE_USE_GEN_DIST
+        weight_dist_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+            .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+        );
+    `elsif WEIGHT_STORAGE_OOC_BRAM_LEGACY
+        weight_storage_bram_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+            .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+        );
+    `elsif WEIGHT_STORAGE_USE_GEN_BRAM
+        weight_bram_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+            .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+        );
+    `elsif WEIGHT_STORAGE_OOC_STYLE_FREE
+        weight_free_read_p #(.P(P), .ADDR_W(ADDR_W)) u_rom (
+            .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+        );
+    `else
+        initial $error("WEIGHT_STORAGE_YOSYS_OOC: missing storage-family define");
+    `endif
+`else
     generate
         if (STYLE == 0) begin : g_lut
             weight_storage_lut_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
         end else if (STYLE == 1) begin : g_dist
+`ifdef WEIGHT_STORAGE_USE_GEN_DIST
+            weight_dist_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+            );
+`else
             weight_storage_dist_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
+`endif
         end else if (STYLE == 2) begin : g_bram
+`ifdef WEIGHT_STORAGE_USE_GEN_BRAM
+            weight_bram_trit_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
+            );
+`else
             weight_storage_bram_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
+`endif
         end else if (STYLE == 3) begin : g_const
             weight_storage_const_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
@@ -132,6 +181,7 @@ module weight_unit_p #(
             );
         end
     endgenerate
+`endif
 
     logic mac_out_valid;
     logic signed [OUT_W-1:0] mac_partial_ip;

@@ -130,9 +130,21 @@ module weight_storage_legacy_p #(
     // The FF is sticky 0, so this never updates architectural state.
     (* keep *) logic dummy_we = 1'b0;
     logic [2*P-1:0] w0, w1;
-    logic [2*P-1:0] pack;
+    logic [2*P-1:0] pack_comb;
     logic [ADDR_W-1:0] word0, word1;
     integer sh;
+
+    function automatic logic [2*P-1:0] trit_window(
+        input logic [4*P-1:0] wide,
+        input integer       shft
+    );
+        integer i;
+        begin
+            trit_window = '0;
+            for (i = 0; i < 2 * P; i = i + 1)
+                trit_window[i] = wide[shft + i];
+        end
+    endfunction
 
     // generate-if so P=1 never elaborates a [LG-1:0] slice with LG=0.
     generate
@@ -151,14 +163,17 @@ module weight_storage_legacy_p #(
         end
     endgenerate
 
+    always_comb begin
+        w0 = memw[word0];
+        w1 = (P == 1) ? '0 : memw[word1];
+        pack_comb = (P == 1) ? w0 : trit_window({w1, w0}, sh);
+    end
+
     always_ff @(posedge clk) begin
         dummy_we <= dummy_we;
         if (dummy_we)
             memw[0] <= memw[0];
-        w0 = memw[word0];
-        w1 = (P == 1) ? '0 : memw[word1];
-        pack = {w1, w0} >> sh;
-        trit_pack <= pack[2*P-1:0];
+        trit_pack <= pack_comb;
     end
 endmodule
 
@@ -290,7 +305,10 @@ module weight_storage_dist_p #(
     // keeps correct results on arbitrary legal bases; family A aligned storage is
     // weight_storage_lutram_p.
     weight_storage_legacy_p #(
-        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W), .ROM_STYLE("distributed")
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        , .ROM_STYLE("distributed")
+`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );
@@ -309,7 +327,10 @@ module weight_storage_bram_p #(
     // keeps correct results on arbitrary legal bases; family A aligned storage is
     // weight_storage_bram_aligned_p.
     weight_storage_legacy_p #(
-        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W), .ROM_STYLE("block")
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        , .ROM_STYLE("block")
+`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );

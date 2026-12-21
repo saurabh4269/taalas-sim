@@ -13,16 +13,22 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.p_storage.emit import (  # noqa: E402
+    STYLE_BRAM,
+    STYLE_DIST,
+    STYLE_FREE,
     STYLE_INIT_P,
     STYLE_INIT_S,
+    STYLE_LOGIC,
     STYLE_LUT,
     ooc_verilator_defines,
     ooc_verilator_sources,
 )
 
-# -flatten + abc9 folds INIT leaves into glue (L-70). INIT-P/S/LUT use the Nexys-style map_luts split.
-_NO_FLATTEN = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
+# -flatten + abc9 folds INIT leaves and prunes the matched OOC datapath (L-70, L-75).
 _LUT_LEAF_STYLES = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
+_LIVE_DATAPATH_STYLES = {STYLE_LOGIC, STYLE_DIST, STYLE_BRAM, STYLE_FREE}
+_NO_FLATTEN = _LUT_LEAF_STYLES | _LIVE_DATAPATH_STYLES
+_VERILOG_FRONTEND_STYLES = _LUT_LEAF_STYLES | _LIVE_DATAPATH_STYLES
 _PRIM_SELECT = (
     "t:LUT6_2 t:LUT6 t:LUT5 t:LUT4 t:LUT3 t:LUT2 t:LUT1 t:VCC t:GND t:INV "
     "t:IBUF t:IBUFG t:OBUF t:OBUFT t:BUFG t:FDRE t:FDSE t:FDCE t:FDPE "
@@ -54,17 +60,11 @@ def _xilinx_lib_read_verilog() -> str:
 
 
 def _synth_defines(style: str) -> list[str]:
-    defs = list(ooc_verilator_defines(style))
-    if style in _LUT_LEAF_STYLES:
-        if "-DWEIGHT_STORAGE_YOSYS_PRIM" not in defs:
-            defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
-        defs.append("-DWEIGHT_STORAGE_YOSYS_OOC")
-        return defs
-    return [d for d in defs if d != "-DWEIGHT_STORAGE_YOSYS_PRIM"]
+    return list(ooc_verilator_defines(style))
 
 
 def _read_frontend(style: str, read_cmd: str) -> str:
-    if style in _LUT_LEAF_STYLES:
+    if style in _VERILOG_FRONTEND_STYLES:
         return "read_verilog -sv"
     return read_cmd
 
@@ -107,6 +107,14 @@ techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
 xilinx_dffopt
 opt_lut_ins -tech xilinx
 synth_xilinx -top {args.top} -family xc7 -run finalize:"""
+    elif args.style == STYLE_DIST:
+        synth_body = f"""synth_xilinx -top {args.top} -family xc7 -nobram -run begin:map_ram
+synth_xilinx -top {args.top} -family xc7 -run map_ram:finalize"""
+    elif args.style == STYLE_BRAM:
+        synth_body = f"""synth_xilinx -top {args.top} -family xc7 -run begin:map_ram
+synth_xilinx -top {args.top} -family xc7 -run map_ram:finalize"""
+    elif args.style in _LIVE_DATAPATH_STYLES:
+        synth_body = f"synth_xilinx -top {args.top} -family xc7"
     else:
         synth_body = f"synth_xilinx {flat}-abc9 -family xc7 -top {args.top}"
     lib_lines = _xilinx_lib_read_verilog()

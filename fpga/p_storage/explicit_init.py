@@ -223,6 +223,107 @@ def emit_init_s_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
     return "\n".join(lines)
 
 
+def emit_lutram_word_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label: str = "DEPTH") -> str:
+    """One packed word / distributed LUTRAM (async read, sticky-0 write for libmap)."""
+    dw = word_depth(n_trits, p)
+    aw = addr_width(dw)
+    width = 2 * p
+    lines = [
+        "`default_nettype none",
+        f"// LUTRAM word ROM: P={p}, Dw={dw} (pre-packed word hex at synth).",
+        "module weight_lutram_word_p #(",
+        "  parameter int P = 1,",
+        f"  parameter int {depth_label} = {n_trits},",
+        f"  parameter int ADDR_W = {aw}",
+        ") (",
+        "  input  wire              clk,",
+        "  input  wire [ADDR_W-1:0] word_addr,",
+        "  output logic [2*P-1:0]   trit_pack",
+        ");",
+        f"  localparam int NWORDS = {dw};",
+        f"  localparam int WWORD = {width};",
+    ]
+    if dw <= 1:
+        lines.append("  localparam int WORD_AW = 1;")
+    else:
+        lines.append(f"  localparam int WORD_AW = {aw};")
+    lines += [
+        "`ifdef WEIGHT_STORAGE_YOSYS_OOC",
+        '  (* ram_style = "distributed", rom_style = "distributed" *)',
+        "`else",
+        '  (* ram_style = "distributed", rom_style = "distributed" *)',
+        "`endif",
+        "  logic [WWORD-1:0] mem [0:NWORDS-1];",
+        "  logic [WWORD-1:0] mem_rd;",
+        "  wire [WORD_AW-1:0] ra = word_addr[WORD_AW-1:0];",
+        "  (* keep *) wire [WORD_AW-1:0] ra_live = ra;",
+        "  always_comb mem_rd = mem[ra_live];",
+        "  initial begin",
+        "`ifdef WEIGHT_STORAGE_USE_WORD_HEX",
+        '    `include "word_hex.svh"',
+        "    $readmemh(`WEIGHT_STORAGE_WORD_HEX, mem);",
+        "`else",
+        "    mem[0] = '0;",
+        "`endif",
+        "  end",
+        "  (* keep *) logic dummy_we = 1'b0;",
+        "  always_ff @(posedge clk) begin",
+        "    dummy_we <= dummy_we;",
+        "    if (dummy_we)",
+        "      mem[0] <= mem[0];",
+        "    trit_pack <= mem_rd;",
+        "  end",
+        "endmodule",
+        "`default_nettype wire",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def emit_bram_word_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label: str = "DEPTH") -> str:
+    """Synchronous block-ROM word reader (maps to RAMB18/36 under Yosys memory_libmap)."""
+    dw = word_depth(n_trits, p)
+    aw = addr_width(dw)
+    width = 2 * p
+    lines = [
+        "`default_nettype none",
+        f"// BRAM word ROM: P={p}, Dw={dw} (pre-packed word hex at synth).",
+        "module weight_bram_word_p #(",
+        "  parameter int P = 1,",
+        f"  parameter int {depth_label} = {n_trits},",
+        f"  parameter int ADDR_W = {aw}",
+        ") (",
+        "  input  wire              clk,",
+        "  input  wire [ADDR_W-1:0] word_addr,",
+        "  output logic [2*P-1:0]   trit_pack",
+        ");",
+        f"  localparam int NWORDS = {dw};",
+        f"  localparam int WWORD = {width};",
+        f"  localparam int WORD_AW = {max(aw, 1)};",
+        "  (* keep *) wire [WORD_AW-1:0] ra_live = word_addr[WORD_AW-1:0];",
+        "`ifdef WEIGHT_STORAGE_YOSYS_OOC",
+        '  (* ram_style = "block", rom_style = "block" *)',
+        "`else",
+        '  (* ram_style = "block", rom_style = "block" *)',
+        "`endif",
+        "  logic [WWORD-1:0] mem [0:NWORDS-1];",
+        "  initial begin",
+        "`ifdef WEIGHT_STORAGE_USE_WORD_HEX",
+        '    `include "word_hex.svh"',
+        "    $readmemh(`WEIGHT_STORAGE_WORD_HEX, mem);",
+        "`else",
+        "    mem[0] = '0;",
+        "`endif",
+        "  end",
+        "  always_ff @(posedge clk)",
+        "    trit_pack <= mem[ra_live];",
+        "endmodule",
+        "`default_nettype wire",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def emit_logic_inferred_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label: str = "DEPTH") -> str:
     """Behavioral packed-word ROM (LOGIC family); no coefficient LUT primitives."""
     dw = word_depth(n_trits, p)
@@ -263,6 +364,23 @@ def emit_logic_inferred_sv(coeffs: list[int], p: int, n_trits: int, *, depth_lab
     return "\n".join(lines)
 
 
+def _trit_shift_comb_lines(p: int) -> list[str]:
+    """Yosys 0.72-safe trit-linear concat+shift (no variable [sh +: 2*P] part-select)."""
+    if p == 1:
+        return ["  assign pack_comb = tr0[2*P-1:0];"]
+    hi = 4 * p - 1
+    lines = [
+        f"  logic [{hi}:0] wide_cat;",
+        "  assign wide_cat = {tr1, tr0};",
+        "  always_comb unique case (sh)",
+    ]
+    for sh in range(0, 2 * p, 2):
+        msb = sh + 2 * p - 1
+        lines.append(f"    {sh}: pack_comb = wide_cat[{msb}:{sh}];")
+    lines += ["    default: pack_comb = '0;", "  endcase"]
+    return lines
+
+
 def emit_trit_linear_word_wrapper(
     inner: str,
     p: int,
@@ -289,21 +407,22 @@ def emit_trit_linear_word_wrapper(
         "  output logic [2*P-1:0] trit_pack",
         ");",
         f"  localparam int WORD_AW = {aw};",
+        "  (* keep *) wire [ADDR_W-1:0] base_live = base_addr;",
         "  logic [2*P-1:0] pack_comb;",
         "  logic [ADDR_W-1:0] word0, word1;",
         "  integer sh;",
     ]
     if p == 1:
         lines += [
-            "  assign word0 = base_addr;",
+            "  assign word0 = base_live;",
             "  assign word1 = '0;",
             "  assign sh = 0;",
         ]
     else:
         lines += [
-            "  assign word0 = base_addr / P;",
+            "  assign word0 = base_live / P;",
             "  assign word1 = word0 + 1'b1;",
-            f"  assign sh = integer'(base_addr %{p}) * 2;",
+            f"  assign sh = integer'(base_live %{p}) * 2;",
         ]
     lines += [
         f"  wire [WORD_AW-1:0] wa0 = word0[WORD_AW-1:0];",
@@ -315,8 +434,7 @@ def emit_trit_linear_word_wrapper(
         f"  {read_mod} #(.P(P), .{depth_label}({depth_label}), .ADDR_W(WORD_AW)) u_w1 (",
         "    .clk(clk), .word_addr(wa1), .trit_pack(tr1)",
         "  );",
-        "  always_comb",
-        "    pack_comb = (P == 1) ? tr0[2*P-1:0] : ({tr1, tr0} >> sh)[2*P-1:0];",
+        *_trit_shift_comb_lines(p),
         "  always_ff @(posedge clk)",
         "    trit_pack <= pack_comb;",
         "endmodule",
