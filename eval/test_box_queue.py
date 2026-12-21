@@ -100,7 +100,7 @@ def main() -> None:
     uart = (ROOT / "fpga/rtl/uart_axis.sv").read_text()
     assert "n_out_vecs" in uart and "transaction_idle" in uart
     nexys = (ROOT / "fpga/rtl/chip_top_nexys_video.sv").read_text()
-    assert "chip_top_nexys_video" in nexys and "CLKS_PER_BIT(217)" in nexys
+    assert "chip_top_nexys_video" in nexys and "CLKS_PER_BIT(UART_CPB)" in nexys
 
     listed = _run(["sh", "fpga/box_queue/run_layers.sh", "list"])
     assert listed.returncode == 0, listed.stderr

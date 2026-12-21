@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-20 (Codex P0 #5 `eval/experiment_integrity.py` + Track C fixture figures ADR-072 L-73; PILOT7 pruned LOGIC/LUTRAM/BRAM/FREE diagnostic-only, INIT-P/S `fit_eligible`; Codex P0 #2 matched six-family OOC PILOT7 seed-7 sha256 `15f26362393a12a59224b9b66a600d7f9ed3c118c9e3c867d9438e7a30f9a9a2`, trit-linear + `rst_n` OOC tops ADR-071 L-72; cloud PILOT7 P8 openXC7: INIT-P **64 LUT6_2** + INIT-S **112 LUT6** **nextpnr_routed**; LUTRAM/BRAM/LOGIC **nextpnr_routed**; FREE `timing_unverified`; ADR-070 L-71; receipts `results/p_storage_P8_*_s1_pilot7_c6.json`; PR #61 protocol v2 UART **simulated**; `results/model_accuracy_s0.json` **measured_software** ΔBPC −0.000429; #58 receipt paths; box **unverified** from cloud; see [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).**
+**Last updated: 2026-12-21 (Codex P0 #4 protocol v2: Yosys task packing, multi-token combinatorial AXI feed, GENID/`argmax_vec_last`, Nexys `UART_CPB`, perf counter hooks — **simulated** `fpga/test_protocol_v2_uart.py` physical `uart_tx` lengths 1/2/8/32 + `n_gen=1`; ADR-073 L-74; cloud Yosys 0.33 `taalas_protocol_v2` elab **unverified** on box 0.72; Codex P0 #5 `eval/experiment_integrity.py` ADR-072 L-73; PILOT7 matched OOC ADR-071 L-72; INIT-P/S **nextpnr_routed** ADR-070; PR #61 UART CI ADR-068; box **unverified** from cloud; see [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).**
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
