@@ -28,7 +28,7 @@ Aligned trit-linear addresses: legal `req_addr` satisfies `req_addr + P - 1 < DE
 
 ## Generated OOC wrapper
 
-`fpga/p_storage/emit.py` emits OOC tops (`p_storage_{style}_P{P}`) that exercise **`weight_unit_p`** req/rsp ports (Brief D/W05). Legacy sweep aliases `lut|dist|bram|const` map to `STYLE` 0–3; matched families `init_p`, `init_s`, `logic_inferred`, and `free` map to `STYLE` 0, 4, 5, and 6 respectively. Under backpressure, `req_ready = advance && !fatal_error` so the unit sustains **II=1** (one accept per advancing cycle) via a pipelined ROM/MAC shift path—do not hold `req_ready` low for a single in-flight slot (ADR-067 superseded for throughput by ADR-072).
+`fpga/p_storage/emit.py` emits OOC tops (`p_storage_{style}_P{P}`) that exercise **`weight_unit_p`** req/rsp ports (Brief D/W05). Legacy sweep aliases `lut|dist|bram|const` map to `STYLE` 0–3; matched families `init_p`, `init_s`, `logic_inferred`, and `free` map to `STYLE` 0, 4, 5, and 6 respectively. Under backpressure, `req_ready = advance && !fatal_error` so the unit sustains **II=1** (one accept per advancing cycle) via a pipelined ROM/MAC shift path—do not hold `req_ready` low for a single in-flight slot (ADR-067 superseded for throughput by ADR-073).
 
 ## Regression
 
