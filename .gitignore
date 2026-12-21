@@ -26,3 +26,4 @@ fpga/sim/weight_slice2048.hex
 receipts/**
 !receipts/.keep
 results/archive_manifest.json
+.eda-workspace/
