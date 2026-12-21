@@ -13,29 +13,17 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.p_storage.emit import (  # noqa: E402
-    STYLE_BRAM,
-    STYLE_DIST,
-    STYLE_FREE,
+    OOC_STORAGE_FAMILIES,
     STYLE_INIT_P,
     STYLE_INIT_S,
-    STYLE_LOGIC,
     STYLE_LUT,
     ooc_verilator_defines,
     ooc_verilator_sources,
 )
 
-# -flatten + abc9 folds INIT leaves into glue (L-70). INIT-P/S/LUT use the Nexys-style map_luts split.
-# Memory families also skip -flatten so OOC probe stimulus keeps MAC/storage (ADR-074 datapath gate).
-_NO_FLATTEN = {
-    STYLE_LUT,
-    STYLE_INIT_P,
-    STYLE_INIT_S,
-    STYLE_DIST,
-    STYLE_BRAM,
-    STYLE_LOGIC,
-    STYLE_FREE,
-}
+# -flatten + abc9 constant-folds the OOC probe (L-70); matched six-family uses map_luts + abc -lut 6.
 _LUT_LEAF_STYLES = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
+_MAP_LUTS_STYLES = frozenset(OOC_STORAGE_FAMILIES) | {STYLE_LUT}
 _PRIM_SELECT = (
     "t:LUT6_2 t:LUT6 t:LUT5 t:LUT4 t:LUT3 t:LUT2 t:LUT1 t:VCC t:GND t:INV "
     "t:IBUF t:IBUFG t:OBUF t:OBUFT t:BUFG t:FDRE t:FDSE t:FDCE t:FDPE "
@@ -68,18 +56,17 @@ def _xilinx_lib_read_verilog() -> str:
 
 def _synth_defines(style: str) -> list[str]:
     defs = list(ooc_verilator_defines(style))
+    if "-DWEIGHT_STORAGE_YOSYS_OOC" not in defs:
+        defs.append("-DWEIGHT_STORAGE_YOSYS_OOC")
     if style in _LUT_LEAF_STYLES:
         if "-DWEIGHT_STORAGE_YOSYS_PRIM" not in defs:
             defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
-    else:
-        defs = [d for d in defs if d != "-DWEIGHT_STORAGE_YOSYS_PRIM"]
-    if "-DWEIGHT_STORAGE_YOSYS_OOC" not in defs:
-        defs.append("-DWEIGHT_STORAGE_YOSYS_OOC")
-    return defs
+        return defs
+    return [d for d in defs if d != "-DWEIGHT_STORAGE_YOSYS_PRIM"]
 
 
 def _read_frontend(style: str, read_cmd: str) -> str:
-    if style in _LUT_LEAF_STYLES:
+    if style in _MAP_LUTS_STYLES:
         return "read_verilog -sv"
     return read_cmd
 
@@ -111,9 +98,8 @@ def main() -> None:
     )
     read_line = f"{frontend} {slang_top} {inc} {define_s} \\\n  {read_files}"
 
-    flat = "-flatten " if args.style not in _NO_FLATTEN else ""
-    if args.style in _LUT_LEAF_STYLES:
-        synth_body = f"""synth_xilinx -top {args.top} {flat}-family xc7 -run begin:map_luts
+    if args.style in _MAP_LUTS_STYLES and args.style in _LUT_LEAF_STYLES:
+        synth_body = f"""synth_xilinx -top {args.top} -family xc7 -run begin:map_luts
 select {_PRIM_SELECT}
 abc -lut 6
 select -clear
@@ -122,8 +108,15 @@ techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
 xilinx_dffopt
 opt_lut_ins -tech xilinx
 synth_xilinx -top {args.top} -family xc7 -run finalize:"""
+    elif args.style in _MAP_LUTS_STYLES:
+        synth_body = f"""synth_xilinx -top {args.top} -family xc7 -run begin:map_luts
+abc -lut 6
+techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
+xilinx_dffopt
+opt_lut_ins -tech xilinx
+synth_xilinx -top {args.top} -family xc7 -run finalize:"""
     else:
-        synth_body = f"synth_xilinx {flat}-abc9 -family xc7 -top {args.top}"
+        synth_body = f"synth_xilinx -flatten -abc9 -family xc7 -top {args.top}"
     lib_lines = _xilinx_lib_read_verilog()
     text = f"""{lib_lines}{read_line}
 hierarchy -check -top {args.top}
