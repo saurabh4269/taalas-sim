@@ -14,6 +14,8 @@ if str(ROOT) not in sys.path:
 
 from fpga.p_storage.emit import (  # noqa: E402
     OOC_STORAGE_FAMILIES,
+    STYLE_BRAM,
+    STYLE_DIST,
     STYLE_INIT_P,
     STYLE_INIT_S,
     STYLE_LUT,
@@ -24,11 +26,39 @@ from fpga.p_storage.emit import (  # noqa: E402
 # -flatten + abc9 constant-folds the OOC probe (L-70); matched six-family uses map_luts + abc -lut 6.
 _LUT_LEAF_STYLES = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
 _MAP_LUTS_STYLES = frozenset(OOC_STORAGE_FAMILIES) | {STYLE_LUT}
-_PRIM_SELECT = (
+_XILINX_MAPPED_PRIMS = (
     "t:LUT6_2 t:LUT6 t:LUT5 t:LUT4 t:LUT3 t:LUT2 t:LUT1 t:VCC t:GND t:INV "
     "t:IBUF t:IBUFG t:OBUF t:OBUFT t:BUFG t:FDRE t:FDSE t:FDCE t:FDPE "
-    "t:CARRY4 t:DSP48E1 t:MUXF7 t:MUXF8 t:XORCY t:MUXCY %n"
+    "t:CARRY4 t:DSP48E1 t:MUXF7 t:MUXF8 t:XORCY t:MUXCY"
 )
+_RAM_MAPPED_PRIMS = (
+    "t:RAMB18E1 t:RAMB36E1 t:RAM32M t:RAM64M t:RAM32X1D t:RAM64X1D "
+    "t:RAM128X1D t:RAM256X1S t:RAMD64E t:RAMD64E1 t:RAMS32 t:RAMS64 "
+    "t:RAMS128 t:RAMS256"
+)
+_PRIM_SELECT = f"{_XILINX_MAPPED_PRIMS} %n"
+_MEMORY_ABC_SELECT = f"{_XILINX_MAPPED_PRIMS} {_RAM_MAPPED_PRIMS} %n"
+_MEMORY_STYLES = frozenset({STYLE_BRAM, STYLE_DIST})
+
+
+def _abc_lut6_body() -> str:
+    return f"""select {_PRIM_SELECT}
+abc -lut 6
+select -clear
+clean
+techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
+xilinx_dffopt
+opt_lut_ins -tech xilinx"""
+
+
+def _abc_lut6_body_memory() -> str:
+    return f"""select {_MEMORY_ABC_SELECT}
+abc -lut 6
+select -clear
+clean
+techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
+xilinx_dffopt
+opt_lut_ins -tech xilinx"""
 
 
 def _xilinx_lib_read_verilog() -> str:
@@ -99,21 +129,21 @@ def main() -> None:
     read_line = f"{frontend} {slang_top} {inc} {define_s} \\\n  {read_files}"
 
     if args.style in _MAP_LUTS_STYLES and args.style in _LUT_LEAF_STYLES:
+        abc_body = _abc_lut6_body()
         synth_body = f"""synth_xilinx -top {args.top} -family xc7 -run begin:map_luts
-select {_PRIM_SELECT}
-abc -lut 6
-select -clear
-clean
-techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
-xilinx_dffopt
-opt_lut_ins -tech xilinx
+{abc_body}
 synth_xilinx -top {args.top} -family xc7 -run finalize:"""
     elif args.style in _MAP_LUTS_STYLES:
-        synth_body = f"""synth_xilinx -top {args.top} -family xc7 -run begin:map_luts
-abc -lut 6
+        if args.style in _MEMORY_STYLES:
+            abc_body = _abc_lut6_body_memory()
+        else:
+            abc_body = """abc -lut 6
 techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
 xilinx_dffopt
-opt_lut_ins -tech xilinx
+opt_lut_ins -tech xilinx"""
+        dist_nosrl = "-nosrl -widemux 0 " if args.style == STYLE_DIST else ""
+        synth_body = f"""synth_xilinx {dist_nosrl}-top {args.top} -family xc7 -run begin:map_luts
+{abc_body}
 synth_xilinx -top {args.top} -family xc7 -run finalize:"""
     else:
         synth_body = f"synth_xilinx -flatten -abc9 -family xc7 -top {args.top}"
