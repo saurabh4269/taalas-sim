@@ -6,7 +6,11 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+<<<<<<< HEAD
 **Last updated: 2026-12-21 (PILOT7 P=8 seeds 7/13/29 all **18** routed `pilot7_c6` ADR-076; P=4/P=64 **12/12** routed; protocol v2 **simulated** ADR-077 L-79; cloud **full-chip** Nexys router2 iter 4 **in flight** ADR-078 L-80; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
+=======
+**Last updated: 2026-12-21 (openXC7 cloud: PILOT7 **P=16/P=32** seed **7** attempt `pilot7_c6` — all **12** six-family points pass datapath + INIT gates + **nextpnr-timed** route (ADR-076); receipts `results/p_storage_P{16,32}_*_s7_pilot7_c6.json`; PILOT7 **P=8** seeds **7/13/29** attempt `pilot7_c6` — all **18** six-family points pass datapath + INIT gates + **nextpnr-timed** route per ADR-076; receipts `results/p_storage_P8_*_s{7,13,29}_pilot7_c6.json` and `results/pilot7_p8_ooc_summary_s*_pilot7_c6.json`; PILOT7 **P=4/P=64** seed **7** attempt `pilot7_c6` — **12/12** routed; device `XC7A200T-1SBG484C`; box **unverified**; PR #69 Codex P0 #4 protocol v2 Yosys/UART **simulated** ADR-077 L-79; see [fpga-flow.md](fpga-flow.md)).**
+>>>>>>> origin/main
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
@@ -26,6 +30,15 @@ Superseded attempt `pilot7_p8_main` (pre-ADR-076): `results/p_storage_P8_*_s{7,1
 ## PILOT7 P=4 / P=64 openXC7 sweep (implementation seed 7)
 
 Receipts: `results/p_storage_P{4,64}_{family}_s7_pilot7_c6.json`. Unified six-family Yosys closure (ADR-076). All **12** points pass `verify_ooc_datapath.py`; INIT-P/S pass `verify_ooc_init.py`; **nextpnr-timed** route. FREE: `fit_eligible: false` (`pilot7_free_timing_unverified`, ADR-072).
+
+## PILOT7 P=16 / P=32 openXC7 sweep (implementation seed 7)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys 0.72, `xc7a200tsbg484.bin`). Driver: `fpga/p_storage/run_pilot7_p16_p32_sweep.sh`. Receipts: `results/p_storage_P{16,32}_{family}_s7_pilot7_c6.json`. All **12** points pass datapath gate and **nextpnr-timed** route on `u_unit.clk` (100 MHz OOC). Routed fmax is **nextpnr-timed**, not board-measured. Tool wall time / peak RSS in receipts: **unverified** (cloud image has no `/usr/bin/time`). FREE: `fit_eligible: false` per ADR-072.
+
+| P | INIT-P | INIT-S | LOGIC | LUTRAM | BRAM | FREE |
+|---|--------|--------|-------|--------|------|------|
+| 16 | 195.12 MHz | 201.21 MHz | 180.96 MHz | 141.62 MHz | 141.62 MHz | 209.91 MHz |
+| 32 | 170.01 MHz | 137.61 MHz | 169.98 MHz | 122.31 MHz | 122.31 MHz | 164.04 MHz |
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
