@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (openXC7 cloud: PILOT7 **P=8** seeds **7/13/29** attempt `pilot7_c6` — all **18** six-family points pass datapath + INIT gates + **nextpnr-timed** route per ADR-076; receipts `results/p_storage_P8_*_s{7,13,29}_pilot7_c6.json` and `results/pilot7_p8_ooc_summary_s*_pilot7_c6.json`; prior `pilot7_p8_main` attempt on `main` retained; PILOT7 **P=4/P=64** seed **7** attempt `pilot7_c6` — **12/12** routed; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-21 (openXC7 cloud: PILOT7 **P=8** seeds **7/13/29** attempt `pilot7_c6` — all **18** six-family points pass datapath + INIT gates + **nextpnr-timed** route per ADR-076; receipts `results/p_storage_P8_*_s{7,13,29}_pilot7_c6.json` and `results/pilot7_p8_ooc_summary_s*_pilot7_c6.json`; PILOT7 **P=4/P=64** seed **7** attempt `pilot7_c6` — **12/12** routed; device `XC7A200T-1SBG484C`; box **unverified**; PR #69 Codex P0 #4 protocol v2 Yosys/UART **simulated** ADR-077 L-79; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
