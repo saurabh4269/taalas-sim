@@ -16,6 +16,10 @@ module chip_top_nexys_video #(
     wire locked;
     wire [15:0] cpb_shell;
     wire core_rst_n;
+    localparam int UART_CPB =
+        (COHORT == 0) ? 217 :
+        (COHORT == 1) ? 174 :
+        109;
 
     nexys_clk_shell #(.COHORT(COHORT)) u_clk (
         .board_clk(board_clk),
@@ -38,10 +42,13 @@ module chip_top_nexys_video #(
     wire sim_uart_tx_valid;
     wire [7:0] sim_uart_tx_data;
     wire [11:0] sim_uart_tap_count;
+    wire [3:0] core_exclusive_sel;
+    wire core_output_stall;
+    wire core_division_active;
 
     if (USE_PROTOCOL_V2) begin : gen_v2
         taalas_protocol_v2 #(
-            .CLKS_PER_BIT(217),
+            .CLKS_PER_BIT(UART_CPB),
             .BUILD_ID(BUILD_ID),
             .CLOCK_COHORT(COHORT[7:0]),
             .BYTE_TIMEOUT_CYCLES(500_000)
@@ -59,9 +66,9 @@ module chip_top_nexys_video #(
             .m_axis_tvalid(m_tvalid),
             .m_axis_tlast(m_tlast),
             .m_axis_tready(m_tready),
-            .core_exclusive_sel(4'd0),
-            .output_stall(1'b0),
-            .division_active(1'b0),
+            .core_exclusive_sel(core_exclusive_sel),
+            .output_stall(core_output_stall),
+            .division_active(core_division_active),
             .sim_uart_tx_valid(sim_uart_tx_valid),
             .sim_uart_tx_data(sim_uart_tx_data),
             .sim_uart_tap_count(sim_uart_tap_count)
@@ -97,10 +104,17 @@ module chip_top_nexys_video #(
         .m_axis_tlast(m_tlast),
         .m_axis_tready(m_tready),
         .done(),
+        .core_exclusive_sel(core_exclusive_sel),
+        .core_output_stall(core_output_stall),
+        .core_division_active(core_division_active),
         .dbg_ph(),
         .dbg_stage(),
         .dbg_pos(),
         .dbg_cyc()
     );
+
+    // Silence unused shell divisor read when using UART_CPB localparam (cohort table matches clks_per_bit).
+    logic _cpb_unused;
+    assign _cpb_unused = |cpb_shell;
 endmodule
 `default_nettype wire

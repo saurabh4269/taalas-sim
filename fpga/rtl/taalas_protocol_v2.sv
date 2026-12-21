@@ -145,14 +145,15 @@ module taalas_protocol_v2 #(
     logic [31:0] req_id_b, req_id_hold, rx_crc_b;
     logic fail_active;
     logic [7:0] prompt [0:159];
-    logic [7:0] tok_idx;
+    logic [7:0] prompt_wr;
+    logic [7:0] feed_rem;
     logic busy;
     logic [15:0] vec_rem;
     logic [7:0] err_code, err_field;
     logic [15:0] err_pos;
     logic [31:0] bench_crc;
     logic [7:0] tx_q [0:511];
-    logic [9:0] tx_len, tx_pos;
+    logic [9:0] tx_len, tx_pos, pack_len_r;
     logic tx_arm;
     logic tx_xmit_pending;
 
@@ -160,39 +161,30 @@ module taalas_protocol_v2 #(
     logic [15:0] vec_idx, pending_pos;
     logic signed [31:0] vec_buf [0:VOCAB-1];
 
-    function automatic logic [9:0] push_byte(
-        input logic [9:0] n, input logic [7:0] b,
-        ref logic [7:0] mem[0:511]
-    );
-        mem[n] = b;
-        push_byte = n + 10'd1;
-    endfunction
+    task push_byte_t(input logic [9:0] n, input logic [7:0] b, output logic [9:0] nout);
+        tx_q[n] = b;
+        nout = n + 10'd1;
+    endtask
 
-    function automatic logic [9:0] push_u16_le(
-        input logic [9:0] n, input logic [15:0] v, ref logic [7:0] mem[0:511]
-    );
+    task push_u16_le_t(input logic [9:0] n, input logic [15:0] v, output logic [9:0] nout);
         logic [9:0] o;
-        o = push_byte(n, v[7:0], mem);
-        push_u16_le = push_byte(o, v[15:8], mem);
-    endfunction
+        push_byte_t(n, v[7:0], o);
+        push_byte_t(o, v[15:8], nout);
+    endtask
 
-    function automatic logic [9:0] push_u32_le(
-        input logic [9:0] n, input logic [31:0] v, ref logic [7:0] mem[0:511]
-    );
+    task push_u32_le_t(input logic [9:0] n, input logic [31:0] v, output logic [9:0] nout);
         logic [9:0] o;
-        o = push_byte(n, v[7:0], mem);
-        o = push_byte(o, v[15:8], mem);
-        o = push_byte(o, v[23:16], mem);
-        push_u32_le = push_byte(o, v[31:24], mem);
-    endfunction
+        push_byte_t(n, v[7:0], o);
+        push_byte_t(o, v[15:8], o);
+        push_byte_t(o, v[23:16], o);
+        push_byte_t(o, v[31:24], nout);
+    endtask
 
-    function automatic logic [9:0] push_u64_le(
-        input logic [9:0] n, input logic [63:0] v, ref logic [7:0] mem[0:511]
-    );
+    task push_u64_le_t(input logic [9:0] n, input logic [63:0] v, output logic [9:0] nout);
         logic [9:0] o;
-        o = push_u32_le(n, v[31:0], mem);
-        push_u64_le = push_u32_le(o, v[63:32], mem);
-    endfunction
+        push_u32_le_t(n, v[31:0], o);
+        push_u32_le_t(o, v[63:32], nout);
+    endtask
 
     function automatic logic [31:0] bench_update(input logic [31:0] c, input logic signed [31:0] word);
         logic [31:0] x;
@@ -207,139 +199,155 @@ module taalas_protocol_v2 #(
         bench_update = x;
     endfunction
 
-    function automatic logic [4:0] argmax32(input signed [31:0] words [0:VOCAB-1]);
+    function automatic logic [4:0] argmax_vec;
         logic signed [31:0] best_v;
         logic [4:0] best_i;
-        best_v = words[0];
+        best_v = vec_buf[0];
         best_i = 5'd0;
         for (int j = 1; j < VOCAB; j++) begin
-            if (words[j] > best_v) begin
-                best_v = words[j];
+            if (vec_buf[j] > best_v) begin
+                best_v = vec_buf[j];
                 best_i = j[4:0];
             end
         end
-        argmax32 = best_i;
+        argmax_vec = best_i;
     endfunction
 
-    function automatic logic [31:0] finalize_rsp_crc(input logic [9:0] n, input logic [7:0] mem[0:511]);
+    function automatic logic [4:0] argmax_vec_last(input logic [4:0] last_i, input signed [31:0] last_v);
+        logic signed [31:0] best_v;
+        logic [4:0] best_i;
+        logic signed [31:0] vj;
+        best_v = (last_i == 5'd0) ? last_v : vec_buf[0];
+        best_i = 5'd0;
+        for (int j = 1; j < VOCAB; j++) begin
+            vj = (j[4:0] == last_i) ? last_v : vec_buf[j];
+            if (vj > best_v) begin
+                best_v = vj;
+                best_i = j[4:0];
+            end
+        end
+        argmax_vec_last = best_i;
+    endfunction
+
+    function automatic logic [31:0] finalize_rsp_crc(input logic [9:0] n);
         logic [31:0] c;
         c = 32'hFFFF_FFFF;
-        for (int i = 1; i < int'(n); i++)
-            c = crc32_step(c, mem[i]);
+        for (int i = 1; i < 512; i++) begin
+            if (i < n)
+                c = crc32_step(c, tx_q[i]);
+        end
         finalize_rsp_crc = ~c;
     endfunction
 
-    function automatic logic [9:0] frame_header(
-        ref logic [7:0] mem[0:511], input logic [7:0] rec_type, input logic [15:0] payload_len
+    task frame_header_t(
+        input logic [7:0] rec_type, input logic [15:0] payload_len, output logic [9:0] nout
     );
         logic [9:0] n;
         n = '0;
-        n = push_byte(n, RSP_MAGIC, mem);
-        n = push_byte(n, PROTO_VER, mem);
-        n = push_byte(n, rec_type, mem);
-        n = push_u32_le(n, req_id_hold, mem);
-        n = push_u16_le(n, payload_len, mem);
-        n = push_byte(n, 8'd0, mem);
-        n = push_byte(n, 8'd0, mem);
-        return n;
-    endfunction
+        push_byte_t(n, RSP_MAGIC, n);
+        push_byte_t(n, PROTO_VER, n);
+        push_byte_t(n, rec_type, n);
+        push_u32_le_t(n, req_id_hold, n);
+        push_u16_le_t(n, payload_len, n);
+        push_byte_t(n, 8'd0, n);
+        push_byte_t(n, 8'd0, nout);
+    endtask
 
-    function automatic logic [9:0] frame_seal(ref logic [7:0] mem[0:511], input logic [9:0] body_end);
+    task frame_seal_t(input logic [9:0] body_end, output logic [9:0] nout);
         logic [31:0] fcrc;
-        return push_u32_le(body_end, finalize_rsp_crc(body_end, mem), mem);
-    endfunction
+        fcrc = finalize_rsp_crc(body_end);
+        push_u32_le_t(body_end, fcrc, nout);
+    endtask
 
-    function automatic logic [9:0] pack_accept_frame(ref logic [7:0] mem[0:511]);
+    task pack_accept_frame_t(output logic [9:0] nout);
         logic [9:0] n;
-        n = frame_header(mem, REC_ACCEPT, 16'd5);
-        n = push_byte(n, mode_hold, mem);
-        n = push_u32_le(n, req_id_hold, mem);
-        return frame_seal(mem, n);
-    endfunction
+        frame_header_t(REC_ACCEPT, 16'd5, n);
+        push_byte_t(n, mode_hold, n);
+        push_u32_le_t(n, req_id_hold, n);
+        frame_seal_t(n, nout);
+    endtask
 
-    function automatic logic [9:0] pack_logits_frame(
-        ref logic [7:0] mem[0:511], input logic [15:0] pos_idx
-    );
+    task pack_logits_frame_t(input logic [15:0] pos_idx, output logic [9:0] nout);
         logic [9:0] n;
         logic [31:0] w;
-        n = frame_header(mem, REC_LOGITS, 16'(PAYLOAD_LOGITS));
-        n = push_u16_le(n, pos_idx, mem);
+        frame_header_t(REC_LOGITS, 16'(PAYLOAD_LOGITS), n);
+        push_u16_le_t(n, pos_idx, n);
         for (int j = 0; j < VOCAB; j++) begin
             w = vec_buf[j];
-            n = push_byte(n, w[7:0], mem);
-            n = push_byte(n, w[15:8], mem);
-            n = push_byte(n, w[23:16], mem);
-            n = push_byte(n, w[31:24], mem);
+            push_byte_t(n, w[7:0], n);
+            push_byte_t(n, w[15:8], n);
+            push_byte_t(n, w[23:16], n);
+            push_byte_t(n, w[31:24], n);
         end
-        return frame_seal(mem, n);
-    endfunction
+        frame_seal_t(n, nout);
+    endtask
 
-    function automatic logic [9:0] pack_genid_frame(
-        ref logic [7:0] mem[0:511], input logic [7:0] gen_idx, input logic [4:0] tok_id
+    task pack_genid_frame_t(
+        input logic [7:0] gen_idx, input logic [4:0] tok_id, output logic [9:0] nout
     );
         logic [9:0] n;
-        n = frame_header(mem, REC_GENID, 16'd2);
-        n = push_byte(n, gen_idx, mem);
-        n = push_byte(n, {3'b0, tok_id}, mem);
-        return frame_seal(mem, n);
-    endfunction
+        frame_header_t(REC_GENID, 16'd2, n);
+        push_byte_t(n, gen_idx, n);
+        push_byte_t(n, {3'b0, tok_id}, n);
+        frame_seal_t(n, nout);
+    endtask
 
-    function automatic logic [9:0] pack_done_frame(ref logic [7:0] mem[0:511]);
+    task pack_done_frame_t(output logic [9:0] nout);
         logic [9:0] n;
         logic [31:0] lrc;
         lrc = ~bench_crc;
-        n = frame_header(mem, REC_DONE, 16'd192);
-        n = push_byte(n, mode_hold, mem);
-        n = push_byte(n, schema_version, mem);
-        n = push_byte(n, {7'b0, cnt_overflow}, mem);
-        n = push_byte(n, 8'd0, mem);
-        n = push_u32_le(n, (mode_hold == MODE_BENCH) ? lrc : 32'd0, mem);
-        n = push_u64_le(n, cnt_total, mem);
-        n = push_u64_le(n, cnt_in, mem);
-        n = push_u64_le(n, cnt_emb, mem);
-        n = push_u64_le(n, cnt_norm, mem);
-        n = push_u64_le(n, cnt_quant, mem);
-        n = push_u64_le(n, cnt_piss, mem);
-        n = push_u64_le(n, cnt_poth, mem);
-        n = push_u64_le(n, cnt_wb, mem);
-        n = push_u64_le(n, cnt_attn, mem);
-        n = push_u64_le(n, cnt_div, mem);
-        n = push_u64_le(n, cnt_mlp, mem);
-        n = push_u64_le(n, cnt_head, mem);
-        n = push_u64_le(n, cnt_outsvc, mem);
-        n = push_u64_le(n, cnt_outstl, mem);
-        n = push_u64_le(n, cnt_other, mem);
-        n = push_u64_le(n, cnt_accpr, mem);
-        n = push_u64_le(n, cnt_proc, mem);
-        n = push_u64_le(n, cnt_gen, mem);
-        n = push_u64_le(n, cnt_digest, mem);
-        n = push_u64_le(n, cnt_urx, mem);
-        n = push_u64_le(n, cnt_utx, mem);
-        n = push_u64_le(n, cnt_frame, mem);
-        n = push_u64_le(n, cnt_proto, mem);
-        return frame_seal(mem, n);
-    endfunction
+        frame_header_t(REC_DONE, 16'd192, n);
+        push_byte_t(n, mode_hold, n);
+        push_byte_t(n, schema_version, n);
+        push_byte_t(n, {7'b0, cnt_overflow}, n);
+        push_byte_t(n, 8'd0, n);
+        push_u32_le_t(n, (mode_hold == MODE_BENCH) ? lrc : 32'd0, n);
+        push_u64_le_t(n, cnt_total, n);
+        push_u64_le_t(n, cnt_in, n);
+        push_u64_le_t(n, cnt_emb, n);
+        push_u64_le_t(n, cnt_norm, n);
+        push_u64_le_t(n, cnt_quant, n);
+        push_u64_le_t(n, cnt_piss, n);
+        push_u64_le_t(n, cnt_poth, n);
+        push_u64_le_t(n, cnt_wb, n);
+        push_u64_le_t(n, cnt_attn, n);
+        push_u64_le_t(n, cnt_div, n);
+        push_u64_le_t(n, cnt_mlp, n);
+        push_u64_le_t(n, cnt_head, n);
+        push_u64_le_t(n, cnt_outsvc, n);
+        push_u64_le_t(n, cnt_outstl, n);
+        push_u64_le_t(n, cnt_other, n);
+        push_u64_le_t(n, cnt_accpr, n);
+        push_u64_le_t(n, cnt_proc, n);
+        push_u64_le_t(n, cnt_gen, n);
+        push_u64_le_t(n, cnt_digest, n);
+        push_u64_le_t(n, cnt_urx, n);
+        push_u64_le_t(n, cnt_utx, n);
+        push_u64_le_t(n, cnt_frame, n);
+        push_u64_le_t(n, cnt_proto, n);
+        frame_seal_t(n, nout);
+    endtask
 
-    function automatic logic [9:0] pack_error_frame(ref logic [7:0] mem[0:511]);
+    task pack_error_frame_t(output logic [9:0] nout);
         logic [9:0] n;
-        n = frame_header(mem, REC_ERROR, 16'd4);
-        n = push_byte(n, err_code, mem);
-        n = push_byte(n, err_field, mem);
-        n = push_u16_le(n, err_pos, mem);
-        return frame_seal(mem, n);
-    endfunction
+        frame_header_t(REC_ERROR, 16'd4, n);
+        push_byte_t(n, err_code, n);
+        push_byte_t(n, err_field, n);
+        push_u16_le_t(n, err_pos, n);
+        frame_seal_t(n, nout);
+    endtask
 
-    function automatic logic [9:0] pack_status_frame(ref logic [7:0] mem[0:511]);
+    task pack_status_frame_t(output logic [9:0] nout);
         logic [9:0] n;
-        n = frame_header(mem, REC_STATUS, 16'd7);
-        n = push_byte(n, 8'd0, mem);
-        n = push_byte(n, 8'd0, mem);
-        n = push_u32_le(n, BUILD_ID, mem);
-        n = push_byte(n, PROTO_VER, mem);
-        n = push_byte(n, CLOCK_COHORT, mem);
-        n = push_u16_le(n, CLKS_PER_BIT[15:0], mem);
-        return frame_seal(mem, n);
-    endfunction
+        frame_header_t(REC_STATUS, 16'd7, n);
+        push_byte_t(n, 8'd0, n);
+        push_byte_t(n, 8'd0, n);
+        push_u32_le_t(n, BUILD_ID, n);
+        push_byte_t(n, PROTO_VER, n);
+        push_byte_t(n, CLOCK_COHORT, n);
+        push_u16_le_t(n, CLKS_PER_BIT[15:0], n);
+        frame_seal_t(n, nout);
+    endtask
 
     logic pending_done;
     logic pending_logits;
@@ -347,15 +355,27 @@ module taalas_protocol_v2 #(
     logic [7:0] pending_gen_idx;
     logic [4:0] pending_tok;
 
+    always_comb begin
+        s_axis_tdata = '0;
+        s_axis_tvalid = 1'b0;
+        s_axis_tlast = 1'b0;
+        if (pst == P_FEED) begin
+            s_axis_tdata = prompt[{8'd0, np_hold} - {8'd0, feed_rem}];
+            s_axis_tvalid = 1'b1;
+            s_axis_tlast = (feed_rem == 8'd1);
+        end
+    end
+
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             pst <= P_IDLE;
             busy <= 1'b0;
             counting_en <= 1'b0;
-            s_axis_tvalid <= 1'b0;
-            s_axis_tlast <= 1'b0;
-            s_axis_tdata <= '0;
             m_axis_tready <= 1'b0;
+            feed_rem <= '0;
+            prompt_wr <= '0;
+            vec_rem <= '0;
+            vec_idx <= '0;
             n_new_q <= '0;
             tx_send <= 1'b0;
             crc_init <= 1'b0;
@@ -396,14 +416,16 @@ module taalas_protocol_v2 #(
                 if (frame_err)
                     pulse_frame <= 1'b1;
             end
-            if (byte_timeout && (pst inside {P_VER, P_MODE, P_RID, P_NP, P_NN, P_PROMPT, P_CRC})) begin
+            if (byte_timeout
+                    && ((pst == P_VER) || (pst == P_MODE) || (pst == P_RID) || (pst == P_NP)
+                        || (pst == P_NN) || (pst == P_PROMPT) || (pst == P_CRC))) begin
                 err_code <= 8'd7;
                 err_field <= 8'd0;
                 err_pos <= '0;
                 pst <= P_FAIL;
             end
 
-            unique case (pst)
+            case (pst)
                 P_IDLE: begin
                     counting_en <= 1'b0;
                     m_axis_tready <= 1'b0;
@@ -471,12 +493,13 @@ module taalas_protocol_v2 #(
                             sub <= '0;
                             pst <= P_CRC;
                         end
-                    end else if ((np_b == 8'd0 && nn_b == 8'd0) || (int'(np_b) + int'(nn_b) > 160)) begin
+                    end else if ((np_b == 8'd0 && nn_b == 8'd0)
+                            || ({1'b0, np_b} + {1'b0, nn_b}) > 9'd160) begin
                         err_code <= 8'd3;
                         err_field <= 8'd7;
                         pst <= P_FAIL;
                     end else begin
-                        tok_idx <= np_b;
+                        prompt_wr <= '0;
                         sub <= '0;
                         pst <= (np_b == 0) ? P_CRC : P_PROMPT;
                     end
@@ -487,14 +510,14 @@ module taalas_protocol_v2 #(
                     if (rx_byte >= 8'd32) begin
                         err_code <= 8'd4;
                         err_field <= 8'd9;
-                        err_pos <= {8'd0, np_b} - {8'd0, tok_idx};
+                        err_pos <= {8'd0, prompt_wr};
                         pst <= P_FAIL;
                     end else begin
-                        prompt[np_b - tok_idx] <= rx_byte;
-                        if (tok_idx == 8'd1)
+                        prompt[prompt_wr] <= rx_byte;
+                        if (prompt_wr + 8'd1 >= np_b)
                             pst <= P_CRC;
                         else
-                            tok_idx <= tok_idx - 8'd1;
+                            prompt_wr <= prompt_wr + 8'd1;
                     end
                 end
                 P_CRC: if (rx_valid) begin
@@ -528,7 +551,8 @@ module taalas_protocol_v2 #(
                 end
                 P_GO: begin
                     if (mode_hold == MODE_STATUS) begin
-                        tx_len <= pack_status_frame(tx_q);
+                        pack_status_frame_t(pack_len_r);
+                        tx_len <= pack_len_r;
                         tx_pos <= '0;
                         tx_arm <= 1'b1;
                         pst <= P_TX;
@@ -538,28 +562,25 @@ module taalas_protocol_v2 #(
                         vec_rem <= {8'd0, np_hold} + {8'd0, nn_hold};
                         vec_idx <= '0;
                         lane_idx <= '0;
-                        tok_idx <= np_hold;
+                        feed_rem <= np_hold;
                         bench_crc <= 32'hFFFF_FFFF;
                         counting_en <= 1'b1;
-                        tx_len <= pack_accept_frame(tx_q);
+                        pack_accept_frame_t(pack_len_r);
+                        tx_len <= pack_len_r;
                         tx_pos <= '0;
                         tx_arm <= 1'b1;
                         pst <= P_TX;
                     end
                 end
                 P_FEED: begin
-                    s_axis_tdata <= prompt[np_hold - tok_idx];
-                    s_axis_tvalid <= 1'b1;
-                    s_axis_tlast <= (tok_idx == 8'd1);
                     m_axis_tready <= 1'b0;
                     if (s_axis_tvalid && s_axis_tready) begin
-                        if (tok_idx == 8'd1) begin
-                            s_axis_tvalid <= 1'b0;
-                            pulse_acc_prompt <= 1'b1;
+                        pulse_acc_prompt <= 1'b1;
+                        if (feed_rem == 8'd1) begin
                             pst <= P_RECV;
                             m_axis_tready <= 1'b1;
                         end else
-                            tok_idx <= tok_idx - 8'd1;
+                            feed_rem <= feed_rem - 8'd1;
                     end
                 end
                 P_RECV: begin
@@ -574,11 +595,11 @@ module taalas_protocol_v2 #(
                             m_axis_tready <= 1'b0;
                             pending_pos <= vec_idx;
                             pending_logits <= (mode_hold == MODE_VERIFY);
-                            if (nn_hold != 0 && vec_idx >= {8'd0, np_hold} - 16'd1
-                                    && vec_idx <= ({8'd0, np_hold} + {8'd0, nn_hold}) - 16'd2) begin
+                            if (nn_hold != 0 && vec_idx >= {8'd0, np_hold}
+                                    && vec_idx < {8'd0, np_hold} + {8'd0, nn_hold}) begin
                                 pending_gen <= 1'b1;
-                                pending_gen_idx <= vec_idx - ({8'd0, np_hold} - 16'd1) + 16'd1;
-                                pending_tok <= argmax32(vec_buf);
+                                pending_gen_idx <= vec_idx - {8'd0, np_hold} + 16'd1;
+                                pending_tok <= argmax_vec_last(lane_idx[4:0], m_axis_tdata);
                                 pulse_gen_char <= 1'b1;
                             end
                             if (vec_rem <= 16'd1) begin
@@ -598,15 +619,18 @@ module taalas_protocol_v2 #(
                     if (!tx_busy && tx_len == '0 && !tx_xmit_pending) begin
                         if (pending_logits) begin
                             pending_logits <= 1'b0;
-                            tx_len <= pack_logits_frame(tx_q, pending_pos);
+                            pack_logits_frame_t(pending_pos, pack_len_r);
+                            tx_len <= pack_len_r;
                             tx_pos <= '0;
                         end else if (pending_gen) begin
                             pending_gen <= 1'b0;
-                            tx_len <= pack_genid_frame(tx_q, pending_gen_idx[7:0], pending_tok);
+                            pack_genid_frame_t(pending_gen_idx[7:0], pending_tok, pack_len_r);
+                            tx_len <= pack_len_r;
                             tx_pos <= '0;
                         end else if (pending_done) begin
                             pending_done <= 1'b0;
-                            tx_len <= pack_done_frame(tx_q);
+                            pack_done_frame_t(pack_len_r);
+                            tx_len <= pack_len_r;
                             tx_pos <= '0;
                             busy <= 1'b0;
                         end
@@ -621,15 +645,18 @@ module taalas_protocol_v2 #(
                     end else if (!tx_busy && tx_len != '0 && tx_pos >= tx_len && !tx_xmit_pending) begin
                         if (pending_logits) begin
                             pending_logits <= 1'b0;
-                            tx_len <= pack_logits_frame(tx_q, pending_pos);
+                            pack_logits_frame_t(pending_pos, pack_len_r);
+                            tx_len <= pack_len_r;
                             tx_pos <= '0;
                         end else if (pending_gen) begin
                             pending_gen <= 1'b0;
-                            tx_len <= pack_genid_frame(tx_q, pending_gen_idx[7:0], pending_tok);
+                            pack_genid_frame_t(pending_gen_idx[7:0], pending_tok, pack_len_r);
+                            tx_len <= pack_len_r;
                             tx_pos <= '0;
                         end else if (pending_done) begin
                             pending_done <= 1'b0;
-                            tx_len <= pack_done_frame(tx_q);
+                            pack_done_frame_t(pack_len_r);
+                            tx_len <= pack_len_r;
                             tx_pos <= '0;
                             busy <= 1'b0;
                         end else begin
@@ -661,10 +688,10 @@ module taalas_protocol_v2 #(
                 P_FAIL: begin
                     counting_en <= 1'b0;
                     m_axis_tready <= 1'b0;
-                    s_axis_tvalid <= 1'b0;
                     pulse_proto <= 1'b1;
                     fail_active <= 1'b1;
-                    tx_len <= pack_error_frame(tx_q);
+                    pack_error_frame_t(pack_len_r);
+                    tx_len <= pack_len_r;
                     tx_pos <= '0;
                     tx_arm <= 1'b1;
                     pst <= P_TX;

@@ -27,6 +27,9 @@ module chip_core #(
     output logic                 m_axis_tlast,
     input  logic                 m_axis_tready,
     output logic                 done,
+    output logic [3:0]           core_exclusive_sel,
+    output logic                 core_output_stall,
+    output logic                 core_division_active,
     output logic [5:0]           dbg_ph,
     output logic [4:0]           dbg_stage,
     output logic [7:0]           dbg_pos,
@@ -135,11 +138,11 @@ module chip_core #(
     // Each used to inline div_r64, and each of those is a combinational
     // 64-bit divider (L-31). Operands are registered on the start cycle;
     // q16_div samples them the cycle after start.
-    logic                 cdiv_start, cdiv_round, cdiv_done;
+    logic                 cdiv_start, cdiv_round, cdiv_done, cdiv_busy;
     logic signed [63:0]   cdiv_n, cdiv_d, cdiv_q;
     q16_div u_div (
         .clk(clk), .rst_n(rst_n), .start(cdiv_start), .round(cdiv_round),
-        .n(cdiv_n), .d(cdiv_d), .q(cdiv_q), .busy(), .done(cdiv_done)
+        .n(cdiv_n), .d(cdiv_d), .q(cdiv_q), .busy(cdiv_busy), .done(cdiv_done)
     );
 
     // Serial weight read: one trit per cycle (P=1). LUT vs BRAM studies use
@@ -354,7 +357,7 @@ module chip_core #(
             case (micro)
                 S_LOAD: begin
                     s_axis_tready <= 1'b1;
-                    if (s_axis_tvalid && n_prompt < 9'd160) begin
+                    if (s_axis_tvalid && s_axis_tready && n_prompt < 9'd160) begin
                         prompt_mem[n_prompt[7:0]] <= s_axis_tdata;
                         done <= 1'b0;
                         if (s_axis_tlast) begin
@@ -683,6 +686,34 @@ module chip_core #(
     assign dbg_stage = stage;
     assign dbg_pos = pos;
     assign dbg_cyc = cyc;
+
+    assign core_output_stall = m_axis_tvalid && !m_axis_tready;
+    assign core_division_active =
+        (micro == S_SQRTW && !sqrt_done) ||
+        (micro == S_QWAIT && !cdiv_done) ||
+        (micro == S_DWAIT && !cdiv_done) ||
+        (micro == S_MWAIT && !cdiv_done) ||
+        cdiv_busy;
+
+    always_comb begin
+        core_exclusive_sel = 4'd13;
+        case (micro)
+            S_LOAD: core_exclusive_sel = 4'd0;
+            S_EMB0, S_EMB1, S_EMB2: core_exclusive_sel = 4'd1;
+            S_SUM, S_VAR, S_SQRTGO, S_SCL0, S_SCL1, S_SCL2: core_exclusive_sel = 4'd2;
+            S_AMAX, S_QUANT: core_exclusive_sel = 4'd3;
+            S_MVM: core_exclusive_sel = 4'd4;
+            S_OPWAIT: core_exclusive_sel = 4'd5;
+            S_DEQ: core_exclusive_sel = 4'd6;
+            S_RP0, S_RP1, S_RP2, S_V0, S_DOT0, S_DOT1, S_DOT2, S_EXP,
+            S_MIX0, S_MIX1, S_MIX2: core_exclusive_sel = 4'd7;
+            S_ADD, S_SQR: core_exclusive_sel = 4'd9;
+            S_LOG0, S_LOG1, S_LOG2: core_exclusive_sel = 4'd10;
+            S_OUT: core_exclusive_sel = 4'd11;
+            S_STEP, S_LAYER, S_LAYER2: core_exclusive_sel = 4'd13;
+            default: core_exclusive_sel = 4'd13;
+        endcase
+    end
 
 `ifdef VERILATOR
     st_e micro_q;
