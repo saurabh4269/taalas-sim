@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (Codex P0 #1 follow-up: `weight_unit_p` **rom_s2** II=1 + **E04** `eval/test_e04_streaming.py` — **simulated**, ADR-081 L-84; P0 #2 RAM primitive gate — `pilot7_ramgate` P=8 seed **7** **6/6** **nextpnr-timed**, ADR-080 L-83; P0 #3/#5 ADR-078 L-80/L-81; P0 #6 ADR-079 L-82. `pilot7_c6` **bram**/**dist** RAM counts for seed **7** superseded by `pilot7_ramgate`; legacy JSON may lack census fields or per-clock `constraint_mhz` until re-run; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-21 (E04 streaming **simulated** ADR-081 L-84; PILOT7/`pilot7_ramgate` ADR-076/080; census ADR-079; protocol v2 ADR-077; cloud **full-chip** Nexys router2 iter 5 **in flight** ADR-082 L-85; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 

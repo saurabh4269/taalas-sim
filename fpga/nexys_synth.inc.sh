@@ -12,6 +12,7 @@ read_verilog -I $RTL -I $GEN -sv \\
   $RTL/chip_core.sv \\
   $RTL/nexys_clk_shell.sv \\
   $RTL/nexys_reset_ctrl.sv \\
+  $RTL/reset_sync.sv \\
   $RTL/uart_phy.sv \\
   $RTL/taalas_counters.sv \\
   $RTL/taalas_protocol_v2.sv \\

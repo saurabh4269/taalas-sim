@@ -63,6 +63,7 @@ def integrated_nexys_sources(*, rom_sv: Path | None = None) -> dict[str, Any]:
             RTL / "taalas_protocol_v2.sv",
             RTL / "uart_axis.sv",
             RTL / "uart_axis_rearm.sv",
+            RTL / "reset_sync.sv",
             RTL / "chip_top_nexys_video.sv",
             rom,
         ]
