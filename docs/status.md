@@ -6,11 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-<<<<<<< HEAD
-**Last updated: 2026-12-21 (PILOT7 P=8 seeds 7/13/29 all **18** routed `pilot7_c6` ADR-076; P=4/P=64 **12/12** routed; protocol v2 **simulated** ADR-077 L-79; cloud **full-chip** Nexys router2 iter 4 **in flight** ADR-078 L-80; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
-=======
-**Last updated: 2026-12-21 (openXC7 cloud: PILOT7 **P=16/P=32** seed **7** attempt `pilot7_c6` — all **12** six-family points pass datapath + INIT gates + **nextpnr-timed** route (ADR-076); receipts `results/p_storage_P{16,32}_*_s7_pilot7_c6.json`; PILOT7 **P=8** seeds **7/13/29** attempt `pilot7_c6` — all **18** six-family points pass datapath + INIT gates + **nextpnr-timed** route per ADR-076; receipts `results/p_storage_P8_*_s{7,13,29}_pilot7_c6.json` and `results/pilot7_p8_ooc_summary_s*_pilot7_c6.json`; PILOT7 **P=4/P=64** seed **7** attempt `pilot7_c6` — **12/12** routed; device `XC7A200T-1SBG484C`; box **unverified**; PR #69 Codex P0 #4 protocol v2 Yosys/UART **simulated** ADR-077 L-79; see [fpga-flow.md](fpga-flow.md)).**
->>>>>>> origin/main
+**Last updated: 2026-12-21 (PILOT7 P=4–64 widths **42/42** routed `pilot7_c6` ADR-076; P=16/P=32 **12/12** seed 7; P=8 **18/18** seeds 7/13/29; protocol v2 **simulated** ADR-077 L-79; cloud **full-chip** Nexys router2 iter 5 **in flight** ADR-078 L-80; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 

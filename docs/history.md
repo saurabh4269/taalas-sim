@@ -320,9 +320,9 @@ Cloud agent implemented S0 word-packed explicit storage generation on branch `cu
 
 Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-078 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
 
-## 2026-12-21 — Cloud Nexys full-chip router2 iter 4 (in flight)
+## 2026-12-21 — Cloud Nexys full-chip router2 iter 5 (in flight)
 
-**Measured** from `runs/cloud_nexys_video/nextpnr-route.log`: router2 **iter 4**, overuse **26637** (was 43211 at iter 3). No `chip_routed.json` / bitstream yet.
+**Measured** from `runs/cloud_nexys_video/nextpnr-route.log`: router2 **iter 5**, overuse **22495** (was 26637 at iter 4). No `chip_routed.json` / bitstream yet.
 
 ## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
 
