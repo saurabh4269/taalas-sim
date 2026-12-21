@@ -4,7 +4,7 @@
 `default_nettype none
 
 `ifdef WEIGHT_STORAGE_YOSYS_OOC
-(* keep *)
+(* keep_hierarchy = "yes" *)
 `endif
 module ternary_mac_p #(
     parameter int P = 1,

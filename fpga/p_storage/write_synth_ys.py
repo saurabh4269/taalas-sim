@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.p_storage.emit import (  # noqa: E402
+    OOC_STORAGE_FAMILIES,
     STYLE_BRAM,
     STYLE_DIST,
     STYLE_FREE,
@@ -24,11 +25,10 @@ from fpga.p_storage.emit import (  # noqa: E402
     ooc_verilator_sources,
 )
 
-# -flatten + abc9 folds INIT leaves and prunes the matched OOC datapath (L-70, L-75, L-77).
+# -flatten + abc9 constant-folds the OOC probe (L-70, L-75, L-77).
 _LUT_LEAF_STYLES = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
 _LIVE_DATAPATH_STYLES = {STYLE_LOGIC, STYLE_DIST, STYLE_BRAM, STYLE_FREE}
-_NO_FLATTEN = _LUT_LEAF_STYLES | _LIVE_DATAPATH_STYLES
-_VERILOG_FRONTEND_STYLES = _LUT_LEAF_STYLES | _LIVE_DATAPATH_STYLES
+_VERILOG_FRONTEND_STYLES = frozenset(OOC_STORAGE_FAMILIES) | {STYLE_LUT}
 _PRIM_SELECT = (
     "t:LUT6_2 t:LUT6 t:LUT5 t:LUT4 t:LUT3 t:LUT2 t:LUT1 t:VCC t:GND t:INV "
     "t:IBUF t:IBUFG t:OBUF t:OBUFT t:BUFG t:FDRE t:FDSE t:FDCE t:FDPE "
@@ -61,6 +61,8 @@ def _xilinx_lib_read_verilog() -> str:
 
 def _synth_defines(style: str) -> list[str]:
     defs = list(ooc_verilator_defines(style))
+    if "-DWEIGHT_STORAGE_YOSYS_OOC" not in defs:
+        defs.append("-DWEIGHT_STORAGE_YOSYS_OOC")
     if style in _LUT_LEAF_STYLES:
         if "-DWEIGHT_STORAGE_YOSYS_PRIM" not in defs:
             defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
@@ -102,9 +104,8 @@ def main() -> None:
     )
     read_line = f"{frontend} {slang_top} {inc} {define_s} \\\n  {read_files}"
 
-    flat = "-flatten " if args.style not in _NO_FLATTEN else ""
     if args.style in _LUT_LEAF_STYLES:
-        synth_body = f"""synth_xilinx -top {args.top} {flat}-family xc7 -run begin:map_luts
+        synth_body = f"""synth_xilinx -top {args.top} -family xc7 -run begin:map_luts
 select {_PRIM_SELECT}
 abc -lut 6
 select -clear
@@ -122,7 +123,7 @@ synth_xilinx -top {args.top} -family xc7 -run map_ram:finalize"""
     elif args.style in _LIVE_DATAPATH_STYLES:
         synth_body = f"synth_xilinx -top {args.top} -family xc7"
     else:
-        synth_body = f"synth_xilinx {flat}-abc9 -family xc7 -top {args.top}"
+        synth_body = f"synth_xilinx -flatten -abc9 -family xc7 -top {args.top}"
     lib_lines = _xilinx_lib_read_verilog()
     text = f"""{lib_lines}{read_line}
 hierarchy -check -top {args.top}

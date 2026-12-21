@@ -221,6 +221,7 @@ def ooc_verilator_defines(style: str) -> list[str]:
             [
                 "-DWEIGHT_STORAGE_USE_WORD_HEX",
                 "-DWEIGHT_STORAGE_OOC_BRAM_LEGACY",
+                "-DWEIGHT_STORAGE_FORCE_BLOCK_RAM",
                 "-DWEIGHT_STORAGE_YOSYS_OOC",
             ]
         )

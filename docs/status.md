@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (PR #73 PILOT7 P=8 live datapath: attempt `pilot7_a59f2`, implementation seed 1, `xc7a200tsbg484`; all six families pass `verify_ooc_datapath.py` + **nextpnr_routed** **nextpnr-timed** — INIT-P **191.46 MHz**, INIT-S **232.83 MHz**, LOGIC **200.04 MHz**, LUTRAM **92.09 MHz** (timing miss @ 100 MHz), BRAM **92.09 MHz** (timing miss), FREE **233.86 MHz** diagnostic-only; receipts `results/p_storage_P8_*_s1_pilot7_a59f2.json`; ADR-075 L-77–L-78. Pre-fix sweep `pilot7_p8_main` seeds 7/13/29: INIT-P/S only — see table below. Box **unverified** from cloud).**
+**Last updated: 2026-12-21 (PR #73 PILOT7 P=8 live datapath attempt `pilot7_a59f2` seed 1: all six families **nextpnr-timed** on `xc7a200tsbg484` after datapath gate — INIT-P **191.46 MHz**, INIT-S **232.83 MHz**, LOGIC **200.04 MHz**, LUTRAM/BRAM **92.09 MHz** (timing miss), FREE **233.86 MHz** diagnostic-only, receipts `results/p_storage_P8_*_s1_pilot7_a59f2.json`, ADR-077. PILOT7 **P=4/P=64** seed **7** (`pilot7_c6`, ADR-076): all **12** routed. Pre-fix P=8 seeds 7/13/29 (`pilot7_p8_main`): INIT-P/S only. Box **unverified** from cloud).**
 
 ## PILOT7 P=8 openXC7 sweep (pre–live-datapath fix, attempt `pilot7_p8_main`)
 
@@ -21,7 +21,11 @@ Cloud VM (openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`). **Hi
 | BRAM | fail / fail / fail | — | `mapping_failure` at P=8 |
 | FREE | fail / fail / fail | — | MAC pruned |
 
-Driver: `fpga/p_storage/run_pilot7_p8_seed_sweep.sh`. Post-fix driver: `fpga/p_storage/run_pilot7_a59f.sh`.
+Driver: `fpga/p_storage/run_pilot7_p8_seed_sweep.sh`. Post-fix P=8 driver: `fpga/p_storage/run_pilot7_a59f.sh`.
+
+## PILOT7 P=4 / P=64 openXC7 sweep (implementation seed 7)
+
+Receipts: `results/p_storage_P{4,64}_{family}_s7_pilot7_c6.json`. Unified six-family Yosys closure (ADR-076). All **12** points pass `verify_ooc_datapath.py`; INIT-P/S pass `verify_ooc_init.py`; **nextpnr-timed** route. FREE: `fit_eligible: false` (`pilot7_free_timing_unverified`, ADR-072).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 

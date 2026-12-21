@@ -20,7 +20,7 @@
   "forbidden_sources": [
     "fpga/rtl/weight_rom_mem.sv"
   ],
-  "created_at_utc": "2026-12-21T02:49:55Z",
+  "created_at_utc": "2026-12-21T03:23:03Z",
   "top": "nexys_bringup_board",
   "part": "xc7a200tsbg484-1",
   "board_part": "digilentinc.com:nexys_video:part0:1.1",
