@@ -84,12 +84,11 @@ module weight_unit_p #(
         logic [2*P-1:0]          trits;
     } mac_meta_t;
 
-    rom_meta_t rom_s0, rom_s1;
+    rom_meta_t rom_s0, rom_s1, rom_s2;
     mac_meta_t dly_b;
 
-    wire [ADDR_W-1:0] rom_addr =
-        rom_s1.v && !rom_s1.req_err ? rom_s1.base :
-        rom_s0.v && !rom_s0.req_err ? rom_s0.base : '0;
+    // Registered ROM output is valid one cycle after rom_addr; rom_s2 aligns metadata.
+    wire [ADDR_W-1:0] rom_addr = rom_s1.v ? rom_s1.base : '0;
     logic [2*P-1:0]   trit_pack;
 
     generate
@@ -165,6 +164,7 @@ module weight_unit_p #(
         if (!rst_n) begin
             rom_s0.v <= 1'b0;
             rom_s1.v <= 1'b0;
+            rom_s2.v <= 1'b0;
             dly_b.v <= 1'b0;
             cap_after_rom.v <= 1'b0;
             rsp_meta.v <= 1'b0;
@@ -180,19 +180,20 @@ module weight_unit_p #(
             rsp_first <= 1'b0;
             rsp_last <= 1'b0;
         end else if (advance) begin
-            if (rom_s1.v) begin
+            if (rom_s2.v) begin
                 cap_after_rom.v <= 1'b1;
-                cap_after_rom.req_err <= rom_s1.req_err;
-                cap_after_rom.tag <= rom_s1.tag;
-                cap_after_rom.first <= rom_s1.first;
-                cap_after_rom.last <= rom_s1.last;
-                cap_after_rom.act_op <= rom_s1.act_op;
-                cap_after_rom.act_ip <= rom_s1.act_ip;
+                cap_after_rom.req_err <= rom_s2.req_err;
+                cap_after_rom.tag <= rom_s2.tag;
+                cap_after_rom.first <= rom_s2.first;
+                cap_after_rom.last <= rom_s2.last;
+                cap_after_rom.act_op <= rom_s2.act_op;
+                cap_after_rom.act_ip <= rom_s2.act_ip;
                 cap_after_rom.trits <= trit_pack;
             end else begin
                 cap_after_rom.v <= 1'b0;
             end
 
+            rom_s2 <= rom_s1;
             rom_s1 <= rom_s0;
             if (req_valid && req_ready) begin
                 rom_s0.v <= 1'b1;
