@@ -13,15 +13,28 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.p_storage.emit import (  # noqa: E402
+    STYLE_BRAM,
+    STYLE_DIST,
+    STYLE_FREE,
     STYLE_INIT_P,
     STYLE_INIT_S,
+    STYLE_LOGIC,
     STYLE_LUT,
     ooc_verilator_defines,
     ooc_verilator_sources,
 )
 
 # -flatten + abc9 folds INIT leaves into glue (L-70). INIT-P/S/LUT use the Nexys-style map_luts split.
-_NO_FLATTEN = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
+# Memory families also skip -flatten so OOC probe stimulus keeps MAC/storage (ADR-074 datapath gate).
+_NO_FLATTEN = {
+    STYLE_LUT,
+    STYLE_INIT_P,
+    STYLE_INIT_S,
+    STYLE_DIST,
+    STYLE_BRAM,
+    STYLE_LOGIC,
+    STYLE_FREE,
+}
 _LUT_LEAF_STYLES = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
 _PRIM_SELECT = (
     "t:LUT6_2 t:LUT6 t:LUT5 t:LUT4 t:LUT3 t:LUT2 t:LUT1 t:VCC t:GND t:INV "
@@ -58,9 +71,11 @@ def _synth_defines(style: str) -> list[str]:
     if style in _LUT_LEAF_STYLES:
         if "-DWEIGHT_STORAGE_YOSYS_PRIM" not in defs:
             defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
+    else:
+        defs = [d for d in defs if d != "-DWEIGHT_STORAGE_YOSYS_PRIM"]
+    if "-DWEIGHT_STORAGE_YOSYS_OOC" not in defs:
         defs.append("-DWEIGHT_STORAGE_YOSYS_OOC")
-        return defs
-    return [d for d in defs if d != "-DWEIGHT_STORAGE_YOSYS_PRIM"]
+    return defs
 
 
 def _read_frontend(style: str, read_cmd: str) -> str:

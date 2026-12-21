@@ -29,6 +29,7 @@ fpga/run_box_builds.sh                    # driver: install, then pack (not plac
 make fpga-test                            # Verilator of chip_top_fpga, needs make compile
 fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PILOT7); RAMB audit on box only
 fpga/p_storage/pilot7_summary.py          # aggregate PILOT7 OOC receipts → results/pilot7_p8_ooc_summary.json
+fpga/p_storage/run_pilot7_p8_seed_sweep.sh # PILOT7 P=8 six-family OOC on xc7a200tsbg484 (SEEDS / IMPLEMENTATION_ATTEMPT env)
 fpga/p_storage/write_synth_ys.py          # per-family Yosys script writer for run_storage_width.sh
 fpga/p_storage/verify_ooc_datapath.py     # post-synth datapath + INIT leaf-count gate (before nextpnr)
 ```
