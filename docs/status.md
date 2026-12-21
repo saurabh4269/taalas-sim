@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (openXC7 cloud on `XC7A200T-1SBG484C`: PILOT7 P=8 seeds **7/13/29** `pilot7_p8_main`; P=**4/P=64** seed **7** `pilot7_c6` — **12/12** pass datapath + **nextpnr-timed** route (ADR-076 L-78); P=**16/P=32** seed **7** `pilot7_s7_v2` — **INIT-P/S only** routed (ADR-077); **not board-measured**; receipts under `results/p_storage_P*`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-21 (openXC7 cloud on `XC7A200T-1SBG484C`: PILOT7 P=8 seeds **7/13/29** `pilot7_p8_main`; P=**4/P=64** seed **7** `pilot7_c6` — **12/12** pass datapath + **nextpnr-timed** route (ADR-076 L-78); P=**16/P=32** seed **7** `pilot7_s7_v2` — **INIT-P/S only** (ADR-078); PR #69 protocol v2 Yosys/UART **simulated** (ADR-077 L-79); **not board-measured**; receipts under `results/p_storage_P*`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
