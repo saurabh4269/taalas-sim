@@ -77,14 +77,21 @@ def parse(text: str) -> dict:
     }
 
 
-def _clock_reports(text: str) -> list[dict[str, Any]]:
+def _clock_reports(text: str, *, target_mhz: float | None = None) -> list[dict[str, Any]]:
     reports: list[dict[str, Any]] = []
     for m in CLK_FMAX.finditer(text):
         constraint_raw = m.group(4)
         constraint_mhz = None if constraint_raw.lower() == "inf" else float(constraint_raw)
         timing_met = m.group(3).upper() == "PASS"
-        if constraint_mhz is None and m.group(3).upper() == "FAIL":
-            # OOC XDC often omits a numeric target; treat reported fmax as slack-implied only.
+        reported = float(m.group(2))
+        if constraint_mhz is None and target_mhz is not None:
+            # Seconds-scale XDC used to yield FAIL at inf MHz; recover using manifest target.
+            constraint_mhz = float(target_mhz)
+            if m.group(3).upper() == "FAIL":
+                timing_met = reported >= constraint_mhz
+            elif m.group(3).upper() == "PASS":
+                timing_met = True
+        elif constraint_mhz is None and m.group(3).upper() == "FAIL":
             timing_met = None
         reports.append(
             {
@@ -160,7 +167,7 @@ def analyze_nextpnr_log(
         elif wire_overuse is not None:
             route_legal = wire_overuse == 0
 
-    clocks = _clock_reports(text)
+    clocks = _clock_reports(text, target_mhz=target_mhz)
     preroute_fmax = clocks[0]["reported_fmax_mhz"] if clocks else None
     routed_fmax = clocks[-1]["reported_fmax_mhz"] if clocks else None
     timing_met: bool | None = None
