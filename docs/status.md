@@ -6,22 +6,22 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (openXC7 cloud: PILOT7 P=8 seeds **7/13/29** attempt `pilot7_p8_main` — INIT-P/S **nextpnr-timed** route, memory families fail datapath on pre-ADR-076 closure; PILOT7 **P=4/P=64** seed **7** attempt `pilot7_c6` — all **12** families pass datapath + **nextpnr-timed** route per ADR-076 L-78; receipts `results/p_storage_P8_*_s{7,13,29}_pilot7_p8_main.json` and `results/p_storage_P{4,64}_*_s7_pilot7_c6.json`; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-21 (openXC7 cloud: PILOT7 **P=8** seeds **7/13/29** attempt `pilot7_c6` — all **18** six-family points pass datapath + INIT gates + **nextpnr-timed** route per ADR-076; receipts `results/p_storage_P8_*_s{7,13,29}_pilot7_c6.json` and `results/pilot7_p8_ooc_summary_s*_pilot7_c6.json`; prior `pilot7_p8_main` attempt on `main` retained; PILOT7 **P=4/P=64** seed **7** attempt `pilot7_c6` — **12/12** routed; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 
-Cloud VM (openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`). Receipts: `results/p_storage_P8_{family}_s{seed}_pilot7_p8_main.json`. Routed fmax values are **nextpnr-timed**, not board-measured.
+Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `taalas-research/yosys-nix`, `xc7a200tsbg484.bin`). Driver: `IMPLEMENTATION_ATTEMPT=pilot7_c6 SEEDS="7 13 29" fpga/p_storage/run_pilot7_p8_seed_sweep.sh`. Receipts: `results/p_storage_P8_{family}_s{seed}_pilot7_c6.json`. Routed fmax values are **nextpnr-timed**, not board-measured. FREE arms route but stay `fit_eligible: false` (`pilot7_free_timing_unverified`, ADR-072).
 
 | Family | Seeds 7 / 13 / 29: datapath + INIT gate | Routed fmax (nextpnr-timed) | Notes |
 |---|---|---|---|
-| INIT-P | pass / pass / pass | 200.84 / 196.81 / 192.60 MHz | 64 `weight_init_leaves` |
-| INIT-S | pass / pass / pass | 212.90 / 221.34 / 214.41 MHz | 64 named leaves |
-| LOGIC | fail / fail / fail | — | datapath gate: pruned MAC / dead storage (pre-ADR-076) |
-| LUTRAM (`dist`) | fail / fail / fail | — | same fold pattern |
-| BRAM | fail / fail / fail | — | Yosys mapping failure at P=8 |
-| FREE | fail / fail / fail | — | MAC pruned after synth |
+| INIT-P | pass / pass / pass | 186.43 / 187.83 / 197.86 MHz | 64 `weight_init_leaves` |
+| INIT-S | pass / pass / pass | 211.95 / 203.75 / 217.16 MHz | 64 named leaves |
+| LOGIC | pass / pass / pass | 197.98 / 188.04 / 200.84 MHz | ADR-076 closure |
+| LUTRAM (`dist`) | pass / pass / pass | 149.66 / 151.98 / 158.78 MHz | |
+| BRAM | pass / pass / pass | 149.66 / 151.98 / 158.78 MHz | |
+| FREE | pass / pass / pass | 214.73 / 232.45 / 219.11 MHz | diagnostic timing (`fit_eligible: false`) |
 
-Driver: `fpga/p_storage/run_pilot7_p8_seed_sweep.sh`. Trit-linear wrapper fix (`wide_cat[sh +: 2*P]`, L-76).
+Superseded attempt `pilot7_p8_main` (pre-ADR-076): `results/p_storage_P8_*_s{7,13,29}_pilot7_p8_main.json` — INIT-P/S only.
 
 ## PILOT7 P=4 / P=64 openXC7 sweep (implementation seed 7)
 
