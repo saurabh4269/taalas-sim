@@ -3,7 +3,7 @@
   "series_id": "openxc7_sbg484_p_sweep",
   "experiment_id": "E01",
   "configuration_id": "p_sweep_ooc_P8_bram",
-  "configuration_sha256": null,
+  "configuration_sha256": "152334da67f972eb5005b1c8566bb563f5d66a9205c6a184f8693d2df6209ed1",
   "image_id": "PILOT7",
   "attempt_id": "p_sweep_ooc_P8_bram::seed1::502991009436",
   "parent_attempt_id": null,
@@ -206,8 +206,21 @@
     "git_head": "7094a7e7ef4511404f091a5ae9f28971e839db46",
     "python": "3.12.3",
     "verilator": "unavailable: [Errno 2] No such file or directory: 'verilator'",
-    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/2kc8y3acq22x2s36q52haxkagvvkj8ag-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
-    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )"
+    "yosys": {
+      "version": "unavailable: [Errno 2] No such file or directory: 'yosys'",
+      "path": null,
+      "sha256": null
+    },
+    "nextpnr_xilinx": {
+      "version": "unavailable: [Errno 2] No such file or directory: 'nextpnr-xilinx'",
+      "path": null,
+      "sha256": null
+    },
+    "nextpnr_ecp5": {
+      "version": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'",
+      "path": null,
+      "sha256": null
+    }
   },
   "clock": {
     "period_ns": 10.0,
@@ -334,6 +347,60 @@
     "placement_only": false,
     "routed_json_present": true
   },
-  "notes": "Yosys synth counts are measured_eda at synthesis. slice_lutx is measured_eda when nextpnr reports utilisation. routed_fmax is nextpnr_timed, not board-measured.",
-  "_path": "/agent/repos/taalas-sim/results/p_storage_P8_bram_s1_pilot7_c6.json"
+  "notes": "DIAGNOSTIC ONLY (not paper-eligible): pilot7_pruned_datapath. DIAGNOSTIC ONLY (not paper-eligible): pilot7_pruned_datapath. DIAGNOSTIC ONLY (not paper-eligible): pilot7_pruned_datapath. Yosys synth counts are measured_eda at synthesis. slice_lutx is measured_eda when nextpnr reports utilisation. routed_fmax is nextpnr_timed, not board-measured.",
+  "_path": "/agent/repos/taalas-sim/results/p_storage_P8_bram_s1_pilot7_c6.json",
+  "fit_rejection_reason": "pilot7_pruned_datapath",
+  "diagnostic_only": true,
+  "config_digest": "152334da67f972eb5005b1c8566bb563f5d66a9205c6a184f8693d2df6209ed1",
+  "configuration": {
+    "configuration_id": "p_sweep_ooc_P8_bram",
+    "experiment_id": "E01",
+    "strategy_id": "openxc7_ooc_default",
+    "device": "xc7a200t-sbg484-1",
+    "read_parallelism_p": 8,
+    "storage_style": "bram",
+    "storage_realization": "BRAM",
+    "macro_trits": 2048,
+    "clock": {
+      "period_ns": 10.0,
+      "target_mhz": 100.0,
+      "constraint_template": "fpga/constraints/p_storage_ooc.xdc",
+      "constraint_template_sha256": "e097c5685c821e8a502ed87ccdc8171c761f3eeabeed65b2a24e0ac7608d91ec"
+    },
+    "source_closure": [
+      {
+        "path": "fpga/rtl/lut6_trit_cell.sv",
+        "sha256": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "present": true
+      },
+      {
+        "path": "fpga/rtl/ternary_mac_p.sv",
+        "sha256": "bc7ea54ef8bcfc34ad2946b1210d72698b567adbf35704410888a6f20e9b8426",
+        "present": true
+      },
+      {
+        "path": "fpga/rtl/weight_unit_p.sv",
+        "sha256": "771ac486065a9904895b4a86dc3ab2f2fb10d46db271f3e3ede010a1e0bb865a",
+        "present": true
+      },
+      {
+        "path": "fpga/rtl/weight_storage_mem_p.sv",
+        "sha256": "e85a4d4c204f48b80f7ad189d5285ad976c26a92d9c8db725b13ba3d781cf394",
+        "present": true
+      },
+      {
+        "path": "fpga/gen/p_storage/weight_const_fold_P8.sv",
+        "sha256": "1008563be1682063245101ea9bebe4734f0fc652ca5d941ef670a28d19808e72",
+        "present": true
+      },
+      {
+        "path": "fpga/gen/p_storage/top_bram_P8.sv",
+        "sha256": "2ab13fdec2bb439b5e99dd2357c8073a9bdbb8c90e314ce1f5e6b346f0ab7c1e",
+        "present": true
+      }
+    ],
+    "emit_style": "bram",
+    "top": "p_storage_bram_P8"
+  },
+  "git_sha": "27d4eb5e82f9633d33ad548ffb33b529c5efcb2f"
 }

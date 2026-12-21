@@ -20,8 +20,14 @@ from fpga.box_queue.clock_manifest import target_mhz_from_period_ns  # noqa: E40
 from fpga.box_queue.manifest import build as input_manifest  # noqa: E402
 from fpga.box_queue.route_log import analyze_nextpnr_files  # noqa: E402
 from fpga.parse_xilinx_stat import load_cells  # noqa: E402
+from eval.experiment_integrity import (  # noqa: E402
+    apply_integrity_fields,
+    enrich_inputs_manifest,
+    infer_pack_completed,
+    tool_binaries_record,
+)
+from fpga.p_storage.experiment_paths import assert_receipt_dest_unused  # noqa: E402
 from fpga.p_storage.verify_ooc_datapath import analyze_ooc_datapath  # noqa: E402
-from fpga.stage_receipt import tool_revisions  # noqa: E402
 
 MACRO_TRITS = 2048
 LUT_CELLS = ("LUT1", "LUT2", "LUT3", "LUT4", "LUT5", "LUT6", "LUT6_2")
@@ -120,8 +126,12 @@ def build_receipt(
     route_time = _read_time_txt(out_dir / "nextpnr.time")
 
     synth_completed = synth_exit == 0 and (out_dir / "netlist.json").is_file()
-    pack_completed = synth_completed  # combined synth_xilinx in current recipe
     route_completed = bool(route_evidence.get("route_completed"))
+    pack_completed = infer_pack_completed(
+        out_dir,
+        synth_completed=synth_completed,
+        route_completed=route_completed,
+    )
     route_legal = route_evidence.get("route_legal")
     timing_met = route_evidence.get("timing_met")
 
@@ -194,12 +204,14 @@ def build_receipt(
         "experiment_id": experiment_id,
         "configuration_id": cfg_id,
         "configuration_sha256": None,
+        "config_digest": None,
         "image_id": image_id,
         "attempt_id": attempt_id,
         "parent_attempt_id": None,
         "partition": partition,
         "source_partition": None,
         "fit_eligible": False,
+        "fit_rejection_reason": None,
         "clock_cohort": "OOC_100MHz",
         "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seed": {"implementation": implementation_seed},
@@ -210,8 +222,9 @@ def build_receipt(
         "device": "xc7a200t-sbg484-1",
         "label": run_label,
         "source": rel_source,
-        "inputs": input_manifest(ROOT),
-        "tools": tool_revisions(),
+        "inputs": enrich_inputs_manifest(input_manifest(ROOT)),
+        "tools": (_tools := tool_binaries_record()),
+        "git_sha": _tools.get("git_head"),
         "clock": {
             "period_ns": period_ns,
             "target_mhz": target_mhz,
@@ -285,6 +298,7 @@ def build_receipt(
         receipt["censor_reason"] = "memory_cap"
         receipt["notes"] = f"CENSORED (memory_cap). {cap_note} " + receipt["notes"]
         receipt["resources"]["slice_lutx_label"] = "unverified"
+    receipt = apply_integrity_fields(receipt, out_dir=out_dir, period_ns=period_ns)
     return validate_receipt(receipt, path=dest)
 
 
@@ -306,7 +320,14 @@ def main() -> None:
     ap.add_argument("--exit-code", type=int, default=None)  # legacy alias
     ap.add_argument("--wire-overuse", type=int, default=None)
     ap.add_argument("--failure-class", default=None)
+    ap.add_argument(
+        "--force-overwrite",
+        action="store_true",
+        help="Allow replacing an existing receipt path (default: immutable attempts)",
+    )
     args = ap.parse_args()
+    if not args.force_overwrite:
+        assert_receipt_dest_unused(args.dest)
     synth_exit = args.synth_exit
     nextpnr_exit = args.nextpnr_exit
     if args.exit_code is not None and nextpnr_exit is None:

@@ -40,3 +40,26 @@ def receipt_path(
     """Published receipt JSON for one attempt."""
     att = sanitize_attempt(attempt)
     return root / "results" / f"p_storage_P{p}_{style.lower()}_s{int(seed)}_{att}.json"
+
+
+_RUN_MARKERS = ("netlist.json", "yosys.log", "nextpnr.log", "routed.json", "memory_cap")
+
+
+def run_dir_has_artifacts(path: Path) -> bool:
+    return path.is_dir() and any((path / name).exists() for name in _RUN_MARKERS)
+
+
+def assert_run_dir_unused(path: Path) -> None:
+    """Refuse to silently reuse a scratch directory that already holds attempt outputs."""
+    if run_dir_has_artifacts(path):
+        raise FileExistsError(
+            f"run directory {path} already contains attempt artifacts; "
+            "bump IMPLEMENTATION_ATTEMPT or remove the directory explicitly"
+        )
+
+
+def assert_receipt_dest_unused(dest: Path) -> None:
+    if dest.is_file():
+        raise FileExistsError(
+            f"receipt {dest} already exists; use a new attempt id (immutable attempts)"
+        )

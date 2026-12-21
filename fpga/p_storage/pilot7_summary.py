@@ -16,8 +16,9 @@ from fpga.p_storage.explicit_init import (  # noqa: E402
     expected_init_p_leaves,
     expected_init_s_leaves,
 )
-from fpga.p_storage.memory import PILOT7_P  # noqa: E402
+from eval.experiment_integrity import annotate_pilot7_invalid_receipt  # noqa: E402
 from fpga.p_storage.layout import word_depth  # noqa: E402
+from fpga.p_storage.memory import PILOT7_P  # noqa: E402
 
 FAMILIES = (
     ("INIT-P", "init_p"),
@@ -73,7 +74,7 @@ def main() -> None:
         path = ROOT / "results" / f"p_storage_P8_{style}_s{args.seed}_{args.attempt}.json"
         if not path.is_file():
             raise SystemExit(f"missing receipt {path}")
-        doc = json.loads(path.read_text())
+        doc = annotate_pilot7_invalid_receipt(json.loads(path.read_text()))
         res = doc.get("resources") or {}
         cells = res.get("cells_by_type") or {}
         lutram = sum(cells.get(c, 0) for c in (
@@ -108,6 +109,9 @@ def main() -> None:
                 "status": status,
                 "failure_class": fc,
                 "receipt": str(path.relative_to(ROOT)),
+                "fit_eligible": doc.get("fit_eligible"),
+                "fit_rejection_reason": doc.get("fit_rejection_reason"),
+                "diagnostic_only": doc.get("diagnostic_only", False),
             }
         )
 

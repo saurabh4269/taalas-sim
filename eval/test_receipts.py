@@ -209,6 +209,7 @@ def main() -> None:
         assert rec["stages"]["routing"]["valid"] is True
         assert rec["timing_met"] is False
         assert rec["failure_class"] == "timing_miss"
+        assert rec.get("config_digest")
         validate_receipt(rec)
 
     print("receipt checks passed")
