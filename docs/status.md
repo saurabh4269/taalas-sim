@@ -6,7 +6,22 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (PR #69 Codex P0 #4 protocol v2 Yosys/UART — **simulated** `fpga/test_protocol_v2_uart.py` uart_tx lengths 1/2/8/32 + `n_gen=1`; ADR-075 L-76; cloud Yosys 0.33 `taalas_protocol_v2` elab, box 0.72 **unverified**; merge `main` @24bcf55: #68 P0 #1 II=1 ADR-073 L-74; #64 datapath gate ADR-074 L-75; #66 P0 #5 ADR-072 L-73; #65 matched OOC ADR-071 L-72; INIT-P/S **nextpnr_routed** ADR-070; box **unverified** from cloud; see [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).**
+**Last updated: 2026-12-21 (`main` @82444fe: PR #70 PILOT7 P=8 seeds 7/13/29 **measured_eda** ADR-075 L-76–L-77 — table below; PR #69 Codex P0 #4 protocol v2 Yosys/UART **simulated** ADR-076 L-78; box **unverified** from cloud; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).**
+
+## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
+
+Cloud VM (`82444fe`, openXC7 Nix pin `68a64b21…`, Yosys 0.72 `read_slang`, `xc7a200tsbg484.bin`). Receipts: `results/p_storage_P8_{family}_s{seed}_pilot7_p8_main.json` (immutable attempt id). Routed fmax values below are **nextpnr-timed** on `$iopadmap$clk`, not board-measured.
+
+| Family | Seeds 7 / 13 / 29: datapath + INIT gate | Routed fmax (nextpnr-timed) | Notes |
+|---|---|---|---|
+| INIT-P | pass / pass / pass | 200.84 / 196.81 / 192.60 MHz | 64 `weight_init_leaves`; SLICE_LUTX 1515 each seed |
+| INIT-S | pass / pass / pass | 212.90 / 221.34 / 214.41 MHz | 64 named leaves (112 total `LUT6` in netlist) |
+| LOGIC | fail / fail / fail | — | `verify_ooc_datapath.py`: pruned MAC / dead storage addrs (`failure_class` synthesis_failure) |
+| LUTRAM (`dist`) | fail / fail / fail | — | RAM64M `ADDRD` constant 0 + MAC pruned at Yosys `abc9` |
+| BRAM | fail / fail / fail | — | Yosys `no valid mapping found for memory` at P=8 (`mapping_failure`) |
+| FREE | fail / fail / fail | — | MAC pruned after synth (same OOC fold pattern as LOGIC/LUTRAM) |
+
+Driver: `fpga/p_storage/run_pilot7_p8_seed_sweep.sh` (`SEEDS="7 13 29"`). INIT trit-linear wrapper fix (`explicit_init.py` `wide_cat` shift) unblocks Yosys `read_verilog` on `weight_*_read_P8.sv` (L-76).
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 

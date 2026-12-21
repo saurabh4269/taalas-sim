@@ -12,12 +12,13 @@ module weight_storage_aligned_p #(
     parameter int P = 1,
 `ifdef WEIGHT_STORAGE_SLICE
     parameter int DEPTH = 2048,
-    parameter int ADDR_W = 11,
+    parameter int ADDR_W = 11
 `else
     parameter int DEPTH = 655360,
-    parameter int ADDR_W = 20,
+    parameter int ADDR_W = 20
 `endif
 `ifndef WEIGHT_STORAGE_YOSYS_OOC
+    ,
     parameter string RAM_ATTR = "block"
 `endif
 ) (
@@ -83,12 +84,13 @@ module weight_storage_legacy_p #(
     parameter int P = 1,
 `ifdef WEIGHT_STORAGE_SLICE
     parameter int DEPTH = 2048,
-    parameter int ADDR_W = 11,
+    parameter int ADDR_W = 11
 `else
     parameter int DEPTH = 655360,
-    parameter int ADDR_W = 20,
+    parameter int ADDR_W = 20
 `endif
 `ifndef WEIGHT_STORAGE_YOSYS_OOC
+    ,
     parameter string ROM_STYLE = "distributed"
 `endif
 ) (
@@ -290,7 +292,10 @@ module weight_storage_dist_p #(
     // keeps correct results on arbitrary legal bases; family A aligned storage is
     // weight_storage_lutram_p.
     weight_storage_legacy_p #(
-        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W), .ROM_STYLE("distributed")
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        , .ROM_STYLE("distributed")
+`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );
@@ -309,7 +314,10 @@ module weight_storage_bram_p #(
     // keeps correct results on arbitrary legal bases; family A aligned storage is
     // weight_storage_bram_aligned_p.
     weight_storage_legacy_p #(
-        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W), .ROM_STYLE("block")
+        .P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)
+`ifndef WEIGHT_STORAGE_YOSYS_OOC
+        , .ROM_STYLE("block")
+`endif
     ) u (
         .clk(clk), .base_addr(base_addr), .trit_pack(trit_pack)
     );
