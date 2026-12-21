@@ -318,7 +318,7 @@ Cloud agent implemented S0 word-packed explicit storage generation on branch `cu
 
 ## 2026-12-20 — Nexys Video full-chip openXC7 on Cursor Cloud VM (in flight)
 
-Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-079 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
+Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-080 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
 
 ## 2026-12-21 — Cloud Nexys full-chip router2 iter 5 (in flight)
 
@@ -399,3 +399,7 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 ## 2026-12-21 — Codex P0 #3/#5 clock XDC and receipt provenance (ADR-078)
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
+
+## 2026-12-21 — OOC post-route physical census in receipts (Codex P0 #6, ADR-079)
+
+Added `fpga/p_storage/physical_census.py` and wired `fpga/p_storage/write_receipt.py` so new OOC runs record `resources.yosys_synth_cells`, `resources.routed_physical_bels` (nextpnr utilisation + `routed.json` BEL bindings), and `resources.critical_path_breakdown` alongside legacy `resources.cells_by_type` (L-82). Regression: `eval/test_physical_census.py`, `eval/test_receipts.py`. Committed PILOT7 JSON receipts were not rewritten. Box re-run of `run_storage_width.sh` with census fields is **unverified** on cloud this pass.

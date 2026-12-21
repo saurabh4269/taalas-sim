@@ -1,0 +1,21 @@
+Info: Device utilisation:
+Info: 	       SLICE_LUTX:       12/  134600    0%
+Info: 	       SLICE_FFX:        3/  269200    0%
+Info: 	       CARRY4:           1/   33650    0%
+Info: 	       RAMB18E1:         1/     365    0%
+Info: 	       DSP48E1:          1/     740    0%
+Info: Running router2...
+Info: iter=2 wires=800 overused=0 overuse=0 archfail=0
+Info: Routing complete.
+Info: Running post-routing legalisation
+Info: Critical path report for clock 'clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.15  0.15 Source u_ff.fdre_inst.Q
+Info:    routing  1.20  1.35 Net weight_q[0] (10,20) -> (12,30)
+Info:      logic  0.35  1.70 Source u_mac.COUT[0]
+Info:    routing  0.85  2.55 Net mac_sum[3] (12,30) -> (11,21)
+Info:      logic  0.22  2.77 Source u_rom_a.LUT6.O6
+Info:      setup  0.00  2.77 Setup u_dst.fdre_inst.D
+Info: 0.72 ns logic, 2.05 ns routing
+Info: Max frequency for clock 'clk': 120.00 MHz (PASS at 100.00 MHz)
+Info: Program finished normally.

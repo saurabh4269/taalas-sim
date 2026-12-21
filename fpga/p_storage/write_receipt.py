@@ -27,6 +27,7 @@ from eval.experiment_integrity import (  # noqa: E402
     tool_binaries_record,
 )
 from fpga.p_storage.experiment_paths import assert_receipt_dest_unused  # noqa: E402
+from fpga.p_storage.physical_census import analyze_run_artifacts  # noqa: E402
 from fpga.p_storage.verify_ooc_datapath import analyze_ooc_datapath  # noqa: E402
 
 MACRO_TRITS = 2048
@@ -156,6 +157,13 @@ def build_receipt(
     else:
         run_label = "unverified"
 
+    census = analyze_run_artifacts(
+        out_dir,
+        synth_completed=synth_completed,
+        route_completed=route_completed,
+        wire_overuse=route_evidence.get("wire_overuse") if route_evidence else wire_overuse,
+    )
+
     dist_srl = count_distributed_and_srl(cells)
     rel_source = str(dest.relative_to(ROOT)) if dest.is_relative_to(ROOT) else str(dest)
     cfg_id = f"p_sweep_ooc_P{p}_{style}"
@@ -274,6 +282,9 @@ def build_receipt(
             "cells_by_type_label": "measured_eda" if synth_completed else "unverified",
             "cells_parse": parse_how,
             **dist_srl,
+            "yosys_synth_cells": census["yosys_synth_cells"],
+            "routed_physical_bels": census["routed_physical_bels"],
+            "critical_path_breakdown": census["critical_path_breakdown"],
         },
         "route_analysis": {
             k: route_evidence.get(k)
@@ -286,8 +297,9 @@ def build_receipt(
             )
         },
         "notes": (
-            "Yosys synth counts are measured_eda at synthesis. "
-            "slice_lutx is measured_eda when nextpnr reports utilisation. "
+            "Yosys synth counts are measured_eda at synthesis (see yosys_synth_cells). "
+            "slice_lutx is measured_eda when nextpnr reports utilisation; "
+            "routed_physical_bels adds BEL census from routed.json when route_completed. "
             "routed_fmax is nextpnr_timed, not board-measured."
         ),
     }
