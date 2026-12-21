@@ -360,7 +360,7 @@ Cloud agent fixed `weight_unit_p` in-flight `req_ready` gating (defect A; L-68),
 
 Cloud agent re-ran `python model/s0_evaluation.py` on the frozen TinyStories revision `f54c09fd…`, manifest digest `90e0b40c…`, and primary checkpoint `ead5edb…` / `weights.hex` digest `964fe29f…`. Committed `results/model_accuracy_s0.json` now reports **measured_software** paired Q16−integer ΔBPC −0.0004285 on 32 strided windows (replacing the stale unpooled −0.0863 headline), plus story-grouped bootstrap seed 9001 with 10 000 draws. `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`, and `model/test_s0_evaluation.py` pass locally. No `fpga/` edits; no box EDA.
 
-## 2026-12-21 — Codex P0 #4 protocol v2 Yosys + multi-token UART (ADR-076)
+## 2026-12-21 — Codex P0 #4 protocol v2 Yosys + multi-token UART (ADR-077)
 
 Cloud agent on `cursor/protocol-v2-yosys-uart-084a`: refactored `taalas_protocol_v2.sv` for Yosys-friendly task packing, combinational multi-token `P_FEED`, `argmax_vec_last`, `REC_GENID` on generation vectors, Nexys `UART_CPB`, and `chip_core` counter/AXI hooks; expanded `fpga/test_protocol_v2_uart.py` (physical `uart_tx`, prompt lengths 1/2/8/32, `n_gen>0`, lane-31 logits, counters). **Simulated:** `fpga/test_protocol_v2_uart.py`, `eval/test_protocol_v2.py` (includes argmax-last reference), `eval/test_nexys_board_constraints.py`, `eval/test_box_queue.py`; Yosys 0.33 elaboration of `taalas_protocol_v2` on the cloud VM. No box EDA.
 
@@ -375,3 +375,7 @@ Cloud agent on `cursor/receipt-integrity-track-c-3a17`: added `eval/experiment_i
 ## 2026-12-20 — Codex P0 #1 streaming MAC II=1 (ADR-073, L-74)
 
 Refactored `weight_unit_p` to a single `always_ff` driver set (fixes Yosys multi-driver on `fatal_error` that constant-folded the MAC). Restored true **II=1** accepts under global `advance` via a pipelined ROM/MAC shift register (replacing PR #59 single-in-flight gating). **Simulated** (cloud VM, Verilator): `weight_unit_b2b_tb` 10 000 back-to-back accepts with random `rsp_ready` stalls and reset recovery; smoke P=8 unchanged; static `fpga/p_storage/check_weight_unit_p.sh` (Verilator lint pass; Yosys `check -assert` limited by `read_verilog` on `weight_storage_mem_p.sv` in this image). Scoreboard harness tweaks in `weight_unit_tb.sv` for handshake-aligned queue push.
+
+## 2026-12-21 — Cloud PILOT7 P=4/P=64 openXC7 six-family OOC (implementation seed 7)
+
+Cloud agent installed openXC7 on the VM (`fpga/restore_box_toolchain.sh`, Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`), fixed OOC Yosys closure for all six families (ADR-076, L-78), and ran `run_storage_width.sh` for **LOGIC**, **INIT-P**, **INIT-S**, **LUTRAM** (`dist`), **BRAM**, and **FREE** at **P=4** and **P=64** with receipts `results/p_storage_P{4,64}_*_s7_pilot7_c6.json`. **Measured_eda:** every point passed `verify_ooc_datapath.py` (and `verify_ooc_init.py` on INIT arms); all **12** **nextpnr_routed** on `XC7A200T-1SBG484C` (routed fmax **nextpnr-timed** on `u_unit.clk`, 100 MHz OOC constraint). FREE receipts record `fit_eligible: false` (`pilot7_free_timing_unverified`) per ADR-072. Tests: `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`, `eval/test_ooc_datapath.py`, `eval/test_p_storage_synth_ys.py`. Box **unverified**.
