@@ -318,7 +318,7 @@ Cloud agent implemented S0 word-packed explicit storage generation on branch `cu
 
 ## 2026-12-20 — Nexys Video full-chip openXC7 on Cursor Cloud VM (in flight)
 
-Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-077 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
+Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-078 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
 
 ## 2026-12-21 — Cloud Nexys full-chip router2 iter 4 (in flight)
 
@@ -367,6 +367,10 @@ Cloud agent fixed `weight_unit_p` in-flight `req_ready` gating (defect A; L-68),
 ## 2026-12-20 — S0 E15 `model_accuracy_s0.json` refresh after paired Q16 fix (#58)
 
 Cloud agent re-ran `python model/s0_evaluation.py` on the frozen TinyStories revision `f54c09fd…`, manifest digest `90e0b40c…`, and primary checkpoint `ead5edb…` / `weights.hex` digest `964fe29f…`. Committed `results/model_accuracy_s0.json` now reports **measured_software** paired Q16−integer ΔBPC −0.0004285 on 32 strided windows (replacing the stale unpooled −0.0863 headline), plus story-grouped bootstrap seed 9001 with 10 000 draws. `eval/test_receipts.py`, `eval/test_experiment_receipt_integrity.py`, and `model/test_s0_evaluation.py` pass locally. No `fpga/` edits; no box EDA.
+
+## 2026-12-21 — Codex P0 #4 protocol v2 Yosys + multi-token UART (ADR-077)
+
+Cloud agent on `cursor/protocol-v2-yosys-uart-084a`: refactored `taalas_protocol_v2.sv` for Yosys-friendly task packing, combinational multi-token `P_FEED`, `argmax_vec_last`, `REC_GENID` on generation vectors, Nexys `UART_CPB`, and `chip_core` counter/AXI hooks; expanded `fpga/test_protocol_v2_uart.py` (physical `uart_tx`, prompt lengths 1/2/8/32, `n_gen>0`, lane-31 logits, counters). **Simulated:** `fpga/test_protocol_v2_uart.py`, `eval/test_protocol_v2.py` (includes argmax-last reference), `eval/test_nexys_board_constraints.py`, `eval/test_box_queue.py`; Yosys 0.33 elaboration of `taalas_protocol_v2` on the cloud VM. No box EDA.
 
 ## 2026-12-20 — Protocol v2 UART Verilator CI (#61, ADR-068)
 

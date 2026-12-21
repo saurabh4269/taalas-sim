@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (PILOT7 P=4/P=64 seed 7 all **12** routed ADR-076 L-78; P=8 seeds 7/13/29 INIT-P/S routed ADR-075; cloud **full-chip** Nexys router2 iter 4 **in flight** ADR-077 L-79; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-21 (PILOT7 P=4/P=64 **12** routed ADR-076 L-78; P=8 INIT-P/S routed ADR-075; protocol v2 Yosys/UART **simulated** ADR-077 L-79; cloud **full-chip** Nexys router2 iter 4 **in flight** ADR-078 L-80; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
 
 ## PILOT7 P=8 openXC7 sweep (implementation seeds 7, 13, 29)
 

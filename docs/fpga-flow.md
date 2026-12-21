@@ -166,3 +166,7 @@ The open-tool primary flow stays Yosys plus nextpnr. A **manifest-driven** Vivad
 | `eval/test_s0_vivado.py` | Static tests (no Vivado execution) |
 
 Primary part is `xc7a200tsbg484-1`. The old `p_storage_ooc.tcl` FBG676 default is withdrawn. Host qualification and commands: [vivado-host.md](vivado-host.md). Until a run completes on an authorized host, all Vivado timing and utilization numbers remain **unverified**.
+
+## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
+
+Cloud VM: `yosys -p 'read_verilog -sv fpga/rtl/{uart_phy,taalas_counters,taalas_protocol_v2}.sv; hierarchy -check -top taalas_protocol_v2'` — exit **0**, wall ~120 s, Yosys **0.33** (`yosys -V`). Box Yosys **0.72** re-check via `fpga/yosys/check_nexys_elab.sh` remains **unverified** this pass. Evidence label: **simulated** (parse/elab only, not P&R).
