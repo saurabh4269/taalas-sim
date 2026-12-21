@@ -1,7 +1,7 @@
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
 # artifact-quick includes eval/test_box_queue.py (lat1 anchors track chip_core FSM).
-.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper paper-figs hier efficiency scaling storage-model reproduce lint-paper artifact-quick artifact-full archive-manifest
+.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper paper-figs track-c-pipeline hier efficiency scaling storage-model reproduce lint-paper artifact-quick artifact-full archive-manifest
 
 # ROM abutment from measured JSON. Not a place-and-route.
 # python3, not the venv: matplotlib is the system package.
@@ -27,6 +27,10 @@ paper-figs: storage-model
 # Fail if paper/*.tex numbers lack evidence labels (eval/lint_paper_numbers.py).
 lint-paper:
 	python3 eval/lint_paper_numbers.py
+
+# Track C model, tables, and FCCM figures (paper/track_c/generated/).
+track-c-pipeline:
+	PYTHONPATH=. python3 -m eval.track_c.pipeline
 
 # IEEEtran preprint. Needs pdflatex, bibtex, and python3-matplotlib.
 paper: paper-figs lint-paper
@@ -63,6 +67,7 @@ test:
 	$(PYTHON) eval/test_synthesis_provenance.py
 	$(PYTHON) eval/test_physical_census.py
 	$(PYTHON) eval/test_experiment_receipt_integrity.py
+	$(PYTHON) eval/test_track_c.py
 	$(PYTHON) eval/test_rom_integrity.py
 	$(PYTHON) eval/test_host_uart_mock.py
 	$(PYTHON) eval/test_bank_local_sel.py
