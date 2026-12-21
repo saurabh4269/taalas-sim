@@ -120,7 +120,12 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
         write_ooc_xdc(template=template, dest=td_path / "ooc.xdc", period_ns=10.0)
-        assert "10" in (td_path / "ooc.xdc").read_text()
+        from fpga.box_queue.clock_manifest import period_ns_from_xdc_line  # noqa: E402
+
+        xdc_text = (td_path / "ooc.xdc").read_text()
+        period = period_ns_from_xdc_line(xdc_text)
+        assert period is not None and period >= 0.1
+        assert period == 10.0
 
         routed_path = td_path / "routed.json"
         routed_path.write_text('{"overutilized": 0}\n')

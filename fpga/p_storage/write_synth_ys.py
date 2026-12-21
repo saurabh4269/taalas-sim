@@ -126,6 +126,18 @@ stat -json
 """
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text)
+    from fpga.p_storage.synthesis_manifest import build_manifest, write_manifest  # noqa: WPS433
+
+    manifest = build_manifest(
+        style=args.style,
+        p=args.p,
+        top=args.top,
+        read_cmd=frontend,
+        verilog_defines=defs,
+        synth_ys=args.out,
+        word_hex_inc=args.word_hex_inc,
+    )
+    write_manifest(args.out.parent / "synthesis_manifest.json", manifest)
     print(args.out)
 
 
