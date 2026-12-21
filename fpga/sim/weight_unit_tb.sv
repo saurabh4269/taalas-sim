@@ -10,7 +10,8 @@ module weight_unit_tb #(
     parameter bit SCHEDULE_IP = 0,
     parameter int N_CONSEC = 4096,
     parameter int N_RANDOM = 10000,
-    parameter int SEED = 101
+    parameter int SEED = 101,
+    parameter int RSP_LAT = 4
 ) (
     input logic clk
 );
@@ -192,9 +193,8 @@ module weight_unit_tb #(
                 req_valid = 1'b0;
                 return;
             end
-            while (!req_ready)
+            while (!(req_valid && req_ready))
                 @(posedge clk);
-            @(posedge clk);
             if (!addr_ok)
                 queue_push(1'b1, tag, '0, '0);
             else if (SCHEDULE_IP)
@@ -260,6 +260,7 @@ module weight_unit_tb #(
         try_accept(1'b1, 10, 8'hA1, act_ext(3), pack_acts(1), 1'b1, 1'b0);
         try_accept(1'b1, 20, 8'hA2, act_ext(-5), pack_acts(2), 1'b0, 1'b0);
         try_accept(1'b1, 30, 8'hA3, act_ext(7), pack_acts(3), 1'b0, 1'b1);
+        repeat (RSP_LAT * 2) drain_one;
         drain_all;
 
         // Long consecutive stream.
@@ -273,7 +274,7 @@ module weight_unit_tb #(
                 (i == 0),
                 (i == N_CONSEC - 1)
             );
-            drain_one;
+            repeat (RSP_LAT + 2) drain_one;
         end
         drain_all;
 
@@ -294,7 +295,7 @@ module weight_unit_tb #(
                     rng[24],
                     rng[25]
                 );
-            drain_one;
+            repeat (2) drain_one;
         end
         rsp_ready = 1'b1;
         drain_all;

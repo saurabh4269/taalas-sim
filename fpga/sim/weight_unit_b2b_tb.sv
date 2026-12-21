@@ -1,4 +1,4 @@
-// Back-to-back accepted transactions with tag/order checks (Defect A regression).
+// Back-to-back II=1 accepts (10k+), random rsp stalls, and reset mid-stream.
 `default_nettype none
 
 module weight_unit_b2b_tb #(
@@ -6,18 +6,19 @@ module weight_unit_b2b_tb #(
     parameter int DEPTH = 2048,
     parameter int ADDR_W = 11,
     parameter int ACT_W = 8,
-    parameter int N_TXN = 8,
+    parameter int N_TXN = 10000,
     parameter int SEED = 71,
     parameter int RSP_LAT = 4
 ) (
     input logic clk
 );
     localparam int LAST_ADDR = DEPTH - P;
+    localparam int TAG_W = 8;
 
     logic rst_n;
     logic req_valid, req_ready;
     logic [ADDR_W-1:0] req_addr;
-    logic [7:0] req_tag;
+    logic [TAG_W-1:0] req_tag;
     logic signed [ACT_W-1:0] req_act_op;
     logic signed [ACT_W*P-1:0] req_act_ip;
     logic req_first, req_last;
@@ -25,7 +26,7 @@ module weight_unit_b2b_tb #(
     logic rsp_valid, rsp_ready;
     logic signed [31:0] rsp_partial_ip;
     logic signed [32*P-1:0] rsp_partial_op;
-    logic [7:0] rsp_tag;
+    logic [TAG_W-1:0] rsp_tag;
     logic rsp_error;
 
     weight_unit_p #(
@@ -74,7 +75,16 @@ module weight_unit_b2b_tb #(
         lcg = s * 32'h41C64E6D + 32'h00003039;
     endfunction
 
+    typedef struct packed {
+        logic [TAG_W-1:0]     tag;
+        logic signed [32*P-1:0] exp_op;
+    } qentry_t;
+
+    localparam int QCAP = 16384;
+    qentry_t queue [0:QCAP-1];
+    int q_head, q_tail, q_count;
     int bad;
+    int issued;
     logic [31:0] rng;
 
     task automatic reset_all;
@@ -82,7 +92,11 @@ module weight_unit_b2b_tb #(
             rst_n = 0;
             req_valid = 0;
             rsp_ready = 1;
+            q_head = 0;
+            q_tail = 0;
+            q_count = 0;
             bad = 0;
+            issued = 0;
             rng = SEED;
             repeat (4) @(posedge clk);
             rst_n = 1;
@@ -90,87 +104,161 @@ module weight_unit_b2b_tb #(
         end
     endtask
 
-    task automatic one_txn(
-        input logic [ADDR_W-1:0] addr,
-        input logic [7:0] tag,
-        input logic signed [ACT_W-1:0] act,
-        input logic first,
-        input logic last,
-        input bit random_stalls
-    );
-        logic signed [32*P-1:0] exp_op;
-        integer guard;
+    task automatic rsp_drain;
+        qentry_t e;
         begin
-            exp_op = ref_op(addr, act);
-            req_addr = addr;
-            req_tag = tag;
-            req_act_op = act;
-            req_act_ip = '0;
-            req_first = first;
-            req_last = last;
-            req_valid = 1'b1;
-            if (random_stalls) begin
-                while (!req_ready) begin
-                    rng = lcg(rng);
-                    rsp_ready = rng[0] | rng[2];
-                    @(posedge clk);
-                end
-            end else begin
-                while (!req_ready)
-                    @(posedge clk);
-            end
-            @(posedge clk);
-            req_valid = 1'b0;
-            guard = 0;
-            while (guard < RSP_LAT + 16) begin
-                rng = lcg(rng);
-                rsp_ready = random_stalls ? (rng[0] | rng[2]) : 1'b1;
-                if (random_stalls && rng[1])
-                    req_valid = 1'b0;
-                @(posedge clk);
-                if (rsp_valid && rsp_ready) begin
-                    if (rsp_tag !== tag)
-                        bad = bad + 1;
-                    if (rsp_error)
-                        bad = bad + 1;
-                    else if (rsp_partial_op !== exp_op)
-                        bad = bad + 1;
+            if (rsp_valid && rsp_ready) begin
+                if (q_count == 0) begin
+                    bad = bad + 1;
                     return;
                 end
-                guard = guard + 1;
+                e = queue[q_head];
+                q_head = (q_head + 1) % QCAP;
+                q_count = q_count - 1;
+                if (rsp_tag !== e.tag)
+                    bad = bad + 1;
+                if (rsp_error)
+                    bad = bad + 1;
+                else if (rsp_partial_op !== e.exp_op)
+                    bad = bad + 1;
             end
-            bad = bad + 1;
         end
     endtask
 
-    task automatic run_stream(input bit random_stalls);
-        integer i;
-        logic [ADDR_W-1:0] addr;
-        logic [7:0] tag;
-        logic signed [ACT_W-1:0] act;
+    task automatic run_full_ready_stream;
+        int i;
+        int guard;
         begin
+            rsp_ready = 1'b1;
+            req_valid = 1'b1;
             for (i = 0; i < N_TXN; i = i + 1) begin
                 rng = lcg(rng);
-                addr = (16 * i + 3) % (LAST_ADDR + 1);
-                tag = 8'(i) ^ 8'hC3;
-                act = $signed(rng[ACT_W-1:0]);
-                one_txn(addr, tag, act, (i == 0), (i == N_TXN - 1), random_stalls);
+                req_addr = (16 * i + 3) % (LAST_ADDR + 1);
+                req_tag = 8'(i) ^ 8'hC3;
+                req_act_op = $signed(rng[ACT_W-1:0]);
+                req_act_ip = '0;
+                req_first = (i == 0);
+                req_last = (i == N_TXN - 1);
+                @(posedge clk);
+                if (req_ready) begin
+                    if (q_count >= QCAP) begin
+                        bad = bad + 1;
+                        $fatal(1);
+                    end
+                    queue[q_tail].tag = req_tag;
+                    queue[q_tail].exp_op = ref_op(req_addr, req_act_op);
+                    q_tail = (q_tail + 1) % QCAP;
+                    q_count = q_count + 1;
+                    issued = issued + 1;
+                end else begin
+                    bad = bad + 1;
+                end
+                rsp_drain;
+            end
+            req_valid = 1'b0;
+            guard = 0;
+            while ((q_count > 0 || rsp_valid) && guard < N_TXN * 2) begin
+                @(posedge clk);
+                rsp_drain;
+                guard = guard + 1;
+            end
+            if (issued != N_TXN || q_count != 0)
+                bad = bad + 1;
+        end
+    endtask
+
+    task automatic run_stall_stream;
+        int i;
+        int guard;
+        begin
+            guard = 0;
+            req_valid = 1'b0;
+            for (i = 0; i < N_TXN; i = i + 1) begin
+                rng = lcg(rng);
+                rsp_ready = rng[0] | rng[2];
+                req_valid = 1'b1;
+                req_addr = rng[ADDR_W+1:2] % (LAST_ADDR + 1);
+                req_tag = rng[15:8];
+                req_act_op = $signed(rng[23:16]);
+                req_act_ip = '0;
+                req_first = rng[24];
+                req_last = rng[25];
+                @(posedge clk);
+                if (req_ready) begin
+                    queue[q_tail].tag = req_tag;
+                    queue[q_tail].exp_op = ref_op(req_addr, req_act_op);
+                    q_tail = (q_tail + 1) % QCAP;
+                    q_count = q_count + 1;
+                    issued = issued + 1;
+                end
+                rsp_drain;
+            end
+            req_valid = 1'b0;
+            rsp_ready = 1'b1;
+            guard = 0;
+            while ((q_count > 0 || rsp_valid) && guard < N_TXN * 2) begin
+                @(posedge clk);
+                rsp_drain;
+                guard = guard + 1;
+            end
+        end
+    endtask
+
+    task automatic run_reset_recovery;
+        int i;
+        begin
+            rsp_ready = 1'b1;
+            req_valid = 1'b1;
+            for (i = 0; i < 16; i = i + 1) begin
+                req_addr = i;
+                req_tag = 8'(i);
+                req_act_op = 8'(i);
+                @(posedge clk);
+            end
+            rst_n = 1'b0;
+            req_valid = 1'b0;
+            @(posedge clk);
+            rst_n = 1'b1;
+            q_head = 0;
+            q_tail = 0;
+            q_count = 0;
+            issued = 0;
+            repeat (4) @(posedge clk);
+            if (rsp_valid)
+                bad = bad + 1;
+            req_valid = 1'b1;
+            req_addr = 77;
+            req_tag = 8'h77;
+            req_act_op = -3;
+            @(posedge clk);
+            while (!req_ready)
+                @(posedge clk);
+            queue[q_tail].tag = req_tag;
+            queue[q_tail].exp_op = ref_op(req_addr, req_act_op);
+            q_tail = (q_tail + 1) % QCAP;
+            q_count = q_count + 1;
+            req_valid = 1'b0;
+            repeat (RSP_LAT + 4) begin
+                @(posedge clk);
+                rsp_drain;
             end
         end
     endtask
 
     initial begin
         reset_all();
-        run_stream(1'b0);
+        run_full_ready_stream();
         reset_all();
         rng = SEED ^ 32'hA55A5AA5;
-        run_stream(1'b1);
+        run_stall_stream();
+        reset_all();
+        run_reset_recovery();
 
         if (bad != 0) begin
-            $display("FAIL b2b P=%0d errors=%0d", P, bad);
+            $display("FAIL b2b P=%0d bad=%0d issued=%0d", P, bad, issued);
             $fatal(1);
         end
-        $display("PASS b2b P=%0d n_txn=%0d seed=%0d", P, N_TXN, SEED);
+        $display("PASS b2b P=%0d n_txn=%0d seed=%0d II1", P, N_TXN, SEED);
         $finish(0);
     end
 endmodule

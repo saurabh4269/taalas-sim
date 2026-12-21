@@ -144,7 +144,14 @@ def run_smoke(p: int, act_w: int, schedule_ip: int, seed: int, n_random: int) ->
     _run_tb("weight_unit_smoke_tb", sv, defs, SIM / "weight_unit_smoke_harness.cpp")
 
 
-def run_b2b_burst() -> None:
+def run_unit_static_check() -> None:
+    script = ROOT / "fpga" / "p_storage" / "check_weight_unit_p.sh"
+    if not script.is_file() or shutil.which("verilator") is None:
+        return
+    subprocess.run(["bash", str(script)], cwd=ROOT, check=True)
+
+
+def run_b2b_burst(*, n_txn: int = 256) -> None:
     sv = [
         SIM / "weight_unit_b2b_tb.sv",
         RTL / "weight_storage_mem_p.sv",
@@ -154,7 +161,12 @@ def run_b2b_burst() -> None:
     _run_tb(
         "weight_unit_b2b_tb",
         sv,
-        [f"-GP=8", f"-GDEPTH={DEPTH}", f"-GADDR_W={ADDR_W}"],
+        [
+            f"-GP=8",
+            f"-GDEPTH={DEPTH}",
+            f"-GADDR_W={ADDR_W}",
+            f"-GN_TXN={n_txn}",
+        ],
         SIM / "weight_unit_b2b_harness.cpp",
     )
 
@@ -410,7 +422,8 @@ def main() -> None:
     n_random = N_RANDOM_FULL if full else N_RANDOM_QUICK
 
     run_defect_demo()
-    run_b2b_burst()
+    run_unit_static_check()
+    run_b2b_burst(n_txn=N_RANDOM_FULL if full else 256)
     run_matched_ooc_equivalence_p8()
     run_free_nonzero_p8()
     lint_ooc_families(8)

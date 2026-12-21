@@ -43,11 +43,7 @@ module weight_unit_p #(
 
     logic advance;
     assign advance = rst_n && (!rsp_valid || rsp_ready);
-
-    // One in-flight transaction until its response handshake completes.
-    logic [1:0] inflight;
-    wire txn_complete = advance && rsp_valid && rsp_ready;
-    assign req_ready = rst_n && advance && !fatal_error && (inflight == 2'd0);
+    assign req_ready = rst_n && advance && !fatal_error;
 
     function automatic logic addr_legal(input logic [ADDR_W-1:0] base);
         addr_legal = (base <= LAST_ADDR[ADDR_W-1:0]);
@@ -63,24 +59,35 @@ module weight_unit_p #(
         end
     endfunction
 
-    logic [1:0]                     hold_cnt;
-    logic [ADDR_W-1:0]            rom_base;
-    wire                          rd_done = hold_cnt == 2'd1;
-    logic [TAG_W-1:0]             rd_tag;
-    logic                         rd_first;
-    logic                         rd_last;
-    logic                         rd_err;
-    logic signed [ACT_W-1:0]      rd_act_op;
-    logic signed [ACT_W*P-1:0]    rd_act_ip;
+    typedef struct packed {
+        logic                    v;
+        logic                    req_err;
+        logic [ADDR_W-1:0]       base;
+        logic [TAG_W-1:0]        tag;
+        logic                    first;
+        logic                    last;
+        logic signed [ACT_W-1:0]     act_op;
+        logic signed [ACT_W*P-1:0]   act_ip;
+    } rom_meta_t;
 
-    logic                         rd_done_d;
-    logic                         rd_done_d2;
-    logic                         rd_err_d;
-    logic [2*P-1:0]               trit_pack;
-    logic [2*P-1:0]               trit_aligned;
+    typedef struct packed {
+        logic                    v;
+        logic                    req_err;
+        logic [TAG_W-1:0]        tag;
+        logic                    first;
+        logic                    last;
+        logic signed [ACT_W-1:0]     act_op;
+        logic signed [ACT_W*P-1:0]   act_ip;
+        logic [2*P-1:0]          trits;
+    } mac_meta_t;
 
-  wire rom_hold = hold_cnt != 2'd0;
-    wire [ADDR_W-1:0] rom_addr = rom_hold && !rd_err ? rom_base : '0;
+    rom_meta_t rom_s0, rom_s1;
+    mac_meta_t dly_b;
+
+    wire [ADDR_W-1:0] rom_addr =
+        rom_s1.v && !rom_s1.req_err ? rom_s1.base :
+        rom_s0.v && !rom_s0.req_err ? rom_s0.base : '0;
+    logic [2*P-1:0]   trit_pack;
 
     generate
         if (STYLE == 0) begin : g_lut
@@ -126,59 +133,12 @@ module weight_unit_p #(
         end
     endgenerate
 
-    always_ff @(posedge clk) begin
-        if (!rst_n) begin
-            hold_cnt <= 2'd0;
-            inflight <= 2'd0;
-            rd_done_d <= 1'b0;
-            rd_done_d2 <= 1'b0;
-            trit_aligned <= '0;
-            diagnostic_error <= 1'b0;
-            fatal_error <= 1'b0;
-        end else if (advance) begin
-            rd_done_d <= rd_done;
-            rd_done_d2 <= rd_done_d;
-            rd_err_d <= rd_err;
-            if (rd_done)
-                trit_aligned <= trit_pack;
-            if (req_valid && req_ready)
-                inflight <= inflight + 2'd1;
-            else if (txn_complete && inflight != 2'd0)
-                inflight <= inflight - 2'd1;
-            if (req_valid && req_ready) begin
-                hold_cnt <= 2'd2;
-                rom_base <= req_addr;
-                rd_tag <= req_tag;
-                rd_first <= req_first;
-                rd_last <= req_last;
-                rd_act_op <= req_act_op;
-                rd_act_ip <= req_act_ip;
-                rd_err <= !addr_legal(req_addr);
-                if (!addr_legal(req_addr))
-                    diagnostic_error <= 1'b1;
-            end else if (hold_cnt != 2'd0)
-                hold_cnt <= hold_cnt - 2'd1;
-        end
-    end
-
     logic mac_out_valid;
     logic signed [OUT_W-1:0] mac_partial_ip;
     logic signed [OUT_W*P-1:0] mac_partial_op;
 
-    wire mac_in_valid = rd_done_d2 && !rd_err_d && !fatal_error;
-    wire mac_err_rsp = rd_done_d2 && rd_err_d;
-
-    logic [TAG_W-1:0]             out_tag;
-    logic                         out_first;
-    logic                         out_last;
-
-    always_ff @(posedge clk) begin
-        if (advance && rd_done_d) begin
-            out_tag <= rd_tag;
-            out_first <= rd_first;
-            out_last <= rd_last;
-        end
-    end
+    wire mac_in_valid = dly_b.v && !dly_b.req_err && !fatal_error;
+    wire mac_err_rsp  = dly_b.v && dly_b.req_err;
 
     ternary_mac_p #(
         .P(P), .ACT_W(ACT_W), .OUT_W(OUT_W), .SCHEDULE_IP(SCHEDULE_IP)
@@ -187,30 +147,88 @@ module weight_unit_p #(
         .rst_n(rst_n),
         .advance(advance),
         .in_valid(mac_in_valid),
-        .trit_pack(trit_aligned),
-        .act_op(rd_act_op),
-        .act_ip(rd_act_ip),
+        .trit_pack(dly_b.trits),
+        .act_op(dly_b.act_op),
+        .act_ip(dly_b.act_ip),
         .out_valid(mac_out_valid),
         .partial_sum_ip(mac_partial_ip),
         .partial_lane_op(mac_partial_op)
     );
 
+    mac_meta_t cap_after_rom;
+    mac_meta_t rsp_meta;
+
     always_ff @(posedge clk) begin
         if (!rst_n) begin
+            rom_s0.v <= 1'b0;
+            rom_s1.v <= 1'b0;
+            dly_b.v <= 1'b0;
+            cap_after_rom.v <= 1'b0;
+            rsp_meta.v <= 1'b0;
+            diagnostic_error <= 1'b0;
+            fatal_error <= 1'b0;
             rsp_valid <= 1'b0;
             rsp_error <= 1'b0;
+            rsp_error_code <= '0;
+            rsp_partial_ip <= '0;
+            rsp_partial_op <= '0;
+            rsp_trits <= '0;
+            rsp_tag <= '0;
+            rsp_first <= 1'b0;
+            rsp_last <= 1'b0;
         end else if (advance) begin
+            if (rom_s1.v) begin
+                cap_after_rom.v <= 1'b1;
+                cap_after_rom.req_err <= rom_s1.req_err;
+                cap_after_rom.tag <= rom_s1.tag;
+                cap_after_rom.first <= rom_s1.first;
+                cap_after_rom.last <= rom_s1.last;
+                cap_after_rom.act_op <= rom_s1.act_op;
+                cap_after_rom.act_ip <= rom_s1.act_ip;
+                cap_after_rom.trits <= trit_pack;
+            end else begin
+                cap_after_rom.v <= 1'b0;
+            end
+
+            rom_s1 <= rom_s0;
+            if (req_valid && req_ready) begin
+                rom_s0.v <= 1'b1;
+                rom_s0.base <= req_addr;
+                rom_s0.tag <= req_tag;
+                rom_s0.first <= req_first;
+                rom_s0.last <= req_last;
+                rom_s0.act_op <= req_act_op;
+                rom_s0.act_ip <= req_act_ip;
+                rom_s0.req_err <= !addr_legal(req_addr);
+                if (!addr_legal(req_addr))
+                    diagnostic_error <= 1'b1;
+            end else begin
+                rom_s0.v <= 1'b0;
+            end
+
+            dly_b <= cap_after_rom;
+
+            if (mac_in_valid)
+                rsp_meta <= dly_b;
+
+            if (dly_b.v && !dly_b.req_err && trit_fatal(dly_b.trits))
+                fatal_error <= 1'b1;
+
             rsp_valid <= mac_out_valid || mac_err_rsp;
-            rsp_tag <= out_tag;
-            rsp_first <= out_first;
-            rsp_last <= out_last;
-            rsp_trits <= trit_aligned;
             if (mac_err_rsp) begin
+                rsp_tag <= dly_b.tag;
+                rsp_first <= dly_b.first;
+                rsp_last <= dly_b.last;
+                rsp_trits <= dly_b.trits;
                 rsp_error <= 1'b1;
                 rsp_error_code <= ERR_ADDR_ILLEGAL;
                 rsp_partial_ip <= '0;
                 rsp_partial_op <= '0;
             end else if (mac_out_valid) begin
+                rsp_tag <= rsp_meta.tag;
+                rsp_first <= rsp_meta.first;
+                rsp_last <= rsp_meta.last;
+                rsp_trits <= rsp_meta.trits;
                 rsp_error <= 1'b0;
                 rsp_error_code <= '0;
                 rsp_partial_ip <= mac_partial_ip;
@@ -222,11 +240,6 @@ module weight_unit_p #(
                 rsp_partial_op <= '0;
             end
         end
-    end
-
-    always_ff @(posedge clk) begin
-        if (advance && rd_done_d2 && !rd_err_d && trit_fatal(trit_aligned))
-            fatal_error <= 1'b1;
     end
 endmodule
 
