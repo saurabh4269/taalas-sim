@@ -33,9 +33,18 @@ S0_IMAGE_ID=${S0_IMAGE_ID:-M0}
 S0_PARTITION=${S0_PARTITION:-development}
 S0_EXPERIMENT_ID=${S0_EXPERIMENT_ID:-E01}
 CLK_NS=${CLK_NS:-10}
-# Prerequisite for WEIGHT_STORAGE_SLICE: first 2048 words of weights.hex.
-mkdir -p runs/fpga
-head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
+# Prerequisite for WEIGHT_STORAGE_SLICE: PILOT7 trits (matched six-family) or weights.hex macro 0.
+mkdir -p runs/fpga fpga/gen/p_storage
+if [ "${S0_IMAGE_ID:-}" = PILOT7 ] && [ -f fpga/gen/p_storage/pilot7_trits.hex ]; then
+  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
+elif [ -f fpga/gen/p_storage/pilot7_trits.hex ]; then
+  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
+elif [ -f fpga/gen/weights.hex ]; then
+  head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
+else
+  echo "missing pilot7_trits.hex and weights.hex; run fpga/p_storage/emit.py" >&2
+  exit 2
+fi
 ln -sfn "$ROOT/runs/fpga/weight_slice2048.hex" fpga/sim/weight_slice2048.hex
 # weight_storage_mem_p.sv uses `parameter string`, which the built-in Verilog
 # frontend rejects. Yosys >= 0.67 ships read_slang; older ones need the plugin.
@@ -43,7 +52,6 @@ READ_CMD="read_verilog -sv"
 if command -v yosys >/dev/null 2>&1 && yosys -q -p "help read_slang" >/dev/null 2>&1; then
   READ_CMD="read_slang"
 fi
-"$PYTHON" fpga/p_storage/emit.py
 source "$ROOT/env/eda.sh" 2>/dev/null || true
 # Preserve a caller CHIPDB (run_reset_queue.sh overrides to SBG484) so
 # sourcing env/openxc7.sh cannot silently switch back to FBG676.
@@ -64,6 +72,11 @@ FREQ_MHZ=$("$PYTHON" -c "print(1000.0/float('${CLK_NS%.*}'))")
 # shellcheck disable=SC2206
 P_LIST=($P_SWEEP)
 STYLE_LIST=(${STYLE_SWEEP:-lut dist bram const})
+EMIT_P_ARGS=()
+for _ep in "${P_LIST[@]}"; do
+  EMIT_P_ARGS+=(--p "$_ep")
+done
+"$PYTHON" fpga/p_storage/emit.py "${EMIT_P_ARGS[@]}"
 
 write_receipt() {
   local out=$1 style=$2 p=$3 synth_rc=$4 nextpnr_rc=$5
@@ -77,6 +90,10 @@ write_receipt() {
     extra+=(--failure-class memory_cap)
   fi
   receipt_dest=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import receipt_path; from pathlib import Path; print(receipt_path(Path('$ROOT'), p=$p, style='$style', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
+  FORCE_ARGS=()
+  if [ "${RECEIPT_FORCE_OVERWRITE:-0}" = 1 ]; then
+    FORCE_ARGS=(--force-overwrite)
+  fi
   "$PYTHON" fpga/p_storage/write_receipt.py \
     --out-dir "$out" \
     --dest "$receipt_dest" \
@@ -89,6 +106,7 @@ write_receipt() {
     --experiment-id "$S0_EXPERIMENT_ID" \
     --synth-exit "$synth_rc" \
     --nextpnr-exit "$nextpnr_rc" \
+    "${FORCE_ARGS[@]}" \
     "${extra[@]}"
 }
 

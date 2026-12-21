@@ -12,12 +12,13 @@ module weight_storage_aligned_p #(
     parameter int P = 1,
 `ifdef WEIGHT_STORAGE_SLICE
     parameter int DEPTH = 2048,
-    parameter int ADDR_W = 11,
+    parameter int ADDR_W = 11
 `else
     parameter int DEPTH = 655360,
-    parameter int ADDR_W = 20,
+    parameter int ADDR_W = 20
 `endif
 `ifndef WEIGHT_STORAGE_YOSYS_OOC
+    ,
     parameter string RAM_ATTR = "block"
 `endif
 ) (
@@ -83,12 +84,13 @@ module weight_storage_legacy_p #(
     parameter int P = 1,
 `ifdef WEIGHT_STORAGE_SLICE
     parameter int DEPTH = 2048,
-    parameter int ADDR_W = 11,
+    parameter int ADDR_W = 11
 `else
     parameter int DEPTH = 655360,
-    parameter int ADDR_W = 20,
+    parameter int ADDR_W = 20
 `endif
 `ifndef WEIGHT_STORAGE_YOSYS_OOC
+    ,
     parameter string ROM_STYLE = "distributed"
 `endif
 ) (

@@ -24,7 +24,7 @@ from fpga.p_storage.emit import (  # noqa: E402
     ooc_verilator_sources,
 )
 
-# -flatten + abc9 folds INIT leaves and prunes the matched OOC datapath (L-70, L-75).
+# -flatten + abc9 folds INIT leaves and prunes the matched OOC datapath (L-70, L-75, L-77).
 _LUT_LEAF_STYLES = {STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S}
 _LIVE_DATAPATH_STYLES = {STYLE_LOGIC, STYLE_DIST, STYLE_BRAM, STYLE_FREE}
 _NO_FLATTEN = _LUT_LEAF_STYLES | _LIVE_DATAPATH_STYLES
@@ -60,7 +60,13 @@ def _xilinx_lib_read_verilog() -> str:
 
 
 def _synth_defines(style: str) -> list[str]:
-    return list(ooc_verilator_defines(style))
+    defs = list(ooc_verilator_defines(style))
+    if style in _LUT_LEAF_STYLES:
+        if "-DWEIGHT_STORAGE_YOSYS_PRIM" not in defs:
+            defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
+    else:
+        defs = [d for d in defs if d != "-DWEIGHT_STORAGE_YOSYS_PRIM"]
+    return defs
 
 
 def _read_frontend(style: str, read_cmd: str) -> str:
