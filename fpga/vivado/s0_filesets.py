@@ -3,8 +3,11 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
+
+from fpga.box_queue.clock_manifest import target_mhz_from_period_ns
 
 ROOT = Path(__file__).resolve().parents[2]
 RTL = ROOT / "fpga" / "rtl"
@@ -27,7 +30,7 @@ WRONG_PART_FBG676 = "xc7a200tfbg676-1"
 STORAGE_TO_EMIT_STYLE: dict[str, str] = {
     "INIT-P": "lut",
     "INIT-S": "init_s",
-    "LOGIC": "const",
+    "LOGIC": "logic_inferred",
     "LUTRAM": "dist",
     "BRAM": "bram",
     "FREE": "free",
@@ -97,11 +100,29 @@ def bringup_sources(*, build_id: str = "32'h2026_1213") -> dict[str, Any]:
     }
 
 
+def _clock_constraints(period_ns: float = 10.0) -> dict[str, Any]:
+    template = CONSTRAINTS / "p_storage_ooc.xdc"
+    meta = {
+        "period_ns": float(period_ns),
+        "target_mhz": target_mhz_from_period_ns(period_ns),
+        "template_path": str(template.resolve()),
+        "template_sha256": None,
+        "resolved_period_ns": None,
+        "resolved_target_mhz": None,
+    }
+    if template.is_file():
+        meta["template_sha256"] = hashlib.sha256(template.read_bytes()).hexdigest()
+        meta["resolved_period_ns"] = meta["period_ns"]
+        meta["resolved_target_mhz"] = meta["target_mhz"]
+    return meta
+
+
 def p_storage_ooc_sources(
     storage_or_style: str,
     p: int,
     *,
     part: str = PRIMARY_PART,
+    period_ns: float = 10.0,
 ) -> dict[str, Any]:
     """OOC P-storage macro after fpga/p_storage/emit.py has run.
 
@@ -130,6 +151,7 @@ def p_storage_ooc_sources(
             "sources_verilog": _assert_allowed(vlist),
             "include_dirs": [str(RTL.resolve()), str(P_GEN.resolve())],
             "constraints": [str((CONSTRAINTS / "p_storage_ooc.xdc").resolve())],
+            "clock_constraints": _clock_constraints(period_ns),
             "verilog_defines": defines,
             "generics": {},
             "emit_style": style_key,
@@ -137,7 +159,7 @@ def p_storage_ooc_sources(
             "read_parallelism_p": p,
         }
 
-    if style_key not in ("lut", "dist", "bram", "const", "init_s"):
+    if style_key not in ("lut", "dist", "bram", "const", "init_s", "logic_inferred"):
         raise ValueError(f"unknown storage or emit style {storage_or_style!r}")
 
     storage_realization = key if key in STORAGE_TO_EMIT_STYLE else None
@@ -147,9 +169,6 @@ def p_storage_ooc_sources(
 
     top = f"p_storage_{style_key}_P{p}"
     gen_top = P_GEN / f"top_{style_key}_P{p}.sv"
-    if style_key == "init_s":
-        gen_top = P_GEN / f"top_lut_P{p}.sv"
-        top = f"p_storage_lut_P{p}"
 
     defines = ["WEIGHT_STORAGE_SLICE"]
     vlist: list[Path] = [
@@ -158,15 +177,19 @@ def p_storage_ooc_sources(
         RTL / "weight_unit_p.sv",
         RTL / "weight_storage_mem_p.sv",
     ]
-    if style_key == "lut" or style_key == "init_s":
-        defines.append("WEIGHT_STORAGE_USE_GEN_LUT" if style_key == "lut" else "WEIGHT_STORAGE_USE_GEN_INIT_S")
-        read_sv = (
-            P_GEN / f"weight_lut_read_P{p}.sv"
-            if style_key == "lut"
-            else P_GEN / f"weight_init_s_read_P{p}.sv"  # trit + word reader modules
-        )
-        vlist.append(read_sv)
-    vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
+    if style_key == "lut":
+        defines.append("WEIGHT_STORAGE_USE_GEN_LUT")
+        vlist.append(P_GEN / f"weight_lut_read_P{p}.sv")
+        vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
+    elif style_key == "init_s":
+        defines.append("WEIGHT_STORAGE_USE_GEN_INIT_S")
+        vlist.append(P_GEN / f"weight_init_s_read_P{p}.sv")
+        vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
+    elif style_key == "logic_inferred":
+        defines.append("WEIGHT_STORAGE_USE_GEN_LOGIC")
+        vlist.extend([P_GEN / f"weight_logic_inferred_P{p}.sv", gen_top])
+    else:
+        vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     word_hex = P_GEN / f"weight_words_P{p}.hex"
     if word_hex.is_file():
         hdr = P_GEN / "word_hex.svh"
@@ -181,6 +204,7 @@ def p_storage_ooc_sources(
         "sources_verilog": _assert_allowed(vlist),
         "include_dirs": [str(RTL.resolve()), str(P_GEN.resolve())],
         "constraints": [str((CONSTRAINTS / "p_storage_ooc.xdc").resolve())],
+        "clock_constraints": _clock_constraints(period_ns),
         "verilog_defines": defines,
         "generics": {},
         "emit_style": style_key,
@@ -202,8 +226,14 @@ def validate_fileset(doc: dict[str, Any]) -> None:
                 base = Path(str(raw)).name
                 if base in FORBIDDEN_SOURCE_BASENAMES:
                     raise ValueError(f"behavioral ROM in fileset: {raw}")
-    if doc.get("storage_realization") == "LOGIC" and doc.get("emit_style") == "lut":
-        raise ValueError("LOGIC treatment must not use generated LUT INIT macro")
+    if doc.get("storage_realization") == "LOGIC" and doc.get("emit_style") in ("lut", "const"):
+        raise ValueError("LOGIC treatment must not use INIT LUT macro or const-fold closure")
+    if doc.get("storage_realization") == "INIT-S" and doc.get("top", "").startswith("p_storage_lut_"):
+        raise ValueError("INIT-S treatment must not reuse INIT-P top module name")
+    if "clock_constraints" in doc:
+        clocks = doc.get("clock_constraints") or {}
+        if clocks.get("resolved_target_mhz") is None or clocks.get("resolved_period_ns") is None:
+            raise ValueError("clock_constraints must include resolved period and target MHz")
     if doc.get("top") == "chip_top_nexys_video":
         names = {Path(p).name for p in doc.get("sources_verilog", [])}
         if "weight_rom_mem.sv" in names:
