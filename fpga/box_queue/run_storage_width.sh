@@ -33,19 +33,7 @@ S0_IMAGE_ID=${S0_IMAGE_ID:-M0}
 S0_PARTITION=${S0_PARTITION:-development}
 S0_EXPERIMENT_ID=${S0_EXPERIMENT_ID:-E01}
 CLK_NS=${CLK_NS:-10}
-# Prerequisite for WEIGHT_STORAGE_SLICE: PILOT7 trits (matched six-family) or weights.hex macro 0.
 mkdir -p runs/fpga fpga/gen/p_storage
-if [ "${S0_IMAGE_ID:-}" = PILOT7 ] && [ -f fpga/gen/p_storage/pilot7_trits.hex ]; then
-  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
-elif [ -f fpga/gen/p_storage/pilot7_trits.hex ]; then
-  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
-elif [ -f fpga/gen/weights.hex ]; then
-  head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
-else
-  echo "missing pilot7_trits.hex and weights.hex; run fpga/p_storage/emit.py" >&2
-  exit 2
-fi
-ln -sfn "$ROOT/runs/fpga/weight_slice2048.hex" fpga/sim/weight_slice2048.hex
 # weight_storage_mem_p.sv uses `parameter string`, which the built-in Verilog
 # frontend rejects. Yosys >= 0.67 ships read_slang; older ones need the plugin.
 READ_CMD="read_verilog -sv"
@@ -77,6 +65,18 @@ for _ep in "${P_LIST[@]}"; do
   EMIT_P_ARGS+=(--p "$_ep")
 done
 "$PYTHON" fpga/p_storage/emit.py "${EMIT_P_ARGS[@]}"
+# Prerequisite for WEIGHT_STORAGE_SLICE: PILOT7 trits (matched six-family) or weights.hex macro 0.
+if [ "${S0_IMAGE_ID:-}" = PILOT7 ] && [ -f fpga/gen/p_storage/pilot7_trits.hex ]; then
+  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
+elif [ -f fpga/gen/p_storage/pilot7_trits.hex ]; then
+  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
+elif [ -f fpga/gen/weights.hex ]; then
+  head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
+else
+  echo "missing pilot7_trits.hex and weights.hex after emit.py" >&2
+  exit 2
+fi
+ln -sfn "$ROOT/runs/fpga/weight_slice2048.hex" fpga/sim/weight_slice2048.hex
 
 write_receipt() {
   local out=$1 style=$2 p=$3 synth_rc=$4 nextpnr_rc=$5
