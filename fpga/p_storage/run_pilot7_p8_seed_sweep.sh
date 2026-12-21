@@ -2,10 +2,23 @@
 # Matched six-family PILOT7 OOC at P=8 on XC7A200T-1SBG484C (openXC7).
 # Usage: IMPLEMENTATION_SEED=7 fpga/p_storage/run_pilot7_p8_seed_sweep.sh
 # Or:    SEEDS="7 13 29" fpga/p_storage/run_pilot7_p8_seed_sweep.sh
+# Replay only with an explicit: --allow-overwrite
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 PYTHON=${PYTHON:-python3}
+
+ALLOW_OVERWRITE=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --allow-overwrite) ALLOW_OVERWRITE=1; shift ;;
+    -h|--help)
+      echo "Usage: $0 [--allow-overwrite]  (env: SEEDS, IMPLEMENTATION_SEED, IMPLEMENTATION_ATTEMPT)" >&2
+      exit 0
+      ;;
+    *) echo "unknown argument: $1 (only --allow-overwrite is accepted)" >&2; exit 2 ;;
+  esac
+done
 
 if [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
@@ -29,7 +42,11 @@ export S0_PARTITION="${S0_PARTITION:-development}"
 export S0_EXPERIMENT_ID=E01
 export CLK_NS=10
 export IMPLEMENTATION_ATTEMPT="${IMPLEMENTATION_ATTEMPT:-pilot7_p8_main}"
-export RECEIPT_FORCE_OVERWRITE=1
+if [ "$ALLOW_OVERWRITE" = 1 ]; then
+  export RECEIPT_FORCE_OVERWRITE=1
+else
+  unset RECEIPT_FORCE_OVERWRITE
+fi
 MEMCAP_KIB=${MEMCAP_KIB:-9437184}
 export MEMCAP_KIB
 
