@@ -139,6 +139,12 @@ for P in "${P_LIST[@]}"; do
       write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC"
       continue
     fi
+    if ! "$PYTHON" fpga/p_storage/verify_ooc_datapath.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json"; then
+      echo "OOC datapath gate failed for ${TAG}" >&2
+      YRC=1
+      write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC" --failure-class datapath_pruned
+      continue
+    fi
     if [ "$STYLE" = init_p ] || [ "$STYLE" = init_s ] || [ "$STYLE" = lut ]; then
       if ! "$PYTHON" fpga/p_storage/verify_ooc_init.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json"; then
         echo "INIT decode gate failed for ${TAG}" >&2

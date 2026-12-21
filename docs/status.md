@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (Codex P0 #4 protocol v2: Yosys task packing, multi-token combinatorial AXI feed, GENID/`argmax_vec_last`, Nexys `UART_CPB`, perf counter hooks — **simulated** `fpga/test_protocol_v2_uart.py` physical `uart_tx` lengths 1/2/8/32 + `n_gen=1`; ADR-073 L-74; cloud Yosys 0.33 `taalas_protocol_v2` elab **unverified** on box 0.72; Codex P0 #5 `eval/experiment_integrity.py` ADR-072 L-73; PILOT7 matched OOC ADR-071 L-72; INIT-P/S **nextpnr_routed** ADR-070; PR #61 UART CI ADR-068; box **unverified** from cloud; see [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).**
+**Last updated: 2026-12-21 (PR #69 Codex P0 #4 protocol v2 Yosys/UART — **simulated** `fpga/test_protocol_v2_uart.py` uart_tx lengths 1/2/8/32 + `n_gen=1`; ADR-075 L-76; cloud Yosys 0.33 `taalas_protocol_v2` elab, box 0.72 **unverified**; merge `main` @24bcf55: #68 P0 #1 II=1 ADR-073 L-74; #64 datapath gate ADR-074 L-75; #66 P0 #5 ADR-072 L-73; #65 matched OOC ADR-071 L-72; INIT-P/S **nextpnr_routed** ADR-070; box **unverified** from cloud; see [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).**
 
 ## Box resets, 6 Dec 2026, and the lost FBG676 route
 
