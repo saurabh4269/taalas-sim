@@ -1,1 +1,1 @@
-"""Track C — matched FPGA storage study (analysis freeze, fixture figures)."""
+"""Track C — matched FPGA storage study (receipt gates, predictive model, FCCM figures)."""

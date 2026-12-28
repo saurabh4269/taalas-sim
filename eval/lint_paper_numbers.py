@@ -124,7 +124,11 @@ def lint_file(path: Path) -> list[str]:
 
 
 def main() -> int:
-    paths = sorted(PAPER.glob("*.tex")) + sorted((PAPER / "sections").glob("*.tex"))
+    paths = (
+        sorted(PAPER.glob("*.tex"))
+        + sorted((PAPER / "sections").glob("*.tex"))
+        + sorted((PAPER / "track_c").glob("*.tex"))
+    )
     if not paths:
         print("no paper tex files", file=sys.stderr)
         return 1
