@@ -1,0 +1,53 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "series_id": "openxc7_sbg484_p_sweep",
+  "experiment_id": "E01",
+  "configuration_id": "T2_OP_init_p_P8",
+  "attempt_id": "T2_OP_init_p_P8::seed7::test",
+  "exit_code": 0,
+  "timing_met": true,
+  "failure_class": null,
+  "partition": "calibration",
+  "image_id": "T2",
+  "storage_style": "init_p",
+  "read_parallelism_p": 8,
+  "macro_trits": 2048,
+  "device": "xc7a200t-sbg484-1",
+  "synth_completed": true,
+  "pack_completed": true,
+  "route_completed": true,
+  "route_legal": true,
+  "clock": {"period_ns": 10.0, "target_mhz": 100.0},
+  "synthesis_manifest": {"sha256": "abc", "path": "synthesis_manifest.json"},
+  "resources": {
+    "slice_lutx": 400,
+    "routed_fmax_mhz": 190.0,
+    "routed_fmax_mhz_label": "nextpnr_timed",
+    "yosys_synth_cells": {
+      "cells_by_type": {"LUT6_2": 64, "LUT6": 200, "FDRE": 80},
+      "cells_by_type_label": "measured_eda"
+    },
+    "routed_physical_bels": {
+      "label": "measured_eda",
+      "slice_lutx": 400,
+      "slice_ffx": 80,
+      "ramb18e1": 0,
+      "ramb36e1": 0,
+      "occupied_lut_positions": 350
+    },
+    "critical_path_breakdown": {
+      "label": "measured_eda",
+      "routing_share_pct": 60.0,
+      "logic_delay_ns": 1.2,
+      "routing_delay_ns": 2.0,
+      "endpoint": "u_unit.mac/routing_net"
+    },
+    "cells_by_type": {"LUT6_2": 64, "LUT6": 200, "FDRE": 80}
+  },
+  "tools": {
+    "yosys": {"version": "Yosys", "path": "/usr/bin/yosys", "sha256": "deadbeef"},
+    "nextpnr_xilinx": {"version": "nextpnr", "path": "/usr/bin/nextpnr-xilinx", "sha256": "cafe"}
+  },
+  "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "configuration_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

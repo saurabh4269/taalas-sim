@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (Post-ADR-081 PILOT7 **30-point** openXC7 OOC sweep `pilot7_clean_v1` at P∈{4,8,16,32,64}, seed **7**, `development` partition, `fit_eligible=false` on FREE only; routed fmax **nextpnr-timed**; `synthesis_manifest`, `routed_physical_bels`, `critical_path_breakdown` on all receipts; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (`pilot7_clean_v1`: seed **7** width grid **30/30** at P∈{4,8,16,32,64}; seeds **13**/**29** at P∈{8,16,32} **36/36** — all **measured_eda** **nextpnr-timed**, `S0_PARTITION=development`; Track C ADR-082 L-85 **simulated** on `main`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -20,7 +20,32 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 
 | 32 | 184.98 MHz | 165.43 MHz | 170.33 MHz | 178.89 MHz | 180.86 MHz | 173.64 MHz |
 | 64 | 131.84 MHz | 122.90 MHz | 122.00 MHz | 108.18 MHz | 137.99 MHz | 133.92 MHz |
 
-Prior attempts (`pilot7_c6`, `pilot7_ramgate`) remain for history; this sweep is the canonical post-ADR-081 width grid at seed 7.
+## PILOT7 P∈{8,16,32} clean OOC replication (seeds 13 and 29, attempt `pilot7_clean_v1`)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `/home/ubuntu/taalas-research/yosys-nix`, `xc7a200tsbg484.bin`, 16 GiB swapfile). Driver: `SEEDS="13 29" PARALLEL_JOBS=2 fpga/p_storage/run_pilot7_clean_v1_sweep.sh` on `main` `e196bbb` (ADR-078 clock ns + provenance, ADR-079 physical BEL census, ADR-080 RAM primitive gate, ADR-081 `weight_unit_p` **rom_s2** streaming). Receipts: `results/p_storage_P{8,16,32}_{family}_s{13,29}_pilot7_clean_v1.json`. All **36** points: `verify_ooc_datapath.py` pass, INIT-P/S `verify_ooc_init.py` pass, `wire_overuse == 0`, `synthesis_manifest`, `routed_physical_bels`, `critical_path_breakdown`, real block/distributed RAM primitives where required. Routed fmax is **nextpnr-timed** on `u_unit.clk` (100 MHz OOC, `CLK_NS=10`), not board-measured. `SLICE_LUTX` and Yosys RAM counts are **identical across seeds 13 and 29** (placement seed only); fmax varies between seeds. FREE routes with `fit_eligible: false` (`pilot7_free_timing_unverified`, ADR-072).
+
+| P | Family | fmax MHz (seed 13 / 29), nextpnr-timed | `SLICE_LUTX` (both seeds) | RAM primitives |
+|---:|---|---:|---:|---|
+| 8 | INIT-P | 202.47 / 198.41 | 1499 | 0 |
+| 8 | INIT-S | 202.68 / 220.41 | 1307 | 0 |
+| 8 | LOGIC | 213.72 / 203.87 | 1329 | 0 |
+| 8 | LUTRAM | 219.54 / 244.44 | 1210 | 24× distributed (`RAM*`) |
+| 8 | BRAM | 221.34 / 228.36 | 1101 | 1× `RAMB18E1` |
+| 8 | FREE | 243.01 / 210.17 | 1122 | 0 |
+| 16 | INIT-P | 184.84 / 199.72 | 2452 | 0 |
+| 16 | INIT-S | 217.86 / 182.92 | 2324 | 0 |
+| 16 | LOGIC | 194.48 / 220.46 | 2380 | 0 |
+| 16 | LUTRAM | 184.95 / 206.78 | 2154 | 22× distributed (`RAM*`) |
+| 16 | BRAM | 196.77 / 211.86 | 2037 | 1× `RAMB18E1` |
+| 16 | FREE | 206.06 / 204.04 | 2058 | 0 |
+| 32 | INIT-P | 167.45 / 176.87 | 4579 | 0 |
+| 32 | INIT-S | 172.56 / 193.69 | 4323 | 0 |
+| 32 | LOGIC | 180.83 / 161.81 | 4323 | 0 |
+| 32 | LUTRAM | 164.53 / 188.57 | 3986 | 22× distributed (`RAM*`) |
+| 32 | BRAM | 160.98 / 163.61 | 3901 | 1× `RAMB36E1` |
+| 32 | FREE | 178.51 / 166.25 | 3922 | 0 |
+
+Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Seed **7** full width grid: table above (`P=4` and `P=64` only on seed 7).
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 
