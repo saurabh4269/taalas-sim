@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load taalas-experiment-v2 receipts for Track C; reject non-fit_eligible rows."""
+"""Load taalas-experiment-v2 receipts for Track C with partition gates."""
 
 from __future__ import annotations
 
@@ -10,28 +10,76 @@ from typing import Any
 from eval.experiment_integrity import apply_integrity_fields, fit_eligibility
 from eval.receipts import SCHEMA_V2, load_receipt
 from eval.track_c.matrix import frozen_matrix
+from eval.track_c.receipt_gate import (
+    blind_validation_eligible,
+    calibration_fit_eligible,
+    post_adr081_verified,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
 
 
-def load_receipt_strict(path: Path) -> dict[str, Any]:
+def _iter_receipt_paths(directory: Path) -> list[Path]:
+    return sorted(directory.glob("p_storage_P*_*.json")) + sorted(
+        directory.glob("*_OP_*_P*.json")
+    )
+
+
+def load_receipt_strict(path: Path, *, pool: str = "calibration_fit") -> dict[str, Any]:
     doc = load_receipt(path)
     if doc.get("schema_version") != SCHEMA_V2:
         raise ValueError(f"{path}: expected {SCHEMA_V2!r}")
     doc = apply_integrity_fields(doc)
-    eligible, reason = fit_eligibility(doc)
-    if not eligible:
-        raise ValueError(f"{path}: fit_eligible=false ({reason})")
+    from eval.track_c.receipt_gate import assert_pool_receipt
+
+    assert_pool_receipt(doc, pool)  # type: ignore[arg-type]
     return doc
 
 
+def discover_all_receipts(directory: Path | None = None) -> dict[str, Any]:
+    base = directory or RESULTS
+    rows: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError) as exc:
+            rows.append({"file": path.name, "error": str(exc)})
+            continue
+        cal_ok, cal_why = calibration_fit_eligible(doc)
+        blind_ok, blind_why = blind_validation_eligible(doc)
+        post_ok, post_why = post_adr081_verified(doc)
+        eligible, reason = fit_eligibility(doc)
+        rows.append(
+            {
+                "file": path.name,
+                "configuration_id": doc.get("configuration_id"),
+                "partition": doc.get("partition"),
+                "image_id": doc.get("image_id"),
+                "fit_eligible": eligible,
+                "fit_rejection_reason": reason,
+                "post_adr081": post_ok,
+                "post_adr081_reason": post_why,
+                "calibration_fit_ok": cal_ok,
+                "calibration_fit_reason": cal_why,
+                "blind_validation_ok": blind_ok,
+                "blind_validation_reason": blind_why,
+            }
+        )
+    cal_n = sum(1 for r in rows if r.get("calibration_fit_ok"))
+    return {
+        "receipts": rows,
+        "calibration_fit_count": cal_n,
+        "eligible_legacy_fit": sum(1 for r in rows if r.get("fit_eligible")),
+    }
+
+
 def discover_track_c_receipts(directory: Path | None = None) -> list[dict[str, Any]]:
-    """Return only paper-eligible v2 receipts matching the frozen matrix styles."""
+    """Legacy helper: matrix-matched v2 receipts that pass generic fit_eligible."""
     base = directory or RESULTS
     allowed = {row["configuration_id"] for row in frozen_matrix()}
     out: list[dict[str, Any]] = []
-    for path in sorted(base.glob("p_storage_P*_*.json")):
+    for path in _iter_receipt_paths(base):
         try:
             doc = load_receipt(path)
         except (json.JSONDecodeError, ValueError):
@@ -42,7 +90,7 @@ def discover_track_c_receipts(directory: Path | None = None) -> list[dict[str, A
         if cid not in allowed:
             continue
         doc = apply_integrity_fields(doc)
-        eligible, reason = fit_eligibility(doc)
+        eligible, _reason = fit_eligibility(doc)
         if not eligible:
             continue
         doc["_path"] = str(path)
@@ -50,22 +98,42 @@ def discover_track_c_receipts(directory: Path | None = None) -> list[dict[str, A
     return out
 
 
-def summarize_eligibility(directory: Path | None = None) -> dict[str, Any]:
+def load_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
     base = directory or RESULTS
-    rows = []
-    for path in sorted(base.glob("p_storage_P*_*.json")):
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
         try:
             doc = apply_integrity_fields(load_receipt(path))
-        except (json.JSONDecodeError, ValueError) as exc:
-            rows.append({"file": path.name, "error": str(exc)})
+        except (json.JSONDecodeError, ValueError):
             continue
-        eligible, reason = fit_eligibility(doc)
-        rows.append(
-            {
-                "file": path.name,
-                "configuration_id": doc.get("configuration_id"),
-                "fit_eligible": eligible,
-                "fit_rejection_reason": reason,
-            }
-        )
-    return {"receipts": rows, "eligible_count": sum(1 for r in rows if r.get("fit_eligible"))}
+        if doc.get("schema_version") != SCHEMA_V2:
+            continue
+        ok, _ = calibration_fit_eligible(doc)
+        if not ok:
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
+def load_policy_receipts(directory: Path | None = None) -> list[dict[str, Any]]:
+    """Routed post-ADR-081 receipts for mapper policy (calibration or blind only)."""
+    base = directory or RESULTS
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if doc.get("schema_version") != SCHEMA_V2:
+            continue
+        cal_ok, _ = calibration_fit_eligible(doc)
+        blind_ok, _ = blind_validation_eligible(doc)
+        if not (cal_ok or blind_ok):
+            continue
+        out.append(doc)
+    return out
+
+
+def summarize_eligibility(directory: Path | None = None) -> dict[str, Any]:
+    return discover_all_receipts(directory)

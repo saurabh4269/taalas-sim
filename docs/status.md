@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (cloud VM **ephemeral reset** — prior `runs/cloud_nexys_video/` route lost after last log **iter 5** overuse **22495**; **unverified** whether routing completed before reset; reinstall + re-run ADR-082; E04 ADR-081; PILOT7 sweeps on `main`; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
+**Last updated: 2026-12-28 (cloud VM **ephemeral reset** — full-chip route lost after iter 5 log; reinstall/re-run ADR-083 L-86; Track C pipeline ADR-082 L-85 **simulated**; PILOT7 on `main`; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md), [fccm-dashboard.md](fccm-dashboard.md), [../AGENTS.md](../AGENTS.md)).
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 
