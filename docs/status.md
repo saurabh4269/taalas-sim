@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (`main` `59e1b7f`: `pilot7_clean_v1` seed **7** **30/30** + seeds **13**/**29** **36/36** **measured_eda** **nextpnr-timed**; PR #83. Cloud full-chip Nexys ADR-083: route **lost** ephemeral reset (L-86); **re-run** Yosys memcap **12/16 GiB** peaks L-88 — **16 GiB** swap + **20 GiB** cap, Yosys **in flight**. Device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (`main` `972b98f`: PILOT7 `pilot7_clean_v1` + S0 **T2** `t2_clean_v1` **30/30** each, PR #84. Cloud full-chip Nexys **ADR-084**: route **lost** ephemeral reset (**L-89**); **re-run** Yosys memcap **12/16 GiB** (**L-88**) — **16 GiB** swap + **20 GiB** cap, Yosys **in flight**. Device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -46,6 +46,18 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 
 | 32 | FREE | 178.51 / 166.25 | 3922 | 0 |
 
 Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Seed **7** full width grid: table above (`P=4` and `P=64` only on seed 7).
+
+## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200tsbg484`). Driver: `fpga/p_storage/run_t2_clean_sweep.sh`. Image: primary checkpoint slice **T2** (`b0_k`, 16×128, N=2048, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** — **measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json`. All **30** points pass `verify_ooc_datapath.py` and INIT-P/S gates against `t2_trits.hex`; **nextpnr-timed** route, `wire_overuse=0`. `partition=calibration` at P∈{8,32,64} (`fit_eligible=true`, 15 rows); `holdout_width` at P∈{4,16} (`fit_eligible=false`, 12 rows). Routed fmax is **nextpnr-timed**, not board-measured. Receipt `wall_s` / peak RSS **unverified** on cloud VM.
+
+| P | partition | INIT-P fmax | INIT-S fmax | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 4 | holdout_width | 191.2 MHz | 213.0 MHz | 210.0 | 241.8 | 254.5 | 260.7 |
+| 8 | calibration | 203.8 | 208.4 | 223.7 | 222.1 | 173.4 | 232.8 |
+| 16 | holdout_width | 195.3 | 204.9 | 203.7 | 199.7 | 210.0 | 212.1 |
+| 32 | calibration | 185.0 | 165.4 | 177.8 | 178.9 | 180.9 | 173.6 |
+| 64 | calibration | 131.8 | 122.9 | 94.8 | 108.2 | 138.0 | 133.9 |
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 

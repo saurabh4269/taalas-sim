@@ -30,7 +30,10 @@ run_timed() {
 IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-1}
 IMPLEMENTATION_ATTEMPT=${IMPLEMENTATION_ATTEMPT:-1}
 S0_IMAGE_ID=${S0_IMAGE_ID:-M0}
-S0_PARTITION=${S0_PARTITION:-development}
+case "${S0_IMAGE_ID}" in
+  T2|T16) ;;
+  *) S0_PARTITION=${S0_PARTITION:-development} ;;
+esac
 S0_EXPERIMENT_ID=${S0_EXPERIMENT_ID:-E01}
 CLK_NS=${CLK_NS:-10}
 mkdir -p runs/fpga fpga/gen/p_storage
@@ -64,26 +67,49 @@ EMIT_P_ARGS=()
 for _ep in "${P_LIST[@]}"; do
   EMIT_P_ARGS+=(--p "$_ep")
 done
-"$PYTHON" fpga/p_storage/emit.py "${EMIT_P_ARGS[@]}"
-# Prerequisite for WEIGHT_STORAGE_SLICE: PILOT7 trits (matched six-family) or weights.hex macro 0.
-if [ "${S0_IMAGE_ID:-}" = PILOT7 ] && [ -f fpga/gen/p_storage/pilot7_trits.hex ]; then
-  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
-elif [ -f fpga/gen/p_storage/pilot7_trits.hex ]; then
-  cp fpga/gen/p_storage/pilot7_trits.hex runs/fpga/weight_slice2048.hex
+EMIT_IMAGE=pilot7
+case "${S0_IMAGE_ID:-}" in
+  T2) EMIT_IMAGE=t2 ;;
+  T16) EMIT_IMAGE=t16 ;;
+  PILOT7|M0) EMIT_IMAGE=pilot7 ;;
+esac
+"$PYTHON" fpga/p_storage/emit.py --image "$EMIT_IMAGE" "${EMIT_P_ARGS[@]}"
+MACRO_TRITS=$("$PYTHON" -c "from fpga.p_storage.memory import image_n_trits; print(image_n_trits('${S0_IMAGE_ID:-PILOT7}'))")
+TRITS_SRC=fpga/gen/p_storage/pilot7_trits.hex
+case "${S0_IMAGE_ID:-}" in
+  T2) TRITS_SRC=fpga/gen/p_storage/t2_trits.hex ;;
+  T16) TRITS_SRC=fpga/gen/p_storage/t16_trits.hex ;;
+esac
+mkdir -p runs/fpga
+if [ -f "$TRITS_SRC" ]; then
+  cp "$TRITS_SRC" "runs/fpga/weight_slice${MACRO_TRITS}.hex"
 elif [ -f fpga/gen/weights.hex ]; then
-  head -n 2048 fpga/gen/weights.hex > runs/fpga/weight_slice2048.hex
+  head -n "$MACRO_TRITS" fpga/gen/weights.hex > "runs/fpga/weight_slice${MACRO_TRITS}.hex"
 else
-  echo "missing pilot7_trits.hex and weights.hex after emit.py" >&2
+  echo "missing trit hex after emit.py" >&2
   exit 2
 fi
-ln -sfn "$ROOT/runs/fpga/weight_slice2048.hex" fpga/sim/weight_slice2048.hex
+ln -sfn "$ROOT/runs/fpga/weight_slice${MACRO_TRITS}.hex" fpga/sim/weight_slice2048.hex
+
+s0_partition_for_p() {
+  if [ -n "${S0_PARTITION:-}" ]; then
+    "$PYTHON" -c "from eval.s0_matrix import resolve_partition; print(resolve_partition(image_id='${S0_IMAGE_ID:-PILOT7}', p=int('$1'), explicit='${S0_PARTITION}'))"
+  else
+    "$PYTHON" -c "from eval.s0_matrix import resolve_partition; print(resolve_partition(image_id='${S0_IMAGE_ID:-PILOT7}', p=int('$1')))"
+  fi
+}
 
 write_receipt() {
-  local out=$1 style=$2 p=$3 synth_rc=$4 nextpnr_rc=$5
+  local out=$1 style=$2 p=$3 synth_rc=$4 nextpnr_rc=$5 partition=$6
+  shift 6
   local extra=()
-  if [ "${6:-}" = "--wire-overuse" ]; then
-    extra=(--wire-overuse "$7")
-  fi
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --wire-overuse) extra+=(--wire-overuse "$2"); shift 2 ;;
+      --failure-class) extra+=(--failure-class "$2"); shift 2 ;;
+      *) shift ;;
+    esac
+  done
   if [ -f "$out/memory_cap" ]; then
     extra+=(--failure-class memory_cap)
   elif [ "$nextpnr_rc" -eq 152 ] || [ "$synth_rc" -eq 152 ]; then
@@ -102,7 +128,8 @@ write_receipt() {
     --period-ns "$CLK_NS" \
     --implementation-seed "$IMPLEMENTATION_SEED" \
     --image-id "$S0_IMAGE_ID" \
-    --partition "$S0_PARTITION" \
+    --partition "$partition" \
+    --macro-trits "$MACRO_TRITS" \
     --experiment-id "$S0_EXPERIMENT_ID" \
     --synth-exit "$synth_rc" \
     --nextpnr-exit "$nextpnr_rc" \
@@ -111,6 +138,7 @@ write_receipt() {
 }
 
 for P in "${P_LIST[@]}"; do
+  PART_FOR_P=$(s0_partition_for_p "$P")
   for STYLE in "${STYLE_LIST[@]}"; do
     TAG="P${P}_${STYLE}"
     OUT=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import run_dir; from pathlib import Path; print(run_dir(Path('$ROOT'), p=$P, style='$STYLE', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
@@ -154,20 +182,25 @@ for P in "${P_LIST[@]}"; do
     set -e
     if [ "$YRC" -ne 0 ]; then
       echo "yosys exit $YRC for ${TAG}; recording failure receipt and continuing" >&2
-      write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC"
+      write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC" "$PART_FOR_P"
       continue
     fi
-    if ! "$PYTHON" fpga/p_storage/verify_ooc_datapath.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json"; then
+    if ! "$PYTHON" fpga/p_storage/verify_ooc_datapath.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json" --n-trits "$MACRO_TRITS"; then
       echo "OOC datapath gate failed for ${TAG}" >&2
       YRC=1
-      write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC" --failure-class datapath_pruned
+      write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC" "$PART_FOR_P" --failure-class datapath_pruned
       continue
     fi
+    INIT_HEX_ARGS=()
+    case "${S0_IMAGE_ID:-}" in
+      T2) INIT_HEX_ARGS=(--weights-hex fpga/gen/p_storage/t2_trits.hex) ;;
+      T16) INIT_HEX_ARGS=(--weights-hex fpga/gen/p_storage/t16_trits.hex) ;;
+    esac
     if [ "$STYLE" = init_p ] || [ "$STYLE" = init_s ] || [ "$STYLE" = lut ]; then
-      if ! "$PYTHON" fpga/p_storage/verify_ooc_init.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json"; then
+      if ! "$PYTHON" fpga/p_storage/verify_ooc_init.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json" --n-trits "$MACRO_TRITS" "${INIT_HEX_ARGS[@]}"; then
         echo "INIT decode gate failed for ${TAG}" >&2
         YRC=1
-        write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC" --failure-class mapping_failure
+        write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$YRC" "$PART_FOR_P" --failure-class mapping_failure
         continue
       fi
     fi
@@ -175,7 +208,7 @@ for P in "${P_LIST[@]}"; do
     if command -v nextpnr-xilinx >/dev/null && [ -n "$CHIPDB" ] && [ -f "$CHIPDB" ]; then
       if [ ! -f "$XDC_OOC" ]; then
         echo "missing $XDC_OOC" >&2
-        write_receipt "$OUT" "$STYLE" "$P" "$YRC" 2
+        write_receipt "$OUT" "$STYLE" "$P" "$YRC" 2 "$PART_FOR_P"
         continue
       fi
       echo "=== place_route ${TAG} chipdb=$CHIPDB freq=${FREQ_MHZ}MHz seed=${IMPLEMENTATION_SEED} ==="
@@ -210,7 +243,7 @@ for P in "${P_LIST[@]}"; do
       WO_ARGS=(--wire-overuse "$OVER")
     fi
     set +e
-    write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$NPR" "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
+    write_receipt "$OUT" "$STYLE" "$P" "$YRC" "$NPR" "$PART_FOR_P" "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
     WRC=$?
     set -e
     if [ "$WRC" -ne 0 ]; then

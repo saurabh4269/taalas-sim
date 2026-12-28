@@ -82,6 +82,7 @@ def build_receipt(
     attempt_id: str | None = None,
     wire_overuse: int | None = None,
     failure_class: str | None = None,
+    macro_trits: int | None = None,
 ) -> dict[str, Any]:
     out_dir = Path(out_dir)
     cells, parse_how = load_cells(out_dir)
@@ -169,7 +170,12 @@ def build_receipt(
 
     dist_srl = count_distributed_and_srl(cells)
     rel_source = str(dest.relative_to(ROOT)) if dest.is_relative_to(ROOT) else str(dest)
-    cfg_id = f"p_sweep_ooc_P{p}_{style}"
+    from eval.s0_matrix import s0_configuration_id  # noqa: WPS433
+    from fpga.p_storage.memory import image_logical_digest, image_n_trits  # noqa: WPS433
+
+    macro_n = int(macro_trits if macro_trits is not None else image_n_trits(image_id))
+    cfg_id = s0_configuration_id(image_id=image_id, style=style, p=p)
+    logical_digest = image_logical_digest(image_id)
     if attempt_id is None:
         attempt_id = f"{cfg_id}::seed{implementation_seed}::{uuid.uuid4().hex[:12]}"
 
@@ -217,6 +223,8 @@ def build_receipt(
         "configuration_sha256": None,
         "config_digest": None,
         "image_id": image_id,
+        "image_sha256": logical_digest,
+        "logical_trits_sha256": logical_digest,
         "attempt_id": attempt_id,
         "parent_attempt_id": None,
         "partition": partition,
@@ -229,7 +237,7 @@ def build_receipt(
         "strategy_id": "openxc7_ooc_default",
         "storage_style": style,
         "read_parallelism_p": p,
-        "macro_trits": MACRO_TRITS,
+        "macro_trits": macro_n,
         "device": "xc7a200t-sbg484-1",
         "label": run_label,
         "source": rel_source,
@@ -328,6 +336,7 @@ def main() -> None:
     ap.add_argument("--attempt-id", default=None)
     ap.add_argument("--image-id", required=True)
     ap.add_argument("--partition", required=True)
+    ap.add_argument("--macro-trits", type=int, default=None)
     ap.add_argument("--experiment-id", default="E01")
     ap.add_argument("--synth-exit", type=int, default=0)
     ap.add_argument("--nextpnr-exit", type=int, default=None)
@@ -362,6 +371,7 @@ def main() -> None:
         experiment_id=args.experiment_id,
         wire_overuse=args.wire_overuse,
         failure_class=args.failure_class,
+        macro_trits=args.macro_trits,
     )
     args.dest.parent.mkdir(parents=True, exist_ok=True)
     args.dest.write_text(json.dumps(doc, indent=2) + "\n")

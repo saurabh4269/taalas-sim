@@ -326,7 +326,7 @@ Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` 
 
 ## 2026-12-28 — Cloud VM recycle; full-chip route artifacts lost
 
-Cursor Cloud agent VM replaced (ephemeral disk). `runs/cloud_nexys_video/` (placed JSON, logs, in-flight router2) and `taalas-ws` toolchain (`openxc7.sh`, swapfile) **absent** on new VM; **unverified** whether the Dec 21 route finished before teardown. No `chip.bit` in git. Reinstall via `fpga/cloud_nexys_toolchain_install.sh` and re-run `fpga/cloud_nexys_full_flow.sh` (L-86).
+Cursor Cloud agent VM replaced (ephemeral disk). `runs/cloud_nexys_video/` (placed JSON, logs, in-flight router2) and `taalas-ws` toolchain (`openxc7.sh`, swapfile) **absent** on new VM; **unverified** whether the Dec 21 route finished before teardown. No `chip.bit` in git. Reinstall via `fpga/cloud_nexys_toolchain_install.sh` and re-run `fpga/cloud_nexys_full_flow.sh` (L-89, ADR-084).
 
 ## 2026-12-28 — Cloud Nexys re-run: merge `main` (#82 PILOT7 clean); Yosys memcap retry
 
@@ -423,6 +423,10 @@ Cloud agent from `main` `e196bbb`: restored openXC7 via `fpga/restore_box_toolch
 ## 2026-12-28 — PILOT7 clean OOC replication seeds 13 and 29 (`pilot7_clean_v1`)
 
 Cloud agent on `cursor/pilot7-clean-seeds-9502` from `main` `e196bbb`: restored openXC7 (`fpga/restore_box_toolchain.sh`, Nix `68a64b21…`, `/home/ubuntu/taalas-research/yosys-nix`, 16 GiB swapfile); ran `SEEDS="13 29" PARALLEL_JOBS=2 fpga/p_storage/run_pilot7_clean_v1_sweep.sh` for six matched families at P∈{8,16,32} (`S0_IMAGE_ID=PILOT7`, `S0_PARTITION=development`, `IMPLEMENTATION_ATTEMPT=pilot7_clean_v1`, `CLK_NS=10`). **Measured_eda (nextpnr-timed):** all **36** receipts pass `verify_ooc_datapath.py`, INIT-P/S pass `verify_ooc_init.py`, `eval/test_experiment_receipt_integrity.py`, `wire_overuse == 0`, ADR-079 census fields, ADR-080 RAM primitives, ADR-078 clock/provenance. FREE `fit_eligible: false`. Committed `results/p_storage_P{8,16,32}_*_s{13,29}_pilot7_clean_v1.json` and P=8 summaries `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Sweep log wall **unverified** (~42 min end-to-end on cloud VM; per-step peak RSS **unverified**). Box **unverified**.
+
+## 2026-12-28 — S0 T2/T16 trained images and first `t2_clean_v1` OOC sweep (ADR-083, L-86)
+
+Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: trained-image slices in `fpga/p_storage/memory.py` (`emit.py --image t2|t16`; T2 primary `b0_k` 16×128, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** from checkpoint decode — **measured_software**, not synthetic 0.33); `eval/s0_matrix.py` partition helpers; INIT gate uses image trit hex; driver `fpga/p_storage/run_t2_clean_sweep.sh`. **Measured_eda** (cloud openXC7, Yosys 0.72 Nix, `xc7a200tsbg484`, seed **7**, `CLK_NS=10`, attempt `t2_clean_v1`): **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json` — datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax on `u_unit.clk`; `fit_eligible=true` only for calibration widths P∈{8,32,64} (15 rows). Tool wall/RSS in receipts **unverified** (no `/usr/bin/time` on cloud VM). **Simulated:** `eval/test_s0_images.py`, existing receipt tests. Box **unverified**.
 
 ## 2026-12-21 — Track C predictive model, BEL attribution, FCCM figure pipeline (ADR-082, L-85)
 
