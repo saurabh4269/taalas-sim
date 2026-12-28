@@ -170,7 +170,9 @@ The open-tool primary flow stays Yosys plus nextpnr. A **manifest-driven** Vivad
 | `fpga/vivado/generate_manifests.py` | Write manifests and partition indices |
 | `eval/test_s0_vivado.py` | Static tests (no Vivado execution) |
 
-Primary part is `xc7a200tsbg484-1`. The old `p_storage_ooc.tcl` FBG676 default is withdrawn. Host qualification and commands: [vivado-host.md](vivado-host.md). Until a run completes on an authorized host, all Vivado timing and utilization numbers remain **unverified**.
+Primary part is `xc7a200tsbg484-1`. The old `p_storage_ooc.tcl` FBG676 default is withdrawn. Host qualification and commands: [vivado-host.md](vivado-host.md).
+
+**E12 pilot (cloud VM, Dec 2026):** `fpga/vivado/install_vivado_standard.sh` (AMD unified web installer + `AuthTokenGen` + batch Install, Artix-7-trimmed `install_config_artix7_ooc.txt`), `fpga/vivado/run_e12_ooc_crosscheck.sh` (T2/T16 emitters, P∈{8,32}, five families, 10 ns OOC clock), and `eval/vivado_crosscheck.py` (openXC7 receipt diff + Spearman LUT/fmax ranks). Vivado post-route fmax is **vivado_timed** `measured_eda` (`measurement_kind=vivado_postroute_sta`); openXC7 peers stay **nextpnr-timed**. Matching openXC7 attempts: `t2_clean_v1`, `t16_clean_v1` (`fpga/p_storage/run_t16_clean_p8_p32.sh`). Summary JSON: `results/vivado_e12_crosscheck_summary.json`. AMD installer download requires account login (no anonymous CDN); see ADR-093 / L-125.
 
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 

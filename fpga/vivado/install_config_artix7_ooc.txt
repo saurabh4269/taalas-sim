@@ -1,0 +1,14 @@
+# Minimal Vivado ML Standard install for Artix-7 / Zynq-7000 OOC cross-check (E12 pilot).
+# Generate a fresh file per release with: ./xsetup --batch ConfigGen
+# Trim Modules to only 7-series families needed for xc7a200t (saves download size).
+
+Edition=Vivado ML Standard
+Product=Vivado
+
+# Install under /opt/Xilinx (override with --location on xsetup CLI).
+Destination=/opt/Xilinx
+
+# Artix-7 and Zynq-7000 only (xc7a200t, Nexys Video).
+Modules=Zynq-7000:1,Artix-7:1,Kintex-7:0,Virtex-7:0,Zynq UltraScale+ MPSoC:0,Spartan-7:0
+
+InstallOptions=

@@ -432,9 +432,17 @@ Cloud agent merged `origin/main` (`b5fc3ad`, T16 receipts + ADR-095 Nexys cap) i
 
 Cloud agent on `cursor/fccm-paper-draft-58b9`: merged `origin/main` (ADR-096, audit doc); folded `eval/track_c/tournament.py` and pipeline hook from open PR #87. **Paper** (`paper/track_c/main.tex`): T2 **29/30** @ 100 MHz OOC, **14**-row calibration fit, nine-scenario blind tournament---mapper does **not** beat `always_bram` on median bounded loss (e.g.\ **16.5\%** vs.\ **0\%** mapper regret at 200 MHz / 0\% BRAM preconsume on holdout); contribution reframed as characterization + calibrated predictor, not mapper superiority. **Simulated:** `eval/test_track_c.py` (10 cases), `eval/lint_paper_numbers.py`, `make track-c-pipeline`. Box **unverified**.
 
+## 2026-12-29 — Rebase PR #90 onto `main` `b0b095c` (#89 + #92 + Vivado E12)
+
+Merged doc pointers for ADR-093/094/096 and L-125/130 in `docs/status.md` and `docs/decisions.md`; no Vivado install retry (AMD auth unchanged).
+
 ## 2026-12-28 — Adversarial artifact audit (Track C / `t2_clean_v1` / `pilot7_clean_v1`)
 
 Cloud agent on `cursor/adversarial-artifact-audit-3cce`: [docs/audit/2026-12-audit.md](audit/2026-12-audit.md). **Pass:** `weights.hex` digest `964fe29f…`, S0 integer BPC 1.57312, receipt integrity + Track C pipeline + paper lint on fresh VM. **Blocking:** T2 P64 logic `timing_miss` vs “30/30 @ 100 MHz” status; Verilator 5.020 II/streaming tests fail off-CI. **Incomplete:** measured-EDA receipt replay (openXC7 Nix build in progress). Track C gate now drops `timing_met=false` from calibration (14 rows). ADR-096, L-140–L-142. Added `scripts/audit_static_checks.sh`.
+
+## 2026-12-28 — E12 Vivado cross-check pilot tooling (ADR-093, L-125)
+
+Cloud agent on `cursor/vivado-crosscheck-e12-a5bc` from `main` `637e7df`: added headless Vivado install script (`fpga/vivado/install_vivado_standard.sh`, Artix-7-trimmed config), E12 OOC batch driver (`fpga/vivado/run_e12_ooc_crosscheck.sh`), report parser, `eval/vivado_crosscheck.py` + tests, T16 openXC7 subset driver `fpga/p_storage/run_t16_clean_p8_p32.sh`, and manifest `--image` for T2/T16. **Blocked:** AMD unified web installer `.bin` requires authenticated download; no `vivado` binary on VM this pass. **Simulated:** `eval/test_vivado_crosscheck.py`. openXC7 **T16** P8/P32 receipts **unverified** (toolchain not restored on this pass). Comparison table: `results/vivado_e12_crosscheck_summary.json` (openXC7-only rows until Vivado runs).
 
 ## 2026-12-28 — PILOT7 clean six-family OOC width sweep (`pilot7_clean_v1`, seed 7)
 

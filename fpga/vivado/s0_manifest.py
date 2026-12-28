@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+from eval.s0_matrix import resolve_partition  # noqa: E402
+
 from fpga.vivado.s0_filesets import (
     PRIMARY_PART,
     SECONDARY_PART_E22,
@@ -144,15 +146,16 @@ def manifest_p_storage_ooc(
     storage: str,
     p: int,
     *,
-    experiment_id: str = "E01",
+    experiment_id: str = "E12",
     image_id: str = "T16",
-    partition: str = "development",
+    partition: str | None = None,
     part: str = PRIMARY_PART,
 ) -> dict[str, Any]:
     if storage not in STORAGE_TO_EMIT_STYLE:
         raise ValueError(f"storage {storage!r} has no OOC emit mapping")
     fs = p_storage_ooc_sources(storage, p, part=part)
     validate_fileset(fs)
+    part_name = resolve_partition(image_id=image_id, p=p, explicit=partition)
     body = {
         **fs,
         "configuration_id": f"ooc_{image_id.lower()}_{storage.lower().replace('-', '')}_p{p}",
@@ -161,7 +164,7 @@ def manifest_p_storage_ooc(
         "storage_realization": storage,
         "read_parallelism_p": p,
         "schedule": "OOC",
-        "partition": partition,
+        "partition": part_name,
     }
     digest = configuration_sha256(body)
     return _base_manifest(
