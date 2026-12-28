@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (`main` `972b98f`: PILOT7 `pilot7_clean_v1` + S0 **T2** `t2_clean_v1` **30/30** each, PR #84. Cloud full-chip Nexys **ADR-084**: route **lost** ephemeral reset (**L-89**); **re-run** Yosys memcap **12/16 GiB** (**L-88**) — **16 GiB** swap + **20 GiB** cap, Yosys **in flight**. Device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (`main` `972b98f`: PILOT7 `pilot7_clean_v1` + S0 **T2** `t2_clean_v1` **30/30** each, PR #84. Cloud full-chip Nexys **ADR-084**: route **lost** ephemeral reset (**L-89**); **re-run** Yosys memcap **12/16 GiB** (**L-88**) — **16 GiB** swap + **28 GiB** cap (after **20 GiB** kill at `20984728` KiB); Yosys **restarted**. Device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 

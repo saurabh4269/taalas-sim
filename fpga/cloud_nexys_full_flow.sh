@@ -10,8 +10,8 @@ OUT="$ROOT/runs/cloud_nexys_video"
 LOG_DIR="$WS/nexys-flow-logs"
 mkdir -p "$OUT" "$LOG_DIR" "$ROOT/results"
 export NEXYS_PNR_ONLY=1
-# 20 GiB RSS+swap cap on 15 GiB RAM + 16 GiB swap (cloud VM); 12/16 GiB caps killed Yosys at ~16.0–16.03 GiB peak (L-88).
-export NEXYS_MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-20971520}
+# 28 GiB RSS+swap cap (15 GiB RAM + 16 GiB swap); measured peaks to ~20.98 GiB before chip.json (L-88).
+export NEXYS_MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-29360128}
 export CHIPDB="${ARTIX7_CHIPDB}/xc7a200tsbg484.bin"
 
 PY=$PYTHON
