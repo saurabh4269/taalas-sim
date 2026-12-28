@@ -27,6 +27,7 @@ fpga/run_xc7_box.sh                       # full model: place, route, bitstream
 fpga/run_xc7_box.sh slice                 # 1 layer (80 macros); LAYERS=2 for 160
 fpga/run_box_builds.sh                    # driver: install, then pack (not place)
 make fpga-test                            # Verilator of chip_top_fpga, needs make compile
+fpga/cloud_nexys_toolchain_install.sh     # cloud VM: openXC7/Yosys restore (wraps restore_box_toolchain.sh)
 fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PILOT7); RAMB audit on box only
 fpga/p_storage/pilot7_summary.py          # aggregate PILOT7 OOC receipts → results/pilot7_p8_ooc_summary.json
 fpga/p_storage/run_pilot7_p8_seed_sweep.sh # PILOT7 P=8 six-family OOC on xc7a200tsbg484 (SEEDS / IMPLEMENTATION_ATTEMPT env)
