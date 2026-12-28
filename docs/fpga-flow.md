@@ -31,6 +31,7 @@ fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PIL
 fpga/p_storage/pilot7_summary.py          # aggregate PILOT7 OOC receipts → results/pilot7_p8_ooc_summary.json
 fpga/p_storage/run_pilot7_p8_seed_sweep.sh # PILOT7 P=8 six-family OOC on xc7a200tsbg484 (SEEDS / IMPLEMENTATION_ATTEMPT env)
 fpga/p_storage/run_pilot7_p16_p32_sweep.sh # PILOT7 P=16 and P=32 six-family OOC (seed 7, attempt pilot7_c6)
+fpga/p_storage/run_pilot7_clean_v1_sweep.sh  # post-ADR-081 PILOT7 P∈{8,16,32} six-family OOC (SEEDS, PARALLEL_JOBS; attempt pilot7_clean_v1)
 fpga/p_storage/write_synth_ys.py          # per-family Yosys script writer for run_storage_width.sh
 fpga/p_storage/verify_ooc_datapath.py     # post-synth datapath + INIT leaf-count gate (before nextpnr)
 fpga/p_storage/physical_census.py       # routed BEL census + critical-path breakdown for receipts (ADR-079)
@@ -115,7 +116,7 @@ The clock constraint is 11.111 ns, the EMCCLK period from that table, not a meas
 | full model place | same netlist, `REUSE_SYNTH=1`, default HeAP | **killed.** Log stopped at `max placement attempts per cell = 2147483646` (02:40 IST 4 Dec). Killed 20:07 IST 5 Dec. No fmax, no bitstream (L-32) | about 41 h, then killed |
 | slice1 static, 10 h | 1 layer, 80 macros, `5019f4c`, router2 (the default), 11.111 ns | **placed, no bitstream.** Pre-route 29.28 MHz at the 90 MHz target. Overuse 5023 / 4771 / 4596 at iters 6–8. Cap 08:11 IST 6 Dec. `results/fpga_slice1_static_10h.json` | 10 h cap. Ran beside the full model; 5 GB swap in use |
 | full static, 10 h | 4 layers, same commit and placer | **placed, no bitstream.** Pre-route 29.22 MHz. Overuse 203134 / 92862 / 39858 at iters 1–3. Cap 08:06 IST. Relaunched alone 08:13 IST with `PN_TIMEOUT=40h`, placing again. `results/fpga_full_static_10h.json` | 10 h cap, then relaunched |
-| Nexys Video full chip (cloud VM) | `xc7a200tsbg484`, Yosys 0.72 lean synth, nextpnr static + router2 | **Prior run (Dec 20–21):** synth + place **measured**; router2 reached **iter 5** overuse **22495** then **lost** on ephemeral VM reset (2026-12-28). **Re-run** via `fpga/cloud_nexys_toolchain_install.sh` + `cloud_nexys_full_flow.sh`. INIT `964fe29f…`, 20,480 `LUT6_2`; pre-route `core_clk` 32.09 MHz (nextpnr-timed). Receipt `results/cloud_nexys_video_openxc7_cloud.json` | Dec 21 route wall **unverified**; bitstream **none** |
+| Nexys Video full chip (cloud VM) | `xc7a200tsbg484`, Yosys 0.72 lean synth, nextpnr static + router2; `NEXYS_MEMCAP_KIB=16777216` (L-88) | **Prior run (Dec 20–21):** synth + place **measured**; router2 **iter 5** overuse **22495** then **lost** on ephemeral reset. **Re-run (2026-12-28):** first Yosys aborted at 12 GiB memcap during protocol v2 frontend; **in flight** after 16 GiB cap. Prior receipt: INIT `964fe29f…`, pre-route `core_clk` 32.09 MHz. `results/cloud_nexys_video_openxc7_cloud.json` | Dec 21 route wall **unverified**; bitstream **none** |
 
 JSON per build: `results/fpga_*.json`; driver status `results/fpga_box_status.json`. ECP5 fmax is nextpnr's report at the given target with timing failure allowed, not a sweep. The xc7a200t full model has no fmax.
 

@@ -6,7 +6,7 @@ WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}
 # shellcheck disable=SC1091
 source "$WS/openxc7-cloud.sh"
 OUT="$ROOT/runs/cloud_nexys_video"
-export NEXYS_MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-12582912}
+export NEXYS_MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-16777216}
 export CHIPDB="${ARTIX7_CHIPDB}/xc7a200tsbg484.bin"
 PY=${PYTHON:-$ROOT/.venv/bin/python3}
 MEMCAP="$ROOT/fpga/box_queue/run_memcap.sh"

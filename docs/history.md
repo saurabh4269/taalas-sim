@@ -328,6 +328,10 @@ Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` 
 
 Cursor Cloud agent VM replaced (ephemeral disk). `runs/cloud_nexys_video/` (placed JSON, logs, in-flight router2) and `taalas-ws` toolchain (`openxc7.sh`, swapfile) **absent** on new VM; **unverified** whether the Dec 21 route finished before teardown. No `chip.bit` in git. Reinstall via `fpga/cloud_nexys_toolchain_install.sh` and re-run `fpga/cloud_nexys_full_flow.sh` (L-86).
 
+## 2026-12-28 — Cloud Nexys re-run: merge `main` (#82 PILOT7 clean); Yosys memcap retry
+
+Merged `origin/main` `6f48d8e` into `cursor/nexys-cloud-openxc7-flow-2704` (PR #67). First post-reset `cloud_nexys_full_flow.sh` run: INIT gate pass, then **`run_memcap.sh` TERM** at 12 GiB during `taalas_protocol_v2` Verilog frontend (no `chip.json`). Raised cloud `NEXYS_MEMCAP_KIB` default to 16 GiB and relaunched flow (L-88).
+
 ## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
 
 Cloud agent corrected the OOC P-storage runner and receipt pipeline per [fccm-2027-plan.md](../plans/fccm-2027-plan.md) §12.1 Brief F and S0 §§7–10: `taalas-experiment-v2` writer, MHz manifest (`1000.0/period_ns`), nextpnr `router2` / `--timing-allow-fail` / seed, route/timing parsers, distributed-RAM cell inventory in `parse_xilinx_stat.py`, `eval/s0_matrix.py` planned-matrix generator, `eval/migrate_historical_p_sweep.py` (16 completed routes → 5 timing pass, 11 `timing_miss`, 4 BRAM `mapping_failure` on committed v1 JSON), and fixture tests in `eval/test_receipts.py`. No box EDA, no Nexys route inspection. ADR-059; L-59.
@@ -411,6 +415,10 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 ## 2026-12-21 — Codex P0 #3/#5 clock XDC and receipt provenance (ADR-078)
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
+
+## 2026-12-28 — PILOT7 clean OOC replication seeds 13 and 29 (`pilot7_clean_v1`)
+
+Cloud agent on `cursor/pilot7-clean-seeds-9502` from `main` `e196bbb`: restored openXC7 (`fpga/restore_box_toolchain.sh`, Nix `68a64b21…`, `/home/ubuntu/taalas-research/yosys-nix`, 16 GiB swapfile); ran `SEEDS="13 29" PARALLEL_JOBS=2 fpga/p_storage/run_pilot7_clean_v1_sweep.sh` for six matched families at P∈{8,16,32} (`S0_IMAGE_ID=PILOT7`, `S0_PARTITION=development`, `IMPLEMENTATION_ATTEMPT=pilot7_clean_v1`, `CLK_NS=10`). **Measured_eda (nextpnr-timed):** all **36** receipts pass `verify_ooc_datapath.py`, INIT-P/S pass `verify_ooc_init.py`, `eval/test_experiment_receipt_integrity.py`, `wire_overuse == 0`, ADR-079 census fields, ADR-080 RAM primitives, ADR-078 clock/provenance. FREE `fit_eligible: false`. Committed `results/p_storage_P{8,16,32}_*_s{13,29}_pilot7_clean_v1.json` and P=8 summaries `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Sweep log wall **unverified** (~42 min end-to-end on cloud VM; per-step peak RSS **unverified**). Box **unverified**.
 
 ## 2026-12-21 — Track C predictive model, BEL attribution, FCCM figure pipeline (ADR-082, L-85)
 
