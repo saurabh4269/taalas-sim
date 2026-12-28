@@ -287,6 +287,15 @@ def fit_eligibility(
         if pruned_datapath_suspect(receipt) or receipt.get("storage_style") == "free":
             return False, "pilot7_diagnostic_only"
 
+    from eval.s0_matrix import matrix_fit_eligible  # noqa: WPS433
+
+    if not matrix_fit_eligible(
+        image_id=str(receipt.get("image_id") or ""),
+        partition=partition,
+        p=int(receipt.get("read_parallelism_p") or 0),
+    ):
+        return False, "holdout_partition"
+
     explicit = receipt.get("fit_rejection_reason")
     if explicit:
         return False, str(explicit)

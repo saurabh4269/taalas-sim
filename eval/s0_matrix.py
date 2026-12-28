@@ -18,6 +18,48 @@ STORAGE_O5 = ("init_p", "init_s", "logic", "lutram", "bram")
 STORAGE_C6 = STORAGE_O5 + ("free",)
 P_SWEEP_LEGACY_STYLES = ("lut", "dist", "bram", "const")
 
+STYLE_TO_MATRIX_FAMILY: dict[str, str] = {
+    "lut": "init_p",
+    "init_p": "init_p",
+    "init_s": "init_s",
+    "logic_inferred": "logic",
+    "logic": "logic",
+    "dist": "lutram",
+    "bram": "bram",
+    "free": "free",
+    "const": "logic",
+}
+
+
+def s0_configuration_id(*, image_id: str, style: str, p: int) -> str:
+    iid = image_id.strip().upper()
+    fam = STYLE_TO_MATRIX_FAMILY.get(style.strip().lower(), style.strip().lower())
+    if iid in ("T2", "T16"):
+        return f"{iid}_OP_{fam}_P{p}"
+    return f"p_sweep_ooc_P{p}_{style}"
+
+
+def resolve_partition(*, image_id: str, p: int, explicit: str | None = None) -> str:
+    if explicit:
+        return explicit
+    iid = image_id.strip().upper()
+    if iid in ("T2", "T16"):
+        if p in WIDTHS_HOLDOUT:
+            return "holdout_width"
+        if p in WIDTHS_CALIBRATION:
+            return "calibration"
+    return "development"
+
+
+def matrix_fit_eligible(*, image_id: str, partition: str, p: int) -> bool:
+    iid = image_id.strip().upper()
+    if iid in ("T2", "T16"):
+        if partition == "holdout_width" and p in WIDTHS_HOLDOUT:
+            return False
+        if partition == "calibration" and p in WIDTHS_CALIBRATION:
+            return True
+    return True
+
 
 @dataclass(frozen=True)
 class MatrixConfiguration:
@@ -121,7 +163,18 @@ def planned_matrix(*, include_legacy: bool = True) -> list[dict[str, Any]]:
 
 
 def partition_manifest() -> dict[str, Any]:
-    from fpga.p_storage.memory import PILOT7_N, pilot7_digest
+    from fpga.p_storage.memory import (
+        PILOT7_N,
+        T16_IMAGE_ID,
+        T16_N,
+        T2_IMAGE_ID,
+        T2_N,
+        pilot7_digest,
+        t16_digest,
+        t16_trits,
+        t2_digest,
+        t2_trits,
+    )
 
     return {
         "schema_version": "s0-partition-manifest-v1",
@@ -132,6 +185,24 @@ def partition_manifest() -> dict[str, Any]:
             "n_trits": PILOT7_N,
             "generation_seed": 7,
             "sha256": pilot7_digest(),
+        },
+        "t2": {
+            "image_id": T2_IMAGE_ID,
+            "n_trits": T2_N,
+            "projection": "b0_k",
+            "inputs": 16,
+            "outputs": 128,
+            "sha256": t2_digest(),
+            "zero_fraction": t2_trits().count(0) / T2_N,
+        },
+        "t16": {
+            "image_id": T16_IMAGE_ID,
+            "n_trits": T16_N,
+            "projection": "b0_q",
+            "inputs": 128,
+            "outputs": 128,
+            "sha256": t16_digest(),
+            "zero_fraction": t16_trits().count(0) / T16_N,
         },
         "notes": "Projected configuration counts; not executed attempts.",
     }

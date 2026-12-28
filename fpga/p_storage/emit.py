@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -26,11 +27,19 @@ from fpga.p_storage.explicit_init import (  # noqa: E402
 from fpga.p_storage.layout import PRIMARY_P_VALUES, build_bank_layout  # noqa: E402
 from fpga.p_storage.memory import (  # noqa: E402
     PILOT7_N,
+    T16_IMAGE_ID,
+    T16_N,
+    T2_IMAGE_ID,
+    T2_N,
     emit_bank_hex,
     pilot7_digest,
     pilot7_trits,
+    t16_trits,
+    t2_trits,
     write_pilot7_hex,
     write_pilot7_manifest,
+    write_t16_hex,
+    write_t2_hex,
 )
 
 GEN = ROOT / "fpga" / "gen" / "p_storage"
@@ -97,9 +106,19 @@ def load_image_trits(*, image: str = "pilot7", macro: int = 0) -> list[int]:
         if len(trits) != PILOT7_N:
             raise SystemExit("PILOT7 trit length mismatch")
         return trits
+    if image == "t2":
+        trits = t2_trits()
+        if len(trits) != T2_N:
+            raise SystemExit("T2 trit length mismatch")
+        return trits
+    if image == "t16":
+        trits = t16_trits()
+        if len(trits) != T16_N:
+            raise SystemExit("T16 trit length mismatch")
+        return trits
     if image == "macro":
         return load_macro_trits(macro)
-    raise SystemExit(f"unknown image {image!r}; use pilot7 or macro")
+    raise SystemExit(f"unknown image {image!r}; use pilot7, t2, t16, or macro")
 
 
 def emit_explicit_family(trits: list[int], p: int, gen_dir: Path) -> dict:
@@ -145,29 +164,38 @@ def emit_explicit_family(trits: list[int], p: int, gen_dir: Path) -> dict:
     }
 
 
+def _addr_width(n_trits: int) -> int:
+    if n_trits <= 1:
+        return 1
+    return max(1, math.ceil(math.log2(n_trits)))
+
+
 def emit_const_fold_p(trits: list[int], p: int, path: Path) -> None:
-    case_lines = [f"        11'd{ix}: trit_at = 2'b{code:02b};" for ix, code in enumerate(trits)]
+    addr_w = _addr_width(len(trits))
+    addr_param = f"{addr_w - 1}:0"
+    lit_w = max(addr_w, 1)
+    case_lines = [f"        {lit_w}'d{ix}: trit_at = 2'b{code:02b};" for ix, code in enumerate(trits)]
     lines = [
         "`default_nettype none",
-        f"// Const-folded literals for one macro, read width P={p}.",
+        f"// Const-folded literals ({len(trits)} trits), read width P={p}.",
         "module weight_const_fold_p #(",
         "  parameter int P = 1",
         ") (",
         "  input  wire             clk,",
-        "  input  wire [10:0]      base_addr,",
+        f"  input  wire [{addr_param}]      base_addr,",
         "  output logic [2*P-1:0]  trit_pack",
         ");",
-        "  function automatic logic [1:0] trit_at(input logic [10:0] a);",
+        f"  function automatic logic [1:0] trit_at(input logic [{addr_param}] a);",
         "    unique case (a)",
         *case_lines,
         "      default: trit_at = 2'b00;",
         "    endcase",
         "  endfunction",
         "  integer k;",
-        "  logic [10:0] a;",
+        f"  logic [{addr_param}] a;",
         "  always_ff @(posedge clk) begin",
         "    for (k = 0; k < P; k = k + 1) begin",
-        "      a = base_addr + k[10:0];",
+        f"      a = base_addr + k[{addr_param}];",
         "      trit_pack[2*k +: 2] <= trit_at(a);",
         "    end",
         "  end",
@@ -233,7 +261,7 @@ def ooc_verilator_sources(style: str, p: int) -> list[Path]:
     return files
 
 
-def _ooc_top_sv(mod: str, p: int, style_ix: int) -> str:
+def _ooc_top_sv(mod: str, p: int, style_ix: int, *, depth: int, addr_w: int) -> str:
     return f"""`default_nettype none
 // OOC probe top: matched six-family closure through weight_unit_p (OP primary, A8).
 module {mod} (
@@ -247,7 +275,7 @@ module {mod} (
 
   (* keep *) logic req_valid;
   (* keep *) wire  req_ready;
-  (* keep *) logic [10:0] req_addr;
+  (* keep *) logic [{addr_w - 1}:0] req_addr;
   (* keep *) logic [7:0] req_tag;
   (* keep *) logic signed [7:0] req_act_op;
   (* keep *) logic signed [8*P-1:0] req_act_ip;
@@ -293,8 +321,8 @@ module {mod} (
 
   weight_unit_p #(
     .P(P),
-    .DEPTH({TRITS_PER_MACRO}),
-    .ADDR_W(11),
+    .DEPTH({depth}),
+    .ADDR_W({addr_w}),
     .ACT_W(8),
     .STYLE(STYLE_IX),
     .SCHEDULE_IP(0)
@@ -354,12 +382,13 @@ endmodule
 """
 
 
-def emit_ooc_top(style: str, p: int, path: Path) -> None:
+def emit_ooc_top(style: str, p: int, path: Path, *, depth: int) -> None:
     """Tiny-IO OOC top driving S0 weight_unit_p (Brief C req/rsp, Brief D storage)."""
     mod = f"p_storage_{style}_P{p}"
     if style not in STYLE_INDEX:
         raise SystemExit(f"unknown OOC style {style!r}")
-    path.write_text(_ooc_top_sv(mod, p, STYLE_INDEX[style]))
+    addr_w = _addr_width(depth)
+    path.write_text(_ooc_top_sv(mod, p, STYLE_INDEX[style], depth=depth, addr_w=addr_w))
 
 
 def emit_word_hex(trits: list[int], p: int, path: Path) -> None:
@@ -385,9 +414,10 @@ def emit_all(trits: list[int], p_list: Sequence[int], styles: Sequence[str]) -> 
         bank = emit_explicit_family(trits, p, GEN)
         emit_const_fold_p(trits, p, GEN / f"weight_const_fold_P{p}.sv")
         emit_word_hex(trits, p, GEN / f"weight_words_P{p}.hex")
+        depth = len(trits)
         ooc_styles = dict.fromkeys([*styles, *OOC_STORAGE_FAMILIES])
         for st in ooc_styles:
-            emit_ooc_top(st, p, GEN / f"top_{st}_P{p}.sv")
+            emit_ooc_top(st, p, GEN / f"top_{st}_P{p}.sv", depth=depth)
         meta["banks"].append(bank)
     return meta
 
@@ -408,6 +438,14 @@ def manifest(trits: list[int], banks: list[dict], *, image: str, image_meta: dic
         base["image_id"] = "PILOT7"
         base["sha256"] = image_meta.get("sha256", pilot7_digest())
         base.update({k: image_meta[k] for k in ("generation_seed", "zero_fraction", "pattern") if k in image_meta})
+    elif image == "t2":
+        base["image_id"] = T2_IMAGE_ID
+        base["sha256"] = image_meta.get("sha256")
+        base.update({k: image_meta[k] for k in ("projection", "inputs", "outputs", "zero_fraction", "pattern") if k in image_meta})
+    elif image == "t16":
+        base["image_id"] = T16_IMAGE_ID
+        base["sha256"] = image_meta.get("sha256")
+        base.update({k: image_meta[k] for k in ("projection", "inputs", "outputs", "zero_fraction", "pattern") if k in image_meta})
     else:
         base["macro_index"] = image_meta.get("macro_index", 0)
         base["image_id"] = "M0"
@@ -418,9 +456,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Emit matched P-storage RTL (Brief D/W05 API).")
     ap.add_argument(
         "--image",
-        choices=("pilot7", "macro"),
+        choices=("pilot7", "t2", "t16", "macro"),
         default="pilot7",
-        help="PILOT7 seed-7 image (default) or checkpoint macro slice",
+        help="S0 PILOT7, trained T2/T16, or checkpoint macro",
     )
     ap.add_argument("--macro", type=int, default=0)
     ap.add_argument("--p", type=int, nargs="*", default=list(P_VALUES))
@@ -429,6 +467,10 @@ def main() -> None:
     image_meta: dict = {}
     if args.image == "pilot7":
         image_meta = write_pilot7_hex(GEN / "pilot7_trits.hex")
+    elif args.image == "t2":
+        image_meta = write_t2_hex(GEN / "t2_trits.hex")
+    elif args.image == "t16":
+        image_meta = write_t16_hex(GEN / "t16_trits.hex")
     else:
         image_meta = {"macro_index": args.macro}
     trits = load_image_trits(image=args.image, macro=args.macro)
