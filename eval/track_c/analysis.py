@@ -13,6 +13,8 @@ from eval.track_c.matrix import frozen_matrix
 from eval.track_c.receipt_gate import (
     blind_validation_eligible,
     calibration_fit_eligible,
+    is_pilot7_clean_v1,
+    is_t2_clean_v1,
     post_adr081_verified,
 )
 
@@ -108,8 +110,52 @@ def load_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]
             continue
         if doc.get("schema_version") != SCHEMA_V2:
             continue
+        if not is_t2_clean_v1(doc):
+            continue
         ok, _ = calibration_fit_eligible(doc)
         if not ok:
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
+def load_blind_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+    base = directory or RESULTS
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if doc.get("schema_version") != SCHEMA_V2:
+            continue
+        if not is_t2_clean_v1(doc):
+            continue
+        ok, _ = blind_validation_eligible(doc)
+        if not ok:
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
+def load_pilot7_clean_replication(directory: Path | None = None) -> list[dict[str, Any]]:
+    """pilot7_clean_v1 multi-seed receipts (diagnostic replication, not calibration fit)."""
+    base = directory or RESULTS
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        if "pilot7_clean_v1" not in path.name:
+            continue
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if not is_pilot7_clean_v1(doc):
+            continue
+        if str(doc.get("storage_style") or "").lower() == "free":
+            continue
+        if not doc.get("route_completed"):
             continue
         doc["_path"] = str(path)
         out.append(doc)
