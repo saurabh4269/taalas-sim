@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (`main` `6f48d8e`: `pilot7_clean_v1` seeds **13** and **29** — **36/36** **measured_eda** **nextpnr-timed**, PR #82; seed **7** still pending. Cloud full-chip Nexys ADR-083: prior route **lost** on ephemeral reset (L-86); **re-run** Yosys **memcap kill** at default 12 GiB during `taalas_protocol_v2` frontend — cap raised to 16 GiB, flow **restarted** (L-88). Device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (`main` `6f48d8e`: `pilot7_clean_v1` seeds **13** and **29** — **36/36** **measured_eda** **nextpnr-timed**, PR #82; seed **7** still pending. Cloud full-chip Nexys ADR-083: prior route **lost** on ephemeral reset (L-86); **re-run** Yosys hit memcap at **12 GiB** then **16 GiB** (**measured** peak `16807504` KiB, L-88) — **16 GiB** swap + **20 GiB** cap, flow **restarted**. Device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 P∈{8,16,32} clean OOC replication (seeds 13 and 29, attempt `pilot7_clean_v1`)
 

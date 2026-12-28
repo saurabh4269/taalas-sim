@@ -330,7 +330,7 @@ Cursor Cloud agent VM replaced (ephemeral disk). `runs/cloud_nexys_video/` (plac
 
 ## 2026-12-28 — Cloud Nexys re-run: merge `main` (#82 PILOT7 clean); Yosys memcap retry
 
-Merged `origin/main` `6f48d8e` into `cursor/nexys-cloud-openxc7-flow-2704` (PR #67). First post-reset `cloud_nexys_full_flow.sh` run: INIT gate pass, then **`run_memcap.sh` TERM** at 12 GiB during `taalas_protocol_v2` Verilog frontend (no `chip.json`). Raised cloud `NEXYS_MEMCAP_KIB` default to 16 GiB and relaunched flow (L-88).
+Merged `origin/main` `6f48d8e` into `cursor/nexys-cloud-openxc7-flow-2704` (PR #67). Post-reset `cloud_nexys_full_flow.sh`: INIT gate pass, then **`run_memcap.sh` TERM** at 12 GiB and again at 16 GiB (**measured** `16807504` KiB peak, no `chip.json`). Expanded cloud swapfile to **16 GiB**, `NEXYS_MEMCAP_KIB` to **20 GiB**, relaunched (L-88).
 
 ## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
 

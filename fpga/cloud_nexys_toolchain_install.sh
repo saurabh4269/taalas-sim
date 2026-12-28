@@ -14,11 +14,11 @@ mkdir -p "$WS" "$(dirname "$LOG")"
 exec > >(tee -a "$LOG") 2>&1
 echo "=== toolchain install $(date -u +%FT%TZ) ==="
 
-# 8 GiB swap for Yosys/nextpnr peaks
+# 16 GiB swap for full-chip Yosys peaks (~16+ GiB RSS+swap measured, L-88)
 if [ ! -f "$SWAPFILE" ]; then
   echo "creating swapfile $SWAPFILE"
   mkdir -p "$(dirname "$SWAPFILE")"
-  sudo fallocate -l 8G "$SWAPFILE" || sudo dd if=/dev/zero of="$SWAPFILE" bs=1M count=8192 status=none
+  sudo fallocate -l 16G "$SWAPFILE" || sudo dd if=/dev/zero of="$SWAPFILE" bs=1M count=16384 status=none
   sudo chmod 600 "$SWAPFILE"
   sudo mkswap "$SWAPFILE"
 fi
