@@ -328,6 +328,10 @@ Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` 
 
 Cursor Cloud agent VM replaced (ephemeral disk). `runs/cloud_nexys_video/` (placed JSON, logs, in-flight router2) and `taalas-ws` toolchain (`openxc7.sh`, swapfile) **absent** on new VM; **unverified** whether the Dec 21 route finished before teardown. No `chip.bit` in git. Reinstall via `fpga/cloud_nexys_toolchain_install.sh` and re-run `fpga/cloud_nexys_full_flow.sh` (L-89, ADR-084).
 
+## 2026-12-28 — ADR-085 cloud full-chip campaign budget (PR #67 review)
+
+Owner review caps ADR-084 cloud Nexys effort at **36 VM-hours** or **31 Dec 2026 23:59 IST**; early stop on repeated memcap OOM, five-iteration route stagnation, or invalid pin clock. Helpers: `fpga/cloud_nexys_campaign_budget.sh`, `fpga/cloud_nexys_stop_check.sh`. Success requires legal route + nextpnr-timed 25 MHz core reporting + `chip.bit` (not board-measured). Reduced-board BRAM vs INIT-S fallback tracked elsewhere.
+
 ## 2026-12-28 — Cloud Nexys re-run: merge `main` (#82 PILOT7 clean); Yosys memcap retry
 
 Merged `origin/main` `6f48d8e` into `cursor/nexys-cloud-openxc7-flow-2704` (PR #67). Post-reset `cloud_nexys_full_flow.sh`: INIT gate pass, then **`run_memcap.sh` TERM** at 12 GiB and again at 16 GiB (**measured** `16807504` KiB peak, no `chip.json`). Expanded cloud swapfile to **16 GiB**, `NEXYS_MEMCAP_KIB` to **20 GiB**, relaunched (L-88).

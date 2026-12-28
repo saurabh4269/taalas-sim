@@ -69,6 +69,16 @@
       }
     }
   },
+  "campaign_adr085": {
+    "vm_hours_limit": 36,
+    "deadline_ist": "2026-12-31T23:59:00+05:30",
+    "deadline_utc": "2026-12-31T18:29:00Z",
+    "memcap_kib_current": 29360128,
+    "memcap_kills_measured_kib": [12601264, 16807504, 20984728],
+    "yosys_status": "in_flight",
+    "success_gate": "legal route (wire overuse 0) + create_clock on board_clk + nextpnr-timed core 25 MHz + chip.bit",
+    "parallel_track": "reduced-board BRAM vs INIT-S fallback (separate agent)"
+  },
   "route_and_bitstream": {
     "status": "interrupted",
     "router": "router2",

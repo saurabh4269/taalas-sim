@@ -21,6 +21,12 @@ ROM="$ROOT/fpga/gen/weight_rom_lut.sv"
 export NEXYS_ROM_SV="$ROM"
 
 echo "=== nexys flow $(date -u +%FT%TZ) chipdb=$CHIPDB ===" | tee "$LOG_DIR/flow.log"
+sh "$ROOT/fpga/cloud_nexys_campaign_budget.sh"
+if ! sh "$ROOT/fpga/cloud_nexys_stop_check.sh"; then
+  rc=$?
+  echo "cloud_nexys_stop_check failed with exit $rc; aborting flow (ADR-085)" | tee -a "$LOG_DIR/flow.log"
+  exit "$rc"
+fi
 
 "$PY" "$ROOT/fpga/gen_model.py" --lut
 "$PY" "$ROOT/fpga/rom_integrity.py" || true
