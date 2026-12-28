@@ -1,0 +1,2 @@
+FCCM-FB BID=fb160002
+RESULT pass=1 cycles=12345 vec=32

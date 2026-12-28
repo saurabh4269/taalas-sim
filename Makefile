@@ -83,6 +83,7 @@ test:
 	$(PYTHON) eval/test_s0_vivado.py
 	$(PYTHON) eval/test_protocol_v2.py
 	$(PYTHON) eval/test_nexys_board_constraints.py
+	$(PYTHON) eval/test_nexys_fallback.py
 	$(PYTHON) fpga/test_protocol_v2_uart.py
 	$(PYTHON) eval/test_proj_op.py
 	$(PYTHON) eval/test_proj_op_sim.py

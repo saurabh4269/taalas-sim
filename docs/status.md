@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (PILOT7 `pilot7_clean_v1` seed **7** width **30/30** + seeds **13**/**29** P∈{8,16,32} **36/36**; S0 **T2** `t2_clean_v1` **30/30** — all **measured_eda** **nextpnr-timed**; Track C ADR-082 **simulated**; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (Nexys **fallback** board flow ADR-092 **implementation** on `cursor/nexys-fallback-board-evidence-99fd`; full-chip route PR #67 separate; PILOT7/T2 OOC cohorts **measured_eda**; **no measured_board**).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -46,6 +46,10 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 
 | 32 | FREE | 178.51 / 166.25 | 3922 | 0 |
 
 Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Seed **7** full width grid: table above (`P=4` and `P=64` only on seed 7).
+
+## Nexys Video fallback board (Track B, ADR-092)
+
+Distinct from the protected full-model route (PR #67). Target **Digilent Nexys Video** `XC7A200T-1SBG484C` (`xc7a200tsbg484.bin`), openXC7 Nix pin `68a64b21…` via `fpga/cloud_nexys_toolchain_install.sh`. Primary image **T16** `b0_q` 128×128 at **P=16** with matched **BRAM** and **INIT-S** bitstreams (`fpga/nexys_fallback/run_build.sh`); shrink contract **T2** at **P=8** if T16/P16 does not obtain a legal route by **1 Jan 2027**. On-chip golden MAC checker + UART `RESULT pass=… cycles=…`; host volatile program `fpga/host/nexys_fallback_program.sh` (`openFPGALoader -m` only). Implementation receipts: `results/nexys_fallback_{t16|t2}_p{8|16}_{bram|init_s}.json` when built (**measured_eda**, **nextpnr-timed** fmax, bitstream sha256). **Board-measured:** **unverified** (no UART capture this pass). CI: `eval/test_nexys_fallback.py` (**simulated**).
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 
