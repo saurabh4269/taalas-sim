@@ -259,6 +259,142 @@ def pilot7_digest() -> str:
     return digest_trits(pilot7_trits())
 
 
+_TRIT_TO_CODE = {0: 0, 1: 1, -1: 2}
+
+T2_IMAGE_ID = "T2"
+T2_N = 2048
+T2_I = 16
+T2_J = 128
+T2_LAYER = 0
+T2_SUFFIX = "k"
+
+T16_IMAGE_ID = "T16"
+T16_N = 16_384
+T16_I = 128
+T16_J = 128
+T16_LAYER = 0
+T16_SUFFIX = "q"
+
+_CHECKPOINT: Path | None = None
+
+
+def _checkpoint_dir() -> Path:
+    global _CHECKPOINT
+    root = Path(__file__).resolve().parents[2]
+    ckpt = root / "model" / "checkpoint"
+    if not ckpt.is_dir():
+        raise SystemExit(f"missing checkpoint directory {ckpt}")
+    if _CHECKPOINT is None:
+        _CHECKPOINT = ckpt
+    return ckpt
+
+
+def _projection_slice_codes(
+    layer: int,
+    suffix: str,
+    *,
+    i0: int,
+    i1: int,
+    j0: int,
+    j1: int,
+) -> list[int]:
+    from model.reference import TinyModel
+
+    model = TinyModel.from_checkpoint(_checkpoint_dir())
+    name = f"b{layer}_{suffix}"
+    if name not in model.W:
+        raise SystemExit(f"checkpoint missing projection {name}")
+    w = model.W[name]
+    out: list[int] = []
+    for i in range(i0, i1):
+        for j in range(j0, j1):
+            t = int(w[i, j])
+            if t not in _TRIT_TO_CODE:
+                raise SystemExit(f"non-ternary {t!r} at {name}[{i},{j}]")
+            out.append(_TRIT_TO_CODE[t])
+    return out
+
+
+def t2_trits() -> list[int]:
+    codes = _projection_slice_codes(T2_LAYER, T2_SUFFIX, i0=0, i1=T2_I, j0=0, j1=T2_J)
+    if len(codes) != T2_N:
+        raise SystemExit(f"T2 length {len(codes)} != {T2_N}")
+    return codes
+
+
+def t16_trits() -> list[int]:
+    codes = _projection_slice_codes(T16_LAYER, T16_SUFFIX, i0=0, i1=T16_I, j0=0, j1=T16_J)
+    if len(codes) != T16_N:
+        raise SystemExit(f"T16 length {len(codes)} != {T16_N}")
+    return codes
+
+
+def t2_digest() -> str:
+    return digest_trits(t2_trits())
+
+
+def t16_digest() -> str:
+    return digest_trits(t16_trits())
+
+
+def write_t2_hex(path: Path) -> dict:
+    trits = t2_trits()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(f"{t & 3:x}" for t in trits) + "\n")
+    n0 = trits.count(0)
+    return {
+        "image_id": T2_IMAGE_ID,
+        "n_trits": len(trits),
+        "projection": "b0_k",
+        "inputs": T2_I,
+        "outputs": T2_J,
+        "zero_fraction": n0 / len(trits),
+        "pattern": "trained_primary_checkpoint",
+        "sha256": digest_trits(trits),
+        "code_histogram": {0: n0, 1: trits.count(1), 2: trits.count(2)},
+    }
+
+
+def write_t16_hex(path: Path) -> dict:
+    trits = t16_trits()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(f"{t & 3:x}" for t in trits) + "\n")
+    n0 = trits.count(0)
+    return {
+        "image_id": T16_IMAGE_ID,
+        "n_trits": len(trits),
+        "projection": "b0_q",
+        "inputs": T16_I,
+        "outputs": T16_J,
+        "zero_fraction": n0 / len(trits),
+        "pattern": "trained_primary_checkpoint",
+        "sha256": digest_trits(trits),
+        "code_histogram": {0: n0, 1: trits.count(1), 2: trits.count(2)},
+    }
+
+
+def image_n_trits(image_id: str) -> int:
+    iid = image_id.strip().upper()
+    if iid == "PILOT7":
+        return PILOT7_N
+    if iid == T2_IMAGE_ID:
+        return T2_N
+    if iid == T16_IMAGE_ID:
+        return T16_N
+    return PILOT7_N
+
+
+def image_logical_digest(image_id: str) -> str | None:
+    iid = image_id.strip().upper()
+    if iid == "PILOT7":
+        return pilot7_digest()
+    if iid == T2_IMAGE_ID:
+        return t2_digest()
+    if iid == T16_IMAGE_ID:
+        return t16_digest()
+    return None
+
+
 def write_pilot7_hex(path: Path) -> dict:
     """Write one-trit-per-line hex file and return metadata including sha256."""
     trits = pilot7_trits()
