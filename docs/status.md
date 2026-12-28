@@ -6,7 +6,21 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-21 (Codex P0 #1 follow-up: `weight_unit_p` **rom_s2** II=1 + **E04** `eval/test_e04_streaming.py` — **simulated**, ADR-081 L-84; P0 #2 RAM primitive gate — `pilot7_ramgate` P=8 seed **7** **6/6** **nextpnr-timed**, ADR-080 L-83; P0 #3/#5 ADR-078 L-80/L-81; P0 #6 ADR-079 L-82. `pilot7_c6` **bram**/**dist** RAM counts for seed **7** superseded by `pilot7_ramgate`; legacy JSON may lack census fields or per-clock `constraint_mhz` until re-run; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (Post-ADR-081 PILOT7 **30-point** openXC7 OOC sweep `pilot7_clean_v1` at P∈{4,8,16,32,64}, seed **7**, `development` partition, `fit_eligible=false` on FREE only; routed fmax **nextpnr-timed**; `synthesis_manifest`, `routed_physical_bels`, `critical_path_breakdown` on all receipts; device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+
+## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`). Driver: `fpga/p_storage/run_pilot7_clean_sweep.sh` (or env from that script on `fpga/box_queue/run_storage_width.sh`). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_pilot7_clean_v1.json`. **30/30** pass `verify_ooc_datapath.py`, `eval/test_experiment_receipt_integrity.py`, real **RAMB** on `bram` and **RAM\*** on `dist`, `wire_overuse=0`, `period_ns=10.0`, non-empty census fields (ADR-078–081). Routed fmax is **nextpnr-timed** on `u_unit.clk` (100 MHz OOC), not board-measured; `preroute_fmax_mhz` in receipts is a **pre-route estimate** only. FREE: `fit_eligible: false` (`pilot7_free_timing_unverified`, ADR-072). Tool wall/RSS **unverified** (no `/usr/bin/time` on cloud VM).
+
+| P | INIT-P | INIT-S | LOGIC | LUTRAM | BRAM | FREE |
+|---|--------|--------|-------|--------|------|------|
+| 4 | 191.20 MHz | 212.95 MHz | 215.10 MHz | 241.84 MHz | 254.45 MHz | 260.69 MHz |
+| 8 | 203.79 MHz | 208.42 MHz | 216.73 MHz | 222.12 MHz | 173.40 MHz | 232.83 MHz |
+| 16 | 195.27 MHz | 204.88 MHz | 183.05 MHz | 199.72 MHz | 210.00 MHz | 212.09 MHz |
+| 32 | 184.98 MHz | 165.43 MHz | 170.33 MHz | 178.89 MHz | 180.86 MHz | 173.64 MHz |
+| 64 | 131.84 MHz | 122.90 MHz | 122.00 MHz | 108.18 MHz | 137.99 MHz | 133.92 MHz |
+
+Prior attempts (`pilot7_c6`, `pilot7_ramgate`) remain for history; this sweep is the canonical post-ADR-081 width grid at seed 7.
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 
