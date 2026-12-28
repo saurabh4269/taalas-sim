@@ -324,6 +324,10 @@ Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` 
 
 **Measured** from `runs/cloud_nexys_video/nextpnr-route.log`: router2 **iter 5**, overuse **22495** (was 26637 at iter 4). No `chip_routed.json` / bitstream yet.
 
+## 2026-12-28 — Cloud VM recycle; full-chip route artifacts lost
+
+Cursor Cloud agent VM replaced (ephemeral disk). `runs/cloud_nexys_video/` (placed JSON, logs, in-flight router2) and `taalas-ws` toolchain (`openxc7.sh`, swapfile) **absent** on new VM; **unverified** whether the Dec 21 route finished before teardown. No `chip.bit` in git. Reinstall via `fpga/cloud_nexys_toolchain_install.sh` and re-run `fpga/cloud_nexys_full_flow.sh` (L-86).
+
 ## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
 
 Cloud agent corrected the OOC P-storage runner and receipt pipeline per [fccm-2027-plan.md](../plans/fccm-2027-plan.md) §12.1 Brief F and S0 §§7–10: `taalas-experiment-v2` writer, MHz manifest (`1000.0/period_ns`), nextpnr `router2` / `--timing-allow-fail` / seed, route/timing parsers, distributed-RAM cell inventory in `parse_xilinx_stat.py`, `eval/s0_matrix.py` planned-matrix generator, `eval/migrate_historical_p_sweep.py` (16 completed routes → 5 timing pass, 11 `timing_miss`, 4 BRAM `mapping_failure` on committed v1 JSON), and fixture tests in `eval/test_receipts.py`. No box EDA, no Nexys route inspection. ADR-059; L-59.

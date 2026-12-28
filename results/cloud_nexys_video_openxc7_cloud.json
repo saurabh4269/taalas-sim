@@ -70,14 +70,16 @@
     }
   },
   "route_and_bitstream": {
-    "status": "in_progress",
+    "status": "interrupted",
     "router": "router2",
     "started_utc": "2026-12-20T15:12:44Z",
+    "interrupted_utc": "2026-12-28T07:24:00Z",
+    "interruption": "cloud_vm_ephemeral_reset",
     "last_log": {
       "iteration": 5,
       "overuse": 22495,
       "overused_wires": 18456,
-      "note": "router2 iter 5 logged 2026-12-21T05:05Z UTC from runs/cloud_nexys_video/nextpnr-route.log; still in flight"
+      "note": "last measured 2026-12-21T05:05Z UTC; completion before reset unverified; artifacts not on current VM"
     },
     "routed_fmax_mhz": null,
     "artifacts_expected": {
