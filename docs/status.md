@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (PILOT7 `pilot7_clean_v1` seed **7** width **30/30** + seeds **13**/**29** P∈{8,16,32} **36/36**; S0 **T2** `t2_clean_v1` **30/30** — all **measured_eda** **nextpnr-timed**; Track C ADR-082 **simulated**; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (PILOT7 `pilot7_clean_v1` **66/66**; S0 **T2** `t2_clean_v1` **30/30** measured_eda nextpnr-timed; Track C tournament ADR-089: **2** holdout workloads P∈{4,16}, **10** receipts, mapper median regret **0** but **ties** `always_bram` — does **not** beat strongest heuristic; `make track-c-pipeline` includes tournament tables; box **unverified**).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 

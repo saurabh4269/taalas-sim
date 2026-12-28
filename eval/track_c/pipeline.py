@@ -25,6 +25,7 @@ from eval.track_c.model import (
 )
 from eval.track_c.seed_variance import write_seed_variance_outputs
 from eval.track_c.tables import write_tables
+from eval.track_c.tournament import run_tournament
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
@@ -63,6 +64,11 @@ def run_all(
     )
     fig_paths = render_publication_bundle(cal, policy or cal, out_dir=out_dir / "figures")
     seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
+    tournament_report = run_tournament(
+        results_dir=results_dir,
+        out_dir=out_dir,
+        replication_receipts=pilot7_rep,
+    )
 
     def _rel(p: Path) -> str:
         try:
@@ -78,6 +84,14 @@ def run_all(
         "receipt_summary": summary,
         "blind_by_family": (blind_report or {}).get("by_storage_family"),
         "seed_variance": json.loads(seed_paths["json"].read_text()),
+        "tournament": {
+            "status": tournament_report.get("status"),
+            "independent_workload_count": tournament_report.get("independent_workload_count"),
+            "mapper_beats_strongest_heuristic": tournament_report.get(
+                "mapper_beats_strongest_heuristic"
+            ),
+            "policy_summary": tournament_report.get("policy_summary"),
+        },
         "outputs": {
             "model": _rel(model_path),
             "tables": {k: _rel(v) for k, v in table_paths.items()},
