@@ -75,12 +75,23 @@ logic-limited classes and RAM-access bottlenecks when endpoints name on-chip mem
 
 \input{generated/table_mapper_policy.tex}
 
+\input{generated/table_blind_holdout_errors.tex}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{generated/figures/track_c_lut_vs_p.png}
 \caption{Slice LUT utilization vs.\ read parallelism $P$ for matched arms (measured\_eda when calibration receipts are committed; otherwise projected pending banner).}
 \label{fig:track-c-lut}
 \end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_seed_fmax_variance.png}
+\caption{Per-family routed fmax (measured\_eda, nextpnr-timed) across implementation seeds 7/13/29 on PILOT7 \texttt{pilot7\_clean\_v1} at $P\in\{8,16,32\}$; whiskers show min/max.}
+\label{fig:track-c-seed}
+\end{figure}
+
+\input{generated/table_seed_variance.tex}
 
 \section{Conclusion}
 Track~C couples honest routed receipts with a partition-gated predictor and mapper

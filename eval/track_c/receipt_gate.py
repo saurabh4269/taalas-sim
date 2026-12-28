@@ -123,7 +123,13 @@ def assert_pool_receipt(
     if style == "free":
         raise ReceiptGateError("FREE diagnostic arm excluded from model pools")
 
-    if require_fit_eligible:
+    if pool == "blind_validation":
+        # Holdout partitions are fit_eligible=false by S0 matrix policy (holdout_partition).
+        require_fit_eligible = False
+        eligible, reason = fit_eligibility(receipt)
+        if not eligible and reason not in ("holdout_partition", None):
+            raise ReceiptGateError(f"fit_eligible=false ({reason})")
+    elif require_fit_eligible:
         eligible, reason = fit_eligibility(receipt)
         if not eligible:
             raise ReceiptGateError(f"fit_eligible=false ({reason})")
@@ -143,7 +149,37 @@ def calibration_fit_eligible(receipt: dict[str, Any]) -> tuple[bool, FitRejectio
 
 def blind_validation_eligible(receipt: dict[str, Any]) -> tuple[bool, FitRejection]:
     try:
-        assert_pool_receipt(receipt, "blind_validation")
+        assert_pool_receipt(receipt, "blind_validation", require_fit_eligible=False)
     except ReceiptGateError as exc:
         return False, str(exc)
     return True, None
+
+
+def cohort_attempt_tag(receipt: dict[str, Any]) -> str | None:
+    for blob in (
+        str(receipt.get("source") or ""),
+        str(receipt.get("_path") or ""),
+        str(receipt.get("attempt_id") or ""),
+    ):
+        for tag in ("t2_clean_v1", "pilot7_clean_v1"):
+            if tag in blob:
+                return tag
+    return None
+
+
+def is_t2_clean_v1(receipt: dict[str, Any]) -> bool:
+    if str(receipt.get("image_id")) != "T2":
+        return False
+    if cohort_attempt_tag(receipt) == "t2_clean_v1":
+        return True
+    path = str(receipt.get("_path") or receipt.get("source") or "")
+    return "t2_clean_v1" in path
+
+
+def is_pilot7_clean_v1(receipt: dict[str, Any]) -> bool:
+    if str(receipt.get("image_id")) != "PILOT7":
+        return False
+    if cohort_attempt_tag(receipt) == "pilot7_clean_v1":
+        return True
+    path = str(receipt.get("_path") or receipt.get("source") or "")
+    return "pilot7_clean_v1" in path

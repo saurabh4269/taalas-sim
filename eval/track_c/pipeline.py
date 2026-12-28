@@ -8,9 +8,22 @@ import json
 from pathlib import Path
 from typing import Any
 
-from eval.track_c.analysis import discover_all_receipts, load_calibration_pool, load_policy_receipts
+from eval.track_c.analysis import (
+    discover_all_receipts,
+    load_blind_pool,
+    load_calibration_pool,
+    load_pilot7_clean_replication,
+    load_policy_receipts,
+)
 from eval.track_c.figures import render_publication_bundle
-from eval.track_c.model import fit_predictive_model, try_fit_or_pending, write_model_json
+from eval.track_c.model import (
+    TrackCPredictiveModel,
+    evaluate_blind,
+    fit_predictive_model,
+    try_fit_or_pending,
+    write_model_json,
+)
+from eval.track_c.seed_variance import write_seed_variance_outputs
 from eval.track_c.tables import write_tables
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,25 +37,32 @@ def run_all(
 ) -> dict[str, Any]:
     results_dir = results_dir or (ROOT / "results")
     out_dir = out_dir or DEFAULT_OUT
+    out_dir.mkdir(parents=True, exist_ok=True)
     cal = load_calibration_pool(results_dir)
+    blind = load_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
+    pilot7_rep = load_pilot7_clean_replication(results_dir)
     summary = discover_all_receipts(results_dir)
 
-    table_paths = write_tables(
-        calibration_receipts=cal,
-        policy_receipts=policy,
-        out_dir=out_dir,
-    )
-    fig_paths = render_publication_bundle(cal, policy, out_dir=out_dir / "figures")
-
+    blind_report: dict[str, Any] | None = None
     model_path = out_dir / "track_c_model.json"
     fit_doc = try_fit_or_pending(cal)
     if fit_doc.get("model"):
-        from eval.track_c.model import TrackCPredictiveModel
-
-        write_model_json(model_path, TrackCPredictiveModel.from_dict(fit_doc["model"]))
+        model = TrackCPredictiveModel.from_dict(fit_doc["model"])
+        write_model_json(model_path, model)
+        if blind:
+            blind_report = evaluate_blind(model, blind)
     else:
         model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
+
+    table_paths = write_tables(
+        calibration_receipts=cal,
+        policy_receipts=policy or cal,
+        blind_report=blind_report,
+        out_dir=out_dir,
+    )
+    fig_paths = render_publication_bundle(cal, policy or cal, out_dir=out_dir / "figures")
+    seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
 
     def _rel(p: Path) -> str:
         try:
@@ -53,12 +73,15 @@ def run_all(
     manifest = {
         "status": fit_doc.get("status"),
         "eligible_calibration_count": len(cal),
-        "policy_receipt_count": len(policy),
+        "blind_holdout_count": len(blind),
+        "pilot7_replication_count": len(pilot7_rep),
         "receipt_summary": summary,
+        "blind_by_family": (blind_report or {}).get("by_storage_family"),
+        "seed_variance": json.loads(seed_paths["json"].read_text()),
         "outputs": {
             "model": _rel(model_path),
             "tables": {k: _rel(v) for k, v in table_paths.items()},
-            "figures": [_rel(p) for p in fig_paths],
+            "figures": [_rel(p) for p in fig_paths] + [_rel(seed_paths["figure"])],
         },
     }
     manifest_path = out_dir / "manifest.json"
@@ -78,6 +101,10 @@ def main() -> None:
         model = fit_predictive_model(cal)
         out = args.out or DEFAULT_OUT
         write_model_json(out / "track_c_model.json", model)
+        blind = load_blind_pool(args.results)
+        if blind:
+            report = evaluate_blind(model, blind)
+            print(json.dumps(report["by_storage_family"], indent=2))
         print(out / "track_c_model.json")
         return
 

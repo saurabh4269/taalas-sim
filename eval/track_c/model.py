@@ -122,10 +122,11 @@ class TrackCPredictiveModel:
         xz = (x - self.feature_mu) / self.feature_sigma
         out: dict[str, Any] = {"label": "projected", "coordinates": {}}
         for i, name in enumerate(self.coord_names):
-            raw = float(_ridge_predict(xz, self.coefs[name]).reshape(-1)[0])
+            pred_norm = float(_ridge_predict(xz, self.coefs[name]).reshape(-1)[0])
+            raw = pred_norm * float(self.target_sigma[i]) + float(self.target_mu[i])
             out["coordinates"][name] = {
                 "value": raw,
-                "normalized": (raw - float(self.target_mu[i])) / float(self.target_sigma[i]),
+                "normalized": pred_norm,
             }
         return out
 
@@ -231,22 +232,49 @@ def evaluate_blind(
 ) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     for rec in receipts:
-        assert_pool_receipt(rec, "blind_validation")
+        assert_pool_receipt(rec, "blind_validation", require_fit_eligible=False)
         obs = observed_resource_vector(rec)
         pred_doc = model.predict(rec)
         pred = np.array(
             [pred_doc["coordinates"][n]["value"] for n in model.coord_names],
             dtype=np.float64,
         )
+        err = pred - obs
         rows.append(
             {
                 "configuration_id": rec.get("configuration_id"),
                 "partition": rec.get("partition"),
+                "storage_style": rec.get("storage_style"),
+                "read_parallelism_p": rec.get("read_parallelism_p"),
                 "observed": {n: float(obs[i]) for i, n in enumerate(model.coord_names)},
                 "predicted": {n: float(pred[i]) for i, n in enumerate(model.coord_names)},
+                "error": {n: float(err[i]) for i, n in enumerate(model.coord_names)},
+                "abs_error": {n: float(abs(err[i])) for i, n in enumerate(model.coord_names)},
             }
         )
-    return {"label": "projected", "evaluations": rows}
+    by_family: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        fam = str(row.get("storage_style") or "unknown")
+        by_family.setdefault(fam, []).append(row)
+
+    family_summary: dict[str, Any] = {}
+    for fam, fam_rows in sorted(by_family.items()):
+        lut_err = [r["error"]["slice_lutx"] for r in fam_rows]
+        fmax_err = [r["error"]["routed_fmax_mhz"] for r in fam_rows]
+        family_summary[fam] = {
+            "n": len(fam_rows),
+            "slice_lutx_mae": float(np.mean(np.abs(lut_err))) if lut_err else None,
+            "slice_lutx_rmse": float(np.sqrt(np.mean(np.square(lut_err)))) if lut_err else None,
+            "routed_fmax_mhz_mae": float(np.mean(np.abs(fmax_err))) if fmax_err else None,
+            "routed_fmax_mhz_rmse": float(np.sqrt(np.mean(np.square(fmax_err)))) if fmax_err else None,
+        }
+
+    return {
+        "label": "projected",
+        "blind_cohort": "t2_clean_v1",
+        "evaluations": rows,
+        "by_storage_family": family_summary,
+    }
 
 
 def fit_eligibility_report(receipt: dict[str, Any]) -> dict[str, Any]:

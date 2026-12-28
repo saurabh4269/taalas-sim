@@ -87,10 +87,36 @@ def mapper_policy_tex(rows: list[dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def blind_error_tex(blind_report: dict[str, Any] | None) -> str:
+    if not blind_report or not blind_report.get("by_storage_family"):
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r r@{}}\n\\toprule\n"
+            "Family & $|\\Delta$ LUT$|$ MAE & $|\\Delta$ Fmax$|$ MAE (MHz) \\\\\n"
+            "\\midrule\n--- & --- & --- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; evidence: projected blind holdout on measured_eda receipts",
+        "\\begin{tabular}{@{}l r r r@{}}",
+        "\\toprule",
+        "Family & $n$ & LUT MAE & Fmax MAE (MHz) \\\\",
+        "\\midrule",
+    ]
+    for fam, stats in sorted(blind_report["by_storage_family"].items()):
+        lines.append(
+            f"{_tex_escape(fam)} & {stats['n']} & "
+            f"{stats['slice_lutx_mae']:.1f} & {stats['routed_fmax_mhz_mae']:.2f} \\\\"
+        )
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
 def write_tables(
     *,
     calibration_receipts: list[dict[str, Any]],
     policy_receipts: list[dict[str, Any]],
+    blind_report: dict[str, Any] | None = None,
     out_dir: Path | None = None,
 ) -> dict[str, Path]:
     out = out_dir or OUT_DIR
@@ -101,9 +127,14 @@ def write_tables(
     paths = {
         "calibration_status": out / "table_calibration_status.tex",
         "mapper_policy": out / "table_mapper_policy.tex",
+        "blind_errors": out / "table_blind_holdout_errors.tex",
         "fit_status_json": out / "fit_status.json",
     }
     paths["calibration_status"].write_text(calibration_status_table(status))
     paths["mapper_policy"].write_text(mapper_policy_tex(policy_rows))
+    paths["blind_errors"].write_text(blind_error_tex(blind_report))
     paths["fit_status_json"].write_text(json.dumps(status, indent=2) + "\n")
+    if blind_report:
+        paths["blind_eval_json"] = out / "blind_eval_t2_clean_v1.json"
+        paths["blind_eval_json"].write_text(json.dumps(blind_report, indent=2) + "\n")
     return paths
