@@ -6,7 +6,19 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (`main` `6f48d8e`: `pilot7_clean_v1` seeds **13** and **29** — **36/36** **measured_eda** **nextpnr-timed**, PR #82; seed **7** still pending. Cloud full-chip Nexys ADR-083: prior route **lost** on ephemeral reset (L-86); **re-run** Yosys hit memcap at **12 GiB** then **16 GiB** (**measured** peak `16807504` KiB, L-88) — **16 GiB** swap + **20 GiB** cap, flow **restarted**. Device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (`main` `59e1b7f`: `pilot7_clean_v1` seed **7** **30/30** + seeds **13**/**29** **36/36** **measured_eda** **nextpnr-timed**; PR #83. Cloud full-chip Nexys ADR-083: route **lost** ephemeral reset (L-86); **re-run** Yosys memcap **12/16 GiB** peaks L-88 — **16 GiB** swap + **20 GiB** cap, Yosys **in flight**. Device `XC7A200T-1SBG484C`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+
+## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`). Driver: `fpga/p_storage/run_pilot7_clean_sweep.sh` (or env from that script on `fpga/box_queue/run_storage_width.sh`). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_pilot7_clean_v1.json`. **30/30** pass `verify_ooc_datapath.py`, `eval/test_experiment_receipt_integrity.py`, real **RAMB** on `bram` and **RAM\*** on `dist`, `wire_overuse=0`, `period_ns=10.0`, non-empty census fields (ADR-078–081). Routed fmax is **nextpnr-timed** on `u_unit.clk` (100 MHz OOC), not board-measured; `preroute_fmax_mhz` in receipts is a **pre-route estimate** only. FREE: `fit_eligible: false` (`pilot7_free_timing_unverified`, ADR-072). Tool wall/RSS **unverified** (no `/usr/bin/time` on cloud VM).
+
+| P | INIT-P | INIT-S | LOGIC | LUTRAM | BRAM | FREE |
+|---|--------|--------|-------|--------|------|------|
+| 4 | 191.20 MHz | 212.95 MHz | 215.10 MHz | 241.84 MHz | 254.45 MHz | 260.69 MHz |
+| 8 | 203.79 MHz | 208.42 MHz | 216.73 MHz | 222.12 MHz | 173.40 MHz | 232.83 MHz |
+| 16 | 195.27 MHz | 204.88 MHz | 183.05 MHz | 199.72 MHz | 210.00 MHz | 212.09 MHz |
+| 32 | 184.98 MHz | 165.43 MHz | 170.33 MHz | 178.89 MHz | 180.86 MHz | 173.64 MHz |
+| 64 | 131.84 MHz | 122.90 MHz | 122.00 MHz | 108.18 MHz | 137.99 MHz | 133.92 MHz |
 
 ## PILOT7 P∈{8,16,32} clean OOC replication (seeds 13 and 29, attempt `pilot7_clean_v1`)
 
@@ -33,7 +45,7 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 
 | 32 | BRAM | 160.98 / 163.61 | 3901 | 1× `RAMB36E1` |
 | 32 | FREE | 178.51 / 166.25 | 3922 | 0 |
 
-Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Companion seed **7** sweep: separate agent / receipts (not in this table).
+Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Seed **7** full width grid: table above (`P=4` and `P=64` only on seed 7).
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 
