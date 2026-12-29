@@ -6,21 +6,13 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (T16 **`t16_clean_v1`** **30/30** **measured_eda**; E06 **`t16_consumer_v1`** Verilator + **16/18** calibration replay — **same `weight_unit_p` OOC closure** as clean cohort, ADR-091/L-118; audit [audit/2026-12-audit.md](audit/2026-12-audit.md); Track C ADR-089/094/096; Nexys cloud **ADR-095** **stopped**; box **unverified**; [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (PR **#86** long-paper draft; S0 **T16** `t16_clean_v1` **30/30** measured\_eda on main; E06 **simulated** Verilator `eval/test_t16_consumer.py` — ADR-091/L-118, no duplicate EDA receipts; `critical_path_breakdown.cp_owner` backfilled; T2 **29/30** @ 100 MHz OOC; Nexys cloud **stopped** ADR-095; box **unverified**; [fpga-flow.md](fpga-flow.md)).**
 
-## T16 size cohort (`b0_q` 128×128, seed 7)
+## Open issues
 
-**Holdout (E01):** `t16_clean_v1`, `partition=holdout_size`, P∈{4,8,16,32,64} — `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json` (**30/30** routed, ADR-087). Driver: `fpga/p_storage/run_t16_clean_sweep.sh`.
-
-**Calibration replay (E06):** `t16_consumer_v1`, P∈{8,32,64} only — `results/p_storage_P{8,32,64}_{family}_s7_t16_consumer_v1.json`; rollup `results/t16_consumer_summary_s7.json`. Driver: `fpga/p_storage/run_t16_consumer_sweep.sh`. OOC top is `p_storage_{family}_P{p}` with **`weight_unit_p` + `ternary_mac_p`** (activations + MAC), not storage-only (see `fpga/p_storage/emit.py` `_ooc_top_sv`). **Measured_eda** on successful corners **matches** `t16_clean_v1` fmax/`SLICE_LUTX` (same `configuration.source_closure` sha256 list; separate `runs/.../t16_{consumer,clean}_v1/` attempt dirs). Primary incremental vs shallow T2 is Δ`SLICE_LUTX` vs `t2_clean_v1` (depth 8×); Δ vs `t16_clean_v1` is **0** on routed successes. Routed critical path: `critical_path_breakdown` **startpoint** `u_unit.*` flop **Q** → **endpoint** `u_unit.u_mac.*` **D** (compute cone), not `probe`. **Simulated:** `eval/test_t16_consumer.py` (five non-FREE families × P∈{8,32,64}). LOGIC **P=8/P=32** failed datapath on E06 replay (**L-117**); **P=64** LOGIC routed; `t16_clean_v1` routed LOGIC at P=8/P=32 (run-order/tooling divergence, same RTL closure). Tool wall/RSS **unverified**.
-
-| P | INIT-P | INIT-S | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
-|---:|---:|---:|---:|---:|---:|---:|
-| 8 | 140.41 MHz, LUTX 4062 | 166.53, 2575 | **datapath_pruned** (E06) / 137.85 routed (E01 clean) | 155.06, 2055 | 227.48, 1114 | 239.06, 1136 |
-| 32 | 122.99, 7024 | 128.88, 5621 | **datapath_pruned** (E06) / 126.29 routed (E01 clean) | 174.67, 4813 | 185.84, 3920 | 168.63, 3942 |
-| 64 | 147.56, 11085 | 152.18, 9542 | 122.47, 10256 | 116.20, 8469 | 116.10, 7656 | 129.80, 7678 |
-
-Cells: **nextpnr-timed** fmax on `u_unit.clk`, not board-measured. Useful MAC/s = fmax_MHz × 10⁶ × P (II=1). FREE: `fit_eligible: false` on holdout rows.
+| ID | Symptom | Status |
+|---|---|---|
+| **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: same RTL closure (`t16_clean_v1` source_closure), **datapath_pruned** (`RAMB36` in LOGIC arm) in one cloud run vs **routed** in another (P=8/P=32 observed 2026-12-29) | **Open** — gate order/tooling/env **unverified**; holdout receipts on `main` routed; L-117, L-119 |
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -75,7 +67,7 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 
 ## T16 openXC7 OOC sweep (implementation seed 7, attempt `t16_clean_v1`)
 
-Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6229599ae149f43c8dfa43235cd26`, Yosys **0.72** Nix, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=2 fpga/p_storage/run_t16_clean_sweep.sh`. Image: **T16** primary `b0_q` 128×128, N=16 384, `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` (**measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json`. All **30** routed with `wire_overuse=0`, datapath + INIT gates, ADR-079 census, ADR-080 RAM primitives on `bram`/`dist`. Every row `partition=holdout_size`, `fit_eligible=false` (blind size extrapolation). Routed fmax is **nextpnr-timed** (100 MHz OOC), not board-measured. FREE routes, excluded from Track C blind pools. First receipt 2026-12-29T00:13:17Z → last 2026-12-29T02:09:16Z (**~1.93 h** wall on cloud VM, overlapping `PARALLEL_JOBS=2`; per-step `/usr/bin/time` **unverified**). Track C ridge blind on **25** non-FREE holdout rows — [history.md](history.md) 2026-12-29; `paper/track_c/generated/t16_holdout_size_blind.json`.
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6229599ae149f43c8dfa43235cd26`, Yosys **0.72** Nix, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=2 fpga/p_storage/run_t16_clean_sweep.sh`. Image: **T16** primary `b0_q` 128×128, N=16 384, `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` (**measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json`. All **30** routed with `wire_overuse=0`, datapath + INIT gates, ADR-079 census, ADR-080 RAM primitives on `bram`/`dist`. OOC top is **`weight_unit_p` + `ternary_mac_p`** (same as all `*_clean_v1` cohorts — storage–MAC **integrated**, not storage-only; `emit._ooc_top_sv`). **Simulated:** `eval/test_t16_consumer.py` (E06 Verilator, P∈{8,32,64}, seed 7); measured timing/resources cite this holdout cohort only (L-118). Every row `partition=holdout_size`, `fit_eligible=false` (blind size extrapolation). Routed fmax is **nextpnr-timed** (100 MHz OOC), not board-measured; `critical_path_breakdown.cp_owner` uses endpoint-aware binding (`physical_census.critical_path_owner`). FREE routes, excluded from Track C blind pools. Track C ridge blind on **25** non-FREE holdout rows — [history.md](history.md) 2026-12-29; `paper/track_c/generated/t16_holdout_size_blind.json`.
 
 | P | INIT-P fmax | INIT-S fmax | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
 |---:|---:|---:|---:|---:|---:|---:|

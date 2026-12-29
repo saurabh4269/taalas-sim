@@ -424,6 +424,14 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
 
+## 2026-12-29 — Merge main into PR #86 (post #67/#87; pre-T16 paper fold)
+
+Cloud agent merged `origin/main` (`b5fc3ad`, T16 receipts + ADR-095 Nexys cap) into `cursor/fccm-paper-draft-58b9`; resolved `status.md`, `decisions.md`, `lessons-learned.md`, `tournament.py` (LaTeX `\%` escapes), `main.tex` (kept structured tournament sections). T16 manuscript narrative deferred to follow-up after #86 lands.
+
+## 2026-12-29 — PR #86 long paper merge main (audit b0b095c) + tournament reframe
+
+Cloud agent on `cursor/fccm-paper-draft-58b9`: merged `origin/main` (ADR-096, audit doc); folded `eval/track_c/tournament.py` and pipeline hook from open PR #87. **Paper** (`paper/track_c/main.tex`): T2 **29/30** @ 100 MHz OOC, **14**-row calibration fit, nine-scenario blind tournament---mapper does **not** beat `always_bram` on median bounded loss (e.g.\ **16.5\%** vs.\ **0\%** mapper regret at 200 MHz / 0\% BRAM preconsume on holdout); contribution reframed as characterization + calibrated predictor, not mapper superiority. **Simulated:** `eval/test_track_c.py` (10 cases), `eval/lint_paper_numbers.py`, `make track-c-pipeline`. Box **unverified**.
+
 ## 2026-12-28 — Adversarial artifact audit (Track C / `t2_clean_v1` / `pilot7_clean_v1`)
 
 Cloud agent on `cursor/adversarial-artifact-audit-3cce`: [docs/audit/2026-12-audit.md](audit/2026-12-audit.md). **Pass:** `weights.hex` digest `964fe29f…`, S0 integer BPC 1.57312, receipt integrity + Track C pipeline + paper lint on fresh VM. **Blocking:** T2 P64 logic `timing_miss` vs “30/30 @ 100 MHz” status; Verilator 5.020 II/streaming tests fail off-CI. **Incomplete:** measured-EDA receipt replay (openXC7 Nix build in progress). Track C gate now drops `timing_met=false` from calibration (14 rows). ADR-096, L-140–L-142. Added `scripts/audit_static_checks.sh`.
@@ -440,17 +448,25 @@ Cloud agent on `cursor/pilot7-clean-seeds-9502` from `main` `e196bbb`: restored 
 
 Cloud agent on `cursor/t16-clean-sweep-0bb6` from `main` `637e7df`: restored openXC7 (`fpga/cloud_nexys_toolchain_install.sh`, Nix `68a64b21…`, `/home/ubuntu/taalas-research/yosys-nix`, 16 GiB swap); `PARALLEL_JOBS=2 fpga/p_storage/run_t16_clean_sweep.sh` for **T16** `b0_q` 128×128 (`logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8`). **Measured_eda (nextpnr-timed):** **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json` — `partition=holdout_size`, `wire_overuse=0`, INIT/datapath gates, ADR-080 RAM on `bram`/`dist`; LOGIC fixed mid-run via readmemh ROM (L-95). Receipt span **~1.93 h** wall (2026-12-29T00:13:17Z–02:09:16Z); full cloud VM session including Nix toolchain build **unverified** (~3–4 h wall). **Projected:** Track C ridge (T2 calibration **15** rows) blind on **25** T16 non-FREE rows — per-family MAE (observed **measured_eda**, predicted **projected**): `init_p` LUT/FF/BRAM/Fmax **154/1757/0.73/197**; `init_s` **1208/1757/0.73/174**; `logic_inferred` **576/1753/0.72/187**; `dist` **2084/2195/0.67/163**; `bram` **89/88/0.23/23** (LUTX / slice_ffx / ramb36_equiv / MHz). Output `paper/track_c/generated/t16_holdout_size_blind.json`. **Simulated:** `eval/test_track_c.py`, receipt integrity tests. Box **unverified**.
 
-## 2026-12-29 — T16 E06 Verilator + calibration EDA replay (ADR-091 amended, L-115–L-118)
+## 2026-12-29 — T16 E06 Verilator (slim PR; ADR-091, L-115–L-119)
 
-Cloud agent on `cursor/t16-consumer-integration-d387`: **simulated** `eval/test_t16_consumer.py` (Verilator, seed 7); **measured_eda** E06 attempt `t16_consumer_v1` at P∈{8,32,64} — **16/18** routed. Honesty audit vs `t16_clean_v1` (PR #95 / `main`): OOC top `p_storage_*_P*` already instantiates **`weight_unit_p` + MAC**; `configuration.source_closure` sha256 lists match; successful fmax/`SLICE_LUTX` equal clean holdout receipts (separate `runs/.../t16_{consumer,clean}_v1/` dirs, not copied JSON). Relabeled rollup Δ vs **`t16_clean_v1`**; CP reported as **`u_unit` flop → `u_mac`**. LOGIC P=8/P=32 failed on E06 replay only (L-117). Box **unverified**.
+Cloud agent on `cursor/t16-consumer-integration-d387`: **simulated** `eval/test_t16_consumer.py` (Verilator, P∈{8,32,64}, seed 7). Dropped redundant **18** `t16_consumer_v1` measured_eda receipts (duplicate netlist of `t16_clean_v1` on `main`, L-118). Added `physical_census.critical_path_owner` → `critical_path_breakdown.cp_owner` on routed receipts (**142** backfilled). Documented **O-01** LOGIC datapath gate flake (L-119). Box **unverified**.
 
 ## 2026-12-28 — S0 T2/T16 trained images and first `t2_clean_v1` OOC sweep (ADR-083, L-86)
 
 Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: trained-image slices in `fpga/p_storage/memory.py` (`emit.py --image t2|t16`; T2 primary `b0_k` 16×128, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** from checkpoint decode — **measured_software**, not synthetic 0.33); `eval/s0_matrix.py` partition helpers; INIT gate uses image trit hex; driver `fpga/p_storage/run_t2_clean_sweep.sh`. **Measured_eda** (cloud openXC7, Yosys 0.72 Nix, `xc7a200tsbg484`, seed **7**, `CLK_NS=10`, attempt `t2_clean_v1`): **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json` — datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax on `u_unit.clk`; `fit_eligible=true` only for calibration widths P∈{8,32,64} (15 rows). Tool wall/RSS in receipts **unverified** (no `/usr/bin/time` on cloud VM). **Simulated:** `eval/test_s0_images.py`, existing receipt tests. Box **unverified**.
 
-## 2026-12-28 — Track C mechanism census, crossover figure, modeled reservations (ADR-094, L-130)
+## 2026-12-28 — Track C mechanism census, regime figure, modeled reservations (ADR-094, L-130)
 
-Cloud agent on `cursor/fccm-track-c-mechanism-0329` from `main` `637e7df`: added `eval/track_c/mechanism.py` (physical rows, $DF_{\max}$ regime map, BRAM/SLICEM **modeled** reservation sweeps), crossover figure + mechanism/reservation LaTeX tables, `fpga/cloud_nexys_toolchain_install.sh`; regenerated `paper/track_c/generated/*` from **85** clean receipts (no box re-route — census already on receipts; `runs/fpga/` **unverified** absent). **Measured_eda:** block RAM minimizes $DF_{\max}$ at every P∈{4…64} on merged policy pool; **no** baseline crossover. **Simulated:** `eval/test_track_c.py` (10 cases).
+Merged on `main` as PR **#89** (`b73e252`): `eval/track_c/mechanism.py` (physical rows, $\mathrm{DF}_{\max}$ regime map, BRAM/SLICEM **modeled** reservation sweeps), regime figure + mechanism/reservation LaTeX tables. **Measured_eda:** BRAM minimizes $\mathrm{DF}_{\max}$ at every $P\in\{4,\ldots,64\}$ on merged policy pool; **no** baseline crossover. **Simulated:** `eval/test_track_c.py` (10 cases).
+
+## 2026-12-28 — FCCM Track C long-paper draft and anon CI (ADR-088, L-100)
+
+Cloud agent on `cursor/fccm-paper-draft-58b9`: expanded `paper/track_c/main.tex` to submission-quality first draft; `tools/make_anon_mirror.sh`, `tools/check_track_c_anon_pdf.sh`, CI job `track-c-anon`. **Simulated:** `eval/lint_paper_numbers.py`, `eval/test_track_c.py`.
+
+## 2026-12-29 — Merge main (PR #89) into Track C paper draft PR #86
+
+Cloud agent merged `origin/main` (`b73e252`) into `cursor/fccm-paper-draft-58b9`: integrated mechanism/reservation generated tables and regime figure; manuscript states **no** $\mathrm{DF}_{\max}$ crossover on T2 and that reservations are **modeled** only. Verified arXiv **2611.32288** (`hybrid_bram_lut` in `refs.bib`) against primary listing. **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`.
 
 ## 2026-12-28 — Track C blind mapper tournament (ADR-089, L-105)
 
