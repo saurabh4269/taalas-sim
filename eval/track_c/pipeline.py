@@ -166,6 +166,8 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.t16_size_holdout:
+        from eval.track_c.model import evaluate_blind
+
         cal = load_calibration_pool(args.results)
         model = fit_predictive_model(cal)
         out = args.out or DEFAULT_OUT
