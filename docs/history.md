@@ -500,6 +500,10 @@ Cloud agent on `cursor/t16-consumer-integration-d387`: **simulated** `eval/test_
 
 Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: trained-image slices in `fpga/p_storage/memory.py` (`emit.py --image t2|t16`; T2 primary `b0_k` 16×128, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** from checkpoint decode — **measured_software**, not synthetic 0.33); `eval/s0_matrix.py` partition helpers; INIT gate uses image trit hex; driver `fpga/p_storage/run_t2_clean_sweep.sh`. **Measured_eda** (cloud openXC7, Yosys 0.72 Nix, `xc7a200tsbg484`, seed **7**, `CLK_NS=10`, attempt `t2_clean_v1`): **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json` — datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax on `u_unit.clk`; `fit_eligible=true` only for calibration widths P∈{8,32,64} (15 rows). Tool wall/RSS in receipts **unverified** (no `/usr/bin/time` on cloud VM). **Simulated:** `eval/test_s0_images.py`, existing receipt tests. Box **unverified**.
 
+## 2026-12-29 — T2 t2_clean_v1 seeds 13/29 + Track C trimmed ridge (ADR-086, L-90)
+
+Cloud agent on `cursor/t2-seeds-track-c-trim-acf9` from `main` `637e7df`, rebased onto current `main`: ran `PARALLEL_JOBS=3 fpga/p_storage/run_t2_clean_v1_sweep.sh` for seeds **13** and **29** (full P∈{4,8,16,32,64}×six families). **Measured_eda (nextpnr-timed):** **60** new receipts + **30** seed **7** → **90/90** `results/p_storage_P{4,8,16,32,64}_{family}_s{7,13,29}_t2_clean_v1.json`; datapath + INIT gates, `wire_overuse=0`. Track C forward grouped-CV feature selection on **45** calibration rows (5 non-FREE families ×3 seeds ×3 widths); refit trimmed **6**-feature ridge; blind **projected** pooled MAE LUT **85.8** vs full **353.8**, fmax **12.42** vs **13.24** MHz on **30** holdout rows. T2 seed fmax swing table `paper/track_c/generated/seed_variance_t2_clean_v1.json`. **Simulated:** `eval/test_track_c.py` (11 cases). Tool wall/RSS **unverified**. Box **unverified**.
+
 ## 2026-12-28 — Track C mechanism census, regime figure, modeled reservations (ADR-094, L-130)
 
 Merged on `main` as PR **#89** (`b73e252`): `eval/track_c/mechanism.py` (physical rows, $\mathrm{DF}_{\max}$ regime map, BRAM/SLICEM **modeled** reservation sweeps), regime figure + mechanism/reservation LaTeX tables. **Measured_eda:** BRAM minimizes $\mathrm{DF}_{\max}$ at every $P\in\{4,\ldots,64\}$ on merged policy pool; **no** baseline crossover. **Simulated:** `eval/test_track_c.py` (10 cases).
@@ -547,3 +551,11 @@ Cloud agent on `cursor/track-c-size-aware-76c8` from `main` `b5fc3ad` (post–PR
 ## 2026-12-29 — PR #94 merge with `main` `a8572af`
 
 Rebased `cursor/t16-consumer-integration-d387` onto `main` `a8572af`; single conflict in `docs/status.md` — appended PR **#94** E06 Verilator / `cp_owner` note to `main` **Last updated** line; retained **O-01** open-issues table. No EDA run.
+
+## 2026-12-29 — Track C reconcile PR #97 + #98 on `main` (ADR-099)
+
+Merged `origin/main` (PR **#97** Track C v2) into `cursor/t2-seeds-track-c-trim-acf9` (PR **#98**): single production model with forward grouped-CV feature selection on **64** multi-image calibration rows; **6** features vs **30** blind holdout rows. Re-ran `make track-c-pipeline` on cloud VM — blind pooled MAE (selected) **324.9** LUT / **13.53** MHz fmax; LOO-size both directions; **T32** sealed predictions re-hashed; tournament **7** workloads (`t32_receipt_count=0`). **Simulated:** `eval/test_track_c.py`. ADR numbering: kept **ADR-097** (seed-10 replication) and **ADR-098** (v2); reconciliation is **ADR-099**.
+
+## 2026-12-29 — PR #99 paper fold: `main` ce734aa (ADR-099 reconciled model)
+
+Cloud agent on `cursor/t16-paper-fold-58b9`: merged `main` **`ce734aa`** (PR **#98** landed). Resolved merge conflicts in `docs/status.md`, `docs/decisions.md`, `eval/track_c/{pipeline,tables}.py`. Replaced PR **#98** `\todo{}` in `paper/track_c/main.tex` with ADR-099 numbers (**64**-row fit, **6** features, T2 blind **n=30** MAE **324.9** / **13.53** MHz, LOO **39.42** / **24.42** MHz, T32 bundle **9ad4d4f6…** unscored, 100 MHz tournament median regret **0**); documented honest **45**-row trim (**86.6** LUT MAE, not size-robust). **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`, `eval/test_track_c.py`. No box EDA.

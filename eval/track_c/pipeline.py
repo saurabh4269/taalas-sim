@@ -10,26 +10,32 @@ from typing import Any
 
 from eval.track_c.analysis import (
     discover_all_receipts,
-    load_blind_pool,
+    load_t2_preregistered_blind_pool,
     load_calibration_pool,
     load_multi_image_calibration_pool,
     load_pilot7_clean_replication,
     load_policy_receipts,
     load_t16_calibration_fit_rows,
     load_t16_size_holdout_pool,
+    load_t2_clean_replication,
 )
 from eval.track_c.figures import render_publication_bundle
 from eval.track_c.mechanism import crossover_regime_table, write_mechanism_bundle
 from eval.track_c.model import (
+    FEATURE_NAMES_V2,
     MODEL_ID,
+    MODEL_ID_SELECTED,
     TrackCPredictiveModel,
+    compare_blind_models,
     evaluate_blind,
+    evaluate_blind_extended,
     fit_predictive_model,
+    fit_reconciled_models,
     leave_one_image_size_cv,
     try_fit_or_pending,
     write_model_json,
 )
-from eval.track_c.seed_variance import write_seed_variance_outputs
+from eval.track_c.seed_variance import write_seed_variance_outputs, write_t2_seed_variance_outputs
 from eval.track_c.seed_replication_report import build_report, default_seed10_corners
 from eval.track_c.tables import write_supplemental_tables, write_tables
 from eval.track_c.tournament import run_tournament
@@ -48,27 +54,50 @@ def run_all(
     out_dir.mkdir(parents=True, exist_ok=True)
     cal = load_multi_image_calibration_pool(results_dir)
     cal_t2_only = load_calibration_pool(results_dir)
-    blind = load_blind_pool(results_dir)
+    blind = load_t2_preregistered_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
     pilot7_rep = load_pilot7_clean_replication(results_dir)
+    t2_rep = load_t2_clean_replication(results_dir)
     summary = discover_all_receipts(results_dir)
 
     blind_report: dict[str, Any] | None = None
+    blind_compare: dict[str, Any] | None = None
+    feature_selection: dict[str, Any] | None = None
     model_path = out_dir / "track_c_model.json"
-    fit_doc = try_fit_or_pending(cal, multi_image=True)
+    model_full_path = out_dir / "track_c_model_full_v2.json"
+    min_cal = len(FEATURE_NAMES_V2) + 2
+    fit_doc: dict[str, Any]
+    if len(cal) >= min_cal:
+        full_model, selected_model, feature_selection = fit_reconciled_models(cal)
+        write_model_json(model_full_path, full_model)
+        write_model_json(model_path, selected_model)
+        fit_doc = {
+            "status": "fitted",
+            "eligible_count": len(cal),
+            "model": selected_model.to_dict(),
+            "model_id": MODEL_ID_SELECTED,
+            "feature_selection": feature_selection,
+        }
+        if blind:
+            blind_compare = compare_blind_models(full_model, selected_model, blind)
+            blind_report = evaluate_blind_extended(selected_model, blind)
+    else:
+        fit_doc = try_fit_or_pending(cal, multi_image=True)
+        feature_selection = fit_doc.get("feature_selection")
+        if fit_doc.get("model"):
+            model = TrackCPredictiveModel.from_dict(fit_doc["model"])
+            write_model_json(model_path, model)
+            if blind:
+                blind_report = evaluate_blind(model, blind)
+        else:
+            model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
+
     loo_doc = leave_one_image_size_cv(
         t2_calibration=cal_t2_only,
         t16_calibration=load_t16_calibration_fit_rows(results_dir),
         t16_blind=load_t16_size_holdout_pool(results_dir),
     )
     (out_dir / "loo_image_size_cv.json").write_text(json.dumps(loo_doc, indent=2) + "\n")
-    if fit_doc.get("model"):
-        model = TrackCPredictiveModel.from_dict(fit_doc["model"])
-        write_model_json(model_path, model)
-        if blind:
-            blind_report = evaluate_blind(model, blind)
-    else:
-        model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
 
     policy_pool = policy or cal
     regime_doc = crossover_regime_table(policy_pool) if policy_pool else None
@@ -84,6 +113,8 @@ def run_all(
         calibration_receipts=cal,
         policy_receipts=policy_pool,
         blind_report=blind_report,
+        blind_compare=blind_compare,
+        feature_selection=feature_selection,
         out_dir=out_dir,
         regime_doc=regime_doc,
     )
@@ -94,6 +125,7 @@ def run_all(
         regime_doc=regime_doc,
     )
     seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
+    t2_seed_paths = write_t2_seed_variance_outputs(t2_rep, out_dir=out_dir)
     tournament_report = run_tournament(
         results_dir=results_dir,
         out_dir=out_dir,
@@ -134,13 +166,17 @@ def run_all(
         "status": fit_doc.get("status"),
         "eligible_calibration_count": len(cal),
         "eligible_t2_calibration_count": len(cal_t2_only),
-        "model_id": MODEL_ID,
+        "model_id": MODEL_ID_SELECTED if blind_compare else MODEL_ID,
+        "feature_selection": feature_selection,
+        "blind_model_compare": blind_compare,
         "loo_image_size_cv": loo_doc,
         "blind_holdout_count": len(blind),
         "pilot7_replication_count": len(pilot7_rep),
+        "t2_replication_count": len(t2_rep),
         "receipt_summary": summary,
         "blind_by_family": (blind_report or {}).get("by_storage_family"),
         "seed_variance": json.loads(seed_paths["json"].read_text()),
+        "t2_seed_variance": json.loads(t2_seed_paths["json"].read_text()),
         "crossover_regime": regime_doc,
         "tournament": {
             "status": tournament_report.get("status"),
@@ -157,9 +193,11 @@ def run_all(
         "seed10_corners": (seed10_report or {}).get("corners_selected"),
         "outputs": {
             "model": _rel(model_path),
+            "model_full_v2": _rel(model_full_path) if model_full_path.is_file() else None,
             "tables": {k: _rel(v) for k, v in table_paths.items()},
             "supplemental": {k: _rel(v) for k, v in supplemental_paths.items()},
-            "figures": [_rel(p) for p in fig_paths] + [_rel(seed_paths["figure"])],
+            "figures": [_rel(p) for p in fig_paths]
+            + [_rel(seed_paths["figure"]), _rel(t2_seed_paths["figure"])],
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
         },
     }
@@ -181,8 +219,10 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.t16_size_holdout:
+        from eval.track_c.model import fit_production_model
+
         cal = load_multi_image_calibration_pool(args.results)
-        model = fit_predictive_model(cal)
+        model, _ = fit_production_model(cal)
         out = args.out or DEFAULT_OUT
         out.mkdir(parents=True, exist_ok=True)
         write_model_json(out / "track_c_model.json", model)
@@ -200,11 +240,13 @@ def main() -> None:
         return
 
     if args.fit_only:
+        from eval.track_c.model import fit_production_model
+
         cal = load_multi_image_calibration_pool(args.results)
-        model = fit_predictive_model(cal)
+        model, sel = fit_production_model(cal)
         out = args.out or DEFAULT_OUT
         write_model_json(out / "track_c_model.json", model)
-        blind = load_blind_pool(args.results)
+        blind = load_t2_preregistered_blind_pool(args.results)
         if blind:
             report = evaluate_blind(model, blind)
             print(json.dumps(report["by_storage_family"], indent=2))

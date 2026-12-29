@@ -756,7 +756,9 @@ def run_tournament(
         path.write_text(json.dumps(pending, indent=2) + "\n")
         return pending
 
-    model = fit_predictive_model(calibration)
+    from eval.track_c.model import fit_production_model
+
+    model, _selection = fit_production_model(calibration)
 
     t32_manifest = load_sealed_manifest("t32_clean_v1")
     t32_freeze_doc, t32_frozen_map = freeze_mapper_predictions(
