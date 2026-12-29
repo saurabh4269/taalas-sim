@@ -11,8 +11,50 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from eval.storage_model import MACRO_TRITS, predict as structural_predict
-from eval.track_c.receipt_gate import assert_pool_receipt, calibration_fit_eligible
+from eval.storage_model import (
+    BITS_PER_TRIT,
+    MACRO_TRITS,
+    RAMB36_STORAGE_BITS,
+    predict as structural_predict,
+)
+from eval.track_c.receipt_gate import (
+    assert_pool_receipt,
+    calibration_fit_eligible,
+    multi_image_calibration_fit_eligible,
+)
+
+MODEL_ID = "track_c_ridge_residual_v2"
+MODEL_ID_SELECTED = "track_c_ridge_residual_v2_selected"
+FEATURE_NAMES_V2 = (
+    "log2_p",
+    "log2_n_trits",
+    "bits_per_bram36",
+    "lut_storage_per_trit",
+    "lut_storage_sites",
+    "lut_read_sites",
+    "ramb36_equiv",
+    "read_path_depth",
+    "fam_init_p",
+    "fam_init_s",
+    "fam_logic_inferred",
+    "fam_dist",
+    "fam_bram",
+)
+# Legacy v1 scalars unioned for forward grouped-CV over the combined candidate pool.
+FEATURE_NAMES_V1_EXTRA = ("p", "n_trits")
+
+
+def feature_candidate_pool() -> tuple[str, ...]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for name in (*FEATURE_NAMES_V2, *FEATURE_NAMES_V1_EXTRA):
+        if name not in seen:
+            seen.add(name)
+            out.append(name)
+    return tuple(out)
+
+
+FEATURE_CANDIDATE_POOL = feature_candidate_pool()
 
 LAMBDA_GRID = (0.0, 0.01, 0.1, 1.0, 10.0, 100.0)
 RESOURCE_COORDS = ("slice_lutx", "ramb36_equiv", "slice_ffx", "routed_fmax_mhz")
@@ -31,21 +73,6 @@ STYLE_TO_STRUCTURAL: dict[str, str] = {
 
 FAMILY_ORDER = ("init_p", "init_s", "logic_inferred", "dist", "bram")
 
-FEATURE_NAMES: tuple[str, ...] = (
-    "log2_p",
-    "p",
-    "n_trits",
-    "lut_storage_sites",
-    "lut_read_sites",
-    "ramb36_equiv",
-    "read_path_depth",
-    "fam_init_p",
-    "fam_init_s",
-    "fam_logic_inferred",
-    "fam_dist",
-    "fam_bram",
-)
-
 
 def _analytic_style(storage_style: str) -> str:
     key = storage_style.strip().lower()
@@ -60,24 +87,44 @@ def workload_group_id(receipt: dict[str, Any]) -> str:
     return f"{image}|P{p}"
 
 
+def _image_n_trits(receipt: dict[str, Any]) -> int:
+    n = int(receipt.get("macro_trits") or 0)
+    if n > 0:
+        return n
+    try:
+        from fpga.p_storage.memory import image_n_trits
+
+        return int(image_n_trits(str(receipt.get("image_id") or "")))
+    except (SystemExit, ValueError):
+        return int(MACRO_TRITS)
+
+
 def structural_feature_dict(receipt: dict[str, Any]) -> dict[str, float]:
     style = str(receipt.get("storage_style") or "").lower()
     p = int(receipt.get("read_parallelism_p") or 1)
-    n_trits = int(receipt.get("macro_trits") or MACRO_TRITS)
+    n_trits = _image_n_trits(receipt)
     analytic = _analytic_style(style)
     base = structural_predict(analytic, p, n_trits=n_trits)
-    out = {
+    useful_bits = n_trits * BITS_PER_TRIT
+    ramb_equiv = max(float(base["ramb36_equiv"]), 1e-6)
+    alloc_bits = ramb_equiv * float(RAMB36_STORAGE_BITS)
+    bits_per_bram36 = useful_bits / max(alloc_bits, 1.0)
+    lut_per_trit = float(base["lut_storage_sites"]) / max(float(n_trits), 1.0)
+    fd: dict[str, float] = {
         "log2_p": math.log2(max(p, 1)),
-        "p": float(p),
-        "n_trits": float(n_trits),
+        "log2_n_trits": math.log2(max(n_trits, 1)),
+        "bits_per_bram36": float(bits_per_bram36),
+        "lut_storage_per_trit": float(lut_per_trit),
         "lut_storage_sites": float(base["lut_storage_sites"]),
         "lut_read_sites": float(base["lut_read_sites"]),
         "ramb36_equiv": float(base["ramb36_equiv"]),
         "read_path_depth": float(base["read_path_depth"]),
+        "p": float(p),
+        "n_trits": float(n_trits),
     }
     for fam in FAMILY_ORDER:
-        out[f"fam_{fam}"] = 1.0 if style == fam else 0.0
-    return out
+        fd[f"fam_{fam}"] = 1.0 if style == fam else 0.0
+    return fd
 
 
 def structural_feature_vector(
@@ -85,7 +132,7 @@ def structural_feature_vector(
     *,
     feature_names: Sequence[str] | None = None,
 ) -> np.ndarray:
-    names = tuple(feature_names or FEATURE_NAMES)
+    names = tuple(feature_names or FEATURE_NAMES_V2)
     fd = structural_feature_dict(receipt)
     return np.array([fd[n] for n in names], dtype=np.float64)
 
@@ -135,7 +182,7 @@ def _ridge_predict(x: np.ndarray, coef: np.ndarray) -> np.ndarray:
 class TrackCPredictiveModel:
     lambda_: float
     coord_names: tuple[str, ...] = RESOURCE_COORDS
-    feature_names: tuple[str, ...] = FEATURE_NAMES
+    feature_names: tuple[str, ...] = FEATURE_NAMES_V2
     feature_mu: np.ndarray = field(default_factory=lambda: np.zeros(1))
     feature_sigma: np.ndarray = field(default_factory=lambda: np.ones(1))
     coefs: dict[str, np.ndarray] = field(default_factory=dict)
@@ -158,15 +205,16 @@ class TrackCPredictiveModel:
         return out
 
     def to_dict(self) -> dict[str, Any]:
-        mid = "track_c_ridge_residual_v1"
-        if len(self.feature_names) < len(FEATURE_NAMES):
-            mid = "track_c_ridge_residual_v1_trimmed"
+        mid = MODEL_ID
+        if len(self.feature_names) < len(FEATURE_NAMES_V2):
+            mid = MODEL_ID_SELECTED
         return {
             "label": "projected",
             "model_id": mid,
+            "feature_names": list(self.feature_names),
+            "n_features": len(self.feature_names),
             "lambda": self.lambda_,
             "coord_names": list(self.coord_names),
-            "feature_names": list(self.feature_names),
             "feature_mu": self.feature_mu.tolist(),
             "feature_sigma": self.feature_sigma.tolist(),
             "target_mu": self.target_mu.tolist(),
@@ -181,7 +229,7 @@ class TrackCPredictiveModel:
         m = cls(
             lambda_=float(doc["lambda"]),
             coord_names=tuple(doc.get("coord_names") or RESOURCE_COORDS),
-            feature_names=tuple(doc.get("feature_names") or FEATURE_NAMES),
+            feature_names=tuple(doc.get("feature_names") or FEATURE_NAMES_V2),
             feature_mu=np.array(doc["feature_mu"], dtype=np.float64),
             feature_sigma=np.array(doc["feature_sigma"], dtype=np.float64),
             target_mu=np.array(doc["target_mu"], dtype=np.float64),
@@ -199,6 +247,24 @@ def assert_calibration_fit_set(receipts: Sequence[dict[str, Any]]) -> list[dict[
         assert_pool_receipt(rec, "calibration_fit")
         clean.append(rec)
     return clean
+
+
+def assert_multi_image_calibration_fit_set(
+    receipts: Sequence[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    clean: list[dict[str, Any]] = []
+    for rec in receipts:
+        assert_pool_receipt(rec, "multi_image_calibration_fit")
+        clean.append(rec)
+    return clean
+
+
+def _pool_rows_for_fit(
+    receipts: Sequence[dict[str, Any]], *, pool: str
+) -> list[dict[str, Any]]:
+    if pool == "t2_only":
+        return assert_calibration_fit_set(receipts)
+    return assert_multi_image_calibration_fit_set(receipts)
 
 
 def _grouped_cv_normalized_mse(
@@ -240,19 +306,20 @@ def _pick_lambda_grouped_cv(xz: np.ndarray, yz: np.ndarray, groups: Sequence[str
 def select_calibration_features(
     receipts: Sequence[dict[str, Any]],
     *,
+    pool: str = "multi_image",
     min_features: int = 4,
-    max_features: int = 6,
+    max_features: int = 8,
 ) -> tuple[tuple[str, ...], dict[str, Any]]:
-    """Forward-select physically motivated features using grouped CV (calibration only)."""
-    pool = assert_calibration_fit_set(receipts)
-    groups = [workload_group_id(r) for r in pool]
-    ys = np.vstack([observed_resource_vector(r) for r in pool])
+    """Forward-select from v2+v1 candidate pool using grouped CV (calibration only)."""
+    rows = _pool_rows_for_fit(receipts, pool=pool)
+    groups = [workload_group_id(r) for r in rows]
+    ys = np.vstack([observed_resource_vector(r) for r in rows])
     y_mu = ys.mean(axis=0)
     y_sigma = np.where(ys.std(axis=0) < 1e-9, 1.0, ys.std(axis=0))
     yz = (ys - y_mu) / y_sigma
 
     selected: list[str] = []
-    remaining = list(FEATURE_NAMES)
+    remaining = list(FEATURE_CANDIDATE_POOL)
     cv_scores: list[dict[str, Any]] = []
 
     while len(selected) < max_features and remaining:
@@ -260,7 +327,7 @@ def select_calibration_features(
         best_mse = math.inf
         for name in remaining:
             trial = tuple(selected + [name])
-            xs = np.vstack([structural_feature_vector(r, feature_names=trial) for r in pool])
+            xs = np.vstack([structural_feature_vector(r, feature_names=trial) for r in rows])
             xz, _, _ = _standardize(xs)
             lam = _pick_lambda_grouped_cv(xz, yz, groups)
             mse = _grouped_cv_normalized_mse(xz, yz, groups, lam)
@@ -276,7 +343,7 @@ def select_calibration_features(
         selected.append(best_name)
         remaining.remove(best_name)
         trial = tuple(selected)
-        xs = np.vstack([structural_feature_vector(r, feature_names=trial) for r in pool])
+        xs = np.vstack([structural_feature_vector(r, feature_names=trial) for r in rows])
         xz, _, _ = _standardize(xs)
         lam = _pick_lambda_grouped_cv(xz, yz, groups)
         cv_scores.append(
@@ -294,9 +361,11 @@ def select_calibration_features(
     report = {
         "label": "projected",
         "method": "forward_grouped_cv",
+        "candidate_pool": list(FEATURE_CANDIDATE_POOL),
         "min_features": min_features,
         "max_features": max_features,
-        "n_calibration_rows": len(pool),
+        "n_calibration_rows": len(rows),
+        "pool": pool,
         "chosen_features": list(selected),
         "selection_trace": cv_scores,
     }
@@ -306,29 +375,30 @@ def select_calibration_features(
 def fit_predictive_model(
     receipts: Sequence[dict[str, Any]],
     *,
+    pool: str = "multi_image",
     feature_names: Sequence[str] | None = None,
 ) -> TrackCPredictiveModel:
     """Fit ridge residuals on calibration receipts only; raises on any leak."""
-    names = tuple(feature_names or FEATURE_NAMES)
-    pool = assert_calibration_fit_set(receipts)
-    if len(pool) < 2:
+    names = tuple(feature_names or FEATURE_NAMES_V2)
+    pool_rows = _pool_rows_for_fit(receipts, pool=pool)
+    if len(pool_rows) < 2:
         raise ValueError(
-            f"need at least two calibration receipts for grouped CV; got {len(pool)}"
+            f"need at least two calibration receipts for grouped CV; got {len(pool_rows)} "
+            "(pending clean calibration receipts: pilot7_clean_v1 / t2_clean_v1)"
         )
-    if len(names) < len(FEATURE_NAMES) and len(names) >= len(pool):
+    if len(names) >= len(pool_rows):
         raise ValueError(
-            f"trimmed model needs more calibration rows than features "
-            f"({len(pool)} rows, {len(names)} features)"
+            f"feature count {len(names)} must be strictly less than calibration rows {len(pool_rows)}"
         )
 
-    xs = np.vstack([structural_feature_vector(r, feature_names=names) for r in pool])
-    ys = np.vstack([observed_resource_vector(r) for r in pool])
+    xs = np.vstack([structural_feature_vector(r, feature_names=names) for r in pool_rows])
+    ys = np.vstack([observed_resource_vector(r) for r in pool_rows])
     xz, mu, sigma = _standardize(xs)
     y_mu = ys.mean(axis=0)
     y_sigma = np.where(ys.std(axis=0) < 1e-9, 1.0, ys.std(axis=0))
     yz = (ys - y_mu) / y_sigma
 
-    groups = [workload_group_id(r) for r in pool]
+    groups = [workload_group_id(r) for r in pool_rows]
     unique_groups = sorted(set(groups))
     best_lam = _pick_lambda_grouped_cv(xz, yz, groups)
 
@@ -344,21 +414,108 @@ def fit_predictive_model(
         target_mu=y_mu,
         target_sigma=y_sigma,
         coefs=coefs,
-        n_calibration=len(pool),
+        n_calibration=len(pool_rows),
         groups=unique_groups,
     )
     return model
 
 
-def fit_full_and_trimmed_models(
+def fit_production_model(
     receipts: Sequence[dict[str, Any]],
+    *,
+    pool: str = "multi_image",
+) -> tuple[TrackCPredictiveModel, dict[str, Any]]:
+    chosen, report = select_calibration_features(receipts, pool=pool)
+    model = fit_predictive_model(receipts, pool=pool, feature_names=chosen)
+    report["selected_feature_count"] = len(chosen)
+    return model, report
+
+
+def fit_reconciled_models(
+    receipts: Sequence[dict[str, Any]],
+    *,
+    pool: str = "multi_image",
 ) -> tuple[TrackCPredictiveModel, TrackCPredictiveModel, dict[str, Any]]:
-    full = fit_predictive_model(receipts, feature_names=FEATURE_NAMES)
-    chosen, sel_report = select_calibration_features(receipts)
-    trimmed = fit_predictive_model(receipts, feature_names=chosen)
-    sel_report["full_feature_count"] = len(FEATURE_NAMES)
-    sel_report["trimmed_feature_count"] = len(chosen)
-    return full, trimmed, sel_report
+    full = fit_predictive_model(receipts, pool=pool, feature_names=FEATURE_NAMES_V2)
+    selected, report = fit_production_model(receipts, pool=pool)
+    report["full_feature_count"] = len(FEATURE_NAMES_V2)
+    return full, selected, report
+
+
+def _blind_summary_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    by_family: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        fam = str(row.get("storage_style") or "unknown")
+        by_family.setdefault(fam, []).append(row)
+
+    family_summary: dict[str, Any] = {}
+    for fam, fam_rows in sorted(by_family.items()):
+        fmax_err = [r["error"]["routed_fmax_mhz"] for r in fam_rows]
+        lut_err = [r["error"]["slice_lutx"] for r in fam_rows]
+        family_summary[fam] = {
+            "n": len(fam_rows),
+            "slice_lutx_mae": float(np.mean(np.abs(lut_err))) if lut_err else None,
+            "routed_fmax_mhz_mae": float(np.mean(np.abs(fmax_err))) if fmax_err else None,
+        }
+    return family_summary
+
+
+def leave_one_image_size_cv(
+    *,
+    t2_calibration: Sequence[dict[str, Any]],
+    t16_calibration: Sequence[dict[str, Any]],
+    t16_blind: Sequence[dict[str, Any]],
+) -> dict[str, Any]:
+    """Honest size extrapolation: train one image cohort, evaluate on the other."""
+    folds: dict[str, Any] = {}
+    min_rows = 12  # enough rows for forward selection well below n
+
+    if t2_calibration and t16_blind and len(t2_calibration) >= min_rows:
+        t2_train = list(t2_calibration)
+        m_t2, sel_t2 = fit_production_model(t2_train, pool="t2_only")
+        rep_t16 = evaluate_blind(m_t2, t16_blind, blind_cohort="loo_train_t2_test_t16")
+        folds["train_t2_test_t16"] = {
+            "n_train": len(t2_train),
+            "n_test": len(t16_blind),
+            "lambda": m_t2.lambda_,
+            "selected_features": list(m_t2.feature_names),
+            "feature_selection": sel_t2,
+            "by_storage_family": rep_t16["by_storage_family"],
+            "overall": _aggregate_mae(rep_t16["evaluations"]),
+        }
+
+    if t16_calibration and t2_calibration and len(t16_calibration) >= min_rows:
+        t16_train = list(t16_calibration)
+        m_t16, sel_t16 = fit_production_model(t16_train, pool="multi_image")
+        rep_t2 = evaluate_blind(
+            m_t16,
+            t2_calibration,
+            blind_cohort="loo_train_t16_test_t2",
+            require_blind_partition=False,
+        )
+        folds["train_t16_cal_test_t2_cal"] = {
+            "n_train": len(t16_train),
+            "n_test": len(t2_calibration),
+            "lambda": m_t16.lambda_,
+            "selected_features": list(m_t16.feature_names),
+            "feature_selection": sel_t16,
+            "by_storage_family": rep_t2["by_storage_family"],
+            "overall": _aggregate_mae(rep_t2["evaluations"]),
+            "note": "T16 train rows are calibration-width holdout_size receipts only.",
+        }
+
+    return {"label": "projected", "folds": folds}
+
+
+def _aggregate_mae(evaluations: Sequence[dict[str, Any]]) -> dict[str, float | None]:
+    if not evaluations:
+        return {}
+    keys = ("slice_lutx", "ramb36_equiv", "slice_ffx", "routed_fmax_mhz")
+    out: dict[str, float | None] = {}
+    for k in keys:
+        vals = [abs(float(e["abs_error"][k])) for e in evaluations]
+        out[f"{k}_mae"] = float(np.mean(vals)) if vals else None
+    return out
 
 
 def evaluate_blind(
@@ -366,10 +523,12 @@ def evaluate_blind(
     receipts: Sequence[dict[str, Any]],
     *,
     blind_cohort: str = "t2_clean_v1",
+    require_blind_partition: bool = True,
 ) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     for rec in receipts:
-        assert_pool_receipt(rec, "blind_validation", require_fit_eligible=False)
+        if require_blind_partition:
+            assert_pool_receipt(rec, "blind_validation", require_fit_eligible=False)
         obs = observed_resource_vector(rec)
         pred_doc = model.predict(rec)
         pred = np.array(
@@ -435,31 +594,16 @@ def evaluate_blind_extended(
     model: TrackCPredictiveModel,
     receipts: Sequence[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Blind holdout report with per-family, per-seed, and pooled MAE (projected)."""
     base = evaluate_blind(model, receipts)
     rows = base["evaluations"]
     by_seed: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         seed = str(int(row.get("implementation_seed") or 0))
         by_seed.setdefault(seed, []).append(row)
-
     per_seed_summary = {seed: _mae_summary(rlist) for seed, rlist in sorted(by_seed.items())}
-    per_family_per_seed: dict[str, dict[str, Any]] = {}
-    for row in rows:
-        fam = str(row.get("storage_style") or "unknown")
-        seed = str(int(row.get("implementation_seed") or 0))
-        key = f"{fam}|seed{seed}"
-        per_family_per_seed.setdefault(key, {"family": fam, "seed": seed, "rows": []})
-        per_family_per_seed[key]["rows"].append(row)
-
-    family_seed_mae: dict[str, dict[str, Any]] = {}
-    for key, blob in per_family_per_seed.items():
-        family_seed_mae[key] = _mae_summary(blob["rows"])
-
     pooled = _mae_summary(rows)
     base["by_implementation_seed"] = per_seed_summary
     base["pooled_holdout_mae"] = pooled
-    base["by_family_and_seed"] = family_seed_mae
     base["model_feature_count"] = len(model.feature_names)
     base["model_feature_names"] = list(model.feature_names)
     return base
@@ -510,8 +654,11 @@ def fit_eligibility_report(receipt: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def try_fit_or_pending(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    eligible = [r for r in receipts if calibration_fit_eligible(r)[0]]
+def try_fit_or_pending(receipts: Sequence[dict[str, Any]], *, multi_image: bool = True) -> dict[str, Any]:
+    if multi_image:
+        eligible = [r for r in receipts if multi_image_calibration_fit_eligible(r)[0]]
+    else:
+        eligible = [r for r in receipts if calibration_fit_eligible(r)[0]]
     if len(eligible) < 2:
         return {
             "status": "pending_clean_calibration_receipts",
@@ -522,7 +669,19 @@ def try_fit_or_pending(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
             ),
             "model": None,
         }
-    model = fit_predictive_model(eligible)
+    pool_kind = "multi_image" if multi_image else "t2_only"
+    min_rows = len(FEATURE_NAMES_V2) + 2
+    if len(eligible) >= min_rows:
+        model, feature_selection = fit_production_model(
+            eligible, pool=pool_kind if multi_image else "t2_only"
+        )
+        return {
+            "status": "fitted",
+            "eligible_count": len(eligible),
+            "model": model.to_dict(),
+            "feature_selection": feature_selection,
+        }
+    model = fit_predictive_model(eligible, pool=pool_kind)
     return {"status": "fitted", "eligible_count": len(eligible), "model": model.to_dict()}
 
 

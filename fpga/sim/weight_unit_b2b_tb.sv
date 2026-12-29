@@ -91,12 +91,14 @@ module weight_unit_b2b_tb #(
     );
         integer k;
         logic signed [31:0] acc;
+        logic [2*P-1:0] free_pack;
         begin
             acc = '0;
             for (k = 0; k < P; k = k + 1) begin
-                if (STYLE == 6)
-                    acc = acc + trit_val(ref_free_trits(free_lfsr, base)[2*k +: 2]) * $signed(act_ip[ACT_W*k +: ACT_W]);
-                else
+                if (STYLE == 6) begin
+                    free_pack = ref_free_trits(free_lfsr, base);
+                    acc = acc + trit_val(free_pack[2*k +: 2]) * $signed(act_ip[ACT_W*k +: ACT_W]);
+                end else
                     acc = acc + trit_val(mem[base + k[ADDR_W-1:0]]) * $signed(act_ip[ACT_W*k +: ACT_W]);
             end
             ref_ip = acc;
@@ -109,12 +111,14 @@ module weight_unit_b2b_tb #(
     );
         integer k;
         logic signed [31:0] lane;
+        logic [2*P-1:0] free_pack_op;
         begin
             ref_op = '0;
             for (k = 0; k < P; k = k + 1) begin
-                if (STYLE == 6)
-                    lane = trit_val(ref_free_trits(free_lfsr, base)[2*k +: 2]) * $signed(act);
-                else
+                if (STYLE == 6) begin
+                    free_pack_op = ref_free_trits(free_lfsr, base);
+                    lane = trit_val(free_pack_op[2*k +: 2]) * $signed(act);
+                end else
                     lane = trit_val(mem[base + k[ADDR_W-1:0]]) * $signed(act);
                 ref_op[32*k +: 32] = lane;
             end

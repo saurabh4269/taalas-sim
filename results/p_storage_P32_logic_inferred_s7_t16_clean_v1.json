@@ -366,7 +366,8 @@
       "hop_count": 9,
       "startpoint": "u_unit.$auto$ff.cc:337:slice$25904.Q",
       "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.genblk1.g_logic.u_rom.u_w1.$auto$ff.cc:337:slice$28873.D",
-      "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them."
+      "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
+      "cp_owner": "storage"
     }
   },
   "route_analysis": {

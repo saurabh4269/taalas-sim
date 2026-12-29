@@ -1,0 +1,14 @@
+{
+  "cohort": "t32_clean_v1",
+  "schema": "taalas-sealed-cohort-v1",
+  "image_id": "T32",
+  "projection": "b1_gate",
+  "n_trits": 32768,
+  "inputs": 128,
+  "outputs": 256,
+  "implementation_seed": 7,
+  "widths_p": [4, 8, 16, 32, 64],
+  "storage_families": ["init_p", "init_s", "logic_inferred", "dist", "bram"],
+  "partition": "holdout_size",
+  "notes": "Preregistered blind size cohort; mapper predictions frozen before receipts land."
+}
