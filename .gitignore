@@ -6,6 +6,7 @@ runs/**
 *.oas
 *.vcd
 *.fst
+.worktrees/
 __pycache__/
 *.pyc
 .pytest_cache/

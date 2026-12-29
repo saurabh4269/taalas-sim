@@ -336,6 +336,30 @@ def test_tournament_freeze_and_regret() -> None:
         assert (out / "tournament_predictions_t32_sealed.json").is_file()
 
 
+def test_committed_t32_freeze_bundle() -> None:
+    from eval.track_c.sealed_cohorts import (
+        CANONICAL_T32_BUNDLE_SHA256,
+        COMMITTED_T32_FREEZE,
+        load_committed_t32_freeze,
+        verify_t32_freeze_bundle,
+    )
+
+    assert COMMITTED_T32_FREEZE.is_file(), "commit T32 freeze JSON before scoring"
+    doc, frozen = load_committed_t32_freeze()
+    verify_t32_freeze_bundle(doc)
+    assert doc["bundle_sha256"] == CANONICAL_T32_BUNDLE_SHA256
+    assert doc["cohort"] == "t32_clean_v1_sealed"
+    assert len(frozen) == 25
+
+
+def test_t32_freeze_replay_ce734aa() -> None:
+    from eval.track_c.verify_t32_freeze_replay import verify
+
+    summary = verify()
+    assert summary["bundle_sha256"]
+    assert summary["t32_rows_in_calibration"] == 0
+
+
 def test_sealed_t32_freeze_manifest() -> None:
     from eval.track_c.model import fit_predictive_model
     from eval.track_c.sealed_cohorts import t32_clean_v1_workloads
@@ -374,6 +398,27 @@ def test_pipeline_fit_with_synthetic_dir() -> None:
         assert (out / "track_c_model.json").is_file()
 
 
+def test_t32_frozen_holdout_exclusions() -> None:
+    from eval.track_c.t32_holdout import evaluate_t32_frozen_holdout
+    from eval.track_c.sealed_cohorts import load_preregistered_t32_freeze
+
+    freeze_doc, _ = load_preregistered_t32_freeze()
+    ok = _calib(image="T32", p=8, style="bram", lutx=900, fmax=120.0, ramb18=2)
+    ok["partition"] = "holdout_size"
+    ok["image_id"] = "T32"
+    ok["macro_trits"] = 32768
+    ok["timing_met"] = True
+    ok["route_completed"] = True
+    ok["_path"] = "sealed/t32_clean_v1/seed7/p_storage_P8_bram_s7_t32_clean_v1.json"
+    bad = copy.deepcopy(ok)
+    bad["storage_style"] = "logic_inferred"
+    bad["route_completed"] = False
+    report = evaluate_t32_frozen_holdout(freeze_doc, [ok, bad])
+    assert report["scored_count"] == 1
+    assert report["exclusion_count"] == 1
+    assert report["exclusion_reason_counts"]["logic_inferred_datapath_pruned"] == 1
+
+
 def main() -> None:
     test_pilot7_free_historical_rejected_from_fit()
     test_pre_adr080_zero_ramb_bram_rejected()
@@ -385,9 +430,12 @@ def main() -> None:
     test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
     test_tournament_freeze_and_regret()
+    test_committed_t32_freeze_bundle()
+    test_t32_freeze_replay_ce734aa()
+    test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (10 cases)")
+    print("track_c tests passed (14 cases)")
 
 
 if __name__ == "__main__":

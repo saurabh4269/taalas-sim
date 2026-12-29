@@ -30,7 +30,7 @@ from eval.track_c.analysis import (
     load_multi_image_calibration_pool,
     load_t32_holdout_pool,
 )
-from eval.track_c.sealed_cohorts import load_sealed_manifest, t32_clean_v1_workloads
+from eval.track_c.sealed_cohorts import load_committed_t32_freeze, load_sealed_manifest
 from eval.track_c.attribution import _df_max_fraction
 from eval.track_c.matrix import TRACK_C_CLOCK
 from eval.track_c.model import (
@@ -761,9 +761,8 @@ def run_tournament(
     model, _selection = fit_production_model(calibration)
 
     t32_manifest = load_sealed_manifest("t32_clean_v1")
-    t32_freeze_doc, t32_frozen_map = freeze_mapper_predictions(
-        model, t32_clean_v1_workloads(), cohort="t32_clean_v1_sealed"
-    )
+    t32_freeze_doc, t32_frozen_map = load_committed_t32_freeze()
+    t32_freeze_doc = dict(t32_freeze_doc)
     t32_freeze_doc["sealed_manifest_sha256"] = hashlib.sha256(
         json.dumps(t32_manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()

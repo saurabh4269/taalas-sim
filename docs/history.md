@@ -583,3 +583,11 @@ Merged `origin/main` (PR **#97** Track C v2) into `cursor/t2-seeds-track-c-trim-
 ## 2026-12-29 — PR #99 paper fold: `main` ce734aa (ADR-099 reconciled model)
 
 Cloud agent on `cursor/t16-paper-fold-58b9`: merged `main` **`ce734aa`** (PR **#98** landed). Resolved merge conflicts in `docs/status.md`, `docs/decisions.md`, `eval/track_c/{pipeline,tables}.py`. Replaced PR **#98** `\todo{}` in `paper/track_c/main.tex` with ADR-099 numbers (**64**-row fit, **6** features, T2 blind **n=30** MAE **324.9** / **13.53** MHz, LOO **39.42** / **24.42** MHz, T32 bundle **9ad4d4f6…** unscored, 100 MHz tournament median regret **0**); documented honest **45**-row trim (**86.6** LUT MAE, not size-robust). **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`, `eval/test_track_c.py`. No box EDA.
+
+## 2026-12-29 — T32 unseal and score (ADR-101, branch `cursor/t32-unseal-score-6209`)
+
+After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze JSON (`bundle_sha256` `ad7e0db…`, fit anchor `ce734aa`, **zero** T32 calibration rows) and **load-only** scoring (no refit). Honesty fix on PR **#101**: freeze commit follows receipts on `main`; blinding documented as **ce734aa replay** (`eval/track_c/verify_t32_freeze_replay.py` in CI); ephemeral `9ad4d4f…` withdrawn. Scoring: **59** routed `timing_met` rows — LUT **1304.6**, fmax **28.85** MHz; exclusions **15** LOGIC `datapath_pruned`, **1** `timing_miss`, **15** FREE; tournament **12** workloads. **Simulated:** `verify_t32_freeze_replay.py`, `lint_paper_numbers.py`, `eval/test_track_c.py`.
+
+## 2026-12-29 — T32 replay CI hardening (PR #101)
+
+`verify_t32_freeze_replay.py`: fit anchor worktree supplies both `eval/` at `ce734aa` and pinned `results/` at that commit; isolated `PYTHONPATH` / single-thread BLAS; asserts **64**-row calibration pool bytes hash and model digest before bundle check. CI runs the gate immediately after venv install (before train smoke). **CI green** at `4f33837` (7/7).
