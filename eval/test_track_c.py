@@ -118,6 +118,19 @@ def test_fit_raises_on_mixed_pool() -> None:
         pass
 
 
+def test_timing_miss_rejected_from_calibration_fit() -> None:
+    from eval.track_c.receipt_gate import ReceiptGateError, assert_pool_receipt
+
+    miss = _calib(image="T2", p=64, style="logic_inferred", lutx=4200, fmax=94.8)
+    miss["timing_met"] = False
+    miss["failure_class"] = "timing_miss"
+    try:
+        assert_pool_receipt(miss, "calibration_fit")
+        assert False, "expected timing_miss rejection"
+    except ReceiptGateError as exc:
+        assert "timing_miss" in str(exc)
+
+
 def test_blind_holdout_allows_fit_eligible_false() -> None:
     from eval.track_c.receipt_gate import blind_validation_eligible
 
@@ -250,6 +263,7 @@ def main() -> None:
     test_pilot7_free_historical_rejected_from_fit()
     test_pre_adr080_zero_ramb_bram_rejected()
     test_fit_raises_on_mixed_pool()
+    test_timing_miss_rejected_from_calibration_fit()
     test_blind_holdout_allows_fit_eligible_false()
     test_predict_denormalizes_targets()
     test_grouped_ridge_fit_and_blind_eval()
