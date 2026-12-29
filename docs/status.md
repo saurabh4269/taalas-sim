@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (PILOT7 `pilot7_clean_v1` seed **7** width **30/30** + seeds **13**/**29** P∈{8,16,32} **36/36**; S0 **T2** `t2_clean_v1` **30/30** — all **measured_eda** **nextpnr-timed**; Track C ADR-082 **simulated**; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-28 (adversarial audit [audit/2026-12-audit.md](audit/2026-12-audit.md); PILOT7 `pilot7_clean_v1` seed **7** **30/30** + seeds **13**/**29** P∈{8,16,32} **36/36**; S0 **T2** `t2_clean_v1` **29/30** @ 100 MHz OOC — **`timing_miss`** on `P64` `logic_inferred` (`routed_fmax_mhz` 94.8, `failure_class=timing_miss`); Track C fit excludes `timing_met=false`; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -49,7 +49,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 
-Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200tsbg484`). Driver: `fpga/p_storage/run_t2_clean_sweep.sh`. Image: primary checkpoint slice **T2** (`b0_k`, 16×128, N=2048, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** — **measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json`. All **30** points pass `verify_ooc_datapath.py` and INIT-P/S gates against `t2_trits.hex`; **nextpnr-timed** route, `wire_overuse=0`. `partition=calibration` at P∈{8,32,64} (`fit_eligible=true`, 15 rows); `holdout_width` at P∈{4,16} (`fit_eligible=false`, 12 rows). Routed fmax is **nextpnr-timed**, not board-measured. Receipt `wall_s` / peak RSS **unverified** on cloud VM.
+Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200tsbg484`). Driver: `fpga/p_storage/run_t2_clean_sweep.sh`. Image: primary checkpoint slice **T2** (`b0_k`, 16×128, N=2048, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** — **measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json`. **29/30** corners meet 100 MHz OOC (`timing_met=true`); exception: `results/p_storage_P64_logic_inferred_s7_t2_clean_v1.json` — **nextpnr-timed** route legal, `routed_fmax_mhz` **94.8**, `failure_class=timing_miss`. All **30** pass `verify_ooc_datapath.py` and INIT-P/S gates; `wire_overuse=0`. `partition=calibration` at P∈{8,32,64} (**14** Track-C-fit rows after excluding `timing_miss`; **15** receipts on disk); `holdout_width` at P∈{4,16} (`fit_eligible=false`, 10 blind rows). Routed fmax is **nextpnr-timed**, not board-measured. Receipt `wall_s` / peak RSS **unverified** on cloud VM.
 
 | P | partition | INIT-P fmax | INIT-S fmax | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
 |---:|---|---:|---:|---:|---:|---:|---:|
