@@ -141,6 +141,14 @@ def test_blind_holdout_allows_fit_eligible_false() -> None:
     ok, reason = blind_validation_eligible(hold)
     assert ok, reason
 
+    t16 = _calib(image="T16", p=8, style="bram", lutx=2000, fmax=200.0, ramb18=1)
+    t16["partition"] = "holdout_size"
+    t16["fit_eligible"] = False
+    t16["fit_rejection_reason"] = "holdout_partition"
+    t16["macro_trits"] = 16384
+    ok16, reason16 = blind_validation_eligible(t16)
+    assert ok16, reason16
+
 
 def test_predict_denormalizes_targets() -> None:
     from eval.track_c.model import TrackCPredictiveModel, fit_predictive_model

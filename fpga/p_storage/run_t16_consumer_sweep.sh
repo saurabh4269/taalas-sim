@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# T16 b0_q 128×128: live weight_unit_p consumer (six families) at calibration P∈{8,32,64}, seed 7.
-# Receipts: results/p_storage_P{8,32,64}_{family}_s7_t16_consumer_v1.json (S0 E06 C6 OP).
+# T16 b0_q 128×128: E06 calibration replay — same weight_unit_p OOC top as t16_clean_v1 (ADR-091/L-118).
+# Not storage-only: emit._ooc_top_sv → weight_unit_p + ternary_mac_p. Verilator proof: eval/test_t16_consumer.py.
+# Receipts: results/p_storage_P{8,32,64}_{family}_s7_t16_consumer_v1.json (E06); holdout EDA: t16_clean_v1 on main.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
