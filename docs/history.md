@@ -424,6 +424,26 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
 
+## 2026-12-29 — Merge `main` `3236033` (#94/#97) into PR #99; fold ADR-098 into paper
+
+Cloud agent merged `origin/main` after **#94** (E06 Verilator) and **#97** (size-aware ridge **ADR-098**); resolved `docs/status.md`, `docs/decisions.md`. **Paper:** multi-image **29**-row fit, LOO-size CV (**51.99** / **3150** / **22.84** MHz MAE), **7**-workload tournament (mapper still loses to \texttt{always\_bram}), sealed **T32** predictions; \todo PR **#98** reconciled model. **Simulated:** `eval/lint_paper_numbers.py`, `make track-c-pipeline`. Box **unverified**.
+
+## 2026-12-29 — Merge `main` `a8572af` (#90) into PR #99 T16 paper branch
+
+Cloud agent merged `origin/main` after **#90** (E12 Vivado cross-check tooling); resolved `docs/status.md` and `docs/history.md`. **Simulated:** `eval/lint_paper_numbers.py` pending CI.
+
+## 2026-12-29 — Paper clarifies OOC tops as storage+MAC integrated units
+
+Manuscript `paper/track_c/main.tex`: every `*_clean_v1` cohort uses top `p_storage_{family}_P{p}` (`weight_unit_p` + `ternary_mac_p`); threats reframed vs storage-only OOC; T16 P=8 BRAM critical path **4.39** ns (**~54%** routing, unit→MAC) from receipt census; nextpnr re-place determinism noted (**measured_eda**).
+
+## 2026-12-29 — Track C long paper T16 + ten-seed fold (post #86 `38dde22`)
+
+Cloud agent on `cursor/t16-paper-fold-58b9` from `main` **`38dde22`** (#86 squash): folded PR **#93** seed10 tooling/receipts (ADR-097, **50/50** measured\_eda corners) and T16 **`t16_clean_v1`** narrative into `paper/track_c/main.tex` — routed fmax table, ridge blind extrapolation (BRAM fmax MAE **~18.5** MHz vs **71–112** MHz other families on **25** holdout rows), `table_seed10_replication.tex` (PILOT7 P=8 BRAM **173.4–243.4** MHz, median **220.8** MHz). Removed T16 `\todo{}`; T32 / T2 seeds 13/29 / Nexys todos remain. **Did not** cite PR **#94** consumer-integration numbers (honesty review). **Simulated:** `eval/lint_paper_numbers.py`, `eval/test_track_c.py`, `eval/test_seed_replication.py`, `make track-c-pipeline`. Box **unverified**.
+
+## 2026-12-29 — Ten-seed near-crossover fmax replication (ADR-097, L-135–L-136)
+
+Cloud agent on `cursor/seed10-replication-ecbe` from `main` `b73e252`: restored openXC7 on cloud VM; ran `fpga/p_storage/run_seed10_replication_sweep.sh` for seeds **1/2/3/5/11/17/23** plus **13/29** T2 top-up on five near-crossover corners (`eval/track_c/near_crossover.py`). **Measured_eda (nextpnr-timed):** **50/50** receipts, `wire_overuse==0`; PILOT7 P=8 BRAM ten-seed min/median/max **173.40/220.80/243.37** MHz; report `results/seed_replication_report.json`. **Simulated:** `eval/test_seed_replication.py`. Folded into T16 paper PR on branch `cursor/t16-paper-fold-58b9` before #93 merge.
+
 ## 2026-12-29 — Rebase PR #90 onto `main` `38dde22` (PR #86 paper + Vivado E12)
 
 Merged `docs/status.md` / `docs/history.md` with long-paper **#86** pointers and E12 Vivado docs; no Vivado install retry.
@@ -535,3 +555,7 @@ Rebased `cursor/t16-consumer-integration-d387` onto `main` `a8572af`; single con
 ## 2026-12-29 — Track C reconcile PR #97 + #98 on `main` (ADR-099)
 
 Merged `origin/main` (PR **#97** Track C v2) into `cursor/t2-seeds-track-c-trim-acf9` (PR **#98**): single production model with forward grouped-CV feature selection on **64** multi-image calibration rows; **6** features vs **30** blind holdout rows. Re-ran `make track-c-pipeline` on cloud VM — blind pooled MAE (selected) **324.9** LUT / **13.53** MHz fmax; LOO-size both directions; **T32** sealed predictions re-hashed; tournament **7** workloads (`t32_receipt_count=0`). **Simulated:** `eval/test_track_c.py`. ADR numbering: kept **ADR-097** (seed-10 replication) and **ADR-098** (v2); reconciliation is **ADR-099**.
+
+## 2026-12-29 — PR #99 paper fold: `main` ce734aa (ADR-099 reconciled model)
+
+Cloud agent on `cursor/t16-paper-fold-58b9`: merged `main` **`ce734aa`** (PR **#98** landed). Resolved merge conflicts in `docs/status.md`, `docs/decisions.md`, `eval/track_c/{pipeline,tables}.py`. Replaced PR **#98** `\todo{}` in `paper/track_c/main.tex` with ADR-099 numbers (**64**-row fit, **6** features, T2 blind **n=30** MAE **324.9** / **13.53** MHz, LOO **39.42** / **24.42** MHz, T32 bundle **9ad4d4f6…** unscored, 100 MHz tournament median regret **0**); documented honest **45**-row trim (**86.6** LUT MAE, not size-robust). **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`, `eval/test_track_c.py`. No box EDA.
