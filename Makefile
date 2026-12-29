@@ -68,6 +68,7 @@ test:
 	$(PYTHON) eval/test_physical_census.py
 	$(PYTHON) eval/test_experiment_receipt_integrity.py
 	$(PYTHON) eval/test_track_c.py
+	$(PYTHON) eval/test_seed_replication.py
 	$(PYTHON) eval/test_rom_integrity.py
 	$(PYTHON) eval/test_host_uart_mock.py
 	$(PYTHON) eval/test_bank_local_sel.py

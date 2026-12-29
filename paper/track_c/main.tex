@@ -54,7 +54,12 @@ Companion reservation sweeps remain modeled budgets only (\texttt{projected}).
 We do \emph{not} claim distributed RAM dominates explicit LUT storage at all $P$.
 Integration context uses registered S0 character model BPC
 \textbf{1.57312} (\emph{measured\_software}).
-\todo{Seal T16 and T32 sweep receipts for full image sweep narrative.}
+Blind \textbf{T16} ``holdout\_size'' receipts (primary $b0_q$, $N{=}16{,}384$) show BRAM with
+highest reported nextpnr-timed $f_{\max}$ at $P{\in}\{4,8,16,32\}$ and lowest
+$\mathrm{SLICE\_LUTX}$, while \textbf{INIT-S} leads at $P{=}64$ (**152** vs.\ **116**\,MHz for
+BRAM on seed~7); a T2-only ridge extrapolates poorly to T16 except on BRAM
+(measured\_eda).
+\todo{Seal T32 sweep receipts when frozen.}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -237,7 +242,10 @@ replication (\texttt{pilot7\_clean\_v1}, development partition, measured\_eda).
 calibration at $P\in\{8,32,64\}$ (\textbf{14} fit rows after excluding
 \texttt{timing\_met=false}), holdout widths $P\in\{4,16\}$
 (\texttt{t2\_clean\_v1}, measured\_eda).
-\todo{Commit sealed T16 shallow sweep receipts \texttt{results/p\_storage\_P*\_*\_s7\_t16\_clean\_v1.json}.}
+\textbf{T16} (\texttt{b0\_q}, $128{\times}128$, \texttt{t16\_clean\_v1}, measured\_software digest
+\texttt{858d7fd5…cc2b8}): all \textbf{30/30} corners routed at seed~7 (measured\_eda) with
+\texttt{partition=holdout\_size} (blind image-size extrapolation; measured\_eda
+nextpnr-timed).
 \todo{Commit sealed T32 receipts when the shallow sweep is frozen.}
 
 \subsection{S0 model quality anchor}
@@ -336,8 +344,39 @@ receipts (measured\_eda observations; projected model errors).}
 \input{generated/table_blind_holdout_errors.tex}
 \end{table}
 
+\subsection{T16 holdout-size extrapolation (blind)}
+\label{sec:t16-blind}
+% evidence-label: measured_eda
+Image \textbf{T16} (\texttt{t16\_clean\_v1}, implementation seed~7) repeats the six-family grid at
+$P\in\{4,8,16,32,64\}$ with $N{=}16{,}384$ trits per macro.
+Every receipt is stamped \texttt{holdout\_size} and never enters the T2 ridge fit.
+Table~\ref{tab:t16-fmax} summarises nextpnr-timed $f_{\max}$ (100\,MHz measured OOC).
+Measured on this cohort, BRAM reports the highest $f_{\max}$ at $P\in\{4,8,16,32\}$ and the fewest
+$\mathrm{SLICE\_LUTX}$ at every width; at $P{=}64$, \textbf{INIT-S}
+(**152.2**\,MHz measured) exceeds BRAM (**116.1**\,MHz measured) while LUTRAM matches BRAM within 0.1\,MHz (measured\_eda).
+
+\begin{table}[t]
+\centering
+\caption{T16 holdout-size routed nextpnr-timed fmax at seed 7 (measured EDA OOC).}
+\label{tab:t16-fmax}
+{\footnotesize\input{generated/table_t16_routed_fmax.tex}}
+\end{table}
+
+Applying the frozen T2 calibration model blindly (Table~\ref{tab:t16-blind-mae}) yields
+measured \textbf{18.5}~MHz mean absolute $f_{\max}$ error on BRAM vs.\ \textbf{71--112}~MHz on INIT,
+LUTRAM, and logic families (projected ridge vs.\ measured\_eda receipts)---T2-trained residuals
+extrapolate poorly to T16 except on BRAM (measured\_eda).
+
+\begin{table}[t]
+\centering
+\caption{T16 blind extrapolation MAE, 25 holdout-size rows (measured EDA observations).}
+\label{tab:t16-blind-mae}
+\input{generated/table_t16_blind_extrapolation.tex}
+\end{table}
+
 Families with larger INIT-driven LUT leaf counts show higher LUT MAE under the shared
-structural prior; fmax MAE remains sensitive to placement seed (\S\ref{sec:seedvar}).
+structural prior on T2 width holdout; fmax MAE remains sensitive to placement seed
+(\S\ref{sec:seedvar}, \S\ref{sec:seed10}).
 
 \subsection{PILOT7 implementation seed variance}
 % evidence-label: measured
@@ -378,6 +417,25 @@ cohort while using more $\mathrm{SLICE\_LUTX}$---consistent with resource-first
 $\mathrm{DF}_{\max}$ on seed~7 and contradicting any uniform ``distributed RAM loses on
 timing at every $P$'' slogan (withdrawn from public docs).
 
+\subsection{Ten-seed near-crossover replication}
+\label{sec:seed10}
+% evidence-label: measured_eda
+ADR-097 selects five OOC corners where cross-family mean $f_{\max}$ separation is smaller than
+per-family seed swing on the three-seed PILOT7/T2 baselines, then replicates each corner
+across implementation seeds $\{1,2,3,5,7,11,13,17,23,29\}$ (measured\_eda nextpnr-timed,
+100\,MHz measured OOC).
+Table~\ref{tab:seed10} reports measured min/median/max and IQR per corner.
+Measured PILOT7 $P{=}8$ BRAM nextpnr-timed spans \textbf{173.4--243.4}--\textbf{220.8}~MHz
+(median measured), illustrating that single-seed rankings can invert under placement variance
+even when BRAM wins on LUT headroom at seed~7.
+
+\begin{table}[t]
+\centering
+\caption{Ten-seed measured fmax distribution on near-crossover corners (measured EDA).}
+\label{tab:seed10}
+{\footnotesize\input{generated/table_seed10_replication.tex}}
+\end{table}
+
 \section{Threats to validity}
 % evidence-label: projected
 \textbf{Construct.} OOC macros omit softmax, attention collectives, and UART shell logic;
@@ -385,8 +443,8 @@ full-chip congestion may reorder families (\todo{Nexys integrated route}).
 
 \textbf{Internal.} nextpnr timing is tool-reported (\emph{measured\_eda}), not
 board-measured; FREE and early \texttt{pilot7\_c6} receipts are excluded from fits.
-The tournament uses two blind widths---regret aggregates are illustrative, not a
-full-image sweep (\todo{T16/T32 sealed receipts}).
+The tournament uses two blind T2 widths; T16 adds five blind widths but a single
+implementation seed (\S\ref{sec:t16-blind}); T32 remains open (\todo{T32 receipts}).
 
 \textbf{External.} Single device package (SBG484); UltraScale+ BRAM geometry differs.
 
@@ -413,7 +471,7 @@ superiority: \texttt{always\_bram} remains the robust default across nine modele
 scenarios on T2 holdout, while seed replication warns that fmax ordering is unstable.
 On seed~7 T2 receipts BRAM still minimises descriptive $\mathrm{DF}_{\max}$ at every swept
 $P$ with no crossover.
-Next steps are sealed T16/T32 sweeps, T2 multi-seed replication, and integrated Nexys routing.
+Next steps are sealed T32 sweeps, T2 multi-seed replication, and integrated Nexys routing.
 
 \section*{Acknowledgment}
 \ifdefined\ANON

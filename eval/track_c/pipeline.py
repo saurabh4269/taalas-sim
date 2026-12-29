@@ -26,7 +26,8 @@ from eval.track_c.model import (
     write_model_json,
 )
 from eval.track_c.seed_variance import write_seed_variance_outputs
-from eval.track_c.tables import write_tables
+from eval.track_c.seed_replication_report import build_report, default_seed10_corners
+from eval.track_c.tables import write_supplemental_tables, write_tables
 from eval.track_c.tournament import run_tournament
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,6 +89,30 @@ def run_all(
         replication_receipts=pilot7_rep,
     )
 
+    t16_hold = load_t16_size_holdout_pool(results_dir)
+    t16_blind_report: dict[str, Any] | None = None
+    if fit_doc.get("model") and t16_hold:
+        model = TrackCPredictiveModel.from_dict(fit_doc["model"])
+        t16_blind_report = evaluate_blind(
+            model, t16_hold, blind_cohort="t16_clean_v1_holdout_size"
+        )
+        t16_blind_report["evidence_label"] = (
+            "observed=measured_eda nextpnr-timed; predicted=T2 ridge (projected)"
+        )
+
+    seed10_report: dict[str, Any] | None = None
+    try:
+        seed10_report = build_report(default_seed10_corners())
+    except SystemExit:
+        seed10_report = None
+
+    supplemental_paths = write_supplemental_tables(
+        out_dir=out_dir,
+        t16_holdout_receipts=t16_hold or None,
+        t16_blind_report=t16_blind_report,
+        seed10_report=seed10_report,
+    )
+
     def _rel(p: Path) -> str:
         try:
             return str(p.relative_to(ROOT))
@@ -113,9 +138,13 @@ def run_all(
             "policy_summary": tournament_report.get("policy_summary"),
             "scenarios": tournament_report.get("scenarios"),
         },
+        "t16_holdout_size_count": len(t16_hold),
+        "t16_blind_by_family": (t16_blind_report or {}).get("by_storage_family"),
+        "seed10_corners": (seed10_report or {}).get("corners_selected"),
         "outputs": {
             "model": _rel(model_path),
             "tables": {k: _rel(v) for k, v in table_paths.items()},
+            "supplemental": {k: _rel(v) for k, v in supplemental_paths.items()},
             "figures": [_rel(p) for p in fig_paths] + [_rel(seed_paths["figure"])],
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
         },

@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (PR **#86** long-paper draft; S0 **T16** `t16_clean_v1` **30/30** measured\_eda nextpnr-timed on main—**follow-up** manuscript fold pending; T2 **29/30** @ 100 MHz OOC; **14** cal rows; tournament: **always\_bram** wins **9** scenarios, mapper **16.5%** regret @ 200 MHz / 0\% BRAM; Nexys cloud **stopped** ADR-095; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (PR **#86** merged **`38dde22`**; T16 + ten-seed tables in long paper follow-up PR; S0 **T16** `t16_clean_v1` **30/30** measured\_eda; ten-seed near-crossover **50/50** receipts **ADR-097**; T2 **29/30** @ 100 MHz; **14** cal rows; tournament **16.5%** mapper regret @ 200 MHz / 0\% BRAM; Nexys cloud **stopped** ADR-095; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -70,6 +70,10 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## Ten-seed fmax replication (near-crossover corners, ADR-097)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`). Driver: `fpga/p_storage/run_seed10_replication_sweep.sh` (`PARALLEL_JOBS`, pre-emit, seeds **1–29** set). Corners: PILOT7 P=8 BRAM (mandatory), PILOT7 P=16 LOGIC, PILOT7 P=32 INIT-S, T2 P=16/P=32 BRAM — selected when family mean gap < seed swing on existing `pilot7_clean_v1` / `t2_clean_v1` baselines. **50/50** receipts on this branch; committed corners report `wire_overuse==0`. Routed fmax is **nextpnr-timed** (100 MHz OOC). Summary: [seed_replication_table.md](../results/seed_replication_table.md). PILOT7 P=8 BRAM across 10 seeds: min **173.40** MHz, median **220.80** MHz, max **243.37** MHz, IQR **14.06**. Paper: `paper/track_c/generated/table_seed10_replication.tex`. Tool wall/RSS **unverified**.
 
 ## Track C mechanism census (`eval/track_c/mechanism.py`)
 
