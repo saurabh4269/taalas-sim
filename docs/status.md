@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (T16 paper follow-up PR: OOC tops are **storage+MAC** `p_storage_*`; PR **#86** merged **`38dde22`**; S0 **T16** `t16_clean_v1` **30/30** measured\_eda; ten-seed near-crossover **50/50** receipts **ADR-097**; T2 **29/30** @ 100 MHz; **14** cal rows; tournament **16.5%** mapper regret @ 200 MHz / 0\% BRAM; Nexys cloud **stopped** ADR-095; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (PR **#99** T16 paper + ten-seed **ADR-097** on `main` **`a8572af`** after **#90** E12 Vivado tooling; OOC tops **storage+MAC** `p_storage_*`; S0 **T16** `t16_clean_v1` **30/30** measured\_eda; ten-seed **50/50** receipts; **T2** **29/30** @ 100 MHz OOC; **14** cal rows (ADR-096); tournament **16.5%** mapper regret @ 200 MHz / 0\% BRAM (ADR-089); Nexys cloud **stopped** (ADR-095, **L-88**/**L-89**); E12 Vivado cross-check ADR-093 **unverified** (L-125); T2 openXC7 peer **20/20** at P∈{8,32}; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 

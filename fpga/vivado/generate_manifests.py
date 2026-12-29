@@ -41,6 +41,8 @@ def main() -> None:
     p_ooc = sub.add_parser("write-ooc", help="P-storage OOC manifest")
     p_ooc.add_argument("--storage", required=True)
     p_ooc.add_argument("--p", type=int, required=True)
+    p_ooc.add_argument("--image", default="T16", help="S0 image id (T2, T16, …)")
+    p_ooc.add_argument("--partition", default=None, help="override S0 partition (default auto)")
     p_ooc.add_argument("out")
 
     sub.add_parser("inventory", help="write E12/E22/E24 inventory JSON to stdout")
@@ -61,7 +63,15 @@ def main() -> None:
     elif args.cmd == "write-bringup":
         _write_json(Path(args.out), manifest_bringup_smoke())
     elif args.cmd == "write-ooc":
-        _write_json(Path(args.out), manifest_p_storage_ooc(args.storage, args.p))
+        _write_json(
+            Path(args.out),
+            manifest_p_storage_ooc(
+                args.storage,
+                args.p,
+                image_id=args.image.strip().upper(),
+                partition=args.partition,
+            ),
+        )
     elif args.cmd == "inventory":
         from fpga.vivado import s0_manifest as sm
 
