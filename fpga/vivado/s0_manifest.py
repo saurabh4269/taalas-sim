@@ -55,6 +55,7 @@ STORAGE_O5 = ("INIT-P", "INIT-S", "LOGIC", "LUTRAM", "BRAM")
 HOLDOUT_PARTITIONS = frozenset(
     {
         "holdout_width",
+        "holdout_size",
         "holdout_depth",
         "holdout_large_depth",
         "holdout_image",

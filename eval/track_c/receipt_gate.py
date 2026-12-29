@@ -13,6 +13,7 @@ from eval.receipts import SCHEMA_V2
 BLIND_PARTITIONS = frozenset(
     {
         "holdout_width",
+        "holdout_size",
         "holdout_depth",
         "holdout_large_depth",
         "holdout_image",
@@ -161,7 +162,7 @@ def cohort_attempt_tag(receipt: dict[str, Any]) -> str | None:
         str(receipt.get("_path") or ""),
         str(receipt.get("attempt_id") or ""),
     ):
-        for tag in ("t2_clean_v1", "pilot7_clean_v1"):
+        for tag in ("t2_clean_v1", "t32_clean_v1", "pilot7_clean_v1"):
             if tag in blob:
                 return tag
     return None

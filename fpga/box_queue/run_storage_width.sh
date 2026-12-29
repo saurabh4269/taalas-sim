@@ -31,12 +31,14 @@ IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-1}
 IMPLEMENTATION_ATTEMPT=${IMPLEMENTATION_ATTEMPT:-1}
 S0_IMAGE_ID=${S0_IMAGE_ID:-M0}
 case "${S0_IMAGE_ID}" in
-  T2|T16) ;;
+  T2|T16|T32) ;;
   *) S0_PARTITION=${S0_PARTITION:-development} ;;
 esac
 S0_EXPERIMENT_ID=${S0_EXPERIMENT_ID:-E01}
 CLK_NS=${CLK_NS:-10}
-mkdir -p runs/fpga fpga/gen/p_storage
+RECEIPT_DIR=${RECEIPT_DIR:-results}
+mkdir -p runs/fpga fpga/gen/p_storage "$RECEIPT_DIR"
+export RECEIPT_DIR
 # weight_storage_mem_p.sv uses `parameter string`, which the built-in Verilog
 # frontend rejects. Yosys >= 0.67 ships read_slang; older ones need the plugin.
 READ_CMD="read_verilog -sv"
@@ -71,6 +73,7 @@ EMIT_IMAGE=pilot7
 case "${S0_IMAGE_ID:-}" in
   T2) EMIT_IMAGE=t2 ;;
   T16) EMIT_IMAGE=t16 ;;
+  T32) EMIT_IMAGE=t32 ;;
   PILOT7|M0) EMIT_IMAGE=pilot7 ;;
 esac
 "$PYTHON" fpga/p_storage/emit.py --image "$EMIT_IMAGE" "${EMIT_P_ARGS[@]}"
@@ -79,6 +82,7 @@ TRITS_SRC=fpga/gen/p_storage/pilot7_trits.hex
 case "${S0_IMAGE_ID:-}" in
   T2) TRITS_SRC=fpga/gen/p_storage/t2_trits.hex ;;
   T16) TRITS_SRC=fpga/gen/p_storage/t16_trits.hex ;;
+  T32) TRITS_SRC=fpga/gen/p_storage/t32_trits.hex ;;
 esac
 mkdir -p runs/fpga
 if [ -f "$TRITS_SRC" ]; then
@@ -89,6 +93,9 @@ else
   echo "missing trit hex after emit.py" >&2
   exit 2
 fi
+mkdir -p fpga/sim
+ln -sfn "$ROOT/runs/fpga/weight_slice${MACRO_TRITS}.hex" "fpga/sim/weight_slice${MACRO_TRITS}.hex"
+# Legacy RTL default `WEIGHT_STORAGE_HEX` still names 2048; point at the active slice.
 ln -sfn "$ROOT/runs/fpga/weight_slice${MACRO_TRITS}.hex" fpga/sim/weight_slice2048.hex
 
 s0_partition_for_p() {
@@ -195,6 +202,7 @@ for P in "${P_LIST[@]}"; do
     case "${S0_IMAGE_ID:-}" in
       T2) INIT_HEX_ARGS=(--weights-hex fpga/gen/p_storage/t2_trits.hex) ;;
       T16) INIT_HEX_ARGS=(--weights-hex fpga/gen/p_storage/t16_trits.hex) ;;
+      T32) INIT_HEX_ARGS=(--weights-hex fpga/gen/p_storage/t32_trits.hex) ;;
     esac
     if [ "$STYLE" = init_p ] || [ "$STYLE" = init_s ] || [ "$STYLE" = lut ]; then
       if ! "$PYTHON" fpga/p_storage/verify_ooc_init.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json" --n-trits "$MACRO_TRITS" "${INIT_HEX_ARGS[@]}"; then
