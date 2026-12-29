@@ -110,6 +110,8 @@ def assert_pool_receipt(
     if pool == "calibration_fit":
         if partition != "calibration":
             raise ReceiptGateError(f"partition={partition!r} not allowed for calibration fit")
+        if receipt.get("route_completed") and receipt.get("timing_met") is False:
+            raise ReceiptGateError("timing_miss excluded from calibration fit")
     else:
         if partition not in BLIND_PARTITIONS:
             raise ReceiptGateError(f"partition={partition!r} not a blind validation partition")

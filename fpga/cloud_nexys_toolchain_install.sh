@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Cloud VM openXC7 + Yosys install (16 GiB swap for full-chip peaks; box path: restore_box_toolchain.sh per ADR-094).
+# Cloud VM openXC7 + Yosys install (16 GiB swap for full-chip peaks).
+# Flake rev matches toolchain/pins.json (default 68a64b21…); box audits use restore_box_toolchain.sh.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}
@@ -91,3 +92,12 @@ export VENV_FASM=$VENV_FASM
 EOF
 echo "wrote $WS/openxc7-cloud.sh"
 echo "=== toolchain install OK $(date -u +%FT%TZ) ==="
+=======
+# Cloud VM entry point for Nexys/SBG484 openXC7 toolchain (FCCM artifact audits).
+# Pin: toolchain/pins.json → openxc7_toolchain_nix.rev (default 68a64b21…).
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+REV=${OPENXC7_REV:-68a64b2137d6229599ae149f43c8dfa43235cd26}
+export OPENXC7_FLAKE="git+https://github.com/openXC7/toolchain-nix?rev=${REV}"
+exec bash "$ROOT/fpga/restore_box_toolchain.sh" "$@"
+>>>>>>> origin/main

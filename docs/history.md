@@ -424,6 +424,10 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
 
+## 2026-12-28 — Adversarial artifact audit (Track C / `t2_clean_v1` / `pilot7_clean_v1`)
+
+Cloud agent on `cursor/adversarial-artifact-audit-3cce`: [docs/audit/2026-12-audit.md](audit/2026-12-audit.md). **Pass:** `weights.hex` digest `964fe29f…`, S0 integer BPC 1.57312, receipt integrity + Track C pipeline + paper lint on fresh VM. **Blocking:** T2 P64 logic `timing_miss` vs “30/30 @ 100 MHz” status; Verilator 5.020 II/streaming tests fail off-CI. **Incomplete:** measured-EDA receipt replay (openXC7 Nix build in progress). Track C gate now drops `timing_met=false` from calibration (14 rows). ADR-096, L-140–L-142. Added `scripts/audit_static_checks.sh`.
+
 ## 2026-12-28 — PILOT7 clean six-family OOC width sweep (`pilot7_clean_v1`, seed 7)
 
 Cloud agent from `main` `e196bbb`: restored openXC7 via `fpga/restore_box_toolchain.sh` (`/home/ubuntu/taalas-research`, Nix `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`); ran **30** OOC corners (P∈{4,8,16,32,64} × six matched families) with `S0_IMAGE_ID=PILOT7`, `S0_PARTITION=development`, `IMPLEMENTATION_SEED=7`, `IMPLEMENTATION_ATTEMPT=pilot7_clean_v1`, `CLK_NS=10`, parallelising by P on the cloud VM (3-wide). **Measured_eda (nextpnr-timed):** every point passed `verify_ooc_datapath.py`, INIT-P/S passed `verify_ooc_init.py`, real RAMB on `bram` and distributed RAM on `dist`, `wire_overuse=0`, `period_ns=10.0`, and ADR-079 census fields on committed receipts. FREE routes with `fit_eligible: false`. Driver added: `fpga/p_storage/run_pilot7_clean_sweep.sh`. Receipts: `results/p_storage_P{4,8,16,32,64}_*_s7_pilot7_clean_v1.json`. Box **unverified**.
@@ -439,6 +443,18 @@ Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: tr
 ## 2026-12-28 — Track C mechanism census, crossover figure, modeled reservations (ADR-094, L-130)
 
 Cloud agent on `cursor/fccm-track-c-mechanism-0329` from `main` `637e7df`: added `eval/track_c/mechanism.py` (physical rows, $DF_{\max}$ regime map, BRAM/SLICEM **modeled** reservation sweeps), crossover figure + mechanism/reservation LaTeX tables, `fpga/cloud_nexys_toolchain_install.sh`; regenerated `paper/track_c/generated/*` from **85** clean receipts (no box re-route — census already on receipts; `runs/fpga/` **unverified** absent). **Measured_eda:** block RAM minimizes $DF_{\max}$ at every P∈{4…64} on merged policy pool; **no** baseline crossover. **Simulated:** `eval/test_track_c.py` (10 cases).
+
+## 2026-12-28 — Track C blind mapper tournament (ADR-089, L-105)
+
+Cloud agent on `cursor/track-c-tournament-76c8` from `main`: added `eval/track_c/tournament.py` (freeze `tournament_predictions_frozen.json` then score holdout), wired into `make track-c-pipeline` and `paper/track_c/main.tex` tournament tables. **Measured_eda** on **t2_clean_v1** holdout: **15** calibration + **10** blind receipts → **2** workloads (T2 P=4, P=16); λ=**0.1** ridge; mapper picks **bram** on both (oracle **bram**, regret **0**); **does not** strictly beat strongest heuristic (`always_bram`, tied median bounded loss **0**); feasible-recommendation rate **100%**, false-feasible **0%**; seed swing from **pilot7_clean_v1** replication applied to projected fmax feasibility. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.
+
+## 2026-12-29 — Tournament refit on 14-row calibration post audit (ADR-096, ADR-089)
+
+Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b0b095c` (PR #92 audit, ADR-096): calibration excludes T2 P64 `logic_inferred` `timing_miss`; ridge λ=**1.0** on **14** rows (was **0.1** on **15**). Re-ran frozen-bundle tournament. **Measured_eda** baseline (100 MHz / 0% BRAM): mapper median regret **16.48%** (P=4 picks **logic_inferred** vs oracle **bram**, regret **32.95%**); `always_bram` still **0** — mapper **does not** beat strongest heuristic. **225 MHz** scenarios: mapper feasible-rec **0%** (both workloads fail fmax feasibility on mapper pick). **Simulated:** `eval/test_track_c.py`. No box EDA.
+
+## 2026-12-29 — Tournament BRAM-budget and high-fmax scenarios (ADR-089 amend, L-131)
+
+Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b73e252` (ADR-094 mechanism) and extended tournament with **9** scored scenarios (100/200/225 MHz × 0/25/50% modeled BRAM preconsume) on the same frozen prediction bundle. **Measured_eda** holdout (**2** workloads): plain 100 MHz / 0% — mapper ties `always_bram` (regret **0**, does not beat); 200 MHz / 0% — mapper median regret **7.39%** (P=4 picks **dist** vs oracle **bram**); 200 MHz / 25–50% — feasible-rec rate **50%** (P=16 infeasible for mapper **dist**); 225 MHz — only P=4 has a feasible oracle (**1** workload). Mapper **does not** beat strongest heuristic in any scenario. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.
 
 ## 2026-12-28 — Track C ridge fit on t2_clean_v1 + PILOT7 seed variance (ADR-085, L-87)
 
