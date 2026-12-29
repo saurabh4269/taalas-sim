@@ -424,6 +424,10 @@ Cloud agent on `cursor/t32-sealed-holdout-6209`: **T32** trained slice `b1_gate`
 
 Same branch/PR **#91**: restricted cloud sweep to **seed 7** only (`run_t32_seed7_sweep.sh`, `PARALLEL_JOBS=4` from `t32_parallel_jobs.sh` at ~14.7 GiB MemAvailable); seeds **13**/**29** documented for `sealed/t32_clean_v1/seed13/` and `seed29/` on sibling VMs. `write_sealed_manifest.py` gains per-subdir manifests and `--combine`; `commit_sealed_seed7.sh` auto-commits new receipts. **LOGIC** `datapath_pruned` recorded as infeasible/excluded (no synthesis hacks). **Measured_eda** seed **7** grid complete: **30/30** receipts, **25** routed, **5** `logic_inferred` `datapath_pruned` (every P); manifest `70ae109b…`.
 
+## 2026-12-29 — T32 sealed holdout OOC seed **29** grid (`t32_clean_v1`, ADR-090, L-112)
+
+Cloud agent on `cursor/t32-seed29-sweep-8efd` → PR **#100** into `cursor/t32-sealed-holdout-6209`: `fpga/restore_box_toolchain.sh` then `fpga/p_storage/run_t32_seed29_sweep.sh` (`RECEIPT_DIR=sealed/t32_clean_v1/seed29`, `PARALLEL_JOBS=1`). **Measured_eda** **30/30** receipts; **24** routed (`wire_overuse=0`), **1** `P64` INIT-P `timing_miss`, **5** `logic_inferred` **datapath_pruned**. `manifest_sha256` `07938cfcb9a6169a…`. **L-112**: `${RECEIPT_DIR:-…}` override; GNU `parallel` column bug at `-j1` avoided via `xargs -P`. No Track C scoring. Peak RSS **unverified**.
+
 ## 2026-12-28 — Track C ridge fit on t2_clean_v1 + PILOT7 seed variance (ADR-085, L-87)
 
 Cloud agent on `cursor/track-c-t2-fit-d58c` from `main` `972b98f`: after PRs **#82–#84** (`pilot7_clean_v1` seeds 7/13/29, `t2_clean_v1` 30 receipts), ran `make track-c-pipeline` — grouped ridge λ=**0.1** on **15** T2 calibration rows (P∈{8,32,64}×5 families); blind holdout **10** rows at P∈{4,16}; `eval/track_c/seed_variance.py` table/figure for PILOT7 replication (measured_eda nextpnr-timed). Fixed holdout receipt gate and prediction denormalization. **Simulated:** `eval/test_track_c.py` (9 cases). No box EDA.
