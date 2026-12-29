@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (T32 sealed **90/90** in `seed7/`/`seed13/`/`seed29/`; PR **#91** rebased on `main`; Track C **ADR-099**; **90/90** T2 **measured_eda**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (`main` **`689f7f7`** PR **#99** paper fold; T32 sealed **90/90** in `seed7/`/`seed13/`/`seed29/` on PR **#91** — no scoring; Track C **ADR-099**; **90/90** T2 **measured_eda**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## Open issues
 
@@ -92,6 +92,10 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## Ten-seed fmax replication (near-crossover corners, ADR-097)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`). Driver: `fpga/p_storage/run_seed10_replication_sweep.sh` (`PARALLEL_JOBS`, pre-emit, seeds **1–29** set). Corners: PILOT7 P=8 BRAM (mandatory), PILOT7 P=16 LOGIC, PILOT7 P=32 INIT-S, T2 P=16/P=32 BRAM — selected when family mean gap < seed swing on existing `pilot7_clean_v1` / `t2_clean_v1` baselines. **50/50** receipts on this branch; committed corners report `wire_overuse==0`. Routed fmax is **nextpnr-timed** (100 MHz OOC). Summary: [seed_replication_table.md](../results/seed_replication_table.md). PILOT7 P=8 BRAM across 10 seeds: min **173.40** MHz, median **220.80** MHz, max **243.37** MHz, IQR **14.06**. Paper: `paper/track_c/generated/table_seed10_replication.tex`. Tool wall/RSS **unverified**.
 
 ## Track C mechanism census (`eval/track_c/mechanism.py`)
 
