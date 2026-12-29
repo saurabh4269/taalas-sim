@@ -55,10 +55,11 @@ $\rightarrow$ T2-cal $f_{\max}$ MAE \textbf{24.42}\,MHz---our stated limitation 
 size extrapolation.
 A prior \textbf{45}-row trim achieved lower T2 LUT blind MAE (\textbf{86.6}) but was not
 size-robust under LOO and is not the shipped checkpoint.
-Across \textbf{seven} independent blind workloads (T2 $P{\in}\{4,16\}$ + T16
-$P{\in}\{4,8,16,32,64\}$) and nine BRAM-preconsume / $f_{\max}$ scenarios, the calibrated
-mapper still does \emph{not} beat \texttt{always\_bram} on median bounded loss; at 100\,MHz /
-0\% BRAM both report \textbf{0\%} median regret on seven workloads (\texttt{measured\_eda}).
+Across \textbf{twelve} independent blind workloads (T2 $P{\in}\{4,16\}$ + T16
+$P{\in}\{4,8,16,32,64\}$ + T32 $P{\in}\{4,8,16,32,64\}$) and nine BRAM-preconsume / $f_{\max}$
+scenarios, the calibrated mapper still does \emph{not} beat \texttt{always\_bram} on median
+bounded loss; at 100\,MHz / 0\% BRAM both report \textbf{0\%} median regret on twelve workloads
+(\texttt{measured\_eda}).
 Our contribution is therefore a \textbf{characterization study}: when each family wins on
 routed $\mathrm{DF}_{\max}$ at seed~7, how blind holdout errors behave, and a calibrated
 LUT/$f_{\max}$ predictor---not optimizer superiority over fixed BRAM.
@@ -70,9 +71,13 @@ Blind \textbf{T16} ``holdout\_size'' receipts (primary $b0_q$, $N{=}16{,}384$) s
 highest reported nextpnr-timed $f_{\max}$ at $P{\in}\{4,8,16,32\}$ and lowest
 $\mathrm{SLICE\_LUTX}$, while \textbf{INIT-S} leads at $P{=}64$ (**152** vs.\ **116**\,MHz for
 BRAM on seed~7, measured\_eda).
-Preregistered \textbf{T32} mapper predictions are re-frozen
-(\texttt{bundle\_sha256} \texttt{9ad4d4f64e511ef3…}, unscored until receipts land).
-\todo{Commit measured \texttt{t32\_clean\_v1} receipts when the shallow sweep is frozen.}
+Blind \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$, seeds 7/13/29) uses the committed
+preregistered freeze (\texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json},
+\texttt{bundle\_sha256} \texttt{ad7e0db31957ea02…}) scored against \textbf{90/90}
+nextpnr-timed receipts (\texttt{measured\_eda}): pooled LUT MAE \textbf{1305} and $f_{\max}$ MAE
+\textbf{28.8}\,MHz on \textbf{59} routed \texttt{timing\_met} rows (\textbf{projected} vs.\ observed),
+with \textbf{15} \texttt{logic\_inferred} \texttt{datapath\_pruned} and \textbf{1}
+\texttt{timing\_miss} excluded explicitly (errors are large---size extrapolation from T2/T16).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -312,10 +317,11 @@ calibration at $P\in\{8,32,64\}$ (\textbf{14} fit rows after excluding
 \texttt{partition=holdout\_size} (blind image-size extrapolation; measured\_eda
 nextpnr-timed).
 \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$): mapper arm choices and ridge features for five
-widths are re-frozen in \texttt{paper/track\_c/generated/tournament\_predictions\_t32\_sealed.json}
-(\texttt{bundle\_sha256} \texttt{9ad4d4f64e511ef3e177a695d0bf1d88635d8d2d329a7f389387cef48b17c574})
-from preregistered \texttt{sealed/t32\_clean\_v1.json} before any \texttt{t32\_clean\_v1}
-receipts exist (\texttt{projected} seal, \textbf{unscored}; measured receipts still \textbf{open}).
+widths are frozen in \texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json}
+(\texttt{bundle\_sha256} \texttt{ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00})
+from preregistered \texttt{sealed/t32\_clean\_v1.json} at git \texttt{ce734aa} (\textbf{ADR-101})
+before \texttt{d26ba41} landed sealed receipts; scoring reads only the committed freeze
+(\texttt{measured\_eda} nextpnr-timed \textbf{90/90} under \texttt{sealed/t32\_clean\_v1/seed\{7,13,29\}/}).
 
 \subsection{S0 model quality anchor}
 Registered held-out evaluation (\texttt{results/model\_accuracy\_s0.json}, spec S0 E15)
@@ -376,8 +382,9 @@ incremental place-and-route under floorplan reservations.
 % evidence-label: measured_eda
 \label{sec:tournament}
 After freezing ridge predictions on the multi-image calibration pool, we score
-\textbf{seven} independent blind workloads---T2 $P\in\{4,16\}$ plus T16
-$P\in\{4,8,16,32,64\}$ (five families each)---under nine scenarios: $f_{\max}$ floors
+\textbf{twelve} independent blind workloads---T2 $P\in\{4,16\}$ plus T16
+$P\in\{4,8,16,32,64\}$ plus T32 $P\in\{4,8,16,32,64\}$ (five scored families each; T32 uses
+the preregistered freeze, not a refit)---under nine scenarios: $f_{\max}$ floors
 measured $\{100,200,225\}$\,MHz floors crossed with modeled BRAM preconsumption
 $\{0,25,50\}\%$ (\texttt{eval/track\_c/tournament.py}; measured nextpnr-timed receipts).
 Regret is $(\mathrm{DF}_{\max}^{\mathrm{chosen}}-\mathrm{DF}_{\max}^{\mathrm{oracle}})/\mathrm{DF}_{\max}^{\mathrm{oracle}}$ when feasible; medians aggregate over workloads.
@@ -385,7 +392,7 @@ Regret is $(\mathrm{DF}_{\max}^{\mathrm{chosen}}-\mathrm{DF}_{\max}^{\mathrm{ora
 Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper regret.
 \textbf{In all nine scenarios} the calibrated mapper \textbf{does not} beat the strongest
 uniform heuristic on median bounded loss (measured\_eda); at 100\,MHz / 0\% BRAM both mapper
-and \texttt{always\_bram} report \textbf{0\%} median regret on seven workloads
+and \texttt{always\_bram} report \textbf{0\%} median regret on twelve workloads
 (Table~\ref{tab:tournament-summary}).
 At \texttt{target\_225mhz\_bram\_pre\_0pct} measured mapper median finite regret is
 \textbf{7.4\%} (projected pick vs.\ oracle timing floor).
@@ -444,6 +451,29 @@ testing all T16 holdout rows---our stated limitation on size extrapolation.
 \caption{T16 vs.\ T2-only ridge (diagnostic; not honest LOO). measured EDA observations.}
 \label{tab:t16-blind-mae}
 \input{generated/table_t16_blind_extrapolation.tex}
+\end{table}
+
+\subsection{T32 holdout-size extrapolation (blind)}
+\label{sec:t32-blind}
+% evidence-label: measured_eda
+Image \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$) repeats the five-family grid at
+$P\in\{4,8,16,32,64\}$ with implementation seeds $\{7,13,29\}$.
+Receipts live under \texttt{sealed/t32\_clean\_v1/}; scoring uses the committed preregistered
+freeze only (\S\ref{sec:setup-ooc-macro}).
+\textbf{90} corners were built; \textbf{15} \texttt{logic\_inferred} rows stop at
+\texttt{datapath\_pruned} (Yosys infers block RAM), \textbf{1} \texttt{init\_p} row reports
+\texttt{timing\_miss} (seed~29, $P{=}64$), and \textbf{15} \texttt{free} arms are diagnostic-only.
+Pooled blind MAE (\emph{measured\_eda} observations vs.\ \emph{projected} freeze) on the
+remaining \textbf{59} routed \texttt{timing\_met} rows (Table~\ref{tab:t32-blind-mae}, measured\_eda
+vs.\ projected) is \textbf{1305} $\mathrm{SLICE\_LUTX}$ and \textbf{28.8}\,MHz $f_{\max}$ MAE---
+honestly poor size extrapolation from T2/T16 training (INIT-P LUT MAE exceeds \textbf{3000} sites,
+measured\_eda).
+
+\begin{table}[t]
+\centering
+\caption{T32 blind size holdout: measured\_eda nextpnr-timed receipts vs.\ projected preregistered $v2_{\mathrm{selected}}$. Excludes LOGIC pruned, FREE, and timing\_miss.}
+\label{tab:t32-blind-mae}
+\input{generated/table_t32_blind_extrapolation.tex}
 \end{table}
 
 Families with larger INIT-driven LUT leaf counts show higher LUT MAE under the shared
@@ -529,9 +559,9 @@ attention collectives, and UART shell---so full-chip congestion may still reorde
 
 \textbf{Internal.} nextpnr timing is tool-reported (\emph{measured\_eda}), not
 board-measured; FREE and early \texttt{pilot7\_c6} receipts are excluded from fits.
-The tournament now spans seven blind workloads (\S\ref{sec:tournament}); T16 uses a single
-implementation seed (\S\ref{sec:t16-blind}); T32 predictions are preregistered but measured
-receipts remain open (\todo{T32 receipts}).
+The tournament now spans twelve blind workloads (\S\ref{sec:tournament}); T16 and T32 size
+holdouts use implementation seeds 7 (T16) and 7/13/29 (T32) (\S\ref{sec:t16-blind},
+\S\ref{sec:t32-blind}); T32 LOGIC remains infeasible at this depth without block-RAM inference.
 Cross-image ridge errors (\S\ref{sec:model}) bound predictor claims more tightly than
 width-only MAE on one image.
 
@@ -569,8 +599,7 @@ superiority: \texttt{always\_bram} remains the robust default across nine modele
 scenarios on T2 holdout, while seed replication warns that fmax ordering is unstable.
 On seed~7 T2 receipts BRAM still minimises descriptive $\mathrm{DF}_{\max}$ at every swept
 $P$ with no crossover.
-Next steps are measured \texttt{t32\_clean\_v1} receipts to score the re-frozen seal,
-and integrated Nexys routing.
+T32 blind scoring is reported in \S\ref{sec:t32-blind}; remaining work is integrated Nexys routing.
 
 \section*{Acknowledgment}
 \ifdefined\ANON
