@@ -504,6 +504,10 @@ Cloud agent on `cursor/fccm-paper-draft-58b9`: expanded `paper/track_c/main.tex`
 
 Cloud agent merged `origin/main` (`b73e252`) into `cursor/fccm-paper-draft-58b9`: integrated mechanism/reservation generated tables and regime figure; manuscript states **no** $\mathrm{DF}_{\max}$ crossover on T2 and that reservations are **modeled** only. Verified arXiv **2611.32288** (`hybrid_bram_lut` in `refs.bib`) against primary listing. **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`.
 
+## 2026-12-29 — Ten-seed near-crossover fmax replication (ADR-097, L-135–L-136)
+
+Cloud agent on `cursor/seed10-replication-ecbe`: restored openXC7 on cloud VM; ran `fpga/p_storage/run_seed10_replication_sweep.sh` for seeds **1/2/3/5/11/17/23** plus **13/29** T2 top-up on five near-crossover corners (`eval/track_c/near_crossover.py`). **Measured_eda (nextpnr-timed):** **50/50** receipts, `wire_overuse==0`; PILOT7 P=8 BRAM ten-seed min/median/max **173.40/220.80/243.37** MHz; report `results/seed_replication_report.json`. **Simulated:** `eval/test_seed_replication.py`. PR **#93**.
+
 ## 2026-12-28 — Track C blind mapper tournament (ADR-089, L-105)
 
 Cloud agent on `cursor/track-c-tournament-76c8` from `main`: added `eval/track_c/tournament.py` (freeze `tournament_predictions_frozen.json` then score holdout), wired into `make track-c-pipeline` and `paper/track_c/main.tex` tournament tables. **Measured_eda** on **t2_clean_v1** holdout: **15** calibration + **10** blind receipts → **2** workloads (T2 P=4, P=16); λ=**0.1** ridge; mapper picks **bram** on both (oracle **bram**, regret **0**); **does not** strictly beat strongest heuristic (`always_bram`, tied median bounded loss **0**); feasible-recommendation rate **100%**, false-feasible **0%**; seed swing from **pilot7_clean_v1** replication applied to projected fmax feasibility. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.

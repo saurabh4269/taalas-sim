@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 
 
 def test_default_corners_include_p8_bram():
@@ -32,6 +32,7 @@ def test_seed_replication_report_on_existing_seeds():
     from eval.track_c.near_crossover import Corner
     from eval.track_c.seed_replication_report import build_report
 
+    # P8 BRAM pilot7: seeds 7/13/29 already committed
     report = build_report(
         [Corner("PILOT7", "pilot7_clean_v1", 8, "bram")],
         seeds=(7, 13, 29),
@@ -46,22 +47,10 @@ def test_seed_replication_report_on_existing_seeds():
 def test_existing_bram_swing_about_55mhz():
     path = ROOT / "results" / "p_storage_P8_bram_s7_pilot7_clean_v1.json"
     if not path.is_file():
-        return
+        pytest.skip("receipts not present")
     vals = []
     for s in (7, 13, 29):
         p = ROOT / f"results/p_storage_P8_bram_s{s}_pilot7_clean_v1.json"
         doc = json.loads(p.read_text())
         vals.append(doc["resources"]["routed_fmax_mhz"])
     assert max(vals) - min(vals) >= 50.0
-
-
-def main() -> None:
-    test_default_corners_include_p8_bram()
-    test_near_crossover_identifies_bram_p8()
-    test_seed_replication_report_on_existing_seeds()
-    test_existing_bram_swing_about_55mhz()
-    print("seed_replication tests passed (4 cases)")
-
-
-if __name__ == "__main__":
-    main()
