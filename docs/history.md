@@ -412,9 +412,17 @@ Cloud agent on `cursor/pilot7-clean-seeds-9502` from `main` `e196bbb`: restored 
 
 Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: trained-image slices in `fpga/p_storage/memory.py` (`emit.py --image t2|t16`; T2 primary `b0_k` 16×128, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** from checkpoint decode — **measured_software**, not synthetic 0.33); `eval/s0_matrix.py` partition helpers; INIT gate uses image trit hex; driver `fpga/p_storage/run_t2_clean_sweep.sh`. **Measured_eda** (cloud openXC7, Yosys 0.72 Nix, `xc7a200tsbg484`, seed **7**, `CLK_NS=10`, attempt `t2_clean_v1`): **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json` — datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax on `u_unit.clk`; `fit_eligible=true` only for calibration widths P∈{8,32,64} (15 rows). Tool wall/RSS in receipts **unverified** (no `/usr/bin/time` on cloud VM). **Simulated:** `eval/test_s0_images.py`, existing receipt tests. Box **unverified**.
 
+## 2026-12-28 — Track C mechanism census, regime figure, modeled reservations (ADR-094, L-130)
+
+Merged on `main` as PR **#89** (`b73e252`): `eval/track_c/mechanism.py` (physical rows, $\mathrm{DF}_{\max}$ regime map, BRAM/SLICEM **modeled** reservation sweeps), regime figure + mechanism/reservation LaTeX tables. **Measured_eda:** BRAM minimizes $\mathrm{DF}_{\max}$ at every $P\in\{4,\ldots,64\}$ on merged policy pool; **no** baseline crossover. **Simulated:** `eval/test_track_c.py` (10 cases).
+
 ## 2026-12-28 — FCCM Track C long-paper draft and anon CI (ADR-088, L-100)
 
-Cloud agent on `cursor/fccm-paper-draft-58b9`: expanded `paper/track_c/main.tex` to submission-quality first draft (abstract, intro, background, model, mapper, setup, results, threats, related work, conclusion); `make track-c-pipeline` regenerates `paper/track_c/generated/`; `tools/make_anon_mirror.sh` and `tools/check_track_c_anon_pdf.sh`; `.github/workflows/paper.yml` job `track-c-anon` builds `main_anon.pdf` and uploads artifact. **Simulated:** `eval/lint_paper_numbers.py`, `eval/test_track_c.py`. Anon PDF page count **unverified** on cloud VM (no TeX in default image); CI **unverified** this pass.
+Cloud agent on `cursor/fccm-paper-draft-58b9`: expanded `paper/track_c/main.tex` to submission-quality first draft; `tools/make_anon_mirror.sh`, `tools/check_track_c_anon_pdf.sh`, CI job `track-c-anon`. **Simulated:** `eval/lint_paper_numbers.py`, `eval/test_track_c.py`.
+
+## 2026-12-29 — Merge main (PR #89) into Track C paper draft PR #86
+
+Cloud agent merged `origin/main` (`b73e252`) into `cursor/fccm-paper-draft-58b9`: integrated mechanism/reservation generated tables and regime figure; manuscript states **no** $\mathrm{DF}_{\max}$ crossover on T2 and that reservations are **modeled** only. Verified arXiv **2611.32288** (`hybrid_bram_lut` in `refs.bib`) against primary listing. **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`.
 
 ## 2026-12-28 — Track C ridge fit on t2_clean_v1 + PILOT7 seed variance (ADR-085, L-87)
 

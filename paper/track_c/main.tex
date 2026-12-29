@@ -41,7 +41,8 @@ A geometry prior plus grouped leave-one-$(N,P)$ ridge residuals is fit \emph{onl
 calibration partitions; blind widths are scored without refitting.
 On committed T2 calibration receipts ($n{=}15$, $\lambda{=}0.1$), the automatic mapper
 minimising device-fraction $\mathrm{DF}_{\max}$ selects BRAM at every tested
-parallelism (measured\_eda).
+parallelism with \emph{no} family crossover (measured\_eda); companion reservation
+sweeps are modeled budgets only (\texttt{projected}).
 Explicit LUT and LUTRAM realisations remain competitive on \emph{nextpnr-timed} fmax at
 several $P$ but never minimise LUT occupancy here; we do \emph{not} claim distributed RAM
 dominates explicit LUT storage at all $P$ (that claim was withdrawn).
@@ -129,6 +130,20 @@ ROM-centric ASICs harden weights in silicon~\cite{bitrom,tom}.
 Table-lookup MAC and LUT-as-neuron lines train Boolean surfaces, not frozen BitNet
 slices~\cite{logicnets,tlmac}.
 \S\ref{sec:related} summarises verifiable citations.
+
+\subsection{Physical mechanism census}
+Storage leaves (Yosys \texttt{LUT6}/\texttt{LUT6\_2} or RAM primitives) are separated from
+packed \texttt{SLICE\_LUTX} overhead.
+Post-route census records occupied LUT positions (distinct slice halves),
+\texttt{SLICE\_MUXF} depth proxies, BRAM18 vs BRAM36 fragmentation, and a SLICEM demand
+proxy from distributed-RAM BELs (\texttt{measured\_eda}).
+Maximum net fanout is \emph{unverified} on this toolchain because routed JSON omits per-net
+sinks.
+Critical-path reports yield routing- versus logic-limited classes and RAM-access bottlenecks
+when endpoints name on-chip memories (\texttt{measured\_eda} when logged).
+BRAM and SLICEM ``reservations'' (50\%/90\%) in companion tables are \textbf{modeled
+budgets} on measured occupancy, not verified Vivado pblocks (\texttt{projected} policy
+layer; no re-route under reservation).
 
 \section{Predictive model}
 % evidence-label: projected
@@ -238,6 +253,31 @@ nextpnr-timed slack reports, not laboratory oscilloscope measurements.
 \input{generated/table_mapper_policy.tex}
 \end{table}
 
+\subsection{Normalized device fraction and crossover regime}
+\label{sec:crossover}
+On the merged T2 policy pool (seed~7, \texttt{measured\_eda} routed census), BRAM
+minimises normalised $\mathrm{DF}_{\max}$ at every $P\in\{4,8,16,32,64\}$;
+\textbf{no} baseline family crossover occurs (Fig.~\ref{fig:track-c-crossover}).
+Higher \emph{nextpnr-timed} $f_{\max}$ on LUTRAM or INIT families at some widths does not
+change the $\mathrm{DF}_{\max}$ ranking.
+Modeled BRAM/SLICEM reservation sweeps (Table~\ref{tab:reservation}) re-run the same
+$\mathrm{DF}_{\max}$ argmin on \emph{projected} occupancy caps; they do not constitute
+incremental place-and-route under floorplan reservations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_crossover_regime.png}
+\caption{DF\_max winner per width on T2. measured\_eda. BRAM at all P; no crossover.}
+\label{fig:track-c-crossover}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Modeled reservation policy sweeps (projected budgets; not re-routed).}
+\label{tab:reservation}
+\input{generated/table_reservation_policy.tex}
+\end{table}
+
 \subsection{Blind holdout MAE}
 \begin{table}[t]
 \centering
@@ -260,6 +300,8 @@ Resource columns are identical across seeds 13 and 29 for committed receipts; on
 $f_{\max}$ swings.
 Cross-family min/max spreads often exceed the gap between family means at a fixed
 $P$, so OOC fmax rankings are seed-fragile even when logic counts match.
+
+\input{generated/table_mechanism_summary.tex}
 
 \begin{figure}[t]
 \centering
@@ -313,9 +355,10 @@ non-anonymous builds only).
 Immutable BitNet weights on Xilinx 7-series FPGAs admit multiple honest realizations
 under one MAC contract.
 With preregistered openXC7 receipts, post-route BEL census, and fail-closed partitions,
-we show that a geometry-corrected ridge model can score blind widths and that a
-$\mathrm{DF}_{\max}$ mapper selects BRAM for every tested $P$ on committed T2 seed~7
-data---while seed replication warns that fmax ordering is not stable enough for
+we show that a geometry-corrected ridge model can score blind widths, that a
+$\mathrm{DF}_{\max}$ mapper selects BRAM at every swept $P$ on T2 with \emph{no} observed
+family crossover, and that modeled reservation tables do not yet re-route under
+floorplans---while seed replication warns that fmax ordering is not stable enough for
 hand-tuned slogans.
 Next steps are T2/T16 multi-seed replication, integrated Nexys routing, and optional
 artifact packaging for accepted builds.
