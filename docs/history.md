@@ -471,3 +471,7 @@ Cloud agent on `cursor/track-c-predictive-model-d58c` from `main` `e196bbb`: add
 ## 2026-12-21 — OOC post-route physical census in receipts (Codex P0 #6, ADR-079)
 
 Added `fpga/p_storage/physical_census.py` and wired `fpga/p_storage/write_receipt.py` so new OOC runs record `resources.yosys_synth_cells`, `resources.routed_physical_bels` (nextpnr utilisation + `routed.json` BEL bindings), and `resources.critical_path_breakdown` alongside legacy `resources.cells_by_type` (L-82). Regression: `eval/test_physical_census.py`, `eval/test_receipts.py`. Committed PILOT7 JSON receipts were not rewritten. Box re-run of `run_storage_width.sh` with census fields is **unverified** on cloud this pass.
+
+## 2026-12-29 — Track C size-aware ridge + T16 tournament (ADR-097)
+
+Cloud agent on `cursor/track-c-size-aware-76c8` from `main` `b5fc3ad` (post–PR #95 T16 **30/30** `t16_clean_v1`): `track_c_ridge_residual_v2` (**13** features ≪ **29** fit rows); multi-image calibration (**14** T2 + **15** T16 @ P∈{8,32,64}); `loo_image_size_cv.json`; preregistered `sealed/t32_clean_v1.json` and `tournament_predictions_t32_sealed.json` (auto-merge scoring when `t32_clean_v1` receipts land). Re-ran 9-scenario tournament on **7** workloads (**35** holdout family receipts): baseline 100 MHz mapper median regret **0** (worst **14.77%** on T2 P=4); **225 MHz** median **7.39%**; mapper does not beat `always_bram`. **Measured_eda** T16 P=64: **init_s 152.18** vs **bram 116.1** MHz. **Simulated:** `eval/test_track_c.py`.

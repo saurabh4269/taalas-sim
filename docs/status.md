@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (S0 **T16** `t16_clean_v1` **30/30** **measured_eda** **nextpnr-timed**, `holdout_size` blind eval **projected**; audit [audit/2026-12-audit.md](audit/2026-12-audit.md); Track C tournament/mechanism ADR-089/094/096; cloud Nexys campaign **stopped** per ADR-095; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (Track C **v2** size-aware ridge on **29** cal rows + **7**-workload 9-scenario tournament incl. T16 — ADR-097; sealed **T32** predictions in `tournament_predictions_t32_sealed.json`; T16 `t16_clean_v1` **30/30** **measured_eda**; audit [audit/2026-12-audit.md](audit/2026-12-audit.md); cloud Nexys **stopped** ADR-095; box **unverified**; [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 

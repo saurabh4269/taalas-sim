@@ -27,8 +27,10 @@ from eval.storage_model import (
 )
 from eval.track_c.analysis import (
     _iter_receipt_paths,
-    load_calibration_pool,
+    load_multi_image_calibration_pool,
+    load_t32_holdout_pool,
 )
+from eval.track_c.sealed_cohorts import load_sealed_manifest, t32_clean_v1_workloads
 from eval.track_c.attribution import _df_max_fraction
 from eval.track_c.matrix import TRACK_C_CLOCK
 from eval.track_c.model import (
@@ -503,6 +505,8 @@ POLICIES: dict[str, PolicyFn] = {
 def freeze_mapper_predictions(
     model: TrackCPredictiveModel,
     holdout_workloads: Sequence[tuple[str, int, int]],
+    *,
+    cohort: str = "holdout",
 ) -> tuple[dict[str, Any], dict[tuple[str, int, str], dict[str, Any]]]:
     """Predict every holdout (image,P,family) before scoring measured outcomes."""
     preds: list[dict[str, Any]] = []
@@ -530,6 +534,7 @@ def freeze_mapper_predictions(
 
     doc = {
         "status": "frozen",
+        "cohort": cohort,
         "git_head": _git_head(),
         "model_digest_sha256": _model_digest(model),
         "model_lambda": model.lambda_,
@@ -730,11 +735,15 @@ def run_tournament(
     out_dir = out_dir or DEFAULT_OUT
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    calibration = load_calibration_pool(results_dir)
+    calibration = load_multi_image_calibration_pool(results_dir)
     holdout = load_tournament_holdout_pool(results_dir)
+    t32_receipts = load_t32_holdout_pool(results_dir)
     measured = aggregate_measured_by_family(holdout)
 
     swing_by_p = seed_swing_table(replication_receipts or [])
+
+    t2_cal_n = sum(1 for r in calibration if str(r.get("image_id")) == "T2")
+    t16_cal_n = len(calibration) - t2_cal_n
 
     if len(calibration) < 2:
         pending = {
@@ -748,6 +757,17 @@ def run_tournament(
         return pending
 
     model = fit_predictive_model(calibration)
+
+    t32_manifest = load_sealed_manifest("t32_clean_v1")
+    t32_freeze_doc, t32_frozen_map = freeze_mapper_predictions(
+        model, t32_clean_v1_workloads(), cohort="t32_clean_v1_sealed"
+    )
+    t32_freeze_doc["sealed_manifest_sha256"] = hashlib.sha256(
+        json.dumps(t32_manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    t32_freeze_doc["receipts_present"] = bool(t32_receipts)
+    t32_freeze_path = out_dir / "tournament_predictions_t32_sealed.json"
+    t32_freeze_path.write_text(json.dumps(t32_freeze_doc, indent=2) + "\n")
 
     workloads: dict[str, dict[str, Any]] = {}
     for rec in holdout:
@@ -766,7 +786,25 @@ def run_tournament(
         (str(w["image_id"]), int(w["read_parallelism_p"]), int(w["macro_trits"]))
         for w in workloads.values()
     ]
-    freeze_doc, frozen_map = freeze_mapper_predictions(model, holdout_triples)
+    freeze_doc, frozen_map = freeze_mapper_predictions(
+        model, holdout_triples, cohort="measured_holdout"
+    )
+    if t32_receipts:
+        for rec in t32_receipts:
+            wk = workload_key(rec)
+            workloads.setdefault(
+                wk,
+                {
+                    "image_id": rec.get("image_id"),
+                    "read_parallelism_p": rec.get("read_parallelism_p"),
+                    "macro_trits": int(rec.get("macro_trits") or MACRO_TRITS),
+                    "partition": rec.get("partition"),
+                },
+            )
+        for key, row in t32_frozen_map.items():
+            frozen_map[key] = row
+        holdout = holdout + t32_receipts
+        measured = aggregate_measured_by_family(holdout)
 
     scenario_results: dict[str, Any] = {}
     for scenario in tournament_scenarios():
@@ -792,7 +830,11 @@ def run_tournament(
         "scenario_ids": [s.scenario_id for s in tournament_scenarios()],
         "seed_swing_by_p_mhz": swing_by_p,
         "calibration_receipt_count": len(calibration),
+        "calibration_t2_count": t2_cal_n,
+        "calibration_t16_count": t16_cal_n,
         "holdout_receipt_count": len(holdout),
+        "t32_receipt_count": len(t32_receipts),
+        "t32_sealed_frozen_before_scoring": True,
         "independent_workload_count": len(workloads),
         "holdout_families": list(SELECT_FAMILIES),
         "scenarios": scenario_results,
@@ -805,6 +847,9 @@ def run_tournament(
         "honesty": {
             "measured_eda_scoring": True,
             "frozen_predictions_before_scoring": True,
+            "t32_sealed_bundle_sha256": t32_freeze_doc.get("bundle_sha256"),
+            "t32_workloads_scored": bool(t32_receipts),
+            "t16_calibration_widths_in_fit": [8, 32, 64],
             "bram_preconsume_modeled": True,
             "baseline": baseline_doc["honesty"],
             "per_scenario_mapper_beats": {
@@ -832,6 +877,7 @@ def run_tournament(
 
     report["outputs"] = {
         "frozen_predictions": _rel(freeze_path),
+        "t32_sealed_predictions": _rel(t32_freeze_path),
         "report": _rel(report_path),
     }
     return report
