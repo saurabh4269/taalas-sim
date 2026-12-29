@@ -105,14 +105,13 @@ def seed_variance_tex(summary: dict[str, Any]) -> str:
         )
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
-    note = ""
     if summary.get("seed_swing_exceeds_family_gap"):
-        note = (
-            " \\\\ \\multicolumn{6}{p{0.92\\linewidth}}{\\footnotesize "
-            "Measured\\_eda nextpnr-timed: per-family seed swing exceeds the "
-            "cross-family mean fmax gap at one or more $P\\in\\{8,16,32\\}$.}"
+        lines.append(
+            "{\\footnotesize Measured\\_eda nextpnr-timed: per-family seed swing "
+            "exceeds the cross-family mean fmax gap at one or more "
+            "$P\\in\\{8,16,32\\}$.}"
         )
-    return "\n".join(lines) + note + "\n"
+    return "\n".join(lines) + "\n"
 
 
 def render_seed_variance_figure(summary: dict[str, Any], dest: Path) -> None:
