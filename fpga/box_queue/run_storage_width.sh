@@ -148,6 +148,11 @@ for P in "${P_LIST[@]}"; do
   PART_FOR_P=$(s0_partition_for_p "$P")
   for STYLE in "${STYLE_LIST[@]}"; do
     TAG="P${P}_${STYLE}"
+    EXISTING=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import receipt_path; from pathlib import Path; print(receipt_path(Path('$ROOT'), p=$P, style='$STYLE', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
+    if [ -f "$EXISTING" ] && [ "${RECEIPT_FORCE_OVERWRITE:-0}" != 1 ]; then
+      echo "skip ${TAG} seed=${IMPLEMENTATION_SEED}: immutable receipt exists (${EXISTING})"
+      continue
+    fi
     OUT=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import run_dir; from pathlib import Path; print(run_dir(Path('$ROOT'), p=$P, style='$STYLE', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
     mkdir -p "$OUT"
     rm -f "$OUT/memory_cap"
