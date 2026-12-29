@@ -761,7 +761,7 @@ def run_tournament(
     model, _selection = fit_production_model(calibration)
 
     t32_manifest = load_sealed_manifest("t32_clean_v1")
-    t32_freeze_doc, t32_frozen_map = load_preregistered_t32_freeze()
+    t32_freeze_doc, t32_frozen_map = load_committed_t32_freeze()
     t32_freeze_doc = dict(t32_freeze_doc)
     t32_freeze_doc["sealed_manifest_sha256"] = hashlib.sha256(
         json.dumps(t32_manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
