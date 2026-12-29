@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (on `main` `38dde22`: PR **#86** long-paper draft; S0 **T16** `t16_clean_v1` **30/30** measured_eda nextpnr-timed; **T2** **29/30** @ 100 MHz OOC; **14** Track C calibration rows (ADR-096); tournament **always_bram** vs mapper (ADR-089); Nexys cloud **stopped** (ADR-095, **L-88**/**L-89**); E12 Vivado cross-check ADR-093 **unverified** (L-125); T2 openXC7 peer **20/20** at P∈{8,32}; T16 openXC7 P8/P32 summary **unverified** until re-run; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (PR **#98**: S0 **T2** `t2_clean_v1` seeds **7/13/29** **90/90** measured_eda nextpnr-timed; Track C trimmed **6**-feature ridge + blind MAE tables **projected** (ADR-086); on `main`: **T16** **30/30** (ADR-087); **T2** **29/30** @ 100 MHz OOC; **45** Track C calibration rows / **30** blind holdout after multi-seed (timing_met policy ADR-096); tournament (ADR-089); box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -58,6 +58,14 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 | 16 | holdout_width | 195.3 | 204.9 | 203.7 | 199.7 | 210.0 | 212.1 |
 | 32 | calibration | 185.0 | 165.4 | 177.8 | 178.9 | 180.9 | 173.6 |
 | 64 | calibration | 131.8 | 122.9 | 94.8 | 108.2 | 138.0 | 133.9 |
+
+## T2 multi-seed replication (seeds 13 and 29, attempt `t2_clean_v1`)
+
+Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (skips completed receipts). **Measured_eda:** **60** new receipts `results/p_storage_P{4,8,16,32,64}_{family}_s{13,29}_t2_clean_v1.json` plus **30** seed **7** → **90/90** total; datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax. Partitions match S0 matrix (`holdout_width` P∈{4,16}, `calibration` P∈{8,32,64}). `SLICE_LUTX` matches across seeds at fixed (P, family); routed fmax varies by implementation seed (see `paper/track_c/generated/seed_variance_t2_clean_v1.json`). Tool wall/RSS **unverified**.
+
+## Track C (T2 calibration fit + blind holdout, projected MAE)
+
+**Measured_eda** receipts only; predictor outputs are **projected** (grouped ridge on structural features). Calibration pool: **45** rows (seeds 7/13/29 × P∈{8,32,64} × five non-FREE families; excludes P64 `logic_inferred` `timing_miss` per ADR-096 when fitting). Blind holdout: **30** rows (three seeds × P∈{4,16} × five families). Full model: **12** inputs (7 structural + 5 family one-hot). Trimmed model: **6** features — `p`, `ramb36_equiv`, `fam_dist`, `log2_p`, `fam_init_s`, `n_trits` (ADR-086). Pooled blind holdout MAE (LUT sites / fmax MHz): full **362.3** / **13.49**; trimmed **86.6** / **12.16**. Per-family and per-seed tables: `paper/track_c/generated/table_blind_holdout_mae_compare.tex`, `table_blind_holdout_mae_by_seed.tex`.
 
 ## T16 openXC7 OOC sweep (implementation seed 7, attempt `t16_clean_v1`)
 

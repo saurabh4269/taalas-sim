@@ -294,6 +294,24 @@ def test_tournament_freeze_and_regret() -> None:
         assert (out / "tournament_report.json").is_file()
 
 
+def test_trimmed_feature_selection_on_synthetic_calibration() -> None:
+    from eval.track_c.model import FEATURE_NAMES, fit_full_and_trimmed_models
+
+    cal = []
+    for p in (8, 32, 64):
+        for style, lutx, fmax in (
+            ("init_p", 300 + p, 180.0 + p * 0.1),
+            ("bram", 120 + p // 4, 210.0),
+            ("dist", 140 + p // 8, 200.0),
+        ):
+            kwargs = {"ramb18": 1} if style == "bram" else {"dist_ram": 8}
+            cal.append(_calib(image="T2", p=p, style=style, lutx=lutx, fmax=fmax, **kwargs))
+    full, trimmed, report = fit_full_and_trimmed_models(cal)
+    assert len(full.feature_names) == len(FEATURE_NAMES)
+    assert 4 <= len(trimmed.feature_names) <= 6
+    assert len(report["chosen_features"]) == len(trimmed.feature_names)
+
+
 def test_pipeline_fit_with_synthetic_dir() -> None:
     from eval.track_c.pipeline import run_all
 
@@ -327,9 +345,10 @@ def main() -> None:
     test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
     test_tournament_freeze_and_regret()
+    test_trimmed_feature_selection_on_synthetic_calibration()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (10 cases)")
+    print("track_c tests passed (11 cases)")
 
 
 if __name__ == "__main__":

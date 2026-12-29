@@ -144,6 +144,36 @@ def mechanism_summary_tex(aggregates: list[dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def blind_compare_tex(compare: dict[str, Any] | None) -> str:
+    if not compare:
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r r r r@{}}\n\\toprule\n"
+            "Model & Features & $n$ & LUT MAE & Fmax MAE (MHz) \\\\\n"
+            "\\midrule\n--- & --- & --- & --- & --- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; projected blind holdout (measured_eda receipts, holdout_width P4/16)",
+        "\\begin{tabular}{@{}l r r r r@{}}",
+        "\\toprule",
+        "Model & Features & $n$ & LUT MAE & Fmax MAE (MHz) \\\\",
+        "\\midrule",
+    ]
+    for label, key in (("Full ridge", "full_model"), ("Trimmed ridge", "trimmed_model")):
+        blob = compare.get(key) or {}
+        pooled = blob.get("pooled_holdout_mae") or {}
+        n = pooled.get("n") or 0
+        lut = pooled.get("slice_lutx_mae")
+        fmax = pooled.get("routed_fmax_mhz_mae")
+        nf = blob.get("feature_count")
+        lut_s = f"{lut:.1f}" if lut is not None else "---"
+        fmax_s = f"{fmax:.2f}" if fmax is not None else "---"
+        lines.append(f"{label} & {nf} & {n} & {lut_s} & {fmax_s} \\\\")
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
 def reservation_policy_tex(regime_doc: dict[str, Any]) -> str:
     scenarios = regime_doc.get("scenarios") or {}
     names = ["baseline", "bram_modeled_50pct", "bram_modeled_90pct", "slicem_modeled_50pct"]
@@ -165,11 +195,42 @@ def reservation_policy_tex(regime_doc: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def blind_mae_by_seed_tex(compare: dict[str, Any] | None) -> str:
+    if not compare:
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r r r@{}}\\toprule\n"
+            "Seed & Model & LUT MAE & Fmax MAE \\\\\n\\midrule\n--- \\\\ \\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; projected per-seed holdout MAE",
+        "\\begin{tabular}{@{}r l r r@{}}",
+        "\\toprule",
+        "Seed & Model & LUT MAE & Fmax MAE (MHz) \\\\",
+        "\\midrule",
+    ]
+    for model_label, key in (("Full", "full_model"), ("Trimmed", "trimmed_model")):
+        by_seed = (compare.get(key) or {}).get("by_implementation_seed") or {}
+        for seed, stats in sorted(by_seed.items()):
+            lut = stats.get("slice_lutx_mae")
+            fmax = stats.get("routed_fmax_mhz_mae")
+            lines.append(
+                f"{seed} & {model_label} & {lut:.1f} & {fmax:.2f} \\\\"
+                if lut is not None and fmax is not None
+                else f"{seed} & {model_label} & --- & --- \\\\"
+            )
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
 def write_tables(
     *,
     calibration_receipts: list[dict[str, Any]],
     policy_receipts: list[dict[str, Any]],
     blind_report: dict[str, Any] | None = None,
+    blind_compare: dict[str, Any] | None = None,
+    feature_selection: dict[str, Any] | None = None,
     out_dir: Path | None = None,
     regime_doc: dict[str, Any] | None = None,
     mechanism_aggregates: list[dict[str, Any]] | None = None,
@@ -208,4 +269,14 @@ def write_tables(
     if blind_report:
         paths["blind_eval_json"] = out / "blind_eval_t2_clean_v1.json"
         paths["blind_eval_json"].write_text(json.dumps(blind_report, indent=2) + "\n")
+    if blind_compare:
+        paths["blind_compare"] = out / "table_blind_holdout_mae_compare.tex"
+        paths["blind_compare"].write_text(blind_compare_tex(blind_compare))
+        paths["blind_mae_by_seed"] = out / "table_blind_holdout_mae_by_seed.tex"
+        paths["blind_mae_by_seed"].write_text(blind_mae_by_seed_tex(blind_compare))
+        paths["blind_compare_json"] = out / "blind_eval_full_vs_trimmed.json"
+        paths["blind_compare_json"].write_text(json.dumps(blind_compare, indent=2) + "\n")
+    if feature_selection:
+        paths["feature_selection_json"] = out / "feature_selection.json"
+        paths["feature_selection_json"].write_text(json.dumps(feature_selection, indent=2) + "\n")
     return paths

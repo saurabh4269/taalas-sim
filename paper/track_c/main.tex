@@ -352,6 +352,10 @@ $P$, so OOC fmax rankings are seed-fragile even when logic counts match.
 
 \input{generated/table_mechanism_summary.tex}
 
+\input{generated/table_blind_holdout_mae_compare.tex}
+
+\input{generated/table_blind_holdout_mae_by_seed.tex}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{generated/figures/track_c_lut_vs_p.png}
@@ -401,6 +405,15 @@ non-anonymous builds only).
 \section{Related work}
 % evidence-label: published
 \input{../sections/fccm_related_work}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_t2_seed_fmax_variance.png}
+\caption{T2 \texttt{t2\_clean\_v1} routed fmax seed variance (measured\_eda, nextpnr-timed) across seeds 7/13/29 at $P\in\{4,8,16,32,64\}$.}
+\label{fig:track-c-t2-seed}
+\end{figure}
+
+\input{generated/table_seed_variance_t2.tex}
 
 \section{Conclusion}
 % evidence-label: projected
