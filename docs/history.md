@@ -420,6 +420,18 @@ Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: tr
 
 Cloud agent on `cursor/fccm-track-c-mechanism-0329` from `main` `637e7df`: added `eval/track_c/mechanism.py` (physical rows, $DF_{\max}$ regime map, BRAM/SLICEM **modeled** reservation sweeps), crossover figure + mechanism/reservation LaTeX tables, `fpga/cloud_nexys_toolchain_install.sh`; regenerated `paper/track_c/generated/*` from **85** clean receipts (no box re-route — census already on receipts; `runs/fpga/` **unverified** absent). **Measured_eda:** block RAM minimizes $DF_{\max}$ at every P∈{4…64} on merged policy pool; **no** baseline crossover. **Simulated:** `eval/test_track_c.py` (10 cases).
 
+## 2026-12-28 — Track C blind mapper tournament (ADR-089, L-105)
+
+Cloud agent on `cursor/track-c-tournament-76c8` from `main`: added `eval/track_c/tournament.py` (freeze `tournament_predictions_frozen.json` then score holdout), wired into `make track-c-pipeline` and `paper/track_c/main.tex` tournament tables. **Measured_eda** on **t2_clean_v1** holdout: **15** calibration + **10** blind receipts → **2** workloads (T2 P=4, P=16); λ=**0.1** ridge; mapper picks **bram** on both (oracle **bram**, regret **0**); **does not** strictly beat strongest heuristic (`always_bram`, tied median bounded loss **0**); feasible-recommendation rate **100%**, false-feasible **0%**; seed swing from **pilot7_clean_v1** replication applied to projected fmax feasibility. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.
+
+## 2026-12-29 — Tournament refit on 14-row calibration post audit (ADR-096, ADR-089)
+
+Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b0b095c` (PR #92 audit, ADR-096): calibration excludes T2 P64 `logic_inferred` `timing_miss`; ridge λ=**1.0** on **14** rows (was **0.1** on **15**). Re-ran frozen-bundle tournament. **Measured_eda** baseline (100 MHz / 0% BRAM): mapper median regret **16.48%** (P=4 picks **logic_inferred** vs oracle **bram**, regret **32.95%**); `always_bram` still **0** — mapper **does not** beat strongest heuristic. **225 MHz** scenarios: mapper feasible-rec **0%** (both workloads fail fmax feasibility on mapper pick). **Simulated:** `eval/test_track_c.py`. No box EDA.
+
+## 2026-12-29 — Tournament BRAM-budget and high-fmax scenarios (ADR-089 amend, L-131)
+
+Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b73e252` (ADR-094 mechanism) and extended tournament with **9** scored scenarios (100/200/225 MHz × 0/25/50% modeled BRAM preconsume) on the same frozen prediction bundle. **Measured_eda** holdout (**2** workloads): plain 100 MHz / 0% — mapper ties `always_bram` (regret **0**, does not beat); 200 MHz / 0% — mapper median regret **7.39%** (P=4 picks **dist** vs oracle **bram**); 200 MHz / 25–50% — feasible-rec rate **50%** (P=16 infeasible for mapper **dist**); 225 MHz — only P=4 has a feasible oracle (**1** workload). Mapper **does not** beat strongest heuristic in any scenario. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.
+
 ## 2026-12-28 — Track C ridge fit on t2_clean_v1 + PILOT7 seed variance (ADR-085, L-87)
 
 Cloud agent on `cursor/track-c-t2-fit-d58c` from `main` `972b98f`: after PRs **#82–#84** (`pilot7_clean_v1` seeds 7/13/29, `t2_clean_v1` 30 receipts), ran `make track-c-pipeline` — grouped ridge λ=**0.1** on **15** T2 calibration rows (P∈{8,32,64}×5 families); blind holdout **10** rows at P∈{4,16}; `eval/track_c/seed_variance.py` table/figure for PILOT7 replication (measured_eda nextpnr-timed). Fixed holdout receipt gate and prediction denormalization. **Simulated:** `eval/test_track_c.py` (9 cases). No box EDA.

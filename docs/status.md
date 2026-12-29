@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (adversarial audit [audit/2026-12-audit.md](audit/2026-12-audit.md); PILOT7 `pilot7_clean_v1` seed **7** **30/30** + seeds **13**/**29** P∈{8,16,32} **36/36**; S0 **T2** `t2_clean_v1` **29/30** @ 100 MHz OOC — **`timing_miss`** on `P64` `logic_inferred`; Track C mechanism ADR-094; calibration fit excludes `timing_met=false` (ADR-096); box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (audit [audit/2026-12-audit.md](audit/2026-12-audit.md); T2 **29/30** @ 100 MHz OOC, **14** Track C calibration rows (excludes P64 logic `timing_miss`, ADR-096); tournament ADR-089 on **14**-row fit + 9 BRAM/fmax scenarios; mechanism ADR-094; box **unverified**).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 

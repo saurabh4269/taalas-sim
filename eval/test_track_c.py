@@ -237,6 +237,55 @@ def test_pipeline_pending_and_tables() -> None:
         assert st["pending_calibration"] is True
 
 
+def test_tournament_freeze_and_regret() -> None:
+    from eval.track_c.model import fit_predictive_model
+    from eval.track_c.tournament import (
+        aggregate_measured_by_family,
+        freeze_mapper_predictions,
+        run_tournament,
+    )
+
+    cal = [
+        _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
+        _calib(image="T2", p=32, style="bram", lutx=150, fmax=250.0, ramb18=1),
+        _calib(image="T2", p=64, style="dist", lutx=210, fmax=230.0, dist_ram=12),
+    ]
+    for doc in cal:
+        doc["partition"] = "calibration"
+    model = fit_predictive_model(cal)
+
+    hold = _calib(image="T2", p=4, style="init_p", lutx=400, fmax=190.0)
+    hold["partition"] = "holdout_width"
+    hold_bram = _calib(image="T2", p=4, style="bram", lutx=120, fmax=260.0, ramb18=1)
+    hold_bram["partition"] = "holdout_width"
+    freeze_doc, frozen = freeze_mapper_predictions(model, [("T2", 4, 2048)])
+    assert freeze_doc["bundle_sha256"]
+    assert ("T2", 4, "init_p") in frozen
+
+    measured = aggregate_measured_by_family([hold, hold_bram])
+    assert measured[("T2", 4, "bram")]["df_max"] < measured[("T2", 4, "init_p")]["df_max"]
+
+    with tempfile.TemporaryDirectory() as td:
+        results = Path(td) / "results"
+        results.mkdir()
+        out = Path(td) / "out"
+        for i, doc in enumerate(cal + [hold, hold_bram]):
+            p = doc["read_parallelism_p"]
+            style = doc["storage_style"]
+            part = doc["partition"]
+            name = f"p_storage_P{p}_{style}_s7_t2_clean_v1.json"
+            doc = copy.deepcopy(doc)
+            doc["_path"] = str(results / name)
+            if part == "calibration":
+                doc.setdefault("fit_eligible", True)
+            (results / name).write_text(json.dumps(doc))
+
+        rep = run_tournament(results_dir=results, out_dir=out, replication_receipts=[])
+        assert rep["status"] == "scored"
+        assert rep["independent_workload_count"] == 1
+        assert (out / "tournament_report.json").is_file()
+
+
 def test_pipeline_fit_with_synthetic_dir() -> None:
     from eval.track_c.pipeline import run_all
 
@@ -269,6 +318,7 @@ def main() -> None:
     test_grouped_ridge_fit_and_blind_eval()
     test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
+    test_tournament_freeze_and_regret()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
     print("track_c tests passed (10 cases)")
