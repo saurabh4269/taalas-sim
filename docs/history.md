@@ -424,6 +424,10 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
 
+## 2026-12-29 — Rebase PR #90 onto `main` `38dde22` (PR #86 paper + Vivado E12)
+
+Merged `docs/status.md` / `docs/history.md` with long-paper **#86** pointers and E12 Vivado docs; no Vivado install retry.
+
 ## 2026-12-29 — Merge main into PR #86 (post #67/#87; pre-T16 paper fold)
 
 Cloud agent merged `origin/main` (`b5fc3ad`, T16 receipts + ADR-095 Nexys cap) into `cursor/fccm-paper-draft-58b9`; resolved `status.md`, `decisions.md`, `lessons-learned.md`, `tournament.py` (LaTeX `\%` escapes), `main.tex` (kept structured tournament sections). T16 manuscript narrative deferred to follow-up after #86 lands.
@@ -432,9 +436,29 @@ Cloud agent merged `origin/main` (`b5fc3ad`, T16 receipts + ADR-095 Nexys cap) i
 
 Cloud agent on `cursor/fccm-paper-draft-58b9`: merged `origin/main` (ADR-096, audit doc); folded `eval/track_c/tournament.py` and pipeline hook from open PR #87. **Paper** (`paper/track_c/main.tex`): T2 **29/30** @ 100 MHz OOC, **14**-row calibration fit, nine-scenario blind tournament---mapper does **not** beat `always_bram` on median bounded loss (e.g.\ **16.5\%** vs.\ **0\%** mapper regret at 200 MHz / 0\% BRAM preconsume on holdout); contribution reframed as characterization + calibrated predictor, not mapper superiority. **Simulated:** `eval/test_track_c.py` (10 cases), `eval/lint_paper_numbers.py`, `make track-c-pipeline`. Box **unverified**.
 
+## 2026-12-29 — Rebase PR #90 onto `main` `b5fc3ad` (PR #95 T16 + Vivado E12)
+
+Merged `docs/status.md` / `docs/lessons-learned.md` (**L-95** T16 LOGIC + **L-125** Vivado installer); no Vivado install retry.
+
+## 2026-12-29 — Rebase PR #90 onto `main` `19a71c3` (PR #67 Nexys + Vivado E12)
+
+Merged `docs/status.md` with cloud Nexys **ADR-084**/**ADR-095** stop state (**L-88**/**L-89**) and E12 Vivado pointers; stripped accidental merge markers from `fpga/cloud_nexys_toolchain_install.sh` on main. No Vivado install retry.
+
+## 2026-12-29 — Rebase PR #90 onto `main` `1818a75` (#87 tournament + #89/#92 + Vivado E12)
+
+Merged doc pointers for ADR-089/093/094/096 and L-105/125/130/131 in `docs/status.md`, `docs/decisions.md`, and `docs/history.md`; no Vivado install retry (AMD auth unchanged).
+
+## 2026-12-29 — Rebase PR #90 onto `main` `b0b095c` (#89 + #92 + Vivado E12)
+
+Merged doc pointers for ADR-093/094/096 and L-125/130 in `docs/status.md` and `docs/decisions.md`; no Vivado install retry (AMD auth unchanged).
+
 ## 2026-12-28 — Adversarial artifact audit (Track C / `t2_clean_v1` / `pilot7_clean_v1`)
 
 Cloud agent on `cursor/adversarial-artifact-audit-3cce`: [docs/audit/2026-12-audit.md](audit/2026-12-audit.md). **Pass:** `weights.hex` digest `964fe29f…`, S0 integer BPC 1.57312, receipt integrity + Track C pipeline + paper lint on fresh VM. **Blocking:** T2 P64 logic `timing_miss` vs “30/30 @ 100 MHz” status; Verilator 5.020 II/streaming tests fail off-CI. **Incomplete:** measured-EDA receipt replay (openXC7 Nix build in progress). Track C gate now drops `timing_met=false` from calibration (14 rows). ADR-096, L-140–L-142. Added `scripts/audit_static_checks.sh`.
+
+## 2026-12-28 — E12 Vivado cross-check pilot tooling (ADR-093, L-125)
+
+Cloud agent on `cursor/vivado-crosscheck-e12-a5bc` from `main` `637e7df`: added headless Vivado install script (`fpga/vivado/install_vivado_standard.sh`, Artix-7-trimmed config), E12 OOC batch driver (`fpga/vivado/run_e12_ooc_crosscheck.sh`), report parser, `eval/vivado_crosscheck.py` + tests, T16 openXC7 subset driver `fpga/p_storage/run_t16_clean_p8_p32.sh`, and manifest `--image` for T2/T16. **Blocked:** AMD unified web installer `.bin` requires authenticated download; no `vivado` binary on VM this pass. **Simulated:** `eval/test_vivado_crosscheck.py`. openXC7 **T16** P8/P32 receipts **unverified** (toolchain not restored on this pass). Comparison table: `results/vivado_e12_crosscheck_summary.json` (openXC7-only rows until Vivado runs).
 
 ## 2026-12-28 — PILOT7 clean six-family OOC width sweep (`pilot7_clean_v1`, seed 7)
 
@@ -491,3 +515,7 @@ Cloud agent on `cursor/track-c-predictive-model-d58c` from `main` `e196bbb`: add
 ## 2026-12-21 — OOC post-route physical census in receipts (Codex P0 #6, ADR-079)
 
 Added `fpga/p_storage/physical_census.py` and wired `fpga/p_storage/write_receipt.py` so new OOC runs record `resources.yosys_synth_cells`, `resources.routed_physical_bels` (nextpnr utilisation + `routed.json` BEL bindings), and `resources.critical_path_breakdown` alongside legacy `resources.cells_by_type` (L-82). Regression: `eval/test_physical_census.py`, `eval/test_receipts.py`. Committed PILOT7 JSON receipts were not rewritten. Box re-run of `run_storage_width.sh` with census fields is **unverified** on cloud this pass.
+
+## 2026-12-29 — PR #94 merge with `main` `a8572af`
+
+Rebased `cursor/t16-consumer-integration-d387` onto `main` `a8572af`; single conflict in `docs/status.md` — appended PR **#94** E06 Verilator / `cp_owner` note to `main` **Last updated** line; retained **O-01** open-issues table. No EDA run.

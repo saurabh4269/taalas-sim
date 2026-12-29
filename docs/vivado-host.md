@@ -47,6 +47,16 @@ vivado -mode batch -source fpga/vivado/run_manifest.tcl -tclargs runs/vivado/man
 
 Held-out partitions in the E12 index are gated by `seal_allows_execution` in `fpga/vivado/s0_manifest.py`; do not export or run withheld manifests before the open-flow and tool-transfer seals in S0 §8.9.
 
+## Cloud VM install (E12 pilot)
+
+1. Download the Linux **unified web installer** `.bin` from AMD (login required; temporary signed URL). Do **not** commit the `.bin`, extracted trees, or licence files.
+2. `AMD_INSTALLER_BIN=/path/to/FPGAs_AdaptiveSoCs_Unified_*_Lin64.bin bash fpga/vivado/install_vivado_standard.sh`
+3. Auth: interactive `./xsetup -b AuthTokenGen` once, or set `AMD_EMAIL` / `AMD_PASSWORD` for the install script (token valid ~7 days).
+4. `source /opt/Xilinx/Vivado/*/settings64.sh`
+5. `bash fpga/vivado/run_e12_ooc_crosscheck.sh` then inspect `results/vivado_e12_crosscheck_summary.json`.
+
+Trimmed device list: `fpga/vivado/install_config_artix7_ooc.txt` (Artix-7 + Zynq-7000 only). Expect on the order of tens of GB download and ~70+ GB install footprint even when trimmed.
+
 ## Report and success contract
 
 - Synth and impl **run progress** must reach 100% with non-failed status (`fpga/vivado/lib/vivado_common.tcl`).

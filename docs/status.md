@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (PR **#86** long-paper draft; S0 **T16** `t16_clean_v1` **30/30** measured\_eda on main; E06 **simulated** Verilator `eval/test_t16_consumer.py` — ADR-091/L-118, no duplicate EDA receipts; `critical_path_breakdown.cp_owner` backfilled; T2 **29/30** @ 100 MHz OOC; Nexys cloud **stopped** ADR-095; box **unverified**; [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (on `main` `a8572af`: PR **#86** long-paper draft; S0 **T16** `t16_clean_v1` **30/30** measured_eda nextpnr-timed; **T2** **29/30** @ 100 MHz OOC; **14** Track C calibration rows (ADR-096); tournament **always_bram** vs mapper (ADR-089); Nexys cloud **stopped** (ADR-095, **L-88**/**L-89**); E12 Vivado cross-check ADR-093 **unverified** (L-125); T2 openXC7 peer **20/20** at P∈{8,32}; T16 openXC7 P8/P32 summary **unverified** until re-run; box **unverified**; see [fpga-flow.md](fpga-flow.md)). **Also (PR #94):** E06 **simulated** Verilator `eval/test_t16_consumer.py` (ADR-091/L-118; measured timing via `t16_clean_v1` only); `critical_path_breakdown.cp_owner` backfilled (L-118).**
 
 ## Open issues
 
