@@ -337,6 +337,7 @@ def write_supplemental_tables(
     out_dir: Path,
     t16_holdout_receipts: list[dict[str, Any]] | None = None,
     t16_blind_report: dict[str, Any] | None = None,
+    t32_blind_report: dict[str, Any] | None = None,
     seed10_report: dict[str, Any] | None = None,
 ) -> dict[str, Path]:
     out = out_dir
@@ -353,6 +354,13 @@ def write_supplemental_tables(
         j = out / "t16_holdout_size_blind.json"
         j.write_text(json.dumps(t16_blind_report, indent=2) + "\n")
         paths["t16_blind_json"] = j
+    if t32_blind_report:
+        p = out / "table_t32_blind_extrapolation.tex"
+        p.write_text(blind_error_tex(t32_blind_report))
+        paths["t32_blind_extrapolation"] = p
+        j = out / "t32_holdout_size_blind.json"
+        j.write_text(json.dumps(t32_blind_report, indent=2) + "\n")
+        paths["t32_blind_json"] = j
     if seed10_report:
         p = out / "table_seed10_replication.tex"
         p.write_text(seed10_replication_tex(seed10_report))

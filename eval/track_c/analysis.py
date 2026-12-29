@@ -21,6 +21,7 @@ from eval.track_c.receipt_gate import (
     multi_image_calibration_fit_eligible,
     post_adr081_verified,
 )
+from eval.track_c.sealed_cohorts import T32_SEALED_ROOT
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
@@ -236,10 +237,49 @@ def load_t16_size_holdout_pool(directory: Path | None = None) -> list[dict[str, 
     return out
 
 
-def load_t32_holdout_pool(directory: Path | None = None) -> list[dict[str, Any]]:
-    """t32_clean_v1 blind receipts when merged (scored only after sealed freeze)."""
-    base = directory or RESULTS
+def _iter_sealed_t32_receipt_paths() -> list[Path]:
+    if not T32_SEALED_ROOT.is_dir():
+        return []
+    paths: list[Path] = []
+    for seed_dir in sorted(T32_SEALED_ROOT.glob("seed*")):
+        if seed_dir.is_dir():
+            paths.extend(sorted(seed_dir.glob("p_storage_P*_*.json")))
+    return paths
+
+
+def load_t32_all_sealed_receipts() -> list[dict[str, Any]]:
+    """Every sealed t32_clean_v1 receipt (including exclusions)."""
     out: list[dict[str, Any]] = []
+    for path in _iter_sealed_t32_receipt_paths():
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if doc.get("schema_version") != SCHEMA_V2:
+            continue
+        if not is_t32_clean_v1(doc):
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
+def load_t32_holdout_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+    """t32_clean_v1 blind receipts for tournament (timing_met routed; not FREE)."""
+    sealed = load_t32_all_sealed_receipts()
+    if sealed:
+        out: list[dict[str, Any]] = []
+        for doc in sealed:
+            if str(doc.get("storage_style") or "").lower() == "free":
+                continue
+            ok, _ = blind_validation_eligible(doc)
+            if not ok:
+                continue
+            out.append(doc)
+        return out
+
+    base = directory or RESULTS
+    out = []
     for path in _iter_receipt_paths(base):
         try:
             doc = apply_integrity_fields(load_receipt(path))

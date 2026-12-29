@@ -18,7 +18,14 @@ from eval.track_c.analysis import (
     load_t16_calibration_fit_rows,
     load_t16_size_holdout_pool,
     load_t2_clean_replication,
+    load_t32_all_sealed_receipts,
 )
+from eval.track_c.sealed_cohorts import (
+    COMMITTED_T32_FREEZE,
+    first_git_commit_touching,
+    load_committed_t32_freeze,
+)
+from eval.track_c.t32_holdout import evaluate_t32_frozen_holdout
 from eval.track_c.figures import render_publication_bundle
 from eval.track_c.mechanism import crossover_regime_table, write_mechanism_bundle
 from eval.track_c.model import (
@@ -143,6 +150,32 @@ def run_all(
             "observed=measured_eda nextpnr-timed; predicted=T2 ridge (projected)"
         )
 
+    t32_blind_report: dict[str, Any] | None = None
+    t32_sealed_all = load_t32_all_sealed_receipts()
+    if t32_sealed_all:
+        t32_freeze_doc, _frozen = load_committed_t32_freeze()
+        t32_blind_report = evaluate_t32_frozen_holdout(t32_freeze_doc, t32_sealed_all)
+        from eval.track_c.sealed_cohorts import (
+            CANONICAL_T32_BUNDLE_SHA256,
+            T32_FIT_ANCHOR_GIT,
+            WITHDRAWN_EPHEMERAL_T32_BUNDLE_SHA256,
+        )
+
+        t32_blind_report["freeze_integrity"] = {
+            "freeze_path": str(COMMITTED_T32_FREEZE.relative_to(ROOT)),
+            "bundle_sha256": t32_freeze_doc.get("bundle_sha256"),
+            "fit_anchor_git": T32_FIT_ANCHOR_GIT,
+            "canonical_bundle_sha256": CANONICAL_T32_BUNDLE_SHA256,
+            "withdrawn_ephemeral_bundle_sha256": WITHDRAWN_EPHEMERAL_T32_BUNDLE_SHA256,
+            "blinding_basis": "reproducible_replay_from_ce734aa_fit_no_t32_calibration_rows",
+            "first_git_commit_freeze": first_git_commit_touching(
+                "paper/track_c/preregistered/tournament_predictions_t32_sealed.json"
+            ),
+            "first_git_commit_sealed_receipt": first_git_commit_touching(
+                "sealed/t32_clean_v1/seed7"
+            ),
+        }
+
     seed10_report: dict[str, Any] | None = None
     try:
         seed10_report = build_report(default_seed10_corners())
@@ -153,6 +186,7 @@ def run_all(
         out_dir=out_dir,
         t16_holdout_receipts=t16_hold or None,
         t16_blind_report=t16_blind_report,
+        t32_blind_report=t32_blind_report,
         seed10_report=seed10_report,
     )
 
@@ -190,6 +224,13 @@ def run_all(
         },
         "t16_holdout_size_count": len(t16_hold),
         "t16_blind_by_family": (t16_blind_report or {}).get("by_storage_family"),
+        "t32_holdout_size_count": len(t32_sealed_all),
+        "t32_blind": {
+            "scored_count": (t32_blind_report or {}).get("scored_count"),
+            "exclusion_reason_counts": (t32_blind_report or {}).get("exclusion_reason_counts"),
+            "pooled_holdout_mae": (t32_blind_report or {}).get("pooled_holdout_mae"),
+            "freeze_integrity": (t32_blind_report or {}).get("freeze_integrity"),
+        },
         "seed10_corners": (seed10_report or {}).get("corners_selected"),
         "outputs": {
             "model": _rel(model_path),
