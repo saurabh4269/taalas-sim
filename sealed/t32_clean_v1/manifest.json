@@ -2,8 +2,8 @@
   "schema_version": "sealed-receipt-manifest-v1",
   "cohort": "t32_clean_v1",
   "image_id": "T32",
-  "created_at_utc": "2026-12-29T00:37:25Z",
-  "receipt_count": 6,
+  "created_at_utc": "2026-12-29T01:11:50Z",
+  "receipt_count": 12,
   "receipts": [
     {
       "path": "p_storage_P16_dist_s7_t32_clean_v1.json",
@@ -12,6 +12,30 @@
     {
       "path": "p_storage_P32_logic_inferred_s7_t32_clean_v1.json",
       "sha256": "1451e0802b6246f2e63109df51c36b4ff77e4c0e2f7dd520fdc4fec803259679"
+    },
+    {
+      "path": "p_storage_P4_bram_s7_t32_clean_v1.json",
+      "sha256": "390577018a267be1c9a585cff2396dff9666a345d542397a3fe1128c8fda88ca"
+    },
+    {
+      "path": "p_storage_P4_dist_s7_t32_clean_v1.json",
+      "sha256": "f24fba2b41127e2aa4cb8b5ced2298c8235a83196afb8a09c6ef27dd66d6133f"
+    },
+    {
+      "path": "p_storage_P4_free_s7_t32_clean_v1.json",
+      "sha256": "e6feb19f7da34089a747bc1d432f180a07c1fc41b34934148161378e128a3535"
+    },
+    {
+      "path": "p_storage_P4_init_p_s7_t32_clean_v1.json",
+      "sha256": "893305bf8a9f091b3d46759f25bae249dd98bde6a7090d3c022f925bfc3a6599"
+    },
+    {
+      "path": "p_storage_P4_init_s_s7_t32_clean_v1.json",
+      "sha256": "034b436c8d70d93de0ef897b6279b3931ef6f9ac90ee3a35ad4cb7ad79f60347"
+    },
+    {
+      "path": "p_storage_P4_logic_inferred_s7_t32_clean_v1.json",
+      "sha256": "1275c80ff96b48ded14a8895421666581c008975b95e5a1b91e58ccdf6d1034b"
     },
     {
       "path": "p_storage_P64_free_s7_t32_clean_v1.json",
@@ -31,5 +55,5 @@
     }
   ],
   "scoring_policy": "receipts_only_no_model_scoring",
-  "manifest_sha256": "7e1bf95a171bb554b3f97d35ca6e8ba9f2f505c60c1186d6630c24830f682652"
+  "manifest_sha256": "b4ec0dc8a089513aa1e61285d21657bad00603456510a34a3341e19383574e00"
 }
