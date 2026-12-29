@@ -34,7 +34,7 @@ STYLE_TO_MATRIX_FAMILY: dict[str, str] = {
 def s0_configuration_id(*, image_id: str, style: str, p: int) -> str:
     iid = image_id.strip().upper()
     fam = STYLE_TO_MATRIX_FAMILY.get(style.strip().lower(), style.strip().lower())
-    if iid in ("T2", "T16"):
+    if iid in ("T2", "T16", "T32"):
         return f"{iid}_OP_{fam}_P{p}"
     return f"p_sweep_ooc_P{p}_{style}"
 
@@ -43,6 +43,8 @@ def resolve_partition(*, image_id: str, p: int, explicit: str | None = None) -> 
     if explicit:
         return explicit
     iid = image_id.strip().upper()
+    if iid == "T32":
+        return "holdout_size"
     if iid in ("T2", "T16"):
         if p in WIDTHS_HOLDOUT:
             return "holdout_width"
@@ -169,11 +171,16 @@ def partition_manifest() -> dict[str, Any]:
         PILOT7_N,
         T16_IMAGE_ID,
         T16_N,
+        T32_IMAGE_ID,
+        T32_N,
         T2_IMAGE_ID,
         T2_N,
+        PRIMARY_WEIGHTS_HEX_SHA256,
         pilot7_digest,
         t16_digest,
         t16_trits,
+        t32_digest,
+        t32_trits,
         t2_digest,
         t2_trits,
     )
@@ -205,6 +212,16 @@ def partition_manifest() -> dict[str, Any]:
             "outputs": 128,
             "sha256": t16_digest(),
             "zero_fraction": t16_trits().count(0) / T16_N,
+        },
+        "t32": {
+            "image_id": T32_IMAGE_ID,
+            "n_trits": T32_N,
+            "projection": "b1_gate",
+            "inputs": 128,
+            "outputs": 256,
+            "controller_weights_hex_sha256": PRIMARY_WEIGHTS_HEX_SHA256,
+            "sha256": t32_digest(),
+            "zero_fraction": t32_trits().count(0) / T32_N,
         },
         "notes": "Projected configuration counts; not executed attempts.",
     }

@@ -281,6 +281,10 @@ T32_I = 128
 T32_J = 256
 T32_LAYER = 1
 T32_SUFFIX = "gate"
+# Primary frozen controller ROM image (full-chip weights.hex), not the T32 logical slice.
+PRIMARY_WEIGHTS_HEX_SHA256 = (
+    "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b"
+)
 
 _CHECKPOINT: Path | None = None
 
@@ -336,12 +340,23 @@ def t16_trits() -> list[int]:
     return codes
 
 
+def t32_trits() -> list[int]:
+    codes = _projection_slice_codes(T32_LAYER, T32_SUFFIX, i0=0, i1=T32_I, j0=0, j1=T32_J)
+    if len(codes) != T32_N:
+        raise SystemExit(f"T32 length {len(codes)} != {T32_N}")
+    return codes
+
+
 def t2_digest() -> str:
     return digest_trits(t2_trits())
 
 
 def t16_digest() -> str:
     return digest_trits(t16_trits())
+
+
+def t32_digest() -> str:
+    return digest_trits(t32_trits())
 
 
 def write_t2_hex(path: Path) -> dict:
@@ -380,6 +395,25 @@ def write_t16_hex(path: Path) -> dict:
     }
 
 
+def write_t32_hex(path: Path) -> dict:
+    trits = t32_trits()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(f"{t & 3:x}" for t in trits) + "\n")
+    n0 = trits.count(0)
+    return {
+        "image_id": T32_IMAGE_ID,
+        "n_trits": len(trits),
+        "projection": "b1_gate",
+        "inputs": T32_I,
+        "outputs": T32_J,
+        "zero_fraction": n0 / len(trits),
+        "pattern": "trained_primary_checkpoint",
+        "controller_weights_hex_sha256": PRIMARY_WEIGHTS_HEX_SHA256,
+        "sha256": digest_trits(trits),
+        "code_histogram": {0: n0, 1: trits.count(1), 2: trits.count(2)},
+    }
+
+
 def image_n_trits(image_id: str) -> int:
     iid = image_id.strip().upper()
     if iid == "PILOT7":
@@ -401,6 +435,8 @@ def image_logical_digest(image_id: str) -> str | None:
         return t2_digest()
     if iid == T16_IMAGE_ID:
         return t16_digest()
+    if iid == T32_IMAGE_ID:
+        return t32_digest()
     return None
 
 

@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (PR **#99** on `main` **`ce734aa`** after **#98** **ADR-099** reconciled model; **64**-row multi-seed cal, **6**-feature production ridge; **90/90** T2 **measured_eda**; **T16** **30/30**; sealed **T32** bundle **9ad4d4f6…** unscored; **7**-workload tournament; ten-seed **ADR-097**; Nexys **stopped**; box **unverified**; [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (`main` **`689f7f7`** PR **#99** paper fold; T32 sealed **90/90** in `seed7/`/`seed13/`/`seed29/` on PR **#91** — no scoring; Track C **ADR-099**; **90/90** T2 **measured_eda**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## Open issues
 
@@ -56,6 +56,10 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 
 | 32 | FREE | 178.51 / 166.25 | 3922 | 0 |
 
 Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Seed **7** full width grid: table above (`P=4` and `P=64` only on seed 7).
+
+## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
+
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring. **Seed 7** **30/30**: **25** routed, **5** LOGIC **`datapath_pruned`** (all P; **L-111**). **Seed 13** **30/30**: **25**/**5**. **Seed 29** **30/30**: **24** routed, **1** `P64` INIT-P `timing_miss`, **5** LOGIC **`datapath_pruned`**. VM-hours **unverified**. Holdout metrics withheld.
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 
