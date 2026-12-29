@@ -14,6 +14,7 @@ from eval.track_c.analysis import (
     load_calibration_pool,
     load_pilot7_clean_replication,
     load_policy_receipts,
+    load_t16_size_holdout_pool,
 )
 from eval.track_c.figures import render_publication_bundle
 from eval.track_c.model import (
@@ -94,7 +95,31 @@ def main() -> None:
     ap.add_argument("--results", type=Path, default=None, help="Receipt directory (default: results/)")
     ap.add_argument("--out", type=Path, default=None, help="Output directory under paper/track_c/generated")
     ap.add_argument("--fit-only", action="store_true", help="Fit model and exit (requires calibration pool)")
+    ap.add_argument(
+        "--t16-size-holdout",
+        action="store_true",
+        help="Blind-evaluate t16_clean_v1 holdout_size receipts (T2 calibration fit)",
+    )
     args = ap.parse_args()
+
+    if args.t16_size_holdout:
+        cal = load_calibration_pool(args.results)
+        model = fit_predictive_model(cal)
+        out = args.out or DEFAULT_OUT
+        out.mkdir(parents=True, exist_ok=True)
+        write_model_json(out / "track_c_model.json", model)
+        hold = load_t16_size_holdout_pool(args.results)
+        if not hold:
+            raise SystemExit("no t16_clean_v1 holdout_size receipts in results/")
+        report = evaluate_blind(model, hold, blind_cohort="t16_clean_v1_holdout_size")
+        report["evidence_label"] = (
+            "observed=measured_eda nextpnr-timed; predicted=Track C ridge (projected)"
+        )
+        out_path = out / "t16_holdout_size_blind.json"
+        out_path.write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps(report["by_storage_family"], indent=2))
+        print(out_path)
+        return
 
     if args.fit_only:
         cal = load_calibration_pool(args.results)

@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (PILOT7 `pilot7_clean_v1` seed **7** width **30/30** + seeds **13**/**29** P∈{8,16,32} **36/36**; S0 **T2** `t2_clean_v1` **30/30** — all **measured_eda** **nextpnr-timed**; Track C ADR-082 **simulated**; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (S0 **T16** `t16_clean_v1` seed **7** **30/30** **measured_eda** **nextpnr-timed**, `partition=holdout_size`; Track C blind size holdout **25** rows scored — **projected** vs **measured_eda**; PILOT7/T2 per prior; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -58,6 +58,18 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 | 16 | holdout_width | 195.3 | 204.9 | 203.7 | 199.7 | 210.0 | 212.1 |
 | 32 | calibration | 185.0 | 165.4 | 177.8 | 178.9 | 180.9 | 173.6 |
 | 64 | calibration | 131.8 | 122.9 | 94.8 | 108.2 | 138.0 | 133.9 |
+
+## T16 openXC7 OOC sweep (implementation seed 7, attempt `t16_clean_v1`)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh` / `fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b2137d6229599ae149f43c8dfa43235cd26`, Yosys **0.72** Nix, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=2 fpga/p_storage/run_t16_clean_sweep.sh`. Image: **T16** primary `b0_q` 128×128, N=16 384, `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` (**measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json`. All **30** routed with `wire_overuse=0`, datapath + INIT gates, ADR-079 census, ADR-080 RAM primitives on `bram`/`dist`. Every row `partition=holdout_size`, `fit_eligible=false` (blind size extrapolation). Routed fmax is **nextpnr-timed** (100 MHz OOC), not board-measured. FREE routes, excluded from Track C blind pools. First receipt 2026-12-29T00:13:17Z → last 2026-12-29T02:09:16Z (**~1.93 h** wall on cloud VM, overlapping `PARALLEL_JOBS=2`; per-step `/usr/bin/time` **unverified**). Track C ridge (T2 calibration **15** rows, λ=0.1) blind on **25** non-FREE holdout rows — MAE table in [history.md](history.md) 2026-12-29 entry; artifact `paper/track_c/generated/t16_holdout_size_blind.json`.
+
+| P | INIT-P fmax | INIT-S fmax | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 130.2 MHz | 154.4 MHz | 143.3 | 162.5 | 213.8 | 255.8 |
+| 8 | 140.4 | 166.5 | 137.9 | 155.1 | 227.5 | 239.1 |
+| 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
+| 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
+| 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 
