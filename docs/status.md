@@ -65,7 +65,7 @@ Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (s
 
 ## Track C (T2 calibration fit + blind holdout, projected MAE)
 
-**Measured_eda** receipts only; predictor outputs are **projected** (grouped ridge on structural features). Calibration pool: **45** rows (seeds 7/13/29 × P∈{8,32,64} × five non-FREE families; excludes P64 `logic_inferred` `timing_miss` per ADR-096 when fitting). Blind holdout: **30** rows (three seeds × P∈{4,16} × five families). Full model: **12** inputs (7 structural + 5 family one-hot). Trimmed model: **6** features — `p`, `ramb36_equiv`, `fam_dist`, `log2_p`, `fam_init_s`, `n_trits` (ADR-086). Pooled blind holdout MAE (LUT sites / fmax MHz): full **362.3** / **13.49**; trimmed **86.6** / **12.16**. Per-family and per-seed tables: `paper/track_c/generated/table_blind_holdout_mae_compare.tex`, `table_blind_holdout_mae_by_seed.tex`.
+**Measured_eda** receipts only; predictor outputs are **projected** (grouped ridge on structural features). Calibration pool: **45** rows (seeds 7/13/29 × P∈{8,32,64} × five non-FREE families; excludes P64 `logic_inferred` `timing_miss` per ADR-096 when fitting). Blind holdout: **30** rows (three seeds × P∈{4,16} × five families). Full model: **12** inputs (7 structural + 5 family one-hot). Trimmed model: **6** features — `p`, `ramb36_equiv`, `fam_dist`, `log2_p`, `fam_init_s`, `n_trits` (ADR-086). Pooled blind holdout MAE (LUT sites / fmax MHz): full **353.8** / **13.24**; trimmed **85.8** / **12.42**. Per-family and per-seed tables: `paper/track_c/generated/table_blind_holdout_mae_compare.tex`, `table_blind_holdout_mae_by_seed.tex`.
 
 ## T16 openXC7 OOC sweep (implementation seed 7, attempt `t16_clean_v1`)
 
