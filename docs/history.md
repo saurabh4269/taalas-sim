@@ -316,6 +316,30 @@ Merged [plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (PR #40) retargetin
 
 Cloud agent implemented S0 word-packed explicit storage generation on branch `cursor/fccm-explicit-init-bb19` (FCCM plan §12.1 Brief D): `fpga/p_storage/layout.py`, `explicit_init.py`, refactored `emit.py` API, `lut6_bit_plane` for INIT-S, and **simulated** regressions in `eval/test_explicit_init.py` (exhaustive aligned words through 32,768 coefficients). Replaces per-lane replicated `weight_lut_macro_0` readers; box `lut` sweep file list now uses `weight_lut_read_P{P}.sv`. Merged Brief C `weight_unit_p` req/rsp on branch for clean OOC emit; ADR-058 (ADR-057 is Brief C). No heavy EDA; Nexys route not inspected. PR labelled `hold-until-route-exits`; merge deferred while `fpga/` is frozen.
 
+## 2026-12-20 — Nexys Video full-chip openXC7 on Cursor Cloud VM (in flight)
+
+Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-081 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
+
+## 2026-12-21 — Cloud Nexys full-chip router2 iter 5 (in flight)
+
+**Measured** from `runs/cloud_nexys_video/nextpnr-route.log`: router2 **iter 5**, overuse **22495** (was 26637 at iter 4). No `chip_routed.json` / bitstream yet.
+
+## 2026-12-28 — Cloud VM recycle; full-chip route artifacts lost
+
+Cursor Cloud agent VM replaced (ephemeral disk). `runs/cloud_nexys_video/` (placed JSON, logs, in-flight router2) and `taalas-ws` toolchain (`openxc7.sh`, swapfile) **absent** on new VM; **unverified** whether the Dec 21 route finished before teardown. No `chip.bit` in git. Reinstall via `fpga/cloud_nexys_toolchain_install.sh` and re-run `fpga/cloud_nexys_full_flow.sh` (L-89, ADR-084).
+
+## 2026-12-29 — Cloud Nexys Yosys stopped at fourth memcap kill (ADR-095)
+
+Lean Yosys under **28 GiB** `NEXYS_MEMCAP_KIB` ran ~**81 min** (**unverified**), peak **measured** tree RSS+swap **29370512** KiB, then `run_memcap.sh` TERM — still no `chip.json`. Campaign **memcap_kills_measured_kib** now **4** entries; **`cloud_nexys_stop_check.sh` exit 3** — no further full-chip restarts on this VM unless owner overrides ADR-095.
+
+## 2026-12-28 — ADR-095 cloud full-chip campaign budget (PR #67 review; was ADR-085 pre–Track C merge)
+
+Owner review caps ADR-084 cloud Nexys effort at **36 VM-hours** or **31 Dec 2026 23:59 IST**; early stop on repeated memcap OOM, five-iteration route stagnation, or invalid pin clock. Helpers: `fpga/cloud_nexys_campaign_budget.sh`, `fpga/cloud_nexys_stop_check.sh`. Success requires legal route + nextpnr-timed 25 MHz core reporting + `chip.bit` (not board-measured). Reduced-board BRAM vs INIT-S fallback tracked elsewhere.
+
+## 2026-12-28 — Cloud Nexys re-run: merge `main` (#82 PILOT7 clean); Yosys memcap retry
+
+Merged `origin/main` `6f48d8e` into `cursor/nexys-cloud-openxc7-flow-2704` (PR #67). Post-reset `cloud_nexys_full_flow.sh`: INIT gate pass, then **`run_memcap.sh` TERM** at 12 GiB and again at 16 GiB (**measured** `16807504` KiB peak, no `chip.json`). Expanded cloud swapfile to **16 GiB**, `NEXYS_MEMCAP_KIB` to **20 GiB**, relaunched (L-88).
+
 ## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
 
 Cloud agent corrected the OOC P-storage runner and receipt pipeline per [fccm-2027-plan.md](../plans/fccm-2027-plan.md) §12.1 Brief F and S0 §§7–10: `taalas-experiment-v2` writer, MHz manifest (`1000.0/period_ns`), nextpnr `router2` / `--timing-allow-fail` / seed, route/timing parsers, distributed-RAM cell inventory in `parse_xilinx_stat.py`, `eval/s0_matrix.py` planned-matrix generator, `eval/migrate_historical_p_sweep.py` (16 completed routes → 5 timing pass, 11 `timing_miss`, 4 BRAM `mapping_failure` on committed v1 JSON), and fixture tests in `eval/test_receipts.py`. No box EDA, no Nexys route inspection. ADR-059; L-59.

@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (audit [audit/2026-12-audit.md](audit/2026-12-audit.md); T2 **29/30** @ 100 MHz OOC, **14** Track C calibration rows (excludes P64 logic `timing_miss`, ADR-096); tournament ADR-089 on **14**-row fit + 9 BRAM/fmax scenarios; mechanism ADR-094; box **unverified**).**
+**Last updated: 2026-12-29 (`main` `1818a75`: audit [audit/2026-12-audit.md](audit/2026-12-audit.md); Track C tournament ADR-089, calibration ADR-096, mechanism ADR-094. Cloud full-chip Nexys **ADR-084** campaign **ADR-095** **stopped** — **4** memcap kills, last peak **29370512** KiB (**L-88**); no `chip.json`; archived route iter **5** overuse **22495** (**L-89**). Reduced-board BRAM vs INIT-S **other agent**. Box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
