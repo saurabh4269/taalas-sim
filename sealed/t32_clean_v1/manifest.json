@@ -2,8 +2,8 @@
   "schema_version": "sealed-receipt-manifest-v1",
   "cohort": "t32_clean_v1",
   "image_id": "T32",
-  "created_at_utc": "2026-12-29T01:29:10Z",
-  "receipt_count": 20,
+  "created_at_utc": "2026-12-29T01:32:11Z",
+  "receipt_count": 21,
   "receipts": [
     {
       "path": "p_storage_P16_bram_s7_t32_clean_v1.json",
@@ -12,6 +12,10 @@
     {
       "path": "p_storage_P16_dist_s7_t32_clean_v1.json",
       "sha256": "10f7bf5c3349c119439979423720ddcff6ce9f02890683708d454d9a2a355291"
+    },
+    {
+      "path": "p_storage_P16_free_s7_t32_clean_v1.json",
+      "sha256": "7eeeca61e914e31855cef6c0f12b30fb935e1141d7c056ff4924818445a3895a"
     },
     {
       "path": "p_storage_P16_init_p_s7_t32_clean_v1.json",
@@ -88,5 +92,5 @@
   ],
   "scoring_policy": "receipts_only_no_model_scoring",
   "note": "implementation_seed=7 (cohort root)",
-  "manifest_sha256": "56096706844024265aeb647d5c5de6c52ff1fedb271bc11f2b656e534a4c5c14"
+  "manifest_sha256": "b15301c3a5098eb77349a06c7b505ed2b07c5240c3dbd715fa7d2b74e1252566"
 }
