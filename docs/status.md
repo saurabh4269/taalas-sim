@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (PR **#101** / **ADR-101**: T32 replay CI gate green at `4f33837` — freeze `ad7e0db…` at fit `ce734aa`, no T32 calibration rows; honesty: replay not timestamp prereg; blind MAE **1305** LUT / **28.85** MHz, **59** scored; [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (`main` **`90bc9c7`** PR **#101** / **ADR-101** T32 replay gate; prior **`689f7f7`** paper + T32 sealed **90/90**; Nexys fallback PR **#88** — L-121 checker JSON fixed, BRAM checker route **in progress**; storage-OOC receipts **storage-only**; **no measured_board**).**
 
 ## Open issues
 
@@ -60,6 +60,17 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
 Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring. **Seed 7** **30/30**: **25** routed, **5** LOGIC **`datapath_pruned`** (all P; **L-111**). **Seed 13** **30/30**: **25**/**5**. **Seed 29** **30/30**: **24** routed, **1** `P64` INIT-P `timing_miss`, **5** LOGIC **`datapath_pruned`**. VM-hours **unverified**. Holdout metrics withheld.
+
+## Nexys Video fallback board (Track B, ADR-092)
+
+Distinct from the protected full-model route (PR #67). Target **Digilent Nexys Video** `XC7A200T-1SBG484C`, openXC7 Nix pin `68a64b21…` (`fpga/cloud_nexys_toolchain_install.sh`). **T16** `b0_q` at **P=16**, seed **7**, **40 ns** core clock (`CLK_NS=40`):
+
+| Storage | nextpnr-timed fmax | `wire_overuse` | `SLICE_LUTX` | `RAMB36E1` | Bitstream sha256 (storage OOC only) |
+|---------|-------------------:|---------------:|-------------:|-----------:|-------------------------------------|
+| BRAM | **198.29 MHz** | 0 | 2049 | 1 | `69c97de50a49197ebedf76daf3ba1bc3cda6d0647248687dd29ce8911c7c6763` |
+| INIT-S | **140.61 MHz** | 0 | 3587 | 0 | `c3f3d8e75cf8443ef2c6aebde57c58e4580caef4e7c3133302df365efddd5b77` |
+
+Receipts: `results/nexys_fallback_t16_p16_{bram,init_s}.json` (**storage-only** summary; `storage_reference` → `results/p_storage_P16_*_s7_nexys_fb.json`). Driver: `fpga/nexys_fallback/run_ooc_storage.sh`. **Checker top** (`nexys_fallback_core` + MMCM + golden UART): L-121 **fixed** (JSON export + `verify_checker_netlist.py`); T16 P=16 BRAM checker **place/route in progress** on cloud VM (`fpga/nexys_fallback/run_build.sh`, seed 7) — checker fmax/sha256 **pending** (**nextpnr-timed**, not **measured_board**); INIT-S checker queued after BRAM.
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 

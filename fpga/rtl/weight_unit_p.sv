@@ -2,7 +2,9 @@
 `default_nettype none
 
 `ifdef WEIGHT_STORAGE_YOSYS_OOC
+`ifndef NEXYS_FALLBACK_FLAT
 (* keep_hierarchy = "yes" *)
+`endif
 `endif
 module weight_unit_p #(
     parameter int P = 1,

@@ -500,6 +500,18 @@ Cloud agent on `cursor/t16-consumer-integration-d387`: **simulated** `eval/test_
 
 Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: trained-image slices in `fpga/p_storage/memory.py` (`emit.py --image t2|t16`; T2 primary `b0_k` 16×128, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** from checkpoint decode — **measured_software**, not synthetic 0.33); `eval/s0_matrix.py` partition helpers; INIT gate uses image trit hex; driver `fpga/p_storage/run_t2_clean_sweep.sh`. **Measured_eda** (cloud openXC7, Yosys 0.72 Nix, `xc7a200tsbg484`, seed **7**, `CLK_NS=10`, attempt `t2_clean_v1`): **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json` — datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax on `u_unit.clk`; `fit_eligible=true` only for calibration widths P∈{8,32,64} (15 rows). Tool wall/RSS in receipts **unverified** (no `/usr/bin/time` on cloud VM). **Simulated:** `eval/test_s0_images.py`, existing receipt tests. Box **unverified**.
 
+## 2026-12-28 — Nexys fallback board flow for FCCM Track B (ADR-092, L-120)
+
+Cloud agent on `cursor/nexys-fallback-board-evidence-99fd` from `main` `637e7df`: added `fpga/nexys_fallback/` (T16/P16 primary, T2/P8 shrink contract) with `nexys_fallback_board` + on-chip golden MAC checker, `fpga/constraints/nexys_fallback.xdc`, `fpga/cloud_nexys_toolchain_install.sh`, host `nexys_fallback_program.sh` / `nexys_fallback_uart_check.py`, and **simulated** `eval/test_nexys_fallback.py`. OpenXC7 place/route/bitgen on this VM **unverified** unless `restore_box_toolchain.sh` completes; no **measured_board** UART capture.
+
+## 2026-12-29 — Nexys fallback T16 P=16 storage OOC routes + bitstreams (ADR-092, L-121)
+
+Cloud agent on `cursor/nexys-fallback-board-evidence-99fd`: openXC7 install completed on VM (`yosys-nix` + SBG484 chipdb). **Measured_eda** T16 P=16 seed **7**, `CLK_NS=40`: OOC `p_storage_{bram,init_s}_P16` legal routes (`wire_overuse=0`), nextpnr-timed fmax **198.29 MHz** (BRAM) and **140.61 MHz** (INIT-S), bitstreams sha256 `69c97de5…` / `c3f3d8e7…` from `routed.fasm` (storage tops only). Receipts `results/nexys_fallback_t16_p16_{bram,init_s}.json` labelled **storage-only** with `storage_reference` to `results/p_storage_P16_*_s7_nexys_fb.json`. Driver `fpga/nexys_fallback/run_ooc_storage.sh`. No **measured_board** UART capture.
+
+## 2026-12-29 — L-121 checker JSON export fix + checker P&R started (ADR-092)
+
+Merged `main` into `cursor/nexys-fallback-board-evidence-99fd`. **L-121 fix:** drop OOC `top_*` from checker Yosys closure; `chparam` before `hierarchy -check`; single-pass `hierarchy -purge_lib` + `write_json -noscopeinfo` (no `write_verilog` re-import); `verify_checker_netlist.py`; LED pins on `status_led[7:0]` in `nexys_fallback.xdc`. **Simulated:** `eval/test_nexys_fallback.py`. **Measured_eda:** T16 P=16 BRAM checker synth+JSON gate pass (`chip.json` **22,992,555** bytes, 17 modules); nextpnr router2 seed **7** legal route **in progress** (`runs/fpga/nexys_fallback/t16_p16_bram/`). INIT-S checker **unverified** pending BRAM completion.
+
 ## 2026-12-29 — T32 sealed OOC grid implementation seed **13** (`t32_clean_v1`)
 
 Cloud agent on `cursor/t32-seed13-sweep-da50` from `cursor/t32-sealed-holdout-6209`: **30/30** **measured_eda** receipts under `sealed/t32_clean_v1/seed13/` (`manifest_sha256` `9f6f66f68b179927498aae159f02e6de2ca9d7baf23c7d23b6087a7ad04056f5`); driver `RECEIPT_DIR=sealed/t32_clean_v1/seed13 SEEDS=13 PARALLEL_JOBS=2 fpga/p_storage/run_t32_clean_v1_sweep.sh` after `fpga/restore_box_toolchain.sh` (openXC7 `68a64b21…`, Yosys 0.72 Nix, `xc7a200tsbg484`, `CLK_NS=10`). **25** corners **nextpnr-timed** route with `wire_overuse=0`; **5** `logic_inferred` **datapath_pruned** at every P (Yosys BRAM inference; failure receipts per gate, no scoring). `logical_trits_sha256` `a9775f6…` on all rows; partition `holdout_size`. Sweep script: optional `RECEIPT_DIR` override + `xargs -P` when GNU `parallel` is absent. Wall/RSS **unverified** on cloud VM. **Simulated:** `eval/test_experiment_receipt_integrity.py`. No Track C scoring.
@@ -527,6 +539,10 @@ Cloud agent on `cursor/t32-seed29-sweep-8efd` → PR **#100** into `cursor/t32-s
 ## 2026-12-29 — T2 t2_clean_v1 seeds 13/29 + Track C trimmed ridge (ADR-086, L-90)
 
 Cloud agent on `cursor/t2-seeds-track-c-trim-acf9` from `main` `637e7df`, rebased onto current `main`: ran `PARALLEL_JOBS=3 fpga/p_storage/run_t2_clean_v1_sweep.sh` for seeds **13** and **29** (full P∈{4,8,16,32,64}×six families). **Measured_eda (nextpnr-timed):** **60** new receipts + **30** seed **7** → **90/90** `results/p_storage_P{4,8,16,32,64}_{family}_s{7,13,29}_t2_clean_v1.json`; datapath + INIT gates, `wire_overuse=0`. Track C forward grouped-CV feature selection on **45** calibration rows (5 non-FREE families ×3 seeds ×3 widths); refit trimmed **6**-feature ridge; blind **projected** pooled MAE LUT **85.8** vs full **353.8**, fmax **12.42** vs **13.24** MHz on **30** holdout rows. T2 seed fmax swing table `paper/track_c/generated/seed_variance_t2_clean_v1.json`. **Simulated:** `eval/test_track_c.py` (11 cases). Tool wall/RSS **unverified**. Box **unverified**.
+
+## 2026-12-29 — Merge `main` into PR #88 (Nexys fallback + paper fold)
+
+Cloud agent merged `origin/main` (`689f7f7`, PR **#99** paper fold + T32 PR **#91** sealed **90/90**) into `cursor/nexys-fallback-board-evidence-99fd`; union docs (T32, Track C ADR-099, Nexys Track B). BRAM checker nextpnr on VM left running. **Simulated:** `eval/test_nexys_fallback.py`.
 
 ## 2026-12-28 — Track C mechanism census, regime figure, modeled reservations (ADR-094, L-130)
 
@@ -591,3 +607,7 @@ After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze J
 ## 2026-12-29 — T32 replay CI hardening (PR #101)
 
 `verify_t32_freeze_replay.py`: fit anchor worktree supplies both `eval/` at `ce734aa` and pinned `results/` at that commit; isolated `PYTHONPATH` / single-thread BLAS; asserts **64**-row calibration pool bytes hash and model digest before bundle check. CI runs the gate immediately after venv install (before train smoke). **CI green** at `4f33837` (7/7).
+
+## 2026-12-29 — Merge `main` **#101** into Nexys fallback PR **#88**
+
+Cloud agent merged `origin/main` **`90bc9c7`** (ADR-101 T32 unseal/replay) into `cursor/nexys-fallback-board-evidence-99fd`; union `docs/status.md` last-updated line. BRAM checker nextpnr left running on VM. **Simulated:** `eval/test_nexys_fallback.py`.

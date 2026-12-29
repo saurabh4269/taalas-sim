@@ -157,6 +157,21 @@ fpga/pack_study/run_study.sh chip
 
 `chip` synthesizes the combinational RTL of commit `12ff2f3` and the current sequential RTL, each with literal `1'b1` and with a kept VCC, then runs nextpnr `--pack-only`. It does not place and it does not route.
 
+## Nexys fallback board (FCCM Track B, ADR-092)
+
+Full-chip `chip_top_nexys_video` (PR #67) is separate. The fallback flow builds **two** device images of one trained projection (**T16** `b0_q` 128×128 via `emit.py --image t16`; shrink **T2** at **P=8** if T16/P16 fails to route by 1 Jan 2027):
+
+```bash
+fpga/cloud_nexys_toolchain_install.sh   # cloud VM: openXC7 + Yosys 0.72 + SBG484 chipdb
+IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/run_ooc_storage.sh  # storage OOC P&R (proven)
+# Full checker top (MMCM + golden MAC + UART); omit OOC probe tops from Yosys closure
+STORAGE=bram IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/run_build.sh
+```
+
+**2026-12-29 measured_eda** (seed 7, 40 ns core clock): T16 P=16 **storage-only** OOC routes — `results/nexys_fallback_t16_p16_*.json` (`stage=nexys_fallback_storage_ooc`, `storage_reference` → `results/p_storage_P16_*_s7_nexys_fb.json`). **Checker top** (`run_build.sh`): L-121 fixed via single-pass `write_json -noscopeinfo` after `synth_xilinx -flatten` (no `write_verilog` re-import; `chparam` before `hierarchy -check`; exclude `top_*` OOC probes); gate `fpga/nexys_fallback/verify_checker_netlist.py`. Full checker place/route/bitgen receipts land in the same `results/nexys_fallback_t16_p16_*.json` paths with `stage=nexys_fallback_checker` when route completes.
+
+Pins and clocks: `fpga/constraints/nexys_fallback.xdc` (R4/G4/V18/AA19; board 100 MHz, core 25 MHz projected). Golden vectors: `fpga/nexys_fallback/gen_golden.py` → `fpga/gen/nexys_fallback/golden_params.svh`. Host: `fpga/host/nexys_fallback_program.sh`, `fpga/host/nexys_fallback_uart_check.py`. Routed fmax is **nextpnr-timed**, not board-measured.
+
 ## Queue after that route
 
 The ordered commands, including the latency-matched ROM comparison, the divider × I5 matrix, the one-knob layer runs, the real `b0_gate` ECP5 projection, the divided board clock, and the one-macro SKY130 probe, are in [box-run-queue.md](box-run-queue.md). They are not started while `runs/fpga/full` is in use.
