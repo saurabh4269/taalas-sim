@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Replay T32 frozen predictions from fit anchor ce734aa (no T32 calibration rows).
+
+CI gate: committed freeze must match deterministic regeneration from multi_image
+calibration on current results/ using eval code at ce734aa. Blinding is replay-based,
+not timestamped preregistration (freeze commit post-dates sealed receipts on main).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+COMMITTED_FREEZE = (
+    ROOT / "paper" / "track_c" / "preregistered" / "tournament_predictions_t32_sealed.json"
+)
+FIT_ANCHOR_FULL = "ce734aab4c63e5a3ad3ce082165f3102014457c2"
+FIT_ANCHOR_SHORT = "ce734aa"
+EXPECTED_BUNDLE_SHA256 = (
+    "ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00"
+)
+WITHDRAWN_EPHEMERAL_BUNDLE = (
+    "9ad4d4f64e511ef3e177a695d0bf1d88635d8d2d329a7f389387cef48b17c574"
+)
+
+
+def _bundle_sha256(doc: dict) -> str:
+    payload = {k: v for k, v in doc.items() if k != "bundle_sha256"}
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def _git_rev_parse(ref: str) -> str:
+    out = subprocess.check_output(
+        ["git", "rev-parse", ref],
+        cwd=ROOT,
+        stderr=subprocess.STDOUT,
+        text=True,
+    ).strip()
+    return out
+
+
+def _worktree_replay(results_dir: Path, *, anchor: str) -> dict:
+    worktree = ROOT / ".worktrees" / f"t32-freeze-replay-{anchor[:12]}"
+    if worktree.is_dir():
+        subprocess.run(
+            ["git", "worktree", "remove", "--force", str(worktree)],
+            cwd=ROOT,
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    worktree.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.check_call(
+        ["git", "worktree", "add", "--detach", str(worktree), anchor],
+        cwd=ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        env = {**os.environ, "PYTHONPATH": str(worktree)}
+        script = f"""
+import json
+from pathlib import Path
+from eval.track_c.analysis import load_multi_image_calibration_pool
+from eval.track_c.model import fit_production_model
+from eval.track_c.tournament import freeze_mapper_predictions
+from eval.track_c.sealed_cohorts import t32_clean_v1_workloads
+
+results = Path({str(results_dir)!r})
+cal = load_multi_image_calibration_pool(results)
+if any(str(r.get("image_id") or "").upper() == "T32" for r in cal):
+    raise SystemExit("T32 rows present in multi_image calibration pool")
+model, _ = fit_production_model(cal)
+doc, _ = freeze_mapper_predictions(
+    model, t32_clean_v1_workloads(), cohort="t32_clean_v1_sealed"
+)
+doc["git_head"] = {FIT_ANCHOR_FULL!r}
+print(json.dumps(doc))
+"""
+        out = subprocess.check_output(
+            [sys.executable, "-c", script],
+            cwd=worktree,
+            env=env,
+            text=True,
+        )
+        doc = json.loads(out.strip().splitlines()[-1])
+        doc["bundle_sha256"] = _bundle_sha256(doc)
+        return doc
+    finally:
+        subprocess.run(
+            ["git", "worktree", "remove", "--force", str(worktree)],
+            cwd=ROOT,
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if worktree.parent.is_dir() and not any(worktree.parent.iterdir()):
+            shutil.rmtree(worktree.parent, ignore_errors=True)
+
+
+def verify(*, results_dir: Path | None = None) -> dict[str, object]:
+    results_dir = results_dir or (ROOT / "results")
+    if not COMMITTED_FREEZE.is_file():
+        raise SystemExit(f"missing committed freeze: {COMMITTED_FREEZE}")
+    committed = json.loads(COMMITTED_FREEZE.read_text())
+    if committed.get("bundle_sha256") == WITHDRAWN_EPHEMERAL_BUNDLE:
+        raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
+
+    anchor = _git_rev_parse(FIT_ANCHOR_SHORT)
+    if not anchor.startswith(FIT_ANCHOR_FULL[:12]):
+        raise SystemExit(f"unexpected anchor ref: {anchor}")
+
+    replayed = _worktree_replay(results_dir, anchor=anchor)
+    if replayed["bundle_sha256"] != EXPECTED_BUNDLE_SHA256:
+        raise SystemExit(
+            f"replay bundle mismatch: {replayed['bundle_sha256'][:16]}… "
+            f"expected {EXPECTED_BUNDLE_SHA256[:16]}…"
+        )
+    if committed.get("bundle_sha256") != EXPECTED_BUNDLE_SHA256:
+        raise SystemExit(
+            f"committed bundle mismatch: {committed.get('bundle_sha256')}"
+        )
+
+    # Compare prediction payloads (order-stable list equality).
+    key_fields = (
+        "image_id",
+        "read_parallelism_p",
+        "storage_style",
+        "slice_lutx",
+        "ramb36_equiv",
+        "slice_ffx",
+        "routed_fmax_mhz",
+    )
+
+    def _norm(rows: list[dict]) -> list[tuple]:
+        out = []
+        for row in rows:
+            out.append(
+                tuple(row.get(f) for f in key_fields)
+            )
+        return sorted(out)
+
+    if _norm(replayed["predictions"]) != _norm(committed["predictions"]):
+        raise SystemExit("replayed predictions differ from committed freeze JSON")
+
+    return {
+        "fit_anchor": anchor,
+        "bundle_sha256": EXPECTED_BUNDLE_SHA256,
+        "calibration_results_dir": str(results_dir),
+        "t32_rows_in_calibration": 0,
+        "withdrawn_ephemeral_bundle": WITHDRAWN_EPHEMERAL_BUNDLE,
+    }
+
+
+def main() -> None:
+    summary = verify()
+    print(json.dumps({"status": "ok", **summary}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

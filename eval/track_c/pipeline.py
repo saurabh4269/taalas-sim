@@ -21,10 +21,9 @@ from eval.track_c.analysis import (
     load_t32_all_sealed_receipts,
 )
 from eval.track_c.sealed_cohorts import (
-    ADR099_PAPER_T32_BUNDLE_SHA256,
-    PREREGISTERED_T32_FREEZE,
+    COMMITTED_T32_FREEZE,
     first_git_commit_touching,
-    load_preregistered_t32_freeze,
+    load_committed_t32_freeze,
 )
 from eval.track_c.t32_holdout import evaluate_t32_frozen_holdout
 from eval.track_c.figures import render_publication_bundle
@@ -154,15 +153,21 @@ def run_all(
     t32_blind_report: dict[str, Any] | None = None
     t32_sealed_all = load_t32_all_sealed_receipts()
     if t32_sealed_all:
-        t32_freeze_doc, _frozen = load_preregistered_t32_freeze()
+        t32_freeze_doc, _frozen = load_committed_t32_freeze()
         t32_blind_report = evaluate_t32_frozen_holdout(t32_freeze_doc, t32_sealed_all)
-        t32_blind_report["preregistration"] = {
-            "freeze_path": str(PREREGISTERED_T32_FREEZE.relative_to(ROOT)),
+        from eval.track_c.sealed_cohorts import (
+            CANONICAL_T32_BUNDLE_SHA256,
+            T32_FIT_ANCHOR_GIT,
+            WITHDRAWN_EPHEMERAL_T32_BUNDLE_SHA256,
+        )
+
+        t32_blind_report["freeze_integrity"] = {
+            "freeze_path": str(COMMITTED_T32_FREEZE.relative_to(ROOT)),
             "bundle_sha256": t32_freeze_doc.get("bundle_sha256"),
-            "adr099_paper_bundle_sha256": ADR099_PAPER_T32_BUNDLE_SHA256,
-            "bundle_matches_adr099_paper": (
-                t32_freeze_doc.get("bundle_sha256") == ADR099_PAPER_T32_BUNDLE_SHA256
-            ),
+            "fit_anchor_git": T32_FIT_ANCHOR_GIT,
+            "canonical_bundle_sha256": CANONICAL_T32_BUNDLE_SHA256,
+            "withdrawn_ephemeral_bundle_sha256": WITHDRAWN_EPHEMERAL_T32_BUNDLE_SHA256,
+            "blinding_basis": "reproducible_replay_from_ce734aa_fit_no_t32_calibration_rows",
             "first_git_commit_freeze": first_git_commit_touching(
                 "paper/track_c/preregistered/tournament_predictions_t32_sealed.json"
             ),
@@ -224,7 +229,7 @@ def run_all(
             "scored_count": (t32_blind_report or {}).get("scored_count"),
             "exclusion_reason_counts": (t32_blind_report or {}).get("exclusion_reason_counts"),
             "pooled_holdout_mae": (t32_blind_report or {}).get("pooled_holdout_mae"),
-            "preregistration": (t32_blind_report or {}).get("preregistration"),
+            "freeze_integrity": (t32_blind_report or {}).get("freeze_integrity"),
         },
         "seed10_corners": (seed10_report or {}).get("corners_selected"),
         "outputs": {

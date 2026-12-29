@@ -336,20 +336,28 @@ def test_tournament_freeze_and_regret() -> None:
         assert (out / "tournament_predictions_t32_sealed.json").is_file()
 
 
-def test_preregistered_t32_bundle_committed() -> None:
+def test_committed_t32_freeze_bundle() -> None:
     from eval.track_c.sealed_cohorts import (
-        ADR099_PAPER_T32_BUNDLE_SHA256,
-        PREREGISTERED_T32_FREEZE,
-        load_preregistered_t32_freeze,
+        CANONICAL_T32_BUNDLE_SHA256,
+        COMMITTED_T32_FREEZE,
+        load_committed_t32_freeze,
         verify_t32_freeze_bundle,
     )
 
-    assert PREREGISTERED_T32_FREEZE.is_file(), "commit preregistered T32 freeze before scoring"
-    doc, frozen = load_preregistered_t32_freeze()
+    assert COMMITTED_T32_FREEZE.is_file(), "commit T32 freeze JSON before scoring"
+    doc, frozen = load_committed_t32_freeze()
     verify_t32_freeze_bundle(doc)
+    assert doc["bundle_sha256"] == CANONICAL_T32_BUNDLE_SHA256
     assert doc["cohort"] == "t32_clean_v1_sealed"
     assert len(frozen) == 25
-    _ = ADR099_PAPER_T32_BUNDLE_SHA256  # paper cited hash; canonical bytes may differ (ADR-101)
+
+
+def test_t32_freeze_replay_ce734aa() -> None:
+    from eval.track_c.verify_t32_freeze_replay import verify
+
+    summary = verify()
+    assert summary["bundle_sha256"]
+    assert summary["t32_rows_in_calibration"] == 0
 
 
 def test_sealed_t32_freeze_manifest() -> None:
@@ -422,11 +430,12 @@ def main() -> None:
     test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
     test_tournament_freeze_and_regret()
-    test_preregistered_t32_bundle_committed()
+    test_committed_t32_freeze_bundle()
+    test_t32_freeze_replay_ce734aa()
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (12 cases)")
+    print("track_c tests passed (14 cases)")
 
 
 if __name__ == "__main__":

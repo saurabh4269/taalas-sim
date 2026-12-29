@@ -71,13 +71,17 @@ Blind \textbf{T16} ``holdout\_size'' receipts (primary $b0_q$, $N{=}16{,}384$) s
 highest reported nextpnr-timed $f_{\max}$ at $P{\in}\{4,8,16,32\}$ and lowest
 $\mathrm{SLICE\_LUTX}$, while \textbf{INIT-S} leads at $P{=}64$ (**152** vs.\ **116**\,MHz for
 BRAM on seed~7, measured\_eda).
-Blind \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$, seeds 7/13/29) uses the committed
-preregistered freeze (\texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json},
-\texttt{bundle\_sha256} \texttt{ad7e0db31957ea02…}) scored against \textbf{90/90}
-nextpnr-timed receipts (\texttt{measured\_eda}): pooled LUT MAE \textbf{1305} and $f_{\max}$ MAE
-\textbf{28.8}\,MHz on \textbf{59} routed \texttt{timing\_met} rows (\textbf{projected} vs.\ observed),
-with \textbf{15} \texttt{logic\_inferred} \texttt{datapath\_pruned} and \textbf{1}
-\texttt{timing\_miss} excluded explicitly (errors are large---size extrapolation from T2/T16).
+Blind \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$, seeds 7/13/29): projected mapper/LUT
+predictions are the deterministic output of \texttt{track\_c\_ridge\_residual\_v2\_selected} fit
+at git \texttt{ce734aa} on T2+T16 calibration only (zero T32 rows in the fit pool; replay-checked
+in CI). The frozen JSON (\texttt{bundle\_sha256} \texttt{ad7e0db31957ea02…}) was committed after
+measured receipts appeared on \texttt{main}, so blindness rests on reproducible replay, not on a
+timestamped preregistration; an earlier uncommitted \texttt{9ad4d4f…} hash is withdrawn.
+Scored against \textbf{90/90} nextpnr-timed receipts (\texttt{measured\_eda}): pooled LUT MAE
+\textbf{1305} and $f_{\max}$ MAE \textbf{28.8}\,MHz on \textbf{59} routed \texttt{timing\_met}
+rows (\textbf{projected} vs.\ observed), with \textbf{15} \texttt{logic\_inferred}
+\texttt{datapath\_pruned} and \textbf{1} \texttt{timing\_miss} excluded (large errors---size
+extrapolation from T2/T16).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -316,12 +320,18 @@ calibration at $P\in\{8,32,64\}$ (\textbf{14} fit rows after excluding
 \texttt{858d7fd5…cc2b8}): all \textbf{30/30} corners routed at seed~7 (measured\_eda) with
 \texttt{partition=holdout\_size} (blind image-size extrapolation; measured\_eda
 nextpnr-timed).
-\textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$): mapper arm choices and ridge features for five
-widths are frozen in \texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json}
-(\texttt{bundle\_sha256} \texttt{ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00})
-from preregistered \texttt{sealed/t32\_clean\_v1.json} at git \texttt{ce734aa} (\textbf{ADR-101})
-before \texttt{d26ba41} landed sealed receipts; scoring reads only the committed freeze
-(\texttt{measured\_eda} nextpnr-timed \textbf{90/90} under \texttt{sealed/t32\_clean\_v1/seed\{7,13,29\}/}).
+\textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$): cohort manifest
+\texttt{sealed/t32\_clean\_v1.json} fixes widths/families; mapper/LUT \emph{projected} outcomes for
+five widths are the replayable freeze in
+\texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json}
+(\texttt{bundle\_sha256} \texttt{ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00},
+fit anchor \texttt{ce734aa}, \textbf{ADR-101}). Fit uses T2+T16 calibration receipts only (no T32
+rows); the JSON landed on git after sealed measured receipts (\texttt{d26ba41})---blind scoring
+reloads the freeze without refit (\texttt{measured\_eda} \textbf{90/90} under
+\texttt{sealed/t32\_clean\_v1/seed\{7,13,29\}/}). T2 width holdout remains preregistered by S0
+\texttt{holdout\_width} partition policy; first \texttt{t2\_clean\_v1} measured receipts entered
+git at PR \textbf{\#84} (\texttt{972b98f}), with no committed tournament prediction file
+predating those receipts (\texttt{generated/} is not versioned).
 
 \subsection{S0 model quality anchor}
 Registered held-out evaluation (\texttt{results/model\_accuracy\_s0.json}, spec S0 E15)
@@ -384,7 +394,7 @@ incremental place-and-route under floorplan reservations.
 After freezing ridge predictions on the multi-image calibration pool, we score
 \textbf{twelve} independent blind workloads---T2 $P\in\{4,16\}$ plus T16
 $P\in\{4,8,16,32,64\}$ plus T32 $P\in\{4,8,16,32,64\}$ (five scored families each; T32 uses
-the preregistered freeze, not a refit)---under nine scenarios: $f_{\max}$ floors
+the replay-checked ce734aa freeze, not a refit)---under nine scenarios: $f_{\max}$ floors
 measured $\{100,200,225\}$\,MHz floors crossed with modeled BRAM preconsumption
 $\{0,25,50\}\%$ (\texttt{eval/track\_c/tournament.py}; measured nextpnr-timed receipts).
 Regret is $(\mathrm{DF}_{\max}^{\mathrm{chosen}}-\mathrm{DF}_{\max}^{\mathrm{oracle}})/\mathrm{DF}_{\max}^{\mathrm{oracle}}$ when feasible; medians aggregate over workloads.
@@ -458,8 +468,8 @@ testing all T16 holdout rows---our stated limitation on size extrapolation.
 % evidence-label: measured_eda
 Image \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$) repeats the five-family grid at
 $P\in\{4,8,16,32,64\}$ with implementation seeds $\{7,13,29\}$.
-Receipts live under \texttt{sealed/t32\_clean\_v1/}; scoring uses the committed preregistered
-freeze only (\S\ref{sec:setup-ooc-macro}).
+Receipts live under \texttt{sealed/t32\_clean\_v1/}; scoring reloads the committed ce734aa-replay
+freeze only (\S\ref{sec:setup-ooc-macro}), without refitting on measured rows.
 \textbf{90} corners were built; \textbf{15} \texttt{logic\_inferred} rows stop at
 \texttt{datapath\_pruned} (Yosys infers block RAM), \textbf{1} \texttt{init\_p} row reports
 \texttt{timing\_miss} (seed~29, $P{=}64$), and \textbf{15} \texttt{free} arms are diagnostic-only.
@@ -471,7 +481,7 @@ measured\_eda).
 
 \begin{table}[t]
 \centering
-\caption{T32 blind size holdout: measured\_eda nextpnr-timed receipts vs.\ projected preregistered $v2_{\mathrm{selected}}$. Excludes LOGIC pruned, FREE, and timing\_miss.}
+\caption{T32 blind size holdout: measured\_eda nextpnr-timed receipts vs.\ projected ce734aa-replay $v2_{\mathrm{selected}}$ freeze. Excludes LOGIC pruned, FREE, and timing\_miss.}
 \label{tab:t32-blind-mae}
 \input{generated/table_t32_blind_extrapolation.tex}
 \end{table}

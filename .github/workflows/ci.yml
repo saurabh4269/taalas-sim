@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -43,6 +45,8 @@ jobs:
           .venv/bin/python eval/test_receipts.py
           .venv/bin/python eval/test_experiment_receipt_integrity.py
           .venv/bin/python eval/lint_paper_numbers.py
+          .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+          .venv/bin/python eval/test_track_c.py
       - name: Compile and bit-exact RTL
         run: |
           .venv/bin/python fpga/gen_test_vectors.py

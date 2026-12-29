@@ -13,13 +13,20 @@ from fpga.p_storage.memory import T32_N, image_n_trits
 ROOT = Path(__file__).resolve().parents[2]
 SEALED_DIR = ROOT / "sealed"
 T32_SEALED_ROOT = SEALED_DIR / "t32_clean_v1"
-PREREGISTERED_T32_FREEZE = (
+COMMITTED_T32_FREEZE = (
     ROOT / "paper" / "track_c" / "preregistered" / "tournament_predictions_t32_sealed.json"
 )
-# Recorded on main at ADR-099 paper fold (PR #99); must match committed preregistered JSON bytes.
-ADR099_PAPER_T32_BUNDLE_SHA256 = (
+# Withdrawn ephemeral PR #99 pipeline hash (not reproducible); do not use for scoring.
+WITHDRAWN_EPHEMERAL_T32_BUNDLE_SHA256 = (
     "9ad4d4f64e511ef3e177a695d0bf1d88635d8d2d329a7f389387cef48b17c574"
 )
+CANONICAL_T32_BUNDLE_SHA256 = (
+    "ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00"
+)
+T32_FIT_ANCHOR_GIT = "ce734aab4c63e5a3ad3ce082165f3102014457c2"
+# Back-compat alias (path dirname is historical).
+PREREGISTERED_T32_FREEZE = COMMITTED_T32_FREEZE
+ADR099_PAPER_T32_BUNDLE_SHA256 = WITHDRAWN_EPHEMERAL_T32_BUNDLE_SHA256
 
 
 def load_sealed_manifest(name: str) -> dict[str, Any]:
@@ -53,13 +60,13 @@ def verify_t32_freeze_bundle(doc: dict[str, Any]) -> None:
         raise ValueError(f"bundle_sha256 mismatch: claimed {claimed[:16]}… actual {actual[:16]}…")
 
 
-def load_preregistered_t32_freeze(
+def load_committed_t32_freeze(
     path: Path | None = None,
 ) -> tuple[dict[str, Any], dict[tuple[str, int, str], dict[str, Any]]]:
-    p = path or PREREGISTERED_T32_FREEZE
+    p = path or COMMITTED_T32_FREEZE
     if not p.is_file():
         raise FileNotFoundError(
-            f"missing preregistered T32 freeze at {p}; commit before scoring sealed receipts"
+            f"missing committed T32 freeze at {p}; run verify_t32_freeze_replay.py"
         )
     doc = json.loads(p.read_text())
     verify_t32_freeze_bundle(doc)
@@ -72,6 +79,9 @@ def load_preregistered_t32_freeze(
         )
         frozen[key] = row
     return doc, frozen
+
+
+load_preregistered_t32_freeze = load_committed_t32_freeze
 
 
 def first_git_commit_touching(path: str) -> str | None:

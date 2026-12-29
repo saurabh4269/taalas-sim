@@ -30,7 +30,7 @@ from eval.track_c.analysis import (
     load_multi_image_calibration_pool,
     load_t32_holdout_pool,
 )
-from eval.track_c.sealed_cohorts import load_preregistered_t32_freeze, load_sealed_manifest
+from eval.track_c.sealed_cohorts import load_committed_t32_freeze, load_sealed_manifest
 from eval.track_c.attribution import _df_max_fraction
 from eval.track_c.matrix import TRACK_C_CLOCK
 from eval.track_c.model import (
