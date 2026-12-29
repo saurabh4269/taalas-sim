@@ -177,6 +177,40 @@ def load_blind_pool(directory: Path | None = None) -> list[dict[str, Any]]:
     return out
 
 
+T2_PREREGISTERED_BLIND_SEEDS = (7, 13, 29)
+
+
+def load_t2_preregistered_blind_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+    """T2 holdout_width blind rows for seeds 7/13/29 only (30 receipts; excludes seed-10 replication extras)."""
+    allowed = set(T2_PREREGISTERED_BLIND_SEEDS)
+    out: list[dict[str, Any]] = []
+    for doc in load_blind_pool(directory):
+        impl = int((doc.get("seed") or {}).get("implementation") or 0)
+        if impl in allowed:
+            out.append(doc)
+    return out
+
+
+def load_t2_clean_replication(directory: Path | None = None) -> list[dict[str, Any]]:
+    """t2_clean_v1 multi-seed receipts (measured_eda diagnostics, not PILOT7 pools)."""
+    base = directory or RESULTS
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        if "t2_clean_v1" not in path.name:
+            continue
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if not is_t2_clean_v1(doc):
+            continue
+        if not doc.get("route_completed"):
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
 def load_t16_size_holdout_pool(directory: Path | None = None) -> list[dict[str, Any]]:
     """t16_clean_v1 rows stamped holdout_size (blind image-size extrapolation)."""
     base = directory or RESULTS
