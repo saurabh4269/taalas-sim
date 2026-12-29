@@ -424,6 +424,10 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
 
+## 2026-12-29 — Paper clarifies OOC tops as storage+MAC integrated units
+
+Manuscript `paper/track_c/main.tex`: every `*_clean_v1` cohort uses top `p_storage_{family}_P{p}` (`weight_unit_p` + `ternary_mac_p`); threats reframed vs storage-only OOC; T16 P=8 BRAM critical path **4.39** ns (**~54%** routing, unit→MAC) from receipt census; nextpnr re-place determinism noted (**measured_eda**).
+
 ## 2026-12-29 — Track C long paper T16 + ten-seed fold (post #86 `38dde22`)
 
 Cloud agent on `cursor/t16-paper-fold-58b9` from `main` **`38dde22`** (#86 squash): folded PR **#93** seed10 tooling/receipts (ADR-097, **50/50** measured\_eda corners) and T16 **`t16_clean_v1`** narrative into `paper/track_c/main.tex` — routed fmax table, ridge blind extrapolation (BRAM fmax MAE **~18.5** MHz vs **71–112** MHz other families on **25** holdout rows), `table_seed10_replication.tex` (PILOT7 P=8 BRAM **173.4–243.4** MHz, median **220.8** MHz). Removed T16 `\todo{}`; T32 / T2 seeds 13/29 / Nexys todos remain. **Did not** cite PR **#94** consumer-integration numbers (honesty review). **Simulated:** `eval/lint_paper_numbers.py`, `eval/test_track_c.py`, `eval/test_seed_replication.py`, `make track-c-pipeline`. Box **unverified**.

@@ -114,8 +114,8 @@ report Vivado-only leadership without open-flow replication.
 BitNet~b1.58 trains LLMs with ternary weights and higher-precision
 activations~\cite{bitnet}.
 For FPGA research we freeze a 4-layer character transformer (655{,}360 ternary
-weights in the full chip) and study one replicated projection macro out of context
-(OOC).
+weights in the full chip) and study matched storage families on one replicated
+projection macro, exercised \emph{out of chip context} (OOC) on a research top.
 Coefficients are loaded once; runtime updates apply only to activations and narrow
 datapath state.
 
@@ -229,6 +229,31 @@ All Track-C arms use Yosys~0.72 (measured\_eda tool versions in receipts) via
 (100\,MHz OOC cohort, measured\_eda receipts).
 Datapath gates (\texttt{verify\_ooc\_datapath.py}) and INIT digest gates run before
 route (simulated regressions plus measured\_eda receipts).
+
+\subsection{OOC macro scope (storage + MAC)}
+% evidence-label: measured
+\label{sec:setup-ooc-macro}
+Every \texttt{*\_clean\_v1} OOC cohort---PILOT7, T2, T16, and (when sealed) T32---uses
+the same Yosys/nextpnr top \texttt{p\_storage\_\{family\}\_P\{p\}}: streaming
+\texttt{weight\_unit\_p} (selected storage style, II{=}1 ROM/MAC interface) plus
+\texttt{ternary\_mac\_p}, with activation beats on \texttt{req}/\texttt{rsp} and MAC
+partials out.
+These receipts are therefore \textbf{storage+MAC integrated units}, not storage-only RAM
+macros; reported $f_{\max}$ and critical-path classes include MAC pipeline and
+unit-to-MAC routing.
+For example, measured T16 $P{=}8$ BRAM at seed~7 reports total delay
+\textbf{4.39}\,ns with \textbf{54}\% routing share on a path from a \texttt{u\_unit}
+register to \texttt{u\_unit.u\_mac} (measured\_eda
+\texttt{critical\_path\_breakdown} in receipts).
+What remains absent is only surrounding chip logic (softmax, collectives, UART shell);
+that gap is separate from treating the OOC point as ``weights without MAC.''
+
+\subsection{Reproducibility}
+% evidence-label: measured
+Re-running measured place-and-route on a frozen post-synthesis netlist with the same
+device, package constraint, and nextpnr \emph{implementation seed}
+reproduced identical routed $f_{\max}$ and LUT inventories on repeated trials
+(measured\_eda reproducibility check on committed receipts).
 
 \subsection{Images and partitions}
 % evidence-label: measured_eda
@@ -438,8 +463,13 @@ even when BRAM wins on LUT headroom at seed~7.
 
 \section{Threats to validity}
 % evidence-label: projected
-\textbf{Construct.} OOC macros omit softmax, attention collectives, and UART shell logic;
-full-chip congestion may reorder families (\todo{Nexys integrated route}).
+\textbf{Construct.} OOC \texttt{p\_storage\_*} tops already integrate
+\texttt{weight\_unit\_p} and \texttt{ternary\_mac\_p} (\S\ref{sec:setup-ooc-macro});
+they are not storage-only probes, and critical paths routinely bind across the
+storage reader and MAC (measured\_eda).
+Remaining construct risk is \emph{surrounding} logic omitted from the OOC envelope---softmax,
+attention collectives, and UART shell---so full-chip congestion may still reorder families
+(\todo{Nexys integrated route}).
 
 \textbf{Internal.} nextpnr timing is tool-reported (\emph{measured\_eda}), not
 board-measured; FREE and early \texttt{pilot7\_c6} receipts are excluded from fits.
