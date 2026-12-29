@@ -1,0 +1,538 @@
+{
+  "schema": "seed_replication_report/1",
+  "label": "measured_eda",
+  "fmax_label": "nextpnr_timed",
+  "seeds": [
+    1,
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    23,
+    29
+  ],
+  "baseline_seeds": [
+    7,
+    13,
+    29
+  ],
+  "corners_selected": [
+    "pilot7_clean_v1:P8:bram",
+    "pilot7_clean_v1:P16:logic_inferred",
+    "t2_clean_v1:P16:bram",
+    "pilot7_clean_v1:P32:init_s",
+    "t2_clean_v1:P32:bram"
+  ],
+  "per_corner": [
+    {
+      "corner": "pilot7_clean_v1:P8:bram",
+      "image_id": "PILOT7",
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "storage_label": "BRAM",
+      "seeds_present": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        23,
+        29
+      ],
+      "seeds_missing": [],
+      "n": 10,
+      "fmax_mhz_min": 173.4,
+      "fmax_mhz_q1": 216.52,
+      "fmax_mhz_median": 220.8,
+      "fmax_mhz_q3": 230.58,
+      "fmax_mhz_max": 243.37,
+      "fmax_mhz_iqr": 14.06,
+      "fmax_mhz_mean": 219.96,
+      "fmax_mhz_stdev": 17.75,
+      "wire_overuse_max": 0,
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "corner": "pilot7_clean_v1:P16:logic_inferred",
+      "image_id": "PILOT7",
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 16,
+      "storage_style": "logic_inferred",
+      "storage_label": "LOGIC",
+      "seeds_present": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        23,
+        29
+      ],
+      "seeds_missing": [],
+      "n": 10,
+      "fmax_mhz_min": 183.05,
+      "fmax_mhz_q1": 184.09,
+      "fmax_mhz_median": 194.05,
+      "fmax_mhz_q3": 202.89,
+      "fmax_mhz_max": 220.46,
+      "fmax_mhz_iqr": 18.81,
+      "fmax_mhz_mean": 195.36,
+      "fmax_mhz_stdev": 11.36,
+      "wire_overuse_max": 0,
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "corner": "t2_clean_v1:P16:bram",
+      "image_id": "T2",
+      "attempt": "t2_clean_v1",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "storage_label": "BRAM",
+      "seeds_present": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        23,
+        29
+      ],
+      "seeds_missing": [],
+      "n": 10,
+      "fmax_mhz_min": 188.36,
+      "fmax_mhz_q1": 197.06,
+      "fmax_mhz_median": 205.06,
+      "fmax_mhz_q3": 210.47,
+      "fmax_mhz_max": 212.0,
+      "fmax_mhz_iqr": 13.4,
+      "fmax_mhz_mean": 203.33,
+      "fmax_mhz_stdev": 7.51,
+      "wire_overuse_max": 0,
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "corner": "pilot7_clean_v1:P32:init_s",
+      "image_id": "PILOT7",
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 32,
+      "storage_style": "init_s",
+      "storage_label": "INIT-S",
+      "seeds_present": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        23,
+        29
+      ],
+      "seeds_missing": [],
+      "n": 10,
+      "fmax_mhz_min": 163.51,
+      "fmax_mhz_q1": 165.29,
+      "fmax_mhz_median": 174.26,
+      "fmax_mhz_q3": 182.32,
+      "fmax_mhz_max": 193.69,
+      "fmax_mhz_iqr": 17.03,
+      "fmax_mhz_mean": 175.0,
+      "fmax_mhz_stdev": 9.19,
+      "wire_overuse_max": 0,
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "corner": "t2_clean_v1:P32:bram",
+      "image_id": "T2",
+      "attempt": "t2_clean_v1",
+      "read_parallelism_p": 32,
+      "storage_style": "bram",
+      "storage_label": "BRAM",
+      "seeds_present": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        23,
+        29
+      ],
+      "seeds_missing": [],
+      "n": 10,
+      "fmax_mhz_min": 160.98,
+      "fmax_mhz_q1": 163.0,
+      "fmax_mhz_median": 167.26,
+      "fmax_mhz_q3": 181.58,
+      "fmax_mhz_max": 185.7,
+      "fmax_mhz_iqr": 18.57,
+      "fmax_mhz_mean": 170.83,
+      "fmax_mhz_stdev": 8.99,
+      "wire_overuse_max": 0,
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    }
+  ],
+  "winner_stability": [
+    {
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 8,
+      "seeds_used": [
+        7,
+        13,
+        29
+      ],
+      "seeds_require_all_families": true,
+      "winner_fraction": {
+        "BRAM": 0.333,
+        "LUTRAM": 0.667
+      },
+      "winner_count": {
+        "dist": 2,
+        "bram": 1
+      }
+    },
+    {
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 16,
+      "seeds_used": [
+        7,
+        13,
+        29
+      ],
+      "seeds_require_all_families": true,
+      "winner_fraction": {
+        "BRAM": 0.333,
+        "INIT-S": 0.333,
+        "LOGIC": 0.333
+      },
+      "winner_count": {
+        "bram": 1,
+        "init_s": 1,
+        "logic_inferred": 1
+      }
+    },
+    {
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 32,
+      "seeds_used": [
+        7,
+        13,
+        29
+      ],
+      "seeds_require_all_families": true,
+      "winner_fraction": {
+        "INIT-P": 0.333,
+        "INIT-S": 0.333,
+        "LOGIC": 0.333
+      },
+      "winner_count": {
+        "init_p": 1,
+        "logic_inferred": 1,
+        "init_s": 1
+      }
+    },
+    {
+      "attempt": "t2_clean_v1",
+      "read_parallelism_p": 16,
+      "seeds_used": [
+        7
+      ],
+      "seeds_require_all_families": true,
+      "winner_fraction": {
+        "BRAM": 1.0
+      },
+      "winner_count": {
+        "bram": 1
+      }
+    },
+    {
+      "attempt": "t2_clean_v1",
+      "read_parallelism_p": 32,
+      "seeds_used": [
+        7
+      ],
+      "seeds_require_all_families": true,
+      "winner_fraction": {
+        "INIT-P": 1.0
+      },
+      "winner_count": {
+        "init_p": 1
+      }
+    }
+  ],
+  "feasibility_bounds": [
+    {
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 8,
+      "families": {
+        "init_p": {
+          "storage_label": "INIT-P",
+          "feasibility_mhz_conservative": 198.41,
+          "fmax_mhz_median": 202.47,
+          "n_seeds": 3
+        },
+        "init_s": {
+          "storage_label": "INIT-S",
+          "feasibility_mhz_conservative": 202.68,
+          "fmax_mhz_median": 208.42,
+          "n_seeds": 3
+        },
+        "logic_inferred": {
+          "storage_label": "LOGIC",
+          "feasibility_mhz_conservative": 203.87,
+          "fmax_mhz_median": 213.72,
+          "n_seeds": 3
+        },
+        "dist": {
+          "storage_label": "LUTRAM",
+          "feasibility_mhz_conservative": 219.54,
+          "fmax_mhz_median": 222.12,
+          "n_seeds": 3
+        },
+        "bram": {
+          "storage_label": "BRAM",
+          "feasibility_mhz_conservative": 173.4,
+          "fmax_mhz_median": 220.8,
+          "n_seeds": 10
+        }
+      },
+      "recommended_family": "dist",
+      "recommended_label": "LUTRAM",
+      "conservative_lead_mhz": 15.67,
+      "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 16,
+      "families": {
+        "init_p": {
+          "storage_label": "INIT-P",
+          "feasibility_mhz_conservative": 184.84,
+          "fmax_mhz_median": 195.27,
+          "n_seeds": 3
+        },
+        "init_s": {
+          "storage_label": "INIT-S",
+          "feasibility_mhz_conservative": 182.92,
+          "fmax_mhz_median": 204.88,
+          "n_seeds": 3
+        },
+        "logic_inferred": {
+          "storage_label": "LOGIC",
+          "feasibility_mhz_conservative": 183.05,
+          "fmax_mhz_median": 194.05,
+          "n_seeds": 10
+        },
+        "dist": {
+          "storage_label": "LUTRAM",
+          "feasibility_mhz_conservative": 184.95,
+          "fmax_mhz_median": 199.72,
+          "n_seeds": 3
+        },
+        "bram": {
+          "storage_label": "BRAM",
+          "feasibility_mhz_conservative": 196.77,
+          "fmax_mhz_median": 210.0,
+          "n_seeds": 3
+        }
+      },
+      "recommended_family": "bram",
+      "recommended_label": "BRAM",
+      "conservative_lead_mhz": 11.82,
+      "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "attempt": "pilot7_clean_v1",
+      "read_parallelism_p": 32,
+      "families": {
+        "init_p": {
+          "storage_label": "INIT-P",
+          "feasibility_mhz_conservative": 167.45,
+          "fmax_mhz_median": 176.87,
+          "n_seeds": 3
+        },
+        "init_s": {
+          "storage_label": "INIT-S",
+          "feasibility_mhz_conservative": 163.51,
+          "fmax_mhz_median": 174.26,
+          "n_seeds": 10
+        },
+        "logic_inferred": {
+          "storage_label": "LOGIC",
+          "feasibility_mhz_conservative": 161.81,
+          "fmax_mhz_median": 170.33,
+          "n_seeds": 3
+        },
+        "dist": {
+          "storage_label": "LUTRAM",
+          "feasibility_mhz_conservative": 164.53,
+          "fmax_mhz_median": 178.89,
+          "n_seeds": 3
+        },
+        "bram": {
+          "storage_label": "BRAM",
+          "feasibility_mhz_conservative": 160.98,
+          "fmax_mhz_median": 163.61,
+          "n_seeds": 3
+        }
+      },
+      "recommended_family": "init_p",
+      "recommended_label": "INIT-P",
+      "conservative_lead_mhz": 2.92,
+      "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "attempt": "t2_clean_v1",
+      "read_parallelism_p": 8,
+      "families": {
+        "init_p": {
+          "storage_label": "INIT-P",
+          "feasibility_mhz_conservative": 203.79,
+          "fmax_mhz_median": 203.79,
+          "n_seeds": 1
+        },
+        "init_s": {
+          "storage_label": "INIT-S",
+          "feasibility_mhz_conservative": 208.42,
+          "fmax_mhz_median": 208.42,
+          "n_seeds": 1
+        },
+        "logic_inferred": {
+          "storage_label": "LOGIC",
+          "feasibility_mhz_conservative": 223.71,
+          "fmax_mhz_median": 223.71,
+          "n_seeds": 1
+        },
+        "dist": {
+          "storage_label": "LUTRAM",
+          "feasibility_mhz_conservative": 222.12,
+          "fmax_mhz_median": 222.12,
+          "n_seeds": 1
+        },
+        "bram": {
+          "storage_label": "BRAM",
+          "feasibility_mhz_conservative": 173.4,
+          "fmax_mhz_median": 173.4,
+          "n_seeds": 1
+        }
+      },
+      "recommended_family": "logic_inferred",
+      "recommended_label": "LOGIC",
+      "conservative_lead_mhz": 1.59,
+      "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "attempt": "t2_clean_v1",
+      "read_parallelism_p": 16,
+      "families": {
+        "init_p": {
+          "storage_label": "INIT-P",
+          "feasibility_mhz_conservative": 195.27,
+          "fmax_mhz_median": 195.27,
+          "n_seeds": 1
+        },
+        "init_s": {
+          "storage_label": "INIT-S",
+          "feasibility_mhz_conservative": 204.88,
+          "fmax_mhz_median": 204.88,
+          "n_seeds": 1
+        },
+        "logic_inferred": {
+          "storage_label": "LOGIC",
+          "feasibility_mhz_conservative": 203.67,
+          "fmax_mhz_median": 203.67,
+          "n_seeds": 1
+        },
+        "dist": {
+          "storage_label": "LUTRAM",
+          "feasibility_mhz_conservative": 199.72,
+          "fmax_mhz_median": 199.72,
+          "n_seeds": 1
+        },
+        "bram": {
+          "storage_label": "BRAM",
+          "feasibility_mhz_conservative": 188.36,
+          "fmax_mhz_median": 205.06,
+          "n_seeds": 10
+        }
+      },
+      "recommended_family": "init_s",
+      "recommended_label": "INIT-S",
+      "conservative_lead_mhz": 1.21,
+      "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    },
+    {
+      "attempt": "t2_clean_v1",
+      "read_parallelism_p": 32,
+      "families": {
+        "init_p": {
+          "storage_label": "INIT-P",
+          "feasibility_mhz_conservative": 184.98,
+          "fmax_mhz_median": 184.98,
+          "n_seeds": 1
+        },
+        "init_s": {
+          "storage_label": "INIT-S",
+          "feasibility_mhz_conservative": 165.43,
+          "fmax_mhz_median": 165.43,
+          "n_seeds": 1
+        },
+        "logic_inferred": {
+          "storage_label": "LOGIC",
+          "feasibility_mhz_conservative": 177.75,
+          "fmax_mhz_median": 177.75,
+          "n_seeds": 1
+        },
+        "dist": {
+          "storage_label": "LUTRAM",
+          "feasibility_mhz_conservative": 178.89,
+          "fmax_mhz_median": 178.89,
+          "n_seeds": 1
+        },
+        "bram": {
+          "storage_label": "BRAM",
+          "feasibility_mhz_conservative": 160.98,
+          "fmax_mhz_median": 167.26,
+          "n_seeds": 10
+        }
+      },
+      "recommended_family": "init_p",
+      "recommended_label": "INIT-P",
+      "conservative_lead_mhz": 6.09,
+      "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed"
+    }
+  ]
+}
