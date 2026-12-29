@@ -25,6 +25,13 @@ FIT_ANCHOR_SHORT = "ce734aa"
 EXPECTED_BUNDLE_SHA256 = (
     "ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00"
 )
+EXPECTED_MODEL_DIGEST_SHA256 = (
+    "c6cfb23bb462e7df4b9541381f61f73014a46e4c5aa9a6c973e34f47a1694497"
+)
+EXPECTED_CALIBRATION_ROW_COUNT = 64
+EXPECTED_CALIBRATION_POOL_BYTES_SHA256 = (
+    "c3e7ef55e2d15013fe92b2b78b5b60856d0349bcec6137eb841cfe68df23b3e4"
+)
 WITHDRAWN_EPHEMERAL_BUNDLE = (
     "9ad4d4f64e511ef3e177a695d0bf1d88635d8d2d329a7f389387cef48b17c574"
 )
@@ -49,8 +56,8 @@ def _git_rev_parse(ref: str) -> str:
 
 def _subprocess_env(worktree: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
+    # eval + fpga must both resolve inside the fit-anchor worktree.
     env["PYTHONPATH"] = str(worktree)
-    env["PYTHONNOUSERSITE"] = "1"
     env.setdefault("OMP_NUM_THREADS", "1")
     env.setdefault("OPENBLAS_NUM_THREADS", "1")
     env.setdefault("MKL_NUM_THREADS", "1")
@@ -82,6 +89,7 @@ def _worktree_replay(*, anchor: str) -> tuple[dict, Path]:
     try:
         env = _subprocess_env(worktree)
         script = f"""
+import hashlib
 import json
 from pathlib import Path
 from eval.track_c.analysis import load_multi_image_calibration_pool
@@ -93,7 +101,20 @@ results = Path({str(anchor_results)!r})
 cal = load_multi_image_calibration_pool(results)
 if any(str(r.get("image_id") or "").upper() == "T32" for r in cal):
     raise SystemExit("T32 rows present in multi_image calibration pool")
+pool_hasher = hashlib.sha256()
+for row in sorted(cal, key=lambda r: str(r.get("_path") or "")):
+    pool_hasher.update(Path(row["_path"]).name.encode())
+    pool_hasher.update(Path(row["_path"]).read_bytes())
+pool_hash = pool_hasher.hexdigest()
+if len(cal) != {EXPECTED_CALIBRATION_ROW_COUNT!r}:
+    raise SystemExit(f"calibration row count {{len(cal)}}, expected {EXPECTED_CALIBRATION_ROW_COUNT}")
+if pool_hash != {EXPECTED_CALIBRATION_POOL_BYTES_SHA256!r}:
+    raise SystemExit(f"calibration pool bytes hash {{pool_hash[:16]}}… mismatch")
 model, _ = fit_production_model(cal)
+from eval.track_c.tournament import _model_digest
+digest = _model_digest(model)
+if digest != {EXPECTED_MODEL_DIGEST_SHA256!r}:
+    raise SystemExit(f"model digest {{digest[:16]}}… mismatch")
 doc, _ = freeze_mapper_predictions(
     model, t32_clean_v1_workloads(), cohort="t32_clean_v1_sealed"
 )
