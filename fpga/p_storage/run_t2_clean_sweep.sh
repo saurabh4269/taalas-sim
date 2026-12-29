@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
-export TAALAS_WS=${TAALAS_WS:-/home/ubuntu/taalas-research}
+export TAALAS_WS=${TAALAS_WS:-/workspace/taalas-research}
 export YOSYS_NIX=${YOSYS_NIX:-$TAALAS_WS/yosys-nix}
 if [ -f "$ROOT/env/openxc7.sh" ]; then
   set +u

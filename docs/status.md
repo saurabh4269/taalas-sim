@@ -6,7 +6,19 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (`main` `1818a75`: audit [audit/2026-12-audit.md](audit/2026-12-audit.md); Track C tournament ADR-089, calibration ADR-096, mechanism ADR-094. Cloud full-chip Nexys **ADR-084** campaign **ADR-095** **stopped** — **4** memcap kills, last peak **29370512** KiB (**L-88**); no `chip.json`; archived route iter **5** overuse **22495** (**L-89**). Reduced-board BRAM vs INIT-S **other agent**. Box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (T16 consumer `t16_consumer_v1` **16/18** **measured_eda**; audit [audit/2026-12-audit.md](audit/2026-12-audit.md); Track C ADR-089/094/096; Nexys cloud campaign **ADR-095** **stopped** — **4** memcap kills (**L-88**). Box **unverified**; [fpga-flow.md](fpga-flow.md)).**
+
+## T16 consumer integration (`b0_q` 128×128, attempt `t16_consumer_v1`, seed 7)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`, `TAALAS_WS=/workspace/taalas-research`). Trained image from PR **#84** (`emit.py --image t16`); digest `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8`. Matched six-family OOC top through live `weight_unit_p` (MAC + activation streaming). Driver: `fpga/p_storage/run_t16_consumer_sweep.sh` (E06). Receipts: `results/p_storage_P{8,32,64}_{family}_s7_t16_consumer_v1.json`. Rollup: `results/t16_consumer_summary_s7.json`. **Simulated:** `eval/test_t16_consumer.py` — all five non-FREE families × P∈{8,32,64}, seed 7, II=1 (Verilator). Routed fmax is **nextpnr-timed** (100 MHz OOC), not board-measured. Useful MAC/s = fmax_MHz × 10⁶ × P at II=1. Δ`SLICE_LUTX` vs `t2_clean_v1` at same P/family (same consumer; depth 8×). `critical_path_breakdown.startpoint` on routed points names the OOC `probe` flop (**wrapper**), not isolated storage vs MAC cones. LOGIC at **P=8/P=32** failed `verify_ooc_datapath.py` (inferred `RAMB36` in LOGIC arm); **P=64** LOGIC routed. Tool wall/RSS **unverified**.
+
+| P | INIT-P | INIT-S | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 140.41 MHz, LUTX 4062 (Δ+2563) | 166.53, 2575 (Δ+1268) | **datapath_pruned** | 155.06, 2055 (Δ+845) | 227.48, 1114 (Δ+13) | 239.06, 1136 (Δ+14) |
+| 32 | 122.99, 7024 (Δ+2445) | 128.88, 5621 (Δ+1298) | **datapath_pruned** | 174.67, 4813 (Δ+827) | 185.84, 3920 (Δ+19) | 168.63, 3942 (Δ+20) |
+| 64 | 147.56, 11085 (Δ+2578) | 152.18, 9542 (Δ+1035) | 122.47, 10256 (Δ+1749) | 116.20, 8469 (Δ+654) | 116.10, 7656 (Δ+14) | 129.80, 7678 (Δ+15) |
+
+Cells: routed **nextpnr-timed** fmax; `SLICE_LUTX` and Δ vs `t2_clean_v1` at same P/family. MAC/s examples: P=8 BRAM **1.82×10⁹**; P=64 INIT-P **9.44×10⁹** (fmax×P×10⁶, II=1). FREE: `fit_eligible: false`. Box **unverified**.
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
