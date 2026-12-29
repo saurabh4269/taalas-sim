@@ -850,9 +850,9 @@ def _write_tournament_tables(report: dict[str, Any], out_dir: Path) -> None:
         med = stats.get("median_finite_regret")
         med_s = f"{med:.3f}" if med is not None else "---"
         fr = stats.get("feasible_recommendation_rate")
-        fr_s = f"{fr:.2%}" if fr is not None else "---"
+        fr_s = f"{fr * 100:.2f}\\%" if fr is not None else "---"
         ff = stats.get("false_feasible_rate")
-        ff_s = f"{ff:.2%}" if ff is not None else "---"
+        ff_s = f"{ff * 100:.2f}\\%" if ff is not None else "---"
         lines.append(
             f"\\texttt{{{name.replace('_', '\\_')}}} & {stats.get('n_workloads', 0)} & "
             f"{med_s} & {fr_s} & {ff_s} \\\\"
@@ -912,7 +912,7 @@ def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> 
         med = mp.get("median_finite_regret")
         med_s = f"{med:.3f}" if med is not None else "---"
         frac = doc.get("bram_preconsumed_fraction")
-        frac_s = f"{float(frac):.0%}" if frac is not None else "---"
+        frac_s = f"{round(float(frac) * 100)}\\%" if frac is not None else "---"
         beats = doc.get("mapper_beats_strongest_heuristic")
         best = doc.get("strongest_heuristic_by_median_bounded_loss") or "---"
         lines.append(
