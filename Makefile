@@ -78,6 +78,7 @@ test:
 	$(PYTHON) eval/test_weight_storage_p.py
 	$(PYTHON) eval/test_e04_streaming.py
 	$(PYTHON) eval/test_s0_images.py
+	$(PYTHON) eval/test_t16_consumer.py
 	$(PYTHON) eval/test_s0_oracle.py
 	$(PYTHON) eval/test_s0_mutations.py
 	$(PYTHON) eval/test_s0_vivado.py
