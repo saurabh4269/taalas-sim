@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (T32 unseal **ADR-101**: replay-checked freeze `ad7e0db…` at fit `ce734aa`, no T32 rows in fit; JSON commit after `d26ba41` receipts—blindness via `verify_t32_freeze_replay.py`; blind MAE **1305** LUT / **28.85** MHz, **59** scored rows; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (PR **#101** / **ADR-101**: T32 replay CI gate green at `4f33837` — freeze `ad7e0db…` at fit `ce734aa`, no T32 calibration rows; honesty: replay not timestamp prereg; blind MAE **1305** LUT / **28.85** MHz, **59** scored; [fpga-flow.md](fpga-flow.md)).**
 
 ## Open issues
 

@@ -590,4 +590,4 @@ After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze J
 
 ## 2026-12-29 — T32 replay CI hardening (PR #101)
 
-`verify_t32_freeze_replay.py`: fit anchor worktree supplies both `eval/` at `ce734aa` and pinned `results/` at that commit; isolated `PYTHONPATH` / single-thread BLAS. CI runs the gate immediately after venv install (before train smoke).
+`verify_t32_freeze_replay.py`: fit anchor worktree supplies both `eval/` at `ce734aa` and pinned `results/` at that commit; isolated `PYTHONPATH` / single-thread BLAS; asserts **64**-row calibration pool bytes hash and model digest before bundle check. CI runs the gate immediately after venv install (before train smoke). **CI green** at `4f33837` (7/7).
