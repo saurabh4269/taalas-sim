@@ -1,0 +1,413 @@
+{
+  "schema_version": "vivado_e12_crosscheck_v1",
+  "evidence_label": "measured_eda",
+  "measurement_kind": "vivado_postroute_sta",
+  "openxc7_timing_label": "nextpnr_timed",
+  "vivado_timing_label": "vivado_timed",
+  "implementation_seed": 7,
+  "comparisons": [
+    {
+      "image_id": "T2",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 8,
+      "openxc7": {
+        "slice_lutx": 1499,
+        "ff": 75,
+        "ramb36_equiv": 0,
+        "distributed_ram": 0,
+        "primitives": {
+          "INV": 373,
+          "LUT2": 18,
+          "LUT4": 276,
+          "CARRY4": 2,
+          "FDRE": 75,
+          "LUT3": 19,
+          "LUT5": 22,
+          "LUT6": 470,
+          "LUT6_2": 128,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 203.79,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 8,
+      "openxc7": {
+        "slice_lutx": 1307,
+        "ff": 75,
+        "ramb36_equiv": 0,
+        "distributed_ram": 0,
+        "primitives": {
+          "INV": 373,
+          "LUT2": 18,
+          "LUT4": 276,
+          "CARRY4": 2,
+          "FDRE": 75,
+          "LUT6": 534,
+          "LUT3": 19,
+          "LUT5": 22,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 208.42,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 8,
+      "openxc7": {
+        "slice_lutx": 1411,
+        "ff": 75,
+        "ramb36_equiv": 0,
+        "distributed_ram": 0,
+        "primitives": {
+          "INV": 373,
+          "LUT2": 22,
+          "LUT4": 284,
+          "CARRY4": 2,
+          "FDRE": 75,
+          "LUT3": 19,
+          "LUT5": 40,
+          "LUT6": 608,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 223.71,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "LUTRAM",
+      "read_parallelism_p": 8,
+      "openxc7": {
+        "slice_lutx": 1210,
+        "ff": 75,
+        "ramb36_equiv": 0,
+        "distributed_ram": 24,
+        "primitives": {
+          "INV": 372,
+          "LUT2": 18,
+          "LUT3": 3,
+          "LUT4": 276,
+          "LUT5": 22,
+          "LUT6": 366,
+          "FDRE": 75,
+          "CARRY4": 8,
+          "RAM64M": 24,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 222.12,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "BRAM",
+      "read_parallelism_p": 8,
+      "openxc7": {
+        "slice_lutx": 1101,
+        "ff": 75,
+        "ramb36_equiv": 1,
+        "distributed_ram": 0,
+        "primitives": {
+          "INV": 373,
+          "LUT2": 20,
+          "LUT3": 3,
+          "LUT4": 276,
+          "LUT5": 22,
+          "LUT6": 350,
+          "FDRE": 75,
+          "CARRY4": 8,
+          "RAMB18E1": 1,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 173.4,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 32,
+      "openxc7": {
+        "slice_lutx": 4579,
+        "ff": 267,
+        "ramb36_equiv": 0,
+        "distributed_ram": 0,
+        "primitives": {
+          "LUT3": 217,
+          "LUT6_2": 128,
+          "FDRE": 267,
+          "INV": 1377,
+          "LUT2": 22,
+          "LUT4": 1101,
+          "LUT5": 103,
+          "LUT6": 1436,
+          "CARRY4": 2,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 184.98,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 32,
+      "openxc7": {
+        "slice_lutx": 4323,
+        "ff": 267,
+        "ramb36_equiv": 0,
+        "distributed_ram": 0,
+        "primitives": {
+          "LUT6": 1564,
+          "FDRE": 267,
+          "INV": 1377,
+          "LUT2": 22,
+          "LUT4": 1101,
+          "CARRY4": 2,
+          "LUT3": 89,
+          "LUT5": 103,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 165.43,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 32,
+      "openxc7": {
+        "slice_lutx": 4323,
+        "ff": 267,
+        "ramb36_equiv": 0,
+        "distributed_ram": 0,
+        "primitives": {
+          "LUT6": 1564,
+          "FDRE": 267,
+          "INV": 1377,
+          "LUT2": 22,
+          "LUT4": 1101,
+          "CARRY4": 2,
+          "LUT3": 89,
+          "LUT5": 103,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 177.75,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "LUTRAM",
+      "read_parallelism_p": 32,
+      "openxc7": {
+        "slice_lutx": 3986,
+        "ff": 267,
+        "ramb36_equiv": 0,
+        "distributed_ram": 22,
+        "primitives": {
+          "INV": 1376,
+          "LUT2": 22,
+          "LUT4": 1101,
+          "CARRY4": 8,
+          "FDRE": 267,
+          "LUT3": 19,
+          "LUT5": 91,
+          "LUT6": 1232,
+          "RAM64M": 22,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 178.89,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T2",
+      "storage_realization": "BRAM",
+      "read_parallelism_p": 32,
+      "openxc7": {
+        "slice_lutx": 3901,
+        "ff": 267,
+        "ramb36_equiv": 1,
+        "distributed_ram": 0,
+        "primitives": {
+          "INV": 1377,
+          "LUT2": 24,
+          "LUT4": 1101,
+          "CARRY4": 8,
+          "FDRE": 267,
+          "LUT3": 19,
+          "LUT5": 91,
+          "LUT6": 1232,
+          "RAMB36E1": 1,
+          "BUFG": 1,
+          "IBUF": 3,
+          "OBUF": 8
+        },
+        "fmax_mhz": 180.86,
+        "fmax_label": "nextpnr_timed",
+        "label": "measured_eda"
+      },
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 8,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 8,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 8,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "LUTRAM",
+      "read_parallelism_p": 8,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "BRAM",
+      "read_parallelism_p": 8,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 32,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 32,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 32,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "LUTRAM",
+      "read_parallelism_p": 32,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    },
+    {
+      "image_id": "T16",
+      "storage_realization": "BRAM",
+      "read_parallelism_p": 32,
+      "openxc7": null,
+      "vivado": null,
+      "primitive_gate": "missing_data"
+    }
+  ],
+  "spearman_cohorts": [
+    {
+      "cohort": "T2_P8",
+      "spearman_lut": null,
+      "spearman_fmax": null,
+      "n_families": 5
+    },
+    {
+      "cohort": "T2_P32",
+      "spearman_lut": null,
+      "spearman_fmax": null,
+      "n_families": 5
+    },
+    {
+      "cohort": "T16_P8",
+      "spearman_lut": null,
+      "spearman_fmax": null,
+      "n_families": 5
+    },
+    {
+      "cohort": "T16_P32",
+      "spearman_lut": null,
+      "spearman_fmax": null,
+      "n_families": 5
+    }
+  ],
+  "vivado_runs_found": 0
+}
