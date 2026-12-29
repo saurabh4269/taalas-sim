@@ -16,6 +16,10 @@ fi
 
 kills=0
 [ -f "$NOHUP" ] && kills=$(grep -c 'run_memcap: tree RSS+swap' "$NOHUP" || true)
+if [ -f "$BUDGET" ]; then
+  doc_kills=$(python3 -c "import json;print(len(json.load(open('$BUDGET')).get('memcap_kills_measured_kib',[])))" 2>/dev/null || echo 0)
+  kills=$((kills + doc_kills))
+fi
 MAX_MEMCAP_KILLS=${CLOUD_NEXYS_MAX_MEMCAP_KILLS:-4}
 if [ "$kills" -ge "$MAX_MEMCAP_KILLS" ]; then
   msg "memcap kills=$kills >= $MAX_MEMCAP_KILLS (stop repeated OOM)"

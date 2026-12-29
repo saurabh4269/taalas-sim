@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (`main` `b73e252`: Track C mechanism ADR-094 + ridge fit ADR-085; PR #89). Cloud full-chip Nexys **ADR-084** (campaign **ADR-095**: 36 VM-h / **31 Dec 2026 23:59 IST**): **Yosys in flight** at **28 GiB** memcap (**L-88** kills `12601264`/`16807504`/`20984728` KiB); ephemeral route loss **L-89** (iter 5 overuse **22495** archive). Parallel reduced-board BRAM vs INIT-S **other agent**. Box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (`main` `b73e252`: Track C mechanism ADR-094 + ridge fit ADR-085; PR #89). Cloud full-chip Nexys **ADR-084** (campaign **ADR-095**: 36 VM-h / **31 Dec 2026 23:59 IST**): **Yosys stopped** (**ADR-095** repeated memcap OOM, 4 kills, last peak **29370512** KiB @ **28 GiB** cap; no `chip.json` on VM) (**L-88** kills `12601264`/`16807504`/`20984728` KiB); ephemeral route loss **L-89** (iter 5 overuse **22495** archive). Parallel reduced-board BRAM vs INIT-S **other agent**. Box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
