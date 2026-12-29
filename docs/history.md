@@ -412,9 +412,17 @@ Cloud agent on `cursor/pilot7-clean-seeds-9502` from `main` `e196bbb`: restored 
 
 Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: trained-image slices in `fpga/p_storage/memory.py` (`emit.py --image t2|t16`; T2 primary `b0_k` 16×128, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** from checkpoint decode — **measured_software**, not synthetic 0.33); `eval/s0_matrix.py` partition helpers; INIT gate uses image trit hex; driver `fpga/p_storage/run_t2_clean_sweep.sh`. **Measured_eda** (cloud openXC7, Yosys 0.72 Nix, `xc7a200tsbg484`, seed **7**, `CLK_NS=10`, attempt `t2_clean_v1`): **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json` — datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax on `u_unit.clk`; `fit_eligible=true` only for calibration widths P∈{8,32,64} (15 rows). Tool wall/RSS in receipts **unverified** (no `/usr/bin/time` on cloud VM). **Simulated:** `eval/test_s0_images.py`, existing receipt tests. Box **unverified**.
 
+## 2026-12-28 — Track C mechanism census, crossover figure, modeled reservations (ADR-094, L-130)
+
+Cloud agent on `cursor/fccm-track-c-mechanism-0329` from `main` `637e7df`: added `eval/track_c/mechanism.py` (physical rows, $DF_{\max}$ regime map, BRAM/SLICEM **modeled** reservation sweeps), crossover figure + mechanism/reservation LaTeX tables, `fpga/cloud_nexys_toolchain_install.sh`; regenerated `paper/track_c/generated/*` from **85** clean receipts (no box re-route — census already on receipts; `runs/fpga/` **unverified** absent). **Measured_eda:** block RAM minimizes $DF_{\max}$ at every P∈{4…64} on merged policy pool; **no** baseline crossover. **Simulated:** `eval/test_track_c.py` (10 cases).
+
 ## 2026-12-28 — Track C blind mapper tournament (ADR-089, L-105)
 
 Cloud agent on `cursor/track-c-tournament-76c8` from `main`: added `eval/track_c/tournament.py` (freeze `tournament_predictions_frozen.json` then score holdout), wired into `make track-c-pipeline` and `paper/track_c/main.tex` tournament tables. **Measured_eda** on **t2_clean_v1** holdout: **15** calibration + **10** blind receipts → **2** workloads (T2 P=4, P=16); λ=**0.1** ridge; mapper picks **bram** on both (oracle **bram**, regret **0**); **does not** strictly beat strongest heuristic (`always_bram`, tied median bounded loss **0**); feasible-recommendation rate **100%**, false-feasible **0%**; seed swing from **pilot7_clean_v1** replication applied to projected fmax feasibility. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.
+
+## 2026-12-29 — Tournament BRAM-budget and high-fmax scenarios (ADR-089 amend, L-131)
+
+Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b73e252` (ADR-094 mechanism) and extended tournament with nine scored scenarios (100/200/225 MHz × 0/25/50% modeled BRAM preconsume) on the same frozen prediction bundle. **Simulated:** `eval/test_track_c.py`. No box EDA.
 
 ## 2026-12-28 — Track C ridge fit on t2_clean_v1 + PILOT7 seed variance (ADR-085, L-87)
 

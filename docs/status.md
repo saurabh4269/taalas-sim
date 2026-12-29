@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (PILOT7 `pilot7_clean_v1` **66/66**; S0 **T2** `t2_clean_v1` **30/30** measured_eda nextpnr-timed; Track C tournament ADR-089: **2** holdout workloads P∈{4,16}, **10** receipts, mapper median regret **0** but **ties** `always_bram` — does **not** beat strongest heuristic; `make track-c-pipeline` includes tournament tables; box **unverified**).**
+**Last updated: 2026-12-29 (T2/PILOT7 clean cohorts **measured_eda**; Track C mechanism ADR-094 + blind tournament ADR-089 with BRAM-budget and 200/225 MHz scenario grid on frozen predictions; box **unverified**).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -58,6 +58,21 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 | 16 | holdout_width | 195.3 | 204.9 | 203.7 | 199.7 | 210.0 | 212.1 |
 | 32 | calibration | 185.0 | 165.4 | 177.8 | 178.9 | 180.9 | 173.6 |
 | 64 | calibration | 131.8 | 122.9 | 94.8 | 108.2 | 138.0 | 133.9 |
+
+## Track C mechanism census (`eval/track_c/mechanism.py`)
+
+Regenerated via `python3 -m eval.track_c.pipeline` on committed `pilot7_clean_v1` and `t2_clean_v1` receipts (**measured_eda** routed BEL fields; run trees under `runs/fpga/` are **not** in git — receipts hold census JSON; **no re-route** this pass). Outputs: `paper/track_c/generated/mechanism_rows_*.json`, `crossover_regime_*.json`, `table_mechanism_summary.tex`, `table_reservation_policy.tex`, figure `paper/track_c/generated/figures/track_c_crossover_regime.png`.
+
+| Finding | Label | Detail |
+|---|---|---|
+| $DF_{\max}$ winner (25 policy rows, P∈{4…64}) | measured_eda | **Block RAM (`bram`)** at every P on T2+PILOT7 blind/calibration merge; **no** baseline width crossover |
+| INIT vs BRAM LUT occupancy at P=32 | measured_eda | Example: INIT-P **3.40%** vs BRAM **1.60%** occupied LUT positions (`physical_lut_fraction_pct` on T2 seed 7) |
+| BRAM fragmentation | measured_eda | Macro OOC uses **RAMB18-only** (`ramb18_fragmented`) at most widths; P=32 BRAM can bind **RAMB36E1** |
+| SLICEM / LUTRAM | measured_eda | `dist` arms show **24×** (P=8) / **22×** distributed RAM cells; `slicem_demand_proxy` from BEL/Yosys |
+| Mux depth / fanout | projected / unverified | Mux proxy from Yosys `LUT2–LUT5`/`MUXF*` inventory; **max fanout unverified** (nextpnr `--write` JSON has no net sink lists) |
+| Reservations 50%/90% BRAM or SLICEM | projected | **Modeled budgets** on measured occupancy — winners unchanged vs baseline on this cohort; Vivado pblocks **unverified** |
+
+Cloud toolchain shim: `fpga/cloud_nexys_toolchain_install.sh` → `fpga/restore_box_toolchain.sh`.
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 

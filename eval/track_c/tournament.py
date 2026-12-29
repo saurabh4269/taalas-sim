@@ -9,6 +9,7 @@ import math
 import subprocess
 import statistics
 from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
@@ -45,6 +46,61 @@ DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
 SELECT_FAMILIES = FAMILY_ORDER  # FREE diagnostic-only (S0)
 TARGET_MHZ = float(TRACK_C_CLOCK["target_mhz"])
 CLEAN_COHORT_RE = ("t2_clean_v1", "t16_clean_v1", "t32_clean_v1")
+
+BRAM_PRECONSUME_FRACTIONS = (0.0, 0.25, 0.5)
+FMAX_TARGETS_MHZ = (100.0, 200.0, 225.0)
+
+
+@dataclass(frozen=True)
+class TournamentScenario:
+    scenario_id: str
+    target_mhz: float
+    bram_preconsumed_fraction: float
+    description: str
+
+
+def tournament_scenarios() -> tuple[TournamentScenario, ...]:
+    """Modeled BRAM preconsume (other logic) + fmax target; scoring uses measured_eda holdout."""
+    rows: list[TournamentScenario] = []
+    for target in FMAX_TARGETS_MHZ:
+        for frac in BRAM_PRECONSUME_FRACTIONS:
+            pct = int(round(frac * 100))
+            sid = f"target_{int(target)}mhz_bram_pre_{pct}pct"
+            rows.append(
+                TournamentScenario(
+                    scenario_id=sid,
+                    target_mhz=target,
+                    bram_preconsumed_fraction=frac,
+                    description=(
+                        f"DF_max under {frac:.0%} BRAM preconsumed by other logic, "
+                        f"fmax>={target:.0f} MHz (conservative seed swing on projected picks)"
+                    ),
+                )
+            )
+    return tuple(rows)
+
+
+def baseline_scenario() -> TournamentScenario:
+    return tournament_scenarios()[0]
+
+
+def bram_weight_budget_equiv(preconsumed_fraction: float) -> float:
+    return max(0.0, (1.0 - preconsumed_fraction) * DEVICE_RAMB36)
+
+
+def scenario_df_max(
+    lutx: float,
+    ramb_eq: float,
+    ffx: float,
+    *,
+    bram_preconsumed_fraction: float,
+) -> float:
+    reserved = bram_preconsumed_fraction * DEVICE_RAMB36
+    return max(
+        lutx / DEVICE_LUT_POSITIONS,
+        (ramb_eq + reserved) / DEVICE_RAMB36,
+        ffx / DEVICE_FF,
+    )
 
 PolicyFn = Callable[
     [str, int, int, dict[tuple[str, int, str], dict[str, Any]], dict[str, Any]],
@@ -284,6 +340,40 @@ def measured_feasible(row: dict[str, Any], *, target_mhz: float) -> bool:
     return fmax >= target_mhz
 
 
+def measured_feasible_scenario(row: dict[str, Any], scenario: TournamentScenario) -> bool:
+    if not measured_feasible(row, target_mhz=scenario.target_mhz):
+        return False
+    budget = bram_weight_budget_equiv(scenario.bram_preconsumed_fraction)
+    return float(row.get("ramb36_equiv") or 0) <= budget + 1e-6
+
+
+def predicted_feasible_scenario(
+    row: dict[str, Any],
+    scenario: TournamentScenario,
+    *,
+    seed_swing_mhz: float,
+) -> bool:
+    fmax = row.get("routed_fmax_mhz")
+    if fmax is not None:
+        if not predicted_feasible(
+            row,
+            target_mhz=scenario.target_mhz,
+            seed_swing_mhz=seed_swing_mhz,
+        ):
+            return False
+    budget = bram_weight_budget_equiv(scenario.bram_preconsumed_fraction)
+    return float(row.get("ramb36_equiv") or 0) <= budget + 1e-6
+
+
+def df_max_for_scenario(row: dict[str, Any], scenario: TournamentScenario) -> float:
+    return scenario_df_max(
+        float(row.get("slice_lutx") or 0),
+        float(row.get("ramb36_equiv") or 0),
+        float(row.get("slice_ffx") or 0),
+        bram_preconsumed_fraction=scenario.bram_preconsumed_fraction,
+    )
+
+
 def _tie_pick(candidates: list[tuple[str, float]]) -> str:
     candidates.sort(key=lambda t: (t[1], SELECT_FAMILIES.index(t[0])))
     return candidates[0][0]
@@ -313,11 +403,20 @@ def policy_minimum_wasted_bits(
     frozen: dict[tuple[str, int, str], dict[str, Any]],
     ctx: dict[str, Any],
 ) -> tuple[str | None, str, dict[str, Any]]:
+    scenario: TournamentScenario = ctx["scenario"]
+    swing = float(ctx.get("seed_swing_by_p", {}).get(p, 0.0))
     useful = _useful_bits(n_trits)
     cands: list[tuple[str, int]] = []
     for fam in SELECT_FAMILIES:
+        prow = frozen.get((image, p, fam))
+        if prow and not predicted_feasible_scenario(prow, scenario, seed_swing_mhz=swing):
+            continue
         alloc = _allocated_bits(fam, p, n_trits=n_trits)
         cands.append((fam, alloc - useful))
+    if not cands:
+        for fam in SELECT_FAMILIES:
+            alloc = _allocated_bits(fam, p, n_trits=n_trits)
+            cands.append((fam, alloc - useful))
     cands.sort(key=lambda t: (t[1], SELECT_FAMILIES.index(t[0])))
     fam = cands[0][0]
     row = frozen.get((image, p, fam)) or structural_resource_row(image, p, fam, macro_trits=n_trits)
@@ -331,15 +430,29 @@ def policy_uncalibrated_structural(
     frozen: dict[tuple[str, int, str], dict[str, Any]],
     ctx: dict[str, Any],
 ) -> tuple[str | None, str, dict[str, Any]]:
+    scenario: TournamentScenario = ctx["scenario"]
+    swing = float(ctx.get("seed_swing_by_p", {}).get(p, 0.0))
     pool: list[tuple[str, float]] = []
     for fam in SELECT_FAMILIES:
-        row = structural_resource_row(image, p, fam, macro_trits=n_trits)
-        infeas = row["structural"].get("capacity_infeasible") or []
+        srow = structural_resource_row(image, p, fam, macro_trits=n_trits)
+        infeas = srow["structural"].get("capacity_infeasible") or []
         if infeas:
             continue
-        pool.append((fam, row["df_max"]))
+        prow = frozen.get((image, p, fam))
+        if prow and not predicted_feasible_scenario(prow, scenario, seed_swing_mhz=swing):
+            continue
+        pool.append((fam, df_max_for_scenario(srow, scenario)))
     if not pool:
-        pool = [(fam, structural_resource_row(image, p, fam, macro_trits=n_trits)["df_max"]) for fam in SELECT_FAMILIES]
+        pool = [
+            (
+                fam,
+                df_max_for_scenario(
+                    structural_resource_row(image, p, fam, macro_trits=n_trits),
+                    scenario,
+                ),
+            )
+            for fam in SELECT_FAMILIES
+        ]
     fam = _tie_pick(pool)
     row = structural_resource_row(image, p, fam, macro_trits=n_trits)
     return fam, "projected", row
@@ -352,19 +465,19 @@ def policy_mapper_calibrated(
     frozen: dict[tuple[str, int, str], dict[str, Any]],
     ctx: dict[str, Any],
 ) -> tuple[str | None, str, dict[str, Any]]:
-    target = float(ctx.get("target_mhz") or TARGET_MHZ)
+    scenario: TournamentScenario = ctx["scenario"]
     swing = float(ctx.get("seed_swing_by_p", {}).get(p, 0.0))
     feasible: list[tuple[str, float]] = []
     for fam in SELECT_FAMILIES:
         row = frozen.get((image, p, fam))
         if not row:
             continue
-        if predicted_feasible(row, target_mhz=target, seed_swing_mhz=swing):
-            feasible.append((fam, row["df_max"]))
+        if predicted_feasible_scenario(row, scenario, seed_swing_mhz=swing):
+            feasible.append((fam, df_max_for_scenario(row, scenario)))
     pool = feasible
     if not pool:
         pool = [
-            (fam, frozen[(image, p, fam)]["df_max"])
+            (fam, df_max_for_scenario(frozen[(image, p, fam)], scenario))
             for fam in SELECT_FAMILIES
             if (image, p, fam) in frozen
         ]
@@ -437,6 +550,176 @@ def _regret(chosen_df: float, oracle_df: float) -> float | None:
     return (chosen_df - oracle_df) / oracle_df
 
 
+def _strongest_heuristic(policy_summary: dict[str, Any]) -> tuple[str | None, float]:
+    heuristic_names = [
+        n
+        for n in POLICIES
+        if n not in ("mapper_calibrated", "uncalibrated_structural")
+    ]
+    best_heuristic = None
+    best_median = math.inf
+    for hn in heuristic_names:
+        med = policy_summary[hn].get("median_bounded_loss")
+        if med is not None and med < best_median:
+            best_median = med
+            best_heuristic = hn
+    return best_heuristic, best_median
+
+
+def _policy_stats_for_scenario(
+    workload_decisions: list[dict[str, Any]],
+    *,
+    holdout_nonempty: bool,
+) -> dict[str, Any]:
+    def _policy_stats(name: str) -> dict[str, Any]:
+        regrets = [
+            e["policies"][name]["regret_total"]
+            for e in workload_decisions
+            if e["policies"][name]["regret_total"] is not None
+        ]
+        finite = [r for r in regrets if math.isfinite(r)]
+        losses = [
+            e["policies"][name]["bounded_loss"]
+            for e in workload_decisions
+            if e["policies"][name]["bounded_loss"] is not None
+        ]
+        evaluable = [e for e in workload_decisions if e.get("oracle_family")]
+        feasible_rec = sum(
+            1
+            for e in evaluable
+            if e["policies"][name]["choice"]
+            and e["policies"][name]["measured_feasible"]
+        )
+        false_pos = sum(1 for e in workload_decisions if e["policies"][name]["false_feasible"])
+        return {
+            "n_workloads": len(workload_decisions),
+            "n_evaluable_oracle": len(evaluable),
+            "median_finite_regret": statistics.median(finite) if finite else None,
+            "mean_finite_regret": statistics.fmean(finite) if finite else None,
+            "worst_finite_regret": max(finite) if finite else None,
+            "finite_regret_values": finite,
+            "median_bounded_loss": statistics.median(losses) if losses else None,
+            "feasible_recommendation_rate": (
+                feasible_rec / len(evaluable) if evaluable else None
+            ),
+            "false_feasible_rate": false_pos / len(workload_decisions) if workload_decisions else None,
+            "label": "measured_eda" if holdout_nonempty else "unverified",
+        }
+
+    return {name: _policy_stats(name) for name in POLICIES}
+
+
+def score_tournament_scenario(
+    *,
+    workloads: dict[str, dict[str, Any]],
+    measured: dict[tuple[str, int, str], dict[str, Any]],
+    frozen_map: dict[tuple[str, int, str], dict[str, Any]],
+    scenario: TournamentScenario,
+    swing_by_p: dict[int, float],
+    holdout_nonempty: bool,
+) -> dict[str, Any]:
+    workload_decisions: list[dict[str, Any]] = []
+    ctx = {
+        "scenario": scenario,
+        "target_mhz": scenario.target_mhz,
+        "seed_swing_by_p": swing_by_p,
+    }
+
+    for wk, meta in sorted(workloads.items()):
+        image = str(meta["image_id"])
+        p = int(meta["read_parallelism_p"])
+        n_trits = int(meta["macro_trits"])
+
+        oracle_pool: list[tuple[str, float]] = []
+        for fam in SELECT_FAMILIES:
+            mrow = measured.get((image, p, fam))
+            if not mrow:
+                continue
+            if measured_feasible_scenario(mrow, scenario):
+                oracle_pool.append((fam, df_max_for_scenario(mrow, scenario)))
+        oracle_family = _tie_pick(oracle_pool) if oracle_pool else None
+        oracle_df = min((df for _f, df in oracle_pool), default=None)
+
+        entry: dict[str, Any] = {
+            "workload_key": wk,
+            "image_id": image,
+            "read_parallelism_p": p,
+            "macro_trits": n_trits,
+            "scenario_id": scenario.scenario_id,
+            "oracle_family": oracle_family,
+            "oracle_df_max": oracle_df,
+            "oracle_label": "measured_eda",
+            "families_observed": sum(1 for fam in SELECT_FAMILIES if (image, p, fam) in measured),
+            "policies": {},
+        }
+
+        for pname, fn in POLICIES.items():
+            choice, label, _prow = fn(image, p, n_trits, frozen_map, ctx)
+            mrow = measured.get((image, p, choice)) if choice else None
+            pred_row = frozen_map.get((image, p, choice)) if choice else None
+            swing = float(swing_by_p.get(p, 0.0))
+            meas_feas = measured_feasible_scenario(mrow, scenario) if mrow else False
+            pred_feas = (
+                predicted_feasible_scenario(pred_row, scenario, seed_swing_mhz=swing)
+                if pred_row
+                else None
+            )
+            chosen_df = df_max_for_scenario(mrow, scenario) if mrow else None
+            reg = (
+                _regret(chosen_df, oracle_df)
+                if (mrow and oracle_df is not None and meas_feas and chosen_df is not None)
+                else None
+            )
+            false_feasible = bool(choice and pred_feas and mrow and not meas_feas)
+            abstained = choice is None
+            infeasible_rec = bool(choice and mrow and not meas_feas)
+            bounded_loss = (
+                1.0
+                if abstained and oracle_pool
+                else (1.0 if infeasible_rec else (min(1.0, reg) if reg is not None else None))
+            )
+            entry["policies"][pname] = {
+                "choice": choice,
+                "choice_label": label,
+                "measured_df_max": chosen_df,
+                "measured_feasible": meas_feas,
+                "predicted_feasible": pred_feas,
+                "false_feasible": false_feasible,
+                "regret_total": reg,
+                "bounded_loss": bounded_loss,
+            }
+
+        workload_decisions.append(entry)
+
+    policy_summary = _policy_stats_for_scenario(
+        workload_decisions, holdout_nonempty=holdout_nonempty
+    )
+    best_heuristic, best_median = _strongest_heuristic(policy_summary)
+    mapper_med = policy_summary["mapper_calibrated"].get("median_bounded_loss")
+    mapper_beats = (
+        mapper_med is not None
+        and best_heuristic is not None
+        and mapper_med < best_median - 1e-12
+    )
+    return {
+        "scenario_id": scenario.scenario_id,
+        "target_mhz": scenario.target_mhz,
+        "bram_preconsumed_fraction": scenario.bram_preconsumed_fraction,
+        "description": scenario.description,
+        "policy_summary": policy_summary,
+        "mapper_beats_strongest_heuristic": mapper_beats,
+        "strongest_heuristic_by_median_bounded_loss": best_heuristic,
+        "workloads": workload_decisions,
+        "honesty": {
+            "mapper_vs_heuristic": (
+                "mapper_calibrated beats strongest uniform/min-wasted heuristic on median bounded loss"
+                if mapper_beats
+                else "mapper_calibrated does NOT beat strongest heuristic on median bounded loss"
+            ),
+        },
+    }
+
+
 def run_tournament(
     *,
     results_dir: Path | None = None,
@@ -485,133 +768,19 @@ def run_tournament(
     ]
     freeze_doc, frozen_map = freeze_mapper_predictions(model, holdout_triples)
 
-    ctx = {"target_mhz": TARGET_MHZ, "seed_swing_by_p": swing_by_p}
-    policy_rows: list[dict[str, Any]] = []
-    workload_decisions: list[dict[str, Any]] = []
-
-    for wk, meta in sorted(workloads.items()):
-        image = str(meta["image_id"])
-        p = int(meta["read_parallelism_p"])
-        n_trits = int(meta["macro_trits"])
-
-        oracle_pool = []
-        for fam in SELECT_FAMILIES:
-            mrow = measured.get((image, p, fam))
-            if not mrow:
-                continue
-            if measured_feasible(mrow, target_mhz=TARGET_MHZ):
-                oracle_pool.append((fam, mrow["df_max"]))
-        oracle_family = _tie_pick(oracle_pool) if oracle_pool else None
-        oracle_df = (
-            min(df for _f, df in oracle_pool)
-            if oracle_pool
-            else None
+    scenario_results: dict[str, Any] = {}
+    for scenario in tournament_scenarios():
+        scenario_results[scenario.scenario_id] = score_tournament_scenario(
+            workloads=workloads,
+            measured=measured,
+            frozen_map=frozen_map,
+            scenario=scenario,
+            swing_by_p=swing_by_p,
+            holdout_nonempty=bool(holdout),
         )
 
-        entry: dict[str, Any] = {
-            "workload_key": wk,
-            "image_id": image,
-            "read_parallelism_p": p,
-            "macro_trits": n_trits,
-            "oracle_family": oracle_family,
-            "oracle_df_max": oracle_df,
-            "oracle_label": "measured_eda",
-            "families_observed": sum(1 for fam in SELECT_FAMILIES if (image, p, fam) in measured),
-            "policies": {},
-        }
-
-        for pname, fn in POLICIES.items():
-            choice, label, _prow = fn(image, p, n_trits, frozen_map, ctx)
-            mrow = measured.get((image, p, choice)) if choice else None
-            pred_row = frozen_map.get((image, p, choice)) if choice else None
-            meas_feas = measured_feasible(mrow, target_mhz=TARGET_MHZ) if mrow else False
-            pred_feas = (
-                predicted_feasible(
-                    pred_row,
-                    target_mhz=TARGET_MHZ,
-                    seed_swing_mhz=float(swing_by_p.get(p, 0.0)),
-                )
-                if pred_row and pred_row.get("routed_fmax_mhz") is not None
-                else None
-            )
-            chosen_df = mrow["df_max"] if mrow else None
-            reg = _regret(chosen_df, oracle_df) if (mrow and oracle_df is not None and meas_feas) else None
-            false_feasible = bool(choice and pred_feas and mrow and not meas_feas)
-            abstained = choice is None
-            infeasible_rec = bool(choice and mrow and not meas_feas)
-            bounded_loss = (
-                1.0
-                if abstained and oracle_pool
-                else (1.0 if infeasible_rec else (min(1.0, reg) if reg is not None else None))
-            )
-            entry["policies"][pname] = {
-                "choice": choice,
-                "choice_label": label,
-                "measured_df_max": chosen_df,
-                "measured_feasible": meas_feas,
-                "predicted_feasible": pred_feas,
-                "false_feasible": false_feasible,
-                "regret_total": reg,
-                "bounded_loss": bounded_loss,
-            }
-
-        workload_decisions.append(entry)
-
-    def _policy_stats(name: str) -> dict[str, Any]:
-        regrets = [
-            e["policies"][name]["regret_total"]
-            for e in workload_decisions
-            if e["policies"][name]["regret_total"] is not None
-        ]
-        finite = [r for r in regrets if math.isfinite(r)]
-        losses = [
-            e["policies"][name]["bounded_loss"]
-            for e in workload_decisions
-            if e["policies"][name]["bounded_loss"] is not None
-        ]
-        evaluable = [e for e in workload_decisions if e.get("oracle_family")]
-        feasible_rec = sum(
-            1
-            for e in evaluable
-            if e["policies"][name]["choice"]
-            and e["policies"][name]["measured_feasible"]
-        )
-        false_pos = sum(1 for e in workload_decisions if e["policies"][name]["false_feasible"])
-        return {
-            "n_workloads": len(workload_decisions),
-            "n_evaluable_oracle": len(evaluable),
-            "median_finite_regret": statistics.median(finite) if finite else None,
-            "mean_finite_regret": statistics.fmean(finite) if finite else None,
-            "worst_finite_regret": max(finite) if finite else None,
-            "finite_regret_values": finite,
-            "median_bounded_loss": statistics.median(losses) if losses else None,
-            "feasible_recommendation_rate": (
-                feasible_rec / len(evaluable) if evaluable else None
-            ),
-            "false_feasible_rate": false_pos / len(workload_decisions) if workload_decisions else None,
-            "label": "measured_eda" if holdout else "unverified",
-        }
-
-    policy_summary = {name: _policy_stats(name) for name in POLICIES}
-
-    heuristic_names = [
-        n
-        for n in POLICIES
-        if n not in ("mapper_calibrated", "uncalibrated_structural")
-    ]
-    best_heuristic = None
-    best_median = math.inf
-    for hn in heuristic_names:
-        med = policy_summary[hn].get("median_bounded_loss")
-        if med is not None and med < best_median:
-            best_median = med
-            best_heuristic = hn
-    mapper_med = policy_summary["mapper_calibrated"].get("median_bounded_loss")
-    mapper_beats = (
-        mapper_med is not None
-        and best_heuristic is not None
-        and mapper_med < best_median - 1e-12
-    )
+    baseline = baseline_scenario()
+    baseline_doc = scenario_results[baseline.scenario_id]
 
     report = {
         "status": "scored",
@@ -619,24 +788,30 @@ def run_tournament(
         "git_head": freeze_doc["git_head"],
         "model_digest_sha256": freeze_doc["model_digest_sha256"],
         "bundle_sha256": freeze_doc["bundle_sha256"],
-        "target_mhz": TARGET_MHZ,
+        "baseline_scenario_id": baseline.scenario_id,
+        "scenario_ids": [s.scenario_id for s in tournament_scenarios()],
         "seed_swing_by_p_mhz": swing_by_p,
         "calibration_receipt_count": len(calibration),
         "holdout_receipt_count": len(holdout),
-        "independent_workload_count": len(workload_decisions),
+        "independent_workload_count": len(workloads),
         "holdout_families": list(SELECT_FAMILIES),
-        "policy_summary": policy_summary,
-        "mapper_beats_strongest_heuristic": mapper_beats,
-        "strongest_heuristic_by_median_bounded_loss": best_heuristic,
-        "workloads": workload_decisions,
+        "scenarios": scenario_results,
+        "policy_summary": baseline_doc["policy_summary"],
+        "mapper_beats_strongest_heuristic": baseline_doc["mapper_beats_strongest_heuristic"],
+        "strongest_heuristic_by_median_bounded_loss": baseline_doc[
+            "strongest_heuristic_by_median_bounded_loss"
+        ],
+        "workloads": baseline_doc["workloads"],
         "honesty": {
             "measured_eda_scoring": True,
             "frozen_predictions_before_scoring": True,
-            "mapper_vs_heuristic": (
-                "mapper_calibrated beats strongest uniform/min-wasted heuristic on median bounded loss"
-                if mapper_beats
-                else "mapper_calibrated does NOT beat strongest heuristic on median bounded loss"
-            ),
+            "bram_preconsume_modeled": True,
+            "baseline": baseline_doc["honesty"],
+            "per_scenario_mapper_beats": {
+                sid: doc["mapper_beats_strongest_heuristic"]
+                for sid, doc in scenario_results.items()
+            },
+            "mapper_vs_heuristic": baseline_doc["honesty"]["mapper_vs_heuristic"],
         },
     }
 
@@ -646,6 +821,7 @@ def run_tournament(
     report_path.write_text(json.dumps(report, indent=2) + "\n")
 
     _write_tournament_tables(report, out_dir)
+    _write_tournament_scenarios_table(report, out_dir)
     _write_regret_cdf(report, out_dir / "figures" / "track_c_regret_cdf.png")
 
     def _rel(p: Path) -> str:
@@ -720,6 +896,32 @@ def _write_tournament_tables(report: dict[str, Any], out_dir: Path) -> None:
     cmp_lines.append("\\bottomrule")
     cmp_lines.append("\\end{tabular}")
     (out_dir / "table_tournament_vs_heuristic.tex").write_text("\n".join(cmp_lines) + "\n")
+
+
+def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> None:
+    lines = [
+        "% auto-generated; measured_eda holdout; modeled BRAM preconsume + fmax targets",
+        "\\begin{tabular}{@{}l r r l l@{}}",
+        "\\toprule",
+        "Scenario & $f_{\\mathrm{target}}$ (MHz) & BRAM pre & Mapper regret & Mapper beats best? \\\\",
+        "\\midrule",
+    ]
+    for sid in report.get("scenario_ids") or []:
+        doc = (report.get("scenarios") or {}).get(sid) or {}
+        mp = doc.get("policy_summary", {}).get("mapper_calibrated", {})
+        med = mp.get("median_finite_regret")
+        med_s = f"{med:.3f}" if med is not None else "---"
+        frac = doc.get("bram_preconsumed_fraction")
+        frac_s = f"{float(frac):.0%}" if frac is not None else "---"
+        beats = doc.get("mapper_beats_strongest_heuristic")
+        best = doc.get("strongest_heuristic_by_median_bounded_loss") or "---"
+        lines.append(
+            f"\\texttt{{{sid.replace('_', '\\_')}}} & {int(doc.get('target_mhz') or 0)} & "
+            f"{frac_s} & {med_s} & {beats} (vs \\texttt{{{str(best).replace('_', '\\_')}}}) \\\\"
+        )
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    (out_dir / "table_tournament_scenarios.tex").write_text("\n".join(lines) + "\n")
 
 
 def _write_regret_cdf(report: dict[str, Any], dest: Path) -> None:
