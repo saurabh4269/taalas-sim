@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (PR **#86** draft + audit [audit/2026-12-audit.md](audit/2026-12-audit.md); T2 **29/30** @ 100 MHz OOC (`timing_miss` P64 logic); ridge **14** cal rows; blind tournament (PR **#87**): **always\_bram** beats mapper in **9** modeled scenarios; mapper median finite regret **16.5%** @ 200 MHz / 0\% BRAM scenario (always\_bram **0**); box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (PR **#86** long-paper draft; S0 **T16** `t16_clean_v1` **30/30** measured\_eda nextpnr-timed on main—**follow-up** manuscript fold pending; T2 **29/30** @ 100 MHz OOC; **14** cal rows; tournament: **always\_bram** wins **9** scenarios, mapper **16.5%** regret @ 200 MHz / 0\% BRAM; Nexys cloud **stopped** ADR-095; box **unverified**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -59,6 +59,18 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 | 32 | calibration | 185.0 | 165.4 | 177.8 | 178.9 | 180.9 | 173.6 |
 | 64 | calibration | 131.8 | 122.9 | 94.8 | 108.2 | 138.0 | 133.9 |
 
+## T16 openXC7 OOC sweep (implementation seed 7, attempt `t16_clean_v1`)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6229599ae149f43c8dfa43235cd26`, Yosys **0.72** Nix, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=2 fpga/p_storage/run_t16_clean_sweep.sh`. Image: **T16** primary `b0_q` 128×128, N=16 384, `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` (**measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json`. All **30** routed with `wire_overuse=0`, datapath + INIT gates, ADR-079 census, ADR-080 RAM primitives on `bram`/`dist`. Every row `partition=holdout_size`, `fit_eligible=false` (blind size extrapolation). Routed fmax is **nextpnr-timed** (100 MHz OOC), not board-measured. FREE routes, excluded from Track C blind pools. First receipt 2026-12-29T00:13:17Z → last 2026-12-29T02:09:16Z (**~1.93 h** wall on cloud VM, overlapping `PARALLEL_JOBS=2`; per-step `/usr/bin/time` **unverified**). Track C ridge blind on **25** non-FREE holdout rows — [history.md](history.md) 2026-12-29; `paper/track_c/generated/t16_holdout_size_blind.json`.
+
+| P | INIT-P fmax | INIT-S fmax | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 130.2 MHz | 154.4 MHz | 143.3 | 162.5 | 213.8 | 255.8 |
+| 8 | 140.4 | 166.5 | 137.9 | 155.1 | 227.5 | 239.1 |
+| 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
+| 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
+| 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
 ## Track C mechanism census (`eval/track_c/mechanism.py`)
 
 Regenerated via `python3 -m eval.track_c.pipeline` on committed `pilot7_clean_v1` and `t2_clean_v1` receipts (**measured_eda** routed BEL fields; run trees under `runs/fpga/` are **not** in git — receipts hold census JSON; **no re-route** this pass). Outputs: `paper/track_c/generated/mechanism_rows_*.json`, `crossover_regime_*.json`, `table_mechanism_summary.tex`, `table_reservation_policy.tex`, figure `paper/track_c/generated/figures/track_c_crossover_regime.png`.
@@ -72,7 +84,7 @@ Regenerated via `python3 -m eval.track_c.pipeline` on committed `pilot7_clean_v1
 | Mux depth / fanout | projected / unverified | Mux proxy from Yosys `LUT2–LUT5`/`MUXF*` inventory; **max fanout unverified** (nextpnr `--write` JSON has no net sink lists) |
 | Reservations 50%/90% BRAM or SLICEM | projected | **Modeled budgets** on measured occupancy — winners unchanged vs baseline on this cohort; Vivado pblocks **unverified** |
 
-Cloud toolchain shim: `fpga/cloud_nexys_toolchain_install.sh` → `fpga/restore_box_toolchain.sh`.
+Cloud toolchain shim: `fpga/cloud_nexys_toolchain_install.sh` (see ADR-094).
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 

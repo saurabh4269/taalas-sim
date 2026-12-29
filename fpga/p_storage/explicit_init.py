@@ -232,6 +232,32 @@ def emit_logic_inferred_sv(coeffs: list[int], p: int, n_trits: int, *, depth_lab
     words = pack_words(coeffs, p)
     width = 2 * p
     hexw = (width + 3) // 4
+    # Large images (T16): Yosys maps giant case ROMs to block RAM; use readmemh + rom_style logic.
+    if n_trits > 2048:
+        hex_path = f"fpga/gen/p_storage/weight_words_P{p}.hex"
+        lines = [
+            "`default_nettype none",
+            f"// LOGIC (logic_inferred): readmemh ROM, P={p}, Dw={dw} (image N={n_trits}).",
+            "module weight_logic_inferred_p #(",
+            "  parameter int P = 1,",
+            f"  parameter int {depth_label} = {n_trits},",
+            f"  parameter int ADDR_W = {aw}",
+            ") (",
+            "  input  wire             clk,",
+            "  input  wire [ADDR_W-1:0] word_addr,",
+            "  output logic [2*P-1:0] trit_pack",
+            ");",
+            f"  (* rom_style = \"logic\" *) logic [{width - 1}:0] rom [0:{dw - 1}];",
+            "  initial begin",
+            f"    $readmemh(\"{hex_path}\", rom);",
+            "  end",
+            "  always_ff @(posedge clk)",
+            "    trit_pack <= rom[word_addr];",
+            "endmodule",
+            "`default_nettype wire",
+            "",
+        ]
+        return "\n".join(lines)
     case_lines = [
         f"        {aw}'d{wi}: word = {width}'h{w:0{hexw}x};" for wi, w in enumerate(words)
     ]

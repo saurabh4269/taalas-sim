@@ -18,6 +18,7 @@ PARTITIONS = (
     "development",
     "calibration",
     "holdout_width",
+    "holdout_size",
     "holdout_depth",
     "holdout_large_depth",
     "holdout_image",
