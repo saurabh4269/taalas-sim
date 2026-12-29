@@ -53,7 +53,7 @@ PY
 rc=$?
 case $rc in
   0) exit 0 ;;
-  1) msg "budget/deadline (ADR-085)"; exit 1 ;;
+  1) msg "budget/deadline (ADR-095)"; exit 1 ;;
   2) msg "route stagnation"; exit 2 ;;
   *) msg "checker failed rc=$rc"; exit "$rc" ;;
 esac

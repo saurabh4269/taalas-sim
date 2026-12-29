@@ -87,23 +87,125 @@ def mapper_policy_tex(rows: list[dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def blind_error_tex(blind_report: dict[str, Any] | None) -> str:
+    if not blind_report or not blind_report.get("by_storage_family"):
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r r@{}}\n\\toprule\n"
+            "Family & $|\\Delta$ LUT$|$ MAE & $|\\Delta$ Fmax$|$ MAE (MHz) \\\\\n"
+            "\\midrule\n--- & --- & --- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; evidence: projected blind holdout on measured_eda receipts",
+        "\\begin{tabular}{@{}l r r r@{}}",
+        "\\toprule",
+        "Family & $n$ & LUT MAE & Fmax MAE (MHz) \\\\",
+        "\\midrule",
+    ]
+    for fam, stats in sorted(blind_report["by_storage_family"].items()):
+        lines.append(
+            f"{_tex_escape(fam)} & {stats['n']} & "
+            f"{stats['slice_lutx_mae']:.1f} & {stats['routed_fmax_mhz_mae']:.2f} \\\\"
+        )
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
+def mechanism_summary_tex(aggregates: list[dict[str, Any]]) -> str:
+    if not aggregates:
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}r l r r r l@{}}\n\\toprule\n"
+            "$P$ & Family & LUT pos.\\ \\% & RAMB36 eq. & Fmax & Mechanism \\\\\n"
+            "\\midrule\n--- & --- & --- & --- & --- & --- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; evidence: measured_eda (routed BEL census); "
+        "mux depth and fanout proxies labeled in JSON",
+        "\\begin{tabular}{@{}r l r r r l@{}}",
+        "\\toprule",
+        "$P$ & Family & LUT pos.\\ \\% & RAMB36 eq. & Fmax (MHz) & Binding \\\\",
+        "\\midrule",
+    ]
+    for row in aggregates:
+        p = row["read_parallelism_p"]
+        style = _tex_escape(str(row["storage_style"]))
+        lut_pct = row.get("physical_lut_fraction_pct_median")
+        ramb = row.get("ramb36_equiv_median")
+        fmax = row.get("routed_fmax_mhz_median")
+        bind = _tex_escape(str(row.get("binding_class_mode") or "---"))
+        lut_s = f"{lut_pct:.2f}" if lut_pct is not None else "---"
+        ramb_s = f"{ramb:.2f}" if ramb is not None else "---"
+        fmax_s = f"{fmax:.2f}" if fmax is not None else "---"
+        lines.append(f"{p} & {style} & {lut_s} & {ramb_s} & {fmax_s} & {bind} \\\\")
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
+def reservation_policy_tex(regime_doc: dict[str, Any]) -> str:
+    scenarios = regime_doc.get("scenarios") or {}
+    names = ["baseline", "bram_modeled_50pct", "bram_modeled_90pct", "slicem_modeled_50pct"]
+    lines = [
+        "% auto-generated; evidence: measured_eda census + modeled reservation budgets",
+        "\\begin{tabular}{@{}l r l@{}}",
+        "\\toprule",
+        "Scenario & $P$ & Winner \\\\",
+        "\\midrule",
+    ]
+    for name in names:
+        for row in scenarios.get(name, []):
+            p = row.get("read_parallelism_p")
+            w = _tex_escape(str(row.get("winner") or "---"))
+            scen = _tex_escape(name.replace("_", "\\_"))
+            lines.append(f"{scen} & {p} & {w} \\\\")
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
 def write_tables(
     *,
     calibration_receipts: list[dict[str, Any]],
     policy_receipts: list[dict[str, Any]],
+    blind_report: dict[str, Any] | None = None,
     out_dir: Path | None = None,
+    regime_doc: dict[str, Any] | None = None,
+    mechanism_aggregates: list[dict[str, Any]] | None = None,
 ) -> dict[str, Path]:
     out = out_dir or OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
     status = try_fit_or_pending(calibration_receipts)
     policy_rows = mapper_policy_table(policy_receipts) if policy_receipts else []
 
+    agg = mechanism_aggregates if mechanism_aggregates is not None else []
+    if regime_doc and not agg:
+        agg = regime_doc.get("aggregates") or []
+
     paths = {
         "calibration_status": out / "table_calibration_status.tex",
         "mapper_policy": out / "table_mapper_policy.tex",
+        "blind_errors": out / "table_blind_holdout_errors.tex",
+        "mechanism_summary": out / "table_mechanism_summary.tex",
+        "reservation_policy": out / "table_reservation_policy.tex",
         "fit_status_json": out / "fit_status.json",
     }
     paths["calibration_status"].write_text(calibration_status_table(status))
     paths["mapper_policy"].write_text(mapper_policy_tex(policy_rows))
+    paths["blind_errors"].write_text(blind_error_tex(blind_report))
+    paths["mechanism_summary"].write_text(mechanism_summary_tex(agg))
+    if regime_doc:
+        paths["reservation_policy"].write_text(reservation_policy_tex(regime_doc))
+    else:
+        paths["reservation_policy"].write_text(
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r l@{}}\n\\toprule\n"
+            "Scenario & $P$ & Winner \\\\\n\\midrule\n"
+            "--- & --- & pending \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
     paths["fit_status_json"].write_text(json.dumps(status, indent=2) + "\n")
+    if blind_report:
+        paths["blind_eval_json"] = out / "blind_eval_t2_clean_v1.json"
+        paths["blind_eval_json"].write_text(json.dumps(blind_report, indent=2) + "\n")
     return paths

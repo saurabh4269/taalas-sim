@@ -118,6 +118,32 @@ def test_fit_raises_on_mixed_pool() -> None:
         pass
 
 
+def test_blind_holdout_allows_fit_eligible_false() -> None:
+    from eval.track_c.receipt_gate import blind_validation_eligible
+
+    hold = _calib(image="T2", p=4, style="init_p", lutx=900, fmax=190.0)
+    hold["partition"] = "holdout_width"
+    hold["fit_eligible"] = False
+    hold["fit_rejection_reason"] = "holdout_partition"
+    ok, reason = blind_validation_eligible(hold)
+    assert ok, reason
+
+
+def test_predict_denormalizes_targets() -> None:
+    from eval.track_c.model import TrackCPredictiveModel, fit_predictive_model
+    import numpy as np
+
+    cal = [
+        _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
+        _calib(image="T2", p=32, style="bram", lutx=150, fmax=250.0, ramb18=1),
+        _calib(image="T2", p=64, style="dist", lutx=210, fmax=230.0, dist_ram=12),
+    ]
+    model = fit_predictive_model(cal)
+    pred = model.predict(cal[0])["coordinates"]["slice_lutx"]["value"]
+    assert pred > 100.0
+    assert not np.isclose(pred, 0.0)
+
+
 def test_grouped_ridge_fit_and_blind_eval() -> None:
     from eval.track_c.model import TrackCPredictiveModel, evaluate_blind, fit_predictive_model
 
@@ -141,6 +167,22 @@ def test_grouped_ridge_fit_and_blind_eval() -> None:
     roundtrip = TrackCPredictiveModel.from_dict(model.to_dict())
     pred = roundtrip.predict(cal[0])
     assert "slice_lutx" in pred["coordinates"]
+
+
+def test_mechanism_and_crossover() -> None:
+    from eval.track_c.mechanism import crossover_regime_table, mechanism_row
+
+    rec = _calib(image="T2", p=8, style="bram", lutx=200, fmax=220.0, ramb18=1)
+    rec["resources"]["routed_physical_bels"]["occupied_lut_positions"] = 1500
+    rec["resources"]["routed_physical_bels"]["ramb18e1"] = 1
+    row = mechanism_row(rec)
+    assert row["bram_fragmentation"] == "ramb18_fragmented"
+    assert row["max_fanout_label"] == "unverified"
+
+    rec2 = _calib(image="T2", p=32, style="init_p", lutx=2500, fmax=190.0)
+    rec2["read_parallelism_p"] = 32
+    regime = crossover_regime_table([rec, rec2])
+    assert regime["scenarios"]["baseline"]
 
 
 def test_attribution_and_mapper_policy() -> None:
@@ -191,10 +233,12 @@ def test_pipeline_fit_with_synthetic_dir() -> None:
         for i, doc in enumerate(
             [
                 _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
-                _calib(image="T16", p=8, style="bram", lutx=150, fmax=250.0, ramb18=1),
+                _calib(image="T2", p=32, style="bram", lutx=150, fmax=250.0, ramb18=1),
             ]
         ):
-            name = f"{doc['image_id']}_OP_{doc['storage_style']}_P{doc['read_parallelism_p']}.json"
+            p = doc["read_parallelism_p"]
+            style = doc["storage_style"]
+            name = f"p_storage_P{p}_{style}_s7_t2_clean_v1.json"
             (results / name).write_text(json.dumps(doc))
         out = Path(td) / "out"
         manifest = run_all(results_dir=results, out_dir=out)
@@ -206,11 +250,14 @@ def main() -> None:
     test_pilot7_free_historical_rejected_from_fit()
     test_pre_adr080_zero_ramb_bram_rejected()
     test_fit_raises_on_mixed_pool()
+    test_blind_holdout_allows_fit_eligible_false()
+    test_predict_denormalizes_targets()
     test_grouped_ridge_fit_and_blind_eval()
+    test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (7 cases)")
+    print("track_c tests passed (10 cases)")
 
 
 if __name__ == "__main__":

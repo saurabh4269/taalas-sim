@@ -62,11 +62,18 @@ grouped leave-one-$(N,P)$-workload-out ridge regression on normalized resource
 coordinates (projected). Fitting fails closed on \texttt{development}, \texttt{historical},
 \texttt{FREE}, or receipts lacking verified \texttt{routed\_physical\_bels}.
 
-\subsection{BEL attribution}
+\subsection{BEL attribution and mechanism census}
 Storage leaves (Yosys \texttt{LUT6}/\texttt{LUT6\_2} or RAM primitives) are separated from
-packed \texttt{SLICE\_LUTX} overhead. Critical-path reports yield routing- versus
-logic-limited classes and RAM-access bottlenecks when endpoints name on-chip memories
-(measured\_eda when logged).
+packed \texttt{SLICE\_LUTX} overhead. Post-route census records occupied LUT
+positions (distinct slice halves), \texttt{SLICE\_MUXF} depth proxies, BRAM18 vs
+BRAM36 fragmentation, and a SLICEM demand proxy from distributed-RAM BELs
+(\texttt{measured\_eda}). Maximum net fanout is \emph{unverified} on this toolchain
+because \texttt{--write} JSON omits per-net sinks. Critical-path reports yield
+routing- versus logic-limited classes and RAM-access bottlenecks when endpoints
+name on-chip memories (\texttt{measured\_eda} when logged).
+
+BRAM and SLICEM ``reservations'' (50\%/90\%) are \textbf{modeled budgets} on measured
+occupancy, not verified Vivado pblocks (\texttt{projected} policy layer).
 
 \section{Results}
 % evidence-label: projected
@@ -75,11 +82,33 @@ logic-limited classes and RAM-access bottlenecks when endpoints name on-chip mem
 
 \input{generated/table_mapper_policy.tex}
 
+\input{generated/table_blind_holdout_errors.tex}
+
+\input{generated/table_mechanism_summary.tex}
+
+\input{generated/table_reservation_policy.tex}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{generated/figures/track_c_lut_vs_p.png}
 \caption{Slice LUT utilization vs.\ read parallelism $P$ for matched arms (measured\_eda when calibration receipts are committed; otherwise projected pending banner).}
 \label{fig:track-c-lut}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_seed_fmax_variance.png}
+\caption{Per-family routed fmax (measured\_eda, nextpnr-timed) across implementation seeds 7/13/29 on PILOT7 \texttt{pilot7\_clean\_v1} at $P\in\{8,16,32\}$; whiskers show min/max.}
+\label{fig:track-c-seed}
+\end{figure}
+
+\input{generated/table_seed_variance.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_crossover_regime.png}
+\caption{Regime map (measured routed census, nextpnr-timed): storage family minimizing normalized device fraction $DF_{\max}$ at each $P$ on the T2 calibration cohort (seed~7). Step changes mark crossover events; reservation sweeps appear in the companion table (projected modeled budgets).}
+\label{fig:track-c-crossover}
 \end{figure}
 
 \section{Conclusion}

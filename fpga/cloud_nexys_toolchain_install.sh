@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cloud VM openXC7 + Yosys install (same flake rev as box restore).
+# Cloud VM openXC7 + Yosys install (16 GiB swap for full-chip peaks; box path: restore_box_toolchain.sh per ADR-094).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}

@@ -24,7 +24,7 @@ echo "=== nexys flow $(date -u +%FT%TZ) chipdb=$CHIPDB ===" | tee "$LOG_DIR/flow
 sh "$ROOT/fpga/cloud_nexys_campaign_budget.sh"
 if ! sh "$ROOT/fpga/cloud_nexys_stop_check.sh"; then
   rc=$?
-  echo "cloud_nexys_stop_check failed with exit $rc; aborting flow (ADR-085)" | tee -a "$LOG_DIR/flow.log"
+  echo "cloud_nexys_stop_check failed with exit $rc; aborting flow (ADR-095)" | tee -a "$LOG_DIR/flow.log"
   exit "$rc"
 fi
 

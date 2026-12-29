@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Initialize or refresh ADR-085 campaign budget under runs/cloud_nexys_video/campaign_budget.json
+# Initialize or refresh ADR-095 campaign budget under runs/cloud_nexys_video/campaign_budget.json
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT="${CLOUD_NEXYS_OUT:-$ROOT/runs/cloud_nexys_video}"
@@ -34,7 +34,7 @@ logged = max(float(existing.get("vm_hours_logged", 0)), logged)
 
 doc = {
     "schema": "cloud-nexys-campaign-budget-v1",
-    "adr": "ADR-085",
+    "adr": "ADR-095",
     "vm_hours_limit": 36,
     "deadline_utc": "2026-12-31T18:29:00Z",
     "deadline_ist": "2026-12-31T23:59:00+05:30",

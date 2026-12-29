@@ -25,8 +25,20 @@ def _load_fixture(path: Path = FIXTURE) -> dict:
     return json.loads(path.read_text())
 
 
-def _stamp(ax: plt.Axes, title: str, *, pending: bool) -> None:
+def _stamp(ax: plt.Axes, title: str, *, pending: bool, measured: bool = False) -> None:
     ax.set_title(title, fontsize=11)
+    if measured:
+        ax.text(
+            0.02,
+            0.98,
+            "measured_eda (nextpnr-timed)",
+            transform=ax.transAxes,
+            fontsize=8,
+            va="top",
+            ha="left",
+            color="#2d6a4f",
+        )
+        return
     banner = PENDING_BANNER if pending else FIXTURE_BANNER
     color = "darkorange" if pending else "red"
     ax.text(
@@ -79,6 +91,7 @@ def figure_lut_resources(
     dest: Path,
     *,
     pending: bool,
+    measured: bool = False,
 ) -> None:
     p_vals = data["p_values"]
     fig, ax = plt.subplots(figsize=(6.5, 4.0))
@@ -88,7 +101,7 @@ def figure_lut_resources(
     ax.set_ylabel("Routed SLICE_LUTX (measured_eda)")
     ax.set_xscale("log", base=2)
     ax.legend(loc="best", fontsize=8)
-    _stamp(ax, "LUT vs P (Track C)", pending=pending)
+    _stamp(ax, "LUT vs P (Track C)", pending=pending, measured=measured)
     fig.tight_layout()
     fig.savefig(dest, dpi=150)
     plt.close(fig)
@@ -99,6 +112,7 @@ def figure_fmax(
     dest: Path,
     *,
     pending: bool,
+    measured: bool = False,
 ) -> None:
     p_vals = data["p_values"]
     fig, ax = plt.subplots(figsize=(6.5, 4.0))
@@ -109,7 +123,7 @@ def figure_fmax(
     ax.set_ylabel("Routed Fmax (MHz, nextpnr_timed)")
     ax.set_xscale("log", base=2)
     ax.legend(loc="best", fontsize=8)
-    _stamp(ax, "Fmax vs P (Track C)", pending=pending)
+    _stamp(ax, "Fmax vs P (Track C)", pending=pending, measured=measured)
     fig.tight_layout()
     fig.savefig(dest, dpi=150)
     plt.close(fig)
@@ -120,6 +134,7 @@ def figure_pareto(
     dest: Path,
     *,
     pending: bool,
+    measured: bool = False,
 ) -> None:
     fig, ax = plt.subplots(figsize=(6.5, 4.0))
     for name, series in data["series"].items():
@@ -132,7 +147,7 @@ def figure_pareto(
     ax.set_xlabel("Routed SLICE_LUTX")
     ax.set_ylabel("Routed Fmax (MHz)")
     ax.legend(loc="best", fontsize=8)
-    _stamp(ax, "Pareto map (Track C)", pending=pending)
+    _stamp(ax, "Pareto map (Track C)", pending=pending, measured=measured)
     fig.tight_layout()
     fig.savefig(dest, dpi=150)
     plt.close(fig)
@@ -154,15 +169,78 @@ def render_all(out_dir: Path | None = None) -> list[Path]:
     return paths
 
 
+def figure_crossover_regime(
+    regime_doc: dict[str, Any],
+    dest: Path,
+    *,
+    scenario: str = "baseline",
+) -> None:
+    """Which storage family wins each P under df_max (measured_eda census)."""
+    scenarios = regime_doc.get("scenarios") or {}
+    rows = scenarios.get(scenario) or []
+    if not rows:
+        fig, ax = plt.subplots(figsize=(6.5, 3.5))
+        _stamp(ax, "Crossover regime (pending data)", pending=True, measured=False)
+        fig.tight_layout()
+        fig.savefig(dest, dpi=150)
+        plt.close(fig)
+        return
+
+    ps = [int(r["read_parallelism_p"]) for r in rows]
+    winners = [str(r.get("winner") or "none") for r in rows]
+    styles = sorted(set(winners) - {"none"})
+    style_to_y = {s: i for i, s in enumerate(styles)}
+    ys = [style_to_y.get(w, -1) for w in winners]
+
+    fig, ax = plt.subplots(figsize=(6.8, 3.8))
+    ax.step(ps, ys, where="mid", linewidth=2.0, color="#1d3557")
+    for p, y, w in zip(ps, ys, winners):
+        if y >= 0:
+            ax.scatter([p], [y], s=55, zorder=3)
+            ax.annotate(w, (p, y), textcoords="offset points", xytext=(4, 6), fontsize=7)
+
+    ax.set_yticks(list(style_to_y.values()))
+    ax.set_yticklabels(list(style_to_y.keys()), fontsize=8)
+    ax.set_xlabel("Read parallelism P")
+    ax.set_ylabel("Winner (min device fraction)")
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(ps)
+    ax.set_xticklabels([f"P{p}" for p in ps])
+    ax.grid(True, axis="x", linestyle=":", alpha=0.4)
+    note = regime_doc.get("reservation_note", "")
+    if scenario != "baseline":
+        ax.text(
+            0.02,
+            0.02,
+            f"scenario={scenario} (modeled budget)",
+            transform=ax.transAxes,
+            fontsize=7,
+            va="bottom",
+            color="#6c757d",
+        )
+    _stamp(
+        ax,
+        "Crossover regime (Track C)",
+        pending=False,
+        measured=True,
+    )
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
 def render_publication_bundle(
     calibration_receipts: Sequence[dict[str, Any]],
     policy_receipts: Sequence[dict[str, Any]],
     *,
     out_dir: Path | None = None,
+    regime_doc: dict[str, Any] | None = None,
 ) -> list[Path]:
-    measured = _series_from_receipts(policy_receipts or calibration_receipts)
-    pending = measured is None or not calibration_receipts
-    data = measured if measured and not pending else _load_fixture()
+    plot_receipts = calibration_receipts or policy_receipts
+    series = _series_from_receipts(plot_receipts)
+    pending = not calibration_receipts
+    measured = bool(calibration_receipts and series)
+    data = series if measured else _load_fixture()
     out = out_dir or DEFAULT_PUB_DIR
     out.mkdir(parents=True, exist_ok=True)
     paths = [
@@ -170,9 +248,13 @@ def render_publication_bundle(
         out / "track_c_fmax_vs_p.png",
         out / "track_c_pareto.png",
     ]
-    figure_lut_resources(data, paths[0], pending=pending)
-    figure_fmax(data, paths[1], pending=pending)
-    figure_pareto(data, paths[2], pending=pending)
+    figure_lut_resources(data, paths[0], pending=pending, measured=measured)
+    figure_fmax(data, paths[1], pending=pending, measured=measured)
+    figure_pareto(data, paths[2], pending=pending, measured=measured)
+    crossover_path = out / "track_c_crossover_regime.png"
+    if regime_doc:
+        figure_crossover_regime(regime_doc, crossover_path, scenario="baseline")
+        paths.append(crossover_path)
     status_path = out / "figure_status.json"
     status_path.write_text(
         json.dumps(
@@ -180,7 +262,8 @@ def render_publication_bundle(
                 "pending_calibration": pending,
                 "calibration_receipt_count": len(calibration_receipts),
                 "plotted_receipt_count": len(policy_receipts or calibration_receipts),
-                "data_label": "measured_eda" if not pending else "projected_fixture",
+                "data_label": "measured_eda" if measured else "projected_fixture",
+                "fmax_label": "nextpnr_timed" if measured else None,
             },
             indent=2,
         )
