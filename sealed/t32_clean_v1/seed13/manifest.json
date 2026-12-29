@@ -1,0 +1,131 @@
+{
+  "schema_version": "sealed-receipt-manifest-v1",
+  "cohort": "t32_clean_v1",
+  "image_id": "T32",
+  "created_at_utc": "2026-12-29T02:22:18Z",
+  "receipt_count": 30,
+  "receipts": [
+    {
+      "path": "p_storage_P16_bram_s13_t32_clean_v1.json",
+      "sha256": "82fb506c544cecb837c7f02feb40559fc04b918010dc69d2f57c3fe89cd3b602"
+    },
+    {
+      "path": "p_storage_P16_dist_s13_t32_clean_v1.json",
+      "sha256": "e42fa5bd64c23e1cb986b9a561f95be1a86d19adacfeefecb17f5d49bec01fcb"
+    },
+    {
+      "path": "p_storage_P16_free_s13_t32_clean_v1.json",
+      "sha256": "e7cb66f86b319a7ea6a11f32f9c17fc7b38bdaecfdb34570a1f1b44562147a38"
+    },
+    {
+      "path": "p_storage_P16_init_p_s13_t32_clean_v1.json",
+      "sha256": "fcebd61f00dc542ed2ec71c27ca3a9364d2f77178fc812aa31179c6e3ea2fdbc"
+    },
+    {
+      "path": "p_storage_P16_init_s_s13_t32_clean_v1.json",
+      "sha256": "1885569e76bb3d5fc42c296c5035a15571a5d8da63e0bee83a05a89fc1bb501f"
+    },
+    {
+      "path": "p_storage_P16_logic_inferred_s13_t32_clean_v1.json",
+      "sha256": "f92f04ab5b0dae5ce69710be1b36d6020f06cba39b3e0c887e65033daa2d4cfa"
+    },
+    {
+      "path": "p_storage_P32_bram_s13_t32_clean_v1.json",
+      "sha256": "b2a4eee4d5be4b6ec003242a9198bc54181c805116272a010f6317dbceacb741"
+    },
+    {
+      "path": "p_storage_P32_dist_s13_t32_clean_v1.json",
+      "sha256": "83e9315378490a605b2d3a29a5a34d3373426e1ef1ba308516f5e73651eb735d"
+    },
+    {
+      "path": "p_storage_P32_free_s13_t32_clean_v1.json",
+      "sha256": "d44e84d8796b15cc9d99e36574d6ed748c980d79bc07c45d8531f81ed2dfe06b"
+    },
+    {
+      "path": "p_storage_P32_init_p_s13_t32_clean_v1.json",
+      "sha256": "35fa78810f31107ffa8a94c2bc23d76a46e400146bb9cd344022ca543c7c0980"
+    },
+    {
+      "path": "p_storage_P32_init_s_s13_t32_clean_v1.json",
+      "sha256": "0d994e4bee66605450ab9ba39de445d32a4c0fc4c2e39d16caf6a3577ff2b828"
+    },
+    {
+      "path": "p_storage_P32_logic_inferred_s13_t32_clean_v1.json",
+      "sha256": "a5a17a0c97d913e0c613b9c59c8794fc4ba86248a7faed45d8884092b5809b0e"
+    },
+    {
+      "path": "p_storage_P4_bram_s13_t32_clean_v1.json",
+      "sha256": "6db932d7c72dc9732990b8e6f9ddfc7b353e7fcd83c078fcfd579d98731e0293"
+    },
+    {
+      "path": "p_storage_P4_dist_s13_t32_clean_v1.json",
+      "sha256": "6dd494943408022660266cbe3291391dd7cd6dfd74017e9ced12d16694e437aa"
+    },
+    {
+      "path": "p_storage_P4_free_s13_t32_clean_v1.json",
+      "sha256": "0cdc443d06e9499d5a05e9ca1e19009c3f604a4fe4a338f190b0465db712bbde"
+    },
+    {
+      "path": "p_storage_P4_init_p_s13_t32_clean_v1.json",
+      "sha256": "862779aed40421020ac9c6de82a46786a696f47f548285922670c699deb28b8a"
+    },
+    {
+      "path": "p_storage_P4_init_s_s13_t32_clean_v1.json",
+      "sha256": "63d365ebfc821a9c60690d0f78faff8a579865bacef3b63c14045eb3408eb0ac"
+    },
+    {
+      "path": "p_storage_P4_logic_inferred_s13_t32_clean_v1.json",
+      "sha256": "2bacb82cc321cf8d6aceaef5898cd728a8e5a042c764947782efc1909d9bf304"
+    },
+    {
+      "path": "p_storage_P64_bram_s13_t32_clean_v1.json",
+      "sha256": "c5b69c2f9deab00d9d361954a3ec4a71c01568e139e24fdccd20bb869c8ac001"
+    },
+    {
+      "path": "p_storage_P64_dist_s13_t32_clean_v1.json",
+      "sha256": "960ec0a5a61af40d36b14066735aea9e5096f01227450b0dd0f86b0646a37d53"
+    },
+    {
+      "path": "p_storage_P64_free_s13_t32_clean_v1.json",
+      "sha256": "7c569443c0355af58ec626cc477509aba5c09a123dcb81e708d41ce3ffefef3a"
+    },
+    {
+      "path": "p_storage_P64_init_p_s13_t32_clean_v1.json",
+      "sha256": "b38292a1033f6e5ee504f99c11e1e4bf5ea1acf1dbb0fdf50fe4eb18dfd984f6"
+    },
+    {
+      "path": "p_storage_P64_init_s_s13_t32_clean_v1.json",
+      "sha256": "22a35d474db3389506ab921e30e0cd5cbe1b7cccfc255214ff3f9d6b721453d6"
+    },
+    {
+      "path": "p_storage_P64_logic_inferred_s13_t32_clean_v1.json",
+      "sha256": "9c7c01826cda0c07dbcea6c7397120a4178dd3bc0d7d97aa01713f30e42e7062"
+    },
+    {
+      "path": "p_storage_P8_bram_s13_t32_clean_v1.json",
+      "sha256": "bfbd27a4368fc931931a7479fa16de8dbdce988c4d45408360c51ac155b6378f"
+    },
+    {
+      "path": "p_storage_P8_dist_s13_t32_clean_v1.json",
+      "sha256": "8188aef94ba951d0d73f64e2b85a34091bc6363ef5199a3b414f73e05fb40498"
+    },
+    {
+      "path": "p_storage_P8_free_s13_t32_clean_v1.json",
+      "sha256": "42094b1b0634ba5d666295119b6ad0bb73e20dd272e913878906714c5620cc56"
+    },
+    {
+      "path": "p_storage_P8_init_p_s13_t32_clean_v1.json",
+      "sha256": "66ffa07122c4e6e005259a864614de91fcf075d5d8c7a178e27e6af632feaf7a"
+    },
+    {
+      "path": "p_storage_P8_init_s_s13_t32_clean_v1.json",
+      "sha256": "256bfd29cd6335d2efe9a0b000dcd5d861956515026c4328da907990923306c9"
+    },
+    {
+      "path": "p_storage_P8_logic_inferred_s13_t32_clean_v1.json",
+      "sha256": "e449f17e1043baaddef1a727e19195a094a744e8c7aee9b483a3d55494454562"
+    }
+  ],
+  "scoring_policy": "receipts_only_no_model_scoring",
+  "manifest_sha256": "9f6f66f68b179927498aae159f02e6de2ca9d7baf23c7d23b6087a7ad04056f5"
+}

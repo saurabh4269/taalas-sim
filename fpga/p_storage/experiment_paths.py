@@ -29,6 +29,17 @@ def run_dir(
     return root / "runs" / "fpga" / "p_storage" / tag / f"seed-{int(seed)}" / sanitize_attempt(attempt)
 
 
+def receipt_dir(root: Path) -> Path:
+    """Directory for published receipt JSON (default results/; sealed cohorts override via env)."""
+    import os
+
+    rel = os.environ.get("RECEIPT_DIR", "results").strip() or "results"
+    path = Path(rel)
+    if path.is_absolute():
+        return path
+    return root / path
+
+
 def receipt_path(
     root: Path,
     *,
@@ -39,7 +50,7 @@ def receipt_path(
 ) -> Path:
     """Published receipt JSON for one attempt."""
     att = sanitize_attempt(attempt)
-    return root / "results" / f"p_storage_P{p}_{style.lower()}_s{int(seed)}_{att}.json"
+    return receipt_dir(root) / f"p_storage_P{p}_{style.lower()}_s{int(seed)}_{att}.json"
 
 
 _RUN_MARKERS = ("netlist.json", "yosys.log", "nextpnr.log", "routed.json", "memory_cap")

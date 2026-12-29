@@ -206,6 +206,30 @@ def _normalize_cp_line(raw: str) -> str:
     return raw.strip().removeprefix("Info:").strip()
 
 
+def critical_path_owner(cp: dict[str, Any] | None) -> str:
+    """Endpoint-aware binding class for OOC weight_unit_p receipts."""
+    if not cp:
+        return "unverified"
+    if cp.get("label") not in ("measured_eda",):
+        return "unverified"
+    ep = (cp.get("endpoint") or "").lower()
+    sp = (cp.get("startpoint") or "").lower()
+    if "u_mac" in ep or "ternary_mac" in ep:
+        return "compute"
+    if any(x in ep for x in ("probe", "iopad")):
+        return "wrapper"
+    if any(x in sp for x in ("u_rom", "weight_init", "weight_logic", "weight_storage", "ramb", "ramd", "ram64")):
+        return "storage"
+    if any(x in ep for x in ("u_rom", "weight_init", "weight_logic", "weight_storage", "ramb", "ramd", "ram64")):
+        return "storage"
+    routing_share = cp.get("routing_share_pct")
+    if routing_share is not None and float(routing_share) > 55.0:
+        return "routing-heavy"
+    if "u_unit" in sp or "u_unit" in ep:
+        return "compute"
+    return "mixed"
+
+
 def parse_critical_path_breakdown(
     log_text: str,
     *,
@@ -293,7 +317,7 @@ def parse_critical_path_breakdown(
             "note": "critical path section present but summary line missing",
         }
 
-    return {
+    out = {
         "label": "measured_eda",
         "clock_id": clock_id,
         "logic_delay_ns": logic_ns,
@@ -305,6 +329,8 @@ def parse_critical_path_breakdown(
         "endpoint": endpoint,
         "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
     }
+    out["cp_owner"] = critical_path_owner(out)
+    return out
 
 
 def merge_util_and_bel(
