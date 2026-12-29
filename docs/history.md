@@ -422,7 +422,7 @@ Cloud agent on `cursor/track-c-tournament-76c8` from `main`: added `eval/track_c
 
 ## 2026-12-29 — Tournament BRAM-budget and high-fmax scenarios (ADR-089 amend, L-131)
 
-Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b73e252` (ADR-094 mechanism) and extended tournament with nine scored scenarios (100/200/225 MHz × 0/25/50% modeled BRAM preconsume) on the same frozen prediction bundle. **Simulated:** `eval/test_track_c.py`. No box EDA.
+Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b73e252` (ADR-094 mechanism) and extended tournament with **9** scored scenarios (100/200/225 MHz × 0/25/50% modeled BRAM preconsume) on the same frozen prediction bundle. **Measured_eda** holdout (**2** workloads): plain 100 MHz / 0% — mapper ties `always_bram` (regret **0**, does not beat); 200 MHz / 0% — mapper median regret **7.39%** (P=4 picks **dist** vs oracle **bram**); 200 MHz / 25–50% — feasible-rec rate **50%** (P=16 infeasible for mapper **dist**); 225 MHz — only P=4 has a feasible oracle (**1** workload). Mapper **does not** beat strongest heuristic in any scenario. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.
 
 ## 2026-12-28 — Track C ridge fit on t2_clean_v1 + PILOT7 seed variance (ADR-085, L-87)
 
