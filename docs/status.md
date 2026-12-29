@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-28 (Nexys **fallback** board flow ADR-092 **implementation** on `cursor/nexys-fallback-board-evidence-99fd`; full-chip route PR #67 separate; PILOT7/T2 OOC cohorts **measured_eda**; **no measured_board**).**
+**Last updated: 2026-12-29 (Nexys **fallback** T16 P=16 storage OOC+bitgen **measured_eda** on SBG484 seed 7; `nexys_fallback_core` checker wrapper bitgen **mapping_failure** L-121; full-chip route PR #67 separate; **no measured_board**).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -49,7 +49,14 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## Nexys Video fallback board (Track B, ADR-092)
 
-Distinct from the protected full-model route (PR #67). Target **Digilent Nexys Video** `XC7A200T-1SBG484C` (`xc7a200tsbg484.bin`), openXC7 Nix pin `68a64b21…` via `fpga/cloud_nexys_toolchain_install.sh`. Primary image **T16** `b0_q` 128×128 at **P=16** with matched **BRAM** and **INIT-S** bitstreams (`fpga/nexys_fallback/run_build.sh`); shrink contract **T2** at **P=8** if T16/P16 does not obtain a legal route by **1 Jan 2027**. On-chip golden MAC checker + UART `RESULT pass=… cycles=…`; host volatile program `fpga/host/nexys_fallback_program.sh` (`openFPGALoader -m` only). Implementation receipts: `results/nexys_fallback_{t16|t2}_p{8|16}_{bram|init_s}.json` when built (**measured_eda**, **nextpnr-timed** fmax, bitstream sha256). **Board-measured:** **unverified** (no UART capture this pass). CI: `eval/test_nexys_fallback.py` (**simulated**).
+Distinct from the protected full-model route (PR #67). Target **Digilent Nexys Video** `XC7A200T-1SBG484C`, openXC7 Nix pin `68a64b21…` (`fpga/cloud_nexys_toolchain_install.sh`). **T16** `b0_q` at **P=16**, seed **7**, **40 ns** OOC clock (`CLK_NS=40`):
+
+| Storage | nextpnr-timed fmax | `wire_overuse` | `SLICE_LUTX` | `RAMB36E1` | Bitstream sha256 (OOC top) |
+|---------|-------------------:|---------------:|-------------:|-----------:|----------------------------|
+| BRAM | **198.29 MHz** | 0 | 2049 | 1 | `69c97de50a49197ebedf76daf3ba1bc3cda6d0647248687dd29ce8911c7c6763` |
+| INIT-S | **140.61 MHz** | 0 | 3587 | 0 | `c3f3d8e75cf8443ef2c6aebde57c58e4580caef4e7c3133302df365efddd5b77` |
+
+Receipts: `results/nexys_fallback_t16_p16_{bram,init_s}.json` (storage OOC scope; full detail in `results/p_storage_P16_*_s7_nexys_fb.json`). Driver: `fpga/nexys_fallback/run_ooc_storage.sh` + `xc7frames2bit` on `runs/fpga/p_storage/P16_*/seed-7/nexys_fb/routed.fasm`. **`nexys_fallback_core`** (MMCM + golden checker + UART) bitgen remains **mapping_failure**: nextpnr cannot load `chip.json` when `weight_unit_p` stays a `module_not_derived` child cell (L-121); shrink **T2 P=8** checker path still blocked on the same JSON export. RTL/host scripts + simulated CI (`eval/test_nexys_fallback.py`) on branch `cursor/nexys-fallback-board-evidence-99fd`. **Board-measured:** **unverified**.
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 

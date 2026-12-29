@@ -8,16 +8,61 @@ module nexys_fallback_core #(
     parameter int STYLE = 2, // 2=BRAM, 4=INIT-S
     parameter logic [31:0] BUILD_ID = 32'hFB16_0001
 )(
-    input  wire       core_clk,
-    input  wire       core_rst_n,
+    input  wire       board_clk,
+    input  wire       cpu_resetn,
     input  wire       uart_rx,
     output wire       uart_tx,
     output wire [7:0] status_led
 );
     `include "golden_params.svh"
 
-    if (P != FB_P)
-        initial $fatal(1, "nexys_fallback_core: P=%0d != golden FB_P=%0d", P, FB_P);
+    wire board_rst = ~cpu_resetn;
+    wire core_clk;
+    wire locked;
+    wire core_rst_n;
+    wire clkfb;
+    wire mmcm_clk0;
+    wire mmcm_locked;
+    MMCME2_BASE #(
+        .BANDWIDTH("OPTIMIZED"),
+        .CLKFBOUT_MULT_F(10.0),
+        .CLKFBOUT_PHASE(0.0),
+        .CLKIN1_PERIOD(10.0),
+        .DIVCLK_DIVIDE(1),
+        .CLKOUT0_DIVIDE_F(40.0),
+        .CLKOUT0_PHASE(0.0),
+        .CLKOUT0_DUTY_CYCLE(0.5),
+        .STARTUP_WAIT("FALSE")
+    ) u_mmcm (
+        .CLKIN1(board_clk),
+        .CLKFBIN(clkfb),
+        .CLKFBOUT(clkfb),
+        .CLKOUT0(mmcm_clk0),
+        .CLKOUT0B(),
+        .CLKOUT1(),
+        .CLKOUT1B(),
+        .CLKOUT2(),
+        .CLKOUT2B(),
+        .CLKOUT3(),
+        .CLKOUT3B(),
+        .CLKOUT4(),
+        .CLKOUT5(),
+        .CLKOUT6(),
+        .LOCKED(mmcm_locked),
+        .PWRDWN(1'b0),
+        .RST(board_rst)
+    );
+    BUFG u_bufg (.I(mmcm_clk0), .O(core_clk));
+    assign locked = mmcm_locked;
+    wire raw_rst_n = !board_rst && locked;
+    logic [1:0] rst_pipe;
+    always_ff @(posedge core_clk or negedge raw_rst_n) begin
+        if (!raw_rst_n)
+            rst_pipe <= 2'b00;
+        else
+            rst_pipe <= {rst_pipe[0], 1'b1};
+    end
+    assign core_rst_n = rst_pipe[1];
 
     localparam int ACT_W = 8;
     localparam int UART_CPB = 217; // B25 @ 25 MHz → ~115200 baud (projected)
@@ -83,17 +128,15 @@ module nexys_fallback_core #(
         .fatal_error(fatal_error)
     );
 
-    typedef enum logic [2:0] {
-        S_BOOT,
-        S_ARM,
-        S_ISSUE,
-        S_WAIT_RSP,
-        S_ADV,
-        S_REPORT,
-        S_HOLD
-    } st_e;
+    localparam [2:0] S_BOOT = 3'd0;
+    localparam [2:0] S_ARM = 3'd1;
+    localparam [2:0] S_ISSUE = 3'd2;
+    localparam [2:0] S_WAIT_RSP = 3'd3;
+    localparam [2:0] S_ADV = 3'd4;
+    localparam [2:0] S_REPORT = 3'd5;
+    localparam [2:0] S_HOLD = 3'd6;
 
-    st_e st;
+    logic [2:0] st;
     logic [15:0] boot_cnt;
     logic [7:0] vec_idx;
     logic [63:0] cycle_ctr;
@@ -113,7 +156,7 @@ module nexys_fallback_core #(
         begin
             pack_ip = '0;
             for (k = 0; k < P; k = k + 1)
-                pack_ip[ACT_W*k +: ACT_W] = fb_act_ip[idx][k];
+                pack_ip[ACT_W*k +: ACT_W] = fb_act_ip_at(idx, k);
         end
     endfunction
 
@@ -121,10 +164,10 @@ module nexys_fallback_core #(
         integer lane;
         begin
             vec_match = 1'b1;
-            if (rsp_partial_ip !== fb_exp_ip[idx])
+            if (rsp_partial_ip != fb_exp_ip_at(idx))
                 vec_match = 1'b0;
             for (lane = 0; lane < P; lane = lane + 1)
-                if (rsp_partial_op[32*lane +: 32] !== fb_exp_op[idx][lane])
+                if (rsp_partial_op[32*lane +: 32] != fb_exp_op_at(idx, lane))
                     vec_match = 1'b0;
         end
     endfunction
@@ -134,41 +177,44 @@ module nexys_fallback_core #(
         begin
             for (i = 0; i < 128; i = i + 1)
                 tx_msg[i] = 8'h00;
-            tx_msg[0] = "F"; tx_msg[1] = "C"; tx_msg[2] = "C"; tx_msg[3] = "M";
-            tx_msg[4] = "-"; tx_msg[5] = "F"; tx_msg[6] = "B"; tx_msg[7] = " ";
-            tx_msg[8] = "P"; tx_msg[9] = " ";
-            tx_msg[10] = "0"[7:0] + ((P / 10) % 10);
-            tx_msg[11] = "0"[7:0] + (P % 10);
-            tx_msg[12] = " ";
-            tx_msg[13] = "S"; tx_msg[14] = "T"; tx_msg[15] = "=";
-            tx_msg[16] = "0"[7:0] + STYLE;
-            tx_msg[17] = "\n";
+            tx_msg[0] = 8'h46; tx_msg[1] = 8'h43; tx_msg[2] = 8'h43; tx_msg[3] = 8'h4D;
+            tx_msg[4] = 8'h2D; tx_msg[5] = 8'h46; tx_msg[6] = 8'h42; tx_msg[7] = 8'h20;
+            tx_msg[8] = 8'h50; tx_msg[9] = 8'h20;
+            tx_msg[10] = 8'h30 + ((P / 10) % 10);
+            tx_msg[11] = 8'h30 + (P % 10);
+            tx_msg[12] = 8'h20;
+            tx_msg[13] = 8'h53; tx_msg[14] = 8'h54; tx_msg[15] = 8'h3D;
+            tx_msg[16] = 8'h30 + STYLE;
+            tx_msg[17] = 8'h0A;
             tx_len = 18;
         end
     endtask
 
     task automatic load_result;
-        automatic logic [15:0] cyc_lo;
+        integer i;
+        logic [15:0] cyc_lo;
         begin
             cyc_lo = cycle_ctr[15:0];
-            tx_msg[0] = "R"; tx_msg[1] = "E"; tx_msg[2] = "S"; tx_msg[3] = "U";
-            tx_msg[4] = "L"; tx_msg[5] = "T"; tx_msg[6] = " ";
-            tx_msg[7] = "p"; tx_msg[8] = "a"; tx_msg[9] = "s"; tx_msg[10] = "s";
-            tx_msg[11] = "=";
-            tx_msg[12] = pass_flag ? "1"[7:0] : "0"[7:0];
-            tx_msg[13] = " ";
-            tx_msg[14] = "c"; tx_msg[15] = "y"; tx_msg[16] = "c"; tx_msg[17] = "l";
-            tx_msg[18] = "e"; tx_msg[19] = "s"; tx_msg[20] = "=";
-            tx_msg[21] = "0"[7:0] + ((cyc_lo / 10000) % 10);
-            tx_msg[22] = "0"[7:0] + ((cyc_lo / 1000) % 10);
-            tx_msg[23] = "0"[7:0] + ((cyc_lo / 100) % 10);
-            tx_msg[24] = "0"[7:0] + ((cyc_lo / 10) % 10);
-            tx_msg[25] = "0"[7:0] + (cyc_lo % 10);
-            tx_msg[26] = " ";
-            tx_msg[27] = "v"; tx_msg[28] = "e"; tx_msg[29] = "c"; tx_msg[30] = "=";
-            tx_msg[31] = "0"[7:0] + (FB_N_VEC / 10);
-            tx_msg[32] = "0"[7:0] + (FB_N_VEC % 10);
-            tx_msg[33] = "\n";
+            for (i = 0; i < 128; i = i + 1)
+                tx_msg[i] = 8'h00;
+            tx_msg[0] = 8'h52; tx_msg[1] = 8'h45; tx_msg[2] = 8'h53; tx_msg[3] = 8'h55;
+            tx_msg[4] = 8'h4C; tx_msg[5] = 8'h54; tx_msg[6] = 8'h20;
+            tx_msg[7] = 8'h70; tx_msg[8] = 8'h61; tx_msg[9] = 8'h73; tx_msg[10] = 8'h73;
+            tx_msg[11] = 8'h3D;
+            tx_msg[12] = pass_flag ? 8'h31 : 8'h30;
+            tx_msg[13] = 8'h20;
+            tx_msg[14] = 8'h63; tx_msg[15] = 8'h79; tx_msg[16] = 8'h63; tx_msg[17] = 8'h6C;
+            tx_msg[18] = 8'h65; tx_msg[19] = 8'h73; tx_msg[20] = 8'h3D;
+            tx_msg[21] = 8'h30 + ((cyc_lo / 10000) % 10);
+            tx_msg[22] = 8'h30 + ((cyc_lo / 1000) % 10);
+            tx_msg[23] = 8'h30 + ((cyc_lo / 100) % 10);
+            tx_msg[24] = 8'h30 + ((cyc_lo / 10) % 10);
+            tx_msg[25] = 8'h30 + (cyc_lo % 10);
+            tx_msg[26] = 8'h20;
+            tx_msg[27] = 8'h76; tx_msg[28] = 8'h65; tx_msg[29] = 8'h63; tx_msg[30] = 8'h3D;
+            tx_msg[31] = 8'h30 + (FB_N_VEC / 10);
+            tx_msg[32] = 8'h30 + (FB_N_VEC % 10);
+            tx_msg[33] = 8'h0A;
             tx_len = 34;
         end
     endtask
@@ -220,8 +266,8 @@ module nexys_fallback_core #(
                 S_ISSUE: begin
                     if (!fatal_error && vec_idx < FB_N_VEC) begin
                         req_valid <= 1'b1;
-                        req_addr <= fb_base[vec_idx][ADDR_W-1:0];
-                        req_act_op <= fb_act_op[vec_idx];
+                        req_addr <= fb_base_at(vec_idx);
+                        req_act_op <= fb_act_op_at(vec_idx);
                         req_act_ip <= pack_ip(vec_idx);
                         req_tag <= vec_idx;
                         req_first <= (vec_idx == 0);

@@ -159,9 +159,12 @@ Full-chip `chip_top_nexys_video` (PR #67) is separate. The fallback flow builds 
 
 ```bash
 fpga/cloud_nexys_toolchain_install.sh   # cloud VM: openXC7 + Yosys 0.72 + SBG484 chipdb
-STORAGE=bram  IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 fpga/nexys_fallback/run_build.sh
-STORAGE=init_s IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 fpga/nexys_fallback/run_build.sh
+IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/run_ooc_storage.sh  # storage OOC P&R (proven)
+# Optional: attempt full checker top (may hit L-121 JSON hierarchy until fixed)
+STORAGE=bram IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 fpga/nexys_fallback/run_build.sh
 ```
+
+**2026-12-29 measured_eda** (seed 7, 40 ns OOC clock): T16 P=16 BRAM/INIT-S legal routes and bitstreams — see `results/nexys_fallback_t16_p16_*.json` and `results/p_storage_P16_*_s7_nexys_fb.json`. `nexys_fallback_core` UART checker wrapper bitgen remains blocked on nextpnr JSON export (L-121).
 
 Pins and clocks: `fpga/constraints/nexys_fallback.xdc` (R4/G4/V18/AA19; board 100 MHz, core 25 MHz projected). Golden vectors: `fpga/nexys_fallback/gen_golden.py` → `fpga/gen/nexys_fallback/golden_params.svh`. Host: `fpga/host/nexys_fallback_program.sh`, `fpga/host/nexys_fallback_uart_check.py`. Routed fmax is **nextpnr-timed**, not board-measured.
 

@@ -10,7 +10,7 @@ P=${P:-16}
 IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-7}
 CLK_NS=${CLK_NS:-40}
 PART=xc7a200tsbg484-1
-TOP=nexys_fallback_board
+TOP=nexys_fallback_core
 PYTHON=${PYTHON:-python3}
 OUT="$ROOT/runs/fpga/nexys_fallback/${IMAGE}_p${P}_${STORAGE}"
 mkdir -p "$OUT"
@@ -19,9 +19,21 @@ bash "$ROOT/fpga/nexys_fallback/prepare_build.sh"
 # shellcheck disable=SC1091
 source "$ROOT/fpga/gen/nexys_fallback/build_params.env"
 
+YOSYS_NIX=${YOSYS_NIX:-/workspace/taalas-research/yosys-nix}
+if [ -x "$YOSYS_NIX/bin/yosys" ]; then
+  export PATH="$YOSYS_NIX/bin:$PATH"
+  export YOSYS_DATDIR="$YOSYS_NIX/share/yosys"
+  export YOSYS_XILINX_CELLS="$YOSYS_NIX/share/yosys/xilinx/cells_sim.v"
+  export YOSYS_XILINX_CELLS_XTRA="$YOSYS_NIX/share/yosys/xilinx/cells_xtra.v"
+fi
 if [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
   source "$ROOT/env/openxc7.sh"
+fi
+if [ -x "$ROOT/fpga/fasm2frames-wrap" ]; then
+  export PATH="$ROOT/env/openxc7-bin:$PATH"
+  mkdir -p "$ROOT/env/openxc7-bin"
+  ln -sf "$ROOT/fpga/fasm2frames-wrap" "$ROOT/env/openxc7-bin/fasm2frames" 2>/dev/null || true
 fi
 CHIPDB_BIN="${CHIPDB:-}"
 for cand in \
@@ -33,11 +45,15 @@ for cand in \
   fi
 done
 
-if ! command -v nextpnr-xilinx >/dev/null 2>&1 || [ -z "${CHIPDB:-}" ] || [ ! -f "$CHIPDB" ]; then
-  echo "openXC7 missing (nextpnr-xilinx or SBG484 chipdb); implementation unverified on this host" >&2
-  echo "run fpga/cloud_nexys_toolchain_install.sh then retry" >&2
-  exit 0
+if ! command -v nextpnr-xilinx >/dev/null 2>&1 || ! command -v yosys >/dev/null 2>&1; then
+  echo "openXC7/Yosys missing; run fpga/cloud_nexys_toolchain_install.sh" >&2
+  exit 2
 fi
+if [ -z "${CHIPDB:-}" ] || [ ! -f "$CHIPDB" ]; then
+  echo "SBG484 chipdb missing" >&2
+  exit 2
+fi
+echo "CHIPDB=$CHIPDB yosys=$(yosys -V 2>&1 | head -1)"
 
 # shellcheck disable=SC1091
 . "$ROOT/fpga/yosys/xilinx_libs.sh"
@@ -46,7 +62,8 @@ fi
   --storage "$STORAGE" --p "$P" --out "$OUT/synth.ys"
 {
   cat "$OUT/synth.ys"
-  echo "chparam -set P ${FB_P} -set DEPTH ${FB_DEPTH} -set ADDR_W ${FB_ADDR_W} -set STYLE ${FB_STYLE} -set BUILD_ID ${FB_BUILD_ID} ${TOP}"
+  echo "chparam -set P ${FB_P} -set DEPTH ${FB_DEPTH} -set ADDR_W ${FB_ADDR_W} -set STYLE ${FB_STYLE} -set BUILD_ID 32'h${FB_BUILD_ID_HEX} ${TOP}"
+  echo "write_verilog -noattr $OUT/chip_synth.v"
 } > "$OUT/synth_ch.ys"
 
 MEMCAP_KIB=${MEMCAP_KIB:-12582912}
@@ -58,10 +75,28 @@ fi
 MEMCAP_STAMP="$OUT/mem" "$MEMCAP" "$MEMCAP_KIB" "${TIME_WRAP[@]}" \
   yosys -q -l "$OUT/yosys.log" -s "$OUT/synth_ch.ys"
 
+if [ ! -f "$OUT/chip_synth.v" ]; then
+  echo "missing $OUT/chip_synth.v after Yosys" >&2
+  exit 1
+fi
+JSON_YS="$OUT/json_export.ys"
+{
+  echo "read_verilog -lib $CELLS_SIM"
+  if [ -n "${CELLS_XTRA:-}" ] && [ -f "$CELLS_XTRA" ]; then
+    echo "read_verilog -lib $CELLS_XTRA"
+  fi
+  echo "read_verilog -nooverwrite $OUT/chip_synth.v"
+  echo "hierarchy -check -top ${TOP}"
+  echo "write_json $OUT/chip.json"
+} > "$JSON_YS"
+MEMCAP_STAMP="$OUT/mem" "$MEMCAP" "$MEMCAP_KIB" "${TIME_WRAP[@]}" \
+  yosys -q -l "$OUT/yosys_json.log" -s "$JSON_YS"
+
 XDC="$ROOT/fpga/constraints/nexys_fallback.xdc"
 FREQ_MHZ=$("$PYTHON" -c "print(1000.0/float('${CLK_NS%.*}'))")
 
 MEMCAP_STAMP="$OUT/mem" "$MEMCAP" "$MEMCAP_KIB" nextpnr-xilinx \
+  --top "$TOP" \
   --chipdb "$CHIPDB" --json "$OUT/chip.json" \
   --xdc "$XDC" \
   --placer static --router router2 --seed "$IMPLEMENTATION_SEED" \
@@ -75,18 +110,30 @@ if [ ! -f "$OUT/chip.fasm" ]; then
   exit 1
 fi
 
-ARTIX=${PRJXRAY_DB_DIR:-${ARTIX7_DB_DIR:-}}
-if [ -z "$ARTIX" ]; then
+DB_ROOT=${PRJXRAY_DB_DIR:-}
+if [ -z "$DB_ROOT" ]; then
   echo "PRJXRAY db dir unset; skip bitgen" >&2
   exit 1
 fi
-PART_YAML="$ARTIX/${PART}-Package-rgb4.yaml"
-if command -v fasm2frames >/dev/null 2>&1; then
-  fasm2frames --part "$PART" --db-root "$ARTIX" "$OUT/chip.fasm" > "$OUT/chip.frames"
+if [ -d "$DB_ROOT/artix7" ]; then
+  ARTIX="$DB_ROOT/artix7"
 else
-  echo "fasm2frames missing" >&2
+  ARTIX="$DB_ROOT"
+fi
+PART_YAML="$ARTIX/$PART/part.yaml"
+if [ ! -f "$PART_YAML" ]; then
+  PART_YAML=$(find -L "$DB_ROOT" -path "*/$PART/part.yaml" 2>/dev/null | head -1)
+fi
+if [ -z "$PART_YAML" ] || [ ! -f "$PART_YAML" ]; then
+  echo "missing prjxray part.yaml for $PART under $DB_ROOT" >&2
   exit 1
 fi
+echo "part.yaml=$PART_YAML"
+WRAP_F2F=fasm2frames
+if [ -x "$ROOT/fpga/fasm2frames-wrap" ]; then
+  WRAP_F2F="$ROOT/fpga/fasm2frames-wrap"
+fi
+"$WRAP_F2F" --part "$PART" --db-root "$ARTIX" "$OUT/chip.fasm" > "$OUT/chip.frames"
 if ! command -v xc7frames2bit >/dev/null 2>&1; then
   echo "xc7frames2bit missing" >&2
   exit 1

@@ -416,6 +416,10 @@ Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: tr
 
 Cloud agent on `cursor/nexys-fallback-board-evidence-99fd` from `main` `637e7df`: added `fpga/nexys_fallback/` (T16/P16 primary, T2/P8 shrink contract) with `nexys_fallback_board` + on-chip golden MAC checker, `fpga/constraints/nexys_fallback.xdc`, `fpga/cloud_nexys_toolchain_install.sh`, host `nexys_fallback_program.sh` / `nexys_fallback_uart_check.py`, and **simulated** `eval/test_nexys_fallback.py`. OpenXC7 place/route/bitgen on this VM **unverified** unless `restore_box_toolchain.sh` completes; no **measured_board** UART capture.
 
+## 2026-12-29 — Nexys fallback T16 P=16 storage OOC routes + bitstreams (ADR-092, L-121)
+
+Cloud agent on `cursor/nexys-fallback-board-evidence-99fd`: openXC7 install completed on VM (`yosys-nix` + SBG484 chipdb). **Measured_eda** T16 P=16 seed **7**, `CLK_NS=40`: OOC `p_storage_{bram,init_s}_P16` legal routes (`wire_overuse=0`), nextpnr-timed fmax **198.29 MHz** (BRAM) and **140.61 MHz** (INIT-S), bitstreams sha256 `69c97de5…` / `c3f3d8e7…` from `routed.fasm` (storage tops only). `nexys_fallback_core` checker wrapper bitgen still **mapping_failure** (nextpnr JSON hierarchy). Receipts `results/nexys_fallback_t16_p16_{bram,init_s}.json`; driver `fpga/nexys_fallback/run_ooc_storage.sh`. Yosys RTL fixes for golden checker synth; **simulated** `eval/test_nexys_fallback.py`. No **measured_board** UART capture.
+
 ## 2026-12-28 — Track C ridge fit on t2_clean_v1 + PILOT7 seed variance (ADR-085, L-87)
 
 Cloud agent on `cursor/track-c-t2-fit-d58c` from `main` `972b98f`: after PRs **#82–#84** (`pilot7_clean_v1` seeds 7/13/29, `t2_clean_v1` 30 receipts), ran `make track-c-pipeline` — grouped ridge λ=**0.1** on **15** T2 calibration rows (P∈{8,32,64}×5 families); blind holdout **10** rows at P∈{4,16}; `eval/track_c/seed_variance.py` table/figure for PILOT7 replication (measured_eda nextpnr-timed). Fixed holdout receipt gate and prediction denormalization. **Simulated:** `eval/test_track_c.py` (9 cases). No box EDA.

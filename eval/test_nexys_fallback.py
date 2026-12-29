@@ -87,7 +87,7 @@ class NexysFallbackTests(unittest.TestCase):
             cwd=ROOT,
         )
         text = out.read_text()
-        self.assertIn("nexys_fallback_board", text)
+        self.assertIn("nexys_fallback_core", text)
         self.assertIn("weight_unit_p.sv", text)
 
 

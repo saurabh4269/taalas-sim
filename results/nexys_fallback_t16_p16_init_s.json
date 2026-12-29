@@ -1,0 +1,32 @@
+{
+  "stage": "nexys_fallback_storage_ooc",
+  "evidence": "measured_eda",
+  "board_measured": false,
+  "scope": "T16 P=16 weight_unit INIT-S OOC on SBG484 (not nexys_fallback_core checker wrapper; see storage_reference)",
+  "route_completed": true,
+  "route_legal": true,
+  "wire_overuse": 0,
+  "architecture_failures": 0,
+  "timing_met": true,
+  "device": "xc7a200t-sbg484-1",
+  "board": "Digilent Nexys Video Rev. A",
+  "image_id": "T16",
+  "storage": "init_s",
+  "p": 16,
+  "implementation_seed": 7,
+  "period_ns": 40.0,
+  "target_mhz": 25.0,
+  "nextpnr_timed_fmax_mhz": 140.61,
+  "bitstream_sha256": "c3f3d8e75cf8443ef2c6aebde57c58e4580caef4e7c3133302df365efddd5b77",
+  "bitstream_path": "runs/fpga/p_storage/P16_init_s/seed-7/nexys_fb/p_storage_init_s_P16.bit",
+  "resources": {
+    "SLICE_LUTX_used": 3587,
+    "SLICE_LUTX_total": 134600,
+    "RAMB36E1_used": 0,
+    "RAMB36E1_total": 365
+  },
+  "storage_reference": "results/p_storage_P16_init_s_s7_nexys_fb.json",
+  "checker_bitstream": "mapping_failure",
+  "recorded_at": "2026-12-29T03:10:00Z",
+  "toolchain_pin": "openXC7/toolchain-nix@68a64b2137d6229599ae149f43c8dfa43235cd26"
+}
