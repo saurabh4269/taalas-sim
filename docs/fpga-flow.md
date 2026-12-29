@@ -34,6 +34,7 @@ fpga/p_storage/run_pilot7_p8_seed_sweep.sh # PILOT7 P=8 six-family OOC on xc7a20
 fpga/p_storage/run_pilot7_p16_p32_sweep.sh # PILOT7 P=16 and P=32 six-family OOC (seed 7, attempt pilot7_c6)
 fpga/p_storage/run_pilot7_clean_sweep.sh     # PILOT7 P=4,8,16,32,64 six-family OOC (seed 7, attempt pilot7_clean_v1)
 fpga/p_storage/run_pilot7_clean_v1_sweep.sh  # PILOT7 P∈{8,16,32} six-family OOC (SEEDS, PARALLEL_JOBS; attempt pilot7_clean_v1)
+fpga/p_storage/run_seed10_replication_sweep.sh  # Ten-seed near-crossover replication (ADR-097; EXTRA_SEEDS, TOPUP_SEEDS, pre-emit)
 fpga/p_storage/write_synth_ys.py          # per-family Yosys script writer for run_storage_width.sh
 fpga/p_storage/verify_ooc_datapath.py     # post-synth datapath + INIT leaf-count gate (before nextpnr)
 fpga/p_storage/physical_census.py       # routed BEL census + critical-path breakdown for receipts (ADR-079)
