@@ -49,7 +49,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Receipts only under `sealed/t32_clean_v1/` (`manifest_sha256` via `write_sealed_manifest.py`); no Track C scoring. Drivers: `fpga/p_storage/run_t32_pilot_routes.sh` then `run_t32_clean_v1_sweep.sh` (cloud: `fpga/cloud_nexys_toolchain_install.sh`, openXC7 `68a64b21…`). **Measured_eda** counts / failures / VM-hours: **pending** (ADR-090).
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Receipts only under `sealed/t32_clean_v1/` (`manifest_sha256` via `write_sealed_manifest.py`); no Track C scoring. Drivers: `fpga/p_storage/run_t32_pilot_routes.sh` then `run_t32_clean_v1_sweep.sh` (cloud: `fpga/cloud_nexys_toolchain_install.sh`, openXC7 `68a64b21…`). **Measured_eda** pilot seed **7**: **5/6** routes complete (`wire_overuse=0`); **1** `logic_inferred` P=32 **datapath_pruned** (block-RAM inference). Sealed manifest `7e1bf95a…` (**6** receipts). Full P×seed sweep **in progress** on cloud; VM-hours **unverified** (ADR-090). Scores withheld.
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 
