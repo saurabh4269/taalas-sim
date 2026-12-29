@@ -432,6 +432,10 @@ Cloud agent merged `origin/main` (`b5fc3ad`, T16 receipts + ADR-095 Nexys cap) i
 
 Cloud agent on `cursor/fccm-paper-draft-58b9`: merged `origin/main` (ADR-096, audit doc); folded `eval/track_c/tournament.py` and pipeline hook from open PR #87. **Paper** (`paper/track_c/main.tex`): T2 **29/30** @ 100 MHz OOC, **14**-row calibration fit, nine-scenario blind tournament---mapper does **not** beat `always_bram` on median bounded loss (e.g.\ **16.5\%** vs.\ **0\%** mapper regret at 200 MHz / 0\% BRAM preconsume on holdout); contribution reframed as characterization + calibrated predictor, not mapper superiority. **Simulated:** `eval/test_track_c.py` (10 cases), `eval/lint_paper_numbers.py`, `make track-c-pipeline`. Box **unverified**.
 
+## 2026-12-29 — Rebase PR #90 onto `main` `19a71c3` (PR #67 Nexys + Vivado E12)
+
+Merged `docs/status.md` with cloud Nexys **ADR-084**/**ADR-095** stop state (**L-88**/**L-89**) and E12 Vivado pointers; stripped accidental merge markers from `fpga/cloud_nexys_toolchain_install.sh` on main. No Vivado install retry.
+
 ## 2026-12-29 — Rebase PR #90 onto `main` `1818a75` (#87 tournament + #89/#92 + Vivado E12)
 
 Merged doc pointers for ADR-089/093/094/096 and L-105/125/130/131 in `docs/status.md`, `docs/decisions.md`, and `docs/history.md`; no Vivado install retry (AMD auth unchanged).
