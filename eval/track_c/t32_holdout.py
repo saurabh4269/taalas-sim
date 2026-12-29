@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score preregistered T32 frozen predictions against sealed measured_eda receipts."""
+"""Score committed ce734aa-replay T32 freeze against sealed measured_eda receipts."""
 
 from __future__ import annotations
 
@@ -135,7 +135,7 @@ def evaluate_t32_frozen_holdout(
         "freeze_bundle_sha256": freeze_doc.get("bundle_sha256"),
         "freeze_model_digest_sha256": freeze_doc.get("model_digest_sha256"),
         "evidence_label": (
-            "observed=measured_eda nextpnr-timed; predicted=preregistered v2_selected freeze"
+            "observed=measured_eda nextpnr-timed; predicted=ce734aa-replay v2_selected freeze"
         ),
         "receipt_count_total": len([r for r in receipts if is_t32_clean_v1(r)]),
         "scored_count": len(scored),

@@ -587,3 +587,7 @@ Cloud agent on `cursor/t16-paper-fold-58b9`: merged `main` **`ce734aa`** (PR **#
 ## 2026-12-29 — T32 unseal and score (ADR-101, branch `cursor/t32-unseal-score-6209`)
 
 After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze JSON (`bundle_sha256` `ad7e0db…`, fit anchor `ce734aa`, **zero** T32 calibration rows) and **load-only** scoring (no refit). Honesty fix on PR **#101**: freeze commit follows receipts on `main`; blinding documented as **ce734aa replay** (`eval/track_c/verify_t32_freeze_replay.py` in CI); ephemeral `9ad4d4f…` withdrawn. Scoring: **59** routed `timing_met` rows — LUT **1304.6**, fmax **28.85** MHz; exclusions **15** LOGIC `datapath_pruned`, **1** `timing_miss`, **15** FREE; tournament **12** workloads. **Simulated:** `verify_t32_freeze_replay.py`, `lint_paper_numbers.py`, `eval/test_track_c.py`.
+
+## 2026-12-29 — T32 replay CI hardening (PR #101)
+
+`verify_t32_freeze_replay.py`: fit anchor worktree supplies both `eval/` at `ce734aa` and pinned `results/` at that commit; isolated `PYTHONPATH` / single-thread BLAS. CI runs the gate immediately after venv install (before train smoke).

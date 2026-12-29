@@ -2,7 +2,7 @@
 """Replay T32 frozen predictions from fit anchor ce734aa (no T32 calibration rows).
 
 CI gate: committed freeze must match deterministic regeneration from multi_image
-calibration on current results/ using eval code at ce734aa. Blinding is replay-based,
+calibration on results/ at fit anchor ce734aa using eval code at that commit. Blinding is replay-based,
 not timestamped preregistration (freeze commit post-dates sealed receipts on main).
 """
 
@@ -47,7 +47,19 @@ def _git_rev_parse(ref: str) -> str:
     return out
 
 
-def _worktree_replay(results_dir: Path, *, anchor: str) -> dict:
+def _subprocess_env(worktree: Path) -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
+    env["PYTHONPATH"] = str(worktree)
+    env["PYTHONNOUSERSITE"] = "1"
+    env.setdefault("OMP_NUM_THREADS", "1")
+    env.setdefault("OPENBLAS_NUM_THREADS", "1")
+    env.setdefault("MKL_NUM_THREADS", "1")
+    env.setdefault("VECLIB_MAXIMUM_THREADS", "1")
+    env.setdefault("NUMEXPR_NUM_THREADS", "1")
+    return env
+
+
+def _worktree_replay(*, anchor: str) -> tuple[dict, Path]:
     worktree = ROOT / ".worktrees" / f"t32-freeze-replay-{anchor[:12]}"
     if worktree.is_dir():
         subprocess.run(
@@ -64,8 +76,11 @@ def _worktree_replay(results_dir: Path, *, anchor: str) -> dict:
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    anchor_results = worktree / "results"
+    if not anchor_results.is_dir():
+        raise SystemExit(f"missing results/ in fit anchor worktree: {anchor_results}")
     try:
-        env = {**os.environ, "PYTHONPATH": str(worktree)}
+        env = _subprocess_env(worktree)
         script = f"""
 import json
 from pathlib import Path
@@ -74,7 +89,7 @@ from eval.track_c.model import fit_production_model
 from eval.track_c.tournament import freeze_mapper_predictions
 from eval.track_c.sealed_cohorts import t32_clean_v1_workloads
 
-results = Path({str(results_dir)!r})
+results = Path({str(anchor_results)!r})
 cal = load_multi_image_calibration_pool(results)
 if any(str(r.get("image_id") or "").upper() == "T32" for r in cal):
     raise SystemExit("T32 rows present in multi_image calibration pool")
@@ -93,7 +108,7 @@ print(json.dumps(doc))
         )
         doc = json.loads(out.strip().splitlines()[-1])
         doc["bundle_sha256"] = _bundle_sha256(doc)
-        return doc
+        return doc, anchor_results
     finally:
         subprocess.run(
             ["git", "worktree", "remove", "--force", str(worktree)],
@@ -106,23 +121,27 @@ print(json.dumps(doc))
             shutil.rmtree(worktree.parent, ignore_errors=True)
 
 
-def verify(*, results_dir: Path | None = None) -> dict[str, object]:
-    results_dir = results_dir or (ROOT / "results")
+def verify() -> dict[str, object]:
+    anchor = _git_rev_parse(FIT_ANCHOR_SHORT)
+    if not anchor.startswith(FIT_ANCHOR_FULL[:12]):
+        raise SystemExit(f"unexpected anchor ref: {anchor}")
     if not COMMITTED_FREEZE.is_file():
         raise SystemExit(f"missing committed freeze: {COMMITTED_FREEZE}")
     committed = json.loads(COMMITTED_FREEZE.read_text())
     if committed.get("bundle_sha256") == WITHDRAWN_EPHEMERAL_BUNDLE:
         raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
 
-    anchor = _git_rev_parse(FIT_ANCHOR_SHORT)
-    if not anchor.startswith(FIT_ANCHOR_FULL[:12]):
-        raise SystemExit(f"unexpected anchor ref: {anchor}")
-
-    replayed = _worktree_replay(results_dir, anchor=anchor)
+    replayed, results_dir = _worktree_replay(anchor=anchor)
     if replayed["bundle_sha256"] != EXPECTED_BUNDLE_SHA256:
+        import numpy as np
+
+        from eval.track_c.analysis import load_multi_image_calibration_pool
+
+        n_cal = len(load_multi_image_calibration_pool(results_dir))
         raise SystemExit(
             f"replay bundle mismatch: {replayed['bundle_sha256'][:16]}… "
-            f"expected {EXPECTED_BUNDLE_SHA256[:16]}…"
+            f"expected {EXPECTED_BUNDLE_SHA256[:16]}… "
+            f"(calibration_rows={n_cal}, numpy={np.__version__})"
         )
     if committed.get("bundle_sha256") != EXPECTED_BUNDLE_SHA256:
         raise SystemExit(
