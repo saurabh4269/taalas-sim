@@ -424,6 +424,10 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
 
+## 2026-12-29 — Merge `main` `3236033` (#94/#97) into PR #99; fold ADR-098 into paper
+
+Cloud agent merged `origin/main` after **#94** (E06 Verilator) and **#97** (size-aware ridge **ADR-098**); resolved `docs/status.md`, `docs/decisions.md`. **Paper:** multi-image **29**-row fit, LOO-size CV (**51.99** / **3150** / **22.84** MHz MAE), **7**-workload tournament (mapper still loses to \texttt{always\_bram}), sealed **T32** predictions; \todo PR **#98** reconciled model. **Simulated:** `eval/lint_paper_numbers.py`, `make track-c-pipeline`. Box **unverified**.
+
 ## 2026-12-29 — Merge `main` `a8572af` (#90) into PR #99 T16 paper branch
 
 Cloud agent merged `origin/main` after **#90** (E12 Vivado cross-check tooling); resolved `docs/status.md` and `docs/history.md`. **Simulated:** `eval/lint_paper_numbers.py` pending CI.
@@ -488,6 +492,10 @@ Cloud agent on `cursor/pilot7-clean-seeds-9502` from `main` `e196bbb`: restored 
 
 Cloud agent on `cursor/t16-clean-sweep-0bb6` from `main` `637e7df`: restored openXC7 (`fpga/cloud_nexys_toolchain_install.sh`, Nix `68a64b21…`, `/home/ubuntu/taalas-research/yosys-nix`, 16 GiB swap); `PARALLEL_JOBS=2 fpga/p_storage/run_t16_clean_sweep.sh` for **T16** `b0_q` 128×128 (`logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8`). **Measured_eda (nextpnr-timed):** **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json` — `partition=holdout_size`, `wire_overuse=0`, INIT/datapath gates, ADR-080 RAM on `bram`/`dist`; LOGIC fixed mid-run via readmemh ROM (L-95). Receipt span **~1.93 h** wall (2026-12-29T00:13:17Z–02:09:16Z); full cloud VM session including Nix toolchain build **unverified** (~3–4 h wall). **Projected:** Track C ridge (T2 calibration **15** rows) blind on **25** T16 non-FREE rows — per-family MAE (observed **measured_eda**, predicted **projected**): `init_p` LUT/FF/BRAM/Fmax **154/1757/0.73/197**; `init_s` **1208/1757/0.73/174**; `logic_inferred` **576/1753/0.72/187**; `dist` **2084/2195/0.67/163**; `bram` **89/88/0.23/23** (LUTX / slice_ffx / ramb36_equiv / MHz). Output `paper/track_c/generated/t16_holdout_size_blind.json`. **Simulated:** `eval/test_track_c.py`, receipt integrity tests. Box **unverified**.
 
+## 2026-12-29 — T16 E06 Verilator (slim PR; ADR-091, L-115–L-119)
+
+Cloud agent on `cursor/t16-consumer-integration-d387`: **simulated** `eval/test_t16_consumer.py` (Verilator, P∈{8,32,64}, seed 7). Dropped redundant **18** `t16_consumer_v1` measured_eda receipts (duplicate netlist of `t16_clean_v1` on `main`, L-118). Added `physical_census.critical_path_owner` → `critical_path_breakdown.cp_owner` on routed receipts (**142** backfilled). Documented **O-01** LOGIC datapath gate flake (L-119). Box **unverified**.
+
 ## 2026-12-28 — S0 T2/T16 trained images and first `t2_clean_v1` OOC sweep (ADR-083, L-86)
 
 Cloud agent on `cursor/s0-t2-calibration-acf9` rebased onto `main` `59e1b7f`: trained-image slices in `fpga/p_storage/memory.py` (`emit.py --image t2|t16`; T2 primary `b0_k` 16×128, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** from checkpoint decode — **measured_software**, not synthetic 0.33); `eval/s0_matrix.py` partition helpers; INIT gate uses image trit hex; driver `fpga/p_storage/run_t2_clean_sweep.sh`. **Measured_eda** (cloud openXC7, Yosys 0.72 Nix, `xc7a200tsbg484`, seed **7**, `CLK_NS=10`, attempt `t2_clean_v1`): **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json` — datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax on `u_unit.clk`; `fit_eligible=true` only for calibration widths P∈{8,32,64} (15 rows). Tool wall/RSS in receipts **unverified** (no `/usr/bin/time` on cloud VM). **Simulated:** `eval/test_s0_images.py`, existing receipt tests. Box **unverified**.
@@ -531,3 +539,11 @@ Cloud agent on `cursor/track-c-predictive-model-d58c` from `main` `e196bbb`: add
 ## 2026-12-21 — OOC post-route physical census in receipts (Codex P0 #6, ADR-079)
 
 Added `fpga/p_storage/physical_census.py` and wired `fpga/p_storage/write_receipt.py` so new OOC runs record `resources.yosys_synth_cells`, `resources.routed_physical_bels` (nextpnr utilisation + `routed.json` BEL bindings), and `resources.critical_path_breakdown` alongside legacy `resources.cells_by_type` (L-82). Regression: `eval/test_physical_census.py`, `eval/test_receipts.py`. Committed PILOT7 JSON receipts were not rewritten. Box re-run of `run_storage_width.sh` with census fields is **unverified** on cloud this pass.
+
+## 2026-12-29 — Track C size-aware ridge + T16 tournament (ADR-098)
+
+Cloud agent on `cursor/track-c-size-aware-76c8` from `main` `b5fc3ad` (post–PR #95 T16 **30/30** `t16_clean_v1`): `track_c_ridge_residual_v2` (**13** features ≪ **29** fit rows); multi-image calibration (**14** T2 + **15** T16 @ P∈{8,32,64}); `loo_image_size_cv.json`; preregistered `sealed/t32_clean_v1.json` and `tournament_predictions_t32_sealed.json` (auto-merge scoring when `t32_clean_v1` receipts land). Re-ran 9-scenario tournament on **7** workloads (**35** holdout family receipts): baseline 100 MHz mapper median regret **0** (worst **14.77%** on T2 P=4); **225 MHz** median **7.39%**; mapper does not beat `always_bram`. **Measured_eda** T16 P=64: **init_s 152.18** vs **bram 116.1** MHz. **Simulated:** `eval/test_track_c.py`.
+
+## 2026-12-29 — PR #94 merge with `main` `a8572af`
+
+Rebased `cursor/t16-consumer-integration-d387` onto `main` `a8572af`; single conflict in `docs/status.md` — appended PR **#94** E06 Verilator / `cp_owner` note to `main` **Last updated** line; retained **O-01** open-issues table. No EDA run.

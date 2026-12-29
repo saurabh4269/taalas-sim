@@ -12,16 +12,20 @@ from eval.track_c.analysis import (
     discover_all_receipts,
     load_blind_pool,
     load_calibration_pool,
+    load_multi_image_calibration_pool,
     load_pilot7_clean_replication,
     load_policy_receipts,
+    load_t16_calibration_fit_rows,
     load_t16_size_holdout_pool,
 )
 from eval.track_c.figures import render_publication_bundle
 from eval.track_c.mechanism import crossover_regime_table, write_mechanism_bundle
 from eval.track_c.model import (
+    MODEL_ID,
     TrackCPredictiveModel,
     evaluate_blind,
     fit_predictive_model,
+    leave_one_image_size_cv,
     try_fit_or_pending,
     write_model_json,
 )
@@ -42,7 +46,8 @@ def run_all(
     results_dir = results_dir or (ROOT / "results")
     out_dir = out_dir or DEFAULT_OUT
     out_dir.mkdir(parents=True, exist_ok=True)
-    cal = load_calibration_pool(results_dir)
+    cal = load_multi_image_calibration_pool(results_dir)
+    cal_t2_only = load_calibration_pool(results_dir)
     blind = load_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
     pilot7_rep = load_pilot7_clean_replication(results_dir)
@@ -50,7 +55,13 @@ def run_all(
 
     blind_report: dict[str, Any] | None = None
     model_path = out_dir / "track_c_model.json"
-    fit_doc = try_fit_or_pending(cal)
+    fit_doc = try_fit_or_pending(cal, multi_image=True)
+    loo_doc = leave_one_image_size_cv(
+        t2_calibration=cal_t2_only,
+        t16_calibration=load_t16_calibration_fit_rows(results_dir),
+        t16_blind=load_t16_size_holdout_pool(results_dir),
+    )
+    (out_dir / "loo_image_size_cv.json").write_text(json.dumps(loo_doc, indent=2) + "\n")
     if fit_doc.get("model"):
         model = TrackCPredictiveModel.from_dict(fit_doc["model"])
         write_model_json(model_path, model)
@@ -122,6 +133,9 @@ def run_all(
     manifest = {
         "status": fit_doc.get("status"),
         "eligible_calibration_count": len(cal),
+        "eligible_t2_calibration_count": len(cal_t2_only),
+        "model_id": MODEL_ID,
+        "loo_image_size_cv": loo_doc,
         "blind_holdout_count": len(blind),
         "pilot7_replication_count": len(pilot7_rep),
         "receipt_summary": summary,
@@ -167,7 +181,7 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.t16_size_holdout:
-        cal = load_calibration_pool(args.results)
+        cal = load_multi_image_calibration_pool(args.results)
         model = fit_predictive_model(cal)
         out = args.out or DEFAULT_OUT
         out.mkdir(parents=True, exist_ok=True)
@@ -186,7 +200,7 @@ def main() -> None:
         return
 
     if args.fit_only:
-        cal = load_calibration_pool(args.results)
+        cal = load_multi_image_calibration_pool(args.results)
         model = fit_predictive_model(cal)
         out = args.out or DEFAULT_OUT
         write_model_json(out / "track_c_model.json", model)

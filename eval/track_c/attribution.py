@@ -87,9 +87,12 @@ def classify_critical_path(receipt: dict[str, Any]) -> dict[str, Any]:
     else:
         bottleneck = BOTTLENECK_ROUTING if (share or 0) >= 50 else BOTTLENECK_LOGIC
 
+    from fpga.p_storage.physical_census import critical_path_owner  # noqa: PLC0415
+
     return {
         "label": "measured_eda",
         "bottleneck_class": bottleneck,
+        "cp_owner": cp.get("cp_owner") or critical_path_owner(cp),
         "routing_share_pct": routing_share,
         "logic_delay_ns": cp.get("logic_delay_ns"),
         "routing_delay_ns": cp.get("routing_delay_ns"),

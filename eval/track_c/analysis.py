@@ -10,12 +10,15 @@ from typing import Any
 from eval.experiment_integrity import apply_integrity_fields, fit_eligibility
 from eval.receipts import SCHEMA_V2, load_receipt
 from eval.track_c.matrix import frozen_matrix
+from eval.s0_matrix import WIDTHS_CALIBRATION
 from eval.track_c.receipt_gate import (
     blind_validation_eligible,
     calibration_fit_eligible,
     is_pilot7_clean_v1,
     is_t16_clean_v1,
     is_t2_clean_v1,
+    is_t32_clean_v1,
+    multi_image_calibration_fit_eligible,
     post_adr081_verified,
 )
 
@@ -101,6 +104,39 @@ def discover_track_c_receipts(directory: Path | None = None) -> list[dict[str, A
     return out
 
 
+def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[str, Any]]:
+    """T16 t16_clean_v1 at S0 calibration widths (P∈8,32,64), including holdout_size stamp."""
+    base = directory or RESULTS
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if doc.get("schema_version") != SCHEMA_V2:
+            continue
+        if not is_t16_clean_v1(doc):
+            continue
+        p = int(doc.get("read_parallelism_p") or 0)
+        if p not in WIDTHS_CALIBRATION:
+            continue
+        if str(doc.get("storage_style") or "").lower() == "free":
+            continue
+        ok, _ = multi_image_calibration_fit_eligible(doc)
+        if not ok:
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
+def load_multi_image_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+    """T2 calibration rows plus T16 calibration-width rows for size-aware ridge fit."""
+    t2 = load_calibration_pool(directory)
+    t16 = load_t16_calibration_fit_rows(directory)
+    return t2 + t16
+
+
 def load_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
     base = directory or RESULTS
     out: list[dict[str, Any]] = []
@@ -155,6 +191,29 @@ def load_t16_size_holdout_pool(directory: Path | None = None) -> list[dict[str, 
         if not is_t16_clean_v1(doc):
             continue
         if str(doc.get("partition") or "") != "holdout_size":
+            continue
+        if str(doc.get("storage_style") or "").lower() == "free":
+            continue
+        ok, _ = blind_validation_eligible(doc)
+        if not ok:
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
+def load_t32_holdout_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+    """t32_clean_v1 blind receipts when merged (scored only after sealed freeze)."""
+    base = directory or RESULTS
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if doc.get("schema_version") != SCHEMA_V2:
+            continue
+        if not is_t32_clean_v1(doc):
             continue
         if str(doc.get("storage_style") or "").lower() == "free":
             continue
