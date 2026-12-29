@@ -55,10 +55,8 @@ def resolve_partition(*, image_id: str, p: int, explicit: str | None = None) -> 
 
 def matrix_fit_eligible(*, image_id: str, partition: str, p: int) -> bool:
     iid = image_id.strip().upper()
-    if iid == "T32":
-        if partition == "holdout_size":
-            return False
-        return True
+    if partition == "holdout_size":
+        return False
     if iid in ("T2", "T16"):
         if partition == "holdout_width" and p in WIDTHS_HOLDOUT:
             return False

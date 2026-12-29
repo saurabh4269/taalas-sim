@@ -50,6 +50,15 @@ def test_t2_t16_t32_deterministic_digests() -> None:
         assert m32["controller_weights_hex_sha256"] == PRIMARY_WEIGHTS_HEX_SHA256
 
 
+def test_emit_t16_image_cli() -> None:
+    subprocess.check_call(
+        [sys.executable, str(ROOT / "fpga" / "p_storage" / "emit.py"), "--image", "t16", "--p", "8"]
+    )
+    manifest = json.loads((ROOT / "fpga" / "gen" / "p_storage" / "manifest.json").read_text())
+    assert manifest["image_id"] == "T16"
+    assert manifest["trits"] == 16_384
+
+
 def test_emit_t2_image_cli() -> None:
     subprocess.check_call(
         [sys.executable, str(ROOT / "fpga" / "p_storage" / "emit.py"), "--image", "t2", "--p", "8"]
@@ -156,6 +165,7 @@ def test_partition_holdout_size_t32() -> None:
 
 def main() -> None:
     test_t2_t16_t32_deterministic_digests()
+    test_emit_t16_image_cli()
     test_emit_t2_image_cli()
     test_emit_t32_image_cli()
     test_partition_and_fit_eligibility_t2()

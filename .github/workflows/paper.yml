@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "paper/**"
+      - "tools/make_anon_mirror.sh"
+      - "tools/check_track_c_anon_pdf.sh"
+      - "eval/track_c/**"
       - ".github/workflows/paper.yml"
       - "Makefile"
   push:
@@ -29,3 +32,30 @@ jobs:
         run: make paper-figs lint-paper
       - name: Build paper/main.pdf
         run: make -C paper
+
+  track-c-anon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX, poppler, and matplotlib
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            texlive-latex-base texlive-latex-recommended \
+            texlive-latex-extra texlive-fonts-recommended \
+            texlive-publishers poppler-utils python3-matplotlib
+      - name: Track C pipeline and anonymised PDF
+        run: |
+          pip install matplotlib
+          make track-c-pipeline
+          make -C paper/track_c anon
+      - name: Lint Track C numbers and anon hygiene
+        run: |
+          make lint-paper
+          bash tools/check_track_c_anon_pdf.sh paper/track_c/main_anon.pdf
+      - name: Upload anonymised PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: track_c_main_anon_pdf
+          path: paper/track_c/main_anon.pdf
+          if-no-files-found: error

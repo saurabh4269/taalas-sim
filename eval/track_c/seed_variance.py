@@ -24,12 +24,18 @@ def _fmax_mhz(receipt: dict[str, Any]) -> float:
     return float(val)
 
 
-def aggregate_seed_fmax(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
+def aggregate_seed_fmax_for_cohort(
+    receipts: Sequence[dict[str, Any]],
+    *,
+    cohort: str,
+    replication_ps: Sequence[int],
+    compare_family_gap: bool = True,
+) -> dict[str, Any]:
     """Per (P, family): mean/min/max fmax across implementation seeds."""
     buckets: dict[tuple[int, str], list[tuple[int, float]]] = defaultdict(list)
     for rec in receipts:
         p = int(rec.get("read_parallelism_p") or 0)
-        if p not in REPLICATION_PS:
+        if p not in replication_ps:
             continue
         style = str(rec.get("storage_style") or "").lower()
         seed = int((rec.get("seed") or {}).get("implementation") or 0)
@@ -39,7 +45,7 @@ def aggregate_seed_fmax(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
     swing_by_p: dict[int, float] = {}
     gap_by_p: dict[int, float] = {}
 
-    for p in REPLICATION_PS:
+    for p in replication_ps:
         family_means: list[float] = []
         max_swing = 0.0
         for style, label in STYLE_TO_LABEL.items():
@@ -71,22 +77,53 @@ def aggregate_seed_fmax(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
             gap_by_p[p] = max(family_means) - min(family_means)
             swing_by_p[p] = max_swing
 
-    seed_swing_exceeds_family_gap = any(
-        swing_by_p.get(p, 0.0) > gap_by_p.get(p, 0.0) for p in REPLICATION_PS
-    )
+    seed_swing_exceeds_family_gap = False
+    if compare_family_gap:
+        seed_swing_exceeds_family_gap = any(
+            swing_by_p.get(p, 0.0) > gap_by_p.get(p, 0.0) for p in replication_ps
+        )
     return {
         "label": "measured_eda",
         "fmax_label": "nextpnr_timed",
-        "cohort": "pilot7_clean_v1",
+        "cohort": cohort,
+        "replication_ps": list(replication_ps),
+        "implementation_seeds": sorted(
+            {
+                int((r.get("seed") or {}).get("implementation") or 0)
+                for r in receipts
+                if int((r.get("seed") or {}).get("implementation") or 0) > 0
+            }
+        ),
         "rows": rows,
         "per_p_family_mean_gap_mhz": {str(k): round(v, 2) for k, v in gap_by_p.items()},
         "per_p_max_seed_swing_mhz": {str(k): round(v, 2) for k, v in swing_by_p.items()},
         "seed_swing_exceeds_family_gap": seed_swing_exceeds_family_gap,
         "note": (
-            "At each P, compares maximum per-family seed swing (max−min across seeds 7/13/29) "
-            "to the spread of family mean fmax values (measured_eda, nextpnr-timed)."
+            "Per (P, family): seed swing is max−min routed fmax across implementation seeds "
+            "(measured_eda, nextpnr-timed). Family gap is spread of family mean fmax at fixed P."
         ),
     }
+
+
+def aggregate_seed_fmax(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    return aggregate_seed_fmax_for_cohort(
+        receipts,
+        cohort="pilot7_clean_v1",
+        replication_ps=REPLICATION_PS,
+        compare_family_gap=True,
+    )
+
+
+T2_REPLICATION_PS = (4, 8, 16, 32, 64)
+
+
+def aggregate_t2_seed_fmax(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    return aggregate_seed_fmax_for_cohort(
+        receipts,
+        cohort="t2_clean_v1",
+        replication_ps=T2_REPLICATION_PS,
+        compare_family_gap=False,
+    )
 
 
 def seed_variance_tex(summary: dict[str, Any]) -> str:
@@ -105,24 +142,32 @@ def seed_variance_tex(summary: dict[str, Any]) -> str:
         )
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
-    note = ""
     if summary.get("seed_swing_exceeds_family_gap"):
-        note = (
-            " \\\\ \\multicolumn{6}{p{0.92\\linewidth}}{\\footnotesize "
-            "Measured\\_eda nextpnr-timed: per-family seed swing exceeds the "
-            "cross-family mean fmax gap at one or more $P\\in\\{8,16,32\\}$.}"
+        lines.append(
+            "{\\footnotesize Measured\\_eda nextpnr-timed: per-family seed swing "
+            "exceeds the cross-family mean fmax gap at one or more "
+            "$P\\in\\{8,16,32\\}$.}"
         )
-    return "\n".join(lines) + note + "\n"
+    return "\n".join(lines) + "\n"
 
 
-def render_seed_variance_figure(summary: dict[str, Any], dest: Path) -> None:
+def render_seed_variance_figure(
+    summary: dict[str, Any],
+    dest: Path,
+    *,
+    panel_ps: Sequence[int] | None = None,
+) -> None:
     import matplotlib.pyplot as plt
 
     rows = summary.get("rows") or []
     if not rows:
         return
-    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.6), sharey=True)
-    for ax, p in zip(axes, REPLICATION_PS):
+    panel_ps = tuple(panel_ps or summary.get("replication_ps") or REPLICATION_PS)
+    n = len(panel_ps)
+    fig, axes = plt.subplots(1, n, figsize=(3.5 * n, 3.6), sharey=True)
+    if n == 1:
+        axes = [axes]
+    for ax, p in zip(axes, panel_ps):
         sub = [r for r in rows if r["read_parallelism_p"] == p]
         labels = [r["storage_label"] for r in sub]
         means = [r["fmax_mhz_mean"] for r in sub]
@@ -135,7 +180,7 @@ def render_seed_variance_figure(summary: dict[str, Any], dest: Path) -> None:
         ax.set_xticks(xs)
         ax.set_xticklabels(labels, rotation=35, ha="right", fontsize=8)
         ax.set_title(f"P={p} (measured_eda)")
-        ax.set_ylabel("Routed fmax (MHz, nextpnr-timed)" if p == REPLICATION_PS[0] else "")
+        ax.set_ylabel("Routed fmax (MHz, nextpnr-timed)" if p == panel_ps[0] else "")
     if summary.get("seed_swing_exceeds_family_gap"):
         fig.suptitle(
             "Seed swing exceeds cross-family mean gap at ≥1 width (pilot7_clean_v1)",
@@ -162,5 +207,23 @@ def write_seed_variance_outputs(
     }
     paths["json"].write_text(json.dumps(summary, indent=2) + "\n")
     paths["tex"].write_text(seed_variance_tex(summary))
-    render_seed_variance_figure(summary, paths["figure"])
+    render_seed_variance_figure(summary, paths["figure"], panel_ps=REPLICATION_PS)
+    return paths
+
+
+def write_t2_seed_variance_outputs(
+    receipts: Sequence[dict[str, Any]],
+    *,
+    out_dir: Path,
+) -> dict[str, Path]:
+    summary = aggregate_t2_seed_fmax(receipts)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = {
+        "json": out_dir / "seed_variance_t2_clean_v1.json",
+        "tex": out_dir / "table_seed_variance_t2.tex",
+        "figure": out_dir / "figures" / "track_c_t2_seed_fmax_variance.png",
+    }
+    paths["json"].write_text(json.dumps(summary, indent=2) + "\n")
+    paths["tex"].write_text(seed_variance_tex(summary))
+    render_seed_variance_figure(summary, paths["figure"], panel_ps=T2_REPLICATION_PS)
     return paths

@@ -316,6 +316,30 @@ Merged [plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (PR #40) retargetin
 
 Cloud agent implemented S0 word-packed explicit storage generation on branch `cursor/fccm-explicit-init-bb19` (FCCM plan §12.1 Brief D): `fpga/p_storage/layout.py`, `explicit_init.py`, refactored `emit.py` API, `lut6_bit_plane` for INIT-S, and **simulated** regressions in `eval/test_explicit_init.py` (exhaustive aligned words through 32,768 coefficients). Replaces per-lane replicated `weight_lut_macro_0` readers; box `lut` sweep file list now uses `weight_lut_read_P{P}.sv`. Merged Brief C `weight_unit_p` req/rsp on branch for clean OOC emit; ADR-058 (ADR-057 is Brief C). No heavy EDA; Nexys route not inspected. PR labelled `hold-until-route-exits`; merge deferred while `fpga/` is frozen.
 
+## 2026-12-20 — Nexys Video full-chip openXC7 on Cursor Cloud VM (in flight)
+
+Cloud agent on `main` (`1c9e666`) installed openXC7 toolchain-nix `68a64b21…` on the cloud VM (`fpga/cloud_nexys_toolchain_install.sh`), synthesized `chip_top_nexys_video` with lean Yosys (no ABC9 on weight ROM), **measured** INIT gate `964fe29f…` / 20,480 `LUT6_2`, placed on `xc7a200tsbg484` (**measured** nextpnr-timed pre-route `core_clk` 32.09 MHz at 25 MHz constraint). **`exps_mem` did not map to LUTRAM** in this Yosys 0.72 run (53,310 `FDRE`, 0 DRAM). Router2 **in progress** (`runs/cloud_nexys_video/`); receipt `results/cloud_nexys_video_openxc7_cloud.json`. ADR-081 cloud flow scripts; elaboration closure per ADR-066 (`nexys_synth.inc.sh`, `xilinx_libs.sh`); measured synth used optional `NEXYS_USE_LEGACY_UART=1`.
+
+## 2026-12-21 — Cloud Nexys full-chip router2 iter 5 (in flight)
+
+**Measured** from `runs/cloud_nexys_video/nextpnr-route.log`: router2 **iter 5**, overuse **22495** (was 26637 at iter 4). No `chip_routed.json` / bitstream yet.
+
+## 2026-12-28 — Cloud VM recycle; full-chip route artifacts lost
+
+Cursor Cloud agent VM replaced (ephemeral disk). `runs/cloud_nexys_video/` (placed JSON, logs, in-flight router2) and `taalas-ws` toolchain (`openxc7.sh`, swapfile) **absent** on new VM; **unverified** whether the Dec 21 route finished before teardown. No `chip.bit` in git. Reinstall via `fpga/cloud_nexys_toolchain_install.sh` and re-run `fpga/cloud_nexys_full_flow.sh` (L-89, ADR-084).
+
+## 2026-12-29 — Cloud Nexys Yosys stopped at fourth memcap kill (ADR-095)
+
+Lean Yosys under **28 GiB** `NEXYS_MEMCAP_KIB` ran ~**81 min** (**unverified**), peak **measured** tree RSS+swap **29370512** KiB, then `run_memcap.sh` TERM — still no `chip.json`. Campaign **memcap_kills_measured_kib** now **4** entries; **`cloud_nexys_stop_check.sh` exit 3** — no further full-chip restarts on this VM unless owner overrides ADR-095.
+
+## 2026-12-28 — ADR-095 cloud full-chip campaign budget (PR #67 review; was ADR-085 pre–Track C merge)
+
+Owner review caps ADR-084 cloud Nexys effort at **36 VM-hours** or **31 Dec 2026 23:59 IST**; early stop on repeated memcap OOM, five-iteration route stagnation, or invalid pin clock. Helpers: `fpga/cloud_nexys_campaign_budget.sh`, `fpga/cloud_nexys_stop_check.sh`. Success requires legal route + nextpnr-timed 25 MHz core reporting + `chip.bit` (not board-measured). Reduced-board BRAM vs INIT-S fallback tracked elsewhere.
+
+## 2026-12-28 — Cloud Nexys re-run: merge `main` (#82 PILOT7 clean); Yosys memcap retry
+
+Merged `origin/main` `6f48d8e` into `cursor/nexys-cloud-openxc7-flow-2704` (PR #67). Post-reset `cloud_nexys_full_flow.sh`: INIT gate pass, then **`run_memcap.sh` TERM** at 12 GiB and again at 16 GiB (**measured** `16807504` KiB peak, no `chip.json`). Expanded cloud swapfile to **16 GiB**, `NEXYS_MEMCAP_KIB` to **20 GiB**, relaunched (L-88).
+
 ## 2026-12-13 — Brief F (W07): experiment runner, timing and receipts
 
 Cloud agent corrected the OOC P-storage runner and receipt pipeline per [fccm-2027-plan.md](../plans/fccm-2027-plan.md) §12.1 Brief F and S0 §§7–10: `taalas-experiment-v2` writer, MHz manifest (`1000.0/period_ns`), nextpnr `router2` / `--timing-allow-fail` / seed, route/timing parsers, distributed-RAM cell inventory in `parse_xilinx_stat.py`, `eval/s0_matrix.py` planned-matrix generator, `eval/migrate_historical_p_sweep.py` (16 completed routes → 5 timing pass, 11 `timing_miss`, 4 BRAM `mapping_failure` on committed v1 JSON), and fixture tests in `eval/test_receipts.py`. No box EDA, no Nexys route inspection. ADR-059; L-59.
@@ -400,6 +424,42 @@ Cloud agent from `main` `b65e4cc`: restored openXC7 via `fpga/restore_box_toolch
 
 Cloud agent fixed `fpga/box_queue/clock_manifest.py` to write `create_clock -period` in nanoseconds (not seconds), taught `fpga/box_queue/route_log.py` to recover `constraint_mhz` from manifest when nextpnr logs `FAIL at inf MHz`, added per-attempt `fpga/p_storage/synthesis_manifest.json` from `write_synth_ys.py` (parsed Yosys RTL paths, live sha256, `git_dirty`), and stopped `run_pilot7_p8_seed_sweep.sh` from forcing receipt overwrites unless `--allow-overwrite`. Corrected ADR-076 width tally (**24** points = 4 widths × 6 families, not 48). **Simulated:** `eval/test_clock_manifest.py`, `eval/test_synthesis_provenance.py`, plus existing receipt integrity tests. No box EDA re-run; committed PILOT7 receipts may retain null per-clock `constraint_mhz` until re-measured (L-80).
 
+## 2026-12-29 — Rebase PR #90 onto `main` `38dde22` (PR #86 paper + Vivado E12)
+
+Merged `docs/status.md` / `docs/history.md` with long-paper **#86** pointers and E12 Vivado docs; no Vivado install retry.
+
+## 2026-12-29 — Merge main into PR #86 (post #67/#87; pre-T16 paper fold)
+
+Cloud agent merged `origin/main` (`b5fc3ad`, T16 receipts + ADR-095 Nexys cap) into `cursor/fccm-paper-draft-58b9`; resolved `status.md`, `decisions.md`, `lessons-learned.md`, `tournament.py` (LaTeX `\%` escapes), `main.tex` (kept structured tournament sections). T16 manuscript narrative deferred to follow-up after #86 lands.
+
+## 2026-12-29 — PR #86 long paper merge main (audit b0b095c) + tournament reframe
+
+Cloud agent on `cursor/fccm-paper-draft-58b9`: merged `origin/main` (ADR-096, audit doc); folded `eval/track_c/tournament.py` and pipeline hook from open PR #87. **Paper** (`paper/track_c/main.tex`): T2 **29/30** @ 100 MHz OOC, **14**-row calibration fit, nine-scenario blind tournament---mapper does **not** beat `always_bram` on median bounded loss (e.g.\ **16.5\%** vs.\ **0\%** mapper regret at 200 MHz / 0\% BRAM preconsume on holdout); contribution reframed as characterization + calibrated predictor, not mapper superiority. **Simulated:** `eval/test_track_c.py` (10 cases), `eval/lint_paper_numbers.py`, `make track-c-pipeline`. Box **unverified**.
+
+## 2026-12-29 — Rebase PR #90 onto `main` `b5fc3ad` (PR #95 T16 + Vivado E12)
+
+Merged `docs/status.md` / `docs/lessons-learned.md` (**L-95** T16 LOGIC + **L-125** Vivado installer); no Vivado install retry.
+
+## 2026-12-29 — Rebase PR #90 onto `main` `19a71c3` (PR #67 Nexys + Vivado E12)
+
+Merged `docs/status.md` with cloud Nexys **ADR-084**/**ADR-095** stop state (**L-88**/**L-89**) and E12 Vivado pointers; stripped accidental merge markers from `fpga/cloud_nexys_toolchain_install.sh` on main. No Vivado install retry.
+
+## 2026-12-29 — Rebase PR #90 onto `main` `1818a75` (#87 tournament + #89/#92 + Vivado E12)
+
+Merged doc pointers for ADR-089/093/094/096 and L-105/125/130/131 in `docs/status.md`, `docs/decisions.md`, and `docs/history.md`; no Vivado install retry (AMD auth unchanged).
+
+## 2026-12-29 — Rebase PR #90 onto `main` `b0b095c` (#89 + #92 + Vivado E12)
+
+Merged doc pointers for ADR-093/094/096 and L-125/130 in `docs/status.md` and `docs/decisions.md`; no Vivado install retry (AMD auth unchanged).
+
+## 2026-12-28 — Adversarial artifact audit (Track C / `t2_clean_v1` / `pilot7_clean_v1`)
+
+Cloud agent on `cursor/adversarial-artifact-audit-3cce`: [docs/audit/2026-12-audit.md](audit/2026-12-audit.md). **Pass:** `weights.hex` digest `964fe29f…`, S0 integer BPC 1.57312, receipt integrity + Track C pipeline + paper lint on fresh VM. **Blocking:** T2 P64 logic `timing_miss` vs “30/30 @ 100 MHz” status; Verilator 5.020 II/streaming tests fail off-CI. **Incomplete:** measured-EDA receipt replay (openXC7 Nix build in progress). Track C gate now drops `timing_met=false` from calibration (14 rows). ADR-096, L-140–L-142. Added `scripts/audit_static_checks.sh`.
+
+## 2026-12-28 — E12 Vivado cross-check pilot tooling (ADR-093, L-125)
+
+Cloud agent on `cursor/vivado-crosscheck-e12-a5bc` from `main` `637e7df`: added headless Vivado install script (`fpga/vivado/install_vivado_standard.sh`, Artix-7-trimmed config), E12 OOC batch driver (`fpga/vivado/run_e12_ooc_crosscheck.sh`), report parser, `eval/vivado_crosscheck.py` + tests, T16 openXC7 subset driver `fpga/p_storage/run_t16_clean_p8_p32.sh`, and manifest `--image` for T2/T16. **Blocked:** AMD unified web installer `.bin` requires authenticated download; no `vivado` binary on VM this pass. **Simulated:** `eval/test_vivado_crosscheck.py`. openXC7 **T16** P8/P32 receipts **unverified** (toolchain not restored on this pass). Comparison table: `results/vivado_e12_crosscheck_summary.json` (openXC7-only rows until Vivado runs).
+
 ## 2026-12-28 — PILOT7 clean six-family OOC width sweep (`pilot7_clean_v1`, seed 7)
 
 Cloud agent from `main` `e196bbb`: restored openXC7 via `fpga/restore_box_toolchain.sh` (`/home/ubuntu/taalas-research`, Nix `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`); ran **30** OOC corners (P∈{4,8,16,32,64} × six matched families) with `S0_IMAGE_ID=PILOT7`, `S0_PARTITION=development`, `IMPLEMENTATION_SEED=7`, `IMPLEMENTATION_ATTEMPT=pilot7_clean_v1`, `CLK_NS=10`, parallelising by P on the cloud VM (3-wide). **Measured_eda (nextpnr-timed):** every point passed `verify_ooc_datapath.py`, INIT-P/S passed `verify_ooc_init.py`, real RAMB on `bram` and distributed RAM on `dist`, `wire_overuse=0`, `period_ns=10.0`, and ADR-079 census fields on committed receipts. FREE routes with `fit_eligible: false`. Driver added: `fpga/p_storage/run_pilot7_clean_sweep.sh`. Receipts: `results/p_storage_P{4,8,16,32,64}_*_s7_pilot7_clean_v1.json`. Box **unverified**.
@@ -407,6 +467,14 @@ Cloud agent from `main` `e196bbb`: restored openXC7 via `fpga/restore_box_toolch
 ## 2026-12-28 — PILOT7 clean OOC replication seeds 13 and 29 (`pilot7_clean_v1`)
 
 Cloud agent on `cursor/pilot7-clean-seeds-9502` from `main` `e196bbb`: restored openXC7 (`fpga/restore_box_toolchain.sh`, Nix `68a64b21…`, `/home/ubuntu/taalas-research/yosys-nix`, 16 GiB swapfile); ran `SEEDS="13 29" PARALLEL_JOBS=2 fpga/p_storage/run_pilot7_clean_v1_sweep.sh` for six matched families at P∈{8,16,32} (`S0_IMAGE_ID=PILOT7`, `S0_PARTITION=development`, `IMPLEMENTATION_ATTEMPT=pilot7_clean_v1`, `CLK_NS=10`). **Measured_eda (nextpnr-timed):** all **36** receipts pass `verify_ooc_datapath.py`, INIT-P/S pass `verify_ooc_init.py`, `eval/test_experiment_receipt_integrity.py`, `wire_overuse == 0`, ADR-079 census fields, ADR-080 RAM primitives, ADR-078 clock/provenance. FREE `fit_eligible: false`. Committed `results/p_storage_P{8,16,32}_*_s{13,29}_pilot7_clean_v1.json` and P=8 summaries `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Sweep log wall **unverified** (~42 min end-to-end on cloud VM; per-step peak RSS **unverified**). Box **unverified**.
+
+## 2026-12-29 — S0 T16 `t16_clean_v1` OOC sweep + Track C blind size holdout (ADR-087, L-95)
+
+Cloud agent on `cursor/t16-clean-sweep-0bb6` from `main` `637e7df`: restored openXC7 (`fpga/cloud_nexys_toolchain_install.sh`, Nix `68a64b21…`, `/home/ubuntu/taalas-research/yosys-nix`, 16 GiB swap); `PARALLEL_JOBS=2 fpga/p_storage/run_t16_clean_sweep.sh` for **T16** `b0_q` 128×128 (`logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8`). **Measured_eda (nextpnr-timed):** **30/30** receipts `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json` — `partition=holdout_size`, `wire_overuse=0`, INIT/datapath gates, ADR-080 RAM on `bram`/`dist`; LOGIC fixed mid-run via readmemh ROM (L-95). Receipt span **~1.93 h** wall (2026-12-29T00:13:17Z–02:09:16Z); full cloud VM session including Nix toolchain build **unverified** (~3–4 h wall). **Projected:** Track C ridge (T2 calibration **15** rows) blind on **25** T16 non-FREE rows — per-family MAE (observed **measured_eda**, predicted **projected**): `init_p` LUT/FF/BRAM/Fmax **154/1757/0.73/197**; `init_s` **1208/1757/0.73/174**; `logic_inferred` **576/1753/0.72/187**; `dist` **2084/2195/0.67/163**; `bram` **89/88/0.23/23** (LUTX / slice_ffx / ramb36_equiv / MHz). Output `paper/track_c/generated/t16_holdout_size_blind.json`. **Simulated:** `eval/test_track_c.py`, receipt integrity tests. Box **unverified**.
+
+## 2026-12-29 — T16 E06 Verilator (slim PR; ADR-091, L-115–L-119)
+
+Cloud agent on `cursor/t16-consumer-integration-d387`: **simulated** `eval/test_t16_consumer.py` (Verilator, P∈{8,32,64}, seed 7). Dropped redundant **18** `t16_consumer_v1` measured_eda receipts (duplicate netlist of `t16_clean_v1` on `main`, L-118). Added `physical_census.critical_path_owner` → `critical_path_breakdown.cp_owner` on routed receipts (**142** backfilled). Documented **O-01** LOGIC datapath gate flake (L-119). Box **unverified**.
 
 ## 2026-12-28 — S0 T2/T16 trained images and first `t2_clean_v1` OOC sweep (ADR-083, L-86)
 
@@ -424,9 +492,45 @@ Cloud agent on `cursor/t32-sealed-holdout-6209`: **T32** trained slice `b1_gate`
 
 Same branch/PR **#91**: restricted cloud sweep to **seed 7** only (`run_t32_seed7_sweep.sh`, `PARALLEL_JOBS=4` from `t32_parallel_jobs.sh` at ~14.7 GiB MemAvailable); seeds **13**/**29** documented for `sealed/t32_clean_v1/seed13/` and `seed29/` on sibling VMs. `write_sealed_manifest.py` gains per-subdir manifests and `--combine`; `commit_sealed_seed7.sh` auto-commits new receipts. **LOGIC** `datapath_pruned` recorded as infeasible/excluded (no synthesis hacks). **Measured_eda** seed **7** grid complete: **30/30** receipts, **25** routed, **5** `logic_inferred` `datapath_pruned` (every P); manifest `70ae109b…`.
 
+## 2026-12-29 — Merge `main` into T32 holdout PR #91; uniform `seed7/` layout
+
+Reconciled PR **#91** with `main` after PRs **#96**/**#100** landed seeds **13**/**29**; moved seed **7** receipts from cohort root to `sealed/t32_clean_v1/seed7/`; combined manifest **90/90** (`manifest_sha256` `e327b64a…`). Seed **7**: **25** routed, **5** `datapath_pruned`. No Track C scoring on sealed JSON.
+
 ## 2026-12-29 — T32 sealed holdout OOC seed **29** grid (`t32_clean_v1`, ADR-090, L-112)
 
 Cloud agent on `cursor/t32-seed29-sweep-8efd` → PR **#100** into `cursor/t32-sealed-holdout-6209`: `fpga/restore_box_toolchain.sh` then `fpga/p_storage/run_t32_seed29_sweep.sh` (`RECEIPT_DIR=sealed/t32_clean_v1/seed29`, `PARALLEL_JOBS=1`). **Measured_eda** **30/30** receipts; **24** routed (`wire_overuse=0`), **1** `P64` INIT-P `timing_miss`, **5** `logic_inferred` **datapath_pruned**. `manifest_sha256` `07938cfcb9a6169a…`. **L-112**: `${RECEIPT_DIR:-…}` override; GNU `parallel` column bug at `-j1` avoided via `xargs -P`. No Track C scoring. Peak RSS **unverified**.
+
+## 2026-12-29 — T2 t2_clean_v1 seeds 13/29 + Track C trimmed ridge (ADR-086, L-90)
+
+Cloud agent on `cursor/t2-seeds-track-c-trim-acf9` from `main` `637e7df`, rebased onto current `main`: ran `PARALLEL_JOBS=3 fpga/p_storage/run_t2_clean_v1_sweep.sh` for seeds **13** and **29** (full P∈{4,8,16,32,64}×six families). **Measured_eda (nextpnr-timed):** **60** new receipts + **30** seed **7** → **90/90** `results/p_storage_P{4,8,16,32,64}_{family}_s{7,13,29}_t2_clean_v1.json`; datapath + INIT gates, `wire_overuse=0`. Track C forward grouped-CV feature selection on **45** calibration rows (5 non-FREE families ×3 seeds ×3 widths); refit trimmed **6**-feature ridge; blind **projected** pooled MAE LUT **85.8** vs full **353.8**, fmax **12.42** vs **13.24** MHz on **30** holdout rows. T2 seed fmax swing table `paper/track_c/generated/seed_variance_t2_clean_v1.json`. **Simulated:** `eval/test_track_c.py` (11 cases). Tool wall/RSS **unverified**. Box **unverified**.
+
+## 2026-12-28 — Track C mechanism census, regime figure, modeled reservations (ADR-094, L-130)
+
+Merged on `main` as PR **#89** (`b73e252`): `eval/track_c/mechanism.py` (physical rows, $\mathrm{DF}_{\max}$ regime map, BRAM/SLICEM **modeled** reservation sweeps), regime figure + mechanism/reservation LaTeX tables. **Measured_eda:** BRAM minimizes $\mathrm{DF}_{\max}$ at every $P\in\{4,\ldots,64\}$ on merged policy pool; **no** baseline crossover. **Simulated:** `eval/test_track_c.py` (10 cases).
+
+## 2026-12-28 — FCCM Track C long-paper draft and anon CI (ADR-088, L-100)
+
+Cloud agent on `cursor/fccm-paper-draft-58b9`: expanded `paper/track_c/main.tex` to submission-quality first draft; `tools/make_anon_mirror.sh`, `tools/check_track_c_anon_pdf.sh`, CI job `track-c-anon`. **Simulated:** `eval/lint_paper_numbers.py`, `eval/test_track_c.py`.
+
+## 2026-12-29 — Merge main (PR #89) into Track C paper draft PR #86
+
+Cloud agent merged `origin/main` (`b73e252`) into `cursor/fccm-paper-draft-58b9`: integrated mechanism/reservation generated tables and regime figure; manuscript states **no** $\mathrm{DF}_{\max}$ crossover on T2 and that reservations are **modeled** only. Verified arXiv **2611.32288** (`hybrid_bram_lut` in `refs.bib`) against primary listing. **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`.
+
+## 2026-12-29 — Ten-seed near-crossover fmax replication (ADR-097, L-135–L-136)
+
+Cloud agent on `cursor/seed10-replication-ecbe`: restored openXC7 on cloud VM; ran `fpga/p_storage/run_seed10_replication_sweep.sh` for seeds **1/2/3/5/11/17/23** plus **13/29** T2 top-up on five near-crossover corners (`eval/track_c/near_crossover.py`). **Measured_eda (nextpnr-timed):** **50/50** receipts, `wire_overuse==0`; PILOT7 P=8 BRAM ten-seed min/median/max **173.40/220.80/243.37** MHz; report `results/seed_replication_report.json`. **Simulated:** `eval/test_seed_replication.py`. PR **#93**.
+
+## 2026-12-28 — Track C blind mapper tournament (ADR-089, L-105)
+
+Cloud agent on `cursor/track-c-tournament-76c8` from `main`: added `eval/track_c/tournament.py` (freeze `tournament_predictions_frozen.json` then score holdout), wired into `make track-c-pipeline` and `paper/track_c/main.tex` tournament tables. **Measured_eda** on **t2_clean_v1** holdout: **15** calibration + **10** blind receipts → **2** workloads (T2 P=4, P=16); λ=**0.1** ridge; mapper picks **bram** on both (oracle **bram**, regret **0**); **does not** strictly beat strongest heuristic (`always_bram`, tied median bounded loss **0**); feasible-recommendation rate **100%**, false-feasible **0%**; seed swing from **pilot7_clean_v1** replication applied to projected fmax feasibility. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.
+
+## 2026-12-29 — Tournament refit on 14-row calibration post audit (ADR-096, ADR-089)
+
+Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b0b095c` (PR #92 audit, ADR-096): calibration excludes T2 P64 `logic_inferred` `timing_miss`; ridge λ=**1.0** on **14** rows (was **0.1** on **15**). Re-ran frozen-bundle tournament. **Measured_eda** baseline (100 MHz / 0% BRAM): mapper median regret **16.48%** (P=4 picks **logic_inferred** vs oracle **bram**, regret **32.95%**); `always_bram` still **0** — mapper **does not** beat strongest heuristic. **225 MHz** scenarios: mapper feasible-rec **0%** (both workloads fail fmax feasibility on mapper pick). **Simulated:** `eval/test_track_c.py`. No box EDA.
+
+## 2026-12-29 — Tournament BRAM-budget and high-fmax scenarios (ADR-089 amend, L-131)
+
+Cloud agent on `cursor/track-c-tournament-76c8` merged `main` `b73e252` (ADR-094 mechanism) and extended tournament with **9** scored scenarios (100/200/225 MHz × 0/25/50% modeled BRAM preconsume) on the same frozen prediction bundle. **Measured_eda** holdout (**2** workloads): plain 100 MHz / 0% — mapper ties `always_bram` (regret **0**, does not beat); 200 MHz / 0% — mapper median regret **7.39%** (P=4 picks **dist** vs oracle **bram**); 200 MHz / 25–50% — feasible-rec rate **50%** (P=16 infeasible for mapper **dist**); 225 MHz — only P=4 has a feasible oracle (**1** workload). Mapper **does not** beat strongest heuristic in any scenario. **Simulated:** `eval/test_track_c.py` (10 cases). No box EDA.
 
 ## 2026-12-28 — Track C ridge fit on t2_clean_v1 + PILOT7 seed variance (ADR-085, L-87)
 
@@ -439,3 +543,15 @@ Cloud agent on `cursor/track-c-predictive-model-d58c` from `main` `e196bbb`: add
 ## 2026-12-21 — OOC post-route physical census in receipts (Codex P0 #6, ADR-079)
 
 Added `fpga/p_storage/physical_census.py` and wired `fpga/p_storage/write_receipt.py` so new OOC runs record `resources.yosys_synth_cells`, `resources.routed_physical_bels` (nextpnr utilisation + `routed.json` BEL bindings), and `resources.critical_path_breakdown` alongside legacy `resources.cells_by_type` (L-82). Regression: `eval/test_physical_census.py`, `eval/test_receipts.py`. Committed PILOT7 JSON receipts were not rewritten. Box re-run of `run_storage_width.sh` with census fields is **unverified** on cloud this pass.
+
+## 2026-12-29 — Track C size-aware ridge + T16 tournament (ADR-098)
+
+Cloud agent on `cursor/track-c-size-aware-76c8` from `main` `b5fc3ad` (post–PR #95 T16 **30/30** `t16_clean_v1`): `track_c_ridge_residual_v2` (**13** features ≪ **29** fit rows); multi-image calibration (**14** T2 + **15** T16 @ P∈{8,32,64}); `loo_image_size_cv.json`; preregistered `sealed/t32_clean_v1.json` and `tournament_predictions_t32_sealed.json` (auto-merge scoring when `t32_clean_v1` receipts land). Re-ran 9-scenario tournament on **7** workloads (**35** holdout family receipts): baseline 100 MHz mapper median regret **0** (worst **14.77%** on T2 P=4); **225 MHz** median **7.39%**; mapper does not beat `always_bram`. **Measured_eda** T16 P=64: **init_s 152.18** vs **bram 116.1** MHz. **Simulated:** `eval/test_track_c.py`.
+
+## 2026-12-29 — PR #94 merge with `main` `a8572af`
+
+Rebased `cursor/t16-consumer-integration-d387` onto `main` `a8572af`; single conflict in `docs/status.md` — appended PR **#94** E06 Verilator / `cp_owner` note to `main` **Last updated** line; retained **O-01** open-issues table. No EDA run.
+
+## 2026-12-29 — Track C reconcile PR #97 + #98 on `main` (ADR-099)
+
+Merged `origin/main` (PR **#97** Track C v2) into `cursor/t2-seeds-track-c-trim-acf9` (PR **#98**): single production model with forward grouped-CV feature selection on **64** multi-image calibration rows; **6** features vs **30** blind holdout rows. Re-ran `make track-c-pipeline` on cloud VM — blind pooled MAE (selected) **324.9** LUT / **13.53** MHz fmax; LOO-size both directions; **T32** sealed predictions re-hashed; tournament **7** workloads (`t32_receipt_count=0`). **Simulated:** `eval/test_track_c.py`. ADR numbering: kept **ADR-097** (seed-10 replication) and **ADR-098** (v2); reconciliation is **ADR-099**.

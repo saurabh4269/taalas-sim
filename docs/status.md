@@ -6,7 +6,17 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (T32 sealed seeds **7**/**13**/**29** each **30/30**; `write_sealed_manifest.py --combine` pending; PILOT7 **30+36**; T2 **30/30** **measured_eda**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (T32 sealed **90/90** in `seed7/`/`seed13/`/`seed29/`; PR **#91** rebased on `main`; Track C **ADR-099**; **90/90** T2 **measured_eda**; see [fpga-flow.md](fpga-flow.md)).**
+
+## Open issues
+
+| ID | Symptom | Status |
+|---|---|---|
+| **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: same RTL closure (`t16_clean_v1` source_closure), **datapath_pruned** (`RAMB36` in LOGIC arm) in one cloud run vs **routed** in another (P=8/P=32 observed 2026-12-29) | **Open** — gate order/tooling/env **unverified**; holdout receipts on `main` routed; L-117, L-119 |
+
+## Ten-seed fmax replication (near-crossover corners, ADR-097)
+
+Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`). Driver: `fpga/p_storage/run_seed10_replication_sweep.sh` (`PARALLEL_JOBS`, pre-emit, seeds **1–29** set). Corners: PILOT7 P=8 BRAM (mandatory), PILOT7 P=16 LOGIC, PILOT7 P=32 INIT-S, T2 P=16/P=32 BRAM — selected when family mean gap < seed swing on existing `pilot7_clean_v1` / `t2_clean_v1` baselines. **50/50** new/updated receipts; all committed corners report `wire_overuse==0`. Routed fmax is **nextpnr-timed** (100 MHz OOC). Summary table: [../results/seed_replication_table.md](../results/seed_replication_table.md). PILOT7 P=8 BRAM across 10 seeds: min **173.40** MHz, median **220.80** MHz, max **243.37** MHz, IQR **14.06** (seed swing **69.97** MHz on this corner). Winner stability across seeds with all five families at P=8 remains **LUTRAM-biased** (seeds **7/13/29** only). Tool wall/RSS **unverified**.
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -49,11 +59,11 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Seed **7** at `sealed/t32_clean_v1/`; seeds **13**/**29** at `seed13/` / `seed29/`; run `write_sealed_manifest.py --combine` after merging all three. No Track C scoring. Drivers: `run_t32_seed7_sweep.sh`, `run_t32_seed29_sweep.sh`, `run_t32_clean_v1_sweep.sh`, `t32_parallel_jobs.sh`; cloud `fpga/restore_box_toolchain.sh` / `cloud_nexys_toolchain_install.sh` (openXC7 `68a64b21…`). **Seed 7** **30/30** (manifest `70ae109b…`): **25** routed, **5** LOGIC **`datapath_pruned`** (all P; **L-111**). **Seed 13** **30/30** (`seed13/`, manifest `9f6f66f6…`): **25**/**5**. **Seed 29** **30/30** (`seed29/`, manifest `07938cfc…`): **24** routed, **1** `P64` INIT-P `timing_miss`, **5** LOGIC **`datapath_pruned`**. VM-hours **unverified**. Holdout metrics withheld.
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring. **Seed 7** **30/30**: **25** routed, **5** LOGIC **`datapath_pruned`** (all P; **L-111**). **Seed 13** **30/30**: **25**/**5**. **Seed 29** **30/30**: **24** routed, **1** `P64` INIT-P `timing_miss`, **5** LOGIC **`datapath_pruned`**. VM-hours **unverified**. Holdout metrics withheld.
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 
-Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200tsbg484`). Driver: `fpga/p_storage/run_t2_clean_sweep.sh`. Image: primary checkpoint slice **T2** (`b0_k`, 16×128, N=2048, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** — **measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json`. All **30** points pass `verify_ooc_datapath.py` and INIT-P/S gates against `t2_trits.hex`; **nextpnr-timed** route, `wire_overuse=0`. `partition=calibration` at P∈{8,32,64} (`fit_eligible=true`, 15 rows); `holdout_width` at P∈{4,16} (`fit_eligible=false`, 12 rows). Routed fmax is **nextpnr-timed**, not board-measured. Receipt `wall_s` / peak RSS **unverified** on cloud VM.
+Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200tsbg484`). Driver: `fpga/p_storage/run_t2_clean_sweep.sh`. Image: primary checkpoint slice **T2** (`b0_k`, 16×128, N=2048, `logical_trits_sha256` `0bc84773c25f990ad19e742083b28ccc638ab65ca353af1106e979f144f7adf2`, trained zero fraction **0.314** — **measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t2_clean_v1.json`. **29/30** corners meet 100 MHz OOC (`timing_met=true`); exception: `results/p_storage_P64_logic_inferred_s7_t2_clean_v1.json` — **nextpnr-timed** route legal, `routed_fmax_mhz` **94.8**, `failure_class=timing_miss`. All **30** pass `verify_ooc_datapath.py` and INIT-P/S gates; `wire_overuse=0`. `partition=calibration` at P∈{8,32,64} (**14** Track-C-fit rows after excluding `timing_miss`; **15** receipts on disk); `holdout_width` at P∈{4,16} (`fit_eligible=false`, 10 blind rows). Routed fmax is **nextpnr-timed**, not board-measured. Receipt `wall_s` / peak RSS **unverified** on cloud VM.
 
 | P | partition | INIT-P fmax | INIT-S fmax | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
 |---:|---|---:|---:|---:|---:|---:|---:|
@@ -62,6 +72,41 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 | 16 | holdout_width | 195.3 | 204.9 | 203.7 | 199.7 | 210.0 | 212.1 |
 | 32 | calibration | 185.0 | 165.4 | 177.8 | 178.9 | 180.9 | 173.6 |
 | 64 | calibration | 131.8 | 122.9 | 94.8 | 108.2 | 138.0 | 133.9 |
+
+## T2 multi-seed replication (seeds 13 and 29, attempt `t2_clean_v1`)
+
+Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (skips completed receipts). **Measured_eda:** **60** new receipts `results/p_storage_P{4,8,16,32,64}_{family}_s{13,29}_t2_clean_v1.json` plus **30** seed **7** → **90/90** total; datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax. Partitions match S0 matrix (`holdout_width` P∈{4,16}, `calibration` P∈{8,32,64}). `SLICE_LUTX` matches across seeds at fixed (P, family); routed fmax varies by implementation seed (see `paper/track_c/generated/seed_variance_t2_clean_v1.json`). Tool wall/RSS **unverified**.
+
+## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099)
+
+**Measured_eda** receipts; ridge predictions are **projected**. Production model `track_c_ridge_residual_v2_selected`: forward grouped-CV on **64** `multi_image` calibration rows (T2 seeds **7/13/29** at P∈{8,32,64}, `timing_met=true`, plus **15** T16 cal-width rows) over a **15**-name candidate pool (v2 **13** + `p`/`n_trits`); **6** features kept (`p`, `ramb36_equiv`, `log2_n_trits`, `read_path_depth`, `fam_init_s`, `fam_init_p`). Full **13**-feature v2 baseline retained for comparison. T2 preregistered blind holdout: **30** rows (seeds **7/13/29** × P∈{4,16} × five families). Pooled blind MAE — selected **324.9** / **13.53** LUT sites / fmax MHz; full v2 **1285.1** / **16.25**. LOO-size CV (`loo_image_size_cv.json`, per-fold feature selection): train T2-cal→test T16-holdout overall fmax MAE **39.42** MHz, LUT **1315.9**; train T16-cal→test T2-cal fmax **24.42** MHz, LUT **893.9**. Sealed T32 freeze `tournament_predictions_t32_sealed.json` re-hashed (`bundle_sha256` `9ad4d4f64e511ef3…`); **t32_receipt_count=0** (unscored). Tournament **7** workloads, 100 MHz baseline median regret **0** for calibrated mapper and `always_bram`. Tables: `paper/track_c/generated/table_blind_holdout_mae_compare.tex`.
+
+## T16 openXC7 OOC sweep (implementation seed 7, attempt `t16_clean_v1`)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6229599ae149f43c8dfa43235cd26`, Yosys **0.72** Nix, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=2 fpga/p_storage/run_t16_clean_sweep.sh`. Image: **T16** primary `b0_q` 128×128, N=16 384, `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` (**measured_software**). Receipts: `results/p_storage_P{4,8,16,32,64}_{family}_s7_t16_clean_v1.json`. All **30** routed with `wire_overuse=0`, datapath + INIT gates, ADR-079 census, ADR-080 RAM primitives on `bram`/`dist`. OOC top is **`weight_unit_p` + `ternary_mac_p`** (same as all `*_clean_v1` cohorts — storage–MAC **integrated**, not storage-only; `emit._ooc_top_sv`). **Simulated:** `eval/test_t16_consumer.py` (E06 Verilator, P∈{8,32,64}, seed 7); measured timing/resources cite this holdout cohort only (L-118). Every row `partition=holdout_size`, `fit_eligible=false` (blind size extrapolation). Routed fmax is **nextpnr-timed** (100 MHz OOC), not board-measured; `critical_path_breakdown.cp_owner` uses endpoint-aware binding (`physical_census.critical_path_owner`). FREE routes, excluded from Track C blind pools. Track C ridge blind on **25** non-FREE holdout rows — [history.md](history.md) 2026-12-29; `paper/track_c/generated/t16_holdout_size_blind.json`.
+
+| P | INIT-P fmax | INIT-S fmax | LOGIC | LUTRAM (`dist`) | BRAM | FREE |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 130.2 MHz | 154.4 MHz | 143.3 | 162.5 | 213.8 | 255.8 |
+| 8 | 140.4 | 166.5 | 137.9 | 155.1 | 227.5 | 239.1 |
+| 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
+| 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
+| 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## Track C mechanism census (`eval/track_c/mechanism.py`)
+
+Regenerated via `python3 -m eval.track_c.pipeline` on committed `pilot7_clean_v1` and `t2_clean_v1` receipts (**measured_eda** routed BEL fields; run trees under `runs/fpga/` are **not** in git — receipts hold census JSON; **no re-route** this pass). Outputs: `paper/track_c/generated/mechanism_rows_*.json`, `crossover_regime_*.json`, `table_mechanism_summary.tex`, `table_reservation_policy.tex`, figure `paper/track_c/generated/figures/track_c_crossover_regime.png`.
+
+| Finding | Label | Detail |
+|---|---|---|
+| $DF_{\max}$ winner (25 policy rows, P∈{4…64}) | measured_eda | **Block RAM (`bram`)** at every P on T2+PILOT7 blind/calibration merge; **no** baseline width crossover |
+| INIT vs BRAM LUT occupancy at P=32 | measured_eda | Example: INIT-P **3.40%** vs BRAM **1.60%** occupied LUT positions (`physical_lut_fraction_pct` on T2 seed 7) |
+| BRAM fragmentation | measured_eda | Macro OOC uses **RAMB18-only** (`ramb18_fragmented`) at most widths; P=32 BRAM can bind **RAMB36E1** |
+| SLICEM / LUTRAM | measured_eda | `dist` arms show **24×** (P=8) / **22×** distributed RAM cells; `slicem_demand_proxy` from BEL/Yosys |
+| Mux depth / fanout | projected / unverified | Mux proxy from Yosys `LUT2–LUT5`/`MUXF*` inventory; **max fanout unverified** (nextpnr `--write` JSON has no net sink lists) |
+| Reservations 50%/90% BRAM or SLICEM | projected | **Modeled budgets** on measured occupancy — winners unchanged vs baseline on this cohort; Vivado pblocks **unverified** |
+
+Cloud toolchain shim: `fpga/cloud_nexys_toolchain_install.sh` (see ADR-094).
 
 ## PILOT7 P=8 RAM primitive gate (implementation seed 7, attempt `pilot7_ramgate`)
 

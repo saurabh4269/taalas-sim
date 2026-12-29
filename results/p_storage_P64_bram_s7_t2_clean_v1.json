@@ -381,7 +381,8 @@
       "hop_count": 4,
       "startpoint": "u_unit.$auto$ff.cc:337:slice$21688.Q",
       "endpoint": "$auto$ff.cc:337:slice$14239.CE",
-      "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them."
+      "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
+      "cp_owner": "routing-heavy"
     }
   },
   "route_analysis": {

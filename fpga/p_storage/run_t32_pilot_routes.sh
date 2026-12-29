@@ -4,7 +4,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
-export RECEIPT_DIR=sealed/t32_clean_v1
+export RECEIPT_DIR=sealed/t32_clean_v1/seed7
 export S0_IMAGE_ID=T32
 unset S0_PARTITION
 export S0_EXPERIMENT_ID=E01
@@ -59,4 +59,4 @@ else
   done
 fi
 
-python3 "$ROOT/fpga/p_storage/write_sealed_manifest.py" --dir "$ROOT/sealed/t32_clean_v1"
+python3 "$ROOT/fpga/p_storage/write_sealed_manifest.py" --dir "$ROOT/sealed/t32_clean_v1/seed7"

@@ -172,7 +172,7 @@ for P in "${P_LIST[@]}"; do
     printf '`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%s.hex"\n' "$P" > "$OUT/word_hex.svh"
     WORD_HEX_INC=""
     case "$STYLE" in
-      bram|dist) WORD_HEX_INC="$OUT" ;;
+      bram|dist|logic_inferred) WORD_HEX_INC="$OUT" ;;
     esac
     WH_INC_ARGS=()
     if [ -n "$WORD_HEX_INC" ]; then

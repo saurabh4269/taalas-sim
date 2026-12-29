@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
-COHORT=sealed/t32_clean_v1
+COHORT=sealed/t32_clean_v1/seed7
 if ! git status --porcelain "$COHORT"/*.json 2>/dev/null | grep -q .; then
   exit 0
 fi

@@ -118,6 +118,19 @@ def test_fit_raises_on_mixed_pool() -> None:
         pass
 
 
+def test_timing_miss_rejected_from_calibration_fit() -> None:
+    from eval.track_c.receipt_gate import ReceiptGateError, assert_pool_receipt
+
+    miss = _calib(image="T2", p=64, style="logic_inferred", lutx=4200, fmax=94.8)
+    miss["timing_met"] = False
+    miss["failure_class"] = "timing_miss"
+    try:
+        assert_pool_receipt(miss, "calibration_fit")
+        assert False, "expected timing_miss rejection"
+    except ReceiptGateError as exc:
+        assert "timing_miss" in str(exc)
+
+
 def test_blind_holdout_allows_fit_eligible_false() -> None:
     from eval.track_c.receipt_gate import blind_validation_eligible
 
@@ -128,34 +141,88 @@ def test_blind_holdout_allows_fit_eligible_false() -> None:
     ok, reason = blind_validation_eligible(hold)
     assert ok, reason
 
+    t16 = _calib(image="T16", p=8, style="bram", lutx=2000, fmax=200.0, ramb18=1)
+    t16["partition"] = "holdout_size"
+    t16["fit_eligible"] = False
+    t16["fit_rejection_reason"] = "holdout_partition"
+    t16["macro_trits"] = 16384
+    ok16, reason16 = blind_validation_eligible(t16)
+    assert ok16, reason16
+
 
 def test_predict_denormalizes_targets() -> None:
     from eval.track_c.model import TrackCPredictiveModel, fit_predictive_model
     import numpy as np
 
-    cal = [
-        _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
-        _calib(image="T2", p=32, style="bram", lutx=150, fmax=250.0, ramb18=1),
-        _calib(image="T2", p=64, style="dist", lutx=210, fmax=230.0, dist_ram=12),
-    ]
-    model = fit_predictive_model(cal)
+    cal = []
+    for p in (8, 32, 64):
+        for style, lutx, fmax in (
+            ("init_p", 300 + p, 185.0),
+            ("bram", 150, 240.0),
+            ("dist", 200, 225.0),
+        ):
+            row = _calib(image="T2", p=p, style=style, lutx=lutx, fmax=fmax)
+            if style == "bram":
+                row = _calib(image="T2", p=p, style=style, lutx=lutx, fmax=fmax, ramb18=1)
+            if style == "dist":
+                row = _calib(image="T2", p=p, style=style, lutx=lutx, fmax=fmax, dist_ram=8)
+            cal.append(row)
+    cal.append(_calib(image="T2", p=8, style="init_s", lutx=310, fmax=180.0))
+    cal.append(_calib(image="T2", p=32, style="init_s", lutx=420, fmax=180.0))
+    cal.append(_calib(image="T2", p=32, style="logic_inferred", lutx=800, fmax=175.0))
+    cal.append(_calib(image="T2", p=64, style="init_s", lutx=520, fmax=165.0))
+    cal.append(_calib(image="T2", p=64, style="logic_inferred", lutx=950, fmax=155.0))
+    model = fit_predictive_model(cal, pool="t2_only")
     pred = model.predict(cal[0])["coordinates"]["slice_lutx"]["value"]
     assert pred > 100.0
     assert not np.isclose(pred, 0.0)
 
 
-def test_grouped_ridge_fit_and_blind_eval() -> None:
-    from eval.track_c.model import TrackCPredictiveModel, evaluate_blind, fit_predictive_model
+def _synthetic_multi_calibration() -> list[dict]:
+    rows: list[dict] = []
+    for image, n_trits, path_tag in (("T2", 2048, "t2_clean_v1"), ("T16", 16384, "t16_clean_v1")):
+        for p in (8, 32, 64):
+            for style in ("init_p", "bram", "dist"):
+                row = _calib(image=image, p=p, style=style, lutx=200 + p, fmax=180.0 + p * 0.1)
+                if image == "T16":
+                    row["partition"] = "holdout_size"
+                    row["macro_trits"] = n_trits
+                row["_path"] = f"results/p_storage_P{p}_{style}_s7_{path_tag}.json"
+                if style == "bram":
+                    row = _calib(
+                        image=image, p=p, style=style, lutx=200 + p, fmax=200.0, ramb18=1
+                    )
+                    if image == "T16":
+                        row["partition"] = "holdout_size"
+                        row["macro_trits"] = n_trits
+                    row["_path"] = f"results/p_storage_P{p}_{style}_s7_{path_tag}.json"
+                if style == "dist":
+                    row = _calib(
+                        image=image, p=p, style=style, lutx=210 + p, fmax=220.0, dist_ram=8
+                    )
+                    if image == "T16":
+                        row["partition"] = "holdout_size"
+                        row["macro_trits"] = n_trits
+                    row["_path"] = f"results/p_storage_P{p}_{style}_s7_{path_tag}.json"
+                rows.append(row)
+    return rows
 
-    cal = [
-        _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
-        _calib(image="T2", p=8, style="bram", lutx=180, fmax=240.0, ramb18=1),
-        _calib(image="T16", p=8, style="init_p", lutx=340, fmax=180.0),
-        _calib(image="T16", p=8, style="dist", lutx=210, fmax=230.0, dist_ram=12),
-    ]
+
+def test_grouped_ridge_fit_and_blind_eval() -> None:
+    from eval.track_c.model import (
+        MODEL_ID,
+        TrackCPredictiveModel,
+        evaluate_blind,
+        fit_predictive_model,
+        structural_feature_vector,
+    )
+
+    cal = _synthetic_multi_calibration()
     model = fit_predictive_model(cal)
     assert model.lambda_ in {0.0, 0.01, 0.1, 1.0, 10.0, 100.0}
-    assert model.n_calibration == 4
+    assert model.n_calibration == len(cal)
+    assert model.to_dict()["model_id"] == MODEL_ID
+    assert structural_feature_vector(cal[0]).shape[0] < len(cal)
 
     hold = copy.deepcopy(cal[0])
     hold["partition"] = "holdout_width"
@@ -167,6 +234,22 @@ def test_grouped_ridge_fit_and_blind_eval() -> None:
     roundtrip = TrackCPredictiveModel.from_dict(model.to_dict())
     pred = roundtrip.predict(cal[0])
     assert "slice_lutx" in pred["coordinates"]
+
+
+def test_mechanism_and_crossover() -> None:
+    from eval.track_c.mechanism import crossover_regime_table, mechanism_row
+
+    rec = _calib(image="T2", p=8, style="bram", lutx=200, fmax=220.0, ramb18=1)
+    rec["resources"]["routed_physical_bels"]["occupied_lut_positions"] = 1500
+    rec["resources"]["routed_physical_bels"]["ramb18e1"] = 1
+    row = mechanism_row(rec)
+    assert row["bram_fragmentation"] == "ramb18_fragmented"
+    assert row["max_fanout_label"] == "unverified"
+
+    rec2 = _calib(image="T2", p=32, style="init_p", lutx=2500, fmax=190.0)
+    rec2["read_parallelism_p"] = 32
+    regime = crossover_regime_table([rec, rec2])
+    assert regime["scenarios"]["baseline"]
 
 
 def test_attribution_and_mapper_policy() -> None:
@@ -208,25 +291,86 @@ def test_pipeline_pending_and_tables() -> None:
         assert st["pending_calibration"] is True
 
 
+def test_tournament_freeze_and_regret() -> None:
+    from eval.track_c.model import fit_predictive_model
+    from eval.track_c.tournament import (
+        aggregate_measured_by_family,
+        freeze_mapper_predictions,
+        run_tournament,
+    )
+
+    cal = _synthetic_multi_calibration()
+    model = fit_predictive_model(cal)
+
+    hold = _calib(image="T2", p=4, style="init_p", lutx=400, fmax=190.0)
+    hold["partition"] = "holdout_width"
+    hold_bram = _calib(image="T2", p=4, style="bram", lutx=120, fmax=260.0, ramb18=1)
+    hold_bram["partition"] = "holdout_width"
+    freeze_doc, frozen = freeze_mapper_predictions(model, [("T2", 4, 2048)])
+    assert freeze_doc["bundle_sha256"]
+    assert ("T2", 4, "init_p") in frozen
+
+    measured = aggregate_measured_by_family([hold, hold_bram])
+    assert measured[("T2", 4, "bram")]["df_max"] < measured[("T2", 4, "init_p")]["df_max"]
+
+    with tempfile.TemporaryDirectory() as td:
+        results = Path(td) / "results"
+        results.mkdir()
+        out = Path(td) / "out"
+        for doc in cal + [hold, hold_bram]:
+            p = doc["read_parallelism_p"]
+            style = doc["storage_style"]
+            part = doc["partition"]
+            tag = "t16_clean_v1" if doc.get("image_id") == "T16" else "t2_clean_v1"
+            name = f"p_storage_P{p}_{style}_s7_{tag}.json"
+            doc = copy.deepcopy(doc)
+            doc["_path"] = str(results / name)
+            if part == "calibration" or doc.get("image_id") == "T2":
+                doc.setdefault("fit_eligible", True)
+            (results / name).write_text(json.dumps(doc))
+
+        rep = run_tournament(results_dir=results, out_dir=out, replication_receipts=[])
+        assert rep["status"] == "scored"
+        assert rep["independent_workload_count"] >= 1
+        assert (out / "tournament_report.json").is_file()
+        assert (out / "tournament_predictions_t32_sealed.json").is_file()
+
+
+def test_sealed_t32_freeze_manifest() -> None:
+    from eval.track_c.model import fit_predictive_model
+    from eval.track_c.sealed_cohorts import t32_clean_v1_workloads
+    from eval.track_c.tournament import freeze_mapper_predictions
+
+    cal = [
+        _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
+        _calib(image="T2", p=32, style="bram", lutx=150, fmax=250.0, ramb18=1),
+    ]
+    model = fit_predictive_model(cal, pool="t2_only")
+    workloads = t32_clean_v1_workloads()
+    assert workloads[0][0] == "T32"
+    doc, frozen = freeze_mapper_predictions(model, workloads, cohort="t32_clean_v1_sealed")
+    assert doc["cohort"] == "t32_clean_v1_sealed"
+    assert frozen[("T32", 64, "bram")]["configuration_id"]
+
+
 def test_pipeline_fit_with_synthetic_dir() -> None:
     from eval.track_c.pipeline import run_all
 
     with tempfile.TemporaryDirectory() as td:
         results = Path(td) / "results"
         results.mkdir()
-        for i, doc in enumerate(
-            [
-                _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
-                _calib(image="T2", p=32, style="bram", lutx=150, fmax=250.0, ramb18=1),
-            ]
-        ):
+        for doc in _synthetic_multi_calibration():
             p = doc["read_parallelism_p"]
             style = doc["storage_style"]
-            name = f"p_storage_P{p}_{style}_s7_t2_clean_v1.json"
-            (results / name).write_text(json.dumps(doc))
+            tag = "t16_clean_v1" if doc["image_id"] == "T16" else "t2_clean_v1"
+            name = f"p_storage_P{p}_{style}_s7_{tag}.json"
+            row = copy.deepcopy(doc)
+            if row["image_id"] == "T2":
+                row["partition"] = "calibration"
+            (results / name).write_text(json.dumps(row))
         out = Path(td) / "out"
         manifest = run_all(results_dir=results, out_dir=out)
-        assert manifest["eligible_calibration_count"] == 2
+        assert manifest["eligible_calibration_count"] == 18
         assert (out / "track_c_model.json").is_file()
 
 
@@ -234,13 +378,16 @@ def main() -> None:
     test_pilot7_free_historical_rejected_from_fit()
     test_pre_adr080_zero_ramb_bram_rejected()
     test_fit_raises_on_mixed_pool()
+    test_timing_miss_rejected_from_calibration_fit()
     test_blind_holdout_allows_fit_eligible_false()
     test_predict_denormalizes_targets()
     test_grouped_ridge_fit_and_blind_eval()
+    test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
+    test_tournament_freeze_and_regret()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (9 cases)")
+    print("track_c tests passed (10 cases)")
 
 
 if __name__ == "__main__":

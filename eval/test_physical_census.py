@@ -58,6 +58,7 @@ def main() -> None:
     assert cp["routing_share_pct"] == round(100.0 * 2.05 / (0.72 + 2.05), 2)
     assert "u_ff" in (cp["startpoint"] or "")
     assert "u_dst" in (cp["endpoint"] or "")
+    assert cp.get("cp_owner") == "routing-heavy"
 
     legacy_cp = parse_critical_path_breakdown(
         "Info: Critical path report for clock 'clk_IBUF_I_O' (posedge -> posedge):\n"
