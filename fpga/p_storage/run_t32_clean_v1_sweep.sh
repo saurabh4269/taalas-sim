@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
-export RECEIPT_DIR=sealed/t32_clean_v1
+export RECEIPT_DIR="${RECEIPT_DIR:-sealed/t32_clean_v1}"
 export S0_IMAGE_ID=T32
 unset S0_PARTITION
 export S0_EXPERIMENT_ID=E01
@@ -80,12 +80,13 @@ done
 
 echo "T32 clean sweep: $(wc -l <"$JOBLIST") corners, PARALLEL_JOBS=$PARALLEL_JOBS attempt=$IMPLEMENTATION_ATTEMPT"
 
-if command -v parallel >/dev/null 2>&1; then
-  parallel --halt soon,fail=1 --jobs "$PARALLEL_JOBS" run_corner {1} {2} {3} :::: "$JOBLIST"
+if [ "$PARALLEL_JOBS" -gt 1 ] && command -v parallel >/dev/null 2>&1; then
+  parallel --colsep ' ' --halt soon,fail=1 --jobs "$PARALLEL_JOBS" run_corner {1} {2} {3} :::: "$JOBLIST"
 else
   while read -r seed p style; do
+    [ -z "${seed:-}" ] && continue
     run_corner "$seed" "$p" "$style"
   done <"$JOBLIST"
 fi
 
-python3 "$ROOT/fpga/p_storage/write_sealed_manifest.py" --dir "$ROOT/sealed/t32_clean_v1"
+python3 "$ROOT/fpga/p_storage/write_sealed_manifest.py" --dir "$ROOT/${RECEIPT_DIR}"
