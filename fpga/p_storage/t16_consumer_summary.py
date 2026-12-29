@@ -28,10 +28,8 @@ def _cp_summary(cp: dict) -> str:
     ep = cp.get("endpoint") or ""
     if not sp and not ep:
         return "unverified"
-    if "u_mac" in ep or "ternary_mac" in ep:
-        # Routed T16 OOC: unit internal flop → MAC input (not probe wrapper).
-        tail = ep.split(".")[-1] if ep else "u_mac"
-        return f"compute ({sp.split('.')[-1] if sp else '?'}→{tail})"
+    if "u_mac" in ep or "ternary_mac" in ep or ("u_unit" in sp and "u_unit" in ep):
+        return f"compute ({sp} → {ep})"
     if any(x in ep.lower() for x in ("probe", "iopad")):
         return "wrapper/probe"
     if any(x in sp.lower() for x in ("u_rom", "weight_storage", "ramb", "ramd")):
