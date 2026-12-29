@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T32 six-family openXC7 OOC: P=4,8,16,32,64; seeds 7,13,29; attempt t32_clean_v1 (sealed holdout_size).
+# T32 six-family openXC7 OOC: P=4,8,16,32,64; default seed 7 only (13/29 → sealed/t32_clean_v1/seed{N}/).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
@@ -10,7 +10,10 @@ export S0_EXPERIMENT_ID=E01
 export CLK_NS=10
 export IMPLEMENTATION_ATTEMPT="${IMPLEMENTATION_ATTEMPT:-t32_clean_v1}"
 export MEMCAP_KIB=${MEMCAP_KIB:-9437184}
-export PARALLEL_JOBS=${PARALLEL_JOBS:-2}
+if [ -z "${PARALLEL_JOBS:-}" ]; then
+  PARALLEL_JOBS=$(bash "$ROOT/fpga/p_storage/t32_parallel_jobs.sh")
+fi
+export PARALLEL_JOBS
 
 if [ "${T32_P_SWEEP_REDUCED:-0}" = 1 ]; then
   P_GRID="8 32 64"
@@ -41,7 +44,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --allow-overwrite) ALLOW_OVERWRITE=1; shift ;;
     -h|--help)
-      echo "Usage: $0 [--allow-overwrite]  (env: SEEDS, PARALLEL_JOBS, T32_P_SWEEP_REDUCED)" >&2
+      echo "Usage: $0 [--allow-overwrite]  (env: SEEDS default 7, PARALLEL_JOBS, RECEIPT_DIR, T32_P_SWEEP_REDUCED)" >&2
       exit 0
       ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
@@ -69,7 +72,7 @@ export RECEIPT_FORCE_OVERWRITE="${RECEIPT_FORCE_OVERWRITE:-}"
 
 JOBLIST=$(mktemp)
 trap 'rm -f "$JOBLIST"' EXIT
-SEEDS=${SEEDS:-7 13 29}
+SEEDS=${SEEDS:-7}
 for SEED in $SEEDS; do
   for P in $P_GRID; do
     for STYLE in init_p init_s logic_inferred dist bram free; do
@@ -83,10 +86,11 @@ echo "T32 clean sweep: $(wc -l <"$JOBLIST") corners, PARALLEL_JOBS=$PARALLEL_JOB
 if [ "$PARALLEL_JOBS" -gt 1 ] && command -v parallel >/dev/null 2>&1; then
   parallel --colsep ' ' --halt soon,fail=1 --jobs "$PARALLEL_JOBS" run_corner {1} {2} {3} :::: "$JOBLIST"
 else
+  # xargs -P when GNU parallel is not on PATH (cloud VM apt may lack the package).
   while read -r seed p style; do
     [ -z "${seed:-}" ] && continue
-    run_corner "$seed" "$p" "$style"
-  done <"$JOBLIST"
+    printf '%s\0%s\0%s\0' "$seed" "$p" "$style"
+  done <"$JOBLIST" | xargs -0 -P "$PARALLEL_JOBS" -n 3 bash -c 'run_corner "$1" "$2" "$3"' _
 fi
 
-python3 "$ROOT/fpga/p_storage/write_sealed_manifest.py" --dir "$ROOT/${RECEIPT_DIR}"
+python3 "$ROOT/fpga/p_storage/write_sealed_manifest.py" --dir "$ROOT/$RECEIPT_DIR"

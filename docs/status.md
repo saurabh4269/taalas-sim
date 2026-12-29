@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (T32 sealed seed **29** grid **30/30** receipts in `sealed/t32_clean_v1/seed29/`; seed **7** pilot **12** at cohort root; PILOT7 **30+36**; T2 **30/30** **measured_eda**; Track C **simulated**; see [fpga-flow.md](fpga-flow.md)).**
+**Last updated: 2026-12-29 (T32 sealed seeds **7**/**13**/**29** each **30/30**; `write_sealed_manifest.py --combine` pending; PILOT7 **30+36**; T2 **30/30** **measured_eda**; see [fpga-flow.md](fpga-flow.md)).**
 
 ## PILOT7 clean width sweep (implementation seed 7, attempt `pilot7_clean_v1`)
 
@@ -49,7 +49,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Receipts only under `sealed/t32_clean_v1/` (`manifest_sha256` via `write_sealed_manifest.py`); no Track C scoring. Drivers: `fpga/p_storage/run_t32_pilot_routes.sh`, `run_t32_clean_v1_sweep.sh`, and `run_t32_seed29_sweep.sh` → `sealed/t32_clean_v1/seed29/` (cloud: `fpga/restore_box_toolchain.sh` / `cloud_nexys_toolchain_install.sh`, openXC7 `68a64b21…`, `PARALLEL_JOBS=1` on 15 GiB VM). **Measured_eda** seed **7** pilot at cohort root: **12** receipts (manifest `b4ec0dc8…`); **10** routed (`wire_overuse=0`), **2** `logic_inferred` **datapath_pruned** (P=4, P=32). **Measured_eda** seed **29** full grid: **30/30** receipts (manifest `07938cfcb9a6169a…`); **24** routed (`wire_overuse=0`, **nextpnr-timed**), **1** failed (`P64` INIT-P `timing_miss`), **5** `logic_inferred` **datapath_pruned** exclusions (all P; documented, not forced). Remaining sealed corners: **48** (seed **7** completion **18** + seed **13** grid **30**). Tool wall/RSS **unverified** (ADR-090). Scores withheld.
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Seed **7** at `sealed/t32_clean_v1/`; seeds **13**/**29** at `seed13/` / `seed29/`; run `write_sealed_manifest.py --combine` after merging all three. No Track C scoring. Drivers: `run_t32_seed7_sweep.sh`, `run_t32_seed29_sweep.sh`, `run_t32_clean_v1_sweep.sh`, `t32_parallel_jobs.sh`; cloud `fpga/restore_box_toolchain.sh` / `cloud_nexys_toolchain_install.sh` (openXC7 `68a64b21…`). **Seed 7** **30/30** (manifest `70ae109b…`): **25** routed, **5** LOGIC **`datapath_pruned`** (all P; **L-111**). **Seed 13** **30/30** (`seed13/`, manifest `9f6f66f6…`): **25**/**5**. **Seed 29** **30/30** (`seed29/`, manifest `07938cfc…`): **24** routed, **1** `P64` INIT-P `timing_miss`, **5** LOGIC **`datapath_pruned`**. VM-hours **unverified**. Holdout metrics withheld.
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 
