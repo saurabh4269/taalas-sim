@@ -275,6 +275,13 @@ T16_J = 128
 T16_LAYER = 0
 T16_SUFFIX = "q"
 
+T32_IMAGE_ID = "T32"
+T32_N = 32_768
+T32_I = 128
+T32_J = 256
+T32_LAYER = 1
+T32_SUFFIX = "gate"
+
 _CHECKPOINT: Path | None = None
 
 
@@ -381,6 +388,8 @@ def image_n_trits(image_id: str) -> int:
         return T2_N
     if iid == T16_IMAGE_ID:
         return T16_N
+    if iid == T32_IMAGE_ID:
+        return T32_N
     return PILOT7_N
 
 
