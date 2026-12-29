@@ -14,8 +14,10 @@ from eval.track_c.analysis import (
     load_calibration_pool,
     load_pilot7_clean_replication,
     load_policy_receipts,
+    load_t16_size_holdout_pool,
 )
 from eval.track_c.figures import render_publication_bundle
+from eval.track_c.mechanism import crossover_regime_table, write_mechanism_bundle
 from eval.track_c.model import (
     TrackCPredictiveModel,
     evaluate_blind,
@@ -25,6 +27,7 @@ from eval.track_c.model import (
 )
 from eval.track_c.seed_variance import write_seed_variance_outputs
 from eval.track_c.tables import write_tables
+from eval.track_c.tournament import run_tournament
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
@@ -55,14 +58,35 @@ def run_all(
     else:
         model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
 
+    policy_pool = policy or cal
+    regime_doc = crossover_regime_table(policy_pool) if policy_pool else None
+    mech_paths: dict[str, Path] = {}
+    if cal:
+        mech_paths.update(write_mechanism_bundle(cal, out_dir=out_dir, cohort="t2_clean_v1"))
+    if pilot7_rep:
+        mech_paths.update(
+            write_mechanism_bundle(pilot7_rep, out_dir=out_dir, cohort="pilot7_clean_v1")
+        )
+
     table_paths = write_tables(
         calibration_receipts=cal,
-        policy_receipts=policy or cal,
+        policy_receipts=policy_pool,
         blind_report=blind_report,
         out_dir=out_dir,
+        regime_doc=regime_doc,
     )
-    fig_paths = render_publication_bundle(cal, policy or cal, out_dir=out_dir / "figures")
+    fig_paths = render_publication_bundle(
+        cal,
+        policy_pool,
+        out_dir=out_dir / "figures",
+        regime_doc=regime_doc,
+    )
     seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
+    tournament_report = run_tournament(
+        results_dir=results_dir,
+        out_dir=out_dir,
+        replication_receipts=pilot7_rep,
+    )
 
     def _rel(p: Path) -> str:
         try:
@@ -78,10 +102,22 @@ def run_all(
         "receipt_summary": summary,
         "blind_by_family": (blind_report or {}).get("by_storage_family"),
         "seed_variance": json.loads(seed_paths["json"].read_text()),
+        "crossover_regime": regime_doc,
+        "tournament": {
+            "status": tournament_report.get("status"),
+            "independent_workload_count": tournament_report.get("independent_workload_count"),
+            "scenario_ids": tournament_report.get("scenario_ids"),
+            "mapper_beats_strongest_heuristic": tournament_report.get(
+                "mapper_beats_strongest_heuristic"
+            ),
+            "policy_summary": tournament_report.get("policy_summary"),
+            "scenarios": tournament_report.get("scenarios"),
+        },
         "outputs": {
             "model": _rel(model_path),
             "tables": {k: _rel(v) for k, v in table_paths.items()},
             "figures": [_rel(p) for p in fig_paths] + [_rel(seed_paths["figure"])],
+            "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
         },
     }
     manifest_path = out_dir / "manifest.json"
@@ -94,7 +130,31 @@ def main() -> None:
     ap.add_argument("--results", type=Path, default=None, help="Receipt directory (default: results/)")
     ap.add_argument("--out", type=Path, default=None, help="Output directory under paper/track_c/generated")
     ap.add_argument("--fit-only", action="store_true", help="Fit model and exit (requires calibration pool)")
+    ap.add_argument(
+        "--t16-size-holdout",
+        action="store_true",
+        help="Blind-evaluate t16_clean_v1 holdout_size receipts (T2 calibration fit)",
+    )
     args = ap.parse_args()
+
+    if args.t16_size_holdout:
+        cal = load_calibration_pool(args.results)
+        model = fit_predictive_model(cal)
+        out = args.out or DEFAULT_OUT
+        out.mkdir(parents=True, exist_ok=True)
+        write_model_json(out / "track_c_model.json", model)
+        hold = load_t16_size_holdout_pool(args.results)
+        if not hold:
+            raise SystemExit("no t16_clean_v1 holdout_size receipts in results/")
+        report = evaluate_blind(model, hold, blind_cohort="t16_clean_v1_holdout_size")
+        report["evidence_label"] = (
+            "observed=measured_eda nextpnr-timed; predicted=Track C ridge (projected)"
+        )
+        out_path = out / "t16_holdout_size_blind.json"
+        out_path.write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps(report["by_storage_family"], indent=2))
+        print(out_path)
+        return
 
     if args.fit_only:
         cal = load_calibration_pool(args.results)

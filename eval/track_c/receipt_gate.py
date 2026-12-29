@@ -13,6 +13,7 @@ from eval.receipts import SCHEMA_V2
 BLIND_PARTITIONS = frozenset(
     {
         "holdout_width",
+        "holdout_size",
         "holdout_depth",
         "holdout_large_depth",
         "holdout_image",
@@ -110,6 +111,8 @@ def assert_pool_receipt(
     if pool == "calibration_fit":
         if partition != "calibration":
             raise ReceiptGateError(f"partition={partition!r} not allowed for calibration fit")
+        if receipt.get("route_completed") and receipt.get("timing_met") is False:
+            raise ReceiptGateError("timing_miss excluded from calibration fit")
     else:
         if partition not in BLIND_PARTITIONS:
             raise ReceiptGateError(f"partition={partition!r} not a blind validation partition")
@@ -161,7 +164,7 @@ def cohort_attempt_tag(receipt: dict[str, Any]) -> str | None:
         str(receipt.get("_path") or ""),
         str(receipt.get("attempt_id") or ""),
     ):
-        for tag in ("t2_clean_v1", "pilot7_clean_v1"):
+        for tag in ("t2_clean_v1", "t16_clean_v1", "pilot7_clean_v1"):
             if tag in blob:
                 return tag
     return None
@@ -174,6 +177,15 @@ def is_t2_clean_v1(receipt: dict[str, Any]) -> bool:
         return True
     path = str(receipt.get("_path") or receipt.get("source") or "")
     return "t2_clean_v1" in path
+
+
+def is_t16_clean_v1(receipt: dict[str, Any]) -> bool:
+    if str(receipt.get("image_id")) != "T16":
+        return False
+    if cohort_attempt_tag(receipt) == "t16_clean_v1":
+        return True
+    path = str(receipt.get("_path") or receipt.get("source") or "")
+    return "t16_clean_v1" in path
 
 
 def is_pilot7_clean_v1(receipt: dict[str, Any]) -> bool:

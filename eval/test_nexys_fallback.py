@@ -21,6 +21,7 @@ class NexysFallbackTests(unittest.TestCase):
             "PACKAGE_PIN G4 [get_ports cpu_resetn]",
             "PACKAGE_PIN V18 [get_ports uart_rx]",
             "PACKAGE_PIN AA19 [get_ports uart_tx]",
+            "PACKAGE_PIN T14 [get_ports {status_led[0]}]",
             "create_clock -period 10.000",
             "create_clock -period 40.000",
         ):
@@ -89,6 +90,8 @@ class NexysFallbackTests(unittest.TestCase):
         text = out.read_text()
         self.assertIn("nexys_fallback_core", text)
         self.assertIn("weight_unit_p.sv", text)
+        self.assertIn("hierarchy -check -top", text)
+        self.assertIn("synth_xilinx -top", text)
 
 
 if __name__ == "__main__":

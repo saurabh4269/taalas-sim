@@ -229,6 +229,8 @@ def fit_predictive_model(receipts: Sequence[dict[str, Any]]) -> TrackCPredictive
 def evaluate_blind(
     model: TrackCPredictiveModel,
     receipts: Sequence[dict[str, Any]],
+    *,
+    blind_cohort: str = "t2_clean_v1",
 ) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     for rec in receipts:
@@ -260,18 +262,22 @@ def evaluate_blind(
     family_summary: dict[str, Any] = {}
     for fam, fam_rows in sorted(by_family.items()):
         lut_err = [r["error"]["slice_lutx"] for r in fam_rows]
+        ff_err = [r["error"]["slice_ffx"] for r in fam_rows]
+        bram_err = [r["error"]["ramb36_equiv"] for r in fam_rows]
         fmax_err = [r["error"]["routed_fmax_mhz"] for r in fam_rows]
         family_summary[fam] = {
             "n": len(fam_rows),
             "slice_lutx_mae": float(np.mean(np.abs(lut_err))) if lut_err else None,
             "slice_lutx_rmse": float(np.sqrt(np.mean(np.square(lut_err)))) if lut_err else None,
+            "slice_ffx_mae": float(np.mean(np.abs(ff_err))) if ff_err else None,
+            "ramb36_equiv_mae": float(np.mean(np.abs(bram_err))) if bram_err else None,
             "routed_fmax_mhz_mae": float(np.mean(np.abs(fmax_err))) if fmax_err else None,
             "routed_fmax_mhz_rmse": float(np.sqrt(np.mean(np.square(fmax_err)))) if fmax_err else None,
         }
 
     return {
         "label": "projected",
-        "blind_cohort": "t2_clean_v1",
+        "blind_cohort": blind_cohort,
         "evaluations": rows,
         "by_storage_family": family_summary,
     }

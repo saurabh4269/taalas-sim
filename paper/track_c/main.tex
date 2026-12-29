@@ -5,15 +5,18 @@
 \usepackage{amsmath}
 \usepackage{array}
 \usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TODO: #1]}}}
 
 \begin{document}
 
 \title{Where Should Immutable Ternary Weights Live?\\
-Matched FPGA Storage, Routed BEL Attribution, and Blind-Validated Prediction}
+Predictive Storage Mapping for Frozen BitNet Weights on Xilinx 7-Series}
 
 \ifdefined\ANON
 \author{\IEEEauthorblockN{Anonymous submission}
-\IEEEauthorblockA{FCCM 2027 short paper (Track C)}}
+\IEEEauthorblockA{FCCM 2027 long paper (Track~C)}}
 \else
 \author{\IEEEauthorblockN{Saurabh Gupta}
 \IEEEauthorblockA{Indian Institute of Technology Bombay\\
@@ -23,87 +26,402 @@ Mumbai, India}}
 \maketitle
 
 \begin{abstract}
-We compare five matched storage realizations for immutable ternary projection
-weights on Xilinx Artix-7 under one read contract and a preregistered
-openXC7 out-of-context cohort. Routed post-place-and-route receipts separate
-Yosys synthesis inventories from \texttt{routed\_physical\_bels} and critical-path
-mechanism labels (measured\_eda). A grouped ridge residual model is fit only on
-\texttt{calibration} partitions that pass post-ADR-081 integrity gates; blind widths
-are scored without refitting. Until clean calibration receipts land, tables and
-figures report a projected pending state rather than mixed pre-repair BRAM/LUTRAM
-counts (unverified on withheld runs).
+% evidence-label: projected
+BitNet-style frozen ternary coefficients remove off-chip weight traffic but force a
+\emph{physical} choice on FPGAs: block RAM, distributed RAM, dual-output LUT
+initialization (\texttt{LUT6\_2}), single-LUT initialization, inferred ROM logic, or
+combinatorial pseudo-random reads.
+We present a preregistered, matched openXC7/nextpnr out-of-context cohort on
+\texttt{xc7a200t-sbg484-1} that holds the streaming MAC contract fixed while varying
+only the weight realization.
+Routed receipts (schema \texttt{taalas-experiment-v2}) separate Yosys inventories from
+\texttt{routed\_physical\_bels} and critical-path mechanism labels
+(\emph{measured\_eda}, nextpnr-timed---not board-measured).
+A geometry prior plus grouped leave-one-$(N,P)$ ridge residuals is fit \emph{only} on S0
+calibration partitions with \texttt{timing\_met=true} rows; blind widths are scored with
+frozen predictions and never refit.
+On committed T2 \texttt{t2\_clean\_v1} receipts, \textbf{29/30} corners meet the 100\,MHz OOC
+clock (one \texttt{timing\_miss} on $P{=}64$ \texttt{logic\_inferred}); \textbf{14} calibration
+rows enter the fit ($\lambda{=}1.0$).
+Across \textbf{nine} modeled BRAM-preconsume and $f_{\max}$-floor scenarios, the calibrated
+mapper does \emph{not} beat the strongest simple heuristic (\texttt{always\_bram}) on median
+bounded loss; at 200\,MHz with 0\% BRAM preconsumed, mapper median finite regret is
+\textbf{16.5\%} vs.\ \textbf{0\%} for \texttt{always\_bram} (\texttt{measured\_eda} holdout).
+Our contribution is therefore a \textbf{characterization study}: when each family wins on
+routed $\mathrm{DF}_{\max}$ at seed~7, how blind holdout errors behave, and a calibrated
+LUT/$f_{\max}$ predictor---not optimizer superiority over fixed BRAM.
+Companion reservation sweeps remain modeled budgets only (\texttt{projected}).
+We do \emph{not} claim distributed RAM dominates explicit LUT storage at all $P$.
+Integration context uses registered S0 character model BPC
+\textbf{1.57312} (\emph{measured\_software}).
+\todo{Seal T16 and T32 sweep receipts for full image sweep narrative.}
 \end{abstract}
 
 \begin{IEEEkeywords}
-ternary neural networks, FPGA, mask ROM, physical resource model, preregistration
+ternary neural networks, BitNet, FPGA mapping, block RAM, mask ROM, preregistration
 \end{IEEEkeywords}
 
-% evidence-label: projected
-
 \section{Introduction}
-Immutable coefficients remove off-chip weight traffic but bind implementation to
-on-chip geometry: explicit \texttt{LUT6\_2} initialization, inferred ROM, distributed
-RAM, or block RAM under identical streaming MAC semantics. Track~C freezes width
-$\times$ storage arms for FCCM and requires partition-separated evidence before any
-predictive claim.
-
-\section{Method}
 % evidence-label: projected
+Hardware compilers for large language models usually treat weights as mutable
+DRAM-resident parameters.
+BitNet~b1.58 and mask-ROM accelerators instead freeze a ternary alphabet
+$\{-1,0,+1\}$ at compile time~\cite{bitnet}.
+Our companion mask-ROM flow (Ankhdjet, pinned in this repository) targets ASIC
+geometry~\cite{ankhdjet}; \textbf{this paper} asks the FPGA question that bit-exact ROM
+macros do not answer: \emph{given identical logical coefficients and MAC semantics,
+which slice-local storage family minimizes routed resource and timing risk on a
+commercial Artix-7?}
 
-\subsection{Receipt contract}
-Each attempt uses schema \texttt{taalas-experiment-v2} with hashed synthesis closure,
-finite nanosecond clock constraints, and post-route census fields introduced after
-physical BEL attribution fixes (simulated integrity tests; measured\_eda only after
-route completion).
+\textbf{Contributions.}
+\begin{enumerate}
+\item \textbf{Matched immutable storage benchmark (Track~C).}
+Six production families---INIT-P, INIT-S, LOGIC, LUTRAM (\texttt{dist}), BRAM, plus
+diagnostic FREE---share one \texttt{weight\_unit\_p} streaming contract, one
+100\,MHz OOC clock cohort, and preregistered width grid
+$P\in\{4,8,16,32,64\}$ on \texttt{xc7a200t-sbg484-1} via openXC7 and nextpnr-xilinx
+(measured\_eda when receipts commit).
+\item \textbf{Structural $\rightarrow$ residual predictive model.}
+\texttt{eval/storage\_model.py} supplies LUT and BRAM geometry; grouped ridge corrects
+residuals on normalised $(\mathrm{SLICE\_LUTX}, \mathrm{RAMB36\textsubscript{eq}},
+\mathrm{SLICE\_FFX}, f_{\max})$ with workloads grouped by $(\text{image\_id},P)$
+(projected model; coefficients from calibration receipts only).
+\item \textbf{Device-fraction characterization and calibrated mapper (descriptive).}
+We report which family minimises routed $\mathrm{DF}_{\max}$ on the committed T2 seed~7
+pool (BRAM at every listed $P$; no crossover) and publish frozen ridge predictions for
+blind widths---while a nine-scenario holdout \textbf{tournament} shows
+\texttt{always\_bram} remains the robust default vs.\ calibrated argmin under modeled
+BRAM scarcity and higher $f_{\max}$ floors (\S\ref{sec:tournament}).
+\item \textbf{Partition-honest validation.}
+S0 holdout widths and PILOT7/T2 image splits prevent fitting on blind points;
+\textbf{measured\_software} S0 accuracy ($1.57312$~BPC) grounds the training image
+without conflating ML quality with P\&R outcomes~\cite{bitnet}.
+\end{enumerate}
 
-\subsection{Predictive model}
-Structural features come from the published geometry model; residuals are fit with
-grouped leave-one-$(N,P)$-workload-out ridge regression on normalized resource
-coordinates (projected). Fitting fails closed on \texttt{development}, \texttt{historical},
-\texttt{FREE}, or receipts lacking verified \texttt{routed\_physical\_bels}.
+We report seed-variance on PILOT7 (\S\ref{sec:results}) and blind holdout mean absolute
+errors on T2 (\S\ref{sec:results}).
+\textbf{We never} equate nextpnr timing with measured board Fmax; \textbf{we never}
+report Vivado-only leadership without open-flow replication.
 
-\subsection{BEL attribution}
+\section{Background}
+% evidence-label: published
+\subsection{Immutable ternary weights}
+BitNet~b1.58 trains LLMs with ternary weights and higher-precision
+activations~\cite{bitnet}.
+For FPGA research we freeze a 4-layer character transformer (655{,}360 ternary
+weights in the full chip) and study one replicated projection macro out of context
+(OOC).
+Coefficients are loaded once; runtime updates apply only to activations and narrow
+datapath state.
+
+\subsection{Seven-series storage families}
+Xilinx 7-series slices expose heterogeneous sites:
+\begin{itemize}
+\item \textbf{INIT-P} --- explicit \texttt{LUT6\_2} with dual INIT fields holding two
+ternary symbols per site (measured\_eda on routed INIT leaf counts).
+\item \textbf{INIT-S} --- \texttt{LUT6} leaves with one symbol per site.
+\item \textbf{LOGIC} --- Yosys-inferred ROM from \texttt{\$readmemh} without forcing RAM
+primitives.
+\item \textbf{LUTRAM} (\texttt{dist}) --- distributed RAM macros with combinational read
+and sticky write ports (ADR-080), verified by primitive class gates.
+\item \textbf{BRAM} --- \texttt{RAMB18E1}/\texttt{RAMB36E1} block RAM with aligned word
+width.
+\item \textbf{FREE} --- LFSR-based combinatorial read used only as a timing diagnostic;
+not fit-eligible~\cite{bitnet}.
+\end{itemize}
+Legacy ``LUT'' sweep arms in early receipts were constant-folded logic, not INIT-P;
+we exclude pre-ADR-081 receipts from calibration (projected hygiene).
+
+\subsection{Related positioning}
+Prior FPGA LLM accelerators stream weights from BRAM or HBM~\cite{tenet,tellme};
+ROM-centric ASICs harden weights in silicon~\cite{bitrom,tom}.
+Table-lookup MAC and LUT-as-neuron lines train Boolean surfaces, not frozen BitNet
+slices~\cite{logicnets,tlmac}.
+\S\ref{sec:related} summarises verifiable citations.
+
+\subsection{Physical mechanism census}
 Storage leaves (Yosys \texttt{LUT6}/\texttt{LUT6\_2} or RAM primitives) are separated from
-packed \texttt{SLICE\_LUTX} overhead. Critical-path reports yield routing- versus
-logic-limited classes and RAM-access bottlenecks when endpoints name on-chip memories
-(measured\_eda when logged).
+packed \texttt{SLICE\_LUTX} overhead.
+Post-route census records occupied LUT positions (distinct slice halves),
+\texttt{SLICE\_MUXF} depth proxies, BRAM18 vs BRAM36 fragmentation, and a SLICEM demand
+proxy from distributed-RAM BELs (\texttt{measured\_eda}).
+Maximum net fanout is \emph{unverified} on this toolchain because routed JSON omits per-net
+sinks.
+Critical-path reports yield routing- versus logic-limited classes and RAM-access bottlenecks
+when endpoints name on-chip memories (\texttt{measured\_eda} when logged).
+BRAM and SLICEM ``reservations'' (50\%/90\%) in companion tables are \textbf{modeled
+budgets} on measured occupancy, not verified Vivado pblocks (\texttt{projected} policy
+layer; no re-route under reservation).
+
+\section{Predictive model}
+% evidence-label: projected
+\label{sec:model}
+\subsection{Structural prior}
+For storage style $s$, parallelism $P$, and macro trit count $N$, the structural head
+predicts LUT sites, read-path depth, and BRAM equivalents from first principles
+(\texttt{eval/storage\_model.py}, architectural).
+
+\subsection{Grouped ridge residuals}
+Calibration receipts contribute feature vector $\mathbf{x}$ (log-scale $P$, $N$, prior
+LUT/BRAM counts, one-hot family) and observed routed coordinates $\mathbf{y}$ after
+post-route census (ADR-079).
+We minimise
+$\sum_i \lVert \mathbf{y}_i - \mathbf{g}(\mathbf{x}_i)\beta - \mathbf{b}_{g(i)}
+\rVert^2 + \lambda\lVert\beta\rVert^2$
+with workload groups $g(i){=}(\text{image\_id},P)$ held out one at a time during inner
+cross-validation (projected methodology).
+Fitting \textbf{fails closed} unless
+\texttt{partition=calibration}, \texttt{timing\_met=true} (ADR-096), post-ADR-081 integrity
+gates pass, and \texttt{routed\_physical\_bels} is present.
+
+On committed T2 \texttt{t2\_clean\_v1} receipts the pipeline fit status is
+\texttt{fitted} with $n{=}14$ calibration rows and $\lambda{=}1.0$
+(\texttt{paper/track\_c/generated/track\_c\_model.json}, projected model artifact).
+
+\subsection{Blind evaluation}
+Holdout partitions (\texttt{holdout\_width} at $P\in\{4,16\}$ for image T2) enter
+\textbf{only} the blind scorer---never the ridge fit (ADR-085).
+Predictions are denormalised to physical units before MAE reporting (measured\_eda
+receipts, projected MAE aggregates).
+
+\section{Automatic storage mapper}
+% evidence-label: measured
+\label{sec:mapper}
+For each $P$, the mapper ingests routed receipts for all fit-eligible families and
+selects
+% evidence-label: architectural
+\[
+\arg\min_s \mathrm{DF}_{\max}(s)=
+\max\!\left(
+\frac{\mathrm{LUTX}}{134{,}600},
+\frac{\mathrm{RAMB36\textsubscript{eq}}}{740},
+\frac{\mathrm{FFX}}{269{,}200}
+\right)\text{\footnotesize\ (architectural device caps)}
+\]
+subject to optional LUT, BRAM, and $f_{\max}$ budgets (\texttt{eval/track\_c/attribution.py}).
+Ties break toward lower BRAM then lower LUTX.
+When no feasible point meets an $f_{\max}$ floor, the best-effort minimiser still ranks
+by $\mathrm{DF}_{\max}$ (projected policy semantics).
+
+This objective privileges \emph{resource headroom} for surrounding logic on the full
+\texttt{chip\_top\_fpga} integration, not raw OOC fmax alone.
+Therefore BRAM can win on $\mathrm{DF}_{\max}$ while LUTRAM reports higher nextpnr-timed fmax at
+the same $P$---an honest trade-off, not a universal ``LUT storage never wins'' law.
+
+\textbf{Scope.}
+The $\mathrm{DF}_{\max}$ argmin on seed~7 T2 receipts is a \emph{descriptive} census
+(Table~\ref{tab:mapper}, Fig.~\ref{fig:track-c-crossover}).
+It does \textbf{not} imply that deploying the calibrated mapper beats fixed BRAM on blind
+holdout under modeled congestion and timing floors (\S\ref{sec:tournament}).
+
+\section{Experimental setup}
+% evidence-label: measured
+\subsection{Tool flow and device}
+% evidence-label: measured
+All Track-C arms use Yosys~0.72 (measured\_eda tool versions in receipts) via
+\texttt{write\_synth\_ys.py}, nextpnr-xilinx with
+\texttt{xc7a200tsbg484.bin}, and \texttt{create\_clock} at $10$\,ns on \texttt{u\_unit.clk}
+(100\,MHz OOC cohort, measured\_eda receipts).
+Datapath gates (\texttt{verify\_ooc\_datapath.py}) and INIT digest gates run before
+route (simulated regressions plus measured\_eda receipts).
+
+\subsection{Images and partitions}
+% evidence-label: measured_eda
+\textbf{PILOT7} --- deterministic 2048-trit macro slice for width sweeps and seed
+replication (\texttt{pilot7\_clean\_v1}, development partition, measured\_eda).
+\textbf{T2} --- trained primary-checkpoint slice
+(\texttt{b0\_k}, $16{\times}128$, \texttt{logical\_trits\_sha256}
+\texttt{0bc84773…adf2}, measured\_software digest);
+\textbf{29/30} corners meet 100\,MHz OOC on seed~7 (measured\_eda; exception: $P{=}64$
+\texttt{logic\_inferred} \texttt{timing\_miss}, nextpnr-timed reported $f_{\max}{=}94.8$\,MHz);
+calibration at $P\in\{8,32,64\}$ (\textbf{14} fit rows after excluding
+\texttt{timing\_met=false}), holdout widths $P\in\{4,16\}$
+(\texttt{t2\_clean\_v1}, measured\_eda).
+\todo{Commit sealed T16 shallow sweep receipts \texttt{results/p\_storage\_P*\_*\_s7\_t16\_clean\_v1.json}.}
+\todo{Commit sealed T32 receipts when the shallow sweep is frozen.}
+
+\subsection{S0 model quality anchor}
+Registered held-out evaluation (\texttt{results/model\_accuracy\_s0.json}, spec S0 E15)
+reports \emph{measured\_software} mean integer BPC $1.57312$ (95\% CI
+$[1.556,1.590]$) on the frozen training recipe---supporting that T2/T16 images are not
+synthetic random trits.
+
+\subsection{Pending implementation work}
+\todo{Replicate \texttt{t2\_clean\_v1} at implementation seeds 13 and 29 (PILOT7 template: \texttt{fpga/p\_storage/run\_t2\_clean\_v1\_sweep.sh}).}
+\todo{Complete integrated Nexys \texttt{chip\_top\_fpga} openXC7 route and bitstream smoke (\texttt{results/nexys\_bringup\_openxc7.json} is pre-route partial).}
 
 \section{Results}
-% evidence-label: projected
+% evidence-label: measured
+\label{sec:results}
 
+\subsection{Calibration and model status}
 \input{generated/table_calibration_status.tex}
 
-\input{generated/table_mapper_policy.tex}
+\subsection{Descriptive $\mathrm{DF}_{\max}$ census on T2 seed~7}
+Table~\ref{tab:mapper} lists routed $\mathrm{DF}_{\max}$ minima at each $P$ using T2
+\texttt{t2\_clean\_v1} receipts (measured\_eda).
+BRAM minimises normalised device fraction for every listed width on this cohort;
+routed fmax values are nextpnr-timed slack reports, not laboratory oscilloscope measurements.
 
+\begin{table}[t]
+\centering
+\caption{Descriptive $\mathrm{DF}_{\max}$ minima on T2 seed~7 (not holdout tournament score). measured\_eda nextpnr-timed.}
+\label{tab:mapper}
+\input{generated/table_mapper_policy.tex}
+\end{table}
+
+\subsection{Normalized device fraction and crossover regime}
+\label{sec:crossover}
+On the merged T2 policy pool (seed~7, \texttt{measured\_eda} routed census), BRAM
+minimises normalised $\mathrm{DF}_{\max}$ at every $P\in\{4,8,16,32,64\}$;
+\textbf{no} baseline family crossover occurs (Fig.~\ref{fig:track-c-crossover}).
+Higher \emph{nextpnr-timed} $f_{\max}$ on LUTRAM or INIT families at some widths does not
+change the $\mathrm{DF}_{\max}$ ranking on measured receipts.
+Modeled BRAM/SLICEM reservation sweeps (Table~\ref{tab:reservation}) re-run the same
+$\mathrm{DF}_{\max}$ argmin on \emph{projected} occupancy caps; they do not constitute
+incremental place-and-route under floorplan reservations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_crossover_regime.png}
+\caption{Descriptive $\mathrm{DF}_{\max}$ minimum per width on T2 seed~7. measured\_eda. BRAM at all $P$; no crossover.}
+\label{fig:track-c-crossover}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Modeled reservation policy sweeps (projected budgets; not re-routed).}
+\label{tab:reservation}
+\input{generated/table_reservation_policy.tex}
+\end{table}
+
+\subsection{Blind holdout tournament vs.\ heuristics}
+% evidence-label: measured_eda
+\label{sec:tournament}
+After freezing ridge predictions on calibration rows, we score blind T2 holdout widths
+($P\in\{4,16\}$, five families each) under nine scenarios: $f_{\max}$ floors $\{100,200,225\}$\,MHz (measured holdout scoring) crossed with modeled BRAM preconsumption
+$\{0,25,50\}\%$ (\texttt{eval/track\_c/tournament.py}; measured nextpnr-timed receipts).
+Regret is $(\mathrm{DF}_{\max}^{\mathrm{chosen}}-\mathrm{DF}_{\max}^{\mathrm{oracle}})/\mathrm{DF}_{\max}^{\mathrm{oracle}}$ when the pick is feasible; median finite regret and median bounded loss aggregate over independent workloads.
+
+Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper regret.
+\textbf{In all nine scenarios} the calibrated mapper \textbf{does not} beat the strongest
+uniform heuristic on median bounded loss (measured\_eda); \texttt{always\_bram} is strongest at the
+100\,MHz and 200\,MHz / 0\% BRAM baselines with reported \textbf{0\%} regret.
+At \texttt{target\_200mhz\_bram\_pre\_0pct}, measured mapper median finite regret is
+\textbf{16.5\%} measured regret (erroneous $P{=}4$ pick \texttt{logic\_inferred} vs.\ oracle BRAM).
+\textbf{Takeaway:} on this device and checkpoint, BRAM is the right default; the paper's
+predictive layer explains \emph{when/why} alternatives remain competitive on timing or
+LUT shape, not that the mapper dominates simple policies.
+
+\begin{table}[t]
+\centering
+\caption{Blind holdout tournament by scenario (measured holdout; BRAM preconsume modeled).}
+\label{tab:tournament-scenarios}
+{\footnotesize\input{generated/table_tournament_scenarios.tex}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Baseline 100\,MHz / 0\% BRAM preconsume scenario policy summary (measured holdout).}
+\label{tab:tournament-summary}
+\input{generated/table_tournament_summary.tex}
+\end{table}
+
+\subsection{Blind holdout MAE}
+\begin{table}[t]
+\centering
+\caption{Blind width holdout: mean absolute error of ridge predictions vs.\ routed
+receipts (measured\_eda observations; projected model errors).}
+\label{tab:blind}
 \input{generated/table_blind_holdout_errors.tex}
+\end{table}
+
+Families with larger INIT-driven LUT leaf counts show higher LUT MAE under the shared
+structural prior; fmax MAE remains sensitive to placement seed (\S\ref{sec:seedvar}).
+
+\subsection{PILOT7 implementation seed variance}
+% evidence-label: measured
+\label{sec:seedvar}
+Fig.~\ref{fig:track-c-seed} and Table~\ref{tab:seedvar} summarise PILOT7
+\texttt{pilot7\_clean\_v1} replications at seeds $\{7,13,29\}$ for
+$P\in\{8,16,32\}$ (measured\_eda nextpnr-timed).
+Resource columns are identical across seeds 13 and 29 for committed receipts; only
+$f_{\max}$ swings.
+Cross-family min/max spreads often exceed the gap between family means at a fixed
+$P$, so OOC fmax rankings are seed-fragile even when logic counts match.
+
+\input{generated/table_mechanism_summary.tex}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{generated/figures/track_c_lut_vs_p.png}
-\caption{Slice LUT utilization vs.\ read parallelism $P$ for matched arms (measured\_eda when calibration receipts are committed; otherwise projected pending banner).}
+\caption{OOC LUT utilization vs.\ parallelism. measured\_eda receipts.}
 \label{fig:track-c-lut}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\linewidth]{generated/figures/track_c_seed_fmax_variance.png}
-\caption{Per-family routed fmax (measured\_eda, nextpnr-timed) across implementation seeds 7/13/29 on PILOT7 \texttt{pilot7\_clean\_v1} at $P\in\{8,16,32\}$; whiskers show min/max.}
+\caption{PILOT7 fmax seed variance at three widths. measured\_eda nextpnr-timed.}
 \label{fig:track-c-seed}
 \end{figure}
 
+\begin{table}[t]
+\centering
+\caption{PILOT7 fmax mean/min/max across seeds. measured\_eda.}
+\label{tab:seedvar}
 \input{generated/table_seed_variance.tex}
+\end{table}
+
+At $P{=}8$, LUTRAM's mean nextpnr-timed $f_{\max}$ exceeds BRAM on the replication
+cohort while using more $\mathrm{SLICE\_LUTX}$---consistent with resource-first
+$\mathrm{DF}_{\max}$ on seed~7 and contradicting any uniform ``distributed RAM loses on
+timing at every $P$'' slogan (withdrawn from public docs).
+
+\section{Threats to validity}
+% evidence-label: projected
+\textbf{Construct.} OOC macros omit softmax, attention collectives, and UART shell logic;
+full-chip congestion may reorder families (\todo{Nexys integrated route}).
+
+\textbf{Internal.} nextpnr timing is tool-reported (\emph{measured\_eda}), not
+board-measured; FREE and early \texttt{pilot7\_c6} receipts are excluded from fits.
+The tournament uses two blind widths---regret aggregates are illustrative, not a
+full-image sweep (\todo{T16/T32 sealed receipts}).
+
+\textbf{External.} Single device package (SBG484); UltraScale+ BRAM geometry differs.
+
+\textbf{Conclusion validity.} Descriptive BRAM $\mathrm{DF}_{\max}$ minima and tournament
+regret are tied to this checkpoint and device; different budgets or images could change
+rankings.
+
+\textbf{AI assistance.} Portions of RTL scaffolding, receipt tooling, and manuscript
+synthesis used large language model assistance under human review (disclosed in
+non-anonymous builds only).
+
+\section{Related work}
+% evidence-label: published
+\input{../sections/fccm_related_work}
 
 \section{Conclusion}
-Track~C couples honest routed receipts with a partition-gated predictor and mapper
-policy table. Scientific claims await clean calibration cohorts; the pipeline refuses
-to blend pre-ADR-080 LUT-fallback memory receipts into paper tables (projected workflow).
+% evidence-label: projected
+Immutable BitNet weights on Xilinx 7-series FPGAs admit multiple honest realizations
+under one MAC contract.
+With preregistered openXC7 receipts, post-route BEL census, and fail-closed partitions,
+we deliver a \textbf{characterization} of routed storage families, a calibrated LUT/$f_{\max}$
+predictor with blind holdout scoring, and an explicit negative result on mapper
+superiority: \texttt{always\_bram} remains the robust default across nine modeled
+scenarios on T2 holdout, while seed replication warns that fmax ordering is unstable.
+On seed~7 T2 receipts BRAM still minimises descriptive $\mathrm{DF}_{\max}$ at every swept
+$P$ with no crossover.
+Next steps are sealed T16/T32 sweeps, T2 multi-seed replication, and integrated Nexys routing.
 
 \section*{Acknowledgment}
-% evidence-label: projected
 \ifdefined\ANON
 Omitted for double-blind review.
 \else
-The author thanks collaborators on the open-tool FPGA flow.
+The author used AI coding assistants for RTL glue, evaluation scripts, and early
+manuscript drafting, with all claims checked against receipts and simulations.
+Collaborators on the open-tool FPGA flow provided toolchain guidance.
 \fi
 
 \bibliographystyle{IEEEtran}

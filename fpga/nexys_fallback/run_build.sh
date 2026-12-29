@@ -60,10 +60,17 @@ echo "CHIPDB=$CHIPDB yosys=$(yosys -V 2>&1 | head -1)"
 
 "$PYTHON" "$ROOT/fpga/nexys_fallback/write_synth_ys.py" \
   --storage "$STORAGE" --p "$P" --out "$OUT/synth.ys"
+JSON_FLAGS=""
+if yosys -p 'help write_json' 2>/dev/null | grep -q -- '-noscopeinfo'; then
+  JSON_FLAGS="-noscopeinfo"
+fi
+CHPARAM_LINE="chparam -set P ${FB_P} -set DEPTH ${FB_DEPTH} -set ADDR_W ${FB_ADDR_W} -set STYLE ${FB_STYLE} -set BUILD_ID 32'h${FB_BUILD_ID_HEX} ${TOP}"
 {
-  cat "$OUT/synth.ys"
-  echo "chparam -set P ${FB_P} -set DEPTH ${FB_DEPTH} -set ADDR_W ${FB_ADDR_W} -set STYLE ${FB_STYLE} -set BUILD_ID 32'h${FB_BUILD_ID_HEX} ${TOP}"
-  echo "write_verilog -noattr $OUT/chip_synth.v"
+  awk -v ch="$CHPARAM_LINE" '/^hierarchy -check -top/ { print ch; print; next } { print }' "$OUT/synth.ys"
+  echo "hierarchy -check -top ${TOP} -purge_lib"
+  echo "setattr -mod -unset src"
+  echo "setattr -unset src"
+  echo "write_json ${JSON_FLAGS} $OUT/chip.json.partial"
 } > "$OUT/synth_ch.ys"
 
 MEMCAP_KIB=${MEMCAP_KIB:-12582912}
@@ -75,22 +82,15 @@ fi
 MEMCAP_STAMP="$OUT/mem" "$MEMCAP" "$MEMCAP_KIB" "${TIME_WRAP[@]}" \
   yosys -q -l "$OUT/yosys.log" -s "$OUT/synth_ch.ys"
 
-if [ ! -f "$OUT/chip_synth.v" ]; then
-  echo "missing $OUT/chip_synth.v after Yosys" >&2
+"$PYTHON" "$ROOT/fpga/parse_xilinx_stat.py" --check-netlist "$OUT/chip.json.partial" || {
+  echo "chip.json.partial failed parse check" >&2
+  exit 1
+}
+mv -f "$OUT/chip.json.partial" "$OUT/chip.json"
+if ! "$PYTHON" "$ROOT/fpga/nexys_fallback/verify_checker_netlist.py" --json "$OUT/chip.json" --top "$TOP"; then
+  echo "checker netlist gate failed (L-121)" >&2
   exit 1
 fi
-JSON_YS="$OUT/json_export.ys"
-{
-  echo "read_verilog -lib $CELLS_SIM"
-  if [ -n "${CELLS_XTRA:-}" ] && [ -f "$CELLS_XTRA" ]; then
-    echo "read_verilog -lib $CELLS_XTRA"
-  fi
-  echo "read_verilog -nooverwrite $OUT/chip_synth.v"
-  echo "hierarchy -check -top ${TOP}"
-  echo "write_json $OUT/chip.json"
-} > "$JSON_YS"
-MEMCAP_STAMP="$OUT/mem" "$MEMCAP" "$MEMCAP_KIB" "${TIME_WRAP[@]}" \
-  yosys -q -l "$OUT/yosys_json.log" -s "$JSON_YS"
 
 XDC="$ROOT/fpga/constraints/nexys_fallback.xdc"
 FREQ_MHZ=$("$PYTHON" -c "print(1000.0/float('${CLK_NS%.*}'))")

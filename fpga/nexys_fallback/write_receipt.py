@@ -71,7 +71,8 @@ def main() -> None:
     if core_fmax is None and clocks:
         core_fmax = clocks[0].get("reported_fmax_mhz")
     receipt = {
-        "stage": "nexys_fallback_board",
+        "stage": "nexys_fallback_checker",
+        "scope": "T16 P=16 nexys_fallback_core golden checker + UART (full board top)",
         "evidence": route.get("timing_evidence", "measured_eda"),
         "board_measured": False,
         "route_completed": route.get("route_completed"),

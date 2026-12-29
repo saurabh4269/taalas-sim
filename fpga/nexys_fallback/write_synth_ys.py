@@ -40,7 +40,11 @@ def main() -> None:
     if "-DWEIGHT_STORAGE_YOSYS_OOC" not in defs:
         defs.append("-DWEIGHT_STORAGE_YOSYS_OOC")
     defs.append("-DNEXYS_FALLBACK_FLAT")
-    sources = list(ooc_verilator_sources(style, args.p))
+    sources = [
+        p
+        for p in ooc_verilator_sources(style, args.p)
+        if not p.name.startswith("top_")
+    ]
     sources.extend(
         [
             RTL / "nexys_fallback_uart_tx.sv",
@@ -67,7 +71,7 @@ synth_xilinx -top {TOP} -family xc7 -flatten -run finalize:"""
 
     text = f"""{_xilinx_lib_read_verilog()}read_verilog -sv {inc} {define_s} \\
   {read_files}
-hierarchy -generate all -top {TOP}
+hierarchy -check -top {TOP}
 {synth_body}
 """
     args.out.parent.mkdir(parents=True, exist_ok=True)

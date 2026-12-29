@@ -118,6 +118,19 @@ def test_fit_raises_on_mixed_pool() -> None:
         pass
 
 
+def test_timing_miss_rejected_from_calibration_fit() -> None:
+    from eval.track_c.receipt_gate import ReceiptGateError, assert_pool_receipt
+
+    miss = _calib(image="T2", p=64, style="logic_inferred", lutx=4200, fmax=94.8)
+    miss["timing_met"] = False
+    miss["failure_class"] = "timing_miss"
+    try:
+        assert_pool_receipt(miss, "calibration_fit")
+        assert False, "expected timing_miss rejection"
+    except ReceiptGateError as exc:
+        assert "timing_miss" in str(exc)
+
+
 def test_blind_holdout_allows_fit_eligible_false() -> None:
     from eval.track_c.receipt_gate import blind_validation_eligible
 
@@ -127,6 +140,14 @@ def test_blind_holdout_allows_fit_eligible_false() -> None:
     hold["fit_rejection_reason"] = "holdout_partition"
     ok, reason = blind_validation_eligible(hold)
     assert ok, reason
+
+    t16 = _calib(image="T16", p=8, style="bram", lutx=2000, fmax=200.0, ramb18=1)
+    t16["partition"] = "holdout_size"
+    t16["fit_eligible"] = False
+    t16["fit_rejection_reason"] = "holdout_partition"
+    t16["macro_trits"] = 16384
+    ok16, reason16 = blind_validation_eligible(t16)
+    assert ok16, reason16
 
 
 def test_predict_denormalizes_targets() -> None:
@@ -169,6 +190,22 @@ def test_grouped_ridge_fit_and_blind_eval() -> None:
     assert "slice_lutx" in pred["coordinates"]
 
 
+def test_mechanism_and_crossover() -> None:
+    from eval.track_c.mechanism import crossover_regime_table, mechanism_row
+
+    rec = _calib(image="T2", p=8, style="bram", lutx=200, fmax=220.0, ramb18=1)
+    rec["resources"]["routed_physical_bels"]["occupied_lut_positions"] = 1500
+    rec["resources"]["routed_physical_bels"]["ramb18e1"] = 1
+    row = mechanism_row(rec)
+    assert row["bram_fragmentation"] == "ramb18_fragmented"
+    assert row["max_fanout_label"] == "unverified"
+
+    rec2 = _calib(image="T2", p=32, style="init_p", lutx=2500, fmax=190.0)
+    rec2["read_parallelism_p"] = 32
+    regime = crossover_regime_table([rec, rec2])
+    assert regime["scenarios"]["baseline"]
+
+
 def test_attribution_and_mapper_policy() -> None:
     from eval.track_c.attribution import (
         classify_critical_path,
@@ -208,6 +245,55 @@ def test_pipeline_pending_and_tables() -> None:
         assert st["pending_calibration"] is True
 
 
+def test_tournament_freeze_and_regret() -> None:
+    from eval.track_c.model import fit_predictive_model
+    from eval.track_c.tournament import (
+        aggregate_measured_by_family,
+        freeze_mapper_predictions,
+        run_tournament,
+    )
+
+    cal = [
+        _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
+        _calib(image="T2", p=32, style="bram", lutx=150, fmax=250.0, ramb18=1),
+        _calib(image="T2", p=64, style="dist", lutx=210, fmax=230.0, dist_ram=12),
+    ]
+    for doc in cal:
+        doc["partition"] = "calibration"
+    model = fit_predictive_model(cal)
+
+    hold = _calib(image="T2", p=4, style="init_p", lutx=400, fmax=190.0)
+    hold["partition"] = "holdout_width"
+    hold_bram = _calib(image="T2", p=4, style="bram", lutx=120, fmax=260.0, ramb18=1)
+    hold_bram["partition"] = "holdout_width"
+    freeze_doc, frozen = freeze_mapper_predictions(model, [("T2", 4, 2048)])
+    assert freeze_doc["bundle_sha256"]
+    assert ("T2", 4, "init_p") in frozen
+
+    measured = aggregate_measured_by_family([hold, hold_bram])
+    assert measured[("T2", 4, "bram")]["df_max"] < measured[("T2", 4, "init_p")]["df_max"]
+
+    with tempfile.TemporaryDirectory() as td:
+        results = Path(td) / "results"
+        results.mkdir()
+        out = Path(td) / "out"
+        for i, doc in enumerate(cal + [hold, hold_bram]):
+            p = doc["read_parallelism_p"]
+            style = doc["storage_style"]
+            part = doc["partition"]
+            name = f"p_storage_P{p}_{style}_s7_t2_clean_v1.json"
+            doc = copy.deepcopy(doc)
+            doc["_path"] = str(results / name)
+            if part == "calibration":
+                doc.setdefault("fit_eligible", True)
+            (results / name).write_text(json.dumps(doc))
+
+        rep = run_tournament(results_dir=results, out_dir=out, replication_receipts=[])
+        assert rep["status"] == "scored"
+        assert rep["independent_workload_count"] == 1
+        assert (out / "tournament_report.json").is_file()
+
+
 def test_pipeline_fit_with_synthetic_dir() -> None:
     from eval.track_c.pipeline import run_all
 
@@ -234,13 +320,16 @@ def main() -> None:
     test_pilot7_free_historical_rejected_from_fit()
     test_pre_adr080_zero_ramb_bram_rejected()
     test_fit_raises_on_mixed_pool()
+    test_timing_miss_rejected_from_calibration_fit()
     test_blind_holdout_allows_fit_eligible_false()
     test_predict_denormalizes_targets()
     test_grouped_ridge_fit_and_blind_eval()
+    test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
+    test_tournament_freeze_and_regret()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (9 cases)")
+    print("track_c tests passed (10 cases)")
 
 
 if __name__ == "__main__":

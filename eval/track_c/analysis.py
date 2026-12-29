@@ -14,6 +14,7 @@ from eval.track_c.receipt_gate import (
     blind_validation_eligible,
     calibration_fit_eligible,
     is_pilot7_clean_v1,
+    is_t16_clean_v1,
     is_t2_clean_v1,
     post_adr081_verified,
 )
@@ -131,6 +132,31 @@ def load_blind_pool(directory: Path | None = None) -> list[dict[str, Any]]:
         if doc.get("schema_version") != SCHEMA_V2:
             continue
         if not is_t2_clean_v1(doc):
+            continue
+        ok, _ = blind_validation_eligible(doc)
+        if not ok:
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
+def load_t16_size_holdout_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+    """t16_clean_v1 rows stamped holdout_size (blind image-size extrapolation)."""
+    base = directory or RESULTS
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if doc.get("schema_version") != SCHEMA_V2:
+            continue
+        if not is_t16_clean_v1(doc):
+            continue
+        if str(doc.get("partition") or "") != "holdout_size":
+            continue
+        if str(doc.get("storage_style") or "").lower() == "free":
             continue
         ok, _ = blind_validation_eligible(doc)
         if not ok:
