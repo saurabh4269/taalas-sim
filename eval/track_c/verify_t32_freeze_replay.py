@@ -132,16 +132,18 @@ def verify() -> dict[str, object]:
         raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
 
     replayed, results_dir = _worktree_replay(anchor=anchor)
+    if replayed.get("model_digest_sha256") != committed.get("model_digest_sha256"):
+        raise SystemExit(
+            "replay model_digest_sha256 mismatch: "
+            f"{replayed.get('model_digest_sha256')} vs committed "
+            f"{committed.get('model_digest_sha256')}"
+        )
     if replayed["bundle_sha256"] != EXPECTED_BUNDLE_SHA256:
-        import numpy as np
-
-        from eval.track_c.analysis import load_multi_image_calibration_pool
-
-        n_cal = len(load_multi_image_calibration_pool(results_dir))
         raise SystemExit(
             f"replay bundle mismatch: {replayed['bundle_sha256'][:16]}… "
             f"expected {EXPECTED_BUNDLE_SHA256[:16]}… "
-            f"(calibration_rows={n_cal}, numpy={np.__version__})"
+            f"(n_calibration replayed={replayed.get('n_calibration')}, "
+            f"committed={committed.get('n_calibration')})"
         )
     if committed.get("bundle_sha256") != EXPECTED_BUNDLE_SHA256:
         raise SystemExit(

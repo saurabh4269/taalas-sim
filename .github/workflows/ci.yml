@@ -22,6 +22,8 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt
       - name: T32 freeze replay gate
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
       - name: Reference tests
         run: |
