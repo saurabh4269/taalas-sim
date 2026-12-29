@@ -182,6 +182,22 @@ def test_grouped_ridge_fit_and_blind_eval() -> None:
     assert "slice_lutx" in pred["coordinates"]
 
 
+def test_mechanism_and_crossover() -> None:
+    from eval.track_c.mechanism import crossover_regime_table, mechanism_row
+
+    rec = _calib(image="T2", p=8, style="bram", lutx=200, fmax=220.0, ramb18=1)
+    rec["resources"]["routed_physical_bels"]["occupied_lut_positions"] = 1500
+    rec["resources"]["routed_physical_bels"]["ramb18e1"] = 1
+    row = mechanism_row(rec)
+    assert row["bram_fragmentation"] == "ramb18_fragmented"
+    assert row["max_fanout_label"] == "unverified"
+
+    rec2 = _calib(image="T2", p=32, style="init_p", lutx=2500, fmax=190.0)
+    rec2["read_parallelism_p"] = 32
+    regime = crossover_regime_table([rec, rec2])
+    assert regime["scenarios"]["baseline"]
+
+
 def test_attribution_and_mapper_policy() -> None:
     from eval.track_c.attribution import (
         classify_critical_path,
@@ -251,6 +267,7 @@ def main() -> None:
     test_blind_holdout_allows_fit_eligible_false()
     test_predict_denormalizes_targets()
     test_grouped_ridge_fit_and_blind_eval()
+    test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()

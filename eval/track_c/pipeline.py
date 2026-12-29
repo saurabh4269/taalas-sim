@@ -16,6 +16,7 @@ from eval.track_c.analysis import (
     load_policy_receipts,
 )
 from eval.track_c.figures import render_publication_bundle
+from eval.track_c.mechanism import crossover_regime_table, write_mechanism_bundle
 from eval.track_c.model import (
     TrackCPredictiveModel,
     evaluate_blind,
@@ -55,13 +56,29 @@ def run_all(
     else:
         model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
 
+    policy_pool = policy or cal
+    regime_doc = crossover_regime_table(policy_pool) if policy_pool else None
+    mech_paths: dict[str, Path] = {}
+    if cal:
+        mech_paths.update(write_mechanism_bundle(cal, out_dir=out_dir, cohort="t2_clean_v1"))
+    if pilot7_rep:
+        mech_paths.update(
+            write_mechanism_bundle(pilot7_rep, out_dir=out_dir, cohort="pilot7_clean_v1")
+        )
+
     table_paths = write_tables(
         calibration_receipts=cal,
-        policy_receipts=policy or cal,
+        policy_receipts=policy_pool,
         blind_report=blind_report,
         out_dir=out_dir,
+        regime_doc=regime_doc,
     )
-    fig_paths = render_publication_bundle(cal, policy or cal, out_dir=out_dir / "figures")
+    fig_paths = render_publication_bundle(
+        cal,
+        policy_pool,
+        out_dir=out_dir / "figures",
+        regime_doc=regime_doc,
+    )
     seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
 
     def _rel(p: Path) -> str:
@@ -78,10 +95,12 @@ def run_all(
         "receipt_summary": summary,
         "blind_by_family": (blind_report or {}).get("by_storage_family"),
         "seed_variance": json.loads(seed_paths["json"].read_text()),
+        "crossover_regime": regime_doc,
         "outputs": {
             "model": _rel(model_path),
             "tables": {k: _rel(v) for k, v in table_paths.items()},
             "figures": [_rel(p) for p in fig_paths] + [_rel(seed_paths["figure"])],
+            "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
         },
     }
     manifest_path = out_dir / "manifest.json"
