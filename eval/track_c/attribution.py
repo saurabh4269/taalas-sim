@@ -109,6 +109,137 @@ def _df_max_fraction(lutx: float, ramb_eq: float, ffx: float) -> float:
     )
 
 
+def df_max_breakdown(lutx: float, ramb_eq: float, ffx: float) -> dict[str, Any]:
+    """Per-coordinate device fraction and which axis binds DF_max."""
+    lut_share = lutx / DEVICE_LUT_POSITIONS
+    bram_share = ramb_eq / DEVICE_RAMB36 if ramb_eq else 0.0
+    ff_share = ffx / 269_200.0
+    shares = {"lut": lut_share, "bram": bram_share, "ff": ff_share}
+    binding = max(shares, key=shares.get)  # type: ignore[arg-type]
+    return {
+        "df_max": _df_max_fraction(lutx, ramb_eq, ffx),
+        "lut_fraction": round(lut_share, 6),
+        "bram_fraction": round(bram_share, 6),
+        "ff_fraction": round(ff_share, 6),
+        "binding_resource": binding,
+        "label": "measured_eda",
+    }
+
+
+def match_free_control(
+    receipt: dict[str, Any],
+    free_receipts: Sequence[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Same image, P, and implementation seed as a FREE diagnostic receipt."""
+    image = str(receipt.get("image_id") or "")
+    p = int(receipt.get("read_parallelism_p") or 0)
+    seed = (receipt.get("seed") or {}).get("implementation")
+    for rec in free_receipts:
+        if str(rec.get("image_id") or "") != image:
+            continue
+        if int(rec.get("read_parallelism_p") or 0) != p:
+            continue
+        if (rec.get("seed") or {}).get("implementation") != seed:
+            continue
+        if str(rec.get("storage_style") or "").lower() != "free":
+            continue
+        return rec
+    return None
+
+
+def mac_control_floor_lutx(cohort_at_p: Sequence[dict[str, Any]]) -> int | None:
+    """Minimum MAC/control LUT proxy among non-FREE families at the same image/P/seed."""
+    floors: list[int] = []
+    for rec in cohort_at_p:
+        if str(rec.get("storage_style") or "").lower() in ("free", ""):
+            continue
+        floors.append(int(decompose_storage_overhead(rec)["overhead_slice_lutx"]))
+    return min(floors) if floors else None
+
+
+def estimate_free_lfsr_producer_lut(free_receipt: dict[str, Any], mac_floor_lutx: int | None) -> int:
+    """FREE pseudo-weight producer: Yosys storage leaves plus overhead above MAC floor."""
+    fdec = decompose_storage_overhead(free_receipt)
+    floor = mac_floor_lutx if mac_floor_lutx is not None else int(fdec["overhead_slice_lutx"])
+    return int(fdec["storage_lut_leaves_yosys"] + max(0, int(fdec["overhead_slice_lutx"]) - floor))
+
+
+def incremental_vs_free(
+    receipt: dict[str, Any],
+    free_receipt: dict[str, Any] | None,
+    *,
+    mac_floor_lutx: int | None = None,
+    free_producer_lut_estimate: int | None = None,
+) -> dict[str, Any]:
+    """Storage vs MAC decomposition; FREE deltas use producer estimate, not wholesale LUT subtract."""
+    dec = decompose_storage_overhead(receipt)
+    res = receipt.get("resources") or {}
+    bel = res.get("routed_physical_bels") or {}
+    lutx = float(bel.get("slice_lutx") or res.get("slice_lutx") or 0)
+    r18 = float(bel.get("ramb18e1") or 0)
+    r36 = float(bel.get("ramb36e1") or 0)
+    ramb_eq = r36 + 0.5 * r18
+    ffx = float(bel.get("slice_ffx") or 0)
+    own = df_max_breakdown(lutx, ramb_eq, ffx)
+
+    out: dict[str, Any] = {
+        "label": dec.get("label", "measured_eda"),
+        "configuration_id": receipt.get("configuration_id"),
+        "image_id": receipt.get("image_id"),
+        "read_parallelism_p": receipt.get("read_parallelism_p"),
+        "storage_style": receipt.get("storage_style"),
+        "seed": (receipt.get("seed") or {}).get("implementation"),
+        "storage_lut_leaves_yosys": dec["storage_lut_leaves_yosys"],
+        "common_mac_lutx_proxy": dec["overhead_slice_lutx"],
+        "common_mac_note": dec["note"],
+        "slice_lutx_routed": dec["slice_lutx_routed"],
+        "ramb36_equiv": round(ramb_eq, 3),
+        "df_max": own["df_max"],
+        "binding_resource": own["binding_resource"],
+        "lut_fraction": own["lut_fraction"],
+        "bram_fraction": own["bram_fraction"],
+        "ff_fraction": own["ff_fraction"],
+        "free_matched": free_receipt is not None,
+        "mac_control_floor_lutx": mac_floor_lutx,
+        "free_lfsr_producer_lut_estimate": free_producer_lut_estimate,
+    }
+    if mac_floor_lutx is not None:
+        out["mac_above_floor_lutx"] = max(0, int(dec["overhead_slice_lutx"]) - mac_floor_lutx)
+    if free_receipt is None:
+        out["incremental_label"] = "unverified"
+        out["incremental_note"] = "no matched FREE receipt for image/P/seed"
+        return out
+
+    fdec = decompose_storage_overhead(free_receipt)
+    fbel = (free_receipt.get("resources") or {}).get("routed_physical_bels") or {}
+    flutx = float(fbel.get("slice_lutx") or 0)
+    fr18 = float(fbel.get("ramb18e1") or 0)
+    fr36 = float(fbel.get("ramb36e1") or 0)
+    framb = fr36 + 0.5 * fr18
+    fffx = float(fbel.get("slice_ffx") or 0)
+    free_df = df_max_breakdown(flutx, framb, fffx)
+    producer = free_producer_lut_estimate
+    if producer is None and mac_floor_lutx is not None:
+        producer = estimate_free_lfsr_producer_lut(free_receipt, mac_floor_lutx)
+    out.update(
+        {
+            "incremental_label": "measured_eda",
+            "incremental_note": (
+                "Use storage_lut_leaves + ramb36_equiv + mac_above_floor for attribution; "
+                "delta_slice_lutx is diagnostic-only (wholesale FREE subtract, LFSR not stripped)."
+            ),
+            "free_slice_lutx": int(flutx),
+            "free_common_mac_lutx_proxy": fdec["overhead_slice_lutx"],
+            "delta_slice_lutx_diagnostic": int(lutx - flutx),
+            "delta_ram_b36_equiv": round(ramb_eq - framb, 3),
+            "delta_df_max_diagnostic": round(own["df_max"] - free_df["df_max"], 6),
+            "free_df_max": free_df["df_max"],
+            "free_lfsr_producer_lut_estimate": producer,
+        }
+    )
+    return out
+
+
 def mapper_policy_row(
     receipts_at_p: Sequence[dict[str, Any]],
     *,

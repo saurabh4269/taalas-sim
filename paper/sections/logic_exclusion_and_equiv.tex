@@ -1,0 +1,31 @@
+\subsection{LOGIC reproducibility and functional equivalence}
+\label{sec:logic-exclusion}
+% evidence-label: archived
+
+\textbf{O-01 (T16 LOGIC).}
+Committed \texttt{t16\_clean\_v1} receipts use \texttt{readmemh} with \texttt{rom\_style=logic} for
+$N{>}2048$ (ADR-087).
+Mid-sweep failures on 2026-12-29 were from the pre-L-95 inline \texttt{unique case} ROM, which Yosys
+mapped to \texttt{RAMB36} and failed \texttt{verify\_ooc\_datapath.py}; they are not placement-seed
+flakes on the shipped closure.
+\begin{table}[t]
+\centering
+\caption{Reported headline Track~C conclusions with vs.\ without LOGIC families (T2/T16 fmax winners, policy $DF_{\max}$, mapper bounded loss). T32 blind MAE is unchanged: all \textbf{15} LOGIC attempts are already \texttt{datapath\_pruned} (5 $P$ widths $\times$ 3 seeds; not 45 rows).}
+\label{tab:logic-exclusion}
+\input{generated/table_logic_exclusion_sensitivity.tex}
+\end{table}
+
+\textbf{T32 LOGIC exclusions.}
+At $N{=}32{,}768$, monolithic \texttt{readmemh} arrays still infer block RAM despite
+\texttt{rom\_style=logic}; all \texttt{t32\_clean\_v1} LOGIC arms are honest
+\texttt{datapath\_pruned} receipts (L-111).
+ADR-103 adds banked shallow ROMs and \texttt{unique case} for shallow $D_w$ at high $P$; probe cohort
+\texttt{t32\_logic\_banked\_v1} tests whether the datapath gate can pass without RAM primitives.
+
+\textbf{Functional equivalence.}
+\begin{table}[t]
+\centering
+\caption{Functional-equivalence evidence by image (simulated Verilator unless noted).}
+\label{tab:func-equiv}
+\input{generated/table_functional_equivalence_coverage.tex}
+\end{table}

@@ -1,0 +1,265 @@
+{
+  "schema": "taalas-prospective-v1-phase2-rollup",
+  "cohort": "prospective_v1",
+  "image_id": "PR16",
+  "logical_trits_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+  "implementation_seed": 7,
+  "attempt_tag": "pr16_prospective_v1",
+  "preregistered_manifest_sha256": "5d15413eaaa20cd60e2304ef9e1ba8c0a2f5e6c977aa413f46ddf811e9c6f1f4",
+  "created_at_utc": "2026-12-30T18:16:41Z",
+  "expected_corners": 30,
+  "receipt_files_found": 24,
+  "counts": {
+    "routed": 24,
+    "timing_met": 24,
+    "scoring_denominator_eligible": 12,
+    "excluded_from_scoring_denominator": 12
+  },
+  "exclusion_reason_histogram": {
+    "datapath_gate": 8,
+    "storage_style_not_select": 4
+  },
+  "corners": [
+    {
+      "receipt": "p_storage_P16_bram_s7_pr16_prospective_v1.json",
+      "p": 16,
+      "storage_style": "bram",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P16_dist_s7_pr16_prospective_v1.json",
+      "p": 16,
+      "storage_style": "dist",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P16_free_s7_pr16_prospective_v1.json",
+      "p": 16,
+      "storage_style": "free",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "storage_style_not_select"
+    },
+    {
+      "receipt": "p_storage_P16_init_p_s7_pr16_prospective_v1.json",
+      "p": 16,
+      "storage_style": "init_p",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "datapath_gate"
+    },
+    {
+      "receipt": "p_storage_P16_init_s_s7_pr16_prospective_v1.json",
+      "p": 16,
+      "storage_style": "init_s",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "datapath_gate"
+    },
+    {
+      "receipt": "p_storage_P16_logic_inferred_s7_pr16_prospective_v1.json",
+      "p": 16,
+      "storage_style": "logic_inferred",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P32_bram_s7_pr16_prospective_v1.json",
+      "p": 32,
+      "storage_style": "bram",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P32_dist_s7_pr16_prospective_v1.json",
+      "p": 32,
+      "storage_style": "dist",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P32_free_s7_pr16_prospective_v1.json",
+      "p": 32,
+      "storage_style": "free",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "storage_style_not_select"
+    },
+    {
+      "receipt": "p_storage_P32_init_p_s7_pr16_prospective_v1.json",
+      "p": 32,
+      "storage_style": "init_p",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "datapath_gate"
+    },
+    {
+      "receipt": "p_storage_P32_init_s_s7_pr16_prospective_v1.json",
+      "p": 32,
+      "storage_style": "init_s",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "datapath_gate"
+    },
+    {
+      "receipt": "p_storage_P32_logic_inferred_s7_pr16_prospective_v1.json",
+      "p": 32,
+      "storage_style": "logic_inferred",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P4_bram_s7_pr16_prospective_v1.json",
+      "p": 4,
+      "storage_style": "bram",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P4_dist_s7_pr16_prospective_v1.json",
+      "p": 4,
+      "storage_style": "dist",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P4_free_s7_pr16_prospective_v1.json",
+      "p": 4,
+      "storage_style": "free",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "storage_style_not_select"
+    },
+    {
+      "receipt": "p_storage_P4_init_p_s7_pr16_prospective_v1.json",
+      "p": 4,
+      "storage_style": "init_p",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "datapath_gate"
+    },
+    {
+      "receipt": "p_storage_P4_init_s_s7_pr16_prospective_v1.json",
+      "p": 4,
+      "storage_style": "init_s",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "datapath_gate"
+    },
+    {
+      "receipt": "p_storage_P4_logic_inferred_s7_pr16_prospective_v1.json",
+      "p": 4,
+      "storage_style": "logic_inferred",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P8_bram_s7_pr16_prospective_v1.json",
+      "p": 8,
+      "storage_style": "bram",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P8_dist_s7_pr16_prospective_v1.json",
+      "p": 8,
+      "storage_style": "dist",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    },
+    {
+      "receipt": "p_storage_P8_free_s7_pr16_prospective_v1.json",
+      "p": 8,
+      "storage_style": "free",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "storage_style_not_select"
+    },
+    {
+      "receipt": "p_storage_P8_init_p_s7_pr16_prospective_v1.json",
+      "p": 8,
+      "storage_style": "init_p",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "datapath_gate"
+    },
+    {
+      "receipt": "p_storage_P8_init_s_s7_pr16_prospective_v1.json",
+      "p": 8,
+      "storage_style": "init_s",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": false,
+      "exclusion_reason": "datapath_gate"
+    },
+    {
+      "receipt": "p_storage_P8_logic_inferred_s7_pr16_prospective_v1.json",
+      "p": 8,
+      "storage_style": "logic_inferred",
+      "route_completed": true,
+      "route_legal": true,
+      "timing_met": true,
+      "scoring_denominator": true,
+      "exclusion_reason": null
+    }
+  ],
+  "notes": "FREE swept but excluded from primary scoring denominator per manifest; timing_miss rows are counted in excluded, not silently dropped."
+}

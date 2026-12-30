@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fpga.p_storage.explicit_init import (  # noqa: E402
+from fpga.p_storage.explicit_init import (
+    write_logic_bank_hex_files,  # noqa: E402
     emit_init_p_read_sv,
     emit_init_s_read_sv,
     emit_legacy_trit_addr_wrapper,
@@ -24,7 +25,7 @@ from fpga.p_storage.explicit_init import (  # noqa: E402
     word_depth,
     write_text,
 )
-from fpga.p_storage.layout import PRIMARY_P_VALUES, build_bank_layout  # noqa: E402
+from fpga.p_storage.layout import PRIMARY_P_VALUES, build_bank_layout, pack_words  # noqa: E402
 from fpga.p_storage.memory import (  # noqa: E402
     PILOT7_N,
     T16_IMAGE_ID,
@@ -432,6 +433,7 @@ def emit_all(trits: list[int], p_list: Sequence[int], styles: Sequence[str]) -> 
         bank = emit_explicit_family(trits, p, GEN)
         emit_const_fold_p(trits, p, GEN / f"weight_const_fold_P{p}.sv")
         emit_word_hex(trits, p, GEN / f"weight_words_P{p}.hex")
+        write_logic_bank_hex_files(pack_words(trits, p), p, GEN)
         depth = len(trits)
         ooc_styles = dict.fromkeys([*styles, *OOC_STORAGE_FAMILIES])
         for st in ooc_styles:
