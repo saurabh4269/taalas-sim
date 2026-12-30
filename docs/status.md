@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR **#105** merged `main` **472fa8b**; **ADR-107** mechanism/Pareto/matched-seed; ADR-106 prospective_v1 seal; ADR-103–105 LOGIC/paired; T32 replay **single-thread BLAS**, **no retries**; **no measured_board**).**
+**Last updated: 2026-12-30 (ADR-113 prospective_v1 phase-2 scorer; **ADR-107** mechanism layer on `main`; ADR-106 seal at `3d6c1c3`; T32 replay single-thread BLAS).**
 
 ## Open issues
 
@@ -94,7 +94,7 @@ Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (s
 
 ## Track C prospective_v1 (phase 1 — predictions only, ADR-106)
 
-**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched**: zero `results/` receipts and zero `git log -S` hits before seal. **Projected** only (`eval/track_c/prospective_v1.py`): production `track_c_ridge_residual_v2_selected` and **57**-row balanced sensitivity models fit from existing calibration pools (**no** refit on holdout; **no** `image_id=PR16` rows in fit). Grid: P∈{4,8,16,32,64}, five storage families × seeds **7/13/29** → **75** prediction rows per model; **15** mapper cells (policy picks at scenario `target_100mhz_bram_pre_0pct`). Artifacts: `paper/track_c/preregistered/prospective_v1/` (`SHA256SUMS.json` bundle `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). CI: `eval/track_c/verify_prospective_v1.py`. **No synthesis/P&R** in phase 1.
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched**: zero `results/` receipts and zero `git log -S` hits before seal. **Projected** only (`eval/track_c/prospective_v1.py`): production `track_c_ridge_residual_v2_selected` and **57**-row balanced sensitivity models fit from existing calibration pools (**no** refit on holdout; **no** `image_id=PR16` rows in fit). Grid: P∈{4,8,16,32,64}, five storage families × seeds **7/13/29** → **75** prediction rows per model; **15** mapper cells (policy picks at scenario `target_100mhz_bram_pre_0pct`). Artifacts: `paper/track_c/preregistered/prospective_v1/` (`SHA256SUMS.json` bundle `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). CI: `eval/track_c/verify_prospective_v1.py` (phase 1), `eval/test_score_prospective_v1.py` (phase-2 scorer, synthetic fixtures only). Phase-2 scoring: `eval/score_prospective_v1.py` → `paper/track_c/generated/prospective_v1_score.{json,md}` when blind receipts land under `results/` (`attempt_tag` `pr16_prospective_v1`). **No synthesis/P&R** in phase 1.
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 
