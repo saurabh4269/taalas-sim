@@ -73,8 +73,8 @@ def build_diagnosis() -> dict[str, Any]:
             "parallel bring-up is explained by pre-readmemh RTL (L-95), not seed variance."
         ),
         "t32_conclusion": (
-            "T32 t32_clean_v1: all 15 LOGIC rows per seed (45 total) datapath_pruned with "
-            "4× RAMB36E1 in Yosys inventory — rom_style=logic not honored above device "
+            "T32 t32_clean_v1: all 15 LOGIC attempts (5 P widths × 3 seeds) datapath_pruned "
+            "with 4× RAMB36E1 in Yosys inventory — rom_style=logic not honored above device "
             "memory inference threshold. ADR-103 banks arrays + case-ROM for shallow Dw."
         ),
     }

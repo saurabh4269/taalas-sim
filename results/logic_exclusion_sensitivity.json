@@ -1,0 +1,90 @@
+{
+  "df_max_policy_sensitivity": {
+    "bram_df_max_winner_widths_with_logic": 5,
+    "bram_df_max_winner_widths_without_logic": 5,
+    "cohort": "policy_receipts_cal_or_blind",
+    "crossover_events_with_logic": [],
+    "crossover_events_without_logic": [],
+    "df_max_winner_changes": []
+  },
+  "fmax_ranking_sensitivity": {
+    "bram_highest_fmax_by_image": {
+      "T16": {
+        "bram_default_claim_holds": false,
+        "bram_fmax_winner_count_with_logic": 4,
+        "bram_fmax_winner_count_without_logic": 4,
+        "widths_compared": 5
+      },
+      "T2": {
+        "bram_default_claim_holds": false,
+        "bram_fmax_winner_count_with_logic": 2,
+        "bram_fmax_winner_count_without_logic": 2,
+        "widths_compared": 5
+      }
+    },
+    "fmax_winner_changes": [],
+    "note": "Per (image,P) winner = argmax conservative min routed fmax across tournament matched seeds per family (same aggregation as blind tournament measured table)."
+  },
+  "label": "measured_eda",
+  "policies_compared": [
+    "mapper_calibrated",
+    "always_bram",
+    "always_init_p",
+    "always_init_s",
+    "always_logic_inferred",
+    "always_lutram",
+    "always_dist",
+    "minimum_wasted_bits",
+    "uncalibrated_structural"
+  ],
+  "t32_cohort_counts": {
+    "logic_datapath_pruned": 15,
+    "logic_inferred_attempts": 15,
+    "logic_p_widths": 5,
+    "logic_per_seed": 5,
+    "receipts_total": 90,
+    "scored_timing_met_rows_excluding_logic": 59,
+    "seeds": [
+      29,
+      13,
+      7
+    ]
+  },
+  "t32_exclusion_reason_counts": {
+    "free_diagnostic_excluded": 15,
+    "logic_inferred_datapath_pruned": 15,
+    "timing_miss": 1
+  },
+  "t32_holdout_mae_note": "Frozen blind MAE uses 59 timing-met rows; all 15 LOGIC attempts are already excluded as datapath_pruned \u2014 MAE table is not sensitive to dropping LOGIC.",
+  "tournament_bounded_loss_sensitivity": {
+    "baseline_scenario": "target_100mhz_bram_pre_0pct",
+    "sealed_manifest_present": true,
+    "t32_freeze_bundle": "ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00",
+    "with_logic": {
+      "mapper_beats_strongest": false,
+      "mapper_infeasible_recommendations": 0,
+      "mapper_median_bounded_loss": 0.0,
+      "mapper_missing_measured": 0,
+      "strongest_heuristic": "always_bram",
+      "strongest_heuristic_median_bounded_loss": 0.0,
+      "workload_count": 12
+    },
+    "with_logic_measured_families": [
+      "init_p",
+      "init_s",
+      "logic_inferred",
+      "dist",
+      "bram"
+    ],
+    "without_logic": {
+      "mapper_beats_strongest": false,
+      "mapper_infeasible_recommendations": 0,
+      "mapper_median_bounded_loss": 0.0,
+      "mapper_missing_measured": 0,
+      "strongest_heuristic": "always_bram",
+      "strongest_heuristic_median_bounded_loss": 0.0,
+      "workload_count": 12
+    },
+    "without_logic_note": "LOGIC arms removed from holdout receipts and from measured aggregation; mapper may still predict logic_inferred \u2014 missing rows count as infeasible."
+  }
+}
