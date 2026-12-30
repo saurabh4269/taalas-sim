@@ -4,13 +4,11 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 
-from eval.track_c.verify_t32_freeze_replay import deterministic_replay_env
+from eval.track_c.verify_t32_freeze_replay import apply_deterministic_replay_env
 
-for _k, _v in deterministic_replay_env().items():
-    os.environ[_k] = _v
+apply_deterministic_replay_env()
 
 from eval.track_c.t32_replay_fingerprint import cpu_fingerprint
 from eval.track_c.verify_t32_freeze_replay import (

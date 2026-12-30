@@ -5,6 +5,23 @@ on:
     branches: [main, "cursor/**"]
   pull_request:
 
+env:
+  PYTHONHASHSEED: "0"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  VECLIB_MAXIMUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+  BLIS_NUM_THREADS: "1"
+  OMP_MAX_ACTIVE_LEVELS: "1"
+  OMP_DYNAMIC: "FALSE"
+  MKL_DYNAMIC: "FALSE"
+  OPENBLAS_CORETYPE: Haswell
+  NPY_DISABLE_CPU_FEATURES: >-
+    AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,
+    AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,
+    AVX512_VPOPCNTDQ,AVX512_IFMA,AVX512_VP2INTERSECT
+
 jobs:
   t32-freeze-replay:
     runs-on: ubuntu-latest
@@ -24,16 +41,6 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}
           T32_REPLAY_STRICT_CI: "1"
-          PYTHONHASHSEED: "0"
-          OMP_NUM_THREADS: "1"
-          OPENBLAS_NUM_THREADS: "1"
-          MKL_NUM_THREADS: "1"
-          VECLIB_MAXIMUM_THREADS: "1"
-          NUMEXPR_NUM_THREADS: "1"
-          BLIS_NUM_THREADS: "1"
-          OMP_MAX_ACTIVE_LEVELS: "1"
-          OMP_DYNAMIC: "FALSE"
-          MKL_DYNAMIC: "FALSE"
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py

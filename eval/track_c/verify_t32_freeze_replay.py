@@ -5,8 +5,9 @@ CI gate: committed freeze must match deterministic regeneration from multi_image
 calibration on results/ at fit anchor ce734aa using eval code at that commit. Blinding is replay-based,
 not timestamped preregistration (freeze commit post-dates sealed receipts on main).
 
-Requires single-thread BLAS. CI runs this gate inside the bookworm container contract
-(ADR-116) so OpenBLAS/NumPy match the host that produced ``c6cfb23b…`` / ``ad7e0db…``.
+Requires single-thread BLAS plus pinned OpenBLAS/NumPy CPU features. CI runs inside
+``python:3.12-bookworm`` with ``OPENBLAS_CORETYPE=Haswell`` (ADR-116) so parallel GHA
+runners reproduce ``c6cfb23b…`` / ``ad7e0db…``.
 Do not add retry-until-pass.
 """
 
@@ -77,11 +78,28 @@ def _single_thread_blas_env() -> dict[str, str]:
     return env
 
 
+# NumPy/OpenBLAS: force a reference kernel so replay does not depend on host AVX-512 dispatch.
+_OPENBLAS_CORETYPE_PIN = "Haswell"
+_NPY_DISABLE_AVX512_FEATURES = (
+    "AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,"
+    "AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,"
+    "AVX512_VPOPCNTDQ,AVX512_IFMA,AVX512_VP2INTERSECT"
+)
+
+
 def deterministic_replay_env() -> dict[str, str]:
     """Environment for ce734aa worktree replay (single-thread BLAS, stable hash seed)."""
     env = _single_thread_blas_env()
     env["PYTHONHASHSEED"] = "0"
+    env["OPENBLAS_CORETYPE"] = _OPENBLAS_CORETYPE_PIN
+    env["NPY_DISABLE_CPU_FEATURES"] = _NPY_DISABLE_AVX512_FEATURES
     return env
+
+
+def apply_deterministic_replay_env() -> None:
+    """Pin parent-process env before any NumPy import (probe / unit hook)."""
+    for key, value in deterministic_replay_env().items():
+        os.environ[key] = value
 
 
 def _subprocess_env(worktree: Path) -> dict[str, str]:
@@ -239,6 +257,7 @@ def verify() -> dict[str, object]:
 
 
 def main() -> None:
+    apply_deterministic_replay_env()
     summary = verify()
     print(json.dumps({"status": "ok", **summary}, indent=2))
 
