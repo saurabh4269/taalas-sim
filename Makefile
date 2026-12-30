@@ -28,6 +28,9 @@ paper-figs: storage-model
 lint-paper:
 	python3 eval/lint_paper_numbers.py
 
+lint-track-c-manifest: track-c-pipeline
+	python3 eval/lint_track_c_manifest.py
+
 # Track C model, tables, and FCCM figures (paper/track_c/generated/).
 track-c-pipeline:
 	PYTHONPATH=. python3 -m eval.track_c.pipeline

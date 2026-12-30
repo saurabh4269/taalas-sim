@@ -37,9 +37,8 @@ only the weight realization.
 Routed receipts (schema \texttt{taalas-experiment-v2}) separate Yosys inventories from
 \texttt{routed\_physical\_bels} and critical-path mechanism labels
 (\emph{measured\_eda}, nextpnr-timed---not board-measured).
-A geometry prior plus grouped leave-one-$(N,P)$ ridge residuals is fit \emph{only} on S0
-calibration partitions with \texttt{timing\_met=true} rows; blind widths are scored with
-frozen predictions and never refit.
+Grouped ridge on structural features is fit \emph{only} on S0 calibration partitions with
+\texttt{timing\_met=true} rows; blind widths are scored with frozen predictions and never refit.
 Production fit uses \texttt{track\_c\_ridge\_residual\_v2\_selected}: forward grouped-CV on
 \textbf{64} \texttt{multi\_image} calibration rows (T2 seeds 7/13/29 at calibration widths plus
 T16 calibration widths at $P\in\{8,32,64\}$, $\lambda{=}1.0$, projected), retaining the full
@@ -57,9 +56,10 @@ A prior \textbf{45}-row trim achieved lower T2 LUT blind MAE (\textbf{86.6}) but
 size-robust under LOO and is not the shipped checkpoint.
 Across \textbf{twelve} independent blind workloads (T2 $P{\in}\{4,16\}$ + T16
 $P{\in}\{4,8,16,32,64\}$ + T32 $P{\in}\{4,8,16,32,64\}$) and nine BRAM-preconsume / $f_{\max}$
-scenarios, the calibrated mapper still does \emph{not} beat \texttt{always\_bram} on median
-bounded loss; at 100\,MHz / 0\% BRAM both report \textbf{0\%} median regret on twelve workloads
-(\texttt{measured\_eda}).
+scenarios (T2/T32 scored at matched implementation seeds 7/13/29; bounded-loss medians include
+abstentions and infeasible picks as loss~1.0), the calibrated mapper did not demonstrate lower
+median bounded loss than the strongest evaluated heuristic; at 100\,MHz / 0\% BRAM mapper and
+\texttt{always\_bram} tie on median regret and bounded loss (\texttt{measured\_eda}).
 Our contribution is therefore a \textbf{characterization study}: when each family wins on
 routed $\mathrm{DF}_{\max}$ at seed~7, how blind holdout errors behave, and a calibrated
 LUT/$f_{\max}$ predictor---not optimizer superiority over fixed BRAM.
@@ -108,11 +108,11 @@ diagnostic FREE---share one \texttt{weight\_unit\_p} streaming contract, one
 100\,MHz OOC clock cohort, and preregistered width grid
 $P\in\{4,8,16,32,64\}$ on \texttt{xc7a200t-sbg484-1} via openXC7 and nextpnr-xilinx
 (measured\_eda when receipts commit).
-\item \textbf{Structural $\rightarrow$ residual predictive model.}
-\texttt{eval/storage\_model.py} supplies LUT and BRAM geometry; grouped ridge corrects
-residuals on normalised $(\mathrm{SLICE\_LUTX}, \mathrm{RAMB36\textsubscript{eq}},
-\mathrm{SLICE\_FFX}, f_{\max})$ with workloads grouped by $(\text{image\_id},P)$
-(projected model; coefficients from calibration receipts only).
+\item \textbf{Structural-feature ridge predictor.}
+\texttt{eval/storage\_model.py} supplies geometry features; grouped ridge regressions map
+structural descriptors to normalised routed coordinates $(\mathrm{SLICE\_LUTX},
+\mathrm{RAMB36\textsubscript{eq}}, \mathrm{SLICE\_FFX}, f_{\max})$ with workloads grouped
+by $(\text{image\_id},P)$ for inner cross-validation only (projected; calibration receipts).
 \item \textbf{Device-fraction characterization and calibrated mapper (descriptive).}
 We report which family minimises routed $\mathrm{DF}_{\max}$ on the committed T2 seed~7
 pool (BRAM at every listed $P$; no crossover) and publish frozen ridge predictions for
@@ -198,12 +198,15 @@ read-path depth, \texttt{fam\_init\_s}, \texttt{fam\_init\_p}; ADR-099, projecte
 We fit \textbf{64} \texttt{multi\_image} calibration rows: T2 \texttt{t2\_clean\_v1} at seeds
 7/13/29 on calibration widths plus T16 \texttt{t16\_clean\_v1} at $P\in\{8,32,64\}$ (T16 rows
 keep \texttt{holdout\_size} stamp but supply calibration-width geometry only).
-Observed routed coordinates $\mathbf{y}$ come from post-route census (ADR-079).
-We minimise
-$\sum_i \lVert \mathbf{y}_i - \mathbf{g}(\mathbf{x}_i)\beta - \mathbf{b}_{g(i)}
-\rVert^2 + \lambda\lVert\beta\rVert^2$
-with workload groups $g(i){=}(\text{image\_id},P)$ held out one at a time during inner
-cross-validation (projected methodology).
+Observed routed coordinates $\mathbf{y}_i$ come from post-route census (ADR-079).
+After per-feature standardisation of structural descriptors $\mathbf{x}_i$ and coordinate
+normalisation of $\mathbf{y}_i$, we fit independent ridge models
+$\hat{y}_{i,c}=\alpha_c+\mathbf{x}_i^\top\beta_c$ for each coordinate $c$, penalising
+$\lVert\beta_c\rVert^2$ only (intercepts unpenalised), with $\lambda$ selected by grouped
+leave-one-$(\text{image},P)$ inner cross-validation (projected methodology).
+Production scoring uses the historical \textbf{64}-row pool (including seven extra T2 BRAM
+replication seeds); a \textbf{57}-row balanced-seed sensitivity omits those extras and applies
+fold-local standardisation in inner CV (\texttt{balanced\_model\_sensitivity.json}, projected).
 Fitting \textbf{fails closed} unless
 \texttt{partition=calibration}, \texttt{timing\_met=true} (ADR-096), post-ADR-081 integrity
 gates pass, and \texttt{routed\_physical\_bels} is present.
@@ -397,17 +400,20 @@ $P\in\{4,8,16,32,64\}$ plus T32 $P\in\{4,8,16,32,64\}$ (five scored families eac
 the replay-checked ce734aa freeze, not a refit)---under nine scenarios: $f_{\max}$ floors
 measured $\{100,200,225\}$\,MHz floors crossed with modeled BRAM preconsumption
 $\{0,25,50\}\%$ (\texttt{eval/track\_c/tournament.py}; measured nextpnr-timed receipts).
-Regret is $(\mathrm{DF}_{\max}^{\mathrm{chosen}}-\mathrm{DF}_{\max}^{\mathrm{oracle}})/\mathrm{DF}_{\max}^{\mathrm{oracle}}$ when feasible; medians aggregate over workloads.
+Bounded loss is $\min(1,\mathrm{regret})$ when the recommendation is measured-feasible; missing,
+abstaining, or infeasible recommendations count as loss~1.0 on workloads with a feasible oracle.
+Medians use identical evaluable-oracle denominators per scenario (T2/T32 seeds 7/13/29 only;
+Table~\ref{tab:tournament-summary}).
 
-Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper regret.
-\textbf{In all nine scenarios} the calibrated mapper \textbf{does not} beat the strongest
-uniform heuristic on median bounded loss (measured\_eda); at 100\,MHz / 0\% BRAM both mapper
-and \texttt{always\_bram} report \textbf{0\%} median regret on twelve workloads
-(Table~\ref{tab:tournament-summary}).
-At \texttt{target\_225mhz\_bram\_pre\_0pct} measured mapper median finite regret is
-\textbf{7.4\%} (projected pick vs.\ oracle timing floor).
-Measured\_eda takeaway: extending holdout to T16 widths does not overturn the BRAM default; the
-mapper still loses to \texttt{always\_bram} on median bounded loss in every scored scenario.
+Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper bounded loss and regret.
+In all nine scenarios the calibrated mapper did not demonstrate strictly lower median bounded
+loss than the strongest evaluated heuristic (measured\_eda); at 100\,MHz / 0\% BRAM mapper and
+\texttt{always\_bram} tie on median bounded loss and \textbf{0\%} median regret.
+Under matched seeds 7/13/29, median finite regret stays \textbf{0\%} at
+\texttt{target\_225mhz\_bram\_pre\_0pct} (prior all-seed aggregation had reported
+\textbf{7.4\%} at that scenario before seed matching; measured\_eda).
+Measured\_eda takeaway: extending holdout to T16/T32 does not establish mapper advantage over
+fixed BRAM under this objective; ties are not wins.
 
 \begin{table}[t]
 \centering
@@ -546,9 +552,10 @@ per-family seed swing on the three-seed PILOT7/T2 baselines, then replicates eac
 across implementation seeds $\{1,2,3,5,7,11,13,17,23,29\}$ (measured\_eda nextpnr-timed,
 100\,MHz measured OOC).
 Table~\ref{tab:seed10} reports measured min/median/max and IQR per corner.
-Measured PILOT7 $P{=}8$ BRAM nextpnr-timed spans \textbf{173.4--243.4}--\textbf{220.8}~MHz
-(median measured), illustrating that single-seed rankings can invert under placement variance
-even when BRAM wins on LUT headroom at seed~7.
+Measured\_eda PILOT7 $P{=}8$ BRAM nextpnr-timed spans \textbf{173.4--243.4}~MHz with median
+\textbf{220.8}~MHz (measured\_eda) on that \emph{single} corner---substantial placement variance, but the table
+does not replicate every family at a matched ten-seed configuration and therefore does not
+estimate ten-seed winner stability beyond these five selected corners (measured\_eda).
 
 \begin{table}[t]
 \centering
