@@ -35,7 +35,13 @@ fpga/p_storage/run_pilot7_p16_p32_sweep.sh # PILOT7 P=16 and P=32 six-family OOC
 fpga/p_storage/run_pilot7_clean_sweep.sh     # PILOT7 P=4,8,16,32,64 six-family OOC (seed 7, attempt pilot7_clean_v1)
 fpga/p_storage/run_pilot7_clean_v1_sweep.sh  # PILOT7 P∈{8,16,32} six-family OOC (SEEDS, PARALLEL_JOBS; attempt pilot7_clean_v1)
 fpga/p_storage/run_t16_clean_sweep.sh      # T16 b0_q 128×128 holdout_size OOC (seed 7, attempt t16_clean_v1; ADR-087)
+fpga/p_storage/run_pr16_prospective_v1_sweep.sh    # PR16 prospective_v1 multi-seed OOC wrapper (ADR-112)
+fpga/p_storage/run_prospective_v1_seed7_sweep.sh   # PR16 holdout_content OOC grid (seed 7, pr16_prospective_v1; ADR-112)
+fpga/p_storage/run_prospective_v1_seed7_resume.sh  # resume/skip-P64 parallel sweep for prospective_v1 seed 7
+fpga/p_storage/run_prospective_v1_seed29_sweep.sh  # PR16 prospective_v1 OOC → sealed/prospective_v1/seed29/ (ADR-112)
+fpga/p_storage/run_prospective_v1_sweep.sh         # PR16 b1_q holdout_content OOC → sealed/prospective_v1/seed{N}/ (ADR-112)
 fpga/p_storage/run_seed10_replication_sweep.sh  # Ten-seed near-crossover replication (ADR-097; EXTRA_SEEDS, TOPUP_SEEDS, pre-emit)
+fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh  # T16 P=16 BRAM vs LUTRAM paired ten-seed (ADR-108; ADR-097 seeds)
 fpga/p_storage/run_pilot7_p8_bram_lutram_paired.sh  # PILOT7 P=8 BRAM vs LUTRAM paired ten seeds (ADR-104)
 fpga/p_storage/run_t32_logic_banked_v1_sweep.sh   # T32 LOGIC-only post-hoc 15 corners (ADR-110)
 fpga/p_storage/run_t32_logic_banked_v2_sweep.sh   # T32 LOGIC high-P retry 9 corners (ADR-111)
@@ -193,6 +199,12 @@ The open-tool primary flow stays Yosys plus nextpnr. A **manifest-driven** Vivad
 Primary part is `xc7a200tsbg484-1`. The old `p_storage_ooc.tcl` FBG676 default is withdrawn. Host qualification and commands: [vivado-host.md](vivado-host.md).
 
 **E12 pilot (cloud VM, Dec 2026):** `fpga/vivado/install_vivado_standard.sh` (AMD unified web installer + `AuthTokenGen` + batch Install, Artix-7-trimmed `install_config_artix7_ooc.txt`), `fpga/vivado/run_e12_ooc_crosscheck.sh` (T2/T16 emitters, P∈{8,32}, five families, 10 ns OOC clock), and `eval/vivado_crosscheck.py` (openXC7 receipt diff + Spearman LUT/fmax ranks). Vivado post-route fmax is **vivado_timed** `measured_eda` (`measurement_kind=vivado_postroute_sta`); openXC7 peers stay **nextpnr-timed**. Matching openXC7 attempts: `t2_clean_v1`, `t16_clean_v1` (`fpga/p_storage/run_t16_clean_p8_p32.sh`). Summary JSON: `results/vivado_e12_crosscheck_summary.json`. AMD installer download requires account login (no anonymous CDN); see ADR-093 / L-125.
+
+## Prospective_v1 blind receipts (PR16, ADR-112)
+
+Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr16_prospective_v1`). Cloud openXC7: `fpga/cloud_nexys_toolchain_install.sh` (pin `68a64b2137d6229599ae149f43c8dfa43235cd26`), `xc7a200tsbg484`, `CLK_NS=10` OOC via `fpga/box_queue/run_storage_width.sh` plumbing on the receipt-driver branches (e.g. `fpga/p_storage/run_pr16_prospective_v1_sweep.sh`).
+
+**2026-12-30 measured_eda:** **Seeds 7/29** — **29** receipts each; **seed 13** — **30** (`#116` **25** + **#120** P=64 five scoring families). Manifests: `write_sealed_manifest.py --attempt pr16_prospective_v1 --image-id PR16 --preregistered-manifest paper/track_c/preregistered/prospective_v1/manifest.json` → `c06735f6f38c8a17…` (seed **7**), `2525d0338d743050…` (seed **13**), `0b1b9d81120fb680…` (seed **29**). **P=64** batch wall **4789** s (`PARALLEL_JOBS=4`). Summary: [logs/prospective_v1_p64_summary.md](../logs/prospective_v1_p64_summary.md). Do not open preregistered prediction bytes under `paper/track_c/preregistered/prospective_v1/` during EDA.
 
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 

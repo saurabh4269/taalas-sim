@@ -13,10 +13,13 @@ TARGET = 9
 
 
 def main() -> None:
+    import re
+
+    pat = re.compile(r"^p_storage_P(\d+)_logic_inferred_s\d+_" + re.escape(ATTEMPT) + r"\.json$")
     paths = sorted(
         p
         for p in (ROOT / "results").glob(f"p_storage_P*_logic_inferred_*_{ATTEMPT}.json")
-        if int(p.name.split("_")[1][1:]) in (16, 32, 64)
+        if pat.match(p.name) and int(pat.match(p.name).group(1)) in (16, 32, 64)
     )
     rows = [json.loads(p.read_text()) for p in paths]
     routed = sum(1 for r in rows if r.get("route_completed"))

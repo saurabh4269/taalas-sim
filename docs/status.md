@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (**ADR-111** `t32_logic_banked_v2` sweep running; **ADR-110** v1 on PR **#113**; ADR-107 replay gate).**
+**Last updated: 2026-12-30 (**ADR-111** `t32_logic_banked_v2` **9/9** routed; **ADR-110** v1 PR **#113**; `main` **4db18d9**).**
 
 ## Open issues
 
@@ -63,7 +63,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (**ADR-110**, PR **#113**): **15** LOGIC receipts **6/15** routed (P=4,8). Retry **`t32_logic_banked_v2`** (**ADR-111**): readmemh-only emitter for $N{>}2048$; **9** corners P∈{16,32,64}×seeds 7/13/29 via `run_t32_logic_banked_v2_sweep.sh` — **measured_eda in progress** on cloud VM. Holdout metrics withheld.
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (**ADR-110**, PR **#113**): **15** LOGIC receipts **6/15** routed (P=4,8). **ADR-111** `t32_logic_banked_v2`: **9/9** routed+`timing_met` at P∈{16,32,64} (readmemh-only emitter); synth **RAMB36E1=0**; $f_{\max}$ **107–132** MHz (**nextpnr-timed**); `SLICE_LUTX` **6373/8415/12322**. Separate PR from v1. Holdout metrics withheld.
 
 ## Nexys Video fallback board (Track B, ADR-092)
 
@@ -92,9 +92,9 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 
 Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (skips completed receipts). **Measured_eda:** **60** new receipts `results/p_storage_P{4,8,16,32,64}_{family}_s{13,29}_t2_clean_v1.json` plus **30** seed **7** → **90/90** total; datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax. Partitions match S0 matrix (`holdout_width` P∈{4,16}, `calibration` P∈{8,32,64}). `SLICE_LUTX` matches across seeds at fixed (P, family); routed fmax varies by implementation seed (see `paper/track_c/generated/seed_variance_t2_clean_v1.json`). Tool wall/RSS **unverified**.
 
-## Track C prospective_v1 (phase 1 — predictions only, ADR-106)
+## Track C prospective_v1 (phase 1 predictions + phase 2 EDA, ADR-106 / ADR-112 / ADR-113)
 
-**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched**: zero `results/` receipts and zero `git log -S` hits before seal. **Projected** only (`eval/track_c/prospective_v1.py`): production `track_c_ridge_residual_v2_selected` and **57**-row balanced sensitivity models fit from existing calibration pools (**no** refit on holdout; **no** `image_id=PR16` rows in fit). Grid: P∈{4,8,16,32,64}, five storage families × seeds **7/13/29** → **75** prediction rows per model; **15** mapper cells (policy picks at scenario `target_100mhz_bram_pre_0pct`). Artifacts: `paper/track_c/preregistered/prospective_v1/` (`SHA256SUMS.json` bundle `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). CI: `eval/track_c/verify_prospective_v1.py`. **No synthesis/P&R** in phase 1.
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Phase **1** (**ADR-106**): **projected** ridge + mapper picks sealed under `paper/track_c/preregistered/prospective_v1/` (bundle `ecb0b0c2…`; CI `eval/track_c/verify_prospective_v1.py`; preregistered manifest file digest `5d15413e…1f4`). Phase **2** EDA (**ADR-112**, receipt PRs only): openXC7 (`fpga/cloud_nexys_toolchain_install.sh`, Nix `68a64b21…`, `xc7a200tsbg484`, `CLK_NS=10`); drivers `run_pr16_prospective_v1_sweep.sh`, `run_prospective_v1_seed{7,29}_sweep.sh`, `run_prospective_v1_seed7_resume.sh`, `run_prospective_v1_sweep.sh`; manifests via `write_sealed_manifest.py --preregistered-manifest paper/track_c/preregistered/prospective_v1/manifest.json`. Sealed `sealed/prospective_v1/seed{7,13,29}/`, `attempt_tag` `pr16_prospective_v1`, partition `holdout_content`. **On #120 after merges:** seeds **7** and **29** — **29** files each (**#119**/**#112** P≤32 × six families + **#120** P=64 five scoring families); seed **13** — **30** files (**#116** **25** + **#120** P=64 five scoring families); manifests `c06735f6f38c8a17…` / `2525d0338d743050…` / `0b1b9d81120fb680…`; **30**-corner grid still lacks **P=64** FREE on seeds **7**/**29**. Seed **7** partial rollup (P≤32 only): **12** eligible / **12** excluded per `eval/track_c/prospective_phase2.py`. P=64 batch: [logs/prospective_v1_p64_summary.md](../logs/prospective_v1_p64_summary.md). Phase **2** scoring (**ADR-113**): **not** in receipt PRs (**no MAE**). Tool wall/RSS **unverified**.
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 
@@ -111,6 +111,10 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## T16 P=16 paired BRAM vs LUTRAM replication (ten seeds, ADR-108)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys **0.72**, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=3 fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (ADR-097 seed set; skips existing seed **7** receipts on `main`). **Measured_eda** **20/20** `results/p_storage_P16_{bram,dist}_s{1,2,3,5,7,11,13,17,23,29}_t16_clean_v1.json`; `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` on every row; `wire_overuse=0`; **nextpnr-timed** fmax. Paired Δ (BRAM−LUTRAM): seed **7** **+5.57** MHz (198.29 vs 192.72); median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon two-sided **p=0.001953**; BRAM faster on all **10** seeds. `SLICE_LUTX` / FF / RAM primitives invariant across implementation seeds (**2049** / **139** / **1.0** `ramb36_equiv` vs **2910** / **139** / **176** distributed RAM). Summary: [../results/t16_p16_bram_lutram_paired_replication.md](../results/t16_p16_bram_lutram_paired_replication.md). Sweep wall **3154** s on cloud VM; peak RSS **unverified**.
 
 ## Ten-seed fmax replication (near-crossover corners, ADR-097)
 

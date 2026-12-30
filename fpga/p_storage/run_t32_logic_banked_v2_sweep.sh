@@ -31,7 +31,7 @@ export CHIPDB="${CHIPDB:-$ARTIX7_CHIPDB/xc7a200tsbg484.bin}"
 if [ -z "${PARALLEL_JOBS:-}" ]; then
   export T32_PEAK_RSS_KIB="${T32_LOGIC_PEAK_RSS_KIB:-2621440}"
   export T32_PARALLEL_JOBS_MAX="${T32_PARALLEL_JOBS_MAX:-6}"
-  PARALLEL_JOBS=$(bash "$ROOT/fpga/p_storage/t32_parallel_jobs.sh" 2>/dev/null || echo 2)
+  PARALLEL_JOBS=${PARALLEL_JOBS:-1}
 fi
 export PARALLEL_JOBS
 
