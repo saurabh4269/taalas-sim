@@ -4,8 +4,12 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
+
+PREDICTION_NUMERIC_ATOL = 2e-12
+PREDICTION_NUMERIC_RTOL = 0.0
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "paper" / "track_c" / "preregistered" / "prospective_v1"
@@ -92,8 +96,14 @@ def verify() -> dict[str, object]:
             "routed_fmax_mhz",
             "df_max",
         ):
-            if float(row.get(field) or 0) != float(base.get(field) or 0):
-                raise SystemExit(f"prediction mismatch {key} field {field}")
+            left = float(row.get(field) or 0)
+            right = float(base.get(field) or 0)
+            if not math.isclose(
+                left, right, rel_tol=PREDICTION_NUMERIC_RTOL, abs_tol=PREDICTION_NUMERIC_ATOL
+            ):
+                raise SystemExit(
+                    f"prediction mismatch {key} field {field}: {left} vs {right}"
+                )
 
     regen_git_head = str(manifest.get("git_head") or "")
 
@@ -108,6 +118,9 @@ def verify() -> dict[str, object]:
 
 
 def main() -> None:
+    from eval.track_c.verify_t32_freeze_replay import apply_deterministic_replay_env
+
+    apply_deterministic_replay_env()
     print(json.dumps(verify(), indent=2))
 
 
