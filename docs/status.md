@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (ADR-113 prospective_v1 phase-2 scorer; **ADR-107** mechanism layer on `main`; ADR-106 seal at `3d6c1c3`; T32 replay single-thread BLAS).**
+**Last updated: 2026-12-30 (ADR-112 prospective_v1 **P=64** sealed receipts; ADR-113 scorer; ADR-107 mechanism; T32 replay gate flaky on GHA — dedicated fix, do not edit gate).**
 
 ## Open issues
 
@@ -60,6 +60,10 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, openXC7 Nix pin `68a64b21…`, Yosys 
 | 32 | FREE | 178.51 / 166.25 | 3922 | 0 |
 
 Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.json`. Seed **7** full width grid: table above (`P=4` and `P=64` only on seed 7).
+
+## Prospective_v1 sealed holdout (PR16, `holdout_content`, ADR-112)
+
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image pr16` (**PR16** `b1_q` 128×128, `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f`, controller ROM bind `964fe29f…`). Phase-1 predictions frozen under `paper/track_c/preregistered/prospective_v1/` (ADR-106). Blind receipts: `sealed/prospective_v1/seed{7,13,29}/`, `attempt_tag` `pr16_prospective_v1`; five families only (no FREE). **On `main` via this workstream:** **P=64** × seeds **7/13/29** — **15/15** routed (`wire_overuse=0`, `timing_met=true`, nextpnr-timed 100 MHz OOC). Summary: [logs/prospective_v1_p64_summary.md](../logs/prospective_v1_p64_summary.md). Wider P grids on other PRs (#112 seed 29 P≤32, etc.). Scoring driver ADR-113; holdout metrics withheld until unseal policy.
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 

@@ -1,0 +1,32 @@
+{
+  "schema_version": "sealed-receipt-manifest-v1",
+  "cohort": "pr16_prospective_v1",
+  "image_id": "PR16",
+  "created_at_utc": "2026-12-30T19:45:27Z",
+  "receipt_count": 5,
+  "receipts": [
+    {
+      "path": "p_storage_P64_bram_s7_pr16_prospective_v1.json",
+      "sha256": "72e5423a7db3cd7c604acb58b72ffda2109ad01475e84844044280b280e56a07"
+    },
+    {
+      "path": "p_storage_P64_dist_s7_pr16_prospective_v1.json",
+      "sha256": "b72bb779bcc3ab44da7769df6b9bfd86317390abf95361290292e55094b3a911"
+    },
+    {
+      "path": "p_storage_P64_init_p_s7_pr16_prospective_v1.json",
+      "sha256": "b46a8221e1b12045ff0cf0d0482b17413fe27a06b36c608d12bc24656038c493"
+    },
+    {
+      "path": "p_storage_P64_init_s_s7_pr16_prospective_v1.json",
+      "sha256": "73e3eb6bfd77ab655aa7fd84eb6e9350b66f0d9a2fe7a5cdffa8d69da246233f"
+    },
+    {
+      "path": "p_storage_P64_logic_inferred_s7_pr16_prospective_v1.json",
+      "sha256": "dde2da8b372b59f12bfd963760ff124adf0fa66b5d2955f058b39d3e9b035081"
+    }
+  ],
+  "scoring_policy": "receipts_only_no_model_scoring",
+  "note": "implementation_seed=seed7",
+  "manifest_sha256": "418d5da4f3c2858f42eabe7cef181603a38ff1dc18f1598c81f4bfa27c797943"
+}
