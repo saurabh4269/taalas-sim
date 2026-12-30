@@ -5,9 +5,10 @@ CI gate: committed freeze must match deterministic regeneration from multi_image
 calibration on results/ at fit anchor ce734aa using eval code at that commit. Blinding is replay-based,
 not timestamped preregistration (freeze commit post-dates sealed receipts on main).
 
-Requires single-thread BLAS plus ``NPY_DISABLE_CPU_FEATURES`` (AVX-512 off). CI runs inside
-``python:3.12-bookworm`` (ADR-116). ``OPENBLAS_CORETYPE=Haswell`` was tried and does **not**
-yield the committed digest on GHA.
+Requires single-thread BLAS, ``OPENBLAS_CORETYPE=Zen3``, and ``NPY_DISABLE_CPU_FEATURES``
+(AVX-512 off) in parent and ce734aa subprocess. CI: ``python:3.12-bookworm`` (ADR-116).
+``OPENBLAS_CORETYPE=Haswell`` on GHA forced digest **8886a342…** on all parallel shards;
+**AMD EPYC 7763** hosts stay on **8886…** even with Zen3+NPY.
 Do not add retry-until-pass.
 """
 
