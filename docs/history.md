@@ -677,6 +677,10 @@ Merged latest `origin/main` into `cursor/prospective-v1-phase1-81b1`; docs confl
 
 Cloud agent on `cursor/fccm-paper-results-figures-036d`: folded LOGIC O-01 / equiv tables (§ via `logic_exclusion_and_equiv.tex`), PILOT7 P=8 BRAM–LUTRAM paired stats (ADR-104), prospective_v1 phase-1 seal (ADR-106, scoring pending on measured receipts), and T16 P=16 paired replication (ADR-108 after PR **#111** on `main`) into `paper/track_c/main.tex`.
 
+## 2026-12-30 — PR #115: unified abstract and anon page-8 body stop
+
+PR **#115** (`cursor/fccm-paper-results-figures-036d`): one abstract block in `paper/track_c/main.tex` shared by anon and named builds — **176** words (≤180), LOO-size MAE directions explicit (**projected** T2→T16 **39.42** MHz, T16→T2 **24.42** MHz from `generated/loo_image_size_cv.json`). Trimmed `paper/sections/fccm_related_work.tex`; `\clearpage` before bibliography so anon PDF body (through §IX Conclusion) ends on **page 8** and **REFERENCES** starts on **page 9** (10-page anon total, CI cap). **Simulated:** `eval/lint_paper_numbers.py`, `tools/check_track_c_anon_pdf.sh`.
+
 ## 2026-12-30 — PR #115: merge `4db18d9` + #103 framing (`210263f`)
 
 Merged `origin/main` and PR **#103** characterization framing into `cursor/fccm-paper-results-figures-036d`; retained four-figure bundle, ADR-108 T16 P=16 paired stats, ADR-117 prospective_v1 primary score (**45** rows), ADR-116 immutable-freeze replay wording from #103. LOO-size MAE in abstract: **39.42** MHz (T2-cal$\rightarrow$T16-holdout) and **24.42** MHz (T16-cal$\rightarrow$T2-cal) per `paper/track_c/generated/loo_image_size_cv.json` (**projected**). **Simulated:** `lint_paper_numbers.py`, anon PDF page check. Replaced four manuscript figures with script-generated bundle (`track_c_fig{1..4}_*.png` from `eval/track_c/figures.py`); dropped standalone crossover/LUT/seed-variance/T2-seed figures from `main.tex`. Trimmed anon build for CI `track-c-anon` page limit by deferring several large generated tables/figures to artifacts. **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`.

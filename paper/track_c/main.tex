@@ -31,61 +31,24 @@ Mumbai, India}}
 
 \begin{abstract}
 % evidence-label: projected
-BitNet-style frozen ternary coefficients remove off-chip weight traffic but force a
-\emph{physical} choice on FPGAs: block RAM, distributed RAM, dual-output LUT
-initialization (\texttt{LUT6\_2}), single-LUT initialization, inferred ROM logic, or
-combinatorial pseudo-random reads.
-We present a matched openXC7/nextpnr out-of-context cohort on \texttt{xc7a200t-sbg484-1}
-that holds the streaming MAC contract fixed while varying only the weight realization.
-Routed receipts (schema \texttt{taalas-experiment-v2}) separate Yosys inventories from
-\texttt{routed\_physical\_bels} and critical-path mechanism labels
-(\emph{measured\_eda}, nextpnr-timed---not board-measured).
-Grouped ridge on structural features is fit \emph{only} on S0 calibration partitions with
-\texttt{timing\_met=true} rows; blind widths are scored with frozen predictions and never refit.
-Production fit uses \texttt{track\_c\_ridge\_residual\_v2\_selected}: forward grouped-CV on
-\textbf{64} \texttt{multi\_image} calibration rows (T2 seeds 7/13/29 at calibration widths plus
-T16 calibration widths at $P\in\{8,32,64\}$, $\lambda{=}1.0$, projected), retaining the full
-\textbf{13}-feature \texttt{v2} baseline for comparison.
-Six features survive selection: $P$, RAMB36-equivalent count, $\log_2 N_{\mathrm{trits}}$,
-read-path depth, and INIT-S/INIT-P family indicators (ADR-099).
-On T2 blind width holdout (\textbf{30} rows, seeds 7/13/29, measured\_eda; retrospective
-scoring per \S\ref{sec:protocol}) pooled projected MAE is \textbf{324.9}
-$\mathrm{SLICE\_LUTX}$ and \textbf{13.53}\,MHz $f_{\max}$ (vs.\ full v2 \textbf{1285.1} /
-\textbf{16.25}).
-Leave-one-image-size CV with per-fold selection reports T2-cal $\rightarrow$ T16-holdout
-$f_{\max}$ MAE \textbf{39.42}\,MHz ($\mathrm{SLICE\_LUTX}$ \textbf{1315.9}) and T16-cal
-$\rightarrow$ T2-cal $f_{\max}$ MAE \textbf{24.42}\,MHz---our stated limitation on blind
-size extrapolation.
-A prior \textbf{45}-row trim achieved lower T2 LUT blind MAE (\textbf{86.6}) but was not
-size-robust under LOO and is not the shipped checkpoint.
-Across \textbf{twelve} independent blind workloads (T2 $P{\in}\{4,16\}$ + T16
-$P{\in}\{4,8,16,32,64\}$ + T32 $P{\in}\{4,8,16,32,64\}$) and nine BRAM-preconsume / $f_{\max}$
-scenarios (T2/T32 scored at matched implementation seeds 7/13/29; bounded-loss medians include
-abstentions and infeasible picks as loss~1.0), the calibrated mapper did not demonstrate lower
-median bounded loss than the strongest evaluated heuristic; at 100\,MHz / 0\% BRAM mapper and
-\texttt{always\_bram} tie on median regret and bounded loss (\texttt{measured\_eda}).
-Our contribution is therefore a \textbf{characterization study}: when each family wins on
-routed $\mathrm{DF}_{\max}$ at seed~7, how blind holdout errors behave, and a calibrated
-LUT/$f_{\max}$ predictor---not optimizer superiority over fixed BRAM.
-Companion reservation sweeps remain modeled budgets only (\texttt{projected}).
-We do \emph{not} claim distributed RAM dominates explicit LUT storage at all $P$.
-Integration context uses registered S0 character model BPC \textbf{1.57312}
-(\emph{measured\_software}).
-Blind \textbf{T16} ``holdout\_size'' receipts (primary $b0_q$, $N{=}16{,}384$) show BRAM with
-highest reported nextpnr-timed $f_{\max}$ at $P{\in}\{4,8,16,32\}$ and lowest
-$\mathrm{SLICE\_LUTX}$, while \textbf{INIT-S} leads at $P{=}64$ (\textbf{152} vs.\ \textbf{116}\,MHz for
-BRAM on seed~7, measured\_eda).
-Blind \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$, seeds 7/13/29): projected mapper/LUT
-predictions are the deterministic output of \texttt{track\_c\_ridge\_residual\_v2\_selected} fit
-at git \texttt{ce734aa} on T2+T16 calibration only (zero T32 rows in the fit pool).
-Scoring reloads an \textbf{immutable freeze} checked by CI for \textbf{numerically equivalent
-replay} of prediction payloads (ADR-116 contract); the JSON commit post-dates measured receipts on
-\texttt{main}, and we make \emph{no} timestamped preregistration claim; withdrawn ephemeral hash
-\texttt{9ad4d4f…} is not authoritative.
-Scored against \textbf{90/90} nextpnr-timed receipts (\texttt{measured\_eda}): pooled LUT MAE
-\textbf{1305} and $f_{\max}$ MAE \textbf{28.8}\,MHz on \textbf{59} routed \texttt{timing\_met}
-rows (\textbf{projected} vs.\ observed), with \textbf{15} \texttt{logic\_inferred}
-\texttt{datapath\_pruned} and \textbf{1} \texttt{timing\_miss} excluded.
+BitNet-style frozen ternary weights remove off-chip traffic but force an FPGA choice among
+block RAM, distributed RAM, INIT LUT styles, inferred logic, and combinatorial pseudo-random reads.
+We characterize matched openXC7/nextpnr out-of-context Artix-7 cohorts that hold a streaming MAC
+contract fixed while varying only weight storage (\emph{measured\_eda}, nextpnr-timed; not
+board-measured).
+Ridge models fit on S0 calibration only; blind cohorts use frozen \emph{projected} predictions
+without refit.
+On T2 width holdout (\emph{measured\_eda} observations vs.\ \emph{projected} ridge) pooled MAE is
+\textbf{324.9} $\mathrm{SLICE\_LUTX}$ and \textbf{13.53}\,MHz $f_{\max}$.
+Leave-one-image-size CV (\emph{projected}) reports T2$\rightarrow$T16 $f_{\max}$ MAE
+\textbf{39.42}\,MHz and T16$\rightarrow$T2 $f_{\max}$ MAE \textbf{24.42}\,MHz.
+Across twelve blind workload groups and nine policy scenarios, the calibrated mapper does not beat
+\texttt{always\_bram} on median bounded loss (\emph{measured\_eda}).
+T32 blind scoring reloads an immutable freeze under numerically equivalent replay (ADR-116); on
+\textbf{59} routed \texttt{timing\_met} rows (\emph{measured\_eda} vs.\ \emph{projected}) pooled
+MAE is \textbf{1305} LUT and \textbf{28.8}\,MHz $f_{\max}$.
+We contribute routed storage characterization and honest blind-error accounting---not mapper
+superiority over fixed BRAM.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -214,7 +177,7 @@ $n{=}64$ multi-image calibration rows and $\lambda{=}1.0$
 (\texttt{paper/track\_c/generated/track\_c\_model.json} ships the selected checkpoint;
 \texttt{track\_c\_model\_full\_v2.json} retains the full baseline; projected model artifacts).
 T2 width holdout blind scoring pools \textbf{30} rows across seeds 7/13/29 (projected MAE in
-Table~\ref{tab:blind-compare}).
+generated \texttt{table\_blind\_holdout\_mae\_compare.tex}).
 
 \subsection{Blind evaluation}
 Holdout partitions (\texttt{holdout\_width} on T2; full \texttt{holdout\_size} grid on T16)
@@ -585,7 +548,7 @@ six-family sensitivity rollup remains \textbf{pending} that fix (\todo{sensitivi
 \subsection{PILOT7 implementation seed variance}
 % evidence-label: measured
 \label{sec:seedvar}
-Fig.~\ref{fig:track-c-paired-seeds} and Table~\ref{tab:seedvar} summarise PILOT7
+Fig.~\ref{fig:track-c-paired-seeds} and generated \texttt{table\_seed\_variance.tex} summarise PILOT7
 \texttt{pilot7\_clean\_v1} replications at seeds $\{7,13,29\}$ for
 $P\in\{8,16,32\}$ (measured\_eda nextpnr-timed).
 Resource columns are identical across seeds 13 and 29 for committed receipts; only
@@ -594,13 +557,6 @@ Cross-family min/max spreads often exceed the gap between family means at a fixe
 $P$, so OOC fmax rankings are seed-fragile even when logic counts match.
 
 \input{sections/mechanism}
-
-\begin{table}[t]
-\centering
-\caption{T2 blind width holdout: full v2 vs.\ selected ridge (projected MAE; $n{=}30$).}
-\label{tab:blind-compare}
-\input{generated/table_blind_holdout_mae_compare.tex}
-\end{table}
 
 \begin{figure}[t]
 \centering
@@ -617,13 +573,6 @@ $P$, so OOC fmax rankings are seed-fragile even when logic counts match.
 \label{fig:track-c-pred-errors}
 \end{figure}
 
-\begin{table}[t]
-\centering
-\caption{PILOT7 fmax mean/min/max across seeds. measured\_eda.}
-\label{tab:seedvar}
-\input{generated/table_seed_variance.tex}
-\end{table}
-
 At $P{=}8$, LUTRAM's mean nextpnr-timed $f_{\max}$ exceeds BRAM on the replication
 cohort while using more $\mathrm{SLICE\_LUTX}$---consistent with resource-first
 $\mathrm{DF}_{\max}$ on seed~7 and contradicting any uniform ``distributed RAM loses on
@@ -636,19 +585,12 @@ ADR-097 selects five OOC corners where cross-family mean $f_{\max}$ separation i
 per-family seed swing on the three-seed PILOT7/T2 baselines, then replicates each corner
 across implementation seeds $\{1,2,3,5,7,11,13,17,23,29\}$ (measured\_eda nextpnr-timed,
 100\,MHz measured OOC).
-Table~\ref{tab:seed10} reports measured min/median/max and IQR per corner.
+Generated \texttt{table\_seed10\_replication.tex} reports measured min/median/max and IQR per corner.
 Measured\_eda PILOT7 $P{=}8$ BRAM nextpnr-timed spans \textbf{173.4--243.4}~MHz with median
 \textbf{220.8}~MHz (measured\_eda) on that \emph{single} corner---substantial placement variance, but the table
 does not replicate every family at a matched ten-seed configuration; matched BRAM vs LUTRAM
 matched pairs at PILOT7 $P{=}8$ and T16 $P{=}16$ (\S\ref{sec:paired-bram-lutram}) address part of
 that gap (measured\_eda).
-
-\begin{table}[t]
-\centering
-\caption{Ten-seed measured fmax distribution on near-crossover corners (measured EDA).}
-\label{tab:seed10}
-{\footnotesize\input{generated/table_seed10_replication.tex}}
-\end{table}
 
 \section{Threats to validity}
 % evidence-label: projected
@@ -693,17 +635,18 @@ T32 scoring in \S\ref{sec:t32-blind} uses immutable-freeze replay (ADR-116); oth
 On seed~7 T2 receipts BRAM still minimises descriptive $\mathrm{DF}_{\max}$ at every swept
 $P$ with no crossover.
 
+\ifdefined\ANON
+\else
 \section*{Acknowledgment}
 \textcolor{red!70!black}{\textbf{[PROPOSAL---owner confirmation pending:]}}
 Generative AI tools assisted with RTL scaffolding, evaluation software, and manuscript
 drafting.
 The authors reviewed the generated material and take responsibility for the experimental
 methodology, results, and conclusions.
-\ifdefined\ANON
-\else
 Collaborators on the open-tool FPGA flow provided toolchain guidance.
 \fi
 
+\clearpage
 \bibliographystyle{IEEEtran}
 \bibliography{../refs}
 

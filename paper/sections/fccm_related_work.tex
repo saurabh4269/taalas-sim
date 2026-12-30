@@ -5,86 +5,37 @@
 
 \subsection{Immutable and ROM-resident weights}
 
-Commercial hardwired inference (Taalas HC1) and patent filings describe model
-weights encoded in mask ROM with a small mutable overlay; published product
-throughput and die details are author- or press-reported and outside our
-measurement scope~\cite{taalas-blog,taalas-patent,taalas-eetimes,taalas-nextplatform}.
-Ankhdjet compiles ternary checkpoints into SKY130 mask-ROM geometry with
-open-tool signoff at macro scale; we pin that compiler and do not claim
-novelty over it~\cite{ankhdjet}.
-Digital compute-in-ROM lines (DCiROM, QLC macro, DSC-ROM, SPIDER) store
-quantized activations or weights in ROM arrays at commercial nodes, evaluated
-with layout or task-level energy models rather than an open Xilinx
-flow~\cite{dcirom,qlccirom,dscrom,spider}.
-BitROM and TOM target billion-parameter ternary LLMs in ROM-centric ASICs with
-simulation- or synthesis-based energy and throughput
-reports~\cite{bitrom,tom}.
-FixyNN splits a CNN into a fixed-weight feature extractor and a programmable
-tail, illustrating a specialization trade-off distinct from per-layer storage
-selection on one FPGA~\cite{fixynn}.
+Mask-ROM and hardwired inference (commercial HC1 lines, Ankhdjet on SKY130, and
+compute-in-ROM macros) fix weights outside our open Xilinx measurement
+scope~\cite{taalas-blog,taalas-patent,taalas-eetimes,taalas-nextplatform,ankhdjet,dcirom,qlccirom,dscrom,spider,bitrom,tom}.
+FixyNN illustrates fixed-feature versus programmable tails on CNNs, not per-layer
+BRAM/LUTRAM allocation for ternary LLM projections~\cite{fixynn}.
 
 \subsection{Logical-to-physical memory mapping and estimation}
 
-Classical FPGA compilers map heterogeneous logical RAMs onto embedded block memories
-and distributed RAM primitives~\cite{tessier_ram_mapping2007}.
-For CNN dataflow accelerators, parameter-memory shapes induced by throughput targets
-often fragment on-chip memory; evolutionary bin packing and frequency-compensated
-packing methods optimize how weights occupy BRAM and LUTRAM~\cite{kroes_gecco2020,petrica_fcmp2020}.
-Learned pre-synthesis estimators such as rule4ml predict BRAM, DSP, FF, and LUT usage
-from neural-network structure without a full implementation loop~\cite{rule4ml2024}.
-Device geometry for 7-series LUT and block-RAM sites is documented in vendor user guides
-and data sheets~\cite{amd_ug474,amd_ug953,amd_ds180}.
-Our study applies routed post-placement census on one family rather than proposing a new
-mapper or analytic packer.
+Classical mappers bind logical RAMs to BRAM and distributed RAM sites~\cite{tessier_ram_mapping2007};
+CNN accelerators add evolutionary BRAM/LUTRAM packing and learned pre-route estimators
+under throughput-shaped memory footprints~\cite{kroes_gecco2020,petrica_fcmp2020,rule4ml2024}.
+Vendor 7-series geometry is documented in user guides and data sheets~\cite{amd_ug474,amd_ug953,amd_ds180};
+we apply post-place census on one Artix-7 family rather than proposing a new packer.
 
 \subsection{FPGA weight mapping and lookup arithmetic}
 
-Learned LUT networks (NullaNet, LogicNets, LUTNet, PolyLUT, NeuraLUT) store
-\emph{trained Boolean or polynomial functions} in LUT INIT, not a frozen
-ternary weight tensor packed as ROM rows~\cite{nullanet,logicnets,lutnet,polylut,neuralut}.
-TreeLUT maps gradient-boosted trees, not transformer
-projections~\cite{treelut}.
-FINN and FINN-R generate streaming binarized accelerators with folding and
-on-chip parameter memories~\cite{finn,finnr}; hls4ml maps compact networks
-through HLS with microsecond latency goals~\cite{hls4ml}.
-Tridgell et al.\ unroll fixed ternary networks into customized adder
-datapaths---the closest FPGA precedent for immutable ternary arithmetic, but
-without a storage-family allocation study across LUT, LUTRAM, and
-BRAM~\cite{tridgell2019}.
-Table-Lookup MAC embeds quantised products in soft-logic tables and reports
-routing-limited scaling on small CNNs~\cite{tlmac}.
-Recent LLM-oriented FPGA work (LUT-LLM, LEAF, LL-ViT, BitLogic, DWN) shifts
-layers toward memory-based or LUT-native compute while weights remain
-programmable or retrained~\cite{lutllm,leaf,llvit,bitlogic,dwn}.
-GateGPT, ZyboGPT, and Baked-Weights are open repositories that map small
-transformers to Xilinx fabric without a matched immutable-storage allocation
-study~\cite{gategpt,zybogpt,bakedweights}.
-Sekertzis and Dimitrakopoulos partition synaptic weight \emph{bits} between BRAM
-and LUTs for SNNs using a heuristic mapper---directly adjacent to our question,
-but on spiking models, without ternary LLM projection geometry or blind
+LUT-as-function networks, FINN/hls4ml flows, table-lookup MACs, and fixed-ternary
+unrolling treat weights differently from packed immutable ROM
+rows~\cite{nullanet,logicnets,lutnet,polylut,neuralut,treelut,finn,finnr,hls4ml,tridgell2019,tlmac,lutllm,leaf,llvit,bitlogic,dwn,gategpt,zybogpt,bakedweights}.
+SNN BRAM/LUT bit partitioning is adjacent but not ternary-LLM blind
 validation~\cite{hybrid_bram_lut}.
 
 \subsection{Ternary LLM accelerators}
 
-BitNet b1.58 defines the ternary weight alphabet we
-compile~\cite{bitnet}.
-TENET, Geens et al., TeLLMe~v2, TerEffic, and PENSA implement ternary or
-BitNet LLM inference on FPGAs with weights streamed from URAM, on-chip SRAM, or
-HBM; reported throughputs are at each paper's model scale and measurement
-boundary~\cite{tenet,geens,tellme,tereffic,pensa}.
-Our 32-symbol character model supplies no direct subword throughput ranking
-against those systems.
-
+BitNet-style ternary LLM FPGA accelerators stream mutable weights from on-chip or
+HBM memory~\cite{bitnet,tenet,geens,tellme,tereffic,pensa}; our character model is not a
+throughput benchmark against them.
 \subsection{Positioning of this work}
 
-Prior art establishes (i)~ternary LLM quantization, (ii)~LUT-as-neuron and
-table-lookup MAC arithmetic, (iii)~ROM-resident or hardwired weights at ASIC
-scale, and (iv)~memory-fed FPGA LLM accelerators.
-This work contributes a \emph{controlled, matched} open-flow comparison of explicit
-\texttt{LUT6\_2} initialization, inferred distributed ROM, and initialized BRAM under
-one streaming MAC contract on a commercial 7-series FPGA, with routed BEL accounting,
-seed replication, and documented limits on retrospective versus replay-verified
-holdout scoring.
-We report mapping and timing observations as measured\_eda (nextpnr-timed),
-projected model error, or unverified where noted---never as cross-system throughput
-leadership.
+We contribute a matched open-flow comparison of \texttt{LUT6\_2} INIT, distributed ROM,
+and BRAM under one streaming MAC on Artix-7, with routed BEL census, seed replication,
+and explicit retrospective versus replay-verified holdout limits.
+We report mapping and timing as \emph{measured\_eda} (nextpnr-timed), \emph{projected}
+model error, or unverified---never cross-system throughput leadership.
