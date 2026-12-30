@@ -336,6 +336,79 @@ def blind_mae_by_seed_tex(compare: dict[str, Any] | None) -> str:
     return "\n".join(lines) + "\n"
 
 
+def matched_seed_delta_tex(aggregates: list[dict[str, Any]]) -> str:
+    if not aggregates:
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r l l r r@{}}\n\\toprule\n"
+            "Image & $P$ & A & B & $\\Delta$ med (MHz) & $n$ seeds \\\\\n\\midrule\n--- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; evidence: measured_eda nextpnr-timed; matched implementation seeds",
+        "\\begin{tabular}{@{}l r l l r r@{}}",
+        "\\toprule",
+        "Image & $P$ & A & B & $\\Delta$ med (MHz) & Seeds \\\\",
+        "\\midrule",
+    ]
+    for row in aggregates:
+        lines.append(
+            f"{_tex_escape(str(row['image_id']))} & {row['read_parallelism_p']} & "
+            f"{_tex_escape(str(row['family_a']))} & {_tex_escape(str(row['family_b']))} & "
+            f"{row['delta_median_mhz']:.2f} & {row['n_seeds']} \\\\"
+        )
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
+def recommendation_failure_tex(report: dict[str, Any]) -> str:
+    policies = (report.get("recommendation_failures") or report).get("policies") or {}
+    if not policies:
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r r r@{}}\n\\toprule\n"
+            "Policy & Abstain & Infeasible & Missing meas. \\\\\n\\midrule\n--- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; evidence: measured_eda tournament holdout (matched seeds)",
+        "\\begin{tabular}{@{}l r r r@{}}",
+        "\\toprule",
+        "Policy & Abstentions & Infeasible rec. & Missing meas. \\\\",
+        "\\midrule",
+    ]
+    for name, stats in sorted(policies.items()):
+        if name == "mapper_calibrated":
+            label = name
+        else:
+            label = name
+        lines.append(
+            f"{_tex_escape(label)} & {stats.get('abstentions', 0)} & "
+            f"{stats.get('infeasible_recommendations', 0)} & "
+            f"{stats.get('missing_measured_recommendations', 0)} \\\\"
+        )
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
+def write_matched_seed_tables(
+    matched_doc: dict[str, Any] | None,
+    *,
+    out_dir: Path,
+) -> dict[str, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths: dict[str, Path] = {}
+    paths["matched_seed_deltas"] = out_dir / "table_matched_seed_fmax_deltas.tex"
+    paths["matched_seed_deltas"].write_text(
+        matched_seed_delta_tex((matched_doc or {}).get("aggregates") or [])
+    )
+    paths["recommendation_failures"] = out_dir / "table_recommendation_failures.tex"
+    paths["recommendation_failures"].write_text(
+        recommendation_failure_tex(matched_doc or {})
+    )
+    return paths
+
+
 def write_cost_decomposition_tables(
     cost_doc: dict[str, Any] | None,
     *,

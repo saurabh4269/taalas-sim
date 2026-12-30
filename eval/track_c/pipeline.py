@@ -10,6 +10,7 @@ from typing import Any
 
 from eval.track_c.analysis import (
     discover_all_receipts,
+    load_balanced_multi_image_calibration_pool,
     load_t2_preregistered_blind_pool,
     load_calibration_pool,
     load_multi_image_calibration_pool,
@@ -28,7 +29,14 @@ from eval.track_c.sealed_cohorts import (
 )
 from eval.track_c.t32_holdout import evaluate_t32_frozen_holdout
 from eval.track_c.figures import render_publication_bundle
-from eval.track_c.figures import figure_storage_common_stack, figure_winner_margin
+from eval.track_c.figures import (
+    figure_matched_seed_deltas,
+    figure_pareto_by_image,
+    figure_storage_common_stack,
+    figure_winner_margin,
+)
+from eval.track_c.matched_seed_report import write_matched_seed_bundle
+from eval.track_c.pareto_analysis import write_pareto_bundle
 from eval.track_c.mechanism import (
     crossover_regime_table,
     write_cost_decomposition_bundle,
@@ -43,14 +51,16 @@ from eval.track_c.model import (
     evaluate_blind,
     evaluate_blind_extended,
     fit_predictive_model,
+    fit_balanced_sensitivity_model,
     fit_reconciled_models,
+    intercept_sensitivity_mae,
     leave_one_image_size_cv,
     try_fit_or_pending,
     write_model_json,
 )
 from eval.track_c.seed_variance import write_seed_variance_outputs, write_t2_seed_variance_outputs
 from eval.track_c.seed_replication_report import build_report, default_seed10_corners
-from eval.track_c.tables import write_supplemental_tables, write_tables
+from eval.track_c.tables import write_matched_seed_tables, write_supplemental_tables, write_tables
 from eval.track_c.tournament import run_tournament
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,6 +76,7 @@ def run_all(
     out_dir = out_dir or DEFAULT_OUT
     out_dir.mkdir(parents=True, exist_ok=True)
     cal = load_multi_image_calibration_pool(results_dir)
+    cal_balanced = load_balanced_multi_image_calibration_pool(results_dir)
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
@@ -181,8 +192,47 @@ def run_all(
             "observed=measured_eda nextpnr-timed; predicted=T2 ridge (projected)"
         )
 
+    balanced_sensitivity: dict[str, Any] | None = None
+    bal_model: TrackCPredictiveModel | None = None
+    min_balanced = len(FEATURE_NAMES_V2) + 2
+    if len(cal_balanced) >= min_balanced:
+        bal_model, bal_sel = fit_balanced_sensitivity_model(cal_balanced)
+        write_model_json(out_dir / "track_c_model_balanced_sensitivity.json", bal_model)
+        bal_blind = evaluate_blind_extended(bal_model, blind) if blind else None
+        bal_intercept = intercept_sensitivity_mae(bal_model, blind) if blind else None
+        balanced_sensitivity = {
+            "label": "projected",
+            "n_calibration_rows": len(cal_balanced),
+            "calibration_pool": "balanced_multi_image_seeds_7_13_29",
+            "inner_cv_preprocessing": "fold_local",
+            "feature_selection": bal_sel,
+            "t2_blind_pooled_mae": (bal_blind or {}).get("pooled_holdout_mae"),
+            "intercept_sensitivity": bal_intercept,
+            "t32_posthoc_diagnostic": None,
+        }
+
     t32_blind_report: dict[str, Any] | None = None
     t32_sealed_all = load_t32_all_sealed_receipts()
+    if balanced_sensitivity and bal_model and t32_sealed_all:
+        from eval.track_c.t32_holdout import evaluate_t32_model_posthoc_diagnostic
+
+        bal_t32 = evaluate_t32_model_posthoc_diagnostic(bal_model, t32_sealed_all)
+        bal_t32["evidence_label"] = (
+            "post-hoc non-blind diagnostic; not committed ce734aa/ad7e0db freeze"
+        )
+        balanced_sensitivity["t32_posthoc_diagnostic"] = {
+            "pooled_holdout_mae": bal_t32.get("pooled_holdout_mae"),
+            "scored_count": bal_t32.get("scored_count"),
+            "evidence_label": bal_t32.get("evidence_label"),
+        }
+        (out_dir / "balanced_model_sensitivity.json").write_text(
+            json.dumps(balanced_sensitivity, indent=2) + "\n"
+        )
+    elif balanced_sensitivity:
+        (out_dir / "balanced_model_sensitivity.json").write_text(
+            json.dumps(balanced_sensitivity, indent=2) + "\n"
+        )
+
     if t32_sealed_all:
         t32_freeze_doc, _frozen = load_committed_t32_freeze()
         t32_blind_report = evaluate_t32_frozen_holdout(t32_freeze_doc, t32_sealed_all)
@@ -221,6 +271,38 @@ def run_all(
         seed10_report=seed10_report,
     )
 
+    pareto_paths: dict[str, Path] = {}
+    matched_paths: dict[str, Path] = {}
+    pareto_doc: dict[str, Any] | None = None
+    matched_doc: dict[str, Any] | None = None
+    timing_pool: list[dict[str, Any]] = []
+    seen_paths: set[str] = set()
+    for batch in (policy_pool, t2_rep, t16_hold):
+        for rec in batch or []:
+            key = str(rec.get("_path") or rec.get("configuration_id"))
+            if key in seen_paths:
+                continue
+            seen_paths.add(key)
+            timing_pool.append(rec)
+    if timing_pool:
+        pareto_paths = write_pareto_bundle(timing_pool, out_dir=out_dir)
+        pareto_doc = json.loads(pareto_paths["pareto_json"].read_text())
+        matched_paths = write_matched_seed_bundle(timing_pool, tournament_report, out_dir=out_dir)
+        matched_doc = json.loads(matched_paths["matched_seed_json"].read_text())
+        table_paths.update(write_matched_seed_tables(matched_doc, out_dir=out_dir))
+        p2_path = fig_out / "track_c_pareto_t2.png"
+        p16_path = fig_out / "track_c_pareto_t16.png"
+        figure_pareto_by_image(pareto_doc, p2_path, image_id="T2")
+        figure_pareto_by_image(pareto_doc, p16_path, image_id="T16")
+        ms_path = fig_out / "track_c_matched_seed_init_s_bram_t16.png"
+        figure_matched_seed_deltas(
+            matched_doc.get("aggregates") or [],
+            ms_path,
+            image_id="T16",
+            pair=("init_s", "bram"),
+        )
+        fig_paths.extend([p2_path, p16_path, ms_path])
+
     def _rel(p: Path) -> str:
         try:
             return str(p.relative_to(ROOT))
@@ -235,6 +317,8 @@ def run_all(
         "feature_selection": feature_selection,
         "blind_model_compare": blind_compare,
         "loo_image_size_cv": loo_doc,
+        "balanced_calibration_count": len(cal_balanced),
+        "balanced_model_sensitivity": balanced_sensitivity,
         "blind_holdout_count": len(blind),
         "pilot7_replication_count": len(pilot7_rep),
         "t2_replication_count": len(t2_rep),

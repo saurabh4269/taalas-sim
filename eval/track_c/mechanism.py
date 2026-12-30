@@ -14,7 +14,9 @@ from eval.storage_model import DEVICE_LUT_POSITIONS, DEVICE_RAMB36, DEVICE_SLICE
 from eval.track_c.attribution import (
     classify_critical_path,
     df_max_breakdown,
+    estimate_free_lfsr_producer_lut,
     incremental_vs_free,
+    mac_control_floor_lutx,
     mapper_policy_row,
     match_free_control,
 )
@@ -375,13 +377,24 @@ def cost_decomposition_rows(
     receipts: Iterable[dict[str, Any]],
     free_receipts: Sequence[dict[str, Any]],
 ) -> list[dict[str, Any]]:
+    pool = [r for r in receipts if str(r.get("storage_style") or "").lower() != "free"]
+    by_cohort: dict[tuple[str, int, int | None], list[dict[str, Any]]] = defaultdict(list)
+    for rec in pool:
+        seed = (rec.get("seed") or {}).get("implementation")
+        by_cohort[(str(rec.get("image_id") or ""), int(rec.get("read_parallelism_p") or 0), seed)].append(
+            rec
+        )
     rows: list[dict[str, Any]] = []
-    for rec in receipts:
+    for rec in pool:
         style = str(rec.get("storage_style") or "").lower()
-        if style == "free":
-            continue
+        seed = (rec.get("seed") or {}).get("implementation")
+        cohort = by_cohort[(str(rec.get("image_id") or ""), int(rec.get("read_parallelism_p") or 0), seed)]
+        mac_floor = mac_control_floor_lutx(cohort)
         free = match_free_control(rec, free_receipts)
-        row = incremental_vs_free(rec, free)
+        producer = estimate_free_lfsr_producer_lut(free, mac_floor) if free and mac_floor is not None else None
+        row = incremental_vs_free(
+            rec, free, mac_floor_lutx=mac_floor, free_producer_lut_estimate=producer
+        )
         mech = mechanism_row(rec)
         row["mux_depth_proxy"] = mech.get("mux_depth_proxy")
         row["bram_fragmentation"] = mech.get("bram_fragmentation")

@@ -47,6 +47,7 @@ def _calib(
         cells = {"LUT6": 180, "FDRE": 80}
         if dist_ram > 0:
             cells["RAM64M"] = dist_ram
+    doc["seed"] = {"implementation": 7}
     res = doc["resources"]
     res["slice_lutx"] = lutx
     res["routed_fmax_mhz"] = fmax
@@ -308,6 +309,51 @@ def test_pipeline_pending_and_tables() -> None:
         assert (out / "figures" / "figure_status.json").is_file()
         st = json.loads((out / "figures" / "figure_status.json").read_text())
         assert st["pending_calibration"] is True
+
+
+def test_tournament_bounded_loss_counts_missing_as_one() -> None:
+    from eval.track_c.tournament import score_tournament_scenario, tournament_scenarios
+
+    scenario = tournament_scenarios()[0]
+    workloads = {
+        "T2|P4": {
+            "image_id": "T2",
+            "read_parallelism_p": 4,
+            "macro_trits": 2048,
+        }
+    }
+    measured = {
+        ("T2", 4, "bram"): {
+            "label": "measured_eda",
+            "slice_lutx": 100.0,
+            "ramb36_equiv": 1.0,
+            "slice_ffx": 50.0,
+            "routed_fmax_mhz": 250.0,
+            "routed_fmax_mhz_conservative": 250.0,
+        }
+    }
+    frozen = {
+        ("T2", 4, "logic_inferred"): {
+            "label": "projected",
+            "slice_lutx": 50.0,
+            "ramb36_equiv": 0.0,
+            "slice_ffx": 10.0,
+            "routed_fmax_mhz": 300.0,
+        }
+    }
+
+    doc = score_tournament_scenario(
+        workloads=workloads,
+        measured=measured,
+        frozen_map=frozen,
+        scenario=scenario,
+        swing_by_p={},
+        holdout_nonempty=True,
+    )
+    mp = doc["workloads"][0]["policies"]["mapper_calibrated"]
+    assert mp["bounded_loss"] == 1.0
+    stats = doc["policy_summary"]["mapper_calibrated"]
+    assert stats["median_bounded_loss"] == 1.0
 
 
 def test_tournament_freeze_and_regret() -> None:

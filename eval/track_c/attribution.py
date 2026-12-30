@@ -147,11 +147,31 @@ def match_free_control(
     return None
 
 
+def mac_control_floor_lutx(cohort_at_p: Sequence[dict[str, Any]]) -> int | None:
+    """Minimum MAC/control LUT proxy among non-FREE families at the same image/P/seed."""
+    floors: list[int] = []
+    for rec in cohort_at_p:
+        if str(rec.get("storage_style") or "").lower() in ("free", ""):
+            continue
+        floors.append(int(decompose_storage_overhead(rec)["overhead_slice_lutx"]))
+    return min(floors) if floors else None
+
+
+def estimate_free_lfsr_producer_lut(free_receipt: dict[str, Any], mac_floor_lutx: int | None) -> int:
+    """FREE pseudo-weight producer: Yosys storage leaves plus overhead above MAC floor."""
+    fdec = decompose_storage_overhead(free_receipt)
+    floor = mac_floor_lutx if mac_floor_lutx is not None else int(fdec["overhead_slice_lutx"])
+    return int(fdec["storage_lut_leaves_yosys"] + max(0, int(fdec["overhead_slice_lutx"]) - floor))
+
+
 def incremental_vs_free(
     receipt: dict[str, Any],
     free_receipt: dict[str, Any] | None,
+    *,
+    mac_floor_lutx: int | None = None,
+    free_producer_lut_estimate: int | None = None,
 ) -> dict[str, Any]:
-    """Incremental routed cost vs matched FREE (LFSR producer not stripped; interpret cautiously)."""
+    """Storage vs MAC decomposition; FREE deltas use producer estimate, not wholesale LUT subtract."""
     dec = decompose_storage_overhead(receipt)
     res = receipt.get("resources") or {}
     bel = res.get("routed_physical_bels") or {}
@@ -180,7 +200,11 @@ def incremental_vs_free(
         "bram_fraction": own["bram_fraction"],
         "ff_fraction": own["ff_fraction"],
         "free_matched": free_receipt is not None,
+        "mac_control_floor_lutx": mac_floor_lutx,
+        "free_lfsr_producer_lut_estimate": free_producer_lut_estimate,
     }
+    if mac_floor_lutx is not None:
+        out["mac_above_floor_lutx"] = max(0, int(dec["overhead_slice_lutx"]) - mac_floor_lutx)
     if free_receipt is None:
         out["incremental_label"] = "unverified"
         out["incremental_note"] = "no matched FREE receipt for image/P/seed"
@@ -194,19 +218,23 @@ def incremental_vs_free(
     framb = fr36 + 0.5 * fr18
     fffx = float(fbel.get("slice_ffx") or 0)
     free_df = df_max_breakdown(flutx, framb, fffx)
+    producer = free_producer_lut_estimate
+    if producer is None and mac_floor_lutx is not None:
+        producer = estimate_free_lfsr_producer_lut(free_receipt, mac_floor_lutx)
     out.update(
         {
             "incremental_label": "measured_eda",
             "incremental_note": (
-                "delta vs matched FREE (includes FREE LFSR/pseudo-weight producer; "
-                "not a Vivado-stripped common-block floor)"
+                "Use storage_lut_leaves + ramb36_equiv + mac_above_floor for attribution; "
+                "delta_slice_lutx is diagnostic-only (wholesale FREE subtract, LFSR not stripped)."
             ),
             "free_slice_lutx": int(flutx),
             "free_common_mac_lutx_proxy": fdec["overhead_slice_lutx"],
-            "delta_slice_lutx": int(lutx - flutx),
+            "delta_slice_lutx_diagnostic": int(lutx - flutx),
             "delta_ram_b36_equiv": round(ramb_eq - framb, 3),
-            "delta_df_max": round(own["df_max"] - free_df["df_max"], 6),
+            "delta_df_max_diagnostic": round(own["df_max"] - free_df["df_max"], 6),
             "free_df_max": free_df["df_max"],
+            "free_lfsr_producer_lut_estimate": producer,
         }
     )
     return out

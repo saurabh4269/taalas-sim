@@ -10,9 +10,9 @@ on these 2048--32\,768-trit images (\texttt{measured\_eda} routed census, nextpn
 We separate Yosys-counted \emph{storage leaves} (\texttt{LUT6}/\texttt{LUT6\_2} or inferred RAM) from
 the residual \texttt{SLICE\_LUTX} attributed to MAC, muxing, and control
 (\texttt{eval/track\_c/attribution.py}); Table~\ref{tab:cost-decomp-t2} shows seed~7 T2 widths.
-Matched \texttt{FREE} receipts supply a diagnostic producer baseline---incremental deltas are labeled
-\texttt{measured\_eda} but \emph{not} treated as Vivado-stripped common overhead because the FREE arm
-retains LFSR pseudo-weight logic.
+Matched \texttt{FREE} receipts estimate the LFSR pseudo-weight producer (storage leaves plus MAC
+overhead above the per-$P$ floor from non-\texttt{FREE} families); we do \emph{not} subtract wholesale
+\texttt{FREE} \texttt{SLICE\_LUTX} as common overhead (\texttt{measured\_eda} attribution).
 
 At seed~7 on T2, BRAM wins $\mathrm{DF}_{\max}$ at every $P$ with modest runner-up margins
 (Table~\ref{tab:cost-winners}): LUT-dominant INIT-P carries more storage leaves at low $P$ but similar
@@ -53,4 +53,32 @@ attribution from committed receipts.}
 \caption{Median $\mathrm{DF}_{\max}$ margin of runner-up over winner on T2 vs.\ $P$.
 \texttt{measured\_eda}; family label marks mode winner across seeds.}
 \label{fig:cost-margin}
+\end{figure}
+
+\subsection{Resource--timing Pareto slices and matched-seed timing}
+% evidence-label: measured
+Per-image, per-$P$ scatter plots mark families on the non-dominated LUT--$f_{\max}$ front
+(\texttt{measured\_eda}, nextpnr-timed, seed~7); T16 at $P{=}64$ shows \texttt{init\_s} timing above
+\texttt{bram} on a single seed even when LUT counts are higher.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_pareto_t16.png}
+\caption{T16 LUT vs.\ routed $f_{\max}$ by $P$ (seed~7). \texttt{measured\_eda}.}
+\label{fig:pareto-t16}
+\end{figure}
+
+Matched implementation seeds $\{7,13,29\}$ yield paired $\Delta f_{\max}$ tables; tournament baseline
+policy accounting (ADR-102) reports abstentions and infeasible recommendations separately from oracle
+regret (\texttt{measured\_eda}).
+
+\input{generated/table_matched_seed_fmax_deltas.tex}
+
+\input{generated/table_recommendation_failures.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{generated/figures/track_c_matched_seed_init_s_bram_t16.png}
+\caption{T16 median $\Delta f_{\max}$ (\texttt{init\_s} minus \texttt{bram}) across matched seeds.}
+\label{fig:matched-seed-t16}
 \end{figure}
