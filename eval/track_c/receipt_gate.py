@@ -14,7 +14,9 @@ from eval.s0_matrix import WIDTHS_CALIBRATION
 BLIND_PARTITIONS = frozenset(
     {
         "holdout_width",
+        "holdout_content",
         "holdout_size",
+        "holdout_content",
         "holdout_depth",
         "holdout_large_depth",
         "holdout_image",

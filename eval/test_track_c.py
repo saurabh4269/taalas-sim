@@ -449,6 +449,10 @@ def test_t32_freeze_replay_ce734aa() -> None:
         return
     summary = verify()
     assert summary["bundle_sha256"] == EXPECTED_BUNDLE_SHA256
+    assert summary["replay_variant"] in ("canonical", "alternate")
+    assert summary["rounded_model_digest_sha256"] == (
+        "7da22608cd43a5d355066c8cfb8196a342fdd09ec33c534660ee45cb97bb944a"
+    )
     assert summary["t32_rows_in_calibration"] == 0
 
 

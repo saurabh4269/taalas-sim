@@ -43,8 +43,12 @@ def resolve_partition(*, image_id: str, p: int, explicit: str | None = None) -> 
     if explicit:
         return explicit
     iid = image_id.strip().upper()
+    if iid == "PR16":
+        return "holdout_content"
     if iid == "T32":
         return "holdout_size"
+    if iid == "PR16":
+        return "holdout_content"
     if iid in ("T2", "T16"):
         if p in WIDTHS_HOLDOUT:
             return "holdout_width"

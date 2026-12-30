@@ -39,6 +39,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+          taskset -c 0 .venv/bin/python -m pytest eval/test_t32_replay_contract.py -q
           taskset -c 0 .venv/bin/python -c "from eval.test_track_c import test_t32_freeze_replay_ce734aa; test_t32_freeze_replay_ce734aa()"
 
   test:
