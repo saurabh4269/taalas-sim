@@ -1,0 +1,8 @@
+{
+  "fit_anchor": "ce734aab4c63e5a3ad3ce082165f3102014457c2",
+  "fit_anchor_short": "ce734aa",
+  "n_calibration": 64,
+  "calibration_pool_bytes_sha256_original": "c3e7ef55e2d15013fe92b2b78b5b60856d0349bcec6137eb841cfe68df23b3e4",
+  "calibration_pool_bytes_sha256_export": "e8fa965dd876922b0011b0b2292d726828e1010d2b3e3dd7dddfc388b2bb2597",
+  "note": "Maintainer-only: not copied into anonymised export. Original hash matches verify_t32_freeze_replay.py; export hash is after tools/scrub_anon_mirror.sh on snapshot results."
+}

@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (ADR-114 FCCM anonymised export toolchain: `make anon-export`, leak scan, dry-run repro of `prospective-v1-score` + T32 replay via `verify_t32_freeze_replay_export.py`; local/CI artifact only).**
+**Last updated: 2026-12-30 (ADR-114 anonymised export: fail-closed whole-tree scan incl. scrubbed fit-anchor snapshot; hash map `c3e7ef55…`→`e8fa965d…`; PR #124).**
 
 ## Open issues
 

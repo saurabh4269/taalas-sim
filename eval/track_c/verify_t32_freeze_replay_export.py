@@ -28,9 +28,18 @@ EXPECTED_MODEL_DIGEST_SHA256 = (
     "c6cfb23bb462e7df4b9541381f61f73014a46e4c5aa9a6c973e34f47a1694497"
 )
 EXPECTED_CALIBRATION_ROW_COUNT = 64
-EXPECTED_CALIBRATION_POOL_BYTES_SHA256 = (
-    "c3e7ef55e2d15013fe92b2b78b5b60856d0349bcec6137eb841cfe68df23b3e4"
+# After export scrub (tools/anon_fit_anchor_hash_map.json); original CI hash is c3e7ef55…
+EXPECTED_CALIBRATION_POOL_BYTES_SHA256_EXPORT = (
+    "e8fa965dd876922b0011b0b2292d726828e1010d2b3e3dd7dddfc388b2bb2597"
 )
+MAP_FILE = ROOT / "tools" / "anon_fit_anchor_hash_map.json"
+
+
+def _expected_calibration_pool_bytes_sha256() -> str:
+    if MAP_FILE.is_file():
+        doc = json.loads(MAP_FILE.read_text())
+        return str(doc["calibration_pool_bytes_sha256_export"])
+    return EXPECTED_CALIBRATION_POOL_BYTES_SHA256_EXPORT
 WITHDRAWN_EPHEMERAL_BUNDLE = (
     "9ad4d4f64e511ef3e177a695d0bf1d88635d8d2d329a7f389387cef48b17c574"
 )
@@ -111,7 +120,7 @@ for row in sorted(cal, key=lambda r: str(r.get("_path") or "")):
 pool_hash = pool_hasher.hexdigest()
 if len(cal) != {EXPECTED_CALIBRATION_ROW_COUNT!r}:
     raise SystemExit(f"calibration row count {{len(cal)}}, expected {EXPECTED_CALIBRATION_ROW_COUNT}")
-if pool_hash != {EXPECTED_CALIBRATION_POOL_BYTES_SHA256!r}:
+if pool_hash != {_expected_calibration_pool_bytes_sha256()!r}:
     raise SystemExit(f"calibration pool bytes hash {{pool_hash[:16]}}… mismatch")
 model, _ = fit_production_model(cal)
 doc, _ = freeze_mapper_predictions(

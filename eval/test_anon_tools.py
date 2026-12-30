@@ -38,6 +38,7 @@ def test_make_anon_export_scrubs_and_scans() -> None:
         assert "no git history" in readme.lower()
         snap = dest / "anon_snapshots" / "t32_fit_anchor_ce734aa"
         assert snap.is_dir(), "fit-anchor snapshot missing (git anchor unavailable?)"
+        assert not (dest / "tools" / "anon_fit_anchor_hash_map.json").exists()
 
 
 def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:

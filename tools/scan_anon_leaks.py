@@ -27,9 +27,6 @@ RULES: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 # Tool sources intentionally name forbidden needles; not shipped for review reading.
-# Internal fit-anchor replay bundle (receipt bytes are hash-pinned; may retain tool paths).
-SKIP_TREE_PREFIXES = ("anon_snapshots/",)
-
 SKIP_REL_PATHS = frozenset(
     {
         "tools/scan_anon_leaks.py",
@@ -106,18 +103,12 @@ def iter_text_files(dest: Path) -> list[Path]:
     return files
 
 
-def scan_tree(
-    dest: Path, allowlist: list[tuple[str, str]], *, skip_results: bool = False
-) -> list[str]:
+def scan_tree(dest: Path, allowlist: list[tuple[str, str]]) -> list[str]:
     violations: list[str] = []
     dest = dest.resolve()
     for path in iter_text_files(dest):
         rel = path.relative_to(dest).as_posix()
         if rel in SKIP_REL_PATHS:
-            continue
-        if any(rel.startswith(prefix) for prefix in SKIP_TREE_PREFIXES):
-            continue
-        if skip_results and rel.startswith("results/"):
             continue
         try:
             text = path.read_text(errors="replace")
@@ -144,17 +135,12 @@ def main() -> None:
         default=DEFAULT_ALLOWLIST,
         help="Allowlist file (path::needle lines)",
     )
-    ap.add_argument(
-        "--skip-results",
-        action="store_true",
-        help="Do not scan results/ (fit-anchor receipt bytes are replay-hashed)",
-    )
     args = ap.parse_args()
     dest = args.dest
     if not dest.is_dir():
         raise SystemExit(f"not a directory: {dest}")
     allowlist = load_allowlist(args.allowlist)
-    violations = scan_tree(dest, allowlist, skip_results=args.skip_results)
+    violations = scan_tree(dest, allowlist)
     if violations:
         print(f"anon leak scan FAILED: {len(violations)} hit(s)", file=sys.stderr)
         for v in violations[:50]:

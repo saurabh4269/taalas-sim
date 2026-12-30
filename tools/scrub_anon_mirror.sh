@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Scrub deanonymising strings from an exported mirror tree, then run leak scan.
+# Scrub deanonymising strings from an exported mirror tree, then run leak scan (whole tree).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${1:?usage: scrub_anon_mirror.sh DEST_DIR}"
-SKIP_RESULTS_ROOT="${2:-}"
 
 if [[ ! -d "$DEST" ]]; then
   echo "missing destination directory: $DEST" >&2
@@ -23,9 +22,6 @@ should_scrub_file() {
 while IFS= read -r -d '' f; do
   rel="${f#"$DEST/"}"
   should_scrub_file "$rel" || continue
-  if [[ -n "$SKIP_RESULTS_ROOT" && "$rel" == results/* ]]; then
-    continue
-  fi
   sed -i \
     -e 's#/home/[^"<> ]*#[REDACTED_HOME]#g' \
     -e 's#/workspace/[^"<> ]*#[REDACTED_WORKSPACE]#g' \
@@ -49,10 +45,6 @@ SCANNER="${DEST}/tools/scan_anon_leaks.py"
 ALLOWLIST="${DEST}/tools/anon_scan_allowlist.txt"
 [[ -f "$SCANNER" ]] || SCANNER="${ROOT}/tools/scan_anon_leaks.py"
 [[ -f "$ALLOWLIST" ]] || ALLOWLIST="${ROOT}/tools/anon_scan_allowlist.txt"
-scan_args=()
-if [[ "${SKIP_RESULTS_ROOT:-}" == "skip-results" ]]; then
-  scan_args+=(--skip-results)
-fi
-python3 "$SCANNER" "$DEST" --allowlist "$ALLOWLIST" "${scan_args[@]}"
+python3 "$SCANNER" "$DEST" --allowlist "$ALLOWLIST"
 
 echo "scrub ok: $DEST"

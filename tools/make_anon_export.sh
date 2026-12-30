@@ -12,9 +12,9 @@ fi
 
 FIT_ANCHOR="${TAALAS_T32_FIT_ANCHOR:-ce734aa}"
 SNAPSHOT_SUBDIR="anon_snapshots/t32_fit_anchor_${FIT_ANCHOR}"
+HASH_MAP="${ROOT}/tools/anon_fit_anchor_hash_map.json"
 
 bash "${ROOT}/tools/make_anon_mirror.sh" "$DEST"
-bash "${ROOT}/tools/scrub_anon_mirror.sh" "$DEST"
 
 # Fit-anchor snapshot for T32 freeze replay without git (export-only verifier).
 if git -C "$ROOT" rev-parse --verify "${FIT_ANCHOR}^{commit}" >/dev/null 2>&1; then
@@ -28,13 +28,23 @@ if git -C "$ROOT" rev-parse --verify "${FIT_ANCHOR}^{commit}" >/dev/null 2>&1; t
     mkdir -p "$snap/sealed"
     cp -f "$ROOT/sealed/t32_clean_v1.json" "$snap/sealed/"
   fi
-  rm -rf "$snap/results/fpga_logs" "$snap/results/nexys_"* 2>/dev/null || true
-  # Fit-anchor results bytes are hashed for T32 replay; do not mutate receipt JSON.
-  bash "${ROOT}/tools/scrub_anon_mirror.sh" "$snap" skip-results
-  python3 "${ROOT}/tools/scan_anon_leaks.py" "$snap" --allowlist "${ROOT}/tools/anon_scan_allowlist.txt" \
-    --skip-results
+  bash "${ROOT}/tools/prune_export_results.sh" "$snap/results"
 else
   echo "warning: git anchor ${FIT_ANCHOR} missing; T32 export replay will not run" >&2
+fi
+
+# One scrub + fail-closed scan over the entire export (including anon_snapshots/).
+bash "${ROOT}/tools/scrub_anon_mirror.sh" "$DEST"
+
+if [[ -d "${DEST}/${SNAPSHOT_SUBDIR}/results" ]] && [[ -f "$HASH_MAP" ]]; then
+  pool_json="$(python3 "${ROOT}/tools/compute_fit_anchor_pool_hash.py" "${DEST}/${SNAPSHOT_SUBDIR}")"
+  export_hash="$(echo "$pool_json" | python3 -c "import json,sys; print(json.load(sys.stdin)['calibration_pool_bytes_sha256'])")"
+  expected="$(python3 -c "import json; print(json.load(open('$HASH_MAP'))['calibration_pool_bytes_sha256_export'])")"
+  if [[ "$export_hash" != "$expected" ]]; then
+    echo "fit-anchor export pool hash mismatch: got ${export_hash:0:16}… expected ${expected:0:16}…" >&2
+    echo "update tools/anon_fit_anchor_hash_map.json from a fresh export if scrub rules changed" >&2
+    exit 1
+  fi
 fi
 
 mkdir -p "$DEST/paper/track_c/generated"
