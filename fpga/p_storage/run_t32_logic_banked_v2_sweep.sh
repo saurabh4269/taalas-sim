@@ -37,6 +37,7 @@ export PARALLEL_JOBS
 
 run_corner() {
   local seed=$1 p=$2
+  export IMPLEMENTATION_ATTEMPT="${IMPLEMENTATION_ATTEMPT:-t32_logic_banked_v2}"
   export IMPLEMENTATION_SEED="$seed"
   export P_SWEEP="$p"
   export STYLE_SWEEP="logic_inferred"
