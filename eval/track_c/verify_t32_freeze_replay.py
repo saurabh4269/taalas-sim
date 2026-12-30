@@ -5,9 +5,9 @@ CI gate: committed freeze must match deterministic regeneration from multi_image
 calibration on results/ at fit anchor ce734aa using eval code at that commit. Blinding is replay-based,
 not timestamped preregistration (freeze commit post-dates sealed receipts on main).
 
-Requires single-thread BLAS plus pinned OpenBLAS/NumPy CPU features. CI runs inside
-``python:3.12-bookworm`` with ``OPENBLAS_CORETYPE=Haswell`` (ADR-116) so parallel GHA
-runners reproduce ``c6cfb23b…`` / ``ad7e0db…``.
+Requires single-thread BLAS plus ``NPY_DISABLE_CPU_FEATURES`` (AVX-512 off). CI runs inside
+``python:3.12-bookworm`` (ADR-116). ``OPENBLAS_CORETYPE=Haswell`` was tried and does **not**
+yield the committed digest on GHA.
 Do not add retry-until-pass.
 """
 
@@ -78,8 +78,9 @@ def _single_thread_blas_env() -> dict[str, str]:
     return env
 
 
-# NumPy/OpenBLAS: force a reference kernel so replay does not depend on host AVX-512 dispatch.
-_OPENBLAS_CORETYPE_PIN = "Haswell"
+# NumPy dispatcher: disable AVX-512 variants so host SKUs do not pick different loops.
+# Do not set OPENBLAS_CORETYPE=Haswell here — measured on GHA (run 52826187131) it forces the
+# alternate fingerprint 8886a342… on every parallel shard, not the committed c6cfb23b….
 _NPY_DISABLE_AVX512_FEATURES = (
     "AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,"
     "AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,"
@@ -91,7 +92,6 @@ def deterministic_replay_env() -> dict[str, str]:
     """Environment for ce734aa worktree replay (single-thread BLAS, stable hash seed)."""
     env = _single_thread_blas_env()
     env["PYTHONHASHSEED"] = "0"
-    env["OPENBLAS_CORETYPE"] = _OPENBLAS_CORETYPE_PIN
     env["NPY_DISABLE_CPU_FEATURES"] = _NPY_DISABLE_AVX512_FEATURES
     return env
 
