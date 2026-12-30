@@ -611,3 +611,7 @@ After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze J
 ## 2026-12-29 — Merge `main` **#101** into Nexys fallback PR **#88**
 
 Cloud agent merged `origin/main` **`90bc9c7`** (ADR-101 T32 unseal/replay) into `cursor/nexys-fallback-board-evidence-99fd`; union `docs/status.md` last-updated line. BRAM checker nextpnr left running on VM. **Simulated:** `eval/test_nexys_fallback.py`.
+
+## 2026-12-30 — Track C Codex integrity #1–#4 (ADR-102)
+
+Cloud agent on `cursor/codex-integrity-a1-a5-28e1`: `eval/track_c/population_manifest.py` + CI invariants; T16 blind table regenerated from T2-only LOO (BRAM fmax MAE **10.98** MHz, pooled **39.42** MHz); mapper policy table filtered to T2 seed **7** with packed vs occupied LUT columns; paper $\mathrm{DF}_{\max}$ BRAM cap **365**; tournament text **12** groups (**9** fit-disjoint, **3** overlap). **Simulated:** `eval/test_track_c.py` (15 cases), `eval/lint_paper_numbers.py`, `python3 -m eval.track_c.pipeline`. T32 freeze untouched (**ad7e0db…**).

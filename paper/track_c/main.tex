@@ -41,8 +41,10 @@ A geometry prior plus grouped leave-one-$(N,P)$ ridge residuals is fit \emph{onl
 calibration partitions with \texttt{timing\_met=true} rows; blind widths are scored with
 frozen predictions and never refit.
 Production fit uses \texttt{track\_c\_ridge\_residual\_v2\_selected}: forward grouped-CV on
-\textbf{64} \texttt{multi\_image} calibration rows (T2 seeds 7/13/29 at calibration widths plus
-T16 calibration widths at $P\in\{8,32,64\}$, $\lambda{=}1.0$, projected), retaining the full
+\textbf{64} \texttt{multi\_image} calibration rows (nominal T2 grid $45$ at seeds $7/13/29$ minus
+\textbf{3} \texttt{timing\_miss}, plus \textbf{7} extra T2 BRAM replication seeds, plus \textbf{15}
+T16 calibration widths; balanced-seed sensitivity pool $n{=}\textbf{57}$; $\lambda{=}1.0$,
+projected), retaining the full
 \textbf{13}-feature \texttt{v2} baseline for comparison.
 Six features survive selection: $P$, RAMB36-equivalent count, $\log_2 N_{\mathrm{trits}}$,
 read-path depth, and INIT-S/INIT-P family indicators (ADR-099).
@@ -55,11 +57,12 @@ $\rightarrow$ T2-cal $f_{\max}$ MAE \textbf{24.42}\,MHz---our stated limitation 
 size extrapolation.
 A prior \textbf{45}-row trim achieved lower T2 LUT blind MAE (\textbf{86.6}) but was not
 size-robust under LOO and is not the shipped checkpoint.
-Across \textbf{twelve} independent blind workloads (T2 $P{\in}\{4,16\}$ + T16
-$P{\in}\{4,8,16,32,64\}$ + T32 $P{\in}\{4,8,16,32,64\}$) and nine BRAM-preconsume / $f_{\max}$
+Across \textbf{12} blind workload groups (\textbf{9} fit-disjoint under production calibration plus
+\textbf{3} retrospective T16 widths $P{\in}\{8,32,64\}$ that overlap fit; T2 $P{\in}\{4,16\}$,
+T16 $P{\in}\{4,16\}$, T32 $P{\in}\{4,8,16,32,64\}$) and nine BRAM-preconsume / $f_{\max}$
 scenarios, the calibrated mapper still does \emph{not} beat \texttt{always\_bram} on median
-bounded loss; at 100\,MHz / 0\% BRAM both report \textbf{0\%} median regret on twelve workloads
-(\texttt{measured\_eda}).
+bounded loss; at 100\,MHz / 0\% BRAM both report \textbf{0\%} median regret on all \textbf{12}
+groups (\texttt{measured\_eda}).
 Our contribution is therefore a \textbf{characterization study}: when each family wins on
 routed $\mathrm{DF}_{\max}$ at seed~7, how blind holdout errors behave, and a calibrated
 LUT/$f_{\max}$ predictor---not optimizer superiority over fixed BRAM.
@@ -195,9 +198,11 @@ coordinates, and a five-way family one-hot) is fit on every eligible row; forwar
 from a \textbf{15}-name candidate pool chooses a \textbf{6}-feature production head
 (\texttt{track\_c\_ridge\_residual\_v2\_selected}: $P$, RAMB36-equivalent, $\log_2 N_{\mathrm{trits}}$,
 read-path depth, \texttt{fam\_init\_s}, \texttt{fam\_init\_p}; ADR-099, projected).
-We fit \textbf{64} \texttt{multi\_image} calibration rows: T2 \texttt{t2\_clean\_v1} at seeds
-7/13/29 on calibration widths plus T16 \texttt{t16\_clean\_v1} at $P\in\{8,32,64\}$ (T16 rows
-keep \texttt{holdout\_size} stamp but supply calibration-width geometry only).
+We fit \textbf{64} \texttt{multi\_image} calibration rows: T2 \texttt{t2\_clean\_v1}
+($49$ rows including seven BRAM replication seeds beyond $7/13/29$; \textbf{57} with seeds
+restricted to $7/13/29$) plus T16 \texttt{t16\_clean\_v1} at $P\in\{8,32,64\}$ (\textbf{15} rows
+with \texttt{holdout\_size} stamp; membership in
+\texttt{generated/population\_manifest.json}).
 Observed routed coordinates $\mathbf{y}$ come from post-route census (ADR-079).
 We minimise
 $\sum_i \lVert \mathbf{y}_i - \mathbf{g}(\mathbf{x}_i)\beta - \mathbf{b}_{g(i)}
@@ -248,11 +253,15 @@ selects
 \arg\min_s \mathrm{DF}_{\max}(s)=
 \max\!\left(
 \frac{\mathrm{LUTX}}{134{,}600},
-\frac{\mathrm{RAMB36\textsubscript{eq}}}{740},
+\frac{\mathrm{RAMB36\textsubscript{eq}}}{365},
 \frac{\mathrm{FFX}}{269{,}200}
-\right)\text{\footnotesize\ (architectural device caps)}
+\right)\text{\footnotesize\ (xc7a200t DS180 capacities; three-coordinate routed objective)}
 \]
 subject to optional LUT, BRAM, and $f_{\max}$ budgets (\texttt{eval/track\_c/attribution.py}).
+Table~\ref{tab:mapper} reports packed \texttt{SLICE\_LUTX} and occupied physical LUT positions
+from \texttt{routed\_physical\_bels} (measured\_eda).
+The S0 six-resource objective (SLICEM/CARRY/DSP) is deferred; \texttt{eval/storage\_model.py} already
+uses $365$ RAMB36 equivalents for scoring.
 Ties break toward lower BRAM then lower LUTX.
 When no feasible point meets an $f_{\max}$ floor, the best-effort minimiser still ranks
 by $\mathrm{DF}_{\max}$ (projected policy semantics).
@@ -392,8 +401,9 @@ incremental place-and-route under floorplan reservations.
 % evidence-label: measured_eda
 \label{sec:tournament}
 After freezing ridge predictions on the multi-image calibration pool, we score
-\textbf{twelve} independent blind workloads---T2 $P\in\{4,16\}$ plus T16
-$P\in\{4,8,16,32,64\}$ plus T32 $P\in\{4,8,16,32,64\}$ (five scored families each; T32 uses
+\textbf{12} blind workload groups (\textbf{9} fit-disjoint, \textbf{3} T16 calibration-width
+groups overlapping fit)---T2 $P\in\{4,16\}$ plus T16 $P\in\{4,8,16,32,64\}$ plus T32
+$P\in\{4,8,16,32,64\}$ (five scored families each; T32 uses
 the replay-checked ce734aa freeze, not a refit)---under nine scenarios: $f_{\max}$ floors
 measured $\{100,200,225\}$\,MHz floors crossed with modeled BRAM preconsumption
 $\{0,25,50\}\%$ (\texttt{eval/track\_c/tournament.py}; measured nextpnr-timed receipts).
@@ -402,8 +412,8 @@ Regret is $(\mathrm{DF}_{\max}^{\mathrm{chosen}}-\mathrm{DF}_{\max}^{\mathrm{ora
 Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper regret.
 \textbf{In all nine scenarios} the calibrated mapper \textbf{does not} beat the strongest
 uniform heuristic on median bounded loss (measured\_eda); at 100\,MHz / 0\% BRAM both mapper
-and \texttt{always\_bram} report \textbf{0\%} median regret on twelve workloads
-(Table~\ref{tab:tournament-summary}).
+and \texttt{always\_bram} report \textbf{0\%} median regret (measured\_eda) on all \textbf{12}
+workload groups (Table~\ref{tab:tournament-summary}).
 At \texttt{target\_225mhz\_bram\_pre\_0pct} measured mapper median finite regret is
 \textbf{7.4\%} (projected pick vs.\ oracle timing floor).
 Measured\_eda takeaway: extending holdout to T16 widths does not overturn the BRAM default; the
@@ -450,15 +460,15 @@ $\mathrm{SLICE\_LUTX}$ at every width; at $P{=}64$, \textbf{INIT-S}
 {\footnotesize\input{generated/table_t16_routed_fmax.tex}}
 \end{table}
 
-In-sample scoring of T16 with a T2-only fit (Table~\ref{tab:t16-blind-mae}) is
-\textbf{optimistic}: measured BRAM $f_{\max}$ MAE drops to a projected $\sim$18\,MHz while other
-families remain high, but the honest leave-one-image-size fold in \S\ref{sec:model} reports overall
-\textbf{39.42}\,MHz $f_{\max}$ MAE (projected, ADR-099 LOO) when training T2 calibration and
-testing all T16 holdout rows---our stated limitation on size extrapolation.
+Honest T2-only $\rightarrow$ T16-holdout scoring uses the
+\texttt{train\_t2\_test\_t16} leave-one-image-size fold only (Table~\ref{tab:t16-blind-mae};
+\textbf{39.42}\,MHz pooled $f_{\max}$ MAE, \textbf{1315.9} $\mathrm{SLICE\_LUTX}$ MAE; projected on
+measured\_eda). A separate production multi-image model evaluated on the same T16 receipts is
+\textbf{not} reported here because \textbf{15} T16 calibration-width rows overlap the fit pool.
 
 \begin{table}[t]
 \centering
-\caption{T16 vs.\ T2-only ridge (diagnostic; not honest LOO). measured EDA observations.}
+\caption{T16 holdout-size errors from T2-only ridge LOO fold train-t2-test-t16 (projected on measured EDA).}
 \label{tab:t16-blind-mae}
 \input{generated/table_t16_blind_extrapolation.tex}
 \end{table}
@@ -569,7 +579,8 @@ attention collectives, and UART shell---so full-chip congestion may still reorde
 
 \textbf{Internal.} nextpnr timing is tool-reported (\emph{measured\_eda}), not
 board-measured; FREE and early \texttt{pilot7\_c6} receipts are excluded from fits.
-The tournament now spans twelve blind workloads (\S\ref{sec:tournament}); T16 and T32 size
+The tournament spans \textbf{12} workload groups (\textbf{9} fit-disjoint; \S\ref{sec:tournament});
+T16 and T32 size
 holdouts use implementation seeds 7 (T16) and 7/13/29 (T32) (\S\ref{sec:t16-blind},
 \S\ref{sec:t32-blind}); T32 LOGIC remains infeasible at this depth without block-RAM inference.
 Cross-image ridge errors (\S\ref{sec:model}) bound predictor claims more tightly than

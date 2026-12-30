@@ -164,6 +164,16 @@ def workload_key(receipt: dict[str, Any]) -> str:
     return f"{image}|P{p}"
 
 
+def _fit_disjoint_workload_count(workloads: dict[str, dict[str, Any]]) -> int:
+    from eval.track_c.population_manifest import classify_tournament_workload
+
+    return sum(
+        1
+        for wk, meta in workloads.items()
+        if classify_tournament_workload(wk, meta).get("fit_disjoint")
+    )
+
+
 def synthetic_holdout_receipt(
     *,
     image_id: str,
@@ -836,6 +846,10 @@ def run_tournament(
         "holdout_receipt_count": len(holdout),
         "t32_receipt_count": len(t32_receipts),
         "t32_sealed_frozen_before_scoring": True,
+        "workload_group_count": len(workloads),
+        "fit_disjoint_workload_group_count": _fit_disjoint_workload_count(workloads),
+        "overlapping_fit_workload_group_count": len(workloads)
+        - _fit_disjoint_workload_count(workloads),
         "independent_workload_count": len(workloads),
         "holdout_families": list(SELECT_FAMILIES),
         "scenarios": scenario_results,

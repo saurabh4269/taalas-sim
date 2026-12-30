@@ -377,6 +377,16 @@ def test_sealed_t32_freeze_manifest() -> None:
     assert frozen[("T32", 64, "bram")]["configuration_id"]
 
 
+def test_population_manifest_invariants() -> None:
+    from eval.track_c.population_manifest import assert_manifest_invariants, build_population_manifest
+
+    doc = build_population_manifest()
+    assert doc["pools"]["production_multi_image_calibration"]["count"] == 64
+    assert doc["pools"]["balanced_seed_calibration"]["count"] == 57
+    assert doc["pools"]["t2_seed7_mapper_census"]["count"] == 25
+    assert_manifest_invariants(doc)
+
+
 def test_pipeline_fit_with_synthetic_dir() -> None:
     from eval.track_c.pipeline import run_all
 
@@ -434,8 +444,9 @@ def main() -> None:
     test_t32_freeze_replay_ce734aa()
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
+    test_population_manifest_invariants()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (14 cases)")
+    print("track_c tests passed (15 cases)")
 
 
 if __name__ == "__main__":

@@ -144,11 +144,15 @@ def mapper_policy_row(
         if fmax_mhz is not None and fmax < fmax_mhz:
             feasible = False
             reasons.append("fmax_constraint")
+        occ_lut = bel.get("occupied_lut_positions")
         candidates.append(
             {
                 "storage_style": style,
+                "configuration_id": rec.get("configuration_id"),
+                "receipt_row_key": f"{rec.get('configuration_id')}|s{int((rec.get('seed') or {}).get('implementation') or 0)}",
                 "df_max": _df_max_fraction(lutx, ramb_eq, ffx),
                 "slice_lutx": lutx,
+                "occupied_lut_positions": float(occ_lut) if occ_lut is not None else None,
                 "ramb36_equiv": ramb_eq,
                 "routed_fmax_mhz": fmax,
                 "feasible": feasible,
@@ -166,8 +170,16 @@ def mapper_policy_row(
         "bram_budget": bram_budget,
         "fmax_mhz": fmax_mhz,
         "winner": winner["storage_style"] if winner else None,
+        "winning_configuration_id": winner.get("configuration_id") if winner else None,
+        "winning_receipt_row_key": winner.get("receipt_row_key") if winner else None,
         "candidates": candidates,
         "label": "measured_eda" if feasible_rows else "projected",
+        "df_max_denominator": {
+            "lut_positions": DEVICE_LUT_POSITIONS,
+            "ramb36_equiv": DEVICE_RAMB36,
+            "slice_ffx": 269_200.0,
+            "note": "three-coordinate routed DF_max (LUTX, RAMB36eq, FFX); S0 six-resource objective deferred",
+        },
     }
 
 

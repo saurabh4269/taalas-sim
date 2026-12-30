@@ -321,6 +321,54 @@ def load_pilot7_clean_replication(directory: Path | None = None) -> list[dict[st
     return out
 
 
+def load_balanced_multi_image_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+    """T2 seeds 7/13/29 only plus T16 calibration-width rows (57 rows; sensitivity pool)."""
+    allowed = set(T2_PREREGISTERED_BLIND_SEEDS)
+    t2 = [
+        r
+        for r in load_calibration_pool(directory)
+        if int((r.get("seed") or {}).get("implementation") or 0) in allowed
+    ]
+    return t2 + load_t16_calibration_fit_rows(directory)
+
+
+_MAPPER_CENSUS_WIDTHS = (4, 8, 16, 32, 64)
+
+
+def load_t2_seed7_mapper_census_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+    """Exactly one routed receipt per (P, family) on T2 t2_clean_v1 implementation seed 7."""
+    from eval.track_c.model import FAMILY_ORDER
+    from eval.track_c.receipt_gate import post_adr081_verified
+
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[int, str]] = set()
+    for doc in load_t2_clean_replication(directory):
+        if str(doc.get("image_id")) != "T2":
+            continue
+        if not is_t2_clean_v1(doc):
+            continue
+        impl = int((doc.get("seed") or {}).get("implementation") or 0)
+        if impl != 7:
+            continue
+        style = str(doc.get("storage_style") or "").lower()
+        if style not in FAMILY_ORDER:
+            continue
+        p = int(doc.get("read_parallelism_p") or 0)
+        if p not in _MAPPER_CENSUS_WIDTHS:
+            continue
+        ok, why = post_adr081_verified(doc)
+        if not ok:
+            raise ValueError(f"mapper census receipt failed post_adr081 ({why}): {doc.get('configuration_id')}")
+        key = (p, style)
+        if key in seen:
+            raise ValueError(
+                f"duplicate mapper census key (P={p}, family={style}): {doc.get('configuration_id')}"
+            )
+        seen.add(key)
+        out.append(doc)
+    return sorted(out, key=lambda r: (int(r.get("read_parallelism_p") or 0), str(r.get("storage_style"))))
+
+
 def load_policy_receipts(directory: Path | None = None) -> list[dict[str, Any]]:
     """Routed post-ADR-081 receipts for mapper policy (calibration or blind only)."""
     base = directory or RESULTS

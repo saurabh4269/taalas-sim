@@ -10,6 +10,7 @@ Rules:
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -123,6 +124,40 @@ def lint_file(path: Path) -> list[str]:
     return errors
 
 
+def lint_track_c_manifest_alignment() -> list[str]:
+    """Cross-check headline Track C counts and denominators against canonical manifest."""
+    errors: list[str] = []
+    manifest_path = ROOT / "paper" / "track_c" / "generated" / "population_manifest.json"
+    tex_path = PAPER / "track_c" / "main.tex"
+    if not manifest_path.is_file():
+        return [
+            f"{manifest_path}: missing (regenerate with make track-c-pipeline before paper lint)"
+        ]
+    if not tex_path.is_file():
+        return []
+    doc = json.loads(manifest_path.read_text())
+    tex = strip_comments(tex_path.read_text())
+    prod = doc["pools"]["production_multi_image_calibration"]["count"]
+    bal = doc["pools"]["balanced_seed_calibration"]["count"]
+    groups = doc["tournament_workload_groups"]
+    if str(prod) not in tex:
+        errors.append(f"{tex_path}: missing production calibration count {prod}")
+    if str(bal) not in tex:
+        errors.append(f"{tex_path}: missing balanced calibration count {bal} (sensitivity pool)")
+    if str(groups["fit_disjoint_workload_group_count"]) not in tex:
+        errors.append(
+            f"{tex_path}: missing fit-disjoint workload group count "
+            f"{groups['fit_disjoint_workload_group_count']}"
+        )
+    if re.search(r"/\{?740\}?|,600\},\s*\n.*740", tex):
+        errors.append(f"{tex_path}: erroneous RAMB36 denominator 740 (use 365 per DS180)")
+    if not re.search(r"RAMB36.*365|/365", tex):
+        errors.append(f"{tex_path}: DF_max block should cite 365 RAMB36-equiv capacity (DS180)")
+    if re.search(r"twelve\s+independent", tex, re.I):
+        errors.append(f"{tex_path}: drop 'twelve independent' workload wording (A5)")
+    return errors
+
+
 def main() -> int:
     paths = (
         sorted(PAPER.glob("*.tex"))
@@ -135,6 +170,7 @@ def main() -> int:
     all_err: list[str] = []
     for path in paths:
         all_err.extend(lint_file(path))
+    all_err.extend(lint_track_c_manifest_alignment())
     if all_err:
         print("paper number lint failed:", file=sys.stderr)
         for e in all_err:
