@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (prospective_v1 phase-2 scorer `eval/score_prospective_v1.py`, ADR-113; ADR-106 seal at `3d6c1c3`).**
+**Last updated: 2026-12-30 (ADR-113 prospective_v1 phase-2 scorer; **ADR-107** mechanism layer on `main`; ADR-106 seal at `3d6c1c3`; T32 replay single-thread BLAS).**
 
 ## Open issues
 
@@ -98,7 +98,7 @@ Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (s
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 
-**Measured_eda** receipts; ridge predictions are **projected**. **Historical production** `track_c_ridge_residual_v2_selected` (unchanged for T32 replay): forward grouped-CV on **64** `multi_image` calibration rows (includes seven extra T2 BRAM replication seeds) with **global** inner-CV standardisation; T2 blind pooled MAE **324.9** / **13.53** LUT / fmax MHz. **Balanced sensitivity** (`balanced_model_sensitivity.json`, **projected**): **57** rows (T2 seeds **7/13/29** only + **15** T16 cal-width), fold-local inner-CV scaling; T2 blind pooled MAE **333.8** / **13.07** LUT / fmax MHz; T32 **post-hoc** diagnostic (not `ad7e0db` freeze) on **59** rows: LUT **1109.4**, fmax **26.34** MHz. **T32** committed freeze unchanged: `bundle_sha256` `ad7e0db…`, replay **1304.6** / **28.85** MHz. Tournament **12** workloads, matched seeds **7/13/29** on T2/T32: bounded-loss medians count abstentions/infeasible/missing as **1.0**; mapper did not demonstrate strictly lower median bounded loss than strongest heuristic (baseline mapper/`always_bram` tie **0.0**); prior all-seed aggregation had reported **7.4%** finite regret at 225 MHz — **0%** after seed matching (**measured_eda**). Ten-seed table does not establish cross-family winner stability beyond five corners (ADR-102).
+**Measured_eda** receipts; ridge predictions are **projected**. **Historical production** `track_c_ridge_residual_v2_selected` (unchanged for T32 replay): forward grouped-CV on **64** `multi_image` calibration rows (includes seven extra T2 BRAM replication seeds) with **global** inner-CV standardisation; T2 blind pooled MAE **324.9** / **13.53** LUT / fmax MHz. **Balanced sensitivity** (`balanced_model_sensitivity.json`, **projected**): **57** rows (T2 seeds **7/13/29** only + **15** T16 cal-width), fold-local inner-CV scaling; T2 blind pooled MAE **333.8** / **13.07** LUT / fmax MHz; T32 **post-hoc** diagnostic (not `ad7e0db` freeze) on **59** rows: LUT **1109.4**, fmax **26.34** MHz. **T32** committed freeze: `bundle_sha256` `ad7e0db…` (GHA replay canonical), blind MAE replay **1304.6** / **28.85** MHz. Tournament **12** workloads, matched seeds **7/13/29** on T2/T32: bounded-loss medians count abstentions/infeasible/missing as **1.0**; mapper did not demonstrate strictly lower median bounded loss than strongest heuristic (baseline mapper/`always_bram` tie **0.0**); prior all-seed aggregation had reported **7.4%** finite regret at 225 MHz — **0%** after seed matching (**measured_eda**). Ten-seed table does not establish cross-family winner stability beyond five corners (ADR-102).
 
 ## T16 openXC7 OOC sweep (implementation seed 7, attempt `t16_clean_v1`)
 
