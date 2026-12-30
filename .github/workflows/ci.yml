@@ -29,7 +29,11 @@ jobs:
           MKL_NUM_THREADS: "1"
           VECLIB_MAXIMUM_THREADS: "1"
           NUMEXPR_NUM_THREADS: "1"
-        run: .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+          BLIS_NUM_THREADS: "1"
+          OMP_MAX_ACTIVE_LEVELS: "1"
+          OMP_DYNAMIC: "FALSE"
+          MKL_DYNAMIC: "FALSE"
+        run: taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
       - name: Reference tests
         run: |
           .venv/bin/python model/test_reference.py

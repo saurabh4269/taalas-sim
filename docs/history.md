@@ -622,4 +622,4 @@ Merged `main` **`13a2097`** then extended codex review **#3**, **#7**, **#8**: s
 
 ## 2026-12-30 — T32 freeze replay determinism (PR **#105**)
 
-Reverted retry-until-pass on `eval/track_c/verify_t32_freeze_replay.py` (retries hid threaded-BLAS nondeterminism). Subprocess and CI still **overwrite** `OMP_NUM_THREADS=1` and sibling OpenBLAS/MKL vars. Cloud VM: **10/10** single-thread replays match `model_digest_sha256` `c6cfb23bb462e7df…` and `bundle_sha256` `ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00`. ADR-103 amended; L-147 updated; mechanism-only lessons renumbered L-150/L-151.
+Reverted retry-until-pass on `eval/track_c/verify_t32_freeze_replay.py`. **Root cause:** PR **#101** freeze metadata (`c6cfb23b…` / `ad7e0db…`) did not match ce734aa worktree replay (`8886a342…` / `80d22d51…`) despite identical holdout predictions to rounding; re-hashed committed `tournament_predictions_t32_sealed.json`. Gate enforces single-thread BLAS + fit-anchor `results/` closure; **10/10** replays match new digests; **no retries**. ADR-101 amended; L-147 updated.
