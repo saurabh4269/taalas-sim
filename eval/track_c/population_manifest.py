@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Canonical Track C fit/evaluation membership manifests and overlap checks."""
+"""Canonical Track C fit/evaluation membership manifests and overlap checks (ADR-105)."""
 
 from __future__ import annotations
 
