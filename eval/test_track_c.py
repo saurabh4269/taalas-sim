@@ -518,7 +518,7 @@ def main() -> None:
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (14 cases)")
+    print("track_c tests passed (15 cases)")
 
 
 if __name__ == "__main__":
