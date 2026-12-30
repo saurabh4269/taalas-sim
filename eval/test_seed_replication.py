@@ -76,6 +76,25 @@ class SeedReplicationTests(unittest.TestCase):
             vals.append(doc["resources"]["routed_fmax_mhz"])
         self.assertGreaterEqual(max(vals) - min(vals), 50.0)
 
+    def test_wilcoxon_all_positive_deltas(self) -> None:
+        from eval.track_c.paired_family_replication_report import _wilcoxon_signed_rank
+
+        w = _wilcoxon_signed_rank([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+        self.assertLess(w["p_value_two_sided"], 0.05)
+
+    def test_paired_report_schema_on_seed7_only(self) -> None:
+        from eval.track_c.paired_family_replication_report import build_t16_p16_report
+
+        report = build_t16_p16_report(seeds=(7,))
+        bram_path = ROOT / "results/p_storage_P16_bram_s7_t16_clean_v1.json"
+        dist_path = ROOT / "results/p_storage_P16_dist_s7_t16_clean_v1.json"
+        if not bram_path.is_file() or not dist_path.is_file():
+            self.skipTest("T16 P16 seed-7 receipts missing")
+        self.assertEqual(report["schema"], "paired_family_replication/1")
+        self.assertEqual(report["n_paired"], 1)
+        self.assertEqual(report["per_seed"][0]["seed"], 7)
+        self.assertIn("wilcoxon_signed_rank", report)
+
 
 def main() -> int:
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(SeedReplicationTests)
