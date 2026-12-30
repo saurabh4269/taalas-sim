@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR #107: merge `main`; ADR-106 prospective_v1 seal frozen at `3d6c1c3`; ADR-105 LOGIC follow-up; ADR-104/103/102).**
+**Last updated: 2026-12-30 (prospective_v1 phase-2 EDA seed **29**: **24/30** receipts P∈{4,8,16,32}; P=64 parallel agent; ADR-107; **no scoring**).**
 
 ## Open issues
 
@@ -92,9 +92,9 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 
 Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (skips completed receipts). **Measured_eda:** **60** new receipts `results/p_storage_P{4,8,16,32,64}_{family}_s{13,29}_t2_clean_v1.json` plus **30** seed **7** → **90/90** total; datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax. Partitions match S0 matrix (`holdout_width` P∈{4,16}, `calibration` P∈{8,32,64}). `SLICE_LUTX` matches across seeds at fixed (P, family); routed fmax varies by implementation seed (see `paper/track_c/generated/seed_variance_t2_clean_v1.json`). Tool wall/RSS **unverified**.
 
-## Track C prospective_v1 (phase 1 — predictions only, ADR-106)
+## Track C prospective_v1 (phase 1 predictions + phase 2 EDA, ADR-106 / ADR-107)
 
-**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched**: zero `results/` receipts and zero `git log -S` hits before seal. **Projected** only (`eval/track_c/prospective_v1.py`): production `track_c_ridge_residual_v2_selected` and **57**-row balanced sensitivity models fit from existing calibration pools (**no** refit on holdout; **no** `image_id=PR16` rows in fit). Grid: P∈{4,8,16,32,64}, five storage families × seeds **7/13/29** → **75** prediction rows per model; **15** mapper cells (policy picks at scenario `target_100mhz_bram_pre_0pct`). Artifacts: `paper/track_c/preregistered/prospective_v1/` (`SHA256SUMS.json` bundle `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). CI: `eval/track_c/verify_prospective_v1.py`. **No synthesis/P&R** in phase 1.
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Phase **1**: **projected** ridge + mapper picks sealed under `paper/track_c/preregistered/prospective_v1/` (bundle `ecb0b0c2…`; **no** EDA during seal). Phase **2** openXC7 (`fpga/p_storage/run_pr16_prospective_v1_sweep.sh`, `cloud_nexys_toolchain_install.sh`, Nix `68a64b21…`, `xc7a200tsbg484`, `CLK_NS=10`): receipts in `sealed/prospective_v1/seed29/` with `attempt_tag` `pr16_prospective_v1`, partition `holdout_content`, `fit_eligible=false`. **Seed 29 (this pass):** **24/30** corners at P∈{4,8,16,32} × six families — all **24** `route_completed`, `wire_overuse=0`, `timing_met=true` on **measured_eda** (nextpnr-timed); **P=64** grid deferred to a parallel agent (**5** SELECT families + FREE split). Per-seed receipt manifest `manifest_sha256` `09963942b11eb87d579b0cb990bd481a453b0fc7d4e7bf0c54fa3698e8f553bf`; `prospective_preregistered_manifest.sha256` `79187e16…`. **No** phase-2 MAE / scoring in this PR.
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 

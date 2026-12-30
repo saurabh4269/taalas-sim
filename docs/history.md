@@ -635,3 +635,7 @@ Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: select
 ## 2026-12-30 — PR #107 second merge `main` (post-#108–#110)
 
 Merged latest `origin/main` into `cursor/prospective-v1-phase1-81b1`; docs conflicts in `status.md`, `history.md`, `logic_exclusion_and_equiv.tex` (`decisions.md` auto-merged). Prospective seal renumbered **ADR-106** (main **ADR-105** LOGIC follow-up). `paper/track_c/preregistered/prospective_v1/` bytes unchanged vs `3d6c1c3`.
+
+## 2026-12-30 — prospective_v1 phase-2 EDA seed 29 partial (ADR-107)
+
+Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
