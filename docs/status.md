@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (ADR-112 prospective_v1 **#120** merge **`d65f201`**: seeds **7/29** **29** receipts, seed **13** **30**; manifest regen with `--preregistered-manifest`; **no MAE** in receipt PRs).**
+**Last updated: 2026-12-30 (PR **#117** ADR-116 + prospective_v1 replay atol; matrix **20/20** **52858000734**; merge `main` **4db18d9**).**
 
 ## Open issues
 

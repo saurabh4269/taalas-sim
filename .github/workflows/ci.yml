@@ -6,7 +6,44 @@ on:
   pull_request:
 
 jobs:
+  t32-freeze-replay:
+    runs-on: ubuntu-latest
+    container: python:3.12-bookworm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Git for ce734aa worktree
+        run: apt-get update && apt-get install -y --no-install-recommends git
+      - name: Python deps
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+      - name: T32 freeze replay gate
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          T32_REPLAY_STRICT_CI: "1"
+          PYTHONHASHSEED: "0"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          VECLIB_MAXIMUM_THREADS: "1"
+          NUMEXPR_NUM_THREADS: "1"
+          BLIS_NUM_THREADS: "1"
+          OMP_MAX_ACTIVE_LEVELS: "1"
+          OMP_DYNAMIC: "FALSE"
+          MKL_DYNAMIC: "FALSE"
+          OPENBLAS_CORETYPE: Zen3
+          NPY_DISABLE_CPU_FEATURES: AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,AVX512_VPOPCNTDQ,AVX512_IFMA,AVX512_VP2INTERSECT
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+          taskset -c 0 .venv/bin/python -m pytest eval/test_t32_replay_contract.py -q
+          taskset -c 0 .venv/bin/python -c "from eval.test_track_c import test_t32_freeze_replay_ce734aa; test_t32_freeze_replay_ce734aa()"
+
   test:
+    needs: t32-freeze-replay
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,9 +58,10 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt
-      - name: T32 freeze replay gate
+      - name: Prospective v1 seal gate
         env:
           PYTHONPATH: ${{ github.workspace }}
+          PYTHONHASHSEED: "0"
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
@@ -33,10 +71,8 @@ jobs:
           OMP_MAX_ACTIVE_LEVELS: "1"
           OMP_DYNAMIC: "FALSE"
           MKL_DYNAMIC: "FALSE"
-        run: taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
-      - name: Prospective v1 seal gate
-        env:
-          PYTHONPATH: ${{ github.workspace }}
+          OPENBLAS_CORETYPE: Zen3
+          NPY_DISABLE_CPU_FEATURES: AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,AVX512_VPOPCNTDQ,AVX512_IFMA,AVX512_VP2INTERSECT
         run: .venv/bin/python eval/track_c/verify_prospective_v1.py
       - name: Reference tests
         run: |
@@ -63,6 +99,7 @@ jobs:
           .venv/bin/python eval/test_experiment_receipt_integrity.py
           .venv/bin/python eval/lint_paper_numbers.py
           .venv/bin/python eval/test_track_c.py
+          .venv/bin/python -m pytest eval/test_prospective_v1_verify.py -q
           .venv/bin/python eval/test_score_prospective_v1.py
           .venv/bin/python eval/test_seed_replication.py
       - name: Compile and bit-exact RTL
