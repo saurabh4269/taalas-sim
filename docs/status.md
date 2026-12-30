@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (Track C **prospective_v1** phase-2 seed **13** receipts **25/30**; T32 replay gate accepts both L-147 model digests; **ADR-112**).**
+**Last updated: 2026-12-30 (Track C **prospective_v1** phase-2 seed **13** receipts **25/30** in `sealed/prospective_v1/seed13/`, **ADR-112**; merged `main` **ef4f6d2**).**
 
 ## Open issues
 
