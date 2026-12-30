@@ -692,3 +692,7 @@ Merged `origin/main` (**ADR-113** prospective_v1 phase-2 scorer, T32 digest host
 ## 2026-12-30 — PR **#103** merge `main` @ `4db18d9`
 
 Cloud agent on `cursor/codex-review-actions-d273`: merged `origin/main` (**ADR-112** prospective_v1 receipts **#111/#112/#116/#119/#120**). Union docs; `paper/track_c/main.tex` keeps characterization title + protocol table + related work; abstract/results numbers from `main`; T32/T2 blindness reframed as **immutable freeze + numerically equivalent replay** (pending **ADR-116** on `main`); generative-AI acknowledgment marked **proposal** pending owner confirmation. **No** edits to integrity gates, `sealed/`, or `paper/track_c/preregistered/`. **Simulated:** `lint_paper_numbers.py`, `eval/test_anon_tools.py`, `eval/test_seed_replication.py`.
+
+## 2026-12-30 — PR **#103** anon page budget follow-up
+
+`\ANON` build uses a compact abstract (full abstract unchanged for named PDF) after merged `main` numbers pushed `main_anon.pdf` to **11** pages; CI gate remains **10**. **Simulated:** `lint_paper_numbers.py`.

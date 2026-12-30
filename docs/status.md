@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR **#103** pending: **ADR-114** manuscript/anon merged with `main` **`4db18d9`**; **ADR-112** prospective_v1 sealed receipts seeds **7/29** **29** + seed **13** **30**; ADR-116 immutable-freeze replay framing in paper; integrity gates untouched).**
+**Last updated: 2026-12-30 (PR **#103** pending @ `210263f`+**: **ADR-114** + `main` **`4db18d9`** merge; `\ANON` compact abstract for ≤10-page PDF; ADR-116 replay framing).**
 
 ## Open issues
 
