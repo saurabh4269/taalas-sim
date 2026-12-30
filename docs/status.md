@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (prospective_v1 seed **29** **24/30** receipts ADR-112; ADR-113 scorer on `main`; ADR-107 mechanism; strict T32 replay **#118**; **no MAE** in receipt PR).**
+**Last updated: 2026-12-30 (prospective_v1 seed **29** **24/30** receipts ADR-112; ADR-113 scorer; ADR-108 T16 P=16 paired **#111**; strict T32 replay **#118**; **no MAE** in receipt PR).**
 
 ## Open issues
 
@@ -111,6 +111,10 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## T16 P=16 paired BRAM vs LUTRAM replication (ten seeds, ADR-108)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys **0.72**, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=3 fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (ADR-097 seed set; skips existing seed **7** receipts on `main`). **Measured_eda** **20/20** `results/p_storage_P16_{bram,dist}_s{1,2,3,5,7,11,13,17,23,29}_t16_clean_v1.json`; `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` on every row; `wire_overuse=0`; **nextpnr-timed** fmax. Paired Δ (BRAM−LUTRAM): seed **7** **+5.57** MHz (198.29 vs 192.72); median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon two-sided **p=0.001953**; BRAM faster on all **10** seeds. `SLICE_LUTX` / FF / RAM primitives invariant across implementation seeds (**2049** / **139** / **1.0** `ramb36_equiv` vs **2910** / **139** / **176** distributed RAM). Summary: [../results/t16_p16_bram_lutram_paired_replication.md](../results/t16_p16_bram_lutram_paired_replication.md). Sweep wall **3154** s on cloud VM; peak RSS **unverified**.
 
 ## Ten-seed fmax replication (near-crossover corners, ADR-097)
 
