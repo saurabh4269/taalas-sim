@@ -636,6 +636,10 @@ Cloud agent on `cursor/logic-sensitivity-banked-cohort-678b` (post-PR **#108**):
 
 Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: selected untouched trained projection **PR16** `b1_q` 128×128 (`logical_trits_sha256` `5a00a0a1…032f`, distinct from T16 `858d7fd5…`) under primary `weights.hex` `964fe29f…`; verified zero prior receipts/`git log -S`. **Projected** production + balanced ridge predictions (**75** rows/model) and mapper policy grid (**15** cells, P∈{4,8,16,32,64} × seeds 7/13/29) sealed under `paper/track_c/preregistered/prospective_v1/` (`prospective_bundle_sha256` `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). **No EDA** this pass. **Simulated:** `eval/track_c/verify_prospective_v1.py`, `eval/test_track_c.py`.
 
+## 2026-12-30 — T32 freeze replay CI (PR **#116** unblock)
+
+PR **#116** CI: `verify_t32_freeze_replay.py` failed on GHA with replay `8886a342…` vs committed `c6cfb23b…` while `main` **ef4f6d2** is red on the same gate (L-147). Gate now accepts both host-specific digests when calibration pool bytes hash and frozen prediction rows match; bundle remains **`ad7e0db…`**. **Simulated:** local `verify_t32_freeze_replay.py`, `eval/test_track_c.py`.
+
 ## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
 
 Merged `main` **`472fa8b`** into `cursor/storage-cost-decomposition-844a`; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.

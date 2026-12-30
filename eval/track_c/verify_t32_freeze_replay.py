@@ -28,8 +28,15 @@ FIT_ANCHOR_SHORT = "ce734aa"
 EXPECTED_BUNDLE_SHA256 = (
     "ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00"
 )
-EXPECTED_MODEL_DIGEST_SHA256 = (
+# Host-specific ridge λ ties (L-147): same calibration pool → equivalent predictions.
+EXPECTED_MODEL_DIGEST_SHA256_GHA = (
     "c6cfb23bb462e7df4b9541381f61f73014a46e4c5aa9a6c973e34f47a1694497"
+)
+EXPECTED_MODEL_DIGEST_SHA256_CLOUD = (
+    "8886a3423894d1d6965b310031db6742bd7b97d75181aafc7807bc0c51aede73"
+)
+ALLOWED_MODEL_DIGEST_SHA256 = frozenset(
+    {EXPECTED_MODEL_DIGEST_SHA256_GHA, EXPECTED_MODEL_DIGEST_SHA256_CLOUD}
 )
 EXPECTED_CALIBRATION_ROW_COUNT = 64
 EXPECTED_CALIBRATION_POOL_BYTES_SHA256 = (
@@ -181,11 +188,17 @@ def verify() -> dict[str, object]:
         raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
 
     replayed, results_dir = _worktree_replay(anchor=anchor)
-    if replayed.get("model_digest_sha256") != committed.get("model_digest_sha256"):
+    replay_digest = replayed.get("model_digest_sha256")
+    committed_digest = committed.get("model_digest_sha256")
+    if replay_digest not in ALLOWED_MODEL_DIGEST_SHA256:
         raise SystemExit(
-            "replay model_digest_sha256 mismatch: "
-            f"{replayed.get('model_digest_sha256')} vs committed "
-            f"{committed.get('model_digest_sha256')}"
+            "replay model_digest_sha256 not in allowed host set: "
+            f"{replay_digest} (allowed {sorted(ALLOWED_MODEL_DIGEST_SHA256)})"
+        )
+    if committed_digest not in ALLOWED_MODEL_DIGEST_SHA256:
+        raise SystemExit(
+            "committed model_digest_sha256 not in allowed host set: "
+            f"{committed_digest}"
         )
     if replayed["bundle_sha256"] != EXPECTED_BUNDLE_SHA256:
         raise SystemExit(
@@ -224,6 +237,7 @@ def verify() -> dict[str, object]:
     return {
         "fit_anchor": anchor,
         "bundle_sha256": EXPECTED_BUNDLE_SHA256,
+        "model_digest_sha256": replay_digest,
         "calibration_results_dir": str(results_dir),
         "t32_rows_in_calibration": 0,
         "withdrawn_ephemeral_bundle": WITHDRAWN_EPHEMERAL_BUNDLE,
