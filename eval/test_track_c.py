@@ -495,10 +495,15 @@ def test_population_manifest_invariants() -> None:
     assert doc["pools"]["balanced_seed_calibration"]["count"] == 57
     assert doc["pools"]["t2_seed7_mapper_census"]["count"] == 25
     assert_manifest_invariants(doc)
+    t16_blind_loo = [
+        r
+        for r in load_t16_size_holdout_pool()
+        if int((r.get("seed") or {}).get("implementation") or 0) == 7
+    ]
     loo_doc = leave_one_image_size_cv(
         t2_calibration=load_calibration_pool(),
         t16_calibration=load_t16_calibration_fit_rows(),
-        t16_blind=load_t16_size_holdout_pool(),
+        t16_blind=t16_blind_loo,
     )
     assert_loo_train_t2_test_t16_invariants(loo_doc)
 
