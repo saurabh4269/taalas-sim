@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (Track C **prospective_v1** phase-2 seed **13** receipts **25/30** in `sealed/prospective_v1/seed13/`, **ADR-112**; merged `main` **ef4f6d2**).**
+**Last updated: 2026-12-30 (Track C **prospective_v1** phase-2 seed **13** receipts **25/30**, **ADR-112**; merged `main` **c321a6a** incl. ADR-113 scorer, ADR-108).**
 
 ## Open issues
 
@@ -94,7 +94,7 @@ Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (s
 
 ## Track C prospective_v1 (phase 1 seal ADR-106; phase 2 EDA ADR-112)
 
-**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Phase **1**: predictions frozen under `paper/track_c/preregistered/prospective_v1/` (`verify_prospective_v1.py`, bundle `ecb0b0c2…`). Phase **2** (blind): openXC7 OOC `attempt_tag` `pr16_prospective_v1`, partition `holdout_content`, `CLK_NS=10`, driver `fpga/p_storage/run_prospective_v1_sweep.sh`.
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched** before phase-1 seal. Phase **1**: **projected** ridge/mapper artifacts under `paper/track_c/preregistered/prospective_v1/` (`verify_prospective_v1.py`, bundle `ecb0b0c2…`); phase-2 scorer **ADR-113** (`eval/score_prospective_v1.py`) when blind `results/` receipts exist — **not** run on receipt-only PRs. Phase **2** (blind EDA): openXC7 OOC `attempt_tag` `pr16_prospective_v1`, partition `holdout_content`, `CLK_NS=10`, driver `fpga/p_storage/run_prospective_v1_sweep.sh`.
 
 **Seed 13** partial grid: **25/30** measured_eda receipts in `sealed/prospective_v1/seed13/` — P∈{4,8,16,32} × six families plus **P64** `free`; **five** P64 SELECT_FAMILIES corners delegated to sibling agent. All **25** rows: `route_completed`, `resources.wire_overuse=0`, datapath + INIT gates, digest `5a00a0a1…032f`; `manifest_sha256` `d26efb9ba91e18055bd29006dd958a1db3873b405991c9f36e9b9dabe27cfce5`; `preregistered_manifest_sha256` `5d15413eaaa20cd60e2304ef9e1ba8c0a2f5e6c977aa413f46ddf811e9c6f1f4`. **No scoring** on receipt PRs. Seeds **7**/**29** and P64 families **pending**. Tool wall/RSS **unverified**.
 
@@ -113,6 +113,10 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## T16 P=16 paired BRAM vs LUTRAM replication (ten seeds, ADR-108)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys **0.72**, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=3 fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (ADR-097 seed set; skips existing seed **7** receipts on `main`). **Measured_eda** **20/20** `results/p_storage_P16_{bram,dist}_s{1,2,3,5,7,11,13,17,23,29}_t16_clean_v1.json`; `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` on every row; `wire_overuse=0`; **nextpnr-timed** fmax. Paired Δ (BRAM−LUTRAM): seed **7** **+5.57** MHz (198.29 vs 192.72); median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon two-sided **p=0.001953**; BRAM faster on all **10** seeds. `SLICE_LUTX` / FF / RAM primitives invariant across implementation seeds (**2049** / **139** / **1.0** `ramb36_equiv` vs **2910** / **139** / **176** distributed RAM). Summary: [../results/t16_p16_bram_lutram_paired_replication.md](../results/t16_p16_bram_lutram_paired_replication.md). Sweep wall **3154** s on cloud VM; peak RSS **unverified**.
 
 ## Ten-seed fmax replication (near-crossover corners, ADR-097)
 

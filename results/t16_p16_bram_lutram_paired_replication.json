@@ -1,0 +1,435 @@
+{
+  "schema": "paired_family_replication/1",
+  "label": "measured_eda",
+  "fmax_label": "nextpnr_timed",
+  "cohort": {
+    "image_id": "T16",
+    "attempt": "t16_clean_v1",
+    "read_parallelism_p": 16,
+    "partition": "holdout_size",
+    "families": {
+      "a": "bram",
+      "b": "dist",
+      "b_label": "LUTRAM"
+    }
+  },
+  "seeds_requested": [
+    1,
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    23,
+    29
+  ],
+  "seeds_missing": [],
+  "per_seed": [
+    {
+      "seed": 1,
+      "bram_fmax_mhz": 191.9,
+      "lutram_fmax_mhz": 182.95,
+      "delta_bram_minus_lutram_mhz": 8.95,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "72aea28e9d6c256e75b06c39130ed23084ec7085db9d9e9a1452a776cc1d399b",
+      "lutram_input_fp": "1e76f15b2940807eb52e253ea00b97d9c5edb476fc257cc47debfca689c61a09"
+    },
+    {
+      "seed": 2,
+      "bram_fmax_mhz": 208.9,
+      "lutram_fmax_mhz": 179.05,
+      "delta_bram_minus_lutram_mhz": 29.85,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "be235628c5e939a88f1b0ecec374b5606fb2f95caac1054bf03215982967aaa0",
+      "lutram_input_fp": "d48276006a08080ab6cc8c52f95da5c5d687e9e83692d157a045e3e489a1b846"
+    },
+    {
+      "seed": 3,
+      "bram_fmax_mhz": 209.69,
+      "lutram_fmax_mhz": 156.76,
+      "delta_bram_minus_lutram_mhz": 52.93,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "9a980fba9fe3a27304298bc73b30aa28e911e606a3a69c40e4eaf7af73df8aec",
+      "lutram_input_fp": "bb25556ed15c83c17724c704a2449c0aec716f443493323239dff29ef3ac77dc"
+    },
+    {
+      "seed": 5,
+      "bram_fmax_mhz": 198.81,
+      "lutram_fmax_mhz": 166.22,
+      "delta_bram_minus_lutram_mhz": 32.59,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "5162410ed1b030cba59ce30691bbcd9df0b9fac1e94c9689f0eb21c2e47daa8f",
+      "lutram_input_fp": "b29c4cab986e5fa9823493da689b66840e71628645c774bc1e4dfdaef7a37bba"
+    },
+    {
+      "seed": 7,
+      "bram_fmax_mhz": 198.29,
+      "lutram_fmax_mhz": 192.72,
+      "delta_bram_minus_lutram_mhz": 5.57,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "d45854e2ca8d807caa4e36475fb47db92d8ba39c65f5a267aef50e4dcd93a705",
+      "lutram_input_fp": "e50be387b8de5306fdff52101ae58acfbe79be9af7b2efcd42b41de991b67046"
+    },
+    {
+      "seed": 11,
+      "bram_fmax_mhz": 210.26,
+      "lutram_fmax_mhz": 162.31,
+      "delta_bram_minus_lutram_mhz": 47.95,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "2690e95491e7ccec582fc1328c7bcbb448c6f6ec820f929dd4d23471765fead8",
+      "lutram_input_fp": "e0079e09d0af1a178fa37decef94ac3b5c6243f8d195bd246ebae9d11002f918"
+    },
+    {
+      "seed": 13,
+      "bram_fmax_mhz": 206.87,
+      "lutram_fmax_mhz": 184.91,
+      "delta_bram_minus_lutram_mhz": 21.96,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "7ce901eb97ece4dc9924c6e69d5a2d8aeca1854e0983b059e9b6b2d7d57ff903",
+      "lutram_input_fp": "7426995f9465eba0af3e20999bc73ba128d9c689c040b66febecacf5d3eeea8e"
+    },
+    {
+      "seed": 17,
+      "bram_fmax_mhz": 219.3,
+      "lutram_fmax_mhz": 171.44,
+      "delta_bram_minus_lutram_mhz": 47.86,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "742efe3c95a22b173531a04c237e70364075dc99b8408373e93380fe40dc5b51",
+      "lutram_input_fp": "271ab7f4e30a8f1a8d1eb699b886005e5f2f2c089e096f92fa004ea46c439e25"
+    },
+    {
+      "seed": 23,
+      "bram_fmax_mhz": 201.49,
+      "lutram_fmax_mhz": 184.33,
+      "delta_bram_minus_lutram_mhz": 17.16,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "7c5f867548a2e55bb20f19404495ac77003ae759b6f6fbbed3d991d857e70f58",
+      "lutram_input_fp": "e1e0886074cc7f1e8522b4152894351566b6d655817822d401c47da6d4f81c02"
+    },
+    {
+      "seed": 29,
+      "bram_fmax_mhz": 224.11,
+      "lutram_fmax_mhz": 187.16,
+      "delta_bram_minus_lutram_mhz": 36.95,
+      "bram_resources": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0,
+        "distributed_ram_cells": null,
+        "wire_overuse": 0
+      },
+      "lutram_resources": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "ramb36_equiv": null,
+        "distributed_ram_cells": 176,
+        "wire_overuse": 0
+      },
+      "bram_input_fp": "b3c9057a8f9b1bac8107a7102d598ee2d0188ef2a83791b0777ac45f8b1cf937",
+      "lutram_input_fp": "03675cee6bb16c907469b55e385303c89b9671b8353bcd9cd5966decee9caf95"
+    }
+  ],
+  "n_paired": 10,
+  "delta_bram_minus_lutram_mhz": {
+    "per_seed": [
+      8.95,
+      29.85,
+      52.93,
+      32.59,
+      5.57,
+      47.95,
+      21.96,
+      47.86,
+      17.16,
+      36.95
+    ],
+    "median": 31.22,
+    "mean": 30.177,
+    "min": 5.57,
+    "max": 52.93
+  },
+  "wilcoxon_signed_rank": {
+    "n_nonzero": 10,
+    "w_statistic": 55.0,
+    "p_value_two_sided": 0.001953
+  },
+  "bootstrap_median_ci": {
+    "median_mhz": 31.22,
+    "ci_low_mhz": 15.455,
+    "ci_high_mhz": 47.86,
+    "n_bootstrap": 10000
+  },
+  "resources_per_seed": [
+    {
+      "seed": 1,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 2,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 3,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 5,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 7,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 11,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 13,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 17,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 23,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    },
+    {
+      "seed": 29,
+      "bram": {
+        "slice_lutx": 2049,
+        "slice_ff": 139,
+        "ramb36_equiv": 1.0
+      },
+      "lutram": {
+        "slice_lutx": 2910,
+        "slice_ff": 139,
+        "distributed_ram_cells": 176
+      }
+    }
+  ],
+  "seed7_main_verification": {
+    "seed": 7,
+    "styles": {
+      "bram": {
+        "present": true,
+        "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+        "configuration_sha256": "40bdd7bb60b566bff5c7c5c74fac374f370aea1740d26d3fc504352adfcc6b24",
+        "image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+        "input_fingerprint": "d45854e2ca8d807caa4e36475fb47db92d8ba39c65f5a267aef50e4dcd93a705",
+        "routed_fmax_mhz": 198.29
+      },
+      "dist": {
+        "present": true,
+        "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+        "configuration_sha256": "d9e20645e47519b72204db3601424de1cf6700fe26287c68323cd222d83a5a5f",
+        "image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+        "input_fingerprint": "e50be387b8de5306fdff52101ae58acfbe79be9af7b2efcd42b41de991b67046",
+        "routed_fmax_mhz": 192.72
+      }
+    },
+    "logical_trits_consistent": true
+  }
+}
