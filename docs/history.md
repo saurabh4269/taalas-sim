@@ -611,3 +611,7 @@ After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze J
 ## 2026-12-29 — Merge `main` **#101** into Nexys fallback PR **#88**
 
 Cloud agent merged `origin/main` **`90bc9c7`** (ADR-101 T32 unseal/replay) into `cursor/nexys-fallback-board-evidence-99fd`; union `docs/status.md` last-updated line. BRAM checker nextpnr left running on VM. **Simulated:** `eval/test_nexys_fallback.py`.
+
+## 2026-12-30 — Codex review actions #7, #13 (related work), #14 (anonymity)
+
+Cloud agent on `cursor/codex-review-actions-d273`: reframed `paper/track_c/main.tex` as characterization (title, abstract, intro, protocol-deviation table, retrospective/replay-verified holdout language, FCCM AI acknowledgment in ANON builds); related work + `paper/refs.bib` (Tessier TCAD 2007, Kroes GECCO 2020, Petrica arXiv:2011.07317, rule4ml, AMD UG474/UG953/DS180); manifest-based `tools/make_anon_mirror.sh`, `scrub_anon_mirror.sh`, stronger `check_track_c_anon_pdf.sh`, `eval/test_anon_tools.py` (ADR-102). **Simulated:** `eval/test_anon_tools.py` on cloud VM; Track~C PDF/CI **unverified** until PR CI.

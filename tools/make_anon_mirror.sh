@@ -1,51 +1,61 @@
 #!/usr/bin/env bash
-# Export an anonymised source mirror (no git history) for external review or HotCRP upload prep.
+# Export an anonymised allowlisted source mirror (no git history) for external review.
 # Usage: tools/make_anon_mirror.sh [DEST_DIR]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${1:-${ROOT}/../taalas-sim-anon-mirror}"
+MANIFEST="${ROOT}/tools/anon_mirror_manifest.txt"
 
 if [[ -e "$DEST" ]]; then
   echo "refusing to overwrite existing destination: $DEST" >&2
   exit 1
 fi
 
+if [[ ! -f "$MANIFEST" ]]; then
+  echo "missing manifest: $MANIFEST" >&2
+  exit 1
+fi
+
 mkdir -p "$DEST"
 
-# Content tree without VCS, build junk, secrets, or box logs.
-rsync -a \
-  --exclude '.git/' \
-  --exclude '.venv/' \
-  --exclude 'runs/' \
-  --exclude 'logs/' \
-  --exclude 'env/openxc7.sh' \
-  --exclude '**/*.log' \
-  --exclude 'paper/track_c/main.pdf' \
-  --exclude 'paper/track_c/main_anon.pdf' \
-  --exclude 'paper/main_anon.pdf' \
-  "$ROOT/" "$DEST/"
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line="${line%%#*}"
+  line="$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+  [[ -z "$line" ]] && continue
+  src="${ROOT}/${line}"
+  if [[ ! -e "$src" ]]; then
+    echo "manifest entry missing from checkout: $line" >&2
+    exit 1
+  fi
+  dest_parent="$(dirname "$DEST/$line")"
+  mkdir -p "$dest_parent"
+  if [[ -d "$src" ]]; then
+    rsync -a \
+      --exclude '.git/' \
+      --exclude '*.pdf' \
+      --exclude '__pycache__/' \
+      --exclude '*.pyc' \
+      "$src/" "$DEST/$line/"
+  else
+    rsync -a "$src" "$DEST/$line"
+  fi
+done < "$MANIFEST"
 
-# Scrub host paths and identity strings from committed JSON receipts (best-effort).
-find "$DEST/results" -name '*.json' -type f 2>/dev/null | while read -r f; do
-  sed -i \
-    -e 's#/home/[^/"]*#[REDACTED_HOME]#g' \
-    -e 's#/workspace/[^/"]*#[REDACTED_WORKSPACE]#g' \
-    -e 's#https://github.com/[^/]*/taalas-sim#[REDACTED_REPO]#g' \
-    -e 's/saurabh4269/[REDACTED_USER]/gi' \
-    -e 's/saurabh/[REDACTED]/gi' \
-    -e 's/gupta/[REDACTED]/gi' \
-    -e 's/iitb/[REDACTED]/gi' \
-    "$f" 2>/dev/null || true
-done
+# Never ship VCS metadata even if a manifest path is mis-edited.
+find "$DEST" -name '.git' -prune -exec rm -rf {} + 2>/dev/null || true
 
-# Drop AI / machine identity from README-style paths if mirrored.
-find "$DEST" -type f \( -name '*.md' -o -name '*.tex' -o -name '*.sh' \) \
-  -print0 2>/dev/null | xargs -0 -r sed -i \
-    -e 's#/home/[^ ]*#[REDACTED_HOME]#g' \
-    -e 's#/workspace/[^ ]*#[REDACTED_WORKSPACE]#g' \
-    -e 's#https://github.com/saurabh4269/taalas-sim#[REDACTED_REPO]#g' \
-    2>/dev/null || true
+bash "${ROOT}/tools/scrub_anon_mirror.sh" "$DEST"
+
+cat >"$DEST/README_ANON_MIRROR.txt" <<'EOF'
+Anonymised allowlisted export (no git history).
+
+This tree is intentionally incomplete for EDA replay: T32 freeze verification uses
+git worktrees at the fit anchor inside a full repository checkout.
+
+Rebuild the anonymised PDF from a complete checkout with receipts:
+  make track-c-pipeline && make -C paper/track_c anon
+  bash tools/check_track_c_anon_pdf.sh paper/track_c/main_anon.pdf
+EOF
 
 printf 'Anonymised mirror written to: %s\n' "$DEST"
-printf 'Rebuild anonymised PDF from mirror: make track-c-pipeline && make -C paper/track_c anon\n'
