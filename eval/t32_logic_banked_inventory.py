@@ -14,7 +14,7 @@ ATTEMPT = "t32_logic_banked_v1"
 
 def inventory(results_dir: Path | None = None) -> dict:
     results_dir = results_dir or (ROOT / "results")
-    paths = sorted(results_dir.glob(f"p_storage_P*_*_{ATTEMPT}.json"))
+    paths = sorted(results_dir.glob(f"p_storage_P*_logic_inferred_*_{ATTEMPT}.json"))
     rows: list[dict] = []
     for path in paths:
         doc = json.loads(path.read_text())

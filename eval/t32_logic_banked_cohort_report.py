@@ -15,7 +15,10 @@ SEALED_ATTEMPT = "t32_clean_v1"
 
 
 def _load_attempt(attempt: str, *, results_dir: Path) -> list[dict]:
-    paths = sorted(results_dir.glob(f"p_storage_P*_*_{attempt}.json"))
+    if attempt == BANKED_ATTEMPT:
+        paths = sorted(results_dir.glob(f"p_storage_P*_logic_inferred_*_{attempt}.json"))
+    else:
+        paths = sorted(results_dir.glob(f"p_storage_P*_*_{attempt}.json"))
     sealed = ROOT / "sealed" / "t32_clean_v1"
     if attempt == SEALED_ATTEMPT and sealed.is_dir():
         paths.extend(sorted(sealed.glob("seed*/p_storage_P*_*_t32_clean_v1.json")))
@@ -71,8 +74,9 @@ def summarize_cohort(rows: list[dict], label: str) -> dict:
             "datapath_pruned": sum(
                 1
                 for r in group
-                if (r.get("datapath_gate_status") or "").lower() == "datapath_pruned"
-                or r.get("fit_rejection_reason") == "datapath_pruned"
+                if r.get("failure_class") == "datapath_pruned"
+                or not r.get("resources", {}).get("datapath_gate_ok", True)
+                and not r.get("route_completed")
             ),
             "fmax_mhz_min": min(fmaxs) if fmaxs else None,
             "fmax_mhz_max": max(fmaxs) if fmaxs else None,
