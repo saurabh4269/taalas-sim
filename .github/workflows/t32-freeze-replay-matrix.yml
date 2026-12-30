@@ -1,0 +1,64 @@
+name: t32-freeze-replay-matrix
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+    paths:
+      - eval/track_c/verify_t32_freeze_replay.py
+      - eval/track_c/t32_replay_probe.py
+      - eval/track_c/t32_replay_fingerprint.py
+      - requirements.txt
+      - .github/workflows/t32-freeze-replay-matrix.yml
+      - .github/workflows/ci.yml
+  pull_request:
+    paths:
+      - eval/track_c/verify_t32_freeze_replay.py
+      - eval/track_c/t32_replay_probe.py
+      - eval/track_c/t32_replay_fingerprint.py
+      - requirements.txt
+      - .github/workflows/t32-freeze-replay-matrix.yml
+      - .github/workflows/ci.yml
+  workflow_dispatch:
+
+jobs:
+  replay-shard:
+    name: replay shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    container: python:3.12-bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Git for ce734aa worktree
+        run: apt-get update && apt-get install -y --no-install-recommends git
+      - name: Python deps
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+      - name: T32 freeze replay gate + CPU probe
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          PYTHONHASHSEED: "0"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          VECLIB_MAXIMUM_THREADS: "1"
+          NUMEXPR_NUM_THREADS: "1"
+          BLIS_NUM_THREADS: "1"
+          OMP_MAX_ACTIVE_LEVELS: "1"
+          OMP_DYNAMIC: "FALSE"
+          MKL_DYNAMIC: "FALSE"
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          taskset -c 0 .venv/bin/python eval/track_c/t32_replay_probe.py > "t32_replay_probe_${{ matrix.shard }}.json"
+          taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: t32-replay-probe-shard-${{ matrix.shard }}
+          path: t32_replay_probe_${{ matrix.shard }}.json
+          retention-days: 14

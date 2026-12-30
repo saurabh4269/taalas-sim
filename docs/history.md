@@ -636,6 +636,10 @@ Cloud agent on `cursor/score-prospective-v1-14ae` from `main` `472fa8b`: added `
 
 Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: selected untouched trained projection **PR16** `b1_q` 128×128 (`logical_trits_sha256` `5a00a0a1…032f`, distinct from T16 `858d7fd5…`) under primary `weights.hex` `964fe29f…`; verified zero prior receipts/`git log -S`. **Projected** production + balanced ridge predictions (**75** rows/model) and mapper policy grid (**15** cells, P∈{4,8,16,32,64} × seeds 7/13/29) sealed under `paper/track_c/preregistered/prospective_v1/` (`prospective_bundle_sha256` `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). **No EDA** this pass. **Simulated:** `eval/track_c/verify_prospective_v1.py`, `eval/test_track_c.py`.
 
+## 2026-12-30 — T32 replay: bookworm container + 20-shard matrix (ADR-108)
+
+Cloud agent: reverted **#114** relaxation (**#118** on `main`); kept strict replayed `bundle_sha256` **ad7e0db…** + `model_digest_sha256` **c6cfb23b…** checks. Evidence: bare GHA runners yield stable alternate fingerprint **8886a342…** (and **bb144832…** holdout hash on some shards) with ~1e-12 float drift vs committed cells. CI mitigation: dedicated `t32-freeze-replay` job and **20**-shard matrix inside `python:3.12-bookworm`, `numpy==2.6.0`, single-thread BLAS, `t32_replay_probe.py` CPU artifacts. **Simulated:** `eval/test_track_c.py` (gate may fail off-container on cloud VM).
+
 ## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
 
 Merged `main` **`472fa8b`** into `cursor/storage-cost-decomposition-844a`; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.

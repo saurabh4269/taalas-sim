@@ -6,7 +6,39 @@ on:
   pull_request:
 
 jobs:
+  t32-freeze-replay:
+    runs-on: ubuntu-latest
+    container: python:3.12-bookworm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Git for ce734aa worktree
+        run: apt-get update && apt-get install -y --no-install-recommends git
+      - name: Python deps
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+      - name: T32 freeze replay gate
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          PYTHONHASHSEED: "0"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          VECLIB_MAXIMUM_THREADS: "1"
+          NUMEXPR_NUM_THREADS: "1"
+          BLIS_NUM_THREADS: "1"
+          OMP_MAX_ACTIVE_LEVELS: "1"
+          OMP_DYNAMIC: "FALSE"
+          MKL_DYNAMIC: "FALSE"
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+
   test:
+    needs: t32-freeze-replay
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,19 +53,6 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt
-      - name: T32 freeze replay gate
-        env:
-          PYTHONPATH: ${{ github.workspace }}
-          OMP_NUM_THREADS: "1"
-          OPENBLAS_NUM_THREADS: "1"
-          MKL_NUM_THREADS: "1"
-          VECLIB_MAXIMUM_THREADS: "1"
-          NUMEXPR_NUM_THREADS: "1"
-          BLIS_NUM_THREADS: "1"
-          OMP_MAX_ACTIVE_LEVELS: "1"
-          OMP_DYNAMIC: "FALSE"
-          MKL_DYNAMIC: "FALSE"
-        run: taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
       - name: Prospective v1 seal gate
         env:
           PYTHONPATH: ${{ github.workspace }}

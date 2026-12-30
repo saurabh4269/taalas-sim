@@ -5,8 +5,9 @@ CI gate: committed freeze must match deterministic regeneration from multi_image
 calibration on results/ at fit anchor ce734aa using eval code at that commit. Blinding is replay-based,
 not timestamped preregistration (freeze commit post-dates sealed receipts on main).
 
-Requires single-thread BLAS: the subprocess overwrites OMP/OpenBLAS/MKL thread env to 1.
-Do not add retry-until-pass; nondeterminism under threading is a hard failure (ADR-107, L-147).
+Requires single-thread BLAS. CI runs this gate inside the bookworm container contract
+(ADR-108) so OpenBLAS/NumPy match the host that produced ``c6cfb23b…`` / ``ad7e0db…``.
+Do not add retry-until-pass.
 """
 
 from __future__ import annotations
@@ -76,11 +77,18 @@ def _single_thread_blas_env() -> dict[str, str]:
     return env
 
 
+def deterministic_replay_env() -> dict[str, str]:
+    """Environment for ce734aa worktree replay (single-thread BLAS, stable hash seed)."""
+    env = _single_thread_blas_env()
+    env["PYTHONHASHSEED"] = "0"
+    return env
+
+
 def _subprocess_env(worktree: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     # eval + fpga must both resolve inside the fit-anchor worktree.
     env["PYTHONPATH"] = str(worktree)
-    env.update(_single_thread_blas_env())
+    env.update(deterministic_replay_env())
     return env
 
 
@@ -116,7 +124,7 @@ def _worktree_replay(*, anchor: str) -> tuple[dict, Path]:
         env = _subprocess_env(worktree)
         script = f"""
 import os
-for _k, _v in {repr(_single_thread_blas_env())}.items():
+for _k, _v in {repr(deterministic_replay_env())}.items():
     os.environ[_k] = _v
 import hashlib
 import json

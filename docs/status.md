@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (ADR-113 prospective_v1 phase-2 scorer; **ADR-107** mechanism layer on `main`; ADR-106 seal at `3d6c1c3`; T32 replay single-thread BLAS).**
+**Last updated: 2026-12-30 (**ADR-108** T32 replay strict gate in bookworm container + 20-shard matrix; **#118** on `main`; ADR-113 prospective_v1 scorer; **ADR-107** mechanism).**
 
 ## Open issues
 
