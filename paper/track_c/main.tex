@@ -267,7 +267,7 @@ the same $P$---an honest trade-off, not a universal ``LUT storage never wins'' l
 
 \textbf{Scope.}
 The $\mathrm{DF}_{\max}$ argmin on seed~7 T2 receipts is a \emph{descriptive} census
-(Table~\ref{tab:mapper}, Fig.~\ref{fig:track-c-crossover}).
+(Table~\ref{tab:mapper}, Fig.~\ref{fig:track-c-frontiers}).
 It does \textbf{not} imply that deploying the calibrated mapper beats fixed BRAM on blind
 holdout under modeled congestion and timing floors (\S\ref{sec:tournament}).
 
@@ -299,6 +299,13 @@ register to \texttt{u\_unit.u\_mac} (measured\_eda
 \texttt{critical\_path\_breakdown} in receipts).
 What remains absent is only surrounding chip logic (softmax, collectives, UART shell);
 that gap is separate from treating the OOC point as ``weights without MAC.''
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig1_matched_datapath.png}
+\caption{Matched out-of-context envelope: only the weight realization varies; streaming MAC semantics and 100\,MHz measured OOC clock cohort are fixed (architectural schematic, not measured).}
+\label{fig:track-c-datapath}
+\end{figure}
 
 \subsection{Reproducibility}
 % evidence-label: measured
@@ -343,8 +350,8 @@ $[1.556,1.590]$) on the frozen training recipe---supporting that T2/T16 images a
 synthetic random trits.
 
 \subsection{Pending implementation work}
-\todo{Replicate \texttt{t2\_clean\_v1} at implementation seeds 13 and 29 (PILOT7 template: \texttt{fpga/p\_storage/run\_t2\_clean\_v1\_sweep.sh}).}
 \todo{Complete integrated Nexys \texttt{chip\_top\_fpga} openXC7 route and bitstream smoke (\texttt{results/nexys\_bringup\_openxc7.json} is pre-route partial).}
+\todo{Insert ADR-107 T16 BRAM vs LUTRAM paired-replication statistics once the open PR merges (measured\_eda receipts pending on \texttt{main}).}
 
 \section{Results}
 % evidence-label: measured
@@ -376,12 +383,14 @@ change the $\mathrm{DF}_{\max}$ ranking on measured receipts.
 Modeled BRAM/SLICEM reservation sweeps (Table~\ref{tab:reservation}) re-run the same
 $\mathrm{DF}_{\max}$ argmin on \emph{projected} occupancy caps; they do not constitute
 incremental place-and-route under floorplan reservations.
+Fig.~\ref{fig:track-c-frontiers} overlays routed LUT occupancy vs.\ nextpnr-timed $f_{\max}$
+on T2, T16, and T32 seed~7 snapshots (measured\_eda).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_crossover_regime.png}
-\caption{Descriptive $\mathrm{DF}_{\max}$ minimum per width on T2 seed~7. measured\_eda. BRAM at all $P$; no crossover.}
-\label{fig:track-c-crossover}
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig2_resource_frontiers.png}
+\caption{Routed resource--timing frontiers per image at implementation seed~7 (measured\_eda nextpnr-timed $f_{\max}$; not board-measured). On T2, BRAM minimises descriptive $\mathrm{DF}_{\max}$ at every $P$ with no baseline crossover.}
+\label{fig:track-c-frontiers}
 \end{figure}
 
 \begin{table}[t]
@@ -430,6 +439,8 @@ fixed BRAM under this objective; ties are not wins.
 \end{table}
 
 \subsection{Blind holdout MAE}
+Fig.~\ref{fig:track-c-pred-errors} summarises blind $f_{\max}$ MAE by family on T2, T16, and
+T32 holdouts (measured\_eda observations; projected model errors).
 \begin{table}[t]
 \centering
 \caption{Blind width holdout: mean absolute error of ridge predictions vs.\ routed
@@ -498,10 +509,36 @@ structural prior on T2 width holdout; fmax MAE remains sensitive to placement se
 
 \input{../sections/logic_exclusion_and_equiv.tex}
 
+\subsection{Matched BRAM vs LUTRAM paired replication}
+% evidence-label: measured
+\label{sec:paired-bram-lutram}
+On PILOT7 \texttt{pilot7\_clean\_v1} at $P{=}8$ we hold weight inputs fixed and
+re-implement only BRAM vs distributed RAM (\texttt{dist}) across implementation seeds
+$\{1,2,3,5,7,11,13,17,23,29\}$ (measured\_eda, nextpnr-timed).
+All \textbf{20} measured arms routed with \texttt{wire\_overuse=0}.
+Reported medians (measured\_eda): BRAM \textbf{220.80}\,MHz vs LUTRAM \textbf{231.14}\,MHz; paired
+$\Delta$ (LUTRAM$-$BRAM) \textbf{+6.88}\,MHz (bootstrap 95\% CI \textbf{[$-1.80$, $+24.93$]}\,MHz; measured);
+Wilcoxon two-sided $p{\approx}0.074$; LUTRAM faster on \textbf{7/10} seeds (measured).
+Median routed $\mathrm{SLICE\_LUTX}$ \textbf{1101} (BRAM) vs \textbf{1210} (LUTRAM; measured);
+median RAMB36-equivalent \textbf{0.5} vs \textbf{24} distributed RAM cells (measured).
+Fig.~\ref{fig:track-c-paired-seeds} panel~(a) plots the paired trajectories; panel~(b) contrasts
+three-seed spread at the same corner.
+
+\subsection{Prospective content holdout (phase 1)}
+% evidence-label: projected
+\label{sec:prospective-v1}
+Train image \textbf{PR16} (\texttt{b1\_q}, $128{\times}128$, distinct coefficients from T16
+\texttt{b0\_q}) had zero committed receipts before phase~1 sealing.
+Ridge predictions and mapper policy picks for $P\in\{4,8,16,32,64\}$ and seeds 7/13/29 were
+frozen under \texttt{paper/track\_c/preregistered/prospective\_v1/} at git
+\texttt{3d6c1c3} (bundle \texttt{ecb0b0c2…}; \textbf{projected} only).
+\textbf{Phase~2} openXC7 scoring against measured receipts is \emph{pending}; we report no MAE
+or tournament outcome for PR16 in this manuscript.
+
 \subsection{PILOT7 implementation seed variance}
 % evidence-label: measured
 \label{sec:seedvar}
-Fig.~\ref{fig:track-c-seed} and Table~\ref{tab:seedvar} summarise PILOT7
+Fig.~\ref{fig:track-c-paired-seeds} and Table~\ref{tab:seedvar} summarise PILOT7
 \texttt{pilot7\_clean\_v1} replications at seeds $\{7,13,29\}$ for
 $P\in\{8,16,32\}$ (measured\_eda nextpnr-timed).
 Resource columns are identical across seeds 13 and 29 for committed receipts; only
@@ -522,16 +559,17 @@ $P$, so OOC fmax rankings are seed-fragile even when logic counts match.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.95\linewidth]{generated/figures/track_c_lut_vs_p.png}
-\caption{OOC LUT utilization vs.\ parallelism. measured\_eda receipts.}
-\label{fig:track-c-lut}
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig3_paired_seed_timing.png}
+\caption{Implementation-seed timing (measured\_eda): (a)~matched PILOT7 $P{=}8$ BRAM vs LUTRAM ten-seed pairs;
+(b)~three-seed min/mean/max at $P{=}8$ (nextpnr-timed; not board-measured).}
+\label{fig:track-c-paired-seeds}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_seed_fmax_variance.png}
-\caption{PILOT7 fmax seed variance at three widths. measured\_eda nextpnr-timed.}
-\label{fig:track-c-seed}
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig4_prediction_errors.png}
+\caption{Blind holdout fmax mean absolute error by storage family (measured\_eda observations vs.\ projected ridge or frozen T32 replay).}
+\label{fig:track-c-pred-errors}
 \end{figure}
 
 \begin{table}[t]
@@ -556,8 +594,9 @@ across implementation seeds $\{1,2,3,5,7,11,13,17,23,29\}$ (measured\_eda nextpn
 Table~\ref{tab:seed10} reports measured min/median/max and IQR per corner.
 Measured\_eda PILOT7 $P{=}8$ BRAM nextpnr-timed spans \textbf{173.4--243.4}~MHz with median
 \textbf{220.8}~MHz (measured\_eda) on that \emph{single} corner---substantial placement variance, but the table
-does not replicate every family at a matched ten-seed configuration and therefore does not
-estimate ten-seed winner stability beyond these five selected corners (measured\_eda).
+does not replicate every family at a matched ten-seed configuration; matched BRAM vs LUTRAM
+pairs at PILOT7 $P{=}8$ (\S\ref{sec:paired-bram-lutram}) and pending T16 $P{=}16$ work
+address part of that gap (measured\_eda).
 
 \begin{table}[t]
 \centering
@@ -597,13 +636,6 @@ non-anonymous builds only).
 \section{Related work}
 % evidence-label: published
 \input{../sections/fccm_related_work}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_t2_seed_fmax_variance.png}
-\caption{Routed fmax seed variance on the T2 measured\_eda cohort (attempt \texttt{t2\_clean\_v1}; nextpnr-timed) for implementation seeds 7, 13, and 29 and $P$ from 4 to 64.}
-\label{fig:track-c-t2-seed}
-\end{figure}
 
 \input{generated/table_seed_variance_t2.tex}
 

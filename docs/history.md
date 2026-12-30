@@ -635,3 +635,7 @@ Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: select
 ## 2026-12-30 — PR #107 second merge `main` (post-#108–#110)
 
 Merged latest `origin/main` into `cursor/prospective-v1-phase1-81b1`; docs conflicts in `status.md`, `history.md`, `logic_exclusion_and_equiv.tex` (`decisions.md` auto-merged). Prospective seal renumbered **ADR-106** (main **ADR-105** LOGIC follow-up). `paper/track_c/preregistered/prospective_v1/` bytes unchanged vs `3d6c1c3`.
+
+## 2026-12-30 — FCCM paper: merged results + consolidated figures (Codex #12)
+
+Cloud agent on `cursor/fccm-paper-results-figures-036d`: folded LOGIC O-01 / equiv tables (§ via `logic_exclusion_and_equiv.tex`), PILOT7 P=8 BRAM–LUTRAM paired stats (ADR-104), prospective_v1 phase-1 seal (ADR-106, scoring pending), and T16 P=16 paired **TODO** (ADR-107 open PR #111) into `paper/track_c/main.tex`. Replaced four manuscript figures with script-generated bundle (`track_c_fig{1..4}_*.png` from `eval/track_c/figures.py`); dropped standalone crossover/LUT/seed-variance/T2-seed figures from `main.tex`. **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`.

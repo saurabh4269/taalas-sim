@@ -131,14 +131,8 @@ def run_all(
         out_dir=out_dir,
         regime_doc=regime_doc,
     )
-    fig_paths = render_publication_bundle(
-        cal,
-        policy_pool,
-        out_dir=out_dir / "figures",
-        regime_doc=regime_doc,
-    )
-    seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
-    t2_seed_paths = write_t2_seed_variance_outputs(t2_rep, out_dir=out_dir)
+    seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir, emit_figure=False)
+    t2_seed_paths = write_t2_seed_variance_outputs(t2_rep, out_dir=out_dir, emit_figure=False)
     tournament_report = run_tournament(
         results_dir=results_dir,
         out_dir=out_dir,
@@ -221,6 +215,19 @@ def run_all(
             ),
         }
 
+    fig_paths = render_publication_bundle(
+        cal,
+        policy_pool,
+        out_dir=out_dir / "figures",
+        regime_doc=regime_doc,
+        t16_holdout=t16_hold,
+        t32_sealed=t32_sealed_all,
+        pilot7_replication=pilot7_rep,
+        blind_report=blind_report,
+        t16_blind_report=t16_blind_report,
+        t32_blind_report=t32_blind_report,
+    )
+
     seed10_report: dict[str, Any] | None = None
     try:
         seed10_report = build_report(default_seed10_corners())
@@ -284,8 +291,8 @@ def run_all(
             "model_full_v2": _rel(model_full_path) if model_full_path.is_file() else None,
             "tables": {k: _rel(v) for k, v in table_paths.items()},
             "supplemental": {k: _rel(v) for k, v in supplemental_paths.items()},
-            "figures": [_rel(p) for p in fig_paths]
-            + [_rel(seed_paths["figure"]), _rel(t2_seed_paths["figure"])],
+            "figures": [_rel(p) for p in fig_paths],
+            "seed_variance_json": [_rel(seed_paths["json"]), _rel(t2_seed_paths["json"])],
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
         },
     }

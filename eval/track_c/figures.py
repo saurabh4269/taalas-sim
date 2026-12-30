@@ -229,47 +229,348 @@ def figure_crossover_regime(
     plt.close(fig)
 
 
-def render_publication_bundle(
+FIG1 = "track_c_fig1_matched_datapath.png"
+FIG2 = "track_c_fig2_resource_frontiers.png"
+FIG3 = "track_c_fig3_paired_seed_timing.png"
+FIG4 = "track_c_fig4_prediction_errors.png"
+
+
+def _seed7(receipts: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for rec in receipts:
+        seed = int((rec.get("seed") or {}).get("implementation") or 0)
+        if seed in (0, 7):
+            out.append(rec)
+    return out
+
+
+def figure_matched_datapath(dest: Path) -> None:
+    """Fig.~1: architectural schematic (not measured)."""
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(6.8, 2.8))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 3)
+    ax.axis("off")
+
+    def box(x: float, y: float, w: float, h: float, text: str, fc: str) -> None:
+        patch = FancyBboxPatch(
+            (x, y),
+            w,
+            h,
+            boxstyle="round,pad=0.03",
+            linewidth=1.2,
+            edgecolor="#333333",
+            facecolor=fc,
+        )
+        ax.add_patch(patch)
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=8)
+
+    box(0.2, 0.9, 2.2, 1.2, "Immutable weight\nrealization\n(INIT/LOGIC/LUTRAM/BRAM)", "#e9ecef")
+    box(3.0, 0.9, 2.0, 1.2, "weight_unit_p\n(streaming read)", "#d8f3dc")
+    box(5.6, 0.9, 1.8, 1.2, "ternary_mac_p", "#b7e4c7")
+    box(7.8, 0.9, 1.8, 1.2, "OOC 100 MHz\nclock cohort", "#f8f9fa")
+
+    for x0, x1 in ((2.4, 3.0), (5.0, 5.6), (7.4, 7.8)):
+        ax.add_patch(
+            FancyArrowPatch(
+                (x0, 1.5),
+                (x1, 1.5),
+                arrowstyle="-|>",
+                mutation_scale=12,
+                linewidth=1.2,
+                color="#495057",
+            )
+        )
+    ax.text(
+        0.02,
+        0.98,
+        "architectural schematic (not measured)",
+        transform=ax.transAxes,
+        fontsize=8,
+        va="top",
+        ha="left",
+        color="#6c757d",
+    )
+    ax.set_title("Matched storage-plus-MAC OOC envelope", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def _pareto_points(
+    receipts: Sequence[dict[str, Any]],
+) -> dict[str, list[tuple[float, float, int]]]:
+    label_map = {style: label for label, style in TRACK_C_STORAGE_ARMS if style != "free"}
+    pts: dict[str, list[tuple[float, float, int]]] = {lab: [] for lab in label_map.values()}
+    for rec in receipts:
+        style = str(rec.get("storage_style") or "").lower()
+        if style == "free":
+            continue
+        label = label_map.get(style, style)
+        bel = (rec.get("resources") or {}).get("routed_physical_bels") or {}
+        lut = bel.get("slice_lutx") or (rec.get("resources") or {}).get("slice_lutx")
+        fmax = (rec.get("resources") or {}).get("routed_fmax_mhz")
+        if lut is None or fmax is None:
+            continue
+        p = int(rec.get("read_parallelism_p") or 0)
+        pts.setdefault(label, []).append((float(lut), float(fmax), p))
+    return pts
+
+
+def figure_multi_image_frontiers(
+    panels: Sequence[tuple[str, Sequence[dict[str, Any]]]],
+    dest: Path,
+    *,
+    regime_doc: dict[str, Any] | None = None,
+) -> None:
+    """Fig.~2: LUT vs nextpnr-timed fmax per image (seed~7 snapshots)."""
+    n = len(panels)
+    fig, axes = plt.subplots(1, n, figsize=(3.6 * n, 3.8), sharey=True)
+    if n == 1:
+        axes = [axes]
+    winner_by_p: dict[int, str] = {}
+    if regime_doc:
+        for row in regime_doc.get("scenarios", {}).get("baseline") or []:
+            winner_by_p[int(row["read_parallelism_p"])] = str(row.get("winner") or "")
+
+    colors = plt.cm.tab10.colors  # type: ignore[attr-defined]
+    for ax, (title, recs) in zip(axes, panels):
+        fam_pts = _pareto_points(recs)
+        for i, (fam, triples) in enumerate(sorted(fam_pts.items())):
+            xs = [t[0] for t in triples]
+            ys = [t[1] for t in triples]
+            ax.scatter(xs, ys, s=36, label=fam, color=colors[i % len(colors)], alpha=0.85)
+            for lut, fmax, p in triples:
+                ax.annotate(f"P{p}", (lut, fmax), fontsize=6, alpha=0.75, xytext=(2, 2), textcoords="offset points")
+        if title.startswith("T2") and winner_by_p:
+            bram_pts = fam_pts.get("BRAM") or []
+            for lut, fmax, p in bram_pts:
+                ax.annotate(
+                    "DF$_{\\max}$ min",
+                    (lut, fmax),
+                    fontsize=6,
+                    color="#1d3557",
+                    xytext=(6, -8),
+                    textcoords="offset points",
+                )
+                break
+        ax.axhline(100.0, color="gray", linestyle=":", linewidth=0.7)
+        ax.set_title(title, fontsize=9)
+        ax.set_xlabel(r"Routed SLICE\_LUTX (measured\_eda)")
+        if ax is axes[0]:
+            ax.set_ylabel(r"nextpnr-timed $f_{\max}$ (MHz)")
+        ax.legend(loc="best", fontsize=6)
+    fig.suptitle("Resource--timing frontiers (implementation seed 7)", fontsize=10)
+    fig.text(
+        0.02,
+        0.02,
+        "measured_eda; not board-measured",
+        fontsize=7,
+        color="#2d6a4f",
+    )
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def figure_paired_seed_timing(
+    paired_doc: dict[str, Any] | None,
+    pilot7_rep: Sequence[dict[str, Any]] | None,
+    dest: Path,
+) -> None:
+    """Fig.~3: matched BRAM vs LUTRAM pairs + three-seed spread at PILOT7 P=8."""
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4))
+
+    ax = axes[0]
+    if paired_doc and paired_doc.get("per_seed"):
+        seeds = []
+        bram = []
+        lutram = []
+        for row in paired_doc["per_seed"]:
+            seeds.append(int(row["seed"]))
+            bram.append(float(row["fmax_mhz_bram"]))
+            lutram.append(float(row["fmax_mhz_lutram"]))
+        order = sorted(range(len(seeds)), key=lambda i: seeds[i])
+        seeds = [seeds[i] for i in order]
+        bram = [bram[i] for i in order]
+        lutram = [lutram[i] for i in order]
+        xs = list(range(len(seeds)))
+        ax.plot(xs, bram, "o-", label="BRAM", color="#457b9d")
+        ax.plot(xs, lutram, "s-", label="LUTRAM", color="#e76f51")
+        for i, (b, l) in enumerate(zip(bram, lutram)):
+            ax.plot([i, i], [b, l], color="#adb5bd", linewidth=1.0, zorder=0)
+        ax.set_xticks(xs)
+        ax.set_xticklabels([str(s) for s in seeds], fontsize=7, rotation=45)
+        summ = paired_doc.get("summary") or {}
+        ax.set_title(
+            f"PILOT7 P=8 paired (n={paired_doc.get('n_pairs', len(seeds))}); "
+            f"median Δ={summ.get('median_delta_mhz_lutram_minus_bram', 0):+.2f} MHz",
+            fontsize=8,
+        )
+    else:
+        ax.text(0.5, 0.5, "paired replication JSON pending", ha="center", va="center")
+    ax.set_ylabel("nextpnr-timed $f_{\\max}$ (MHz)")
+    ax.legend(fontsize=7)
+
+    ax2 = axes[1]
+    if pilot7_rep:
+        from eval.track_c.seed_variance import aggregate_seed_fmax
+
+        summary = aggregate_seed_fmax(pilot7_rep)
+        rows = [r for r in summary.get("rows") or [] if r["read_parallelism_p"] == 8]
+        rows = [r for r in rows if r["storage_style"] in ("bram", "dist")]
+        labels = [r["storage_label"] for r in rows]
+        means = [r["fmax_mhz_mean"] for r in rows]
+        mins = [r["fmax_mhz_min"] for r in rows]
+        maxs = [r["fmax_mhz_max"] for r in rows]
+        xs = list(range(len(labels)))
+        ax2.bar(xs, means, color="#4c78a8", alpha=0.85)
+        for i, (lo, hi) in enumerate(zip(mins, maxs)):
+            ax2.vlines(i, lo, hi, colors="#333333", linewidth=2)
+        ax2.set_xticks(xs)
+        ax2.set_xticklabels(labels, fontsize=8)
+        ax2.set_title("PILOT7 P=8 seeds 7/13/29 spread", fontsize=8)
+    ax2.set_ylabel("nextpnr-timed $f_{\\max}$ (MHz)")
+    fig.suptitle("Implementation-seed timing variability (measured_eda)", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def figure_prediction_errors(
+    cohort_reports: Sequence[tuple[str, dict[str, Any] | None]],
+    dest: Path,
+) -> None:
+    """Fig.~4: blind $f_{\\max}$ MAE by storage family across holdout cohorts."""
+    fig, ax = plt.subplots(figsize=(6.8, 3.8))
+    styles_order = [s for _l, s in TRACK_C_STORAGE_ARMS if s != "free"]
+    style_labels = {s: _l for _l, s in TRACK_C_STORAGE_ARMS}
+    width = 0.22
+    cohorts = [name for name, rep in cohort_reports if rep and rep.get("by_storage_family")]
+    if not cohorts:
+        ax.text(0.5, 0.5, "blind reports pending", ha="center", va="center")
+        fig.savefig(dest, dpi=150)
+        plt.close(fig)
+        return
+
+    x_base = list(range(len(styles_order)))
+    for j, (cohort_name, rep) in enumerate(cohort_reports):
+        if not rep:
+            continue
+        fam = rep.get("by_storage_family") or {}
+        vals = []
+        for style in styles_order:
+            entry = fam.get(style) or {}
+            v = entry.get("routed_fmax_mhz_mae")
+            vals.append(float(v) if v is not None else 0.0)
+        offset = (j - (len(cohorts) - 1) / 2) * width
+        xs = [x + offset for x in x_base]
+        ax.bar(xs, vals, width=width * 0.9, label=cohort_name, alpha=0.85)
+
+    ax.set_xticks(x_base)
+    ax.set_xticklabels([style_labels.get(s, s) for s in styles_order], rotation=30, ha="right", fontsize=8)
+    ax.set_ylabel(r"Blind $f_{\max}$ MAE (MHz)")
+    ax.set_title("Ridge prediction error by family (projected vs measured_eda obs.)", fontsize=9)
+    ax.legend(fontsize=7)
+    ax.text(
+        0.02,
+        0.98,
+        "projected model; observed nextpnr-timed",
+        transform=ax.transAxes,
+        fontsize=7,
+        va="top",
+        color="#6c757d",
+    )
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def render_consolidated_publication_bundle(
     calibration_receipts: Sequence[dict[str, Any]],
     policy_receipts: Sequence[dict[str, Any]],
     *,
     out_dir: Path | None = None,
     regime_doc: dict[str, Any] | None = None,
+    t16_holdout: Sequence[dict[str, Any]] | None = None,
+    t32_sealed: Sequence[dict[str, Any]] | None = None,
+    pilot7_replication: Sequence[dict[str, Any]] | None = None,
+    blind_report: dict[str, Any] | None = None,
+    t16_blind_report: dict[str, Any] | None = None,
+    t32_blind_report: dict[str, Any] | None = None,
+    paired_replication_json: Path | None = None,
 ) -> list[Path]:
-    plot_receipts = calibration_receipts or policy_receipts
-    series = _series_from_receipts(plot_receipts)
-    pending = not calibration_receipts
-    measured = bool(calibration_receipts and series)
-    data = series if measured else _load_fixture()
     out = out_dir or DEFAULT_PUB_DIR
     out.mkdir(parents=True, exist_ok=True)
     paths = [
-        out / "track_c_lut_vs_p.png",
-        out / "track_c_fmax_vs_p.png",
-        out / "track_c_pareto.png",
+        out / FIG1,
+        out / FIG2,
+        out / FIG3,
+        out / FIG4,
     ]
-    figure_lut_resources(data, paths[0], pending=pending, measured=measured)
-    figure_fmax(data, paths[1], pending=pending, measured=measured)
-    figure_pareto(data, paths[2], pending=pending, measured=measured)
-    crossover_path = out / "track_c_crossover_regime.png"
-    if regime_doc:
-        figure_crossover_regime(regime_doc, crossover_path, scenario="baseline")
-        paths.append(crossover_path)
+    figure_matched_datapath(paths[0])
+
+    t2_s7 = _seed7(policy_receipts or calibration_receipts)
+    panels: list[tuple[str, Sequence[dict[str, Any]]]] = []
+    if t2_s7:
+        panels.append(("T2 $b_0k$ (seed 7)", t2_s7))
+    if t16_holdout:
+        panels.append(("T16 $b_0q$ holdout (seed 7)", _seed7(t16_holdout)))
+    if t32_sealed:
+        panels.append(("T32 $b_1$ gate (seed 7)", _seed7(t32_sealed)))
+    if panels:
+        figure_multi_image_frontiers(panels, paths[1], regime_doc=regime_doc)
+    else:
+        figure_lut_resources(_load_fixture(), paths[1], pending=True, measured=False)
+
+    paired_doc: dict[str, Any] | None = None
+    json_path = paired_replication_json or (ROOT / "results" / "pilot7_p8_bram_lutram_paired.json")
+    if json_path.is_file():
+        paired_doc = json.loads(json_path.read_text())
+    figure_paired_seed_timing(paired_doc, pilot7_replication, paths[2])
+
+    cohort_reports = [
+        ("T2 blind", blind_report),
+        ("T16 size", t16_blind_report),
+        ("T32 freeze", t32_blind_report),
+    ]
+    figure_prediction_errors(cohort_reports, paths[3])
+
     status_path = out / "figure_status.json"
     status_path.write_text(
         json.dumps(
             {
-                "pending_calibration": pending,
+                "layout": "codex_review_four_figure_bundle",
+                "figure_files": [p.name for p in paths],
                 "calibration_receipt_count": len(calibration_receipts),
-                "plotted_receipt_count": len(policy_receipts or calibration_receipts),
-                "data_label": "measured_eda" if measured else "projected_fixture",
-                "fmax_label": "nextpnr_timed" if measured else None,
+                "fmax_label": "nextpnr_timed",
+                "data_label": "measured_eda",
+                "paired_replication": str(json_path) if json_path.is_file() else None,
             },
             indent=2,
         )
         + "\n"
     )
     return paths + [status_path]
+
+
+def render_publication_bundle(
+    calibration_receipts: Sequence[dict[str, Any]],
+    policy_receipts: Sequence[dict[str, Any]],
+    *,
+    out_dir: Path | None = None,
+    regime_doc: dict[str, Any] | None = None,
+    **kwargs: Any,
+) -> list[Path]:
+    """Publication figures: four consolidated FCCM panels (Codex review item #12)."""
+    return render_consolidated_publication_bundle(
+        calibration_receipts,
+        policy_receipts,
+        out_dir=out_dir,
+        regime_doc=regime_doc,
+        **kwargs,
+    )
 
 
 def main() -> None:

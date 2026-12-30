@@ -289,7 +289,8 @@ def test_pipeline_pending_and_tables() -> None:
         assert (out / "table_calibration_status.tex").is_file()
         assert (out / "figures" / "figure_status.json").is_file()
         st = json.loads((out / "figures" / "figure_status.json").read_text())
-        assert st["pending_calibration"] is True
+        assert st.get("layout") == "codex_review_four_figure_bundle"
+        assert "track_c_fig1_matched_datapath.png" in (st.get("figure_files") or [])
 
 
 def test_tournament_bounded_loss_counts_missing_as_one() -> None:

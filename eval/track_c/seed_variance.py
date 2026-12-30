@@ -197,6 +197,7 @@ def write_seed_variance_outputs(
     receipts: Sequence[dict[str, Any]],
     *,
     out_dir: Path,
+    emit_figure: bool = True,
 ) -> dict[str, Path]:
     summary = aggregate_seed_fmax(receipts)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -207,7 +208,8 @@ def write_seed_variance_outputs(
     }
     paths["json"].write_text(json.dumps(summary, indent=2) + "\n")
     paths["tex"].write_text(seed_variance_tex(summary))
-    render_seed_variance_figure(summary, paths["figure"], panel_ps=REPLICATION_PS)
+    if emit_figure:
+        render_seed_variance_figure(summary, paths["figure"], panel_ps=REPLICATION_PS)
     return paths
 
 
@@ -215,6 +217,7 @@ def write_t2_seed_variance_outputs(
     receipts: Sequence[dict[str, Any]],
     *,
     out_dir: Path,
+    emit_figure: bool = True,
 ) -> dict[str, Path]:
     summary = aggregate_t2_seed_fmax(receipts)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -225,5 +228,6 @@ def write_t2_seed_variance_outputs(
     }
     paths["json"].write_text(json.dumps(summary, indent=2) + "\n")
     paths["tex"].write_text(seed_variance_tex(summary))
-    render_seed_variance_figure(summary, paths["figure"], panel_ps=T2_REPLICATION_PS)
+    if emit_figure:
+        render_seed_variance_figure(summary, paths["figure"], panel_ps=T2_REPLICATION_PS)
     return paths
