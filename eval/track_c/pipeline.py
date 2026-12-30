@@ -14,6 +14,7 @@ from eval.track_c.analysis import (
     load_t2_preregistered_blind_pool,
     load_calibration_pool,
     load_multi_image_calibration_pool,
+    load_free_diagnostic_receipts,
     load_pilot7_clean_replication,
     load_policy_receipts,
     load_t16_calibration_fit_rows,
@@ -28,7 +29,19 @@ from eval.track_c.sealed_cohorts import (
 )
 from eval.track_c.t32_holdout import evaluate_t32_frozen_holdout
 from eval.track_c.figures import render_publication_bundle
-from eval.track_c.mechanism import crossover_regime_table, write_mechanism_bundle
+from eval.track_c.figures import (
+    figure_matched_seed_deltas,
+    figure_pareto_by_image,
+    figure_storage_common_stack,
+    figure_winner_margin,
+)
+from eval.track_c.matched_seed_report import write_matched_seed_bundle
+from eval.track_c.pareto_analysis import write_pareto_bundle
+from eval.track_c.mechanism import (
+    crossover_regime_table,
+    write_cost_decomposition_bundle,
+    write_mechanism_bundle,
+)
 from eval.track_c.model import (
     FEATURE_NAMES_V2,
     MODEL_ID,
@@ -47,8 +60,10 @@ from eval.track_c.model import (
 )
 from eval.track_c.seed_variance import write_seed_variance_outputs, write_t2_seed_variance_outputs
 from eval.track_c.seed_replication_report import build_report, default_seed10_corners
-from eval.track_c.tables import write_supplemental_tables, write_tables
+from eval.track_c.tables import write_matched_seed_tables, write_supplemental_tables, write_tables
+from eval.track_c.logic_exclusion_sensitivity import write_logic_exclusion_bundle
 from eval.track_c.tournament import run_tournament
+from eval.functional_equivalence_coverage import write_bundle as write_func_equiv_bundle
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
@@ -67,6 +82,7 @@ def run_all(
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
+    free_diag = load_free_diagnostic_receipts(results_dir)
     pilot7_rep = load_pilot7_clean_replication(results_dir)
     t2_rep = load_t2_clean_replication(results_dir)
     summary = discover_all_receipts(results_dir)
@@ -120,6 +136,18 @@ def run_all(
             write_mechanism_bundle(pilot7_rep, out_dir=out_dir, cohort="pilot7_clean_v1")
         )
 
+    cost_decomp_doc: dict[str, Any] | None = None
+    cost_paths: dict[str, Path] = {}
+    decomp_pool = policy_pool or cal
+    if decomp_pool and free_diag:
+        cost_paths = write_cost_decomposition_bundle(
+            decomp_pool,
+            free_diag,
+            out_dir=out_dir,
+            cohort="policy_pool",
+        )
+        cost_decomp_doc = json.loads(cost_paths["cost_decomposition_json"].read_text())
+
     table_paths = write_tables(
         calibration_receipts=cal,
         policy_receipts=policy_pool,
@@ -128,6 +156,7 @@ def run_all(
         feature_selection=feature_selection,
         out_dir=out_dir,
         regime_doc=regime_doc,
+        cost_decomposition_doc=cost_decomp_doc,
     )
     fig_paths = render_publication_bundle(
         cal,
@@ -135,6 +164,17 @@ def run_all(
         out_dir=out_dir / "figures",
         regime_doc=regime_doc,
     )
+    fig_out = out_dir / "figures"
+    if cost_decomp_doc:
+        stack_path = fig_out / "track_c_storage_common_stack.png"
+        margin_path = fig_out / "track_c_winner_margin.png"
+        figure_storage_common_stack(cost_decomp_doc.get("stack_chart") or {}, stack_path)
+        figure_winner_margin(
+            cost_decomp_doc.get("winner_margin_by_image_p") or [],
+            margin_path,
+            image_id="T2",
+        )
+        fig_paths.extend([stack_path, margin_path])
     seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
     t2_seed_paths = write_t2_seed_variance_outputs(t2_rep, out_dir=out_dir)
     tournament_report = run_tournament(
@@ -233,6 +273,38 @@ def run_all(
         seed10_report=seed10_report,
     )
 
+    pareto_paths: dict[str, Path] = {}
+    matched_paths: dict[str, Path] = {}
+    pareto_doc: dict[str, Any] | None = None
+    matched_doc: dict[str, Any] | None = None
+    timing_pool: list[dict[str, Any]] = []
+    seen_paths: set[str] = set()
+    for batch in (policy_pool, t2_rep, t16_hold):
+        for rec in batch or []:
+            key = str(rec.get("_path") or rec.get("configuration_id"))
+            if key in seen_paths:
+                continue
+            seen_paths.add(key)
+            timing_pool.append(rec)
+    if timing_pool:
+        pareto_paths = write_pareto_bundle(timing_pool, out_dir=out_dir)
+        pareto_doc = json.loads(pareto_paths["pareto_json"].read_text())
+        matched_paths = write_matched_seed_bundle(timing_pool, tournament_report, out_dir=out_dir)
+        matched_doc = json.loads(matched_paths["matched_seed_json"].read_text())
+        table_paths.update(write_matched_seed_tables(matched_doc, out_dir=out_dir))
+        p2_path = fig_out / "track_c_pareto_t2.png"
+        p16_path = fig_out / "track_c_pareto_t16.png"
+        figure_pareto_by_image(pareto_doc, p2_path, image_id="T2")
+        figure_pareto_by_image(pareto_doc, p16_path, image_id="T16")
+        ms_path = fig_out / "track_c_matched_seed_init_s_bram_t16.png"
+        figure_matched_seed_deltas(
+            matched_doc.get("aggregates") or [],
+            ms_path,
+            image_id="T16",
+            pair=("init_s", "bram"),
+        )
+        fig_paths.extend([p2_path, p16_path, ms_path])
+
     def _rel(p: Path) -> str:
         try:
             return str(p.relative_to(ROOT))
@@ -287,6 +359,9 @@ def run_all(
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
         },
     }
+    write_logic_exclusion_bundle(out_dir)
+    write_func_equiv_bundle(out_dir)
+
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     return manifest

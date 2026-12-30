@@ -496,6 +496,8 @@ Families with larger INIT-driven LUT leaf counts show higher LUT MAE under the s
 structural prior on T2 width holdout; fmax MAE remains sensitive to placement seed
 (\S\ref{sec:seedvar}, \S\ref{sec:seed10}).
 
+\input{../sections/logic_exclusion_and_equiv.tex}
+
 \subsection{PILOT7 implementation seed variance}
 % evidence-label: measured
 \label{sec:seedvar}
@@ -507,7 +509,7 @@ $f_{\max}$ swings.
 Cross-family min/max spreads often exceed the gap between family means at a fixed
 $P$, so OOC fmax rankings are seed-fragile even when logic counts match.
 
-\input{generated/table_mechanism_summary.tex}
+\input{sections/mechanism}
 
 \begin{table}[t]
 \centering
