@@ -1,0 +1,1134 @@
+{
+  "status": "frozen",
+  "phase": 1,
+  "cohort": "prospective_v1",
+  "git_head": "13a20979faea56baa38b6288f5bbd010def431f6",
+  "model_role": "production_mapper",
+  "model_id": "track_c_ridge_residual_v2_selected",
+  "model_digest_sha256": "c6cfb23bb462e7df4b9541381f61f73014a46e4c5aa9a6c973e34f47a1694497",
+  "scenario": {
+    "scenario_id": "target_100mhz_bram_pre_0pct",
+    "target_mhz": 100.0,
+    "bram_preconsumed_fraction": 0.0
+  },
+  "seed_swing_by_p": {
+    "4": 45.02000000000001,
+    "8": 54.96000000000001,
+    "16": 34.940000000000026,
+    "32": 28.25999999999999,
+    "64": 50.51999999999998
+  },
+  "cells": [
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 4,
+      "implementation_seed": 7,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 45.02000000000001,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 197.41722650272095,
+          "predicted_df_max": 0.009451976018271894,
+          "predicted_row_configuration_id": "PR16_OP_bram_P4",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 197.41722650272095,
+          "predicted_df_max": 0.009451976018271894,
+          "predicted_row_configuration_id": "PR16_OP_bram_P4",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 171.5885981793452,
+          "predicted_df_max": 0.0221887307976929,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P4",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 178.5153336468182,
+          "predicted_df_max": 0.01833677641194835,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P4",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 168.13196311496495,
+          "predicted_df_max": 0.01987109871596325,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P4",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 198.6516026027624,
+          "predicted_df_max": 0.011146342075035927,
+          "predicted_row_configuration_id": "PR16_OP_dist_P4",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 171.5885981793452,
+          "predicted_df_max": 0.0221887307976929,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P4",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 4,
+      "implementation_seed": 13,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 45.02000000000001,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 197.41722650272095,
+          "predicted_df_max": 0.009451976018271894,
+          "predicted_row_configuration_id": "PR16_OP_bram_P4",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 197.41722650272095,
+          "predicted_df_max": 0.009451976018271894,
+          "predicted_row_configuration_id": "PR16_OP_bram_P4",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 171.5885981793452,
+          "predicted_df_max": 0.0221887307976929,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P4",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 178.5153336468182,
+          "predicted_df_max": 0.01833677641194835,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P4",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 168.13196311496495,
+          "predicted_df_max": 0.01987109871596325,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P4",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 198.6516026027624,
+          "predicted_df_max": 0.011146342075035927,
+          "predicted_row_configuration_id": "PR16_OP_dist_P4",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 171.5885981793452,
+          "predicted_df_max": 0.0221887307976929,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P4",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 4,
+      "implementation_seed": 29,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 45.02000000000001,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 197.41722650272095,
+          "predicted_df_max": 0.009451976018271894,
+          "predicted_row_configuration_id": "PR16_OP_bram_P4",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 197.41722650272095,
+          "predicted_df_max": 0.009451976018271894,
+          "predicted_row_configuration_id": "PR16_OP_bram_P4",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 171.5885981793452,
+          "predicted_df_max": 0.0221887307976929,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P4",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 178.5153336468182,
+          "predicted_df_max": 0.01833677641194835,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P4",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 168.13196311496495,
+          "predicted_df_max": 0.01987109871596325,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P4",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 198.6516026027624,
+          "predicted_df_max": 0.011146342075035927,
+          "predicted_row_configuration_id": "PR16_OP_dist_P4",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 171.5885981793452,
+          "predicted_df_max": 0.0221887307976929,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P4",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 8,
+      "implementation_seed": 7,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 54.96000000000001,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 192.47225372377758,
+          "predicted_df_max": 0.013128763482905596,
+          "predicted_row_configuration_id": "PR16_OP_bram_P8",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 192.47225372377758,
+          "predicted_df_max": 0.013128763482905596,
+          "predicted_row_configuration_id": "PR16_OP_bram_P8",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 169.18692869105163,
+          "predicted_df_max": 0.02513845520891599,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P8",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 176.11366415852464,
+          "predicted_df_max": 0.02128650082317144,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P8",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 165.73029362667137,
+          "predicted_df_max": 0.022820823127186342,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P8",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 193.70662982381907,
+          "predicted_df_max": 0.01482312953966963,
+          "predicted_row_configuration_id": "PR16_OP_dist_P8",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 169.18692869105163,
+          "predicted_df_max": 0.02513845520891599,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P8",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 8,
+      "implementation_seed": 13,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 54.96000000000001,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 192.47225372377758,
+          "predicted_df_max": 0.013128763482905596,
+          "predicted_row_configuration_id": "PR16_OP_bram_P8",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 192.47225372377758,
+          "predicted_df_max": 0.013128763482905596,
+          "predicted_row_configuration_id": "PR16_OP_bram_P8",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 169.18692869105163,
+          "predicted_df_max": 0.02513845520891599,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P8",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 176.11366415852464,
+          "predicted_df_max": 0.02128650082317144,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P8",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 165.73029362667137,
+          "predicted_df_max": 0.022820823127186342,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P8",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 193.70662982381907,
+          "predicted_df_max": 0.01482312953966963,
+          "predicted_row_configuration_id": "PR16_OP_dist_P8",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 169.18692869105163,
+          "predicted_df_max": 0.02513845520891599,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P8",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 8,
+      "implementation_seed": 29,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 54.96000000000001,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 192.47225372377758,
+          "predicted_df_max": 0.013128763482905596,
+          "predicted_row_configuration_id": "PR16_OP_bram_P8",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 192.47225372377758,
+          "predicted_df_max": 0.013128763482905596,
+          "predicted_row_configuration_id": "PR16_OP_bram_P8",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 169.18692869105163,
+          "predicted_df_max": 0.02513845520891599,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P8",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 176.11366415852464,
+          "predicted_df_max": 0.02128650082317144,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P8",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 165.73029362667137,
+          "predicted_df_max": 0.022820823127186342,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P8",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 193.70662982381907,
+          "predicted_df_max": 0.01482312953966963,
+          "predicted_row_configuration_id": "PR16_OP_dist_P8",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 169.18692869105163,
+          "predicted_df_max": 0.02513845520891599,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P8",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 16,
+      "implementation_seed": 7,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 34.940000000000026,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 182.58230816589085,
+          "predicted_df_max": 0.020482338412172996,
+          "predicted_row_configuration_id": "PR16_OP_bram_P16",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 182.58230816589085,
+          "predicted_df_max": 0.020482338412172996,
+          "predicted_row_configuration_id": "PR16_OP_bram_P16",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.8402864238147,
+          "predicted_df_max": 0.031764967084772784,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P16",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 168.7670218912877,
+          "predicted_df_max": 0.02791301269902823,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P16",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 158.38365135943445,
+          "predicted_df_max": 0.029447335003043133,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P16",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 183.81668426593234,
+          "predicted_df_max": 0.02217670446893703,
+          "predicted_row_configuration_id": "PR16_OP_dist_P16",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.8402864238147,
+          "predicted_df_max": 0.031764967084772784,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P16",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 16,
+      "implementation_seed": 13,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 34.940000000000026,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 182.58230816589085,
+          "predicted_df_max": 0.020482338412172996,
+          "predicted_row_configuration_id": "PR16_OP_bram_P16",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 182.58230816589085,
+          "predicted_df_max": 0.020482338412172996,
+          "predicted_row_configuration_id": "PR16_OP_bram_P16",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.8402864238147,
+          "predicted_df_max": 0.031764967084772784,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P16",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 168.7670218912877,
+          "predicted_df_max": 0.02791301269902823,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P16",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 158.38365135943445,
+          "predicted_df_max": 0.029447335003043133,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P16",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 183.81668426593234,
+          "predicted_df_max": 0.02217670446893703,
+          "predicted_row_configuration_id": "PR16_OP_dist_P16",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.8402864238147,
+          "predicted_df_max": 0.031764967084772784,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P16",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 16,
+      "implementation_seed": 29,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 34.940000000000026,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 182.58230816589085,
+          "predicted_df_max": 0.020482338412172996,
+          "predicted_row_configuration_id": "PR16_OP_bram_P16",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 182.58230816589085,
+          "predicted_df_max": 0.020482338412172996,
+          "predicted_row_configuration_id": "PR16_OP_bram_P16",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.8402864238147,
+          "predicted_df_max": 0.031764967084772784,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P16",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 168.7670218912877,
+          "predicted_df_max": 0.02791301269902823,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P16",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 158.38365135943445,
+          "predicted_df_max": 0.029447335003043133,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P16",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 183.81668426593234,
+          "predicted_df_max": 0.02217670446893703,
+          "predicted_row_configuration_id": "PR16_OP_dist_P16",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.8402864238147,
+          "predicted_df_max": 0.031764967084772784,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P16",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 32,
+      "implementation_seed": 7,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 28.25999999999999,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 160.2591137594676,
+          "predicted_df_max": 0.03591655132411841,
+          "predicted_row_configuration_id": "PR16_OP_bram_P32",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 160.2591137594676,
+          "predicted_df_max": 0.03591655132411841,
+          "predicted_row_configuration_id": "PR16_OP_bram_P32",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 144.603698598691,
+          "predicted_df_max": 0.045745053889896976,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P32",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 151.53043406616402,
+          "predicted_df_max": 0.041893099504152424,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P32",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 141.14706353431077,
+          "predicted_df_max": 0.04342742180816733,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P32",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.49348985950908,
+          "predicted_df_max": 0.037610917380882444,
+          "predicted_row_configuration_id": "PR16_OP_dist_P32",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 144.603698598691,
+          "predicted_df_max": 0.045745053889896976,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P32",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 32,
+      "implementation_seed": 13,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 28.25999999999999,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 160.2591137594676,
+          "predicted_df_max": 0.03591655132411841,
+          "predicted_row_configuration_id": "PR16_OP_bram_P32",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 160.2591137594676,
+          "predicted_df_max": 0.03591655132411841,
+          "predicted_row_configuration_id": "PR16_OP_bram_P32",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 144.603698598691,
+          "predicted_df_max": 0.045745053889896976,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P32",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 151.53043406616402,
+          "predicted_df_max": 0.041893099504152424,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P32",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 141.14706353431077,
+          "predicted_df_max": 0.04342742180816733,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P32",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.49348985950908,
+          "predicted_df_max": 0.037610917380882444,
+          "predicted_row_configuration_id": "PR16_OP_dist_P32",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 144.603698598691,
+          "predicted_df_max": 0.045745053889896976,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P32",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 32,
+      "implementation_seed": 29,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 28.25999999999999,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 160.2591137594676,
+          "predicted_df_max": 0.03591655132411841,
+          "predicted_row_configuration_id": "PR16_OP_bram_P32",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 160.2591137594676,
+          "predicted_df_max": 0.03591655132411841,
+          "predicted_row_configuration_id": "PR16_OP_bram_P32",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 144.603698598691,
+          "predicted_df_max": 0.045745053889896976,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P32",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 151.53043406616402,
+          "predicted_df_max": 0.041893099504152424,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P32",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 141.14706353431077,
+          "predicted_df_max": 0.04342742180816733,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P32",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 161.49348985950908,
+          "predicted_df_max": 0.037610917380882444,
+          "predicted_row_configuration_id": "PR16_OP_dist_P32",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 144.603698598691,
+          "predicted_df_max": 0.045745053889896976,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P32",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.0027397260273972603,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 64,
+      "implementation_seed": 7,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 50.51999999999998,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 119.4649554278792,
+          "predicted_df_max": 0.06363648498442398,
+          "predicted_row_configuration_id": "PR16_OP_bram_P64",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 119.4649554278792,
+          "predicted_df_max": 0.06363648498442398,
+          "predicted_row_configuration_id": "PR16_OP_bram_P64",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 107.5872196577939,
+          "predicted_df_max": 0.07443229055355598,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P64",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 114.51395512526689,
+          "predicted_df_max": 0.07058033616781142,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P64",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 104.13058459341364,
+          "predicted_df_max": 0.07211465847182634,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P64",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 121.93370762796215,
+          "predicted_df_max": 0.06702521709795205,
+          "predicted_row_configuration_id": "PR16_OP_dist_P64",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 107.5872196577939,
+          "predicted_df_max": 0.07443229055355598,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P64",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.00399702823179792,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 64,
+      "implementation_seed": 13,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 50.51999999999998,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 119.4649554278792,
+          "predicted_df_max": 0.06363648498442398,
+          "predicted_row_configuration_id": "PR16_OP_bram_P64",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 119.4649554278792,
+          "predicted_df_max": 0.06363648498442398,
+          "predicted_row_configuration_id": "PR16_OP_bram_P64",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 107.5872196577939,
+          "predicted_df_max": 0.07443229055355598,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P64",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 114.51395512526689,
+          "predicted_df_max": 0.07058033616781142,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P64",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 104.13058459341364,
+          "predicted_df_max": 0.07211465847182634,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P64",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 121.93370762796215,
+          "predicted_df_max": 0.06702521709795205,
+          "predicted_row_configuration_id": "PR16_OP_dist_P64",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 107.5872196577939,
+          "predicted_df_max": 0.07443229055355598,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P64",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.00399702823179792,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    },
+    {
+      "image_id": "PR16",
+      "read_parallelism_p": 64,
+      "implementation_seed": 29,
+      "macro_trits": 16384,
+      "scenario_id": "target_100mhz_bram_pre_0pct",
+      "seed_swing_mhz": 50.51999999999998,
+      "policies": {
+        "mapper_calibrated": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 119.4649554278792,
+          "predicted_df_max": 0.06363648498442398,
+          "predicted_row_configuration_id": "PR16_OP_bram_P64",
+          "abstained": false
+        },
+        "always_bram": {
+          "choice": "bram",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 119.4649554278792,
+          "predicted_df_max": 0.06363648498442398,
+          "predicted_row_configuration_id": "PR16_OP_bram_P64",
+          "abstained": false
+        },
+        "always_init_p": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 107.5872196577939,
+          "predicted_df_max": 0.07443229055355598,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P64",
+          "abstained": false
+        },
+        "always_init_s": {
+          "choice": "init_s",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 114.51395512526689,
+          "predicted_df_max": 0.07058033616781142,
+          "predicted_row_configuration_id": "PR16_OP_init_s_P64",
+          "abstained": false
+        },
+        "always_logic_inferred": {
+          "choice": "logic_inferred",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 104.13058459341364,
+          "predicted_df_max": 0.07211465847182634,
+          "predicted_row_configuration_id": "PR16_OP_logic_inferred_P64",
+          "abstained": false
+        },
+        "always_dist": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 121.93370762796215,
+          "predicted_df_max": 0.06702521709795205,
+          "predicted_row_configuration_id": "PR16_OP_dist_P64",
+          "abstained": false
+        },
+        "minimum_wasted_bits": {
+          "choice": "init_p",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": 107.5872196577939,
+          "predicted_df_max": 0.07443229055355598,
+          "predicted_row_configuration_id": "PR16_OP_init_p_P64",
+          "abstained": false
+        },
+        "uncalibrated_structural": {
+          "choice": "dist",
+          "choice_label": "projected",
+          "predicted_routed_fmax_mhz": null,
+          "predicted_df_max": 0.00399702823179792,
+          "predicted_row_configuration_id": null,
+          "abstained": false
+        }
+      }
+    }
+  ],
+  "bundle_sha256": "97491ae24868ded17095f533ba4220fddb3527980a3dae14534d757aa1ad1b66"
+}
