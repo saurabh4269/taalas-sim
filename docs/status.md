@@ -6,8 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (`main` **ef4f6d2** incl. ADR-107 mechanism/#105; PR **#111** ADR-108 T16 P=16 paired; ADR-106 prospective_v1; ADR-103–105; T32 replay **single-thread BLAS**, **no retries**; **no measured_board**).**
-**Last updated: 2026-12-30 (ADR-113 prospective_v1 phase-2 scorer; **ADR-107** mechanism layer on `main`; ADR-106 seal at `3d6c1c3`; T32 replay single-thread BLAS).**
+**Last updated: 2026-12-30 (prospective_v1 seed **29** **24/30** receipts ADR-112; ADR-113 scorer; ADR-108 T16 P=16 paired **#111**; strict T32 replay **#118**; **no MAE** in receipt PR).**
 
 ## Open issues
 
@@ -93,9 +92,9 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 
 Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (skips completed receipts). **Measured_eda:** **60** new receipts `results/p_storage_P{4,8,16,32,64}_{family}_s{13,29}_t2_clean_v1.json` plus **30** seed **7** → **90/90** total; datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax. Partitions match S0 matrix (`holdout_width` P∈{4,16}, `calibration` P∈{8,32,64}). `SLICE_LUTX` matches across seeds at fixed (P, family); routed fmax varies by implementation seed (see `paper/track_c/generated/seed_variance_t2_clean_v1.json`). Tool wall/RSS **unverified**.
 
-## Track C prospective_v1 (phase 1 — predictions only, ADR-106)
+## Track C prospective_v1 (phase 1 predictions + phase 2 EDA, ADR-106 / ADR-112)
 
-**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched**: zero `results/` receipts and zero `git log -S` hits before seal. **Projected** only (`eval/track_c/prospective_v1.py`): production `track_c_ridge_residual_v2_selected` and **57**-row balanced sensitivity models fit from existing calibration pools (**no** refit on holdout; **no** `image_id=PR16` rows in fit). Grid: P∈{4,8,16,32,64}, five storage families × seeds **7/13/29** → **75** prediction rows per model; **15** mapper cells (policy picks at scenario `target_100mhz_bram_pre_0pct`). Artifacts: `paper/track_c/preregistered/prospective_v1/` (`SHA256SUMS.json` bundle `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). CI: `eval/track_c/verify_prospective_v1.py` (phase 1), `eval/test_score_prospective_v1.py` (phase-2 scorer, synthetic fixtures only). Phase-2 scoring: `eval/score_prospective_v1.py` → `paper/track_c/generated/prospective_v1_score.{json,md}` when blind receipts land under `results/` (`attempt_tag` `pr16_prospective_v1`). **No synthesis/P&R** in phase 1.
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Phase **1** (**ADR-106**): **projected** ridge + mapper picks sealed under `paper/track_c/preregistered/prospective_v1/` (bundle `ecb0b0c2…`; CI `eval/track_c/verify_prospective_v1.py`). Phase **2** EDA (**ADR-112**, receipt PRs only): openXC7 via `fpga/p_storage/run_pr16_prospective_v1_sweep.sh` / `cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `xc7a200tsbg484`, `CLK_NS=10`); sealed receipts under `sealed/prospective_v1/seed29/` (`attempt_tag` `pr16_prospective_v1`, partition `holdout_content`, `fit_eligible=false`). **Seed 29:** **24/30** corners (P∈{4,8,16,32} × six families) — all **24** `route_completed`, `wire_overuse=0`, `timing_met=true` (**measured_eda**); **P=64** deferred to parallel agent; manifest `09963942b11eb87d…`; preregistered pin `79187e16…`. Phase **2** scoring (**ADR-113** on `main`): `eval/score_prospective_v1.py` when full blind grid lands — **not** run in receipt PRs.
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 
