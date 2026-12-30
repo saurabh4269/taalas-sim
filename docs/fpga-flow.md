@@ -198,6 +198,12 @@ Primary part is `xc7a200tsbg484-1`. The old `p_storage_ooc.tcl` FBG676 default i
 
 **E12 pilot (cloud VM, Dec 2026):** `fpga/vivado/install_vivado_standard.sh` (AMD unified web installer + `AuthTokenGen` + batch Install, Artix-7-trimmed `install_config_artix7_ooc.txt`), `fpga/vivado/run_e12_ooc_crosscheck.sh` (T2/T16 emitters, P∈{8,32}, five families, 10 ns OOC clock), and `eval/vivado_crosscheck.py` (openXC7 receipt diff + Spearman LUT/fmax ranks). Vivado post-route fmax is **vivado_timed** `measured_eda` (`measurement_kind=vivado_postroute_sta`); openXC7 peers stay **nextpnr-timed**. Matching openXC7 attempts: `t2_clean_v1`, `t16_clean_v1` (`fpga/p_storage/run_t16_clean_p8_p32.sh`). Summary JSON: `results/vivado_e12_crosscheck_summary.json`. AMD installer download requires account login (no anonymous CDN); see ADR-093 / L-125.
 
+## Prospective_v1 blind receipts (PR16, ADR-112)
+
+Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr16_prospective_v1`). Cloud openXC7: `fpga/cloud_nexys_toolchain_install.sh` (pin `68a64b2137d6229599ae149f43c8dfa43235cd26`), `xc7a200tsbg484`, `CLK_NS=10` OOC via `fpga/box_queue/run_storage_width.sh` plumbing on the receipt-driver branches (e.g. `fpga/p_storage/run_pr16_prospective_v1_sweep.sh`).
+
+**2026-12-30 measured_eda:** **Seeds 7/29** — **29** receipts each; **seed 13** — **30** (`#116` **25** + **#120** P=64 five scoring families). Manifests: `write_sealed_manifest.py --attempt pr16_prospective_v1 --image-id PR16 --preregistered-manifest paper/track_c/preregistered/prospective_v1/manifest.json` → `c06735f6f38c8a17…` (seed **7**), `2525d0338d743050…` (seed **13**), `0b1b9d81120fb680…` (seed **29**). **P=64** batch wall **4789** s (`PARALLEL_JOBS=4`). Summary: [logs/prospective_v1_p64_summary.md](../logs/prospective_v1_p64_summary.md). Do not open preregistered prediction bytes under `paper/track_c/preregistered/prospective_v1/` during EDA.
+
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 
 Cloud VM: `yosys -p 'read_verilog -sv fpga/rtl/{uart_phy,taalas_counters,taalas_protocol_v2}.sv; hierarchy -check -top taalas_protocol_v2'` — exit **0**, wall ~120 s, Yosys **0.33** (`yosys -V`). Box Yosys **0.72** re-check via `fpga/yosys/check_nexys_elab.sh` remains **unverified** this pass. Evidence label: **simulated** (parse/elab only, not P&R).
