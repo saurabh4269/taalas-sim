@@ -74,7 +74,7 @@ BRAM on seed~7, measured\_eda).
 Blind \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$, seeds 7/13/29): projected mapper/LUT
 predictions are the deterministic output of \texttt{track\_c\_ridge\_residual\_v2\_selected} fit
 at git \texttt{ce734aa} on T2+T16 calibration only (zero T32 rows in the fit pool; replay-checked
-in CI). The frozen JSON (\texttt{bundle\_sha256} \texttt{80d22d516a57d95e…}) was committed after
+in CI). The frozen JSON (\texttt{bundle\_sha256} \texttt{ad7e0db31957ea02…}) was committed after
 measured receipts appeared on \texttt{main}, so blindness rests on reproducible replay, not on a
 timestamped preregistration; an earlier uncommitted \texttt{9ad4d4f…} hash is withdrawn.
 Scored against \textbf{90/90} nextpnr-timed receipts (\texttt{measured\_eda}): pooled LUT MAE
@@ -327,7 +327,7 @@ nextpnr-timed).
 \texttt{sealed/t32\_clean\_v1.json} fixes widths/families; mapper/LUT \emph{projected} outcomes for
 five widths are the replayable freeze in
 \texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json}
-(\texttt{bundle\_sha256} \texttt{80d22d516a57d95e4ff9a429b58eb58c54e4d6639679ad05bced3f453970ef9e},
+(\texttt{bundle\_sha256} \texttt{ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00},
 fit anchor \texttt{ce734aa}, \textbf{ADR-101}). Fit uses T2+T16 calibration receipts only (no T32
 rows); the JSON landed on git after sealed measured receipts (\texttt{d26ba41})---blind scoring
 reloads the freeze without refit (\texttt{measured\_eda} \textbf{90/90} under
