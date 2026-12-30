@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (codex review actions **#5–#6**: matched-seed tournament denominators + **57**-row balanced fold-local ridge sensitivity; production **64**-row historical model and **ad7e0db** T32 freeze unchanged).**
+**Last updated: 2026-12-30 (Track C **prospective_v1** phase-1 seal: **PR16** `b1_q` 128×128 content holdout predictions frozen; **no EDA** in this pass).**
 
 ## Open issues
 
@@ -87,6 +87,10 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 ## T2 multi-seed replication (seeds 13 and 29, attempt `t2_clean_v1`)
 
 Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (skips completed receipts). **Measured_eda:** **60** new receipts `results/p_storage_P{4,8,16,32,64}_{family}_s{13,29}_t2_clean_v1.json` plus **30** seed **7** → **90/90** total; datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax. Partitions match S0 matrix (`holdout_width` P∈{4,16}, `calibration` P∈{8,32,64}). `SLICE_LUTX` matches across seeds at fixed (P, family); routed fmax varies by implementation seed (see `paper/track_c/generated/seed_variance_t2_clean_v1.json`). Tool wall/RSS **unverified**.
+
+## Track C prospective_v1 (phase 1 — predictions only, ADR-103)
+
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched**: zero `results/` receipts and zero `git log -S` hits before seal. **Projected** only (`eval/track_c/prospective_v1.py`): production `track_c_ridge_residual_v2_selected` and **57**-row balanced sensitivity models fit from existing calibration pools (**no** refit on holdout; **no** `image_id=PR16` rows in fit). Grid: P∈{4,8,16,32,64}, five storage families × seeds **7/13/29** → **75** prediction rows per model; **15** mapper cells (policy picks at scenario `target_100mhz_bram_pre_0pct`). Artifacts: `paper/track_c/preregistered/prospective_v1/` (`SHA256SUMS.json` bundle `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). CI: `eval/track_c/verify_prospective_v1.py`. **No synthesis/P&R** in phase 1.
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 
