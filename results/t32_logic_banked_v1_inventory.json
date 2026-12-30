@@ -1,0 +1,19 @@
+{
+  "by_seed": {
+    "7": 1
+  },
+  "implementation_attempt": "t32_logic_banked_v1",
+  "logic_inferred_datapath_status": {
+    "unknown": 1
+  },
+  "logic_ramb36_yosys_histogram": {
+    "0": 1
+  },
+  "note": "Post-hoc cohort only \u2014 not sealed t32_clean_v1 and not T32 freeze tournament scoring.",
+  "receipt_count": 1,
+  "receipt_paths": [
+    "results/p_storage_P8_logic_inferred_s7_t32_logic_banked_v1.json"
+  ],
+  "routed_count": 1,
+  "target_corners": 90
+}

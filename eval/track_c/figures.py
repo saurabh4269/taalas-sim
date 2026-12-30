@@ -169,6 +169,176 @@ def render_all(out_dir: Path | None = None) -> list[Path]:
     return paths
 
 
+def figure_storage_common_stack(
+    stack_doc: dict[str, Any],
+    dest: Path,
+    *,
+    families: Sequence[str] | None = None,
+) -> None:
+    """Grouped stacks: Yosys storage leaves vs MAC/control LUT overhead proxy."""
+    p_vals = stack_doc.get("p_values") or []
+    series = stack_doc.get("series") or {}
+    if not p_vals or not series:
+        fig, ax = plt.subplots(figsize=(6.8, 4.0))
+        _stamp(ax, "Storage vs common LUT (pending)", pending=True, measured=False)
+        fig.tight_layout()
+        fig.savefig(dest, dpi=150)
+        plt.close(fig)
+        return
+
+    order = list(families) if families else ["bram", "init_p", "dist", "init_s", "logic_inferred"]
+    order = [f for f in order if f in series]
+    palette = plt.cm.tab10.colors  # type: ignore[attr-defined]
+    fig, ax = plt.subplots(figsize=(7.4, 4.2))
+    n_p = len(p_vals)
+    n_f = len(order)
+    group_width = 0.8
+    bar_w = group_width / max(n_f, 1)
+    for fi, fam in enumerate(order):
+        s = series[fam]
+        xs = [i - group_width / 2 + (fi + 0.5) * bar_w for i in range(n_p)]
+        stor = []
+        common = []
+        for p in p_vals:
+            idx = s["p"].index(p) if p in s["p"] else -1
+            stor.append(s["storage_leaves"][idx] if idx >= 0 else 0.0)
+            common.append(s["common_mac"][idx] if idx >= 0 else 0.0)
+        color = palette[fi % len(palette)]
+        ax.bar(xs, stor, width=bar_w * 0.95, color=color, alpha=0.95, label=fam if fi == 0 else None)
+        ax.bar(xs, common, width=bar_w * 0.95, bottom=stor, color=color, alpha=0.45, hatch="//")
+
+    ax.bar([], [], color="gray", alpha=0.95, label="storage leaves (Yosys)")
+    ax.bar([], [], color="gray", alpha=0.45, hatch="//", label="MAC/control proxy")
+    for fam, fi in zip(order, range(len(order))):
+        ax.plot([], [], color=palette[fi % len(palette)], linewidth=6, label=fam)
+    ax.set_xticks(range(n_p))
+    ax.set_xticklabels([f"P{p}" for p in p_vals])
+    ax.set_ylabel("SLICE_LUTX attribution (measured_eda)")
+    title = f"Storage vs MAC LUT ({stack_doc.get('image_id')}, seed {stack_doc.get('seed')})"
+    _stamp(ax, title, pending=False, measured=True)
+    ax.legend(loc="upper left", fontsize=7, ncol=2)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def figure_winner_margin(
+    margin_agg: Sequence[dict[str, Any]],
+    dest: Path,
+    *,
+    image_id: str = "T2",
+) -> None:
+    """Median DF_max margin (pp) of runner-up over winner at each P."""
+    rows = [r for r in margin_agg if str(r.get("image_id")) == image_id]
+    rows.sort(key=lambda r: int(r["read_parallelism_p"]))
+    if not rows:
+        fig, ax = plt.subplots(figsize=(6.5, 3.5))
+        _stamp(ax, "Winner margin (pending)", pending=True, measured=False)
+        fig.tight_layout()
+        fig.savefig(dest, dpi=150)
+        plt.close(fig)
+        return
+
+    ps = [int(r["read_parallelism_p"]) for r in rows]
+    margins = [r.get("df_max_margin_pp") or 0.0 for r in rows]
+    winners = [str(r.get("winner_mode") or "") for r in rows]
+    fig, ax = plt.subplots(figsize=(6.8, 3.8))
+    bars = ax.bar([f"P{p}" for p in ps], margins, color="#457b9d", alpha=0.9)
+    for bar, w in zip(bars, winners):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 0.02,
+            w,
+            ha="center",
+            va="bottom",
+            fontsize=7,
+            rotation=0,
+        )
+    ax.set_ylabel("DF_max runner-up margin (pp, measured_eda)")
+    ax.set_xlabel("Read parallelism P")
+    _stamp(ax, f"Winning margin — {image_id}", pending=False, measured=True)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def figure_pareto_by_image(
+    pareto_doc: dict[str, Any],
+    dest: Path,
+    *,
+    image_id: str = "T2",
+) -> None:
+    slices = pareto_doc.get("slices") or {}
+    keys = sorted(k for k in slices if k.startswith(f"{image_id}|"))
+    if not keys:
+        fig, ax = plt.subplots(figsize=(6.5, 4.0))
+        _stamp(ax, f"Pareto {image_id} (pending)", pending=True, measured=False)
+        fig.tight_layout()
+        fig.savefig(dest, dpi=150)
+        plt.close(fig)
+        return
+
+    n = len(keys)
+    cols = min(3, n)
+    rows_n = (n + cols - 1) // cols
+    fig, axes = plt.subplots(rows_n, cols, figsize=(3.6 * cols, 3.2 * rows_n), squeeze=False)
+    for idx, key in enumerate(keys):
+        ax = axes[idx // cols][idx % cols]
+        pts = slices[key]
+        p = key.split("|")[1]
+        for pt in pts:
+            x = pt["slice_lutx"]
+            y = pt["routed_fmax_mhz"]
+            on = pt.get("on_pareto_lut_fmax")
+            ax.scatter(x, y, s=45, alpha=0.9 if on else 0.35, label=pt["storage_style"])
+            if on:
+                ax.annotate(str(pt["storage_style"]), (x, y), fontsize=6, xytext=(3, 3), textcoords="offset points")
+        ax.set_title(p, fontsize=9)
+        ax.set_xlabel("SLICE_LUTX")
+        ax.set_ylabel("Fmax (MHz)")
+        ax.grid(True, linestyle=":", alpha=0.3)
+    for j in range(n, rows_n * cols):
+        axes[j // cols][j % cols].axis("off")
+    fig.suptitle(f"LUT–Fmax Pareto ({image_id}, seed {pareto_doc.get('reference_seed')})", fontsize=11)
+    _stamp(axes[0][0], "", pending=False, measured=True)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def figure_matched_seed_deltas(
+    aggregates: Sequence[dict[str, Any]],
+    dest: Path,
+    *,
+    image_id: str = "T16",
+    pair: tuple[str, str] = ("init_s", "bram"),
+) -> None:
+    fa, fb = pair
+    rows = [
+        r
+        for r in aggregates
+        if r.get("image_id") == image_id and r.get("family_a") == fa and r.get("family_b") == fb
+    ]
+    rows.sort(key=lambda r: int(r["read_parallelism_p"]))
+    fig, ax = plt.subplots(figsize=(6.8, 3.6))
+    if not rows:
+        _stamp(ax, "Matched-seed delta (pending)", pending=True, measured=False)
+        fig.tight_layout()
+        fig.savefig(dest, dpi=150)
+        plt.close(fig)
+        return
+    ps = [int(r["read_parallelism_p"]) for r in rows]
+    meds = [float(r["delta_median_mhz"]) for r in rows]
+    ax.bar([f"P{p}" for p in ps], meds, color="#e76f51", alpha=0.85)
+    ax.axhline(0.0, color="gray", linewidth=0.8)
+    ax.set_ylabel(f"Δ fmax MHz ({fa} − {fb}, median seeds)")
+    ax.set_title(f"{image_id} matched-seed timing delta")
+    _stamp(ax, "matched seeds 7/13/29", pending=False, measured=True)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
 def figure_crossover_regime(
     regime_doc: dict[str, Any],
     dest: Path,

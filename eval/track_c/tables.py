@@ -115,6 +115,68 @@ def blind_error_tex(blind_report: dict[str, Any] | None) -> str:
     return "\n".join(lines) + "\n"
 
 
+def cost_decomposition_tex(margin_agg: list[dict[str, Any]]) -> str:
+    """Winner, DF_max margin, and binding axis per image and P (median across seeds)."""
+    if not margin_agg:
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r l r r l@{}}\n\\toprule\n"
+            "Image & $P$ & Winner & Winner DF\\% & Margin (pp) & Binds \\\\"
+            "\n\\midrule\n--- & --- & --- & --- & --- & --- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; evidence: measured_eda (routed BEL census, nextpnr-timed); "
+        "margins median over implementation seeds where present",
+        "\\begin{tabular}{@{}l r l r r l@{}}",
+        "\\toprule",
+        "Image & $P$ & Winner & Winner DF (\\%) & Margin (pp) & DF binds \\\\",
+        "\\midrule",
+    ]
+    for row in sorted(margin_agg, key=lambda r: (str(r["image_id"]), int(r["read_parallelism_p"]))):
+        img = _tex_escape(str(row["image_id"]))
+        p = row["read_parallelism_p"]
+        winner = _tex_escape(str(row.get("winner_mode") or "---"))
+        w_df_pct = row.get("winner_df_max_pct_median")
+        bind = _tex_escape(str(row.get("binding_resource_mode") or "---"))
+        margin_s = f"{row['df_max_margin_pp_median']:.2f}" if row.get("df_max_margin_pp_median") is not None else "---"
+        df_s = f"{w_df_pct:.2f}" if w_df_pct is not None else "---"
+        lines.append(f"{img} & {p} & {winner} & {df_s} & {margin_s} & {bind} \\\\")
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
+def cost_decomposition_detail_tex(rows: list[dict[str, Any]], *, image_id: str, seed: int) -> str:
+    subset = [
+        r
+        for r in rows
+        if str(r.get("image_id")) == image_id and int(r.get("seed") or seed) == seed
+    ]
+    subset.sort(key=lambda r: (int(r["read_parallelism_p"]), str(r["storage_style"])))
+    if not subset:
+        return cost_decomposition_tex([])
+    lines = [
+        "% auto-generated; evidence: measured_eda decomposition (Yosys leaves + routed LUTX)",
+        "\\begin{tabular}{@{}r l r r r r l@{}}",
+        "\\toprule",
+        "$P$ & Family & Storage LUT & MAC/ctl & RAMB36 eq. & DF (\\%) & Binds \\\\",
+        "\\midrule",
+    ]
+    for row in subset:
+        p = row["read_parallelism_p"]
+        fam = _tex_escape(str(row["storage_style"]))
+        stor = int(row["storage_lut_leaves_yosys"])
+        mac = int(row["common_mac_lutx_proxy"])
+        ramb = row.get("ramb36_equiv")
+        df_pct = round(100.0 * float(row["df_max"]), 2)
+        bind = _tex_escape(str(row.get("binding_resource") or "---"))
+        ramb_s = f"{ramb:.2f}" if ramb is not None else "---"
+        lines.append(f"{p} & {fam} & {stor} & {mac} & {ramb_s} & {df_pct:.2f} & {bind} \\\\")
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
 def mechanism_summary_tex(aggregates: list[dict[str, Any]]) -> str:
     if not aggregates:
         return (
@@ -277,6 +339,108 @@ def blind_mae_by_seed_tex(compare: dict[str, Any] | None) -> str:
     return "\n".join(lines) + "\n"
 
 
+def matched_seed_delta_tex(aggregates: list[dict[str, Any]]) -> str:
+    if not aggregates:
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r l l r r@{}}\n\\toprule\n"
+            "Image & $P$ & A & B & $\\Delta$ med (MHz) & $n$ seeds \\\\\n\\midrule\n--- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; evidence: measured_eda nextpnr-timed; matched implementation seeds",
+        "\\begin{tabular}{@{}l r l l r r@{}}",
+        "\\toprule",
+        "Image & $P$ & A & B & $\\Delta$ med (MHz) & Seeds \\\\",
+        "\\midrule",
+    ]
+    for row in aggregates:
+        lines.append(
+            f"{_tex_escape(str(row['image_id']))} & {row['read_parallelism_p']} & "
+            f"{_tex_escape(str(row['family_a']))} & {_tex_escape(str(row['family_b']))} & "
+            f"{row['delta_median_mhz']:.2f} & {row['n_seeds']} \\\\"
+        )
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
+def recommendation_failure_tex(report: dict[str, Any]) -> str:
+    policies = (report.get("recommendation_failures") or report).get("policies") or {}
+    if not policies:
+        return (
+            "% auto-generated; evidence: unverified\n"
+            "\\begin{tabular}{@{}l r r r@{}}\n\\toprule\n"
+            "Policy & Abstain & Infeasible & Missing meas. \\\\\n\\midrule\n--- \\\\\n\\bottomrule\n\\end{tabular}\n"
+        )
+    lines = [
+        "% auto-generated; evidence: measured_eda tournament holdout (matched seeds)",
+        "\\begin{tabular}{@{}l r r r@{}}",
+        "\\toprule",
+        "Policy & Abstentions & Infeasible rec. & Missing meas. \\\\",
+        "\\midrule",
+    ]
+    for name, stats in sorted(policies.items()):
+        if name == "mapper_calibrated":
+            label = name
+        else:
+            label = name
+        lines.append(
+            f"{_tex_escape(label)} & {stats.get('abstentions', 0)} & "
+            f"{stats.get('infeasible_recommendations', 0)} & "
+            f"{stats.get('missing_measured_recommendations', 0)} \\\\"
+        )
+    lines.append("\\bottomrule")
+    lines.append("\\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
+def write_matched_seed_tables(
+    matched_doc: dict[str, Any] | None,
+    *,
+    out_dir: Path,
+) -> dict[str, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths: dict[str, Path] = {}
+    paths["matched_seed_deltas"] = out_dir / "table_matched_seed_fmax_deltas.tex"
+    paths["matched_seed_deltas"].write_text(
+        matched_seed_delta_tex((matched_doc or {}).get("aggregates") or [])
+    )
+    paths["recommendation_failures"] = out_dir / "table_recommendation_failures.tex"
+    paths["recommendation_failures"].write_text(
+        recommendation_failure_tex(matched_doc or {})
+    )
+    return paths
+
+
+def write_cost_decomposition_tables(
+    cost_doc: dict[str, Any] | None,
+    *,
+    out_dir: Path,
+) -> dict[str, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths: dict[str, Path] = {}
+    if not cost_doc:
+        placeholder = cost_decomposition_tex([])
+        paths["cost_decomposition_summary"] = out_dir / "table_cost_decomposition_summary.tex"
+        paths["cost_decomposition_summary"].write_text(placeholder)
+        paths["cost_decomposition_t2_detail"] = out_dir / "table_cost_decomposition_t2_s7.tex"
+        paths["cost_decomposition_t2_detail"].write_text(cost_decomposition_detail_tex([], image_id="T2", seed=7))
+        return paths
+    paths["cost_decomposition_summary"] = out_dir / "table_cost_decomposition_summary.tex"
+    paths["cost_decomposition_summary"].write_text(
+        cost_decomposition_tex(cost_doc.get("winner_margin_by_image_p") or [])
+    )
+    paths["cost_decomposition_t2_detail"] = out_dir / "table_cost_decomposition_t2_s7.tex"
+    paths["cost_decomposition_t2_detail"].write_text(
+        cost_decomposition_detail_tex(
+            cost_doc.get("decomposition_rows") or [],
+            image_id="T2",
+            seed=7,
+        )
+    )
+    return paths
+
+
 def write_tables(
     *,
     calibration_receipts: list[dict[str, Any]],
@@ -287,6 +451,7 @@ def write_tables(
     out_dir: Path | None = None,
     regime_doc: dict[str, Any] | None = None,
     mechanism_aggregates: list[dict[str, Any]] | None = None,
+    cost_decomposition_doc: dict[str, Any] | None = None,
 ) -> dict[str, Path]:
     out = out_dir or OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
@@ -319,6 +484,7 @@ def write_tables(
             "--- & --- & pending \\\\\n\\bottomrule\n\\end{tabular}\n"
         )
     paths["fit_status_json"].write_text(json.dumps(status, indent=2) + "\n")
+    paths.update(write_cost_decomposition_tables(cost_decomposition_doc, out_dir=out))
     if blind_report:
         paths["blind_eval_json"] = out / "blind_eval_t2_clean_v1.json"
         paths["blind_eval_json"].write_text(json.dumps(blind_report, indent=2) + "\n")

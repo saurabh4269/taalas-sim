@@ -1,6 +1,7 @@
 % evidence-label: measured_eda
 \subsection{LOGIC reproducibility and functional equivalence}
 \label{sec:logic-exclusion}
+% evidence-label: archived
 
 \textbf{O-01 (T16 LOGIC).}
 Committed \texttt{t16\_clean\_v1} receipts use \texttt{readmemh} with \texttt{rom\_style=logic} for
@@ -10,7 +11,7 @@ mapped to \texttt{RAMB36} and failed \texttt{verify\_ooc\_datapath.py} (\texttt{
 synth diagnosis); they are not placement-seed flakes on the shipped closure.
 \begin{table}[t]
 \centering
-\caption{T32 blind MAE (measured EDA): all scored rows vs.\ excluding LOGIC / \texttt{datapath\_pruned}.}
+\caption{Reported headline Track~C conclusions with vs.\ without LOGIC families (T2/T16 fmax winners, policy $DF_{\max}$, mapper bounded loss; measured EDA). T32 blind MAE is unchanged: all \textbf{15} LOGIC attempts are already \texttt{datapath\_pruned} (5 $P$ widths $\times$ 3 seeds; not 45 rows).}
 \label{tab:logic-exclusion}
 \input{generated/table_logic_exclusion_sensitivity.tex}
 \end{table}
