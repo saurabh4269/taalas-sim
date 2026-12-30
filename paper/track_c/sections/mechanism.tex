@@ -7,29 +7,11 @@ Maximum device fraction on the calibrated T2/T16 cohorts is often set by the
 \texttt{weight\_unit\_p} and \texttt{ternary\_mac\_p} shell contributes hundreds to thousands of
 packed LUT sites at every $P$, while BRAM macros consume only a fraction of the 365 RAMB36-equiv.\ budget
 on these 2048--32\,768-trit images (\texttt{measured\_eda} routed census, nextpnr-timed $f_{\max}$).
-We separate Yosys-counted \emph{storage leaves} (\texttt{LUT6}/\texttt{LUT6\_2} or inferred RAM) from
-the residual \texttt{SLICE\_LUTX} attributed to MAC, muxing, and control
-(\texttt{eval/track\_c/attribution.py}); Table~\ref{tab:cost-decomp-t2} shows seed~7 T2 widths.
-Matched \texttt{FREE} receipts estimate the LFSR pseudo-weight producer (storage leaves plus MAC
-overhead above the per-$P$ floor from non-\texttt{FREE} families); we do \emph{not} subtract wholesale
-\texttt{FREE} \texttt{SLICE\_LUTX} as common overhead (\texttt{measured\_eda} attribution).
-
-At seed~7 on T2, BRAM wins $\mathrm{DF}_{\max}$ at every $P$ with modest runner-up margins
-(Table~\ref{tab:cost-winners}): LUT-dominant INIT-P carries more storage leaves at low $P$ but similar
-MAC LUT proxy to BRAM; at $P{=}64$ INIT families widen the storage leaf gap while BRAM adds RAMB18/36
-capacity that binds $\mathrm{DF}_{\max}$ through the BRAM axis on the T2 image (\texttt{measured\_eda}).
-Mux-depth proxy (Yosys inventory) grows with $P$ for LUT-storage families; BRAM fragmentation is
-\texttt{ramb18\_fragmented} at small widths and \texttt{ramb36\_only} at $P{=}64$.
-Critical-path classes mix \texttt{routing\_limited} and \texttt{device\_lut\_limited} within the same
-family across $P$, consistent with seed-sensitive $f_{\max}$ rankings (\S\ref{sec:seedvar}).
-
-\begin{table}[t]
-\centering
-\caption{T2 seed~7 storage vs.\ MAC/control LUT proxy and $\mathrm{DF}_{\max}$ binding
-(\texttt{measured\_eda}, nextpnr-timed).}
-\label{tab:cost-decomp-t2}
-\input{generated/table_cost_decomposition_t2_s7.tex}
-\end{table}
+We separate Yosys-counted \emph{storage leaves} from residual \texttt{SLICE\_LUTX} attributed to MAC,
+muxing, and control; matched \texttt{FREE} receipts estimate the LFSR producer without subtracting
+wholesale \texttt{FREE} \texttt{SLICE\_LUTX} (\texttt{eval/track\_c/attribution.py}, \texttt{measured\_eda}).
+At seed~7 on T2, BRAM wins $\mathrm{DF}_{\max}$ at every $P$ with 0.06--0.13\,pp median runner-up
+margins (Table~\ref{tab:cost-winners}); LUT binds despite low BRAM fraction.
 
 \begin{table}[t]
 \centering
@@ -41,39 +23,37 @@ family across $P$, consistent with seed-sensitive $f_{\max}$ rankings (\S\ref{se
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_storage_common_stack.png}
-\caption{Stacked storage leaves vs.\ MAC/control LUT proxy on T2 (seed~7). \texttt{measured\_eda}
-attribution from committed receipts.}
-\label{fig:cost-stack}
-\end{figure}
-
-\begin{figure}[t]
+\begin{minipage}{0.49\linewidth}
 \centering
-\includegraphics[width=0.92\linewidth]{generated/figures/track_c_winner_margin.png}
-\caption{Median $\mathrm{DF}_{\max}$ margin of runner-up over winner on T2 vs.\ $P$.
-\texttt{measured\_eda}; family label marks mode winner across seeds.}
-\label{fig:cost-margin}
+\includegraphics[width=\linewidth]{generated/figures/track_c_storage_common_stack.png}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{generated/figures/track_c_winner_margin.png}
+\end{minipage}
+\caption{T2 seed~7: stacked storage vs.\ MAC/control LUT proxy (left) and median $\mathrm{DF}_{\max}$
+runner-up margin vs.\ $P$ (right). \texttt{measured\_eda}.}
+\label{fig:cost-stack}
 \end{figure}
 
 \subsection{Resource--timing Pareto slices and matched-seed timing}
 % evidence-label: measured
-Per-image, per-$P$ scatter plots mark families on the non-dominated LUT--$f_{\max}$ front
-(\texttt{measured\_eda}, nextpnr-timed, seed~7); T16 at $P{=}64$ shows \texttt{init\_s} timing above
-\texttt{bram} on a single seed even when LUT counts are higher.
+Per-image, per-$P$ fronts mark non-dominated LUT--$f_{\max}$ pairs (\texttt{measured\_eda}, seed~7).
+T16 at $P{=}64$ shows \texttt{init\_s} above \texttt{bram} on matched seed~7 while LUT counts are higher
+(Fig.~\ref{fig:pareto-t16}). Tournament baseline accounting (ADR-102) reports abstentions,
+infeasible picks, and missing measured rows separately from oracle regret (Table~\ref{tab:rec-failures}).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_pareto_t16.png}
+\includegraphics[width=0.92\linewidth]{generated/figures/track_c_pareto_t16.png}
 \caption{T16 LUT vs.\ routed $f_{\max}$ by $P$ (seed~7). \texttt{measured\_eda}.}
 \label{fig:pareto-t16}
 \end{figure}
 
-Matched implementation seeds $\{7,13,29\}$ yield paired $\Delta f_{\max}$ tables; tournament baseline
-policy accounting (ADR-102) reports abstentions and infeasible recommendations separately from oracle
-regret (\texttt{measured\_eda}).
-
 \begin{table}[t]
 \centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
 \caption{Matched-seed median $f_{\max}$ deltas (MHz, \texttt{measured\_eda} nextpnr-timed).}
 \label{tab:matched-seed-delta}
 \input{generated/table_matched_seed_fmax_deltas.tex}
@@ -85,10 +65,3 @@ regret (\texttt{measured\_eda}).
 \label{tab:rec-failures}
 \input{generated/table_recommendation_failures.tex}
 \end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.92\linewidth]{generated/figures/track_c_matched_seed_init_s_bram_t16.png}
-\caption{T16 median $\Delta f_{\max}$ (\texttt{init\_s} minus \texttt{bram}) across matched seeds.}
-\label{fig:matched-seed-t16}
-\end{figure}
