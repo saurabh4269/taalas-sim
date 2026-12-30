@@ -93,6 +93,7 @@ def _digest_untouched_evidence() -> dict[str, Any]:
                 continue
             if LOGICAL_TRITS_SHA256 in text:
                 results_hits.append(path.name)
+    # Receipts/synthesis only — ignore preregistration JSON under paper/.
     git_log = subprocess.check_output(
         [
             "git",
@@ -101,6 +102,11 @@ def _digest_untouched_evidence() -> dict[str, Any]:
             "-S",
             LOGICAL_TRITS_SHA256,
             "--oneline",
+            "--",
+            "results/",
+            "sealed/",
+            "runs/",
+            "fpga/gen/",
         ],
         cwd=ROOT,
         text=True,

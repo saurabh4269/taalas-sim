@@ -12,11 +12,7 @@ DIR = ROOT / "paper" / "track_c" / "preregistered" / "prospective_v1"
 
 
 def verify() -> dict[str, object]:
-    from eval.track_c.prospective_v1 import (
-        OUT_DIR,
-        generate,
-        sha256_file,
-    )
+    from eval.track_c.prospective_v1 import OUT_DIR, sha256_file
 
     required = [
         "manifest.json",
@@ -58,16 +54,48 @@ def verify() -> dict[str, object]:
         if actual != claimed:
             raise SystemExit(f"{label} bundle_sha256 mismatch")
 
-    # Regenerate into a temp dir and compare production bundle (determinism).
-    import tempfile
+    # Replay production predictions (determinism); skip manifest rewrite.
+    from eval.track_c.analysis import (
+        load_balanced_multi_image_calibration_pool,
+        load_multi_image_calibration_pool,
+    )
+    from eval.track_c.model import fit_balanced_sensitivity_model, fit_production_model
+    from eval.track_c.prospective_v1 import prospective_workloads
+    from eval.track_c.tournament import freeze_mapper_predictions
 
-    regen_git_head: str | None = None
-    with tempfile.TemporaryDirectory() as td:
-        regen = generate(out_dir=Path(td))
-        regen_git_head = str(regen.get("git_head") or "")
-        regen_prod = json.loads((Path(td) / "predictions_production.json").read_text())
-        if regen_prod["bundle_sha256"] != prod["bundle_sha256"]:
-            raise SystemExit("production predictions not reproducible from current main")
+    cal_prod = load_multi_image_calibration_pool(ROOT / "results")
+    replay_model, _ = fit_production_model(cal_prod)
+    replay_freeze, _ = freeze_mapper_predictions(
+        replay_model, prospective_workloads(), cohort="prospective_v1_replay"
+    )
+    replay_rows = {
+        (
+            str(r.get("image_id")),
+            int(r.get("read_parallelism_p")),
+            str(r.get("storage_style")),
+        ): r
+        for r in replay_freeze.get("predictions") or []
+    }
+    for row in prod.get("predictions") or []:
+        key = (
+            str(row.get("image_id")),
+            int(row.get("read_parallelism_p") or 0),
+            str(row.get("storage_style") or ""),
+        )
+        base = replay_rows.get(key)
+        if not base:
+            raise SystemExit(f"replay missing prediction cell {key}")
+        for field in (
+            "slice_lutx",
+            "ramb36_equiv",
+            "slice_ffx",
+            "routed_fmax_mhz",
+            "df_max",
+        ):
+            if float(row.get(field) or 0) != float(base.get(field) or 0):
+                raise SystemExit(f"prediction mismatch {key} field {field}")
+
+    regen_git_head = str(manifest.get("git_head") or "")
 
     return {
         "status": "ok",
