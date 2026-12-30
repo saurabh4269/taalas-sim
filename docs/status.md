@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR pending: **ADR-102** Codex review #7/#13/#14 — Track~C characterization rewrite, protocol-deviation table, related-work cites, manifest anonymised mirror + PDF gate tests; prior **`90bc9c7`** / **ADR-101** T32 replay; Nexys fallback PR **#88** — BRAM checker route **in progress**).**
+**Last updated: 2026-12-30 (PR **#103** / **ADR-102** Codex review #7/#13/#14 — Track~C characterization rewrite, protocol-deviation table, related-work cites, manifest anonymised mirror; CI green incl.\ `track-c-anon`; prior **`90bc9c7`** / **ADR-101** T32 replay; Nexys fallback PR **#88** — BRAM checker route **in progress**).**
 
 ## Open issues
 
