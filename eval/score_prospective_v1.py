@@ -15,7 +15,6 @@ from eval.experiment_integrity import apply_integrity_fields
 from eval.receipts import load_receipt
 from eval.track_c.analysis import _iter_receipt_paths
 from eval.track_c.model import _mae_summary
-from eval.track_c.prospective_phase2 import scoring_denominator_eligible
 from eval.track_c.prospective_v1 import (
     ATTEMPT_TAG,
     IMAGE_ID,
@@ -46,13 +45,6 @@ EXPECTED_COHORT_RECEIPT_COUNT = 88
 DEFAULT_OUT_JSON = ROOT / "paper" / "track_c" / "generated" / "prospective_v1_score.json"
 DEFAULT_OUT_MD = ROOT / "paper" / "track_c" / "generated" / "prospective_v1_score.md"
 
-_PHASE2_EXCLUSION_MAP = {
-    "datapath_gate": "datapath_gate_failed",
-    "init_gate": "init_gate_failed",
-    "route_not_legal": "route_not_legal",
-    "route_incomplete": "route_incomplete",
-    "wire_overuse": "wire_overuse_nonzero",
-}
 
 EXPECTED_PROSPECTIVE_BUNDLE_SHA256 = (
     "ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744"
@@ -363,20 +355,21 @@ def _primary_scoring_exclusion(receipt: dict[str, Any]) -> str | None:
         if style == "logic_inferred":
             return "logic_inferred_datapath_pruned"
         return "route_incomplete"
+    wo = _wire_overuse(receipt)
+    if wo is not None and wo != 0:
+        return "wire_overuse_nonzero"
+    res = receipt.get("resources") or {}
+    if res.get("datapath_gate_ok") is False:
+        return "datapath_gate_failed"
+    if res.get("init_gate_ok") is False:
+        return "init_gate_failed"
+    if receipt.get("timing_met") is False:
+        return "timing_miss"
     digest = _logical_trits_sha256(receipt)
     if digest and digest != LOGICAL_TRITS_SHA256:
         return "logical_trits_mismatch"
     if ATTEMPT_TAG not in _attempt_tag_blob(receipt) and receipt.get("attempt_tag") != ATTEMPT_TAG:
         return "attempt_tag_mismatch"
-    receipt_name = Path(str(receipt.get("_path") or "")).name
-    ok, phase_reason = scoring_denominator_eligible(receipt, receipt_name=receipt_name)
-    if not ok:
-        mapped = _PHASE2_EXCLUSION_MAP.get(phase_reason, phase_reason)
-        if phase_reason == "logical_trits_sha256":
-            return "logical_trits_mismatch"
-        return mapped
-    if receipt.get("timing_met") is False:
-        return "timing_miss"
     return None
 
 
