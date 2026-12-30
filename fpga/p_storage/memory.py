@@ -281,6 +281,10 @@ PR16_I = 128
 PR16_J = 128
 PR16_LAYER = 1
 PR16_SUFFIX = "q"
+# Frozen at prospective_v1 phase-1 seal (paper/track_c/preregistered/prospective_v1/).
+PR16_LOGICAL_TRITS_SHA256 = (
+    "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f"
+)
 
 T32_IMAGE_ID = "T32"
 T32_N = 32_768
@@ -370,7 +374,13 @@ def t16_digest() -> str:
 
 
 def pr16_digest() -> str:
-    return digest_trits(pr16_trits())
+    dig = digest_trits(pr16_trits())
+    if dig != PR16_LOGICAL_TRITS_SHA256:
+        raise SystemExit(
+            f"PR16 logical_trits_sha256 mismatch: got {dig}, "
+            f"expected {PR16_LOGICAL_TRITS_SHA256}"
+        )
+    return dig
 
 
 def t32_digest() -> str:
@@ -418,6 +428,7 @@ def write_pr16_hex(path: Path) -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(f"{t & 3:x}" for t in trits) + "\n")
     n0 = trits.count(0)
+    dig = pr16_digest()
     return {
         "image_id": PR16_IMAGE_ID,
         "n_trits": len(trits),
@@ -427,7 +438,8 @@ def write_pr16_hex(path: Path) -> dict:
         "zero_fraction": n0 / len(trits),
         "pattern": "trained_primary_checkpoint",
         "controller_weights_hex_sha256": PRIMARY_WEIGHTS_HEX_SHA256,
-        "sha256": digest_trits(trits),
+        "sha256": dig,
+        "logical_trits_sha256": dig,
         "code_histogram": {0: n0, 1: trits.count(1), 2: trits.count(2)},
     }
 
@@ -459,10 +471,10 @@ def image_n_trits(image_id: str) -> int:
         return T2_N
     if iid == T16_IMAGE_ID:
         return T16_N
-    if iid == T32_IMAGE_ID:
-        return T32_N
     if iid == PR16_IMAGE_ID:
         return PR16_N
+    if iid == T32_IMAGE_ID:
+        return T32_N
     return PILOT7_N
 
 
@@ -474,10 +486,10 @@ def image_logical_digest(image_id: str) -> str | None:
         return t2_digest()
     if iid == T16_IMAGE_ID:
         return t16_digest()
-    if iid == T32_IMAGE_ID:
-        return t32_digest()
     if iid == PR16_IMAGE_ID:
         return pr16_digest()
+    if iid == T32_IMAGE_ID:
+        return t32_digest()
     return None
 
 

@@ -130,10 +130,17 @@ def main() -> int:
         )
         return 0
 
-    is_subseed = cohort.parent.resolve() == T32_COHORT_ROOT.resolve() and cohort.name.startswith("seed")
+    is_subseed = cohort.name.startswith("seed") and cohort.parent.name in (
+        "t32_clean_v1",
+        "prospective_v1",
+    )
     prereg_sha: str | None = None
     if args.preregistered_manifest is not None:
-        prereg_path = args.preregistered_manifest if args.preregistered_manifest.is_absolute() else ROOT / args.preregistered_manifest
+        prereg_path = (
+            args.preregistered_manifest
+            if args.preregistered_manifest.is_absolute()
+            else ROOT / args.preregistered_manifest
+        )
         if not prereg_path.is_file():
             print(f"missing preregistered manifest {prereg_path}", file=sys.stderr)
             return 2
