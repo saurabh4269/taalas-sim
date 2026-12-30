@@ -79,8 +79,9 @@ def _single_thread_blas_env() -> dict[str, str]:
 
 
 # NumPy dispatcher: disable AVX-512 variants so host SKUs do not pick different loops.
-# Do not set OPENBLAS_CORETYPE=Haswell here — measured on GHA (run 52826187131) it forces the
-# alternate fingerprint 8886a342… on every parallel shard, not the committed c6cfb23b….
+# OPENBLAS_CORETYPE=Haswell on GHA (52826187131) → 20/20 digest 8886a342… (not canonical).
+# NPY-only (969201e / 52828851018) → 15/20 c6cfb23b…; failures are all AMD EPYC 7763 → 8886a342….
+_OPENBLAS_CORETYPE_PIN = "Zen3"
 _NPY_DISABLE_AVX512_FEATURES = (
     "AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,"
     "AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,"
@@ -92,6 +93,7 @@ def deterministic_replay_env() -> dict[str, str]:
     """Environment for ce734aa worktree replay (single-thread BLAS, stable hash seed)."""
     env = _single_thread_blas_env()
     env["PYTHONHASHSEED"] = "0"
+    env["OPENBLAS_CORETYPE"] = _OPENBLAS_CORETYPE_PIN
     env["NPY_DISABLE_CPU_FEATURES"] = _NPY_DISABLE_AVX512_FEATURES
     return env
 
