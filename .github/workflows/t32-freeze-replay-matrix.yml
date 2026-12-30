@@ -1,0 +1,96 @@
+name: t32-freeze-replay-matrix
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+    paths:
+      - eval/track_c/verify_t32_freeze_replay.py
+      - eval/track_c/t32_replay_probe.py
+      - eval/track_c/t32_replay_fingerprint.py
+      - eval/track_c/t32_replay_matrix_report.py
+      - requirements.txt
+      - .github/workflows/t32-freeze-replay-matrix.yml
+      - .github/workflows/ci.yml
+  pull_request:
+    paths:
+      - eval/track_c/verify_t32_freeze_replay.py
+      - eval/track_c/t32_replay_probe.py
+      - eval/track_c/t32_replay_fingerprint.py
+      - eval/track_c/t32_replay_matrix_report.py
+      - requirements.txt
+      - .github/workflows/t32-freeze-replay-matrix.yml
+      - .github/workflows/ci.yml
+  workflow_dispatch:
+
+env:
+  PYTHONHASHSEED: "0"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  VECLIB_MAXIMUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+  BLIS_NUM_THREADS: "1"
+  OMP_MAX_ACTIVE_LEVELS: "1"
+  OMP_DYNAMIC: "FALSE"
+  MKL_DYNAMIC: "FALSE"
+  OPENBLAS_CORETYPE: Zen3
+  NPY_DISABLE_CPU_FEATURES: AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,AVX512_VPOPCNTDQ,AVX512_IFMA,AVX512_VP2INTERSECT
+
+jobs:
+  replay-shard:
+    name: replay shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    container: python:3.12-bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Git for ce734aa worktree
+        run: apt-get update && apt-get install -y --no-install-recommends git
+      - name: Python deps
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+      - name: T32 freeze replay gate + CPU probe
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          probe="t32_replay_probe_${{ matrix.shard }}.json"
+          taskset -c 0 .venv/bin/python eval/track_c/t32_replay_probe.py > "$probe"
+          echo "=== probe shard ${{ matrix.shard }} (CPU + digests) ==="
+          cat "$probe"
+          taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t32-replay-probe-shard-${{ matrix.shard }}
+          path: t32_replay_probe_${{ matrix.shard }}.json
+          retention-days: 14
+
+  matrix-summary:
+    name: matrix 20/20 digest report
+    needs: replay-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python deps (report only)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: t32-replay-probe-shard-*
+          merge-multiple: true
+          path: probe-artifacts
+      - name: Verify 20 parallel shards (strict digests + CPU list)
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: .venv/bin/python eval/track_c/t32_replay_matrix_report.py probe-artifacts

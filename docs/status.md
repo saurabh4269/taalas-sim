@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (merge `main` **`4db18d9`** all prospective receipts; ADR-109 population manifest + T2-only LOO; ADR-112/113 prospective_v1 EDA+scorer; ADR-108 T16 P16 paired; ADR-107 mechanism).**
+**Last updated: 2026-12-31 (merge `main` **`41811b1`** ADR-116 #117 replay contract; ADR-109 population manifest + T2-only LOO; prospective_v1 **4db18d9** receipts; ADR-112/113/108/107).**
 
 ## Open issues
 
