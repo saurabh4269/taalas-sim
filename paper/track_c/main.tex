@@ -73,10 +73,11 @@ $\mathrm{SLICE\_LUTX}$, while \textbf{INIT-S} leads at $P{=}64$ (**152** vs.\ **
 BRAM on seed~7, measured\_eda).
 Blind \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$, seeds 7/13/29): projected mapper/LUT
 predictions are the deterministic output of \texttt{track\_c\_ridge\_residual\_v2\_selected} fit
-at git \texttt{ce734aa} on T2+T16 calibration only (zero T32 rows in the fit pool; replay-checked
-in CI). The frozen JSON (\texttt{bundle\_sha256} \texttt{ad7e0db31957ea02…}) was committed after
-measured receipts appeared on \texttt{main}, so blindness rests on reproducible replay, not on a
-timestamped preregistration; an earlier uncommitted \texttt{9ad4d4f…} hash is withdrawn.
+at git \texttt{ce734aa} on T2+T16 calibration only (zero T32 rows in the fit pool).
+The committed \textbf{immutable} freeze JSON (\texttt{bundle\_sha256} \texttt{ad7e0db31957ea02…})
+is scored by \textbf{numerically equivalent} ce734aa replay in CI (\texttt{verify\_t32\_freeze\_replay.py});
+we do \emph{not} claim bitwise-identical replay on every host or timestamped preregistration
+before receipts landed; ephemeral \texttt{9ad4d4f…} is withdrawn.
 Scored against \textbf{90/90} nextpnr-timed receipts (\texttt{measured\_eda}): pooled LUT MAE
 \textbf{1305} and $f_{\max}$ MAE \textbf{28.8}\,MHz on \textbf{59} routed \texttt{timing\_met}
 rows (\textbf{projected} vs.\ observed), with \textbf{15} \texttt{logic\_inferred}
@@ -332,16 +333,14 @@ calibration at $P\in\{8,32,64\}$ (\textbf{14} fit rows after excluding
 nextpnr-timed).
 \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$): cohort manifest
 \texttt{sealed/t32\_clean\_v1.json} fixes widths/families; mapper/LUT \emph{projected} outcomes for
-five widths are the replayable freeze in
+five widths are the immutable replayable freeze in
 \texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json}
 (\texttt{bundle\_sha256} \texttt{ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00},
 fit anchor \texttt{ce734aa}, \textbf{ADR-101}). Fit uses T2+T16 calibration receipts only (no T32
-rows); the JSON landed on git after sealed measured receipts (\texttt{d26ba41})---blind scoring
-reloads the freeze without refit (\texttt{measured\_eda} \textbf{90/90} under
-\texttt{sealed/t32\_clean\_v1/seed\{7,13,29\}/}). T2 width holdout remains preregistered by S0
-\texttt{holdout\_width} partition policy; first \texttt{t2\_clean\_v1} measured receipts entered
-git at PR \textbf{\#84} (\texttt{972b98f}), with no committed tournament prediction file
-predating those receipts (\texttt{generated/} is not versioned).
+rows); blind scoring reloads the freeze without refit and checks numerically equivalent replay
+(\textbf{ADR-116}; \texttt{measured\_eda} \textbf{90/90} under \texttt{sealed/t32\_clean\_v1/seed\{7,13,29\}/}).
+We do not claim timestamped preregistration of this JSON before receipts existed.
+T2 width holdout follows S0 \texttt{holdout\_width} partition policy (\texttt{t2\_clean\_v1} receipts from PR \textbf{\#84}).
 
 \subsection{S0 model quality anchor}
 Registered held-out evaluation (\texttt{results/model\_accuracy\_s0.json}, spec S0 E15)
@@ -513,21 +512,29 @@ On holdout-size image \textbf{T16} \texttt{t16\_clean\_v1} at $P{=}16$ the same 
 design repeats with inverted timing ranking (measured\_eda, nextpnr-timed): reported medians
 (measured\_eda): BRAM \textbf{209.3}\,MHz vs LUTRAM \textbf{181.0}\,MHz; paired $\Delta$ (BRAM$-$LUTRAM)
 \textbf{+31.22}\,MHz (bootstrap 95\% CI \textbf{[$+15.46$, $+47.86$]}\,MHz; measured\_eda); Wilcoxon
-two-sided $p{=}0.00195$; BRAM faster on \textbf{10/10} seeds (measured\_eda).
+two-sided $p{=}0.001953$; BRAM faster on \textbf{10/10} seeds (measured\_eda).
 Median routed $\mathrm{SLICE\_LUTX}$ \textbf{2049} (BRAM) vs \textbf{2910} (LUTRAM; measured\_eda);
 median RAMB36-equivalent \textbf{1.0} vs \textbf{176} distributed RAM cells (measured\_eda).
 Both resource coordinates are invariant across the ten implementation seeds (measured\_eda).
 
-\subsection{Prospective content holdout (phase 1)}
-% evidence-label: projected
+\subsection{Prospective content holdout}
+% evidence-label: measured_eda
 \label{sec:prospective-v1}
 Train image \textbf{PR16} (\texttt{b1\_q}, $128{\times}128$, distinct coefficients from T16
 \texttt{b0\_q}) had zero committed receipts before phase~1 sealing.
 Ridge predictions and mapper policy picks for $P\in\{4,8,16,32,64\}$ and seeds 7/13/29 were
 frozen under \texttt{paper/track\_c/preregistered/prospective\_v1/} at git
-\texttt{3d6c1c3} (bundle \texttt{ecb0b0c2…}; \textbf{projected} only).
-\textbf{Phase~2} openXC7 scoring against measured receipts is \emph{pending}; we report no MAE
-or tournament outcome for PR16 in this manuscript.
+\texttt{3d6c1c3} (bundle \texttt{ecb0b0c2…}; \textbf{projected}).
+\textbf{Phase~2} openXC7 receipts live under \texttt{sealed/prospective\_v1/} (\texttt{measured\_eda},
+nextpnr-timed). The primary scorer keeps \textbf{45} primary MAE rows (measured\_eda vs.\ \textbf{projected}
+freeze; nextpnr-timed); \textbf{43} exclusions are audited (measured\_eda; \textbf{30}
+\texttt{datapath\_gate\_failed}, \textbf{13} \texttt{free\_diagnostic\_excluded}).
+Pooled LUT $\mathrm{SLICE\_LUTX}$ MAE is \textbf{434.6} (bootstrap 95\% CI \textbf{[355.0, 516.2]};
+measured\_eda vs.\ projected); routed $f_{\max}$ MAE is \textbf{23.46}\,MHz (\textbf{[19.27, 27.90]}\,MHz;
+nextpnr-timed). Winner agreement is \textbf{15/15} on scored \texttt{bram}/\texttt{dist}/\texttt{logic\_inferred} workloads (measured\_eda; predicted \texttt{bram}).
+INIT-P/S are withheld from this primary denominator because stored \texttt{datapath\_gate\_ok} reflects a
+known $N$-vs.-expected-leaf bookkeeping bug on large images (\textbf{ADR-118}, PR~\textbf{\#122}); the
+six-family sensitivity rollup remains \textbf{pending} that fix (\todo{sensitivity MAE table}).
 
 \subsection{PILOT7 implementation seed variance}
 % evidence-label: measured
