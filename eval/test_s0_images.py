@@ -20,12 +20,16 @@ def test_t2_t16_t32_deterministic_digests() -> None:
         T16_N,
         T32_N,
         T2_N,
+        PR16_N,
+        pr16_digest,
+        pr16_trits,
         t16_digest,
         t16_trits,
         t32_digest,
         t32_trits,
         t2_digest,
         t2_trits,
+        write_pr16_hex,
         write_t16_hex,
         write_t32_hex,
         write_t2_hex,
@@ -37,6 +41,14 @@ def test_t2_t16_t32_deterministic_digests() -> None:
     assert t16_trits() == t16_trits()
     assert len(t16_trits()) == T16_N == 16_384
     assert t16_digest() == digest_trits(t16_trits())
+    assert pr16_trits() == pr16_trits()
+    assert len(pr16_trits()) == PR16_N == 16_384
+    assert pr16_digest() == digest_trits(pr16_trits())
+    assert (
+        pr16_digest()
+        == "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f"
+    )
+    assert pr16_digest() != t16_digest()
     assert t32_trits() == t32_trits()
     assert len(t32_trits()) == T32_N == 32_768
     assert t32_digest() == digest_trits(t32_trits())
@@ -76,6 +88,13 @@ def test_emit_t32_image_cli() -> None:
     assert manifest["image_id"] == "T32"
     assert manifest["trits"] == 32768
     assert manifest["projection"] == "b1_gate"
+
+
+def test_partition_and_fit_eligibility_pr16() -> None:
+    from eval.s0_matrix import matrix_fit_eligible, resolve_partition
+
+    assert resolve_partition(image_id="PR16", p=8) == "holdout_content"
+    assert matrix_fit_eligible(image_id="PR16", partition="holdout_content", p=8) is False
 
 
 def test_partition_and_fit_eligibility_t2() -> None:
