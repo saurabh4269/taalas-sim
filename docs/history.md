@@ -612,7 +612,7 @@ After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze J
 
 Cloud agent merged `origin/main` **`90bc9c7`** (ADR-101 T32 unseal/replay) into `cursor/nexys-fallback-board-evidence-99fd`; union `docs/status.md` last-updated line. BRAM checker nextpnr left running on VM. **Simulated:** `eval/test_nexys_fallback.py`.
 
-## 2026-12-30 — Codex review tournament + balanced model (ADR-102)
+## 2026-12-30 — Codex review tournament + balanced model (ADR-102, `main` **13a2097** / PR **#104**)
 
 Cloud agent on `cursor/codex-review-actions-5-6-09de`: implemented codex_fullreview actions **#5–#6** — tournament matched seeds **7/13/29**, bounded-loss denominator repair (missing/infeasible/abstain → loss **1.0**), expanded policy accounting in TeX tables; ridge equation text matches implementation; **57**-row balanced-seed fit with fold-local inner-CV (`balanced_model_sensitivity.json`) beside unchanged historical **64**-row production model and **ad7e0db** T32 freeze. **Measured_eda** tournament baseline: mapper/`always_bram` median bounded loss and regret **0.0** (was **7.4%** finite regret at 225 MHz under all-seed min-fmax). Balanced T2 blind MAE **333.8** / **13.07** MHz vs historical **324.9** / **13.53**; T32 post-hoc diagnostic **1109.4** / **26.34** MHz vs freeze replay **1304.6** / **28.85**. **Simulated:** `eval/test_track_c.py` (14 cases), `make track-c-pipeline`, `lint_paper_numbers.py`, `lint_track_c_manifest.py`.
 
@@ -628,9 +628,17 @@ Cloud agent on `cursor/pilot7-p8-bram-lutram-paired-77ea`: Codex review §4 matc
 
 Cloud agent on `cursor/logic-sensitivity-banked-cohort-678b` (post-PR **#108**): fixed T32 LOGIC count narrative to **15** total LOGIC `datapath_pruned` rows (**5** $P$ widths per seed × **3** seeds, **90** receipts) in `logic_synth_diagnosis.json` / `eval/logic_synth_diagnosis.py`. Expanded `logic_exclusion_sensitivity.json` — zero fmax/$DF_{\max}$/tournament baseline changes with vs without LOGIC on committed receipts (mapper and `always_bram` median bounded loss **0.0** both arms). Added `run_t32_logic_banked_v1_sweep.sh` + `eval/t32_logic_banked_inventory.py` for post-hoc **`t32_logic_banked_v1`** under `results/` (full **90**-corner grid launched on cloud openXC7; first routed banked LOGIC **P=8** seed **7**: `datapath_gate_ok`, **0** RAMB36, **127.47** MHz nextpnr-timed). **Simulated:** `eval/test_logic_bank_emit.py`.
 
+## 2026-12-30 — Track C prospective_v1 phase-2 scorer (ADR-113)
+
+Cloud agent on `cursor/score-prospective-v1-14ae` from `main` `472fa8b`: added `eval/score_prospective_v1.py` — verifies frozen bundle `ecb0b0c2…`, loads `results/` cohort receipts for **PR16** `pr16_prospective_v1`, reports LUT/fmax MAE (bootstrap 95% CI), per-family MAE, $DF_{\max}$ winner agreement, mapper calibrated bounded regret; `timing_miss` and route failures in `exclusion_reason_counts` (never silently dropped). Makefile target `prospective-v1-score`; CI `eval/test_score_prospective_v1.py` uses **SYNTH_** fixtures only. **No** preregistered bytes changed; **no** real EDA receipts committed. Follow-up: T32 replay gate on GHA (`8886a342…` digest drift, L-147) — prediction-payload equality is the blind contract; `verify_t32_freeze_replay.py` no longer hard-fails digest alone when cells match.
+
 ## 2026-12-30 — Track C prospective_v1 phase-1 seal (ADR-106)
 
 Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: selected untouched trained projection **PR16** `b1_q` 128×128 (`logical_trits_sha256` `5a00a0a1…032f`, distinct from T16 `858d7fd5…`) under primary `weights.hex` `964fe29f…`; verified zero prior receipts/`git log -S`. **Projected** production + balanced ridge predictions (**75** rows/model) and mapper policy grid (**15** cells, P∈{4,8,16,32,64} × seeds 7/13/29) sealed under `paper/track_c/preregistered/prospective_v1/` (`prospective_bundle_sha256` `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). **No EDA** this pass. **Simulated:** `eval/track_c/verify_prospective_v1.py`, `eval/test_track_c.py`.
+
+## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
+
+Merged `main` **`472fa8b`** into `cursor/storage-cost-decomposition-844a`; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
 
 ## 2026-12-30 — PR #107 second merge `main` (post-#108–#110)
 
@@ -638,4 +646,4 @@ Merged latest `origin/main` into `cursor/prospective-v1-phase1-81b1`; docs confl
 
 ## 2026-12-30 — FCCM paper: merged results + consolidated figures (Codex #12)
 
-Cloud agent on `cursor/fccm-paper-results-figures-036d`: folded LOGIC O-01 / equiv tables (§ via `logic_exclusion_and_equiv.tex`), PILOT7 P=8 BRAM–LUTRAM paired stats (ADR-104), prospective_v1 phase-1 seal (ADR-106, scoring pending), and T16 P=16 paired **TODO** (ADR-107 open PR #111) into `paper/track_c/main.tex`. Replaced four manuscript figures with script-generated bundle (`track_c_fig{1..4}_*.png` from `eval/track_c/figures.py`); dropped standalone crossover/LUT/seed-variance/T2-seed figures from `main.tex`. **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`.
+Cloud agent on `cursor/fccm-paper-results-figures-036d`: folded LOGIC O-01 / equiv tables (§ via `logic_exclusion_and_equiv.tex`), PILOT7 P=8 BRAM–LUTRAM paired stats (ADR-104), prospective_v1 phase-1 seal (ADR-106, scoring pending on measured receipts), and T16 P=16 paired **TODO** (open PR #111; distinct from mechanism ADR-107 on `main`) into `paper/track_c/main.tex`. Replaced four manuscript figures with script-generated bundle (`track_c_fig{1..4}_*.png` from `eval/track_c/figures.py`); dropped standalone crossover/LUT/seed-variance/T2-seed figures from `main.tex`. **Simulated:** `make track-c-pipeline`, `eval/lint_paper_numbers.py`.
