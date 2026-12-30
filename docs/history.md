@@ -627,3 +627,7 @@ Cloud agent on `cursor/pilot7-p8-bram-lutram-paired-77ea`: Codex review §4 matc
 ## 2026-12-30 — Track C prospective_v1 phase-1 seal (ADR-105)
 
 Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: selected untouched trained projection **PR16** `b1_q` 128×128 (`logical_trits_sha256` `5a00a0a1…032f`, distinct from T16 `858d7fd5…`) under primary `weights.hex` `964fe29f…`; verified zero prior receipts/`git log -S`. **Projected** production + balanced ridge predictions (**75** rows/model) and mapper policy grid (**15** cells, P∈{4,8,16,32,64} × seeds 7/13/29) sealed under `paper/track_c/preregistered/prospective_v1/` (`prospective_bundle_sha256` `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). **No EDA** this pass. **Simulated:** `eval/track_c/verify_prospective_v1.py`, `eval/test_track_c.py`.
+
+## 2026-12-30 — PR #107 merge `main`; paper CI after ADR-103 land
+
+Merged `origin/main` (`569ef68`, ADR-103/104) into `cursor/prospective-v1-phase1-81b1`; docs conflicts only (prospective seal renumbered **ADR-105**, lesson **L-151**). `paper/track_c/preregistered/prospective_v1/` bytes unchanged vs seal commit `3d6c1c3`. CI paper jobs: escape cohort underscores in `eval/functional_equivalence_coverage.py` TeX emitter; `logic_exclusion_and_equiv.tex` lint (`reported` caption + `evidence-label: archived`). **Simulated:** `lint_paper_numbers.py`, `make -C paper/track_c anon` on cloud VM pending push.

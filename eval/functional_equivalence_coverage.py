@@ -76,9 +76,12 @@ def write_bundle(out_dir: Path | None = None) -> Path:
         "Image / cohort & Verilator vs golden & Post-synth sim & Formal \\\\",
         "\\midrule",
     ]
+    def _tex_cohort(cohort: str) -> str:
+        return cohort.replace("_", r"\_")
+
     for row in ROWS:
         tex_lines.append(
-            f"{row['image_id']} / \\texttt{{{row['cohort']}}} & "
+            f"{row['image_id']} / \\texttt{{{_tex_cohort(row['cohort'])}}} & "
             f"yes ({row['verilator_golden'].split('(')[0].strip()}) & "
             f"{row['postsynth_sim']} & {row['formal']} \\\\"
         )

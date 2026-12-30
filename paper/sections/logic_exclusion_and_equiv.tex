@@ -1,5 +1,6 @@
 \subsection{LOGIC reproducibility and functional equivalence}
 \label{sec:logic-exclusion}
+% evidence-label: archived
 
 \textbf{O-01 (T16 LOGIC).}
 Committed \texttt{t16\_clean\_v1} receipts use \texttt{readmemh} with \texttt{rom\_style=logic} for
@@ -9,7 +10,7 @@ mapped to \texttt{RAMB36} and failed \texttt{verify\_ooc\_datapath.py}; they are
 flakes on the shipped closure.
 \begin{table}[t]
 \centering
-\caption{T32 blind MAE: all scored rows vs.\ excluding LOGIC / \texttt{datapath\_pruned}.}
+\caption{Reported T32 blind MAE: all scored rows vs.\ excluding LOGIC / \texttt{datapath\_pruned}.}
 \label{tab:logic-exclusion}
 \input{generated/table_logic_exclusion_sensitivity.tex}
 \end{table}
