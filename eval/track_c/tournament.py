@@ -26,6 +26,7 @@ from eval.storage_model import (
     predict as structural_predict,
 )
 from eval.track_c.analysis import (
+    T2_PREREGISTERED_BLIND_SEEDS,
     _iter_receipt_paths,
     load_multi_image_calibration_pool,
     load_t32_holdout_pool,
@@ -48,6 +49,7 @@ DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
 SELECT_FAMILIES = FAMILY_ORDER  # FREE diagnostic-only (S0)
 TARGET_MHZ = float(TRACK_C_CLOCK["target_mhz"])
 CLEAN_COHORT_RE = ("t2_clean_v1", "t16_clean_v1", "t32_clean_v1")
+TOURNAMENT_MATCHED_SEEDS = set(T2_PREREGISTERED_BLIND_SEEDS)
 
 BRAM_PRECONSUME_FRACTIONS = (0.0, 0.25, 0.5)
 FMAX_TARGETS_MHZ = (100.0, 200.0, 225.0)
@@ -136,6 +138,14 @@ def _cohort_clean_v1(receipt: dict[str, Any]) -> bool:
     return any(tag in blob for tag in CLEAN_COHORT_RE)
 
 
+def _tournament_seed_ok(receipt: dict[str, Any]) -> bool:
+    image = str(receipt.get("image_id") or "").upper()
+    impl = int((receipt.get("seed") or {}).get("implementation") or 0)
+    if image in ("T2", "T32"):
+        return impl in TOURNAMENT_MATCHED_SEEDS
+    return True
+
+
 def load_tournament_holdout_pool(directory: Path | None = None) -> list[dict[str, Any]]:
     """Blind-validation receipts from preregistered clean cohorts (re-runnable as new merge)."""
     base = directory or (ROOT / "results")
@@ -149,6 +159,8 @@ def load_tournament_holdout_pool(directory: Path | None = None) -> list[dict[str
             continue
         ok, _ = blind_validation_eligible(doc)
         if not ok:
+            continue
+        if not _tournament_seed_ok(doc):
             continue
         style = str(doc.get("storage_style") or "").lower()
         if style == "free":
@@ -280,10 +292,14 @@ def measured_row(receipt: dict[str, Any]) -> dict[str, Any]:
 
 def aggregate_measured_by_family(
     receipts: Sequence[dict[str, Any]],
+    *,
+    matched_seeds_only: bool = True,
 ) -> dict[tuple[str, int, str], dict[str, Any]]:
-    """One row per (image, P, family); fmax uses conservative min across seeds."""
+    """One row per (image, P, family); fmax uses conservative min across matched seeds."""
     buckets: dict[tuple[str, int, str], list[dict[str, Any]]] = defaultdict(list)
     for rec in receipts:
+        if matched_seeds_only and not _tournament_seed_ok(rec):
+            continue
         image = str(rec.get("image_id") or "")
         p = int(rec.get("read_parallelism_p") or 0)
         style = str(rec.get("storage_style") or "").lower()
@@ -569,7 +585,12 @@ def _strongest_heuristic(policy_summary: dict[str, Any]) -> tuple[str | None, fl
     heuristic_names = [
         n
         for n in POLICIES
-        if n not in ("mapper_calibrated", "uncalibrated_structural")
+        if n
+        not in (
+            "mapper_calibrated",
+            "uncalibrated_structural",
+            "always_lutram",  # duplicate of always_dist
+        )
     ]
     best_heuristic = None
     best_median = math.inf
@@ -593,12 +614,13 @@ def _policy_stats_for_scenario(
             if e["policies"][name]["regret_total"] is not None
         ]
         finite = [r for r in regrets if math.isfinite(r)]
+        evaluable = [e for e in workload_decisions if e.get("oracle_family")]
         losses = [
             e["policies"][name]["bounded_loss"]
-            for e in workload_decisions
+            for e in evaluable
             if e["policies"][name]["bounded_loss"] is not None
         ]
-        evaluable = [e for e in workload_decisions if e.get("oracle_family")]
+        pol_entries = [e["policies"][name] for e in workload_decisions]
         feasible_rec = sum(
             1
             for e in evaluable
@@ -606,13 +628,24 @@ def _policy_stats_for_scenario(
             and e["policies"][name]["measured_feasible"]
         )
         false_pos = sum(1 for e in workload_decisions if e["policies"][name]["false_feasible"])
+        abstentions = sum(1 for p in pol_entries if p.get("abstained"))
+        infeasible_rec = sum(1 for p in pol_entries if p.get("infeasible_recommendation"))
+        missing_meas = sum(1 for p in pol_entries if p.get("missing_measured_row"))
+        no_oracle = len(workload_decisions) - len(evaluable)
         return {
             "n_workloads": len(workload_decisions),
             "n_evaluable_oracle": len(evaluable),
+            "n_no_feasible_oracle": no_oracle,
+            "n_bounded_loss_scored": len(losses),
+            "abstentions": abstentions,
+            "infeasible_recommendations": infeasible_rec,
+            "missing_measured_recommendations": missing_meas,
             "median_finite_regret": statistics.median(finite) if finite else None,
             "mean_finite_regret": statistics.fmean(finite) if finite else None,
+            "mean_bounded_loss": statistics.fmean(losses) if losses else None,
             "worst_finite_regret": max(finite) if finite else None,
             "finite_regret_values": finite,
+            "bounded_loss_values": losses,
             "median_bounded_loss": statistics.median(losses) if losses else None,
             "feasible_recommendation_rate": (
                 feasible_rec / len(evaluable) if evaluable else None
@@ -687,12 +720,16 @@ def score_tournament_scenario(
             )
             false_feasible = bool(choice and pred_feas and mrow and not meas_feas)
             abstained = choice is None
+            missing_measured = bool(choice and not mrow)
             infeasible_rec = bool(choice and mrow and not meas_feas)
-            bounded_loss = (
-                1.0
-                if abstained and oracle_pool
-                else (1.0 if infeasible_rec else (min(1.0, reg) if reg is not None else None))
-            )
+            if not oracle_pool:
+                bounded_loss = None
+            elif abstained or missing_measured or infeasible_rec:
+                bounded_loss = 1.0
+            elif reg is not None:
+                bounded_loss = min(1.0, float(reg))
+            else:
+                bounded_loss = 1.0
             entry["policies"][pname] = {
                 "choice": choice,
                 "choice_label": label,
@@ -700,6 +737,9 @@ def score_tournament_scenario(
                 "measured_feasible": meas_feas,
                 "predicted_feasible": pred_feas,
                 "false_feasible": false_feasible,
+                "abstained": abstained,
+                "missing_measured_row": missing_measured,
+                "infeasible_recommendation": infeasible_rec,
                 "regret_total": reg,
                 "bounded_loss": bounded_loss,
             }
@@ -727,10 +767,13 @@ def score_tournament_scenario(
         "workloads": workload_decisions,
         "honesty": {
             "mapper_vs_heuristic": (
-                "mapper_calibrated beats strongest uniform/min-wasted heuristic on median bounded loss"
+                "mapper_calibrated demonstrates lower median bounded loss than the strongest "
+                "evaluated heuristic on the matched-oracle workload set"
                 if mapper_beats
-                else "mapper_calibrated does NOT beat strongest heuristic on median bounded loss"
+                else "mapper_calibrated did not demonstrate lower median bounded loss than the "
+                "strongest evaluated heuristic on the matched-oracle workload set"
             ),
+            "seed_policy": "T2/T32 use implementation seeds 7/13/29 only; per-family fmax is min across matched seeds",
         },
     }
 
@@ -866,6 +909,8 @@ def run_tournament(
             "t32_workloads_scored": bool(t32_receipts),
             "t16_calibration_widths_in_fit": [8, 32, 64],
             "bram_preconsume_modeled": True,
+            "matched_implementation_seeds": sorted(TOURNAMENT_MATCHED_SEEDS),
+            "bounded_loss_denominator": "workloads with feasible oracle; abstentions/missing/infeasible count as loss 1.0",
             "baseline": baseline_doc["honesty"],
             "per_scenario_mapper_beats": {
                 sid: doc["mapper_beats_strongest_heuristic"]
@@ -902,21 +947,23 @@ def _write_tournament_tables(report: dict[str, Any], out_dir: Path) -> None:
     summ = report.get("policy_summary") or {}
     lines = [
         "% auto-generated; evidence: measured_eda holdout receipts",
-        "\\begin{tabular}{@{}l r r r r@{}}",
+        "\\begin{tabular}{@{}l r r r r r@{}}",
         "\\toprule",
-        "Policy & Workloads & Median regret & Feasible rate & False-feasible rate \\\\",
+        "Policy & Oracle wl & Med. bounded loss & Median regret & Feasible rate & Infeasible rec \\\\",
         "\\midrule",
     ]
     for name, stats in sorted(summ.items()):
+        med_bl = stats.get("median_bounded_loss")
+        med_bl_s = f"{med_bl:.3f}" if med_bl is not None else "---"
         med = stats.get("median_finite_regret")
         med_s = f"{med:.3f}" if med is not None else "---"
         fr = stats.get("feasible_recommendation_rate")
         fr_s = f"{fr * 100:.2f}\\%" if fr is not None else "---"
-        ff = stats.get("false_feasible_rate")
-        ff_s = f"{ff * 100:.2f}\\%" if ff is not None else "---"
+        infeas = stats.get("infeasible_recommendations")
+        infeas_s = str(infeas) if infeas is not None else "---"
         lines.append(
-            f"\\texttt{{{name.replace('_', '\\_')}}} & {stats.get('n_workloads', 0)} & "
-            f"{med_s} & {fr_s} & {ff_s} \\\\"
+            f"\\texttt{{{name.replace('_', '\\_')}}} & {stats.get('n_evaluable_oracle', 0)} & "
+            f"{med_bl_s} & {med_s} & {fr_s} & {infeas_s} \\\\"
         )
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
@@ -947,12 +994,18 @@ def _write_tournament_tables(report: dict[str, Any], out_dir: Path) -> None:
         "\\toprule",
     ]
     honesty = report.get("honesty") or {}
-    cmp_lines.append(f"{honesty.get('mapper_vs_heuristic', 'unverified')} (median bounded loss). \\\\")
+    cmp_lines.append(f"{honesty.get('mapper_vs_heuristic', 'unverified')}. \\\\")
     best = report.get("strongest_heuristic_by_median_bounded_loss")
     beats = report.get("mapper_beats_strongest_heuristic")
+    mp = (report.get("policy_summary") or {}).get("mapper_calibrated", {})
+    best_stats = (report.get("policy_summary") or {}).get(best or "", {})
+    mp_bl = mp.get("median_bounded_loss")
+    best_bl = best_stats.get("median_bounded_loss")
+    mp_bl_s = f"{mp_bl:.3f}" if mp_bl is not None else "---"
+    best_bl_s = f"{best_bl:.3f}" if best_bl is not None else "---"
     cmp_lines.append(
-        f"Strongest heuristic baseline: \\texttt{{{str(best).replace('_', '\\_') if best else '---'}}}; "
-        f"mapper wins: \\textbf{{{beats}}}."
+        f"Strongest evaluated heuristic: \\texttt{{{str(best).replace('_', '\\_') if best else '---'}}} "
+        f"(median bounded loss {best_bl_s}); mapper {mp_bl_s}; strict improvement: \\textbf{{{beats}}}."
     )
     cmp_lines.append("\\bottomrule")
     cmp_lines.append("\\end{tabular}")
@@ -962,14 +1015,16 @@ def _write_tournament_tables(report: dict[str, Any], out_dir: Path) -> None:
 def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> None:
     lines = [
         "% auto-generated; measured_eda holdout; modeled BRAM preconsume + fmax targets",
-        "\\begin{tabular}{@{}l r r l l@{}}",
+        "\\begin{tabular}{@{}l r r l l l@{}}",
         "\\toprule",
-        "Scenario & $f_{\\mathrm{target}}$ (MHz) & BRAM pre & Mapper regret & Mapper beats best? \\\\",
+        "Scenario & $f_{\\mathrm{target}}$ (MHz) & BRAM pre & Mapper b.\\ loss & Mapper regret & Strict beat? \\\\",
         "\\midrule",
     ]
     for sid in report.get("scenario_ids") or []:
         doc = (report.get("scenarios") or {}).get(sid) or {}
         mp = doc.get("policy_summary", {}).get("mapper_calibrated", {})
+        med_bl = mp.get("median_bounded_loss")
+        med_bl_s = f"{med_bl:.3f}" if med_bl is not None else "---"
         med = mp.get("median_finite_regret")
         med_s = f"{med:.3f}" if med is not None else "---"
         frac = doc.get("bram_preconsumed_fraction")
@@ -978,7 +1033,7 @@ def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> 
         best = doc.get("strongest_heuristic_by_median_bounded_loss") or "---"
         lines.append(
             f"\\texttt{{{sid.replace('_', '\\_')}}} & {int(doc.get('target_mhz') or 0)} & "
-            f"{frac_s} & {med_s} & {beats} (vs \\texttt{{{str(best).replace('_', '\\_')}}}) \\\\"
+            f"{frac_s} & {med_bl_s} & {med_s} & {beats} (vs \\texttt{{{str(best).replace('_', '\\_')}}}) \\\\"
         )
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")

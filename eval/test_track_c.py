@@ -47,6 +47,7 @@ def _calib(
         cells = {"LUT6": 180, "FDRE": 80}
         if dist_ram > 0:
             cells["RAM64M"] = dist_ram
+    doc["seed"] = {"implementation": 7}
     res = doc["resources"]
     res["slice_lutx"] = lutx
     res["routed_fmax_mhz"] = fmax
@@ -291,6 +292,51 @@ def test_pipeline_pending_and_tables() -> None:
         assert st["pending_calibration"] is True
 
 
+def test_tournament_bounded_loss_counts_missing_as_one() -> None:
+    from eval.track_c.tournament import score_tournament_scenario, tournament_scenarios
+
+    scenario = tournament_scenarios()[0]
+    workloads = {
+        "T2|P4": {
+            "image_id": "T2",
+            "read_parallelism_p": 4,
+            "macro_trits": 2048,
+        }
+    }
+    measured = {
+        ("T2", 4, "bram"): {
+            "label": "measured_eda",
+            "slice_lutx": 100.0,
+            "ramb36_equiv": 1.0,
+            "slice_ffx": 50.0,
+            "routed_fmax_mhz": 250.0,
+            "routed_fmax_mhz_conservative": 250.0,
+        }
+    }
+    frozen = {
+        ("T2", 4, "logic_inferred"): {
+            "label": "projected",
+            "slice_lutx": 50.0,
+            "ramb36_equiv": 0.0,
+            "slice_ffx": 10.0,
+            "routed_fmax_mhz": 300.0,
+        }
+    }
+
+    doc = score_tournament_scenario(
+        workloads=workloads,
+        measured=measured,
+        frozen_map=frozen,
+        scenario=scenario,
+        swing_by_p={},
+        holdout_nonempty=True,
+    )
+    mp = doc["workloads"][0]["policies"]["mapper_calibrated"]
+    assert mp["bounded_loss"] == 1.0
+    stats = doc["policy_summary"]["mapper_calibrated"]
+    assert stats["median_bounded_loss"] == 1.0
+
+
 def test_tournament_freeze_and_regret() -> None:
     from eval.track_c.model import fit_predictive_model
     from eval.track_c.tournament import (
@@ -378,13 +424,29 @@ def test_sealed_t32_freeze_manifest() -> None:
 
 
 def test_population_manifest_invariants() -> None:
-    from eval.track_c.population_manifest import assert_manifest_invariants, build_population_manifest
+    from eval.track_c.analysis import (
+        load_calibration_pool,
+        load_t16_calibration_fit_rows,
+        load_t16_size_holdout_pool,
+    )
+    from eval.track_c.model import leave_one_image_size_cv
+    from eval.track_c.population_manifest import (
+        assert_loo_train_t2_test_t16_invariants,
+        assert_manifest_invariants,
+        build_population_manifest,
+    )
 
     doc = build_population_manifest()
     assert doc["pools"]["production_multi_image_calibration"]["count"] == 64
     assert doc["pools"]["balanced_seed_calibration"]["count"] == 57
     assert doc["pools"]["t2_seed7_mapper_census"]["count"] == 25
     assert_manifest_invariants(doc)
+    loo_doc = leave_one_image_size_cv(
+        t2_calibration=load_calibration_pool(),
+        t16_calibration=load_t16_calibration_fit_rows(),
+        t16_blind=load_t16_size_holdout_pool(),
+    )
+    assert_loo_train_t2_test_t16_invariants(loo_doc)
 
 
 def test_pipeline_fit_with_synthetic_dir() -> None:

@@ -7,7 +7,7 @@ import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Literal, Sequence
 
 import numpy as np
 
@@ -25,6 +25,8 @@ from eval.track_c.receipt_gate import (
 
 MODEL_ID = "track_c_ridge_residual_v2"
 MODEL_ID_SELECTED = "track_c_ridge_residual_v2_selected"
+MODEL_ID_BALANCED_SENSITIVITY = "track_c_ridge_residual_v2_selected_balanced_foldlocal"
+PreprocessingMode = Literal["global", "fold_local"]
 FEATURE_NAMES_V2 = (
     "log2_p",
     "log2_n_trits",
@@ -267,24 +269,54 @@ def _pool_rows_for_fit(
     return assert_multi_image_calibration_fit_set(receipts)
 
 
+def _fold_normalize(
+    x_tr: np.ndarray,
+    x_te: np.ndarray,
+    y_tr: np.ndarray,
+    y_te: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Standardize features and targets using training-fold statistics only."""
+    x_mu = x_tr.mean(axis=0)
+    x_sigma = np.where(x_tr.std(axis=0) < 1e-9, 1.0, x_tr.std(axis=0))
+    y_mu = y_tr.mean(axis=0)
+    y_sigma = np.where(y_tr.std(axis=0) < 1e-9, 1.0, y_tr.std(axis=0))
+    x_tr_z = (x_tr - x_mu) / x_sigma
+    x_te_z = (x_te - x_mu) / x_sigma
+    y_tr_z = (y_tr - y_mu) / y_sigma
+    y_te_z = (y_te - y_mu) / y_sigma
+    return x_tr_z, x_te_z, y_tr_z, y_te_z
+
+
 def _grouped_cv_normalized_mse(
-    xz: np.ndarray,
-    yz: np.ndarray,
+    xs: np.ndarray,
+    ys: np.ndarray,
     groups: Sequence[str],
     lam: float,
+    *,
+    preprocessing: PreprocessingMode = "global",
 ) -> float:
     unique_groups = sorted(set(groups))
     mse_acc = 0.0
     n_folds = 0
+    if preprocessing == "global":
+        xz, _, _ = _standardize(xs)
+        y_mu = ys.mean(axis=0)
+        y_sigma = np.where(ys.std(axis=0) < 1e-9, 1.0, ys.std(axis=0))
+        yz = (ys - y_mu) / y_sigma
     for held in unique_groups:
         train_idx = [i for i, g in enumerate(groups) if g != held]
         test_idx = [i for i, g in enumerate(groups) if g == held]
         if not test_idx or not train_idx:
             continue
-        x_tr, x_te = xz[train_idx], xz[test_idx]
-        y_tr, y_te = yz[train_idx], yz[test_idx]
+        if preprocessing == "global":
+            x_tr, x_te = xz[train_idx], xz[test_idx]
+            y_tr, y_te = yz[train_idx], yz[test_idx]
+        else:
+            x_tr, x_te = xs[train_idx], xs[test_idx]
+            y_tr, y_te = ys[train_idx], ys[test_idx]
+            x_tr, x_te, y_tr, y_te = _fold_normalize(x_tr, x_te, y_tr, y_te)
         pred_te = np.zeros_like(y_te)
-        for c in range(yz.shape[1]):
+        for c in range(ys.shape[1]):
             coef = _ridge_fit(x_tr, y_tr[:, c], lam)
             pred_te[:, c] = _ridge_predict(x_te, coef)
         mse_acc += float(np.mean((pred_te - y_te) ** 2))
@@ -292,11 +324,19 @@ def _grouped_cv_normalized_mse(
     return mse_acc / max(n_folds, 1)
 
 
-def _pick_lambda_grouped_cv(xz: np.ndarray, yz: np.ndarray, groups: Sequence[str]) -> float:
+def _pick_lambda_grouped_cv(
+    xs: np.ndarray,
+    ys: np.ndarray,
+    groups: Sequence[str],
+    *,
+    preprocessing: PreprocessingMode = "global",
+) -> float:
     best_lam = LAMBDA_GRID[0]
     best_mse = math.inf
     for lam in LAMBDA_GRID:
-        mse = _grouped_cv_normalized_mse(xz, yz, groups, lam)
+        mse = _grouped_cv_normalized_mse(
+            xs, ys, groups, lam, preprocessing=preprocessing
+        )
         if mse < best_mse - 1e-12 or (abs(mse - best_mse) < 1e-12 and lam > best_lam):
             best_mse = mse
             best_lam = lam
@@ -309,14 +349,12 @@ def select_calibration_features(
     pool: str = "multi_image",
     min_features: int = 4,
     max_features: int = 8,
+    preprocessing: PreprocessingMode = "global",
 ) -> tuple[tuple[str, ...], dict[str, Any]]:
     """Forward-select from v2+v1 candidate pool using grouped CV (calibration only)."""
     rows = _pool_rows_for_fit(receipts, pool=pool)
     groups = [workload_group_id(r) for r in rows]
     ys = np.vstack([observed_resource_vector(r) for r in rows])
-    y_mu = ys.mean(axis=0)
-    y_sigma = np.where(ys.std(axis=0) < 1e-9, 1.0, ys.std(axis=0))
-    yz = (ys - y_mu) / y_sigma
 
     selected: list[str] = []
     remaining = list(FEATURE_CANDIDATE_POOL)
@@ -328,9 +366,10 @@ def select_calibration_features(
         for name in remaining:
             trial = tuple(selected + [name])
             xs = np.vstack([structural_feature_vector(r, feature_names=trial) for r in rows])
-            xz, _, _ = _standardize(xs)
-            lam = _pick_lambda_grouped_cv(xz, yz, groups)
-            mse = _grouped_cv_normalized_mse(xz, yz, groups, lam)
+            lam = _pick_lambda_grouped_cv(xs, ys, groups, preprocessing=preprocessing)
+            mse = _grouped_cv_normalized_mse(
+                xs, ys, groups, lam, preprocessing=preprocessing
+            )
             if mse < best_mse:
                 best_mse = mse
                 best_name = name
@@ -344,8 +383,7 @@ def select_calibration_features(
         remaining.remove(best_name)
         trial = tuple(selected)
         xs = np.vstack([structural_feature_vector(r, feature_names=trial) for r in rows])
-        xz, _, _ = _standardize(xs)
-        lam = _pick_lambda_grouped_cv(xz, yz, groups)
+        lam = _pick_lambda_grouped_cv(xs, ys, groups, preprocessing=preprocessing)
         cv_scores.append(
             {
                 "n_features": len(selected),
@@ -361,6 +399,7 @@ def select_calibration_features(
     report = {
         "label": "projected",
         "method": "forward_grouped_cv",
+        "inner_cv_preprocessing": preprocessing,
         "candidate_pool": list(FEATURE_CANDIDATE_POOL),
         "min_features": min_features,
         "max_features": max_features,
@@ -400,7 +439,7 @@ def fit_predictive_model(
 
     groups = [workload_group_id(r) for r in pool_rows]
     unique_groups = sorted(set(groups))
-    best_lam = _pick_lambda_grouped_cv(xz, yz, groups)
+    best_lam = _pick_lambda_grouped_cv(xs, ys, groups, preprocessing="global")
 
     coefs: dict[str, np.ndarray] = {}
     for c, name in enumerate(RESOURCE_COORDS):
@@ -425,10 +464,59 @@ def fit_production_model(
     *,
     pool: str = "multi_image",
 ) -> tuple[TrackCPredictiveModel, dict[str, Any]]:
-    chosen, report = select_calibration_features(receipts, pool=pool)
+    """Historical production predictor (global inner-CV standardization)."""
+    chosen, report = select_calibration_features(receipts, pool=pool, preprocessing="global")
     model = fit_predictive_model(receipts, pool=pool, feature_names=chosen)
     report["selected_feature_count"] = len(chosen)
+    report["model_role"] = "historical_production"
     return model, report
+
+
+def fit_balanced_sensitivity_model(
+    receipts: Sequence[dict[str, Any]],
+    *,
+    pool: str = "multi_image",
+) -> tuple[TrackCPredictiveModel, dict[str, Any]]:
+    """57-row balanced pool; fold-local scaling in inner grouped CV only (projected)."""
+    chosen, report = select_calibration_features(
+        receipts, pool=pool, preprocessing="fold_local"
+    )
+    model = fit_predictive_model(receipts, pool=pool, feature_names=chosen)
+    report["selected_feature_count"] = len(chosen)
+    report["model_role"] = "balanced_sensitivity_foldlocal_cv"
+    report["model_id"] = MODEL_ID_BALANCED_SENSITIVITY
+    return model, report
+
+
+def intercept_sensitivity_mae(
+    model: TrackCPredictiveModel,
+    receipts: Sequence[dict[str, Any]],
+) -> dict[str, Any]:
+    """Blind MAE with ridge intercept zeroed vs full (projected diagnostic)."""
+    base = evaluate_blind_extended(model, receipts)
+    zeroed = TrackCPredictiveModel.from_dict(model.to_dict())
+    for name in zeroed.coefs:
+        zeroed.coefs[name] = zeroed.coefs[name].copy()
+        zeroed.coefs[name][0] = 0.0
+    zero = evaluate_blind_extended(zeroed, receipts)
+    pooled_full = base.get("pooled_holdout_mae") or {}
+    pooled_zero = zero.get("pooled_holdout_mae") or {}
+    return {
+        "label": "projected",
+        "pooled_mae_with_intercept": pooled_full,
+        "pooled_mae_intercept_zeroed": pooled_zero,
+        "delta_slice_lutx_mae": (
+            (pooled_zero.get("slice_lutx_mae") or 0) - (pooled_full.get("slice_lutx_mae") or 0)
+            if pooled_full.get("slice_lutx_mae") is not None
+            else None
+        ),
+        "delta_routed_fmax_mhz_mae": (
+            (pooled_zero.get("routed_fmax_mhz_mae") or 0)
+            - (pooled_full.get("routed_fmax_mhz_mae") or 0)
+            if pooled_full.get("routed_fmax_mhz_mae") is not None
+            else None
+        ),
+    }
 
 
 def fit_reconciled_models(
@@ -472,11 +560,21 @@ def leave_one_image_size_cv(
 
     if t2_calibration and t16_blind and len(t2_calibration) >= min_rows:
         t2_train = list(t2_calibration)
+        for rec in t2_train:
+            iid = str(rec.get("image_id") or "").upper()
+            if iid != "T2":
+                raise ValueError(
+                    f"train_t2_test_t16: fit pool must be T2-only, got image_id={rec.get('image_id')!r}"
+                )
+        t16_in_fit = sum(1 for rec in t2_train if str(rec.get("image_id") or "").upper() == "T16")
+        if t16_in_fit != 0:
+            raise ValueError(f"train_t2_test_t16: expected zero T16 rows in fit, got {t16_in_fit}")
         m_t2, sel_t2 = fit_production_model(t2_train, pool="t2_only")
         rep_t16 = evaluate_blind(m_t2, t16_blind, blind_cohort="loo_train_t2_test_t16")
         folds["train_t2_test_t16"] = {
             "n_train": len(t2_train),
             "n_test": len(t16_blind),
+            "fit_t16_row_count": 0,
             "lambda": m_t2.lambda_,
             "selected_features": list(m_t2.feature_names),
             "feature_selection": sel_t2,

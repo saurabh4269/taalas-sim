@@ -54,6 +54,7 @@ jobs:
       - name: Lint Track C numbers and anon hygiene
         run: |
           make lint-paper
+          python3 eval/lint_track_c_manifest.py
           bash tools/check_track_c_anon_pdf.sh paper/track_c/main_anon.pdf
       - name: Upload anonymised PDF artifact
         uses: actions/upload-artifact@v4

@@ -50,6 +50,7 @@ jobs:
           .venv/bin/python eval/test_experiment_receipt_integrity.py
           .venv/bin/python eval/lint_paper_numbers.py
           .venv/bin/python eval/test_track_c.py
+          .venv/bin/python eval/test_seed_replication.py
       - name: Compile and bit-exact RTL
         run: |
           .venv/bin/python fpga/gen_test_vectors.py

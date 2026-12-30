@@ -138,6 +138,23 @@ def load_multi_image_calibration_pool(directory: Path | None = None) -> list[dic
     return t2 + t16
 
 
+def load_balanced_multi_image_calibration_pool(
+    directory: Path | None = None,
+) -> list[dict[str, Any]]:
+    """57-row calibration pool: T2 seeds 7/13/29 only (no extra replication seeds).
+
+    Matches the review reconciliation: 45 T2 rows minus 3 timing misses plus 15 T16 cal-width rows.
+    """
+    allowed = set(T2_PREREGISTERED_BLIND_SEEDS)
+    t2: list[dict[str, Any]] = []
+    for doc in load_calibration_pool(directory):
+        impl = int((doc.get("seed") or {}).get("implementation") or 0)
+        if impl in allowed:
+            t2.append(doc)
+    t16 = load_t16_calibration_fit_rows(directory)
+    return t2 + t16
+
+
 def load_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
     base = directory or RESULTS
     out: list[dict[str, Any]] = []
@@ -319,17 +336,6 @@ def load_pilot7_clean_replication(directory: Path | None = None) -> list[dict[st
         doc["_path"] = str(path)
         out.append(doc)
     return out
-
-
-def load_balanced_multi_image_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
-    """T2 seeds 7/13/29 only plus T16 calibration-width rows (57 rows; sensitivity pool)."""
-    allowed = set(T2_PREREGISTERED_BLIND_SEEDS)
-    t2 = [
-        r
-        for r in load_calibration_pool(directory)
-        if int((r.get("seed") or {}).get("implementation") or 0) in allowed
-    ]
-    return t2 + load_t16_calibration_fit_rows(directory)
 
 
 _MAPPER_CENSUS_WIDTHS = (4, 8, 16, 32, 64)

@@ -10,6 +10,7 @@ from typing import Any
 
 from eval.track_c.analysis import (
     discover_all_receipts,
+    load_balanced_multi_image_calibration_pool,
     load_t2_preregistered_blind_pool,
     load_calibration_pool,
     load_multi_image_calibration_pool,
@@ -21,7 +22,11 @@ from eval.track_c.analysis import (
     load_t2_seed7_mapper_census_pool,
     load_t32_all_sealed_receipts,
 )
-from eval.track_c.population_manifest import assert_manifest_invariants, write_population_manifest
+from eval.track_c.population_manifest import (
+    assert_loo_train_t2_test_t16_invariants,
+    assert_manifest_invariants,
+    write_population_manifest,
+)
 from eval.track_c.sealed_cohorts import (
     COMMITTED_T32_FREEZE,
     first_git_commit_touching,
@@ -39,7 +44,9 @@ from eval.track_c.model import (
     evaluate_blind,
     evaluate_blind_extended,
     fit_predictive_model,
+    fit_balanced_sensitivity_model,
     fit_reconciled_models,
+    intercept_sensitivity_mae,
     leave_one_image_size_cv,
     try_fit_or_pending,
     write_model_json,
@@ -47,7 +54,9 @@ from eval.track_c.model import (
 from eval.track_c.seed_variance import write_seed_variance_outputs, write_t2_seed_variance_outputs
 from eval.track_c.seed_replication_report import build_report, default_seed10_corners
 from eval.track_c.tables import write_supplemental_tables, write_tables
+from eval.track_c.logic_exclusion_sensitivity import write_logic_exclusion_bundle
 from eval.track_c.tournament import run_tournament
+from eval.functional_equivalence_coverage import write_bundle as write_func_equiv_bundle
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
@@ -62,6 +71,7 @@ def run_all(
     out_dir = out_dir or DEFAULT_OUT
     out_dir.mkdir(parents=True, exist_ok=True)
     cal = load_multi_image_calibration_pool(results_dir)
+    cal_balanced = load_balanced_multi_image_calibration_pool(results_dir)
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
@@ -109,6 +119,8 @@ def run_all(
         t16_blind=t16_hold,
     )
     (out_dir / "loo_image_size_cv.json").write_text(json.dumps(loo_doc, indent=2) + "\n")
+    if (loo_doc.get("folds") or {}).get("train_t2_test_t16"):
+        assert_loo_train_t2_test_t16_invariants(loo_doc)
 
     pop_manifest_path = write_population_manifest(results_dir, out_dir / "population_manifest.json")
     if len(cal) >= 64:
@@ -162,8 +174,47 @@ def run_all(
             ),
         }
 
+    balanced_sensitivity: dict[str, Any] | None = None
+    bal_model: TrackCPredictiveModel | None = None
+    min_balanced = len(FEATURE_NAMES_V2) + 2
+    if len(cal_balanced) >= min_balanced:
+        bal_model, bal_sel = fit_balanced_sensitivity_model(cal_balanced)
+        write_model_json(out_dir / "track_c_model_balanced_sensitivity.json", bal_model)
+        bal_blind = evaluate_blind_extended(bal_model, blind) if blind else None
+        bal_intercept = intercept_sensitivity_mae(bal_model, blind) if blind else None
+        balanced_sensitivity = {
+            "label": "projected",
+            "n_calibration_rows": len(cal_balanced),
+            "calibration_pool": "balanced_multi_image_seeds_7_13_29",
+            "inner_cv_preprocessing": "fold_local",
+            "feature_selection": bal_sel,
+            "t2_blind_pooled_mae": (bal_blind or {}).get("pooled_holdout_mae"),
+            "intercept_sensitivity": bal_intercept,
+            "t32_posthoc_diagnostic": None,
+        }
+
     t32_blind_report: dict[str, Any] | None = None
     t32_sealed_all = load_t32_all_sealed_receipts()
+    if balanced_sensitivity and bal_model and t32_sealed_all:
+        from eval.track_c.t32_holdout import evaluate_t32_model_posthoc_diagnostic
+
+        bal_t32 = evaluate_t32_model_posthoc_diagnostic(bal_model, t32_sealed_all)
+        bal_t32["evidence_label"] = (
+            "post-hoc non-blind diagnostic; not committed ce734aa/ad7e0db freeze"
+        )
+        balanced_sensitivity["t32_posthoc_diagnostic"] = {
+            "pooled_holdout_mae": bal_t32.get("pooled_holdout_mae"),
+            "scored_count": bal_t32.get("scored_count"),
+            "evidence_label": bal_t32.get("evidence_label"),
+        }
+        (out_dir / "balanced_model_sensitivity.json").write_text(
+            json.dumps(balanced_sensitivity, indent=2) + "\n"
+        )
+    elif balanced_sensitivity:
+        (out_dir / "balanced_model_sensitivity.json").write_text(
+            json.dumps(balanced_sensitivity, indent=2) + "\n"
+        )
+
     if t32_sealed_all:
         t32_freeze_doc, _frozen = load_committed_t32_freeze()
         t32_blind_report = evaluate_t32_frozen_holdout(t32_freeze_doc, t32_sealed_all)
@@ -216,6 +267,8 @@ def run_all(
         "feature_selection": feature_selection,
         "blind_model_compare": blind_compare,
         "loo_image_size_cv": loo_doc,
+        "balanced_calibration_count": len(cal_balanced),
+        "balanced_model_sensitivity": balanced_sensitivity,
         "blind_holdout_count": len(blind),
         "pilot7_replication_count": len(pilot7_rep),
         "t2_replication_count": len(t2_rep),
@@ -259,6 +312,9 @@ def run_all(
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
         },
     }
+    write_logic_exclusion_bundle(out_dir)
+    write_func_equiv_bundle(out_dir)
+
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     return manifest

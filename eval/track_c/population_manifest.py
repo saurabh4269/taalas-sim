@@ -266,4 +266,42 @@ def assert_manifest_invariants(manifest: dict[str, Any] | None = None) -> None:
         raise AssertionError(f"expected 25 T2 seed-7 mapper census rows (5 P × 5 families), got {census_n}")
 
 
+# Committed-receipt LOO fold train_t2_test_t16 (T2-only fit on 49 rows, score 25 T16 holdout).
+LOO_TRAIN_T2_TEST_T16_EXPECTED = {
+    "n_train": 49,
+    "n_test": 25,
+    "fit_t16_row_count": 0,
+    "bram_routed_fmax_mhz_mae": 10.980244245848013,
+    "bram_n": 5,
+}
+
+
+def assert_loo_train_t2_test_t16_invariants(loo_doc: dict[str, Any]) -> None:
+    """CI: T16 supplemental table fold must train on T2-only rows with stable BRAM fmax MAE."""
+    fold = (loo_doc.get("folds") or {}).get("train_t2_test_t16")
+    if not fold:
+        raise AssertionError("missing LOO fold train_t2_test_t16")
+    exp = LOO_TRAIN_T2_TEST_T16_EXPECTED
+    n_train = int(fold.get("n_train") or 0)
+    if n_train != exp["n_train"]:
+        raise AssertionError(f"train_t2_test_t16 n_train: expected {exp['n_train']}, got {n_train}")
+    n_test = int(fold.get("n_test") or 0)
+    if n_test != exp["n_test"]:
+        raise AssertionError(f"train_t2_test_t16 n_test: expected {exp['n_test']}, got {n_test}")
+    t16_fit = int(fold.get("fit_t16_row_count", -1))
+    if t16_fit != exp["fit_t16_row_count"]:
+        raise AssertionError(f"train_t2_test_t16 fit_t16_row_count: expected 0, got {t16_fit}")
+    bram = (fold.get("by_storage_family") or {}).get("bram") or {}
+    bram_n = int(bram.get("n") or 0)
+    if bram_n != exp["bram_n"]:
+        raise AssertionError(f"train_t2_test_t16 BRAM n: expected {exp['bram_n']}, got {bram_n}")
+    mae = bram.get("routed_fmax_mhz_mae")
+    if mae is None:
+        raise AssertionError("train_t2_test_t16 BRAM routed_fmax_mhz_mae missing")
+    if abs(float(mae) - exp["bram_routed_fmax_mhz_mae"]) > 0.05:
+        raise AssertionError(
+            f"train_t2_test_t16 BRAM fmax MAE: expected ~{exp['bram_routed_fmax_mhz_mae']}, got {mae}"
+        )
+
+
 PoolKind = Literal["production", "balanced"]
