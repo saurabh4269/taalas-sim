@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (prospective_v1 phase-2 scorer `eval/score_prospective_v1.py`, ADR-107; ADR-106 seal at `3d6c1c3`).**
+**Last updated: 2026-12-30 (prospective_v1 phase-2 scorer `eval/score_prospective_v1.py`, ADR-113; ADR-106 seal at `3d6c1c3`).**
 
 ## Open issues
 

@@ -628,7 +628,7 @@ Cloud agent on `cursor/pilot7-p8-bram-lutram-paired-77ea`: Codex review §4 matc
 
 Cloud agent on `cursor/logic-sensitivity-banked-cohort-678b` (post-PR **#108**): fixed T32 LOGIC count narrative to **15** total LOGIC `datapath_pruned` rows (**5** $P$ widths per seed × **3** seeds, **90** receipts) in `logic_synth_diagnosis.json` / `eval/logic_synth_diagnosis.py`. Expanded `logic_exclusion_sensitivity.json` — zero fmax/$DF_{\max}$/tournament baseline changes with vs without LOGIC on committed receipts (mapper and `always_bram` median bounded loss **0.0** both arms). Added `run_t32_logic_banked_v1_sweep.sh` + `eval/t32_logic_banked_inventory.py` for post-hoc **`t32_logic_banked_v1`** under `results/` (full **90**-corner grid launched on cloud openXC7; first routed banked LOGIC **P=8** seed **7**: `datapath_gate_ok`, **0** RAMB36, **127.47** MHz nextpnr-timed). **Simulated:** `eval/test_logic_bank_emit.py`.
 
-## 2026-12-30 — Track C prospective_v1 phase-2 scorer (ADR-107)
+## 2026-12-30 — Track C prospective_v1 phase-2 scorer (ADR-113)
 
 Cloud agent on `cursor/score-prospective-v1-14ae` from `main` `472fa8b`: added `eval/score_prospective_v1.py` — verifies frozen bundle `ecb0b0c2…`, loads `results/` cohort receipts for **PR16** `pr16_prospective_v1`, reports LUT/fmax MAE (bootstrap 95% CI), per-family MAE, $DF_{\max}$ winner agreement, mapper calibrated bounded regret; `timing_miss` and route failures in `exclusion_reason_counts` (never silently dropped). Makefile target `prospective-v1-score`; CI `eval/test_score_prospective_v1.py` uses **SYNTH_** fixtures only. **No** preregistered bytes changed; **no** real EDA receipts committed.
 
