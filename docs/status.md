@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (Track C **prospective_v1** phase-1 seal: **PR16** `b1_q` 128×128 content holdout predictions frozen; **no EDA** in this pass).**
+**Last updated: 2026-12-30 (Track C **prospective_v1** phase-2 seed **13** EDA partial grid under `sealed/prospective_v1/seed13/`, ADR-112).**
 
 ## Open issues
 
@@ -88,9 +88,11 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 
 Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (skips completed receipts). **Measured_eda:** **60** new receipts `results/p_storage_P{4,8,16,32,64}_{family}_s{13,29}_t2_clean_v1.json` plus **30** seed **7** → **90/90** total; datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax. Partitions match S0 matrix (`holdout_width` P∈{4,16}, `calibration` P∈{8,32,64}). `SLICE_LUTX` matches across seeds at fixed (P, family); routed fmax varies by implementation seed (see `paper/track_c/generated/seed_variance_t2_clean_v1.json`). Tool wall/RSS **unverified**.
 
-## Track C prospective_v1 (phase 1 — predictions only, ADR-103)
+## Track C prospective_v1 (phase 1 seal ADR-103; phase 2 EDA ADR-112)
 
-**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched**: zero `results/` receipts and zero `git log -S` hits before seal. **Projected** only (`eval/track_c/prospective_v1.py`): production `track_c_ridge_residual_v2_selected` and **57**-row balanced sensitivity models fit from existing calibration pools (**no** refit on holdout; **no** `image_id=PR16` rows in fit). Grid: P∈{4,8,16,32,64}, five storage families × seeds **7/13/29** → **75** prediction rows per model; **15** mapper cells (policy picks at scenario `target_100mhz_bram_pre_0pct`). Artifacts: `paper/track_c/preregistered/prospective_v1/` (`SHA256SUMS.json` bundle `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). CI: `eval/track_c/verify_prospective_v1.py`. **No synthesis/P&R** in phase 1.
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Phase **1**: predictions frozen under `paper/track_c/preregistered/prospective_v1/` (`verify_prospective_v1.py`). Phase **2** (blind): openXC7 OOC `attempt_tag` `pr16_prospective_v1`, partition `holdout_content`, `CLK_NS=10`, driver `fpga/p_storage/run_prospective_v1_sweep.sh`.
+
+**Seed 13** (this agent): **25/30** measured_eda receipts in `sealed/prospective_v1/seed13/` — P∈{4,8,16,32} × six families complete; **P64** `free` only (P64 five SELECT_FAMILIES delegated to sibling agent). All **25** rows: `route_completed`, `wire_overuse=0`, datapath + INIT gates, digest `5a00a0a1…032f`, `manifest_sha256` `d26efb9ba91e18055bd29006dd958a1db3873b405991c9f36e9b9dabe27cfce5` (`sealed/prospective_v1/seed13/manifest.sha256`). Preregistered manifest pin `preregistered_manifest_sha256` `5d15413eaaa20cd60e2304ef9e1ba8c0a2f5e6c977aa413f46ddf811e9c6f1f4`. **No scoring** this pass. Seeds **7**/**29** and remaining **P64** families: pending.other agents. Tool wall/RSS **unverified**.
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 
