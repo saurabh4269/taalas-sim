@@ -39,6 +39,7 @@ fpga/p_storage/run_pr16_prospective_v1_sweep.sh    # PR16 prospective_v1 multi-s
 fpga/p_storage/run_prospective_v1_seed7_sweep.sh   # PR16 holdout_content OOC grid (seed 7, pr16_prospective_v1; ADR-112)
 fpga/p_storage/run_prospective_v1_seed7_resume.sh  # resume/skip-P64 parallel sweep for prospective_v1 seed 7
 fpga/p_storage/run_prospective_v1_seed29_sweep.sh  # PR16 prospective_v1 OOC → sealed/prospective_v1/seed29/ (ADR-112)
+fpga/p_storage/run_prospective_v1_sweep.sh         # PR16 b1_q holdout_content OOC → sealed/prospective_v1/seed{N}/ (ADR-112)
 fpga/p_storage/run_seed10_replication_sweep.sh  # Ten-seed near-crossover replication (ADR-097; EXTRA_SEEDS, TOPUP_SEEDS, pre-emit)
 fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh  # T16 P=16 BRAM vs LUTRAM paired ten-seed (ADR-108; ADR-097 seeds)
 fpga/p_storage/run_pilot7_p8_bram_lutram_paired.sh  # PILOT7 P=8 BRAM vs LUTRAM paired ten seeds (ADR-104)
