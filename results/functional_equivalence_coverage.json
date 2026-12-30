@@ -1,0 +1,47 @@
+{
+  "label": "simulated",
+  "rows": [
+    {
+      "image_id": "PILOT7",
+      "cohort": "pilot7_clean_v1",
+      "depth_trits": 2048,
+      "verilator_golden": "eval/test_weight_storage_p.py (P\u2208{1\u2026128}, simulated)",
+      "postsynth_sim": "no",
+      "formal": "no",
+      "notes": "Exhaustive legal reads at P=8 in quick mode; full matrix with WEIGHT_STORAGE_FULL=1"
+    },
+    {
+      "image_id": "T2",
+      "cohort": "t2_clean_v1",
+      "depth_trits": 2048,
+      "verilator_golden": "eval/test_weight_storage_p.py + eval/test_e04_streaming.py",
+      "postsynth_sim": "no",
+      "formal": "no",
+      "notes": "Same PILOT7-depth slice; OOC receipts are storage+MAC integrated"
+    },
+    {
+      "image_id": "T16",
+      "cohort": "t16_clean_v1",
+      "depth_trits": 16384,
+      "verilator_golden": "eval/test_t16_consumer.py (P\u2208{8,32,64}, seed 7)",
+      "postsynth_sim": "no",
+      "formal": "no",
+      "notes": "E06 b2b harness vs integer oracle; FREE skipped"
+    },
+    {
+      "image_id": "T32",
+      "cohort": "t32_clean_v1",
+      "depth_trits": 32768,
+      "verilator_golden": "eval/test_t32_consumer.py (P\u2208{8,32,64}, seed 7)",
+      "postsynth_sim": "no",
+      "formal": "no",
+      "notes": "Added with this change; LOGIC arms depend on emitter banking (ADR-103 probe)"
+    }
+  ],
+  "evidence_legend": {
+    "simulated": "Verilator vs independent integer oracle",
+    "postsynth_sim": "not run in repo",
+    "formal": "not run in repo",
+    "measured_eda": "openXC7 receipts; not functional simulation"
+  }
+}

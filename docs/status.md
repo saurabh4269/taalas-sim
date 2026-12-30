@@ -6,13 +6,17 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (T16 **P=16** matched BRAM vs LUTRAM ten-seed paired replication, ADR-103; codex review **#5–#6** / ADR-102 unchanged on `main`).**
+**Last updated: 2026-12-30 (ADR-106 T16 P=16 BRAM vs LUTRAM paired; ADR-105/104/103; ADR-102).**
 
 ## Open issues
 
 | ID | Symptom | Status |
 |---|---|---|
-| **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: same RTL closure (`t16_clean_v1` source_closure), **datapath_pruned** (`RAMB36` in LOGIC arm) in one cloud run vs **routed** in another (P=8/P=32 observed 2026-12-29) | **Open** — gate order/tooling/env **unverified**; holdout receipts on `main` routed; L-117, L-119 |
+| **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: **datapath_pruned** vs routed on same nominal closure | **Closed (diagnosed)** — pre-L-95 inline case ROM inferred **RAMB36**; committed `t16_clean_v1` uses readmemh + `rom_style=logic` (**0** synth RAMB on all **5** LOGIC receipts). Repro: `fpga/p_storage/run_t16_logic_repro.sh`. See `results/logic_synth_diagnosis.json`, ADR-103 |
+
+## PILOT7 P=8 BRAM vs LUTRAM paired replication (ADR-104)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`, `PARALLEL_JOBS=2`). Driver: `fpga/p_storage/run_pilot7_p8_bram_lutram_paired.sh`; seeds **1/2/3/5/7/11/13/17/23/29** (same set as ADR-097 P=8 BRAM corner). **10/10** matched pairs on `pilot7_clean_v1`; **7** new LUTRAM receipts (BRAM peers already on `main`); shared weight inputs verified before pairing. All **20** arms: `wire_overuse==0`, `timing_met=true`, **nextpnr-timed** fmax. Median BRAM **220.80** MHz vs LUTRAM **231.14** MHz; median paired Δ (LUTRAM−BRAM) **+6.88** MHz (bootstrap 95% CI **[-1.80, +24.93]** MHz); Wilcoxon two-sided **p≈0.074**; LUTRAM wins **7/10** seeds. Median routed LUTX **1101** (BRAM) vs **1210** (LUTRAM); median RAMB36eq **0.5** vs dist RAM cells **24**. Report: [pilot7_p8_bram_lutram_paired.md](../results/pilot7_p8_bram_lutram_paired.md). Tool wall/RSS **unverified**.
 
 ## Ten-seed fmax replication (near-crossover corners, ADR-097)
 
@@ -59,7 +63,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring. **Seed 7** **30/30**: **25** routed, **5** LOGIC **`datapath_pruned`** (all P; **L-111**). **Seed 13** **30/30**: **25**/**5**. **Seed 29** **30/30**: **24** routed, **1** `P64` INIT-P `timing_miss`, **5** LOGIC **`datapath_pruned`**. VM-hours **unverified**. Holdout metrics withheld.
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (ADR-105): driver `fpga/p_storage/run_t32_logic_banked_v1_sweep.sh` → receipts under `results/` (not `sealed/`); inventory `results/t32_logic_banked_v1_inventory.json`. Synth+datapath probe at **P=8** (**0** RAMB36, `results/t32_logic_banked_v1_synth_probe.json`). Full **90**-corner nextpnr grid: see inventory receipt count (openXC7 on cloud VM). VM-hours **unverified**. Holdout metrics withheld.
 
 ## Nexys Video fallback board (Track B, ADR-092)
 
@@ -101,12 +105,12 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 4 | 130.2 MHz | 154.4 MHz | 143.3 | 162.5 | 213.8 | 255.8 |
 | 8 | 140.4 | 166.5 | 137.9 | 155.1 | 227.5 | 239.1 |
 | 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
-
-## T16 P=16 paired BRAM vs LUTRAM replication (ten seeds, ADR-103)
-
-Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys **0.72**, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=3 fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (ADR-097 seed set; skips existing seed **7** receipts on `main`). **Measured_eda** **20/20** `results/p_storage_P16_{bram,dist}_s{1,2,3,5,7,11,13,17,23,29}_t16_clean_v1.json`; `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` on every row; `wire_overuse=0`; **nextpnr-timed** fmax. Paired Δ (BRAM−LUTRAM): seed **7** **+5.57** MHz (198.29 vs 192.72); median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon two-sided **p=0.001953**; BRAM faster on all **10** seeds. `SLICE_LUTX` / FF / RAM primitives invariant across implementation seeds (**2049** / **139** / **1.0** `ramb36_equiv` vs **2910** / **139** / **176** distributed RAM). Summary: [../results/t16_p16_bram_lutram_paired_replication.md](../results/t16_p16_bram_lutram_paired_replication.md). Sweep wall **3154** s on cloud VM; peak RSS **unverified**.
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## T16 P=16 paired BRAM vs LUTRAM replication (ten seeds, ADR-106)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys **0.72**, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=3 fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (ADR-097 seed set; skips existing seed **7** receipts on `main`). **Measured_eda** **20/20** `results/p_storage_P16_{bram,dist}_s{1,2,3,5,7,11,13,17,23,29}_t16_clean_v1.json`; `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` on every row; `wire_overuse=0`; **nextpnr-timed** fmax. Paired Δ (BRAM−LUTRAM): seed **7** **+5.57** MHz (198.29 vs 192.72); median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon two-sided **p=0.001953**; BRAM faster on all **10** seeds. `SLICE_LUTX` / FF / RAM primitives invariant across implementation seeds (**2049** / **139** / **1.0** `ramb36_equiv` vs **2910** / **139** / **176** distributed RAM). Summary: [../results/t16_p16_bram_lutram_paired_replication.md](../results/t16_p16_bram_lutram_paired_replication.md). Sweep wall **3154** s on cloud VM; peak RSS **unverified**.
 
 ## Ten-seed fmax replication (near-crossover corners, ADR-097)
 
