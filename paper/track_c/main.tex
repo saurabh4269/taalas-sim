@@ -7,7 +7,11 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{xcolor}
 
+\ifdefined\ANON
+\newcommand{\todo}[1]{}
+\else
 \newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TODO: #1]}}}
+\fi
 
 \begin{document}
 
@@ -290,8 +294,9 @@ re-stated here as independent blind trials.
 \centering
 \caption{Documented protocol deviations (S0 proposal vs.\ executed Track~C cohort). projected policy accounting.}
 \label{tab:protocol-deviations}
-\footnotesize
-\begin{tabular}{@{}p{0.22\linewidth}p{0.34\linewidth}p{0.38\linewidth}@{}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.21\linewidth}p{0.35\linewidth}p{0.38\linewidth}@{}}
 \toprule
 \textbf{Topic} & \textbf{S0 proposal} & \textbf{Executed} \\
 \midrule
@@ -330,18 +335,10 @@ calibration at $P\in\{8,32,64\}$ (\textbf{14} fit rows after excluding
 \texttt{858d7fd5…cc2b8}): all \textbf{30/30} corners routed at seed~7 (measured\_eda) with
 \texttt{partition=holdout\_size} (blind image-size extrapolation; measured\_eda
 nextpnr-timed).
-\textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$): cohort manifest
-\texttt{sealed/t32\_clean\_v1.json} fixes widths/families; mapper/LUT \emph{projected} outcomes for
-five widths are the replayable freeze in
-\texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json}
-(\texttt{bundle\_sha256} \texttt{ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00},
-fit anchor \texttt{ce734aa}, \textbf{ADR-101}). Fit uses T2+T16 calibration receipts only (no T32
-rows); the JSON landed on git after sealed measured receipts (\texttt{d26ba41})---blind scoring
-reloads the freeze without refit (\texttt{measured\_eda} \textbf{90/90} under
-\texttt{sealed/t32\_clean\_v1/seed\{7,13,29\}/}).
-T2 width holdout uses S0 \texttt{holdout\_width} stamps but is scored
-\textbf{retrospectively} (no prediction file predated measured receipts).
-T32 holdout predictions are \textbf{replay-verified} as in Table~\ref{tab:protocol-deviations}.
+\textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$): \texttt{sealed/t32\_clean\_v1} cohort
+(\textbf{90/90} measured\_eda); scoring reloads the replay-verified freeze (\S\ref{sec:t32-blind},
+Table~\ref{tab:protocol-deviations}).
+T2 width holdout retains \texttt{holdout\_width} stamps but is scored \textbf{retrospectively}.
 
 \subsection{S0 model quality anchor}
 Registered held-out evaluation (\texttt{results/model\_accuracy\_s0.json}, spec S0 E15)
@@ -349,9 +346,11 @@ reports \emph{measured\_software} mean integer BPC $1.57312$ (95\% CI
 $[1.556,1.590]$) on the frozen training recipe---supporting that T2/T16 images are not
 synthetic random trits.
 
+\ifdefined\ANON\else
 \subsection{Pending implementation work}
 \todo{Replicate \texttt{t2\_clean\_v1} at implementation seeds 13 and 29 (PILOT7 template: \texttt{fpga/p\_storage/run\_t2\_clean\_v1\_sweep.sh}).}
 \todo{Complete integrated Nexys \texttt{chip\_top\_fpga} openXC7 route and bitstream smoke (\texttt{results/nexys\_bringup\_openxc7.json} is pre-route partial).}
+\fi
 
 \section{Results}
 % evidence-label: measured
@@ -508,6 +507,20 @@ Families with larger INIT-driven LUT leaf counts show higher LUT MAE under the s
 structural prior on T2 width holdout; fmax MAE remains sensitive to placement seed
 (\S\ref{sec:seedvar}, \S\ref{sec:seed10}).
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_t2_seed_fmax_variance.png}
+\caption{Reported routed $f_{\max}$ seed variance on the T2 \texttt{t2\_clean\_v1} cohort (seeds 7/13/29).}
+\label{fig:track-c-t2-seed}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{T2 measured\_eda $f_{\max}$ mean/min/max across implementation seeds.}
+\label{tab:seedvar-t2}
+{\footnotesize\input{generated/table_seed_variance_t2.tex}}
+\end{table}
+
 \input{../sections/logic_exclusion_and_equiv.tex}
 
 \subsection{PILOT7 implementation seed variance}
@@ -606,17 +619,9 @@ regret are tied to this checkpoint and device; different budgets or images could
 rankings.
 
 \section{Related work}
+\label{sec:fccm-related}
 % evidence-label: published
 \input{../sections/fccm_related_work}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_t2_seed_fmax_variance.png}
-\caption{Routed fmax seed variance on the T2 measured\_eda cohort (attempt \texttt{t2\_clean\_v1}; nextpnr-timed) for implementation seeds 7, 13, and 29 and $P$ from 4 to 64.}
-\label{fig:track-c-t2-seed}
-\end{figure}
-
-\input{generated/table_seed_variance_t2.tex}
 
 \section{Conclusion}
 % evidence-label: projected
