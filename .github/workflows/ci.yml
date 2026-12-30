@@ -34,6 +34,10 @@ jobs:
           OMP_DYNAMIC: "FALSE"
           MKL_DYNAMIC: "FALSE"
         run: taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+      - name: Prospective v1 seal gate
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: .venv/bin/python eval/track_c/verify_prospective_v1.py
       - name: Reference tests
         run: |
           .venv/bin/python model/test_reference.py

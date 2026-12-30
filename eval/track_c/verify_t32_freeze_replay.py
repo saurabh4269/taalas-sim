@@ -6,7 +6,7 @@ calibration on results/ at fit anchor ce734aa using eval code at that commit. Bl
 not timestamped preregistration (freeze commit post-dates sealed receipts on main).
 
 Requires single-thread BLAS: the subprocess overwrites OMP/OpenBLAS/MKL thread env to 1.
-Do not add retry-until-pass; nondeterminism under threading is a hard failure (ADR-106, L-147).
+Do not add retry-until-pass; nondeterminism under threading is a hard failure (ADR-107, L-147).
 """
 
 from __future__ import annotations
