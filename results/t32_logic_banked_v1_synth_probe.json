@@ -1,0 +1,20 @@
+{
+  "label": "measured_eda",
+  "cohort": "t32_logic_banked_v1",
+  "attempt": "synth_datapath_probe_only",
+  "configuration_id": "T32_OP_logic_P8_banked_probe",
+  "image_id": "T32",
+  "read_parallelism_p": 8,
+  "macro_trits": 32768,
+  "storage_style": "logic_inferred",
+  "emitter": "ADR-103 banked readmemh (1024 words/bank)",
+  "synth_completed": true,
+  "route_completed": false,
+  "datapath_gate_ok": true,
+  "yosys_ramb36e1": 0,
+  "git_head_at_emit": "unverified",
+  "note": "Full OOC route receipts for P in {8,64} pending pinned openXC7 nextpnr install",
+  "toolchain": {
+    "yosys": "Yosys 0.72 (nixpkgs /tmp/yosys-nix-quick)"
+  }
+}
