@@ -61,7 +61,9 @@ from eval.track_c.model import (
 from eval.track_c.seed_variance import write_seed_variance_outputs, write_t2_seed_variance_outputs
 from eval.track_c.seed_replication_report import build_report, default_seed10_corners
 from eval.track_c.tables import write_matched_seed_tables, write_supplemental_tables, write_tables
+from eval.track_c.logic_exclusion_sensitivity import write_logic_exclusion_bundle
 from eval.track_c.tournament import run_tournament
+from eval.functional_equivalence_coverage import write_bundle as write_func_equiv_bundle
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
@@ -357,6 +359,9 @@ def run_all(
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
         },
     }
+    write_logic_exclusion_bundle(out_dir)
+    write_func_equiv_bundle(out_dir)
+
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     return manifest

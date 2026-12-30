@@ -223,6 +223,37 @@ def emit_init_s_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
     return "\n".join(lines)
 
 
+# Yosys openXC7 maps monolithic readmemh arrays above roughly 4k×8b words to RAMB36
+# despite rom_style=logic (T32 holdout); bank so each logical ROM stays shallow (L-111, ADR-103).
+LOGIC_BANK_MAX_DEPTH = 1024
+
+
+def _logic_bank_plan(dw: int) -> tuple[int, int, int]:
+    """Return (bank_depth, n_banks, bank_addr_w) for banked readmemh LOGIC."""
+    if dw <= LOGIC_BANK_MAX_DEPTH:
+        return dw, 1, addr_width(dw)
+    bank_depth = LOGIC_BANK_MAX_DEPTH
+    n_banks = (dw + bank_depth - 1) // bank_depth
+    return bank_depth, n_banks, addr_width(bank_depth)
+
+
+def write_logic_bank_hex_files(words: list[int], p: int, gen_dir: Path) -> None:
+    """Split packed word hex into per-bank files for banked LOGIC ROM emission."""
+    gen_dir = Path(gen_dir)
+    gen_dir.mkdir(parents=True, exist_ok=True)
+    dw = len(words)
+    bank_depth, n_banks, _ = _logic_bank_plan(dw)
+    if n_banks <= 1:
+        return
+    hexw = max(1, (2 * p + 3) // 4)
+    for bi in range(n_banks):
+        start = bi * bank_depth
+        chunk = words[start : start + bank_depth]
+        bank_path = gen_dir / f"weight_words_P{p}_logic_bank{bi}.hex"
+        lines = [f"{w:0{hexw}x}" for w in chunk]
+        bank_path.write_text("\n".join(lines) + "\n")
+
+
 def emit_logic_inferred_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label: str = "DEPTH") -> str:
     """Behavioral packed-word ROM (LOGIC family); no coefficient LUT primitives."""
     dw = word_depth(n_trits, p)
@@ -232,9 +263,63 @@ def emit_logic_inferred_sv(coeffs: list[int], p: int, n_trits: int, *, depth_lab
     words = pack_words(coeffs, p)
     width = 2 * p
     hexw = (width + 3) // 4
-    # Large images (T16): Yosys maps giant case ROMs to block RAM; use readmemh + rom_style logic.
-    if n_trits > 2048:
+    # T32 high-P: shallow word depth but wide entries — readmemh still becomes RAMB36; use case ROM.
+    use_case_rom = n_trits <= 2048 or (n_trits > 16384 and dw <= 2048)
+    if not use_case_rom and n_trits > 2048:
         hex_path = f"fpga/gen/p_storage/weight_words_P{p}.hex"
+        bank_depth, n_banks, bank_aw = _logic_bank_plan(dw)
+        if n_banks > 1:
+            bank_bits = (n_banks - 1).bit_length()
+            lines = [
+                "`default_nettype none",
+                f"// LOGIC (logic_inferred): banked readmemh ROM, P={p}, Dw={dw}, "
+                f"{n_banks}×{bank_depth} (image N={n_trits}).",
+                "module weight_logic_inferred_p #(",
+                "  parameter int P = 1,",
+                f"  parameter int {depth_label} = {n_trits},",
+                f"  parameter int ADDR_W = {aw}",
+                ") (",
+                "  input  wire             clk,",
+                "  input  wire [ADDR_W-1:0] word_addr,",
+                "  output logic [2*P-1:0] trit_pack",
+                ");",
+                f"  localparam int BANK_DEPTH = {bank_depth};",
+                f"  localparam int BANKS = {n_banks};",
+                f"  localparam int BANK_AW = {bank_aw};",
+            ]
+            for bi in range(n_banks):
+                lines.append(
+                    f"  (* rom_style = \"logic\" *) logic [{width - 1}:0] rom_bank{bi} "
+                    f"[0:BANK_DEPTH-1];"
+                )
+            lines.append("  initial begin")
+            for bi in range(n_banks):
+                bank_hex = f"fpga/gen/p_storage/weight_words_P{p}_logic_bank{bi}.hex"
+                end_local = min(bank_depth, dw - bi * bank_depth) - 1
+                lines.append(
+                    f"    $readmemh(\"{bank_hex}\", rom_bank{bi}, 0, {end_local});"
+                )
+            lines.append("  end")
+            lines += [
+                f"  wire [BANK_AW-1:0] local_addr = word_addr[BANK_AW-1:0];",
+                f"  wire [{bank_bits - 1}:0] bank_sel = word_addr[BANK_AW+:{bank_bits}];",
+                f"  logic [{width - 1}:0] word;",
+                "  always_comb begin",
+                "    unique case (bank_sel)",
+            ]
+            for bi in range(n_banks):
+                lines.append(f"      {bank_bits}'d{bi}: word = rom_bank{bi}[local_addr];")
+            lines += [
+                f"      default: word = {width}'b0;",
+                "    endcase",
+                "  end",
+                "  always_ff @(posedge clk)",
+                "    trit_pack <= word;",
+                "endmodule",
+                "`default_nettype wire",
+                "",
+            ]
+            return "\n".join(lines)
         lines = [
             "`default_nettype none",
             f"// LOGIC (logic_inferred): readmemh ROM, P={p}, Dw={dw} (image N={n_trits}).",

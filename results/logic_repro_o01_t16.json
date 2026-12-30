@@ -1,0 +1,17 @@
+{
+  "label": "measured_eda",
+  "cohort": "o01_t16_logic_repro",
+  "toolchain": {
+    "yosys": "Yosys 0.72 (nixpkgs /tmp/yosys-nix-quick)",
+    "note": "Synth + verify_ooc_datapath only; no nextpnr"
+  },
+  "trials": 3,
+  "image_id": "T16",
+  "read_parallelism_p": 8,
+  "macro_trits": 16384,
+  "datapath_gate_ok_all_trials": true,
+  "ramb36e1_cells_all_trials": 0,
+  "driver": "fpga/p_storage/run_t16_logic_repro.sh",
+  "wall_s": "unverified",
+  "peak_rss_kib": null
+}
