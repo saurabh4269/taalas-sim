@@ -39,6 +39,7 @@ fpga/p_storage/run_pr16_prospective_v1_sweep.sh    # PR16 prospective_v1 multi-s
 fpga/p_storage/run_prospective_v1_seed7_sweep.sh   # PR16 holdout_content OOC grid (seed 7, pr16_prospective_v1; ADR-112)
 fpga/p_storage/run_prospective_v1_seed7_resume.sh  # resume/skip-P64 parallel sweep for prospective_v1 seed 7
 fpga/p_storage/run_prospective_v1_seed29_sweep.sh  # PR16 prospective_v1 OOC → sealed/prospective_v1/seed29/ (ADR-112)
+fpga/p_storage/run_prospective_v1_sweep.sh         # PR16 b1_q holdout_content OOC → sealed/prospective_v1/seed{N}/ (ADR-112)
 fpga/p_storage/run_seed10_replication_sweep.sh  # Ten-seed near-crossover replication (ADR-097; EXTRA_SEEDS, TOPUP_SEEDS, pre-emit)
 fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh  # T16 P=16 BRAM vs LUTRAM paired ten-seed (ADR-108; ADR-097 seeds)
 fpga/p_storage/run_pilot7_p8_bram_lutram_paired.sh  # PILOT7 P=8 BRAM vs LUTRAM paired ten seeds (ADR-104)
@@ -201,7 +202,7 @@ Primary part is `xc7a200tsbg484-1`. The old `p_storage_ooc.tcl` FBG676 default i
 
 Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr16_prospective_v1`). Cloud openXC7: `fpga/cloud_nexys_toolchain_install.sh` (pin `68a64b2137d6229599ae149f43c8dfa43235cd26`), `xc7a200tsbg484`, `CLK_NS=10` OOC via `fpga/box_queue/run_storage_width.sh` plumbing on the receipt-driver branches (e.g. `fpga/p_storage/run_pr16_prospective_v1_sweep.sh`).
 
-**2026-12-30 measured_eda:** **Seeds 7 and 29** — **29** receipts each (`#119`/`#112` P≤32 × six families + **#120** **P=64** five scoring families); manifests via `write_sealed_manifest.py —attempt pr16_prospective_v1 —image-id PR16` (`51d4533c4d624df4…` seed **7**, `03d8b11c0a2af454…` seed **29**). **Seed 13** — **P=64** five scoring families only (**5**; `a37956be50898a27…`). **P=64** batch wall **4789** s (`PARALLEL_JOBS=4`). Summary: [logs/prospective_v1_p64_summary.md](../logs/prospective_v1_p64_summary.md). Do not open preregistered prediction bytes under `paper/track_c/preregistered/prospective_v1/` during EDA.
+**2026-12-30 measured_eda:** **Seeds 7/29** — **29** receipts each; **seed 13** — **30** (`#116` **25** + **#120** P=64 five scoring families). Manifests: `write_sealed_manifest.py --attempt pr16_prospective_v1 --image-id PR16 --preregistered-manifest paper/track_c/preregistered/prospective_v1/manifest.json` → `c06735f6f38c8a17…` (seed **7**), `2525d0338d743050…` (seed **13**), `0b1b9d81120fb680…` (seed **29**). **P=64** batch wall **4789** s (`PARALLEL_JOBS=4`). Summary: [logs/prospective_v1_p64_summary.md](../logs/prospective_v1_p64_summary.md). Do not open preregistered prediction bytes under `paper/track_c/preregistered/prospective_v1/` during EDA.
 
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 
