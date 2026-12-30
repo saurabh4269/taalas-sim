@@ -133,6 +133,9 @@ def lint_track_c_manifest_alignment() -> list[str]:
         results = ROOT / "results"
         if results.is_dir() and any(results.glob("p_storage_*.json")):
             try:
+                root_s = str(ROOT)
+                if root_s not in sys.path:
+                    sys.path.insert(0, root_s)
                 from eval.track_c.population_manifest import write_population_manifest
 
                 write_population_manifest()
