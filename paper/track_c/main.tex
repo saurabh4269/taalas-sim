@@ -38,16 +38,21 @@ Yosys inventories from occupied BEL census (\emph{measured\_eda}, nextpnr-timed-
 board-measured).
 At one replicated configuration, block-RAM timing estimates span 173.4--243.4\,MHz across
 ten implementation seeds.
-A structural-feature ridge model fit on documented calibration rows achieves width holdout
-errors of \textbf{324.9} $\mathrm{SLICE\_LUTX}$ and \textbf{13.53}\,MHz on the smallest
-image (\textbf{30} blind rows; \emph{retrospective} scoring).
-On a larger image excluded from fitting, \emph{replay-verified} out-of-image predictions
+A structural-feature ridge model fit on \textbf{64} calibration rows achieves
+\emph{retrospective} width holdout errors of \textbf{324.9} $\mathrm{SLICE\_LUTX}$ and
+\textbf{13.53}\,MHz on the smallest image (\textbf{30} rows; vs.\ full v2 baseline
+\textbf{1285.1} / \textbf{16.25}).
+Leave-one-image-size cross-validation reports T2-cal $\rightarrow$ T16-holdout $f_{\max}$ MAE
+\textbf{39.42}\,MHz ($\mathrm{SLICE\_LUTX}$ \textbf{1315.9}).
+On the largest image excluded from fitting, \emph{replay-verified} out-of-image predictions
 yield \textbf{1305} $\mathrm{SLICE\_LUTX}$ and \textbf{28.8}\,MHz mean absolute error across
-\textbf{59} timing-qualified implementations.
-Leave-one-image-size cross-validation reports \textbf{39.42}\,MHz $f_{\max}$ error when
-training on the small image and testing the medium image---a stated limit on size transfer.
-The evaluated learned selector does \emph{not} establish an advantage over simple
-\texttt{always\_bram} policies across nine modeled congestion scenarios.
+\textbf{59} timing-qualified implementations (\textbf{90/90} attempted; \textbf{15}
+\texttt{logic\_inferred} pruned, \textbf{1} \texttt{timing\_miss}, \textbf{15} FREE diagnostic).
+Across \textbf{twelve} retrospective holdout workload groups and nine modeled congestion
+scenarios (T2/T32 at matched implementation seeds 7/13/29; bounded-loss medians count
+abstentions and infeasible picks as loss~1.0), the learned selector does \emph{not}
+establish an advantage over \texttt{always\_bram}; at 100\,MHz / 0\% BRAM both tie on median
+bounded loss and \textbf{0\%} median regret (\texttt{measured\_eda}).
 These results identify when BRAM is a strong resource default, why timing rankings change
 with seed, and where cross-geometry prediction fails.
 \end{abstract}
@@ -80,10 +85,11 @@ matched streaming computation, explicit primitive-validity gates, and routed BEL
 \item \textbf{A physical account of resource and timing differences}, including memory
 fragmentation proxies, structural overhead, and implementation seed variability
 (\S\ref{sec:crossover}, \S\ref{sec:seedvar}).
-\item \textbf{An evaluation of prediction limits}: width holdout on the training image is
-\emph{retrospective}; cross-image scoring is replay-verified only for T32; the learned
-selector does not establish decision advantage over \texttt{always\_bram}
-(\S\ref{sec:protocol}, \S\ref{sec:t32-blind}).
+\item \textbf{An evaluation of prediction limits}: structural-feature ridge on calibration
+receipts only; width holdout on the training image is \emph{retrospective}; cross-image
+scoring is replay-verified only for T32; matched-seed tournament accounting shows the
+learned selector does not establish decision advantage over \texttt{always\_bram}
+(\S\ref{sec:protocol}, \S\ref{sec:tournament}, \S\ref{sec:t32-blind}).
 \end{enumerate}
 
 We report seed-variance on PILOT7 (\S\ref{sec:results}) and blind holdout errors with
@@ -159,12 +165,15 @@ read-path depth, \texttt{fam\_init\_s}, \texttt{fam\_init\_p}; ADR-099, projecte
 We fit \textbf{64} \texttt{multi\_image} calibration rows: T2 \texttt{t2\_clean\_v1} at seeds
 7/13/29 on calibration widths plus T16 \texttt{t16\_clean\_v1} at $P\in\{8,32,64\}$ (T16 rows
 keep \texttt{holdout\_size} stamp but supply calibration-width geometry only).
-Observed routed coordinates $\mathbf{y}$ come from post-route census (ADR-079).
-We minimise
-$\sum_i \lVert \mathbf{y}_i - \mathbf{g}(\mathbf{x}_i)\beta - \mathbf{b}_{g(i)}
-\rVert^2 + \lambda\lVert\beta\rVert^2$
-with workload groups $g(i){=}(\text{image\_id},P)$ held out one at a time during inner
-cross-validation (projected methodology).
+Observed routed coordinates $\mathbf{y}_i$ come from post-route census (ADR-079).
+After per-feature standardisation of structural descriptors $\mathbf{x}_i$ and coordinate
+normalisation of $\mathbf{y}_i$, we fit independent ridge models
+$\hat{y}_{i,c}=\alpha_c+\mathbf{x}_i^\top\beta_c$ for each coordinate $c$, penalising
+$\lVert\beta_c\rVert^2$ only (intercepts unpenalised), with $\lambda$ selected by grouped
+leave-one-$(\text{image},P)$ inner cross-validation (projected methodology).
+Production scoring uses the historical \textbf{64}-row pool (including seven extra T2 BRAM
+replication seeds); a \textbf{57}-row balanced-seed sensitivity omits those extras and applies
+fold-local standardisation in inner CV (\texttt{balanced\_model\_sensitivity.json}, projected).
 Fitting \textbf{fails closed} unless
 \texttt{partition=calibration}, \texttt{timing\_met=true} (ADR-096), post-ADR-081 integrity
 gates pass, and \texttt{routed\_physical\_bels} is present.
@@ -397,20 +406,25 @@ After freezing ridge predictions on the multi-image calibration pool, we score
 $P\in\{4,8,16,32,64\}$ plus T32 $P\in\{4,8,16,32,64\}$ (five scored families each; T32 uses
 the replay-checked \texttt{ce734aa} freeze, not a refit)---under nine scenarios combining
 reported $f_{\max}$ floors $\{100,200,225\}$\,MHz with modeled BRAM preconsumption
-$\{0,25,50\}\%$ BRAM caps (projected policy) via \texttt{tournament.py}; nextpnr-timed receipts.
+$\{0,25,50\}\%$ (projected policy) via \texttt{eval/track\_c/tournament.py}; nextpnr-timed
+receipts).
 Nine of the twelve groups are fit-disjoint; three T16 widths overlap calibration
 (Table~\ref{tab:protocol-deviations}).
-Regret is $(\mathrm{DF}_{\max}^{\mathrm{chosen}}-\mathrm{DF}_{\max}^{\mathrm{oracle}})/\mathrm{DF}_{\max}^{\mathrm{oracle}}$ when feasible; medians aggregate over workloads.
+Bounded loss is $\min(1,\mathrm{regret})$ when the recommendation is measured-feasible; missing,
+abstaining, or infeasible recommendations count as loss~1.0 on workloads with a feasible oracle.
+Medians use identical evaluable-oracle denominators per scenario (T2/T32 seeds 7/13/29 only;
+Table~\ref{tab:tournament-summary}).
 
-Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper regret.
-\textbf{In all nine scenarios} the calibrated mapper \textbf{does not} demonstrate lower
-median bounded loss than the strongest evaluated uniform heuristic (measured\_eda); at
-reported 100\,MHz / 0\% BRAM: both mapper and \texttt{always\_bram} show \textbf{0\%} median regret on
-twelve workloads (Table~\ref{tab:tournament-summary}).
-At \texttt{target\_225mhz\_bram\_pre\_0pct} measured mapper median finite regret is
-\textbf{7.4\%} (projected pick vs.\ oracle timing floor).
+Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper bounded loss and regret.
+In all nine scenarios the calibrated mapper did not demonstrate strictly lower median bounded
+loss than the strongest evaluated heuristic (measured\_eda); at 100\,MHz / 0\% BRAM mapper and
+\texttt{always\_bram} tie on median bounded loss and \textbf{0\%} median regret on twelve
+workloads.
+Under matched seeds 7/13/29, median finite regret stays \textbf{0\%} at
+\texttt{target\_225mhz\_bram\_pre\_0pct} (prior all-seed aggregation had reported
+\textbf{7.4\%} at that scenario before seed matching; measured\_eda).
 Measured\_eda takeaway: extending holdout to T16/T32 does not establish mapper advantage over
-\texttt{always\_bram} on median bounded loss in any scored scenario.
+fixed BRAM under this objective; ties are not wins.
 
 \begin{table}[t]
 \centering
@@ -550,9 +564,10 @@ per-family seed swing on the three-seed PILOT7/T2 baselines, then replicates eac
 across implementation seeds $\{1,2,3,5,7,11,13,17,23,29\}$ (measured\_eda nextpnr-timed,
 100\,MHz measured OOC).
 Table~\ref{tab:seed10} reports measured min/median/max and IQR per corner.
-Measured PILOT7 $P{=}8$ BRAM nextpnr-timed spans \textbf{173.4--243.4}--\textbf{220.8}~MHz
-(median measured), illustrating that single-seed rankings can invert under placement variance
-even when BRAM wins on LUT headroom at seed~7.
+Measured\_eda PILOT7 $P{=}8$ BRAM nextpnr-timed spans \textbf{173.4--243.4}~MHz with median
+\textbf{220.8}~MHz (measured\_eda) on that \emph{single} corner---substantial placement variance, but the table
+does not replicate every family at a matched ten-seed configuration and therefore does not
+estimate ten-seed winner stability beyond these five selected corners (measured\_eda).
 
 \begin{table}[t]
 \centering
