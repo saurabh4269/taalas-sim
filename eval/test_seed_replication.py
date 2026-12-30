@@ -44,6 +44,28 @@ def test_seed_replication_report_on_existing_seeds():
     assert report["fmax_label"] == "nextpnr_timed"
 
 
+def test_wilcoxon_all_positive_deltas():
+    from eval.track_c.paired_family_replication_report import _wilcoxon_signed_rank
+
+    w = _wilcoxon_signed_rank([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+    assert w["p_value_two_sided"] < 0.05
+
+
+def test_paired_report_schema_on_seed7_only():
+    from eval.track_c.paired_family_replication_report import build_t16_p16_report
+
+    report = build_t16_p16_report(seeds=(7,))
+    bram_path = ROOT / "results/p_storage_P16_bram_s7_t16_clean_v1.json"
+    dist_path = ROOT / "results/p_storage_P16_dist_s7_t16_clean_v1.json"
+    if not bram_path.is_file() or not dist_path.is_file():
+        pytest.skip("T16 P16 seed-7 receipts missing")
+    assert report["schema"] == "paired_family_replication/1"
+    assert report["n_paired"] == 1
+    row = report["per_seed"][0]
+    assert row["seed"] == 7
+    assert "wilcoxon_signed_rank" in report
+
+
 def test_paired_bram_lutram_shared_inputs_seed7():
     from eval.track_c.paired_family_replication import verify_matched_inputs
 

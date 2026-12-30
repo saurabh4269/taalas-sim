@@ -2,7 +2,7 @@
   "schema_version": "sealed-receipt-manifest-v1",
   "cohort": "pr16_prospective_v1",
   "image_id": "PR16",
-  "created_at_utc": "2026-12-30T19:45:27Z",
+  "created_at_utc": "2026-12-30T20:16:43Z",
   "receipt_count": 5,
   "receipts": [
     {
@@ -28,5 +28,5 @@
   ],
   "scoring_policy": "receipts_only_no_model_scoring",
   "note": "implementation_seed=seed7",
-  "manifest_sha256": "418d5da4f3c2858f42eabe7cef181603a38ff1dc18f1598c81f4bfa27c797943"
+  "manifest_sha256": "e3a3031afef3f043908cc65b741b88c70393ca86fa3399cc849b3f1e7fb26cfa"
 }

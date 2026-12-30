@@ -2,9 +2,81 @@
   "schema_version": "sealed-receipt-manifest-v1",
   "cohort": "pr16_prospective_v1",
   "image_id": "PR16",
-  "created_at_utc": "2026-12-30T19:45:27Z",
-  "receipt_count": 5,
+  "created_at_utc": "2026-12-30T20:16:44Z",
+  "receipt_count": 29,
   "receipts": [
+    {
+      "path": "p_storage_P16_bram_s29_pr16_prospective_v1.json",
+      "sha256": "ffeae2d66024ea06079eebae5f354ff8fcbdca6955df006c445960d6605f45ef"
+    },
+    {
+      "path": "p_storage_P16_dist_s29_pr16_prospective_v1.json",
+      "sha256": "2c67a406639e40656fd9ba1f0d64e23343f324137c460031fedbe96ced7487c6"
+    },
+    {
+      "path": "p_storage_P16_free_s29_pr16_prospective_v1.json",
+      "sha256": "613158ee8c7a565e272d6f703499602876ddd5d9be629b5b9ba31823fe65a825"
+    },
+    {
+      "path": "p_storage_P16_init_p_s29_pr16_prospective_v1.json",
+      "sha256": "20e1d49ee28502705e1ae8cb7f8b44bf37c015350533267135fd4c74cadeeee9"
+    },
+    {
+      "path": "p_storage_P16_init_s_s29_pr16_prospective_v1.json",
+      "sha256": "a83bf4f04582124f93720c91437cc074d4551bdf1ded7d0016ef9a1a535369a4"
+    },
+    {
+      "path": "p_storage_P16_logic_inferred_s29_pr16_prospective_v1.json",
+      "sha256": "c0de3c0e7ae1fb97448be046777a24d12197f9f80649d4ee3325929996222e19"
+    },
+    {
+      "path": "p_storage_P32_bram_s29_pr16_prospective_v1.json",
+      "sha256": "f7457875312cb40be1a8b32a26796486cb3a014d4fab71525cc9491023ca7288"
+    },
+    {
+      "path": "p_storage_P32_dist_s29_pr16_prospective_v1.json",
+      "sha256": "fcec43b5854a7704048affca6d3e17f2df3dba17882686ce478ad718243e5e92"
+    },
+    {
+      "path": "p_storage_P32_free_s29_pr16_prospective_v1.json",
+      "sha256": "4f05c1268972bce94366d965df31e2b0af6f850c72ce5866f0684820d9df7d22"
+    },
+    {
+      "path": "p_storage_P32_init_p_s29_pr16_prospective_v1.json",
+      "sha256": "48fe6525939d43c4108f35209d280205addf06c4f0f921f7ec520f23b6be277b"
+    },
+    {
+      "path": "p_storage_P32_init_s_s29_pr16_prospective_v1.json",
+      "sha256": "3b850d36b62893d547d17643e1b9ec5a0c0495c2b12a41c382dfda0d87c9d20c"
+    },
+    {
+      "path": "p_storage_P32_logic_inferred_s29_pr16_prospective_v1.json",
+      "sha256": "b95f19372263da018433020abf03ec17d819c36e193ce42b2f6744147d068218"
+    },
+    {
+      "path": "p_storage_P4_bram_s29_pr16_prospective_v1.json",
+      "sha256": "92432d5c5d8e66ec8f1e2f082866013919381ea3ce4da7c679dbede1c5d2dfd4"
+    },
+    {
+      "path": "p_storage_P4_dist_s29_pr16_prospective_v1.json",
+      "sha256": "f71fea88028a238815a4e291c728bed8867fc435b0c5619559b117e07d06e744"
+    },
+    {
+      "path": "p_storage_P4_free_s29_pr16_prospective_v1.json",
+      "sha256": "c6a4cd22fef32c6d870c5bdc3d3cc57daa69a2a8a35002b8eccdcfb525b8b6e4"
+    },
+    {
+      "path": "p_storage_P4_init_p_s29_pr16_prospective_v1.json",
+      "sha256": "3f891d4aeaacf75a30bd2616c90decf2f3a3d2cd2c82067d58fcaf1b8daed1ed"
+    },
+    {
+      "path": "p_storage_P4_init_s_s29_pr16_prospective_v1.json",
+      "sha256": "6d150d4716cc827eaca85c8922496bc6ae845b69a2b1d45cfa4cf42bf7d74b4f"
+    },
+    {
+      "path": "p_storage_P4_logic_inferred_s29_pr16_prospective_v1.json",
+      "sha256": "72c32d7602c0b579a49f78af85cc0d7019ada7ea1b494f91affba34af968d13f"
+    },
     {
       "path": "p_storage_P64_bram_s29_pr16_prospective_v1.json",
       "sha256": "abb17e11b16537244e772212cb27f4fc38ac9a3af96d217b1cc48acd5c6811a6"
@@ -24,9 +96,33 @@
     {
       "path": "p_storage_P64_logic_inferred_s29_pr16_prospective_v1.json",
       "sha256": "0654730141d3c2cfa4091c6c02203b987e404ae33ffa2021fbfab1561adcf837"
+    },
+    {
+      "path": "p_storage_P8_bram_s29_pr16_prospective_v1.json",
+      "sha256": "37048a1d7cdd40fc3c38ab23b9d992cb2f9afdc792ba4aacc617e2f60cd15799"
+    },
+    {
+      "path": "p_storage_P8_dist_s29_pr16_prospective_v1.json",
+      "sha256": "58d986c2d81b5a39fe30ea7420dc2e7e845a4016a847092da7d7a713c85cf094"
+    },
+    {
+      "path": "p_storage_P8_free_s29_pr16_prospective_v1.json",
+      "sha256": "0b408d800f5cee2c4f984c771edb2f63fd80967e89832cf8680b48eacf92727a"
+    },
+    {
+      "path": "p_storage_P8_init_p_s29_pr16_prospective_v1.json",
+      "sha256": "802410161238fc3ce6601162d0642dff77729a45616f7315aba4dc869e8f493d"
+    },
+    {
+      "path": "p_storage_P8_init_s_s29_pr16_prospective_v1.json",
+      "sha256": "3d9f0ecdca999c7fd4b66338fa9d3dbecd1c346f3f2a4ce14773706d9f7f654d"
+    },
+    {
+      "path": "p_storage_P8_logic_inferred_s29_pr16_prospective_v1.json",
+      "sha256": "8de04d2faf85006b8b5a9b5469a87e4f78c7b7dc42bda90d15fd4726326df70f"
     }
   ],
   "scoring_policy": "receipts_only_no_model_scoring",
   "note": "implementation_seed=seed29",
-  "manifest_sha256": "3ff77a8c659531ededcc118e046504ba141870df34417eab3188d4352c269791"
+  "manifest_sha256": "5b6e64a749b21b3b63509491bfb82a22ea2fdfb0104def8ab0362bf349ea97fa"
 }
