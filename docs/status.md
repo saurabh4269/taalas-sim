@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (codex review **#5/#8**: LOGIC O-01 diagnosis + T32 exclusion sensitivity; banked LOGIC emitter ADR-103; functional-equivalence matrix + T32 Verilator consumer).**
+**Last updated: 2026-12-30 (LOGIC follow-up: count reconciliation **15** LOGIC / **90** receipts; headline exclusion sensitivity; post-hoc `t32_logic_banked_v1` driver).**
 
 ## Open issues
 
@@ -59,7 +59,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** LOGIC **`datapath_pruned`** per seed (monolithic readmemh, **L-111**). **ADR-103 probe** `t32_logic_banked_v1`: banked emitter passes synth+datapath at **P=8** (**0** RAMB36, `results/t32_logic_banked_v1_synth_probe.json`); full nextpnr receipts **unverified** (openXC7 install in progress). VM-hours **unverified**. Holdout metrics withheld.
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (ADR-103/104): driver `fpga/p_storage/run_t32_logic_banked_v1_sweep.sh` → receipts under `results/` (not `sealed/`); inventory `results/t32_logic_banked_v1_inventory.json`. Synth+datapath probe at **P=8** (**0** RAMB36, `results/t32_logic_banked_v1_synth_probe.json`). Full **90**-corner nextpnr grid: see inventory receipt count (openXC7 on cloud VM). VM-hours **unverified**. Holdout metrics withheld.
 
 ## Nexys Video fallback board (Track B, ADR-092)
 
