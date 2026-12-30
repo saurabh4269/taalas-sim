@@ -127,10 +127,17 @@ def run_all(
             model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
 
     t16_hold = load_t16_size_holdout_pool(results_dir)
+    # Supplemental T16 MAE table (ADR-109): seed-7 holdout grid only — exclude ADR-108
+    # ten-seed P=16 paired rows that share partition holdout_size.
+    t16_hold_loo = [
+        r
+        for r in t16_hold
+        if int((r.get("seed") or {}).get("implementation") or 0) == 7
+    ]
     loo_doc = leave_one_image_size_cv(
         t2_calibration=cal_t2_only,
         t16_calibration=load_t16_calibration_fit_rows(results_dir),
-        t16_blind=t16_hold,
+        t16_blind=t16_hold_loo,
     )
     (out_dir / "loo_image_size_cv.json").write_text(json.dumps(loo_doc, indent=2) + "\n")
     if (loo_doc.get("folds") or {}).get("train_t2_test_t16"):
