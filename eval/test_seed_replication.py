@@ -44,6 +44,28 @@ def test_seed_replication_report_on_existing_seeds():
     assert report["fmax_label"] == "nextpnr_timed"
 
 
+def test_paired_bram_lutram_shared_inputs_seed7():
+    from eval.track_c.paired_family_replication import verify_matched_inputs
+
+    rows = verify_matched_inputs("pilot7_clean_v1", 8, [7], "bram", "dist")
+    bram = ROOT / "results/p_storage_P8_bram_s7_pilot7_clean_v1.json"
+    dist = ROOT / "results/p_storage_P8_dist_s7_pilot7_clean_v1.json"
+    if not bram.is_file() or not dist.is_file():
+        pytest.skip("paired receipts not present")
+    assert rows[0]["status"] == "ok"
+
+
+def test_paired_report_partial_seeds():
+    from eval.track_c.paired_family_replication import build_paired_report
+
+    bram = ROOT / "results/p_storage_P8_bram_s7_pilot7_clean_v1.json"
+    if not bram.is_file():
+        pytest.skip("receipts not present")
+    report = build_paired_report(seeds=(7, 13, 29))
+    assert report["n_pairs"] == 3
+    assert report["summary"]["wilcoxon"]["n_nonzero"] >= 1
+
+
 def test_existing_bram_swing_about_55mhz():
     path = ROOT / "results" / "p_storage_P8_bram_s7_pilot7_clean_v1.json"
     if not path.is_file():
