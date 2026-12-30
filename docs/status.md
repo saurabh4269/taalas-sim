@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR **#105** on `main`; prospective_v1 seed **29** **24/30** receipts ADR-112; ADR-107 mechanism; T32 replay **single-thread BLAS**, **no retries**; **no scoring** / **no measured_board**).**
+**Last updated: 2026-12-30 (prospective_v1 seed **29** **24/30** receipts ADR-112; ADR-113 scorer on `main`; ADR-107 mechanism; strict T32 replay **#118**; **no MAE** in receipt PR).**
 
 ## Open issues
 
@@ -94,7 +94,7 @@ Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (s
 
 ## Track C prospective_v1 (phase 1 predictions + phase 2 EDA, ADR-106 / ADR-112)
 
-**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Phase **1**: **projected** ridge + mapper picks sealed under `paper/track_c/preregistered/prospective_v1/` (bundle `ecb0b0c2…`; **no** EDA during seal). Phase **2** openXC7 (`fpga/p_storage/run_pr16_prospective_v1_sweep.sh`, `cloud_nexys_toolchain_install.sh`, Nix `68a64b21…`, `xc7a200tsbg484`, `CLK_NS=10`): receipts in `sealed/prospective_v1/seed29/` with `attempt_tag` `pr16_prospective_v1`, partition `holdout_content`, `fit_eligible=false`. **Seed 29 (this pass):** **24/30** corners at P∈{4,8,16,32} × six families — all **24** `route_completed`, `wire_overuse=0`, `timing_met=true` on **measured_eda** (nextpnr-timed); **P=64** grid deferred to a parallel agent (**5** SELECT families + FREE split). Per-seed receipt manifest `manifest_sha256` `09963942b11eb87d579b0cb990bd481a453b0fc7d4e7bf0c54fa3698e8f553bf`; `prospective_preregistered_manifest.sha256` `79187e16…`. **No** phase-2 MAE / scoring in this PR.
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Phase **1** (**ADR-106**): **projected** ridge + mapper picks sealed under `paper/track_c/preregistered/prospective_v1/` (bundle `ecb0b0c2…`; CI `eval/track_c/verify_prospective_v1.py`). Phase **2** EDA (**ADR-112**, receipt PRs only): openXC7 via `fpga/p_storage/run_pr16_prospective_v1_sweep.sh` / `cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `xc7a200tsbg484`, `CLK_NS=10`); sealed receipts under `sealed/prospective_v1/seed29/` (`attempt_tag` `pr16_prospective_v1`, partition `holdout_content`, `fit_eligible=false`). **Seed 29:** **24/30** corners (P∈{4,8,16,32} × six families) — all **24** `route_completed`, `wire_overuse=0`, `timing_met=true` (**measured_eda**); **P=64** deferred to parallel agent; manifest `09963942b11eb87d…`; preregistered pin `79187e16…`. Phase **2** scoring (**ADR-113** on `main`): `eval/score_prospective_v1.py` when full blind grid lands — **not** run in receipt PRs.
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 
