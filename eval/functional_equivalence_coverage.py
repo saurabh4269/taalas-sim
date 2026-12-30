@@ -62,6 +62,11 @@ def build_matrix() -> dict[str, Any]:
     }
 
 
+def _tex_escape_path(s: str) -> str:
+    """Escape characters that break LaTeX tabular cells."""
+    return s.replace("\\", "\\textbackslash{}").replace("_", r"\_").replace("&", r"\&")
+
+
 def write_bundle(out_dir: Path | None = None) -> Path:
     out_dir = out_dir or (ROOT / "paper" / "track_c" / "generated")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -77,9 +82,11 @@ def write_bundle(out_dir: Path | None = None) -> Path:
         "\\midrule",
     ]
     for row in ROWS:
+        golden_ref = row["verilator_golden"].split("(")[0].strip()
+        golden_cell = f"yes (\\texttt{{{_tex_escape_path(golden_ref)}}})"
         tex_lines.append(
             f"{row['image_id']} / \\texttt{{{row['cohort']}}} & "
-            f"yes ({row['verilator_golden'].split('(')[0].strip()}) & "
+            f"{golden_cell} & "
             f"{row['postsynth_sim']} & {row['formal']} \\\\"
         )
     tex_lines += ["\\bottomrule", "\\end{tabular}", ""]
