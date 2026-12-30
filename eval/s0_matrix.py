@@ -34,10 +34,7 @@ STYLE_TO_MATRIX_FAMILY: dict[str, str] = {
 def s0_configuration_id(*, image_id: str, style: str, p: int) -> str:
     iid = image_id.strip().upper()
     fam = STYLE_TO_MATRIX_FAMILY.get(style.strip().lower(), style.strip().lower())
-    if iid == "PR16":
-        st = style.strip().lower()
-        return f"PR16_OP_{st}_P{p}"
-    if iid in ("T2", "T16", "T32"):
+    if iid in ("T2", "T16", "T32", "PR16"):
         return f"{iid}_OP_{fam}_P{p}"
     return f"p_sweep_ooc_P{p}_{style}"
 

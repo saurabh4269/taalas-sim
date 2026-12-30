@@ -479,6 +479,7 @@ def manifest(trits: list[int], banks: list[dict], *, image: str, image_meta: dic
                     "zero_fraction",
                     "pattern",
                     "controller_weights_hex_sha256",
+                    "logical_trits_sha256",
                 )
                 if k in image_meta
             }
@@ -510,9 +511,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Emit matched P-storage RTL (Brief D/W05 API).")
     ap.add_argument(
         "--image",
-        choices=("pilot7", "t2", "t16", "pr16", "t32", "macro"),
+        choices=("pilot7", "t2", "t16", "t32", "pr16", "macro"),
         default="pilot7",
-        help="S0 PILOT7, trained T2/T16/T32, or checkpoint macro",
+        help="S0 PILOT7, trained T2/T16/T32/PR16, or checkpoint macro",
     )
     ap.add_argument("--macro", type=int, default=0)
     ap.add_argument("--p", type=int, nargs="*", default=list(P_VALUES))

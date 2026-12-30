@@ -121,7 +121,10 @@ def main() -> int:
         )
         return 0
 
-    is_subseed = cohort.parent.resolve() == T32_COHORT_ROOT.resolve() and cohort.name.startswith("seed")
+    is_subseed = cohort.name.startswith("seed") and cohort.parent.name in (
+        "t32_clean_v1",
+        "prospective_v1",
+    )
     doc = build_manifest(
         cohort,
         attempt=args.attempt,

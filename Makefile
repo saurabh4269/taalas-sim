@@ -37,6 +37,9 @@ prospective-v1-seal:
 prospective-v1-verify:
 	PYTHONPATH=. python3 eval/track_c/verify_prospective_v1.py
 
+prospective-v1-score:
+	PYTHONPATH=. python3 eval/score_prospective_v1.py
+
 # Track C model, tables, and FCCM figures (paper/track_c/generated/).
 track-c-pipeline:
 	PYTHONPATH=. python3 -m eval.track_c.pipeline
