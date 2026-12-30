@@ -24,7 +24,16 @@ jobs:
       - name: T32 freeze replay gate
         env:
           PYTHONPATH: ${{ github.workspace }}
-        run: .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          VECLIB_MAXIMUM_THREADS: "1"
+          NUMEXPR_NUM_THREADS: "1"
+          BLIS_NUM_THREADS: "1"
+          OMP_MAX_ACTIVE_LEVELS: "1"
+          OMP_DYNAMIC: "FALSE"
+          MKL_DYNAMIC: "FALSE"
+        run: taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
       - name: Prospective v1 seal gate
         env:
           PYTHONPATH: ${{ github.workspace }}
