@@ -1,8 +1,7 @@
 % Anonymous FCCM related work (Brief I2). Include from the manuscript owner via
 % \input{sections/fccm_related_work} — do not merge into main.tex in this assignment.
 
-\section{Related work}
-\label{sec:fccm-related}
+% Section title is in paper/track_c/main.tex (\label{sec:fccm-related}).
 
 \subsection{Immutable and ROM-resident weights}
 
@@ -24,6 +23,20 @@ FixyNN splits a CNN into a fixed-weight feature extractor and a programmable
 tail, illustrating a specialization trade-off distinct from per-layer storage
 selection on one FPGA~\cite{fixynn}.
 
+\subsection{Logical-to-physical memory mapping and estimation}
+
+Classical FPGA compilers map heterogeneous logical RAMs onto embedded block memories
+and distributed RAM primitives~\cite{tessier_ram_mapping2007}.
+For CNN dataflow accelerators, parameter-memory shapes induced by throughput targets
+often fragment on-chip memory; evolutionary bin packing and frequency-compensated
+packing methods optimize how weights occupy BRAM and LUTRAM~\cite{kroes_gecco2020,petrica_fcmp2020}.
+Learned pre-synthesis estimators such as rule4ml predict BRAM, DSP, FF, and LUT usage
+from neural-network structure without a full implementation loop~\cite{rule4ml2024}.
+Device geometry for 7-series LUT and block-RAM sites is documented in vendor user guides
+and data sheets~\cite{amd_ug474,amd_ug953,amd_ds180}.
+Our study applies routed post-placement census on one family rather than proposing a new
+mapper or analytic packer.
+
 \subsection{FPGA weight mapping and lookup arithmetic}
 
 Learned LUT networks (NullaNet, LogicNets, LUTNet, PolyLUT, NeuraLUT) store
@@ -44,9 +57,8 @@ Recent LLM-oriented FPGA work (LUT-LLM, LEAF, LL-ViT, BitLogic, DWN) shifts
 layers toward memory-based or LUT-native compute while weights remain
 programmable or retrained~\cite{lutllm,leaf,llvit,bitlogic,dwn}.
 GateGPT, ZyboGPT, and Baked-Weights are open repositories that map small
-transformers to Xilinx fabric; they do not publish a preregistered resource
-predictor for heterogeneous immutable
-storage~\cite{gategpt,zybogpt,bakedweights}.
+transformers to Xilinx fabric without a matched immutable-storage allocation
+study~\cite{gategpt,zybogpt,bakedweights}.
 Sekertzis and Dimitrakopoulos partition synaptic weight \emph{bits} between BRAM
 and LUTs for SNNs using a heuristic mapper---directly adjacent to our question,
 but on spiking models, without ternary LLM projection geometry or blind
@@ -68,11 +80,11 @@ against those systems.
 Prior art establishes (i)~ternary LLM quantization, (ii)~LUT-as-neuron and
 table-lookup MAC arithmetic, (iii)~ROM-resident or hardwired weights at ASIC
 scale, and (iv)~memory-fed FPGA LLM accelerators.
-What remains open for a reviewer-grade claim is a \emph{controlled, matched}
-comparison of explicit \texttt{LUT6\_2} initialization, inferred distributed
-ROM, and initialized BRAM under one read contract on a commercial 7-series
-FPGA, coupled to a predictive resource model whose parameters are fit only on
-calibration partitions and tested on held-out configurations (S0 E16--O).
-Until those receipts exist, we state mapping and tool-scaling observations from
-this repository as simulated, projected, nextpnr-timed, or unverified---never
-as cross-system performance leadership.
+This work contributes a \emph{controlled, matched} open-flow comparison of explicit
+\texttt{LUT6\_2} initialization, inferred distributed ROM, and initialized BRAM under
+one streaming MAC contract on a commercial 7-series FPGA, with routed BEL accounting,
+seed replication, and documented limits on retrospective versus replay-verified
+holdout scoring.
+We report mapping and timing observations as measured\_eda (nextpnr-timed),
+projected model error, or unverified where noted---never as cross-system throughput
+leadership.

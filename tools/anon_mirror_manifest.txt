@@ -1,0 +1,14 @@
+# Positive allowlist for tools/make_anon_mirror.sh (one repo-relative path per line).
+# Comments and blank lines are ignored. Directories are copied recursively.
+paper/track_c
+paper/sections
+paper/refs.bib
+eval/track_c
+eval/storage_model.py
+eval/lint_paper_numbers.py
+requirements.txt
+Makefile
+tools/make_anon_mirror.sh
+tools/check_track_c_anon_pdf.sh
+tools/scrub_anon_mirror.sh
+tools/anon_mirror_manifest.txt

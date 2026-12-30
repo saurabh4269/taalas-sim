@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR **#115** + merge **`4db18d9`**: ADR-112/#120 prospective receipts; ADR-108 T16 P16 paired; four-figure paper fold; ADR-117 primary score **#121**; ADR-116 replay wording; INIT gate **ADR-118**/#122 open; T32 BLAS flake L-147).**
+**Last updated: 2026-12-30 (PR **#115** on **#103**/`210263f` framing + **`4db18d9`**: four-figure fold; ADR-108 T16 P16 paired; ADR-117 score **#121**; ADR-112/#120 receipts; ADR-116 replay; ADR-118/#122 INIT gate open; T32 BLAS L-147).**
 
 ## Open issues
 
