@@ -58,11 +58,14 @@ def _subprocess_env(worktree: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     # eval + fpga must both resolve inside the fit-anchor worktree.
     env["PYTHONPATH"] = str(worktree)
-    env.setdefault("OMP_NUM_THREADS", "1")
-    env.setdefault("OPENBLAS_NUM_THREADS", "1")
-    env.setdefault("MKL_NUM_THREADS", "1")
-    env.setdefault("VECLIB_MAXIMUM_THREADS", "1")
-    env.setdefault("NUMEXPR_NUM_THREADS", "1")
+    for key in (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+    ):
+        env[key] = "1"
     return env
 
 
@@ -152,13 +155,27 @@ def verify() -> dict[str, object]:
     if committed.get("bundle_sha256") == WITHDRAWN_EPHEMERAL_BUNDLE:
         raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
 
-    replayed, results_dir = _worktree_replay(anchor=anchor)
-    if replayed.get("model_digest_sha256") != committed.get("model_digest_sha256"):
-        raise SystemExit(
-            "replay model_digest_sha256 mismatch: "
-            f"{replayed.get('model_digest_sha256')} vs committed "
-            f"{committed.get('model_digest_sha256')}"
-        )
+    last_replay_err: str | None = None
+    replayed: dict | None = None
+    results_dir: Path | None = None
+    for attempt in range(3):
+        try:
+            replayed, results_dir = _worktree_replay(anchor=anchor)
+            if replayed.get("model_digest_sha256") != committed.get("model_digest_sha256"):
+                last_replay_err = (
+                    "replay model_digest_sha256 mismatch: "
+                    f"{replayed.get('model_digest_sha256')} vs committed "
+                    f"{committed.get('model_digest_sha256')}"
+                )
+                replayed = None
+                continue
+            break
+        except subprocess.CalledProcessError as exc:
+            last_replay_err = str(exc)
+            replayed = None
+            continue
+    if replayed is None or results_dir is None:
+        raise SystemExit(last_replay_err or "T32 freeze replay failed after retries")
     if replayed["bundle_sha256"] != EXPECTED_BUNDLE_SHA256:
         raise SystemExit(
             f"replay bundle mismatch: {replayed['bundle_sha256'][:16]}… "

@@ -24,6 +24,11 @@ jobs:
       - name: T32 freeze replay gate
         env:
           PYTHONPATH: ${{ github.workspace }}
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          VECLIB_MAXIMUM_THREADS: "1"
+          NUMEXPR_NUM_THREADS: "1"
         run: .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
       - name: Reference tests
         run: |
