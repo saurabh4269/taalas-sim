@@ -4,6 +4,9 @@
 CI gate: committed freeze must match deterministic regeneration from multi_image
 calibration on results/ at fit anchor ce734aa using eval code at that commit. Blinding is replay-based,
 not timestamped preregistration (freeze commit post-dates sealed receipts on main).
+
+Requires single-thread BLAS: the subprocess overwrites OMP/OpenBLAS/MKL thread env to 1.
+Do not add retry-until-pass; nondeterminism under threading is a hard failure (ADR-103, L-147).
 """
 
 from __future__ import annotations
@@ -155,27 +158,13 @@ def verify() -> dict[str, object]:
     if committed.get("bundle_sha256") == WITHDRAWN_EPHEMERAL_BUNDLE:
         raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
 
-    last_replay_err: str | None = None
-    replayed: dict | None = None
-    results_dir: Path | None = None
-    for attempt in range(3):
-        try:
-            replayed, results_dir = _worktree_replay(anchor=anchor)
-            if replayed.get("model_digest_sha256") != committed.get("model_digest_sha256"):
-                last_replay_err = (
-                    "replay model_digest_sha256 mismatch: "
-                    f"{replayed.get('model_digest_sha256')} vs committed "
-                    f"{committed.get('model_digest_sha256')}"
-                )
-                replayed = None
-                continue
-            break
-        except subprocess.CalledProcessError as exc:
-            last_replay_err = str(exc)
-            replayed = None
-            continue
-    if replayed is None or results_dir is None:
-        raise SystemExit(last_replay_err or "T32 freeze replay failed after retries")
+    replayed, results_dir = _worktree_replay(anchor=anchor)
+    if replayed.get("model_digest_sha256") != committed.get("model_digest_sha256"):
+        raise SystemExit(
+            "replay model_digest_sha256 mismatch: "
+            f"{replayed.get('model_digest_sha256')} vs committed "
+            f"{committed.get('model_digest_sha256')}"
+        )
     if replayed["bundle_sha256"] != EXPECTED_BUNDLE_SHA256:
         raise SystemExit(
             f"replay bundle mismatch: {replayed['bundle_sha256'][:16]}… "

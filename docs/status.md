@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (`main` **`13a2097`** PR **#104** + branch **`cursor/storage-cost-decomposition-844a`**, **ADR-102–103**): matched-seed tournament denominators (**#5–#6**); storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, LUT–Fmax Pareto slices, and matched-seed timing / recommendation-failure tables from committed receipts (**#3**, **#7**, **#8**); **no measured_board**).**
+**Last updated: 2026-12-30 (PR **#105** / **`cursor/storage-cost-decomposition-844a`**, **ADR-102–103**): mechanism/Pareto/matched-seed evidence (**#3**, **#7**, **#8**); T32 CI replay gate **single-thread BLAS only**, **no retries** (10/10 local digest match); **no measured_board**).**
 
 ## Open issues
 

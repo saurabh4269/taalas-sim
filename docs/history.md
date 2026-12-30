@@ -619,3 +619,7 @@ Cloud agent on `cursor/codex-review-actions-5-6-09de`: implemented codex_fullrev
 ## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-103, `cursor/storage-cost-decomposition-844a`)
 
 Merged `main` **`13a2097`** then extended codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition with MAC-floor and FREE LFSR producer estimate (no wholesale FREE subtract), per-image LUT–Fmax Pareto slices, matched-seed fmax deltas and tournament recommendation-failure table; `paper/track_c/sections/mechanism.tex`. **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
+
+## 2026-12-30 — T32 freeze replay determinism (PR **#105**)
+
+Reverted retry-until-pass on `eval/track_c/verify_t32_freeze_replay.py` (retries hid threaded-BLAS nondeterminism). Subprocess and CI still **overwrite** `OMP_NUM_THREADS=1` and sibling OpenBLAS/MKL vars. Cloud VM: **10/10** single-thread replays match `model_digest_sha256` `c6cfb23bb462e7df…` and `bundle_sha256` `ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00`. ADR-103 amended; L-147 updated; mechanism-only lessons renumbered L-150/L-151.
