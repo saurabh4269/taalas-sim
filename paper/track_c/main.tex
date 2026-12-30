@@ -509,6 +509,15 @@ median RAMB36-equivalent \textbf{0.5} vs \textbf{24} distributed RAM cells (meas
 Fig.~\ref{fig:track-c-paired-seeds} panel~(a) plots the paired trajectories; panel~(b) contrasts
 three-seed spread at the same corner.
 
+On holdout-size image \textbf{T16} \texttt{t16\_clean\_v1} at $P{=}16$ the same ten-seed matched
+design repeats with inverted timing ranking (measured\_eda, nextpnr-timed): reported medians
+(measured\_eda): BRAM \textbf{209.3}\,MHz vs LUTRAM \textbf{181.0}\,MHz; paired $\Delta$ (BRAM$-$LUTRAM)
+\textbf{+31.22}\,MHz (bootstrap 95\% CI \textbf{[$+15.46$, $+47.86$]}\,MHz; measured\_eda); Wilcoxon
+two-sided $p{=}0.00195$; BRAM faster on \textbf{10/10} seeds (measured\_eda).
+Median routed $\mathrm{SLICE\_LUTX}$ \textbf{2049} (BRAM) vs \textbf{2910} (LUTRAM; measured\_eda);
+median RAMB36-equivalent \textbf{1.0} vs \textbf{176} distributed RAM cells (measured\_eda).
+Both resource coordinates are invariant across the ten implementation seeds (measured\_eda).
+
 \subsection{Prospective content holdout (phase 1)}
 % evidence-label: projected
 \label{sec:prospective-v1}
@@ -578,8 +587,8 @@ Table~\ref{tab:seed10} reports measured min/median/max and IQR per corner.
 Measured\_eda PILOT7 $P{=}8$ BRAM nextpnr-timed spans \textbf{173.4--243.4}~MHz with median
 \textbf{220.8}~MHz (measured\_eda) on that \emph{single} corner---substantial placement variance, but the table
 does not replicate every family at a matched ten-seed configuration; matched BRAM vs LUTRAM
-pairs at PILOT7 $P{=}8$ (\S\ref{sec:paired-bram-lutram}) and pending T16 $P{=}16$ work
-address part of that gap (measured\_eda).
+matched pairs at PILOT7 $P{=}8$ and T16 $P{=}16$ (\S\ref{sec:paired-bram-lutram}) address part of
+that gap (measured\_eda).
 
 \begin{table}[t]
 \centering
