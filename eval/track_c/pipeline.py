@@ -13,6 +13,7 @@ from eval.track_c.analysis import (
     load_t2_preregistered_blind_pool,
     load_calibration_pool,
     load_multi_image_calibration_pool,
+    load_free_diagnostic_receipts,
     load_pilot7_clean_replication,
     load_policy_receipts,
     load_t16_calibration_fit_rows,
@@ -27,7 +28,12 @@ from eval.track_c.sealed_cohorts import (
 )
 from eval.track_c.t32_holdout import evaluate_t32_frozen_holdout
 from eval.track_c.figures import render_publication_bundle
-from eval.track_c.mechanism import crossover_regime_table, write_mechanism_bundle
+from eval.track_c.figures import figure_storage_common_stack, figure_winner_margin
+from eval.track_c.mechanism import (
+    crossover_regime_table,
+    write_cost_decomposition_bundle,
+    write_mechanism_bundle,
+)
 from eval.track_c.model import (
     FEATURE_NAMES_V2,
     MODEL_ID,
@@ -63,6 +69,7 @@ def run_all(
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
+    free_diag = load_free_diagnostic_receipts(results_dir)
     pilot7_rep = load_pilot7_clean_replication(results_dir)
     t2_rep = load_t2_clean_replication(results_dir)
     summary = discover_all_receipts(results_dir)
@@ -116,6 +123,18 @@ def run_all(
             write_mechanism_bundle(pilot7_rep, out_dir=out_dir, cohort="pilot7_clean_v1")
         )
 
+    cost_decomp_doc: dict[str, Any] | None = None
+    cost_paths: dict[str, Path] = {}
+    decomp_pool = policy_pool or cal
+    if decomp_pool and free_diag:
+        cost_paths = write_cost_decomposition_bundle(
+            decomp_pool,
+            free_diag,
+            out_dir=out_dir,
+            cohort="policy_pool",
+        )
+        cost_decomp_doc = json.loads(cost_paths["cost_decomposition_json"].read_text())
+
     table_paths = write_tables(
         calibration_receipts=cal,
         policy_receipts=policy_pool,
@@ -124,6 +143,7 @@ def run_all(
         feature_selection=feature_selection,
         out_dir=out_dir,
         regime_doc=regime_doc,
+        cost_decomposition_doc=cost_decomp_doc,
     )
     fig_paths = render_publication_bundle(
         cal,
@@ -131,6 +151,17 @@ def run_all(
         out_dir=out_dir / "figures",
         regime_doc=regime_doc,
     )
+    fig_out = out_dir / "figures"
+    if cost_decomp_doc:
+        stack_path = fig_out / "track_c_storage_common_stack.png"
+        margin_path = fig_out / "track_c_winner_margin.png"
+        figure_storage_common_stack(cost_decomp_doc.get("stack_chart") or {}, stack_path)
+        figure_winner_margin(
+            cost_decomp_doc.get("winner_margin_by_image_p") or [],
+            margin_path,
+            image_id="T2",
+        )
+        fig_paths.extend([stack_path, margin_path])
     seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
     t2_seed_paths = write_t2_seed_variance_outputs(t2_rep, out_dir=out_dir)
     tournament_report = run_tournament(

@@ -236,6 +236,25 @@ def test_grouped_ridge_fit_and_blind_eval() -> None:
     assert "slice_lutx" in pred["coordinates"]
 
 
+def test_cost_decomposition() -> None:
+    from eval.track_c.attribution import incremental_vs_free, match_free_control
+    from eval.track_c.mechanism import cost_decomposition_rows, winner_margin_row
+
+    free = _calib(image="T2", p=8, style="free", lutx=1122, fmax=232.0)
+    bram = _calib(image="T2", p=8, style="bram", lutx=1101, fmax=173.4, ramb18=1)
+    init_p = _calib(image="T2", p=8, style="init_p", lutx=1499, fmax=203.0)
+    assert match_free_control(bram, [free]) is free
+    inc = incremental_vs_free(bram, free)
+    assert inc["free_matched"] is True
+    assert inc["storage_lut_leaves_yosys"] == 200
+    assert inc["common_mac_lutx_proxy"] == 1101 - 200
+    rows = cost_decomposition_rows([bram, init_p], [free])
+    assert len(rows) == 2
+    margin = winner_margin_row([bram, init_p], fmax_mhz=100.0)
+    assert margin and margin["winner"] == "bram"
+    assert margin["df_max_margin_pp"] is not None and margin["df_max_margin_pp"] > 0
+
+
 def test_mechanism_and_crossover() -> None:
     from eval.track_c.mechanism import crossover_regime_table, mechanism_row
 
@@ -427,6 +446,7 @@ def main() -> None:
     test_blind_holdout_allows_fit_eligible_false()
     test_predict_denormalizes_targets()
     test_grouped_ridge_fit_and_blind_eval()
+    test_cost_decomposition()
     test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()
     test_tournament_freeze_and_regret()

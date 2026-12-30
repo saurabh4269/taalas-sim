@@ -611,3 +611,7 @@ After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze J
 ## 2026-12-29 — Merge `main` **#101** into Nexys fallback PR **#88**
 
 Cloud agent merged `origin/main` **`90bc9c7`** (ADR-101 T32 unseal/replay) into `cursor/nexys-fallback-board-evidence-99fd`; union `docs/status.md` last-updated line. BRAM checker nextpnr left running on VM. **Simulated:** `eval/test_nexys_fallback.py`.
+
+## 2026-12-30 — Storage vs common-compute decomposition (ADR-102, `cursor/storage-cost-decomposition-844a`)
+
+Codex full review action **#8** (W2/W5): from committed `t2_clean_v1` / `t16_clean_v1` / policy-pool receipts only, added `cost_decomposition_*` JSON, winner-margin tables, and two **measured_eda** figures (storage/MAC LUT stack; $\mathrm{DF}_{\max}$ margin vs $P$); Results subsection in `paper/track_c/sections/mechanism.tex`. T2: BRAM wins all $P$ with median runner-up margins **0.06--0.13** pp while $\mathrm{DF}_{\max}$ binds on **LUT** (MAC/control proxy ≫ BRAM fraction at these macro sizes). **Simulated:** `eval/test_track_c.py` (14 cases), `make track-c-pipeline`, `eval/lint_paper_numbers.py`. No box EDA.

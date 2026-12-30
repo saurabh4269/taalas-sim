@@ -109,6 +109,109 @@ def _df_max_fraction(lutx: float, ramb_eq: float, ffx: float) -> float:
     )
 
 
+def df_max_breakdown(lutx: float, ramb_eq: float, ffx: float) -> dict[str, Any]:
+    """Per-coordinate device fraction and which axis binds DF_max."""
+    lut_share = lutx / DEVICE_LUT_POSITIONS
+    bram_share = ramb_eq / DEVICE_RAMB36 if ramb_eq else 0.0
+    ff_share = ffx / 269_200.0
+    shares = {"lut": lut_share, "bram": bram_share, "ff": ff_share}
+    binding = max(shares, key=shares.get)  # type: ignore[arg-type]
+    return {
+        "df_max": _df_max_fraction(lutx, ramb_eq, ffx),
+        "lut_fraction": round(lut_share, 6),
+        "bram_fraction": round(bram_share, 6),
+        "ff_fraction": round(ff_share, 6),
+        "binding_resource": binding,
+        "label": "measured_eda",
+    }
+
+
+def match_free_control(
+    receipt: dict[str, Any],
+    free_receipts: Sequence[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Same image, P, and implementation seed as a FREE diagnostic receipt."""
+    image = str(receipt.get("image_id") or "")
+    p = int(receipt.get("read_parallelism_p") or 0)
+    seed = (receipt.get("seed") or {}).get("implementation")
+    for rec in free_receipts:
+        if str(rec.get("image_id") or "") != image:
+            continue
+        if int(rec.get("read_parallelism_p") or 0) != p:
+            continue
+        if (rec.get("seed") or {}).get("implementation") != seed:
+            continue
+        if str(rec.get("storage_style") or "").lower() != "free":
+            continue
+        return rec
+    return None
+
+
+def incremental_vs_free(
+    receipt: dict[str, Any],
+    free_receipt: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Incremental routed cost vs matched FREE (LFSR producer not stripped; interpret cautiously)."""
+    dec = decompose_storage_overhead(receipt)
+    res = receipt.get("resources") or {}
+    bel = res.get("routed_physical_bels") or {}
+    lutx = float(bel.get("slice_lutx") or res.get("slice_lutx") or 0)
+    r18 = float(bel.get("ramb18e1") or 0)
+    r36 = float(bel.get("ramb36e1") or 0)
+    ramb_eq = r36 + 0.5 * r18
+    ffx = float(bel.get("slice_ffx") or 0)
+    own = df_max_breakdown(lutx, ramb_eq, ffx)
+
+    out: dict[str, Any] = {
+        "label": dec.get("label", "measured_eda"),
+        "configuration_id": receipt.get("configuration_id"),
+        "image_id": receipt.get("image_id"),
+        "read_parallelism_p": receipt.get("read_parallelism_p"),
+        "storage_style": receipt.get("storage_style"),
+        "seed": (receipt.get("seed") or {}).get("implementation"),
+        "storage_lut_leaves_yosys": dec["storage_lut_leaves_yosys"],
+        "common_mac_lutx_proxy": dec["overhead_slice_lutx"],
+        "common_mac_note": dec["note"],
+        "slice_lutx_routed": dec["slice_lutx_routed"],
+        "ramb36_equiv": round(ramb_eq, 3),
+        "df_max": own["df_max"],
+        "binding_resource": own["binding_resource"],
+        "lut_fraction": own["lut_fraction"],
+        "bram_fraction": own["bram_fraction"],
+        "ff_fraction": own["ff_fraction"],
+        "free_matched": free_receipt is not None,
+    }
+    if free_receipt is None:
+        out["incremental_label"] = "unverified"
+        out["incremental_note"] = "no matched FREE receipt for image/P/seed"
+        return out
+
+    fdec = decompose_storage_overhead(free_receipt)
+    fbel = (free_receipt.get("resources") or {}).get("routed_physical_bels") or {}
+    flutx = float(fbel.get("slice_lutx") or 0)
+    fr18 = float(fbel.get("ramb18e1") or 0)
+    fr36 = float(fbel.get("ramb36e1") or 0)
+    framb = fr36 + 0.5 * fr18
+    fffx = float(fbel.get("slice_ffx") or 0)
+    free_df = df_max_breakdown(flutx, framb, fffx)
+    out.update(
+        {
+            "incremental_label": "measured_eda",
+            "incremental_note": (
+                "delta vs matched FREE (includes FREE LFSR/pseudo-weight producer; "
+                "not a Vivado-stripped common-block floor)"
+            ),
+            "free_slice_lutx": int(flutx),
+            "free_common_mac_lutx_proxy": fdec["overhead_slice_lutx"],
+            "delta_slice_lutx": int(lutx - flutx),
+            "delta_ram_b36_equiv": round(ramb_eq - framb, 3),
+            "delta_df_max": round(own["df_max"] - free_df["df_max"], 6),
+            "free_df_max": free_df["df_max"],
+        }
+    )
+    return out
+
+
 def mapper_policy_row(
     receipts_at_p: Sequence[dict[str, Any]],
     *,

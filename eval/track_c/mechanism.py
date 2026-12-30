@@ -11,7 +11,13 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 from eval.storage_model import DEVICE_LUT_POSITIONS, DEVICE_RAMB36, DEVICE_SLICEM_SLICES
-from eval.track_c.attribution import classify_critical_path, mapper_policy_row
+from eval.track_c.attribution import (
+    classify_critical_path,
+    df_max_breakdown,
+    incremental_vs_free,
+    mapper_policy_row,
+    match_free_control,
+)
 from eval.track_c.model import FAMILY_ORDER, _analytic_style
 from eval.storage_model import predict as structural_predict
 from eval.track_c.receipt_gate import ram_primitive_counts
@@ -308,6 +314,204 @@ def crossover_regime_table(
         "scenarios": scenarios,
         "aggregates": aggregate_by_family_p(receipts),
     }
+
+
+def winner_margin_row(
+    receipts_at_p: Sequence[dict[str, Any]],
+    *,
+    fmax_mhz: float | None = 100.0,
+) -> dict[str, Any] | None:
+    """DF_max winner, runner-up, margin (percentage points), and mechanism on binding resource."""
+    fam_receipts = [
+        r for r in receipts_at_p if str(r.get("storage_style") or "").lower() != "free"
+    ]
+    if not fam_receipts:
+        return None
+    policy = mapper_policy_row(fam_receipts, fmax_mhz=fmax_mhz)
+    cands = sorted(
+        policy.get("candidates") or [],
+        key=lambda c: (c["df_max"], c["ramb36_equiv"], c["slice_lutx"], c["storage_style"]),
+    )
+    if not cands:
+        return None
+    winner = cands[0]
+    runner = cands[1] if len(cands) > 1 else None
+    margin = (runner["df_max"] - winner["df_max"]) if runner else None
+    margin_pct = round(100.0 * margin, 3) if margin is not None else None
+    rec_w = next(
+        (r for r in fam_receipts if str(r.get("storage_style")).lower() == winner["storage_style"]),
+        fam_receipts[0],
+    )
+    mech = mechanism_row(rec_w)
+    cp = mech.get("critical_path") or {}
+    return {
+        "image_id": rec_w.get("image_id"),
+        "read_parallelism_p": policy.get("read_parallelism_p"),
+        "seed": (rec_w.get("seed") or {}).get("implementation"),
+        "winner": winner["storage_style"],
+        "winner_df_max": winner["df_max"],
+        "winner_df_max_pct": round(100.0 * winner["df_max"], 3),
+        "runner_up": runner["storage_style"] if runner else None,
+        "runner_up_df_max": runner["df_max"] if runner else None,
+        "df_max_margin_pp": margin_pct,
+        "binding_resource": mech.get("binding_class"),
+        "df_binding_axis": df_max_breakdown(
+            float(winner["slice_lutx"]),
+            float(winner["ramb36_equiv"]),
+            float(
+                ((rec_w.get("resources") or {}).get("routed_physical_bels") or {}).get("slice_ffx")
+                or 0
+            ),
+        )["binding_resource"],
+        "bram_fragmentation": mech.get("bram_fragmentation"),
+        "mux_depth_proxy": mech.get("mux_depth_proxy"),
+        "routing_share_pct": cp.get("routing_share_pct"),
+        "cp_bottleneck": cp.get("bottleneck_class"),
+        "label": "measured_eda",
+    }
+
+
+def cost_decomposition_rows(
+    receipts: Iterable[dict[str, Any]],
+    free_receipts: Sequence[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for rec in receipts:
+        style = str(rec.get("storage_style") or "").lower()
+        if style == "free":
+            continue
+        free = match_free_control(rec, free_receipts)
+        row = incremental_vs_free(rec, free)
+        mech = mechanism_row(rec)
+        row["mux_depth_proxy"] = mech.get("mux_depth_proxy")
+        row["bram_fragmentation"] = mech.get("bram_fragmentation")
+        row["bram_fill_pct_projected"] = mech.get("bram_fill_pct_projected")
+        row["critical_path"] = mech.get("critical_path")
+        row["binding_class"] = mech.get("binding_class")
+        rows.append(row)
+    return rows
+
+
+def winner_margin_table(
+    receipts: Sequence[dict[str, Any]],
+    *,
+    fmax_mhz: float | None = 100.0,
+) -> list[dict[str, Any]]:
+    by_key: dict[tuple[str, int, int | None], list[dict[str, Any]]] = defaultdict(list)
+    for rec in receipts:
+        if str(rec.get("storage_style") or "").lower() == "free":
+            continue
+        image = str(rec.get("image_id") or "")
+        p = int(rec.get("read_parallelism_p") or 0)
+        seed = (rec.get("seed") or {}).get("implementation")
+        by_key[(image, p, seed)].append(rec)
+    out: list[dict[str, Any]] = []
+    for key in sorted(by_key):
+        row = winner_margin_row(by_key[key], fmax_mhz=fmax_mhz)
+        if row:
+            out.append(row)
+    return out
+
+
+def median_winner_margins_by_image_p(
+    margin_rows: Sequence[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    buckets: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
+    for row in margin_rows:
+        buckets[(str(row["image_id"]), int(row["read_parallelism_p"]))].append(row)
+    agg: list[dict[str, Any]] = []
+    for (image, p) in sorted(buckets):
+        rows = buckets[(image, p)]
+        margins = [r["df_max_margin_pp"] for r in rows if r.get("df_max_margin_pp") is not None]
+        w_df_pcts = [r["winner_df_max_pct"] for r in rows if r.get("winner_df_max_pct") is not None]
+        winners = [str(r["winner"]) for r in rows]
+        mode_w = max(set(winners), key=winners.count) if winners else None
+        agg.append(
+            {
+                "image_id": image,
+                "read_parallelism_p": p,
+                "n_seeds": len(rows),
+                "winner_mode": mode_w,
+                "winner_df_max_pct_median": round(statistics.median(w_df_pcts), 3)
+                if w_df_pcts
+                else None,
+                "df_max_margin_pp_median": round(statistics.median(margins), 3) if margins else None,
+                "df_max_margin_pp_min": min(margins) if margins else None,
+                "df_max_margin_pp_max": max(margins) if margins else None,
+                "binding_resource_mode": max(
+                    set(r.get("df_binding_axis") for r in rows),
+                    key=[r.get("df_binding_axis") for r in rows].count,
+                )
+                if rows
+                else None,
+                "label": "measured_eda",
+            }
+        )
+    return agg
+
+
+def stack_chart_series(
+    decomposition_rows: Sequence[dict[str, Any]],
+    *,
+    image_id: str = "T2",
+    seed: int = 7,
+) -> dict[str, Any]:
+    """Per-family storage leaves vs MAC/control LUT proxy at one (image, P, seed) slice."""
+    subset = [
+        r
+        for r in decomposition_rows
+        if str(r.get("image_id")) == image_id
+        and (r.get("seed") == seed or r.get("seed") is None)
+    ]
+    by_p: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for row in subset:
+        by_p[int(row["read_parallelism_p"])].append(row)
+    series: dict[str, dict[str, list[float]]] = {}
+    p_vals = sorted(by_p)
+    for p in p_vals:
+        for row in sorted(by_p[p], key=lambda r: str(r.get("storage_style"))):
+            style = str(row["storage_style"])
+            series.setdefault(style, {"p": [], "storage_leaves": [], "common_mac": [], "ramb_eq": []})
+            series[style]["p"].append(p)
+            series[style]["storage_leaves"].append(float(row["storage_lut_leaves_yosys"]))
+            series[style]["common_mac"].append(float(row["common_mac_lutx_proxy"]))
+            series[style]["ramb_eq"].append(float(row.get("ramb36_equiv") or 0))
+    return {
+        "label": "measured_eda",
+        "image_id": image_id,
+        "seed": seed,
+        "p_values": p_vals,
+        "series": series,
+    }
+
+
+def write_cost_decomposition_bundle(
+    receipts: Sequence[dict[str, Any]],
+    free_receipts: Sequence[dict[str, Any]],
+    *,
+    out_dir: Path,
+    cohort: str,
+) -> dict[str, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    decomp = cost_decomposition_rows(receipts, free_receipts)
+    margins = winner_margin_table(receipts)
+    margin_agg = median_winner_margins_by_image_p(margins)
+    stack = stack_chart_series(decomp)
+    doc = {
+        "label": "measured_eda",
+        "cohort": cohort,
+        "decomposition_rows": decomp,
+        "winner_margins": margins,
+        "winner_margin_by_image_p": margin_agg,
+        "stack_chart": stack,
+        "free_pairing_note": (
+            "FREE arm includes pseudo-weight LFSR logic; delta_slice_lutx is diagnostic, "
+            "not a calibrated common-datapath subtractor."
+        ),
+    }
+    path = out_dir / f"cost_decomposition_{cohort}.json"
+    path.write_text(json.dumps(doc, indent=2) + "\n")
+    return {"cost_decomposition_json": path}
 
 
 def write_mechanism_bundle(

@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-29 (`main` **`90bc9c7`** PR **#101** / **ADR-101** T32 replay gate; prior **`689f7f7`** paper + T32 sealed **90/90**; Nexys fallback PR **#88** — L-121 checker JSON fixed, BRAM checker route **in progress**; storage-OOC receipts **storage-only**; **no measured_board**).**
+**Last updated: 2026-12-30 (branch **`cursor/storage-cost-decomposition-844a`**, **ADR-102**): storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition from committed receipts (no new EDA); T2 BRAM wins all $P$ with **0.06--0.13** pp median margins, LUT binding axis; `paper/track_c/sections/mechanism.tex` + pipeline figures/tables. Prior **`main`** **`90bc9c7`** PR **#101** / **ADR-101**; **no measured_board**).**
 
 ## Open issues
 

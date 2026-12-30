@@ -1,0 +1,56 @@
+\subsection{Storage versus common-compute decomposition}
+% evidence-label: measured
+\label{sec:mechanism-decomp}
+
+Maximum device fraction on the calibrated T2/T16 cohorts is often set by the
+\texttt{SLICE\_LUTX} coordinate even when block RAM wins family selection: the streaming
+\texttt{weight\_unit\_p} and \texttt{ternary\_mac\_p} shell contributes hundreds to thousands of
+packed LUT sites at every $P$, while BRAM macros consume only a fraction of the 365 RAMB36-equiv.\ budget
+on these 2048--32\,768-trit images (\texttt{measured\_eda} routed census, nextpnr-timed $f_{\max}$).
+We separate Yosys-counted \emph{storage leaves} (\texttt{LUT6}/\texttt{LUT6\_2} or inferred RAM) from
+the residual \texttt{SLICE\_LUTX} attributed to MAC, muxing, and control
+(\texttt{eval/track\_c/attribution.py}); Table~\ref{tab:cost-decomp-t2} shows seed~7 T2 widths.
+Matched \texttt{FREE} receipts supply a diagnostic producer baseline---incremental deltas are labeled
+\texttt{measured\_eda} but \emph{not} treated as Vivado-stripped common overhead because the FREE arm
+retains LFSR pseudo-weight logic.
+
+At seed~7 on T2, BRAM wins $\mathrm{DF}_{\max}$ at every $P$ with modest runner-up margins
+(Table~\ref{tab:cost-winners}): LUT-dominant INIT-P carries more storage leaves at low $P$ but similar
+MAC LUT proxy to BRAM; at $P{=}64$ INIT families widen the storage leaf gap while BRAM adds RAMB18/36
+capacity that binds $\mathrm{DF}_{\max}$ through the BRAM axis on the T2 image (\texttt{measured\_eda}).
+Mux-depth proxy (Yosys inventory) grows with $P$ for LUT-storage families; BRAM fragmentation is
+\texttt{ramb18\_fragmented} at small widths and \texttt{ramb36\_only} at $P{=}64$.
+Critical-path classes mix \texttt{routing\_limited} and \texttt{device\_lut\_limited} within the same
+family across $P$, consistent with seed-sensitive $f_{\max}$ rankings (\S\ref{sec:seedvar}).
+
+\begin{table}[t]
+\centering
+\caption{T2 seed~7 storage vs.\ MAC/control LUT proxy and $\mathrm{DF}_{\max}$ binding
+(\texttt{measured\_eda}, nextpnr-timed).}
+\label{tab:cost-decomp-t2}
+\input{generated/table_cost_decomposition_t2_s7.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Minimum $\mathrm{DF}_{\max}$ winner and median runner-up margin (pp) by image and $P$
+(\texttt{measured\_eda}; margins median over seeds 7/13/29 on T2).}
+\label{tab:cost-winners}
+\input{generated/table_cost_decomposition_summary.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_storage_common_stack.png}
+\caption{Stacked storage leaves vs.\ MAC/control LUT proxy on T2 (seed~7). \texttt{measured\_eda}
+attribution from committed receipts.}
+\label{fig:cost-stack}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{generated/figures/track_c_winner_margin.png}
+\caption{Median $\mathrm{DF}_{\max}$ margin of runner-up over winner on T2 vs.\ $P$.
+\texttt{measured\_eda}; family label marks mode winner across seeds.}
+\label{fig:cost-margin}
+\end{figure}

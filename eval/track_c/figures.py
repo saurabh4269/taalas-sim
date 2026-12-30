@@ -169,6 +169,99 @@ def render_all(out_dir: Path | None = None) -> list[Path]:
     return paths
 
 
+def figure_storage_common_stack(
+    stack_doc: dict[str, Any],
+    dest: Path,
+    *,
+    families: Sequence[str] | None = None,
+) -> None:
+    """Grouped stacks: Yosys storage leaves vs MAC/control LUT overhead proxy."""
+    p_vals = stack_doc.get("p_values") or []
+    series = stack_doc.get("series") or {}
+    if not p_vals or not series:
+        fig, ax = plt.subplots(figsize=(6.8, 4.0))
+        _stamp(ax, "Storage vs common LUT (pending)", pending=True, measured=False)
+        fig.tight_layout()
+        fig.savefig(dest, dpi=150)
+        plt.close(fig)
+        return
+
+    order = list(families) if families else ["bram", "init_p", "dist", "init_s", "logic_inferred"]
+    order = [f for f in order if f in series]
+    palette = plt.cm.tab10.colors  # type: ignore[attr-defined]
+    fig, ax = plt.subplots(figsize=(7.4, 4.2))
+    n_p = len(p_vals)
+    n_f = len(order)
+    group_width = 0.8
+    bar_w = group_width / max(n_f, 1)
+    for fi, fam in enumerate(order):
+        s = series[fam]
+        xs = [i - group_width / 2 + (fi + 0.5) * bar_w for i in range(n_p)]
+        stor = []
+        common = []
+        for p in p_vals:
+            idx = s["p"].index(p) if p in s["p"] else -1
+            stor.append(s["storage_leaves"][idx] if idx >= 0 else 0.0)
+            common.append(s["common_mac"][idx] if idx >= 0 else 0.0)
+        color = palette[fi % len(palette)]
+        ax.bar(xs, stor, width=bar_w * 0.95, color=color, alpha=0.95, label=fam if fi == 0 else None)
+        ax.bar(xs, common, width=bar_w * 0.95, bottom=stor, color=color, alpha=0.45, hatch="//")
+
+    ax.bar([], [], color="gray", alpha=0.95, label="storage leaves (Yosys)")
+    ax.bar([], [], color="gray", alpha=0.45, hatch="//", label="MAC/control proxy")
+    for fam, fi in zip(order, range(len(order))):
+        ax.plot([], [], color=palette[fi % len(palette)], linewidth=6, label=fam)
+    ax.set_xticks(range(n_p))
+    ax.set_xticklabels([f"P{p}" for p in p_vals])
+    ax.set_ylabel("SLICE_LUTX attribution (measured_eda)")
+    title = f"Storage vs MAC LUT ({stack_doc.get('image_id')}, seed {stack_doc.get('seed')})"
+    _stamp(ax, title, pending=False, measured=True)
+    ax.legend(loc="upper left", fontsize=7, ncol=2)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def figure_winner_margin(
+    margin_agg: Sequence[dict[str, Any]],
+    dest: Path,
+    *,
+    image_id: str = "T2",
+) -> None:
+    """Median DF_max margin (pp) of runner-up over winner at each P."""
+    rows = [r for r in margin_agg if str(r.get("image_id")) == image_id]
+    rows.sort(key=lambda r: int(r["read_parallelism_p"]))
+    if not rows:
+        fig, ax = plt.subplots(figsize=(6.5, 3.5))
+        _stamp(ax, "Winner margin (pending)", pending=True, measured=False)
+        fig.tight_layout()
+        fig.savefig(dest, dpi=150)
+        plt.close(fig)
+        return
+
+    ps = [int(r["read_parallelism_p"]) for r in rows]
+    margins = [r.get("df_max_margin_pp") or 0.0 for r in rows]
+    winners = [str(r.get("winner_mode") or "") for r in rows]
+    fig, ax = plt.subplots(figsize=(6.8, 3.8))
+    bars = ax.bar([f"P{p}" for p in ps], margins, color="#457b9d", alpha=0.9)
+    for bar, w in zip(bars, winners):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 0.02,
+            w,
+            ha="center",
+            va="bottom",
+            fontsize=7,
+            rotation=0,
+        )
+    ax.set_ylabel("DF_max runner-up margin (pp, measured_eda)")
+    ax.set_xlabel("Read parallelism P")
+    _stamp(ax, f"Winning margin — {image_id}", pending=False, measured=True)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
 def figure_crossover_regime(
     regime_doc: dict[str, Any],
     dest: Path,
