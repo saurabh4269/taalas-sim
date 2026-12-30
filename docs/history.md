@@ -679,7 +679,7 @@ Merged `origin/main` (**5db1ce0**, **#119** seed **7** receipts) into `cursor/pr
 
 ## 2026-12-30 — FCCM anonymised export toolchain (ADR-114)
 
-Standalone `tools/make_anon_export.sh` on `main` (no merge of closed PR **#103**; **#115** superseded anon TeX): allowlisted mirror (`tools/anon_export_manifest.txt`), path/identity scrub, `tools/scan_anon_leaks.py` with `tools/anon_scan_allowlist.txt`, optional tarball, and internal `anon_snapshots/t32_fit_anchor_ce734aa/` (git archive at **`ce734aa`**; receipt bytes unscrubbed for replay hash). Export repro without git: `make prospective-v1-score` and `eval/track_c/verify_t32_freeze_replay_export.py` (CI gate `verify_t32_freeze_replay.py` unchanged). **Dry run (cloud VM):** leak scan **0** hits on scrubbed tree; export **20** MB dir / **3.5** MB `.tgz`; prospective **88** receipts, **45** scored — LUT MAE **434.65**, fmax MAE **23.46** MHz; T32 replay `bundle_sha256` **`ad7e0db…`**. Non-blocking GHA job `anon-export`. **Simulated:** `eval/test_anon_tools.py`. Do not publish export to public git; strip `anon_snapshots/` before external HotCRP mirror if policy requires zero host paths anywhere.
+Standalone `tools/make_anon_export.sh` on `main` (no merge of closed PR **#103**; **#115** superseded anon TeX): fail-closed whole-tree leak scan including scrubbed `anon_snapshots/t32_fit_anchor_ce734aa/`; maintainer `tools/anon_fit_anchor_hash_map.json` (not exported) maps pool bytes `c3e7ef55…` → `e8fa965d…`. **Dry run (PR #124):** **0** scan hits; **19** MB / **3.4** MB `.tgz`; **45** scored — LUT MAE **434.65**, fmax **23.46** MHz; T32 **`ad7e0db…`**. **Simulated:** `eval/test_anon_tools.py`.
 
 ## 2026-12-30 — prospective_v1 phase-2 EDA seed 29 partial (ADR-112)
 
