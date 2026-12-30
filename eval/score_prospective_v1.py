@@ -15,6 +15,7 @@ from eval.experiment_integrity import apply_integrity_fields
 from eval.receipts import load_receipt
 from eval.track_c.analysis import _iter_receipt_paths
 from eval.track_c.model import _mae_summary
+from eval.track_c.prospective_phase2 import scoring_denominator_eligible
 from eval.track_c.prospective_v1 import (
     ATTEMPT_TAG,
     IMAGE_ID,
@@ -39,8 +40,19 @@ from eval.track_c.tournament import (
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RESULTS = ROOT / "results"
+DEFAULT_SEALED_COHORT = ROOT / "sealed" / "prospective_v1"
+PROSPECTIVE_SEED_SUBDIRS = ("seed7", "seed13", "seed29")
+EXPECTED_COHORT_RECEIPT_COUNT = 88
 DEFAULT_OUT_JSON = ROOT / "paper" / "track_c" / "generated" / "prospective_v1_score.json"
 DEFAULT_OUT_MD = ROOT / "paper" / "track_c" / "generated" / "prospective_v1_score.md"
+
+_PHASE2_EXCLUSION_MAP = {
+    "datapath_gate": "datapath_gate_failed",
+    "init_gate": "init_gate_failed",
+    "route_not_legal": "route_not_legal",
+    "route_incomplete": "route_incomplete",
+    "wire_overuse": "wire_overuse_nonzero",
+}
 
 EXPECTED_PROSPECTIVE_BUNDLE_SHA256 = (
     "ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744"
@@ -170,16 +182,113 @@ def is_prospective_v1_cohort_receipt(
     return True
 
 
+def _canonical_manifest_digest(doc: dict[str, Any]) -> str:
+    import hashlib
+
+    body = dict(doc)
+    body.pop("manifest_sha256", None)
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def verify_sealed_seed_manifest(seed_dir: Path) -> dict[str, Any]:
+    """Verify manifest.sha256 and per-receipt digests for one prospective_v1 seed."""
+    manifest_path = seed_dir / "manifest.json"
+    sha_path = seed_dir / "manifest.sha256"
+    for path in (manifest_path, sha_path):
+        if not path.is_file():
+            raise ProspectiveFreezeError(f"missing sealed manifest artifact: {path}")
+    doc = _read_json(manifest_path)
+    computed = _canonical_manifest_digest(doc)
+    embedded = str(doc.get("manifest_sha256") or "")
+    if embedded != computed:
+        raise ProspectiveFreezeError(
+            f"{seed_dir.name} manifest_sha256 field mismatch: embedded {embedded[:16]}… "
+            f"!= recomputed {computed[:16]}…"
+        )
+    pinned = sha_path.read_text().strip()
+    if pinned != embedded:
+        raise ProspectiveFreezeError(
+            f"{seed_dir.name} manifest.sha256 pin mismatch: file {pinned[:16]}… "
+            f"!= manifest {embedded[:16]}…"
+        )
+    for entry in doc.get("receipts") or []:
+        rel = str(entry.get("path") or "")
+        expected_sha = str(entry.get("sha256") or "")
+        rpath = seed_dir / rel
+        if not rpath.is_file():
+            raise ProspectiveFreezeError(f"{seed_dir.name} manifest lists missing receipt: {rel}")
+        actual_sha = sha256_file(rpath)
+        if actual_sha != expected_sha:
+            raise ProspectiveFreezeError(
+                f"{seed_dir.name} receipt digest mismatch for {rel}: "
+                f"manifest {expected_sha[:16]}… != file {actual_sha[:16]}…"
+            )
+    receipt_count = int(doc.get("receipt_count") or 0)
+    listed = len(doc.get("receipts") or [])
+    if receipt_count != listed:
+        raise ProspectiveFreezeError(
+            f"{seed_dir.name} manifest receipt_count={receipt_count} != listed {listed}"
+        )
+    return {
+        "seed_subdir": seed_dir.name,
+        "manifest_sha256": embedded,
+        "receipt_count": receipt_count,
+    }
+
+
+def verify_sealed_cohort(
+    cohort_dir: Path | None = None,
+    *,
+    expected_total: int = EXPECTED_COHORT_RECEIPT_COUNT,
+) -> dict[str, Any]:
+    """Verify all prospective_v1 seed manifests before scoring."""
+    root = cohort_dir or DEFAULT_SEALED_COHORT
+    if not root.is_dir():
+        raise ProspectiveFreezeError(f"missing sealed cohort directory: {root}")
+    per_seed: list[dict[str, Any]] = []
+    paths: list[Path] = []
+    for sub in PROSPECTIVE_SEED_SUBDIRS:
+        seed_dir = root / sub
+        if not seed_dir.is_dir():
+            raise ProspectiveFreezeError(f"missing seed subdirectory: {seed_dir}")
+        per_seed.append(verify_sealed_seed_manifest(seed_dir))
+        paths.extend(sorted(seed_dir.glob("p_storage_*.json")))
+    if len(paths) != expected_total:
+        raise ProspectiveFreezeError(
+            f"prospective_v1 cohort receipt count {len(paths)} != expected {expected_total}"
+        )
+    return {
+        "cohort_dir": str(root),
+        "receipt_count": len(paths),
+        "per_seed_manifests": per_seed,
+    }
+
+
+def _iter_default_sealed_receipt_paths(cohort_dir: Path) -> list[Path]:
+    verify_sealed_cohort(cohort_dir)
+    paths: list[Path] = []
+    for sub in PROSPECTIVE_SEED_SUBDIRS:
+        paths.extend(sorted((cohort_dir / sub).glob("p_storage_*.json")))
+    return paths
+
+
 def load_prospective_receipts(
     results_dir: Path | None = None,
     *,
     logical_trits_sha256: str = LOGICAL_TRITS_SHA256,
+    sealed_cohort_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    base = results_dir or DEFAULT_RESULTS
-    if not base.is_dir():
-        return []
+    if results_dir is None:
+        cohort = sealed_cohort_dir or DEFAULT_SEALED_COHORT
+        paths = _iter_default_sealed_receipt_paths(cohort)
+    else:
+        base = results_dir
+        if not base.is_dir():
+            return []
+        paths = list(_iter_receipt_paths(base))
     out: list[dict[str, Any]] = []
-    for path in _iter_receipt_paths(base):
+    for path in paths:
         try:
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError, OSError):
@@ -224,6 +333,26 @@ def mapper_cell_lookup(mapper_doc: dict[str, Any]) -> dict[tuple[int, int], dict
     return out
 
 
+def _datapath_exclusion_evidence(receipt: dict[str, Any]) -> dict[str, Any] | None:
+    res = receipt.get("resources") or {}
+    if res.get("datapath_gate_ok") is True:
+        return None
+    cells = res.get("cells_by_type") or res.get("yosys_synth_cells", {}).get("cells_by_type") or {}
+    lut6 = int(cells.get("LUT6") or 0)
+    lut6_2 = int(cells.get("LUT6_2") or 0)
+    return {
+        "datapath_gate_ok": res.get("datapath_gate_ok"),
+        "weight_init_leaves": res.get("weight_init_leaves"),
+        "expected_weight_init_leaves": res.get("expected_weight_init_leaves"),
+        "lut6": lut6,
+        "lut6_2": lut6_2,
+        "slice_lutx": res.get("slice_lutx"),
+        "macro_trits": receipt.get("macro_trits"),
+        "synth_completed": receipt.get("synth_completed"),
+        "failure_class": receipt.get("failure_class"),
+    }
+
+
 def _primary_scoring_exclusion(receipt: dict[str, Any]) -> str | None:
     style = str(receipt.get("storage_style") or "").lower()
     if style == "free":
@@ -234,21 +363,20 @@ def _primary_scoring_exclusion(receipt: dict[str, Any]) -> str | None:
         if style == "logic_inferred":
             return "logic_inferred_datapath_pruned"
         return "route_incomplete"
-    wo = _wire_overuse(receipt)
-    if wo is not None and wo != 0:
-        return "wire_overuse_nonzero"
-    res = receipt.get("resources") or {}
-    if res.get("datapath_gate_ok") is False:
-        return "datapath_gate_failed"
-    if res.get("init_gate_ok") is False:
-        return "init_gate_failed"
-    if receipt.get("timing_met") is False:
-        return "timing_miss"
     digest = _logical_trits_sha256(receipt)
     if digest and digest != LOGICAL_TRITS_SHA256:
         return "logical_trits_mismatch"
     if ATTEMPT_TAG not in _attempt_tag_blob(receipt) and receipt.get("attempt_tag") != ATTEMPT_TAG:
         return "attempt_tag_mismatch"
+    receipt_name = Path(str(receipt.get("_path") or "")).name
+    ok, phase_reason = scoring_denominator_eligible(receipt, receipt_name=receipt_name)
+    if not ok:
+        mapped = _PHASE2_EXCLUSION_MAP.get(phase_reason, phase_reason)
+        if phase_reason == "logical_trits_sha256":
+            return "logical_trits_mismatch"
+        return mapped
+    if receipt.get("timing_met") is False:
+        return "timing_miss"
     return None
 
 
@@ -358,6 +486,10 @@ def evaluate_prospective_v1(
         reason = _primary_scoring_exclusion(rec)
         if reason:
             entry["exclusion_reason"] = reason
+            if reason == "datapath_gate_failed":
+                evidence = _datapath_exclusion_evidence(rec)
+                if evidence:
+                    entry["datapath_evidence"] = evidence
             exclusions.append(entry)
             continue
 
@@ -388,8 +520,12 @@ def evaluate_prospective_v1(
         by_workload[(p, seed)][style] = obs
 
     ex_counts: dict[str, int] = defaultdict(int)
+    ex_by_family_reason: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for row in exclusions:
-        ex_counts[str(row.get("exclusion_reason") or "unknown")] += 1
+        reason = str(row.get("exclusion_reason") or "unknown")
+        ex_counts[reason] += 1
+        fam = str(row.get("storage_style") or "unknown")
+        ex_by_family_reason[fam][reason] += 1
 
     timing_miss_count = ex_counts.get("timing_miss", 0)
     route_failure_count = (
@@ -494,6 +630,10 @@ def evaluate_prospective_v1(
         "scored_count": len(scored),
         "exclusion_count": len(exclusions),
         "exclusion_reason_counts": dict(sorted(ex_counts.items())),
+        "exclusion_by_family_reason": {
+            fam: dict(sorted(reasons.items()))
+            for fam, reasons in sorted(ex_by_family_reason.items())
+        },
         "timing_miss_count": timing_miss_count,
         "route_failure_count": route_failure_count,
         "exclusions": exclusions,
@@ -536,6 +676,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines = [
         "# Track C prospective_v1 phase-2 score",
         "",
+        f"- {report.get('evidence_label', 'observed=measured_eda; predicted=frozen seal')}",
+        f"- Receipt source: `{report.get('receipt_source', 'sealed/prospective_v1/seed*/')}`",
         f"- Bundle `prospective_bundle_sha256`: `{report.get('prospective_bundle_sha256')}`",
         f"- Anchor commit prefix: `{report.get('freeze_anchor_commit_prefix')}`",
         f"- Cohort receipts: **{report.get('cohort_receipt_count')}** "
@@ -608,12 +750,21 @@ def run_score(
     prereg_dir: Path | None = None,
     out_json: Path | None = None,
     out_md: Path | None = None,
+    sealed_cohort_dir: Path | None = None,
 ) -> dict[str, Any]:
     manifest, production, mapper = load_frozen_artifacts(prereg_dir)
-    receipts = load_prospective_receipts(results_dir)
+    sealed_info: dict[str, Any] | None = None
+    if results_dir is None:
+        sealed_info = verify_sealed_cohort(sealed_cohort_dir)
+    receipts = load_prospective_receipts(results_dir, sealed_cohort_dir=sealed_cohort_dir)
     report = evaluate_prospective_v1(
         receipts, manifest=manifest, production=production, mapper=mapper
     )
+    if sealed_info:
+        report["sealed_cohort"] = sealed_info
+        report["receipt_source"] = sealed_info.get("cohort_dir")
+    elif results_dir is not None:
+        report["receipt_source"] = str(results_dir)
     jpath = out_json or DEFAULT_OUT_JSON
     mpath = out_md or DEFAULT_OUT_MD
     jpath.parent.mkdir(parents=True, exist_ok=True)
