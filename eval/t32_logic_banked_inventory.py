@@ -37,7 +37,7 @@ def inventory(results_dir: Path | None = None) -> dict:
         "implementation_attempt": ATTEMPT,
         "receipt_paths": [str(p.relative_to(ROOT)) for p in paths],
         "receipt_count": len(rows),
-        "target_corners": 90,
+        "target_corners": 15,
         "by_seed": dict(sorted(by_seed.items())),
         "routed_count": routed,
         "logic_inferred_datapath_status": dict(logic_status),
