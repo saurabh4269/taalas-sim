@@ -10,7 +10,7 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from eval.track_c.model import _mae_summary
+from eval.track_c.model import TrackCPredictiveModel, _mae_summary
 from eval.track_c.receipt_gate import is_t32_clean_v1
 from eval.track_c.tournament import measured_row
 
@@ -146,5 +146,48 @@ def evaluate_t32_frozen_holdout(
         "by_storage_family": family_summary,
         "by_read_parallelism_p": by_p_summary,
         "by_family_and_p": by_family_p_summary,
+        "pooled_holdout_mae": _mae_summary(scored) if scored else None,
+    }
+
+
+def evaluate_t32_model_posthoc_diagnostic(
+    model: TrackCPredictiveModel,
+    receipts: Sequence[dict[str, Any]],
+) -> dict[str, Any]:
+    """Score a non-frozen model on T32 (post-hoc; not replay-verified blind)."""
+    scored: list[dict[str, Any]] = []
+    exclusions: list[dict[str, Any]] = []
+    for rec in receipts:
+        if not is_t32_clean_v1(rec):
+            continue
+        reason = _exclusion_reason(rec)
+        entry = {
+            "configuration_id": rec.get("configuration_id"),
+            "read_parallelism_p": rec.get("read_parallelism_p"),
+            "storage_style": rec.get("storage_style"),
+        }
+        if reason:
+            entry["exclusion_reason"] = reason
+            exclusions.append(entry)
+            continue
+        obs = measured_row(rec)
+        pred_doc = model.predict(rec)
+        errors = {}
+        abs_errors = {}
+        for name in COORDS:
+            pred_v = float(pred_doc["coordinates"][name]["value"])
+            obs_v = float(obs.get(name) or 0.0)
+            errors[name] = pred_v - obs_v
+            abs_errors[name] = abs(errors[name])
+        scored.append({**entry, "abs_error": abs_errors})
+
+    ex_counts: dict[str, int] = defaultdict(int)
+    for row in exclusions:
+        ex_counts[str(row.get("exclusion_reason") or "unknown")] += 1
+    return {
+        "label": "projected",
+        "blind_cohort": "t32_posthoc_model_diagnostic",
+        "scored_count": len(scored),
+        "exclusion_reason_counts": dict(sorted(ex_counts.items())),
         "pooled_holdout_mae": _mae_summary(scored) if scored else None,
     }
