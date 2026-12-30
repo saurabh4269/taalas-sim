@@ -6,3 +6,4 @@ pyyaml
 torch
 datasets
 matplotlib
+pytest

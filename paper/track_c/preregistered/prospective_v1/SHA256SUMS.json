@@ -1,0 +1,10 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "manifest.json": "5d15413eaaa20cd60e2304ef9e1ba8c0a2f5e6c977aa413f46ddf811e9c6f1f4",
+    "predictions_production.json": "b67e305295d2b3ec39230fe8ab7602cdfce9ff064645f299f1c01441739221ca",
+    "predictions_balanced_sensitivity.json": "b21651903d4e7df403db4c2f549679ee09870a58d472e78d418e2185778a1447",
+    "mapper_choices.json": "c5e32b5ed2ee9b600dcb005c2b4326edf33099b003741d430941e33f4a606475"
+  },
+  "prospective_bundle_sha256": "ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744"
+}

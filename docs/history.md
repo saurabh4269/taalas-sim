@@ -627,3 +627,11 @@ Cloud agent on `cursor/pilot7-p8-bram-lutram-paired-77ea`: Codex review §4 matc
 ## 2026-12-30 — LOGIC follow-up: counts, headline sensitivity, banked cohort driver (ADR-105)
 
 Cloud agent on `cursor/logic-sensitivity-banked-cohort-678b` (post-PR **#108**): fixed T32 LOGIC count narrative to **15** total LOGIC `datapath_pruned` rows (**5** $P$ widths per seed × **3** seeds, **90** receipts) in `logic_synth_diagnosis.json` / `eval/logic_synth_diagnosis.py`. Expanded `logic_exclusion_sensitivity.json` — zero fmax/$DF_{\max}$/tournament baseline changes with vs without LOGIC on committed receipts (mapper and `always_bram` median bounded loss **0.0** both arms). Added `run_t32_logic_banked_v1_sweep.sh` + `eval/t32_logic_banked_inventory.py` for post-hoc **`t32_logic_banked_v1`** under `results/` (full **90**-corner grid launched on cloud openXC7; first routed banked LOGIC **P=8** seed **7**: `datapath_gate_ok`, **0** RAMB36, **127.47** MHz nextpnr-timed). **Simulated:** `eval/test_logic_bank_emit.py`.
+
+## 2026-12-30 — Track C prospective_v1 phase-1 seal (ADR-106)
+
+Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: selected untouched trained projection **PR16** `b1_q` 128×128 (`logical_trits_sha256` `5a00a0a1…032f`, distinct from T16 `858d7fd5…`) under primary `weights.hex` `964fe29f…`; verified zero prior receipts/`git log -S`. **Projected** production + balanced ridge predictions (**75** rows/model) and mapper policy grid (**15** cells, P∈{4,8,16,32,64} × seeds 7/13/29) sealed under `paper/track_c/preregistered/prospective_v1/` (`prospective_bundle_sha256` `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). **No EDA** this pass. **Simulated:** `eval/track_c/verify_prospective_v1.py`, `eval/test_track_c.py`.
+
+## 2026-12-30 — PR #107 second merge `main` (post-#108–#110)
+
+Merged latest `origin/main` into `cursor/prospective-v1-phase1-81b1`; docs conflicts in `status.md`, `history.md`, `logic_exclusion_and_equiv.tex` (`decisions.md` auto-merged). Prospective seal renumbered **ADR-106** (main **ADR-105** LOGIC follow-up). `paper/track_c/preregistered/prospective_v1/` bytes unchanged vs `3d6c1c3`.
