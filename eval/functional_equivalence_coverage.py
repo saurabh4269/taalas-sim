@@ -83,7 +83,9 @@ def write_bundle(out_dir: Path | None = None) -> Path:
     ]
     for row in ROWS:
         golden_ref = row["verilator_golden"].split("(")[0].strip()
-        golden_cell = f"yes (\\texttt{{{_tex_escape_path(golden_ref)}}})"
+        path_parts = [p.strip() for p in golden_ref.split("+")]
+        path_tex = " + ".join(f"\\path{{{p}}}" for p in path_parts)
+        golden_cell = f"yes ({path_tex})"
         tex_lines.append(
             f"{row['image_id']} / \\texttt{{{row['cohort']}}} & "
             f"{golden_cell} & "
