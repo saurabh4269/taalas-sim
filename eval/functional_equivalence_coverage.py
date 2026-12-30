@@ -49,6 +49,15 @@ ROWS: list[dict[str, Any]] = [
 ]
 
 
+def _tex_escape(s: str) -> str:
+    return (
+        s.replace("\\", "\\textbackslash{}")
+        .replace("_", "\\_")
+        .replace("%", "\\%")
+        .replace("&", "\\&")
+    )
+
+
 def build_matrix() -> dict[str, Any]:
     return {
         "label": "simulated",
@@ -77,9 +86,12 @@ def write_bundle(out_dir: Path | None = None) -> Path:
         "\\midrule",
     ]
     for row in ROWS:
+        cohort_tex = _tex_escape(row["cohort"])
+        golden_stub = row["verilator_golden"].split("(", 1)[0].strip()
+        golden_tex = _tex_escape(golden_stub)
         tex_lines.append(
-            f"{row['image_id']} / \\texttt{{{row['cohort']}}} & "
-            f"yes ({row['verilator_golden'].split('(')[0].strip()}) & "
+            f"{row['image_id']} / \\texttt{{{cohort_tex}}} & "
+            f"yes (\\texttt{{{golden_tex}}}) & "
             f"{row['postsynth_sim']} & {row['formal']} \\\\"
         )
     tex_lines += ["\\bottomrule", "\\end{tabular}", ""]

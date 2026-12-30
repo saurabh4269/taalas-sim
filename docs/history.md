@@ -630,4 +630,4 @@ Cloud agent on `cursor/logic-sensitivity-banked-cohort-678b` (post-PR **#108**):
 
 ## 2026-12-30 — Codex review #7/#13/#14; merge latest `main` into PR **#103** (ADR-106)
 
-Cloud agent on `cursor/codex-review-actions-d273`: characterization framing, protocol-deviation table, related work, anonymised export/PDF gates (PR **#103**); merged `origin/main` after **#108–#110** (LOGIC/paired-replication). **Simulated:** `eval/test_anon_tools.py`, `eval/lint_paper_numbers.py`; CI **unverified** until push.
+Cloud agent on `cursor/codex-review-actions-d273`: characterization framing, protocol-deviation table, related work, anonymised export/PDF gates (PR **#103**); merged `origin/main` after **#108–#110** (LOGIC/paired-replication); escaped underscores in `functional_equivalence_coverage.py` LaTeX emitter (anon PDF build). **Simulated:** `eval/test_anon_tools.py`, `eval/lint_paper_numbers.py`.
