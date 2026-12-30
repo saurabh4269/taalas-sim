@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR **#105** merged `main` **472fa8b**; **ADR-107** mechanism/Pareto/matched-seed; ADR-106 prospective_v1 seal; ADR-103–105 LOGIC/paired; T32 replay **single-thread BLAS**, **no retries**; **no measured_board**).**
+**Last updated: 2026-12-30 (**ADR-111** `t32_logic_banked_v2` sweep running; **ADR-110** v1 on PR **#113**; ADR-107 replay gate).**
 
 ## Open issues
 
@@ -63,7 +63,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (ADR-105): driver `fpga/p_storage/run_t32_logic_banked_v1_sweep.sh` → receipts under `results/` (not `sealed/`); inventory `results/t32_logic_banked_v1_inventory.json`. Synth+datapath probe at **P=8** (**0** RAMB36, `results/t32_logic_banked_v1_synth_probe.json`). Full **90**-corner nextpnr grid: see inventory receipt count (openXC7 on cloud VM). VM-hours **unverified**. Holdout metrics withheld.
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (**ADR-110**, PR **#113**): **15** LOGIC receipts **6/15** routed (P=4,8). Retry **`t32_logic_banked_v2`** (**ADR-111**): readmemh-only emitter for $N{>}2048$; **9** corners P∈{16,32,64}×seeds 7/13/29 via `run_t32_logic_banked_v2_sweep.sh` — **measured_eda in progress** on cloud VM. Holdout metrics withheld.
 
 ## Nexys Video fallback board (Track B, ADR-092)
 

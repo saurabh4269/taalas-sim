@@ -635,3 +635,7 @@ Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: select
 ## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
 
 Merged `main` **`472fa8b`** into `cursor/storage-cost-decomposition-844a`; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
+
+## 2026-12-30 — T32 banked LOGIC v2 emitter + high-P sweep (ADR-111)
+
+Cloud agent on `cursor/t32-logic-banked-v2-678b`: PR **#113** CI fixed by merging `main` (ADR-107 T32 replay gate) and documenting **ADR-110** on v1 branch. Emitter fix drops shallow word `unique case` for $N{>}2048$ — banked/single readmemh + `rom_style=logic` only (L-122). Driver `run_t32_logic_banked_v2_sweep.sh` for **9** LOGIC corners P∈{16,32,64}×seeds 7/13/29, cohort `t32_logic_banked_v2`. **Measured_eda:** openXC7 sweep **launched** (cloud VM). **Simulated:** `eval/test_logic_bank_emit.py`.
