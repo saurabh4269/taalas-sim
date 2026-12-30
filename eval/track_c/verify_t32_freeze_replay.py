@@ -7,9 +7,6 @@ not timestamped preregistration (freeze commit post-dates sealed receipts on mai
 
 Requires single-thread BLAS: the subprocess overwrites OMP/OpenBLAS/MKL thread env to 1.
 Do not add retry-until-pass; nondeterminism under threading is a hard failure (ADR-107, L-147).
-
-`model_digest_sha256` is host-dependent; pass/fail is holdout **prediction** equality vs the
-committed freeze and `bundle_sha256` on that committed JSON (`ad7e0db…`).
 """
 
 from __future__ import annotations
@@ -184,19 +181,22 @@ def verify() -> dict[str, object]:
         raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
 
     replayed, results_dir = _worktree_replay(anchor=anchor)
+    if replayed.get("model_digest_sha256") != committed.get("model_digest_sha256"):
+        raise SystemExit(
+            "replay model_digest_sha256 mismatch: "
+            f"{replayed.get('model_digest_sha256')} vs committed "
+            f"{committed.get('model_digest_sha256')}"
+        )
+    if replayed["bundle_sha256"] != EXPECTED_BUNDLE_SHA256:
+        raise SystemExit(
+            f"replay bundle mismatch: {replayed['bundle_sha256'][:16]}… "
+            f"expected {EXPECTED_BUNDLE_SHA256[:16]}… "
+            f"(n_calibration replayed={replayed.get('n_calibration')}, "
+            f"committed={committed.get('n_calibration')})"
+        )
     if committed.get("bundle_sha256") != EXPECTED_BUNDLE_SHA256:
         raise SystemExit(
             f"committed bundle mismatch: {committed.get('bundle_sha256')}"
-        )
-
-    # model_digest_sha256 and replay bundle_sha256 vary by host OpenBLAS (L-147);
-    # blinding gate is byte-stable holdout predictions at fit anchor ce734aa.
-    if replayed.get("model_digest_sha256") != committed.get("model_digest_sha256"):
-        print(
-            "note: replay model_digest_sha256 differs from committed freeze "
-            f"({replayed.get('model_digest_sha256')!s} vs "
-            f"{committed.get('model_digest_sha256')!s}); checking predictions",
-            file=sys.stderr,
         )
 
     # Compare prediction payloads (order-stable list equality).
