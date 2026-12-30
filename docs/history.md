@@ -630,7 +630,7 @@ Cloud agent on `cursor/logic-sensitivity-banked-cohort-678b` (post-PR **#108**):
 
 ## 2026-12-30 — Track C prospective_v1 phase-2 scorer (ADR-113)
 
-Cloud agent on `cursor/score-prospective-v1-14ae` from `main` `472fa8b`: added `eval/score_prospective_v1.py` — verifies frozen bundle `ecb0b0c2…`, loads `results/` cohort receipts for **PR16** `pr16_prospective_v1`, reports LUT/fmax MAE (bootstrap 95% CI), per-family MAE, $DF_{\max}$ winner agreement, mapper calibrated bounded regret; `timing_miss` and route failures in `exclusion_reason_counts` (never silently dropped). Makefile target `prospective-v1-score`; CI `eval/test_score_prospective_v1.py` uses **SYNTH_** fixtures only. **No** preregistered bytes changed; **no** real EDA receipts committed. Follow-up: T32 replay gate on GHA (`8886a342…` digest drift, L-147) — prediction-payload equality is the blind contract; `verify_t32_freeze_replay.py` no longer hard-fails digest alone when cells match.
+Cloud agent on `cursor/score-prospective-v1-14ae` from `main` `472fa8b`: added `eval/score_prospective_v1.py` — verifies frozen bundle `ecb0b0c2…`, loads `results/` cohort receipts for **PR16** `pr16_prospective_v1`, reports LUT/fmax MAE (bootstrap 95% CI), per-family MAE, $DF_{\max}$ winner agreement, mapper calibrated bounded regret; `timing_miss` and route failures in `exclusion_reason_counts` (never silently dropped). Makefile target `prospective-v1-score`; CI `eval/test_score_prospective_v1.py` uses **SYNTH_** fixtures only. **No** preregistered bytes changed; **no** real EDA receipts committed.
 
 ## 2026-12-30 — Track C prospective_v1 phase-1 seal (ADR-106)
 
