@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (T32 banked LOGIC v1 **ADR-110** **6/15** routed P=4,8, PR **#113**; **ADR-111** v2 sweep in progress; **ADR-112** prospective_v1 **#120** on `main` **4db18d9**).**
+**Last updated: 2026-12-31 (merge `main` **41811b1** ADR-116 **#117** replay contract; T32 banked LOGIC v1 **ADR-110** **#113** **6/15**; v2 **ADR-111** **#125** **9/9**).**
 
 ## Open issues
 

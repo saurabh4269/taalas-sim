@@ -665,6 +665,18 @@ Cloud agent on `cursor/score-prospective-v1-14ae` from `main` `472fa8b`: added `
 
 Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: selected untouched trained projection **PR16** `b1_q` 128×128 (`logical_trits_sha256` `5a00a0a1…032f`, distinct from T16 `858d7fd5…`) under primary `weights.hex` `964fe29f…`; verified zero prior receipts/`git log -S`. **Projected** production + balanced ridge predictions (**75** rows/model) and mapper policy grid (**15** cells, P∈{4,8,16,32,64} × seeds 7/13/29) sealed under `paper/track_c/preregistered/prospective_v1/` (`prospective_bundle_sha256` `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). **No EDA** this pass. **Simulated:** `eval/track_c/verify_prospective_v1.py`, `eval/test_track_c.py`.
 
+## 2026-12-30 — ADR-116 prospective_v1 replay atol + explicit compares (PR **#117**)
+
+Extended ADR-116: `verify_prospective_v1.py` uses `compare_production_predictions_to_replay` (exact bundle/manifest/identifiers/cardinality; numeric **`atol=2e-12`** only). Negative test **`eval/test_prospective_v1_verify.py`**. **Simulated:** pytest **2/2**.
+
+## 2026-12-30 — T32 replay: ADR-116 numerically equivalent cross-host contract (PR **#117**)
+
+Merged `origin/main` **4db18d9** (**#120** prospective_v1 receipts). Codex policy: committed freeze stays canonical **c6cfb23b…** / **ad7e0db…** (bundle recomputed from payload); cross-host replay accepts only paired digests **(c6cfb…, ad7e0db…)** or **(8886a342…, 80d22d51…)** with shared rounded-model digest **7da22608…**, all **25** predictions within **2e-12** abs (max observed **1.8189894035458565e-12**), identical baseline policy selections; negative tests + pinned `t32_replay_reference.json`. **Simulated:** `eval/test_t32_replay_contract.py`, `eval/test_track_c.py` (`T32_REPLAY_STRICT_CI=1`). **Measured_ci (matrix run 52857054906 @ `1ce3455`):** **20/20** `contract_ok`; variants **14** canonical / **6** alternate (shards **3,7,9,10,17,18** alternate; **EPYC 7763** on **3,9,10,18**). `ci/test` failed unrelated prospective verify until **145c37f** (L-154).
+
+## 2026-12-30 — T32 replay: parallel matrix + OpenBLAS pin (ADR-116, PR **#117**)
+
+Strict **#118** gate restored (no **#114** relaxation). **Measured_ci (parallel `bookworm`, separate GHA runners):** unpinned **7/20** fail digest **8886a342…** (shards **2,3,6,10,14,18,19**, run **52817425054**); **Haswell** pin **20/20** → **8886…** (**52826187131**); NPY AVX-512 off **15/20** **c6cfb…** with **5/5** fails on **AMD EPYC 7763** (**52828851018**, shards **5,6,8,9,15** logged); **Zen3**+NPY **16/20** **c6cfb…**, **4/4** fails still **EPYC 7763** (**52832400993**, shards **5,11,13,15**). Passing shards use other Azure SKUs (EPYC 9V45/9V74, Xeon 6975P/8370C/8573C). **Honest limit:** committed **c6cfb23b…** not reproduced on EPYC 7763 with pins tried; **20/20 parallel canonical** not guaranteed on `ubuntu-latest` pool. CI: **20** parallel shards, probes + `matrix-summary`; pins in `deterministic_replay_env()` + subprocess. Merged `main` **274e0c8** (**#111**/**#112**). **Simulated:** `eval/test_track_c.py`.
+
 ## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
 
 Merged `main` at **`4db18d9`** into PR **#113**; union docs with **ADR-110** v1 receipts. Prior mechanism merge (**ADR-107**, **#105**): storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate unchanged on receipt PRs. **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
@@ -684,3 +696,7 @@ Merged `origin/main` (**5db1ce0**, **#119** seed **7** receipts) into `cursor/pr
 ## 2026-12-30 — prospective_v1 phase-2 EDA seed 29 partial (ADR-112)
 
 Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
+
+## 2026-12-31 — PR **#113** merge `main` **41811b1** (ADR-116 replay contract)
+
+Merged `origin/main` (**41811b1**, PR **#117** T32 freeze replay container gate). Union `docs/status.md`; no change to v1 **6/15** LOGIC receipts (**ADR-110**).
