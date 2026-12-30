@@ -622,4 +622,4 @@ Merged `main` **`13a2097`** then extended codex review **#3**, **#7**, **#8**: s
 
 ## 2026-12-30 — T32 freeze replay determinism (PR **#105**)
 
-Reverted retry-until-pass on `eval/track_c/verify_t32_freeze_replay.py`. **Root cause:** PR **#101** freeze metadata (`c6cfb23b…` / `ad7e0db…`) did not match ce734aa worktree replay (`8886a342…` / `80d22d51…`) despite identical holdout predictions to rounding; re-hashed committed `tournament_predictions_t32_sealed.json`. Gate enforces single-thread BLAS + fit-anchor `results/` closure; **10/10** replays match new digests; **no retries**. ADR-101 amended; L-147 updated.
+Reverted retry-until-pass on `eval/track_c/verify_t32_freeze_replay.py`; hardened BLAS thread env + CI `taskset -c 0`; `numpy==2.6.0`. **Root cause (determinism):** ce734aa replay is stable per host, but GitHub Actions and the cloud dev VM can yield different `model_digest_sha256` (`c6cfb23b…` vs `8886a342…`) with the same calibration pool hash and holdout predictions to ~1e-14 — not fixed by retries. **Canonical** freeze remains `ad7e0db…` (CI gate). ADR-101/L-147 amended.

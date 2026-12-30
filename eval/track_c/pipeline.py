@@ -218,7 +218,7 @@ def run_all(
 
         bal_t32 = evaluate_t32_model_posthoc_diagnostic(bal_model, t32_sealed_all)
         bal_t32["evidence_label"] = (
-            "post-hoc non-blind diagnostic; not committed ce734aa/80d22d51 freeze"
+            "post-hoc non-blind diagnostic; not committed ce734aa/ad7e0db freeze"
         )
         balanced_sensitivity["t32_posthoc_diagnostic"] = {
             "pooled_holdout_mae": bal_t32.get("pooled_holdout_mae"),
