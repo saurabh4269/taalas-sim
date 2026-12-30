@@ -1,7 +1,7 @@
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
 # artifact-quick includes eval/test_box_queue.py (lat1 anchors track chip_core FSM).
-.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper paper-figs track-c-pipeline hier efficiency scaling storage-model reproduce lint-paper artifact-quick artifact-full archive-manifest
+.PHONY: train test compile sim estimate estimate-bitnet compile-bitnet physical fpga-test all-light box paper paper-figs track-c-pipeline hier efficiency scaling storage-model reproduce lint-paper artifact-quick artifact-full archive-manifest anon-export anon-export-scan anon-export-repro
 
 # ROM abutment from measured JSON. Not a place-and-route.
 # python3, not the venv: matplotlib is the system package.
@@ -39,6 +39,16 @@ prospective-v1-verify:
 
 prospective-v1-score:
 	PYTHONPATH=. python3 eval/score_prospective_v1.py
+
+# FCCM double-blind export (local artifact only; see tools/make_anon_export.sh).
+anon-export:
+	bash tools/make_anon_export.sh
+
+anon-export-scan:
+	python3 tools/scan_anon_leaks.py $(or $(DEST),../taalas-sim-anon-export) --allowlist tools/anon_scan_allowlist.txt
+
+anon-export-repro:
+	bash tools/verify_anon_export_repro.sh $(or $(DEST),../taalas-sim-anon-export)
 
 # Track C model, tables, and FCCM figures (paper/track_c/generated/).
 track-c-pipeline:

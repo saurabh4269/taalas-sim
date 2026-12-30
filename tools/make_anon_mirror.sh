@@ -1,51 +1,78 @@
 #!/usr/bin/env bash
-# Export an anonymised source mirror (no git history) for external review or HotCRP upload prep.
-# Usage: tools/make_anon_mirror.sh [DEST_DIR]
+# Copy allowlisted tree from tools/anon_export_manifest.txt (no .git).
+# Prefer tools/make_anon_export.sh for scrub, fit-anchor snapshot, and tarball.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEST="${1:-${ROOT}/../taalas-sim-anon-mirror}"
+DEST="${1:?usage: make_anon_mirror.sh DEST_DIR}"
+MANIFEST="${ROOT}/tools/anon_export_manifest.txt"
 
 if [[ -e "$DEST" ]]; then
   echo "refusing to overwrite existing destination: $DEST" >&2
   exit 1
 fi
 
+if [[ ! -f "$MANIFEST" ]]; then
+  echo "missing manifest: $MANIFEST" >&2
+  exit 1
+fi
+
 mkdir -p "$DEST"
 
-# Content tree without VCS, build junk, secrets, or box logs.
-rsync -a \
-  --exclude '.git/' \
-  --exclude '.venv/' \
-  --exclude 'runs/' \
-  --exclude 'logs/' \
-  --exclude 'env/openxc7.sh' \
-  --exclude '**/*.log' \
-  --exclude 'paper/track_c/main.pdf' \
-  --exclude 'paper/track_c/main_anon.pdf' \
-  --exclude 'paper/main_anon.pdf' \
-  "$ROOT/" "$DEST/"
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line="${line%%#*}"
+  line="$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+  [[ -z "$line" ]] && continue
+  line="${line%/}"
+  src="${ROOT}/${line}"
+  if [[ ! -e "$src" ]]; then
+    echo "manifest entry missing from checkout: $line" >&2
+    exit 1
+  fi
+  dest_parent="$(dirname "$DEST/$line")"
+  mkdir -p "$dest_parent"
+  if [[ -f "$src" ]]; then
+    rsync -a "$src" "$DEST/$line"
+  elif [[ -d "$src" ]]; then
+    extra_exclude=()
+    if [[ "$(basename "$line")" == "eval" ]]; then
+      extra_exclude+=(--exclude 'test_anon_tools.py')
+    fi
+    if [[ "$(basename "$line")" == "fpga" ]]; then
+      while IFS= read -r -d '' pyf; do
+        rel="${pyf#"$src/"}"
+        mkdir -p "$DEST/$line/$(dirname "$rel")"
+        rsync -a "$pyf" "$DEST/$line/$rel"
+      done < <(find "$src" -name '*.py' -print0)
+    else
+      rsync -a \
+        --exclude '.git/' \
+        --exclude '__pycache__/' \
+        --exclude '*.pyc' \
+        "${extra_exclude[@]}" \
+        "$src/" "$DEST/$line/"
+    fi
+  else
+    echo "manifest entry not file or dir: $line" >&2
+    exit 1
+  fi
+done < "$MANIFEST"
 
-# Scrub host paths and identity strings from committed JSON receipts (best-effort).
-find "$DEST/results" -name '*.json' -type f 2>/dev/null | while read -r f; do
-  sed -i \
-    -e 's#/home/[^/"]*#[REDACTED_HOME]#g' \
-    -e 's#/workspace/[^/"]*#[REDACTED_WORKSPACE]#g' \
-    -e 's#https://github.com/[^/]*/taalas-sim#[REDACTED_REPO]#g' \
-    -e 's/saurabh4269/[REDACTED_USER]/gi' \
-    -e 's/saurabh/[REDACTED]/gi' \
-    -e 's/gupta/[REDACTED]/gi' \
-    -e 's/iitb/[REDACTED]/gi' \
-    "$f" 2>/dev/null || true
-done
+find "$DEST" -name '.git' -prune -exec rm -rf {} + 2>/dev/null || true
 
-# Drop AI / machine identity from README-style paths if mirrored.
-find "$DEST" -type f \( -name '*.md' -o -name '*.tex' -o -name '*.sh' \) \
-  -print0 2>/dev/null | xargs -0 -r sed -i \
-    -e 's#/home/[^ ]*#[REDACTED_HOME]#g' \
-    -e 's#/workspace/[^ ]*#[REDACTED_WORKSPACE]#g' \
-    -e 's#https://github.com/saurabh4269/taalas-sim#[REDACTED_REPO]#g' \
-    2>/dev/null || true
+# Receipt JSON only (skip aggregate reports / box logs with host paths).
+mkdir -p "$DEST/results"
+if [[ -d "$ROOT/results" ]]; then
+  find "$ROOT/results" -maxdepth 1 \( -name 'p_storage_P*.json' -o -name '*_OP_*_P*.json' \) -print0 |
+    while IFS= read -r -d '' jf; do
+      cp -f "$jf" "$DEST/results/$(basename "$jf")"
+    done
+fi
+if [[ -d "$DEST/sealed/prospective_v1" ]]; then
+  find "$DEST/sealed/prospective_v1" -name 'p_storage_*.json' -print0 |
+    while IFS= read -r -d '' jf; do
+      cp -f "$jf" "$DEST/results/$(basename "$jf")"
+    done
+fi
 
-printf 'Anonymised mirror written to: %s\n' "$DEST"
-printf 'Rebuild anonymised PDF from mirror: make track-c-pipeline && make -C paper/track_c anon\n'
+echo "mirror tree staged (not scrubbed): $DEST"

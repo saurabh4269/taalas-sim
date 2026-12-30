@@ -76,3 +76,35 @@ jobs:
           .venv/bin/python eval/test_proj_op_sim.py
       - name: Protocol v2 UART RTL (simulated)
         run: .venv/bin/python fpga/test_protocol_v2_uart.py
+
+  # FCCM double-blind export dry run (informational; does not gate merge).
+  anon-export:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System deps
+        run: sudo apt-get update && sudo apt-get install -y rsync
+      - name: Python deps
+        run: |
+          python3 -m pip install -r requirements.txt
+      - name: Anonymised export + leak scan
+        run: |
+          bash tools/make_anon_export.sh "$RUNNER_TEMP/taalas-anon-export"
+          python3 tools/scan_anon_leaks.py "$RUNNER_TEMP/taalas-anon-export" \
+            --allowlist tools/anon_scan_allowlist.txt
+      - name: Anon export regression tests
+        run: python3 eval/test_anon_tools.py
+      - name: Reproduce table scorers from export tree
+        env:
+          ANON_REPRO_PYTHON: python3
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: |
+          bash tools/verify_anon_export_repro.sh "$RUNNER_TEMP/taalas-anon-export"
