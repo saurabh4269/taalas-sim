@@ -190,6 +190,13 @@ def build_population_manifest(results_dir: Path | None = None) -> dict[str, Any]
             f"+ {len(t16_cal)} T16 calibration widths "
             f"= {len(prod_cal)} production rows"
         ),
+        "init_row_policy": (
+            "Counts use eval.track_c.receipt_gate on committed receipts (route complete, "
+            "timing_met where required; FREE and logic datapath_pruned excluded per pool). "
+            "Does not re-run verify_ooc_datapath INIT leaf checks at scoring time. "
+            "Synth gate must use per-image macro_trits/N (ADR-118); pre-fix default N=2048 "
+            "on T16/PR16/T32 sweeps does not change which rows are already on disk."
+        ),
     }
 
     manifest: dict[str, Any] = {
