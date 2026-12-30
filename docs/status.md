@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (ADR-118 INIT datapath `macro_trits` gate fix at emission + census sidecar; prospective primary **45** rows unchanged, POST-HOC sensitivity **75**).**
+**Last updated: 2026-12-30 (`main` **41811b1** ADR-116; ADR-117 prospective primary **45** / **88** receipts; ADR-118 emission fix + POST-HOC sensitivity **75**, census reeval **70** INIT flips).**
 
 ## Open issues
 
