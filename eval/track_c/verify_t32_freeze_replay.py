@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,7 +56,8 @@ def _git_rev_parse(ref: str) -> str:
 
 
 def _subprocess_env(worktree: Path) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
+    drop = {"PYTHONPATH", "PYTHONHOME", "LD_LIBRARY_PATH", "PYTHONSAFEPATH"}
+    env = {k: v for k, v in os.environ.items() if k not in drop}
     # eval + fpga must both resolve inside the fit-anchor worktree.
     env["PYTHONPATH"] = str(worktree)
     env.setdefault("OMP_NUM_THREADS", "1")
@@ -67,7 +69,7 @@ def _subprocess_env(worktree: Path) -> dict[str, str]:
 
 
 def _worktree_replay(*, anchor: str) -> tuple[dict, Path]:
-    worktree = ROOT / ".worktrees" / f"t32-freeze-replay-{anchor[:12]}"
+    worktree = ROOT / ".worktrees" / f"t32-freeze-replay-{anchor[:12]}-{os.getpid()}-{uuid.uuid4().hex[:8]}"
     if worktree.is_dir():
         subprocess.run(
             ["git", "worktree", "remove", "--force", str(worktree)],
