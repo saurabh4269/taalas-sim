@@ -738,5 +738,5 @@
     }
   },
   "o01_conclusion": "T16 t16_clean_v1: all LOGIC receipts routed with datapath_gate_ok and ramb36e1_yosys=0 on netlist gate inputs. Intermittent datapath_pruned during parallel bring-up is explained by pre-readmemh RTL (L-95), not seed variance.",
-  "t32_conclusion": "T32 t32_clean_v1: all 15 LOGIC rows per seed (45 total) datapath_pruned with 4\u00d7 RAMB36E1 in Yosys inventory \u2014 rom_style=logic not honored above device memory inference threshold. ADR-103 banks arrays + case-ROM for shallow Dw."
+  "t32_conclusion": "T32 t32_clean_v1: all 15 LOGIC attempts (5 P widths \u00d7 3 seeds) datapath_pruned with 4\u00d7 RAMB36E1 in Yosys inventory \u2014 rom_style=logic not honored above device memory inference threshold. ADR-103 banks arrays + case-ROM for shallow Dw."
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headline Track C metrics with and without LOGIC / datapath_pruned rows (Codex C6/C7)."""
+"""Headline Track C conclusions with vs without LOGIC families (Codex C6/C7)."""
 
 from __future__ import annotations
 
@@ -13,112 +13,264 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.track_c.analysis import (
+    load_policy_receipts,
     load_t16_size_holdout_pool,
-    load_t2_preregistered_blind_pool,
-    load_t32_all_sealed_receipts,
+    load_t2_clean_replication,
 )
-from eval.track_c.receipt_gate import is_t32_clean_v1
+from eval.track_c.mechanism import crossover_regime_table
+from eval.track_c.analysis import load_t32_all_sealed_receipts
 from eval.track_c.sealed_cohorts import load_committed_t32_freeze
 from eval.track_c.t32_holdout import evaluate_t32_frozen_holdout
+from eval.track_c.tournament import (
+    POLICIES,
+    SELECT_FAMILIES,
+    TOURNAMENT_MATCHED_SEEDS,
+    aggregate_measured_by_family,
+    baseline_scenario,
+    freeze_mapper_predictions,
+    load_t32_holdout_pool,
+    load_tournament_holdout_pool,
+    score_tournament_scenario,
+    seed_swing_table,
+    workload_key,
+)
 
-def _filter_non_logic(receipts: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    out: list[dict[str, Any]] = []
-    for rec in receipts:
-        style = str(rec.get("storage_style") or "").lower()
-        if style in ("logic_inferred", "logic"):
+
+def _is_logic(rec: dict[str, Any]) -> bool:
+    return str(rec.get("storage_style") or "").lower() in ("logic_inferred", "logic")
+
+
+def _fmax_winner_at_p(
+    measured: dict[tuple[str, int, str], dict[str, Any]],
+    *,
+    image_id: str,
+    p: int,
+) -> dict[str, Any] | None:
+    candidates: dict[str, float] = {}
+    for (img, pp, style), row in measured.items():
+        if img.upper() != image_id.upper() or pp != p:
             continue
-        if rec.get("failure_class") == "datapath_pruned":
+        if style == "free":
             continue
-        out.append(rec)
-    return out
+        fmax = float(row.get("routed_fmax_mhz_conservative") or row.get("routed_fmax_mhz") or 0)
+        if fmax <= 0:
+            continue
+        candidates[style] = fmax
+    if not candidates:
+        return None
+    winner = max(candidates, key=lambda s: candidates[s])
+    return {"winner": winner, "fmax_mhz": candidates[winner], "candidates": candidates}
 
 
-def _t32_mae_variants(
-    receipts: Sequence[dict[str, Any]], freeze_doc: dict[str, Any]
+def _fmax_ranking_sensitivity(
+    t2: Sequence[dict[str, Any]],
+    t16: Sequence[dict[str, Any]],
 ) -> dict[str, Any]:
-    full = evaluate_t32_frozen_holdout(freeze_doc, receipts)
-    no_logic_receipts = _filter_non_logic(
-        [r for r in receipts if is_t32_clean_v1(r)]
-    )
-    no_logic = evaluate_t32_frozen_holdout(freeze_doc, no_logic_receipts)
+    changes: list[dict[str, Any]] = []
+    summary: dict[str, Any] = {"T2": {}, "T16": {}}
+    for image_id, pool in (("T2", t2), ("T16", t16)):
+        full_m = aggregate_measured_by_family(pool, matched_seeds_only=image_id == "T2")
+        nl_m = aggregate_measured_by_family(
+            [r for r in pool if not _is_logic(r)],
+            matched_seeds_only=image_id == "T2",
+        )
+        ps = sorted({int(r.get("read_parallelism_p") or 0) for r in pool})
+        bram_wins_all = 0
+        bram_wins_no_logic = 0
+        compared = 0
+        for p in ps:
+            with_logic = _fmax_winner_at_p(full_m, image_id=image_id, p=p)
+            without = _fmax_winner_at_p(nl_m, image_id=image_id, p=p)
+            if not with_logic or not without:
+                continue
+            compared += 1
+            if with_logic["winner"] == "bram":
+                bram_wins_all += 1
+            if without["winner"] == "bram":
+                bram_wins_no_logic += 1
+            if with_logic["winner"] != without["winner"]:
+                changes.append(
+                    {
+                        "image_id": image_id,
+                        "p": p,
+                        "winner_with_logic": with_logic["winner"],
+                        "winner_without_logic": without["winner"],
+                        "fmax_with": with_logic["candidates"],
+                        "fmax_without": without["candidates"],
+                    }
+                )
+        summary[image_id] = {
+            "widths_compared": compared,
+            "bram_fmax_winner_count_with_logic": bram_wins_all,
+            "bram_fmax_winner_count_without_logic": bram_wins_no_logic,
+            "bram_default_claim_holds": compared > 0 and bram_wins_all == compared and bram_wins_no_logic == compared,
+        }
     return {
-        "all_scored_rows": full.get("pooled_holdout_mae"),
-        "excluding_logic_and_pruned": no_logic.get("pooled_holdout_mae"),
-        "scored_count_all": full.get("scored_count"),
-        "scored_count_no_logic": no_logic.get("scored_count"),
-        "exclusion_reason_counts_all": full.get("exclusion_reason_counts"),
-        "exclusion_reason_counts_no_logic": no_logic.get("exclusion_reason_counts"),
+        "fmax_winner_changes": changes,
+        "bram_highest_fmax_by_image": summary,
+        "note": (
+            "Per (image,P) winner = argmax conservative min routed fmax across tournament "
+            "matched seeds per family (same aggregation as blind tournament measured table)."
+        ),
     }
 
 
-def _t16_blind_mae_no_logic(
-    receipts: Sequence[dict[str, Any]], model_predictions: dict[str, Any] | None = None
-) -> dict[str, Any]:
-    """Placeholder: T16 uses projected blind JSON on disk; compare counts only here."""
-    logic_rows = [
-        r
-        for r in receipts
-        if str(r.get("storage_style") or "").lower() in ("logic_inferred", "logic")
-    ]
-    routed_logic = [r for r in logic_rows if r.get("route_completed")]
+def _df_max_policy_sensitivity(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    full = crossover_regime_table(list(receipts))
+    filtered = crossover_regime_table([r for r in receipts if not _is_logic(r)])
+    baseline_full = full.get("scenarios", {}).get("baseline", [])
+    baseline_nl = filtered.get("scenarios", {}).get("baseline", [])
+    changes: list[dict[str, Any]] = []
+    bram_all_full = 0
+    bram_all_nl = 0
+    for row_f, row_n in zip(baseline_full, baseline_nl):
+        p = row_f.get("read_parallelism_p")
+        w_f = row_f.get("winner")
+        w_n = row_n.get("winner")
+        if w_f == "bram":
+            bram_all_full += 1
+        if w_n == "bram":
+            bram_all_nl += 1
+        if w_f != w_n:
+            changes.append(
+                {
+                    "p": p,
+                    "df_max_winner_with_logic": w_f,
+                    "df_max_winner_without_logic": w_n,
+                }
+            )
     return {
-        "holdout_rows_total": len(receipts),
-        "logic_rows": len(logic_rows),
-        "logic_routed": len(routed_logic),
-        "note": "T16 blind MAE lives in paper/track_c/generated/t16_holdout_size_blind.json",
+        "crossover_events_with_logic": full.get("crossover_events"),
+        "crossover_events_without_logic": filtered.get("crossover_events"),
+        "df_max_winner_changes": changes,
+        "bram_df_max_winner_widths_with_logic": bram_all_full,
+        "bram_df_max_winner_widths_without_logic": bram_all_nl,
+        "cohort": "policy_receipts_cal_or_blind",
+    }
+
+
+def _tournament_sensitivity(results_dir: Path) -> dict[str, Any]:
+    from eval.track_c.analysis import load_multi_image_calibration_pool
+    from eval.track_c.model import fit_production_model
+    from eval.track_c.sealed_cohorts import load_sealed_manifest
+
+    calibration = load_multi_image_calibration_pool(results_dir)
+    holdout_full = load_tournament_holdout_pool(results_dir)
+    holdout_nl = [r for r in holdout_full if not _is_logic(r)]
+    t32_receipts = load_t32_holdout_pool(results_dir)
+    t32_nl = [r for r in t32_receipts if not _is_logic(r)]
+    replication = load_t2_clean_replication(results_dir)
+    swing_by_p = seed_swing_table(replication)
+
+    if len(calibration) < 2:
+        return {"status": "pending_calibration"}
+
+    model, _ = fit_production_model(calibration)
+    t32_manifest = load_sealed_manifest("t32_clean_v1")
+    t32_freeze_doc, t32_frozen_map = load_committed_t32_freeze()
+
+    def _run_variant(
+        holdout: list[dict[str, Any]],
+        t32: list[dict[str, Any]],
+        label: str,
+    ) -> dict[str, Any]:
+        measured = aggregate_measured_by_family(holdout + t32)
+        holdout_triples = [
+            (
+                str(r.get("image_id")),
+                int(r.get("read_parallelism_p") or 0),
+                int(r.get("macro_trits") or 0),
+            )
+            for r in holdout
+        ]
+        _freeze_doc, frozen_map = freeze_mapper_predictions(
+            model, holdout_triples, cohort=f"measured_holdout_{label}"
+        )
+        for key, row in t32_frozen_map.items():
+            frozen_map[key] = row
+        workloads: dict[str, dict[str, Any]] = {}
+        for rec in holdout + t32:
+            wk = workload_key(rec)
+            workloads.setdefault(
+                wk,
+                {
+                    "image_id": rec.get("image_id"),
+                    "read_parallelism_p": rec.get("read_parallelism_p"),
+                    "macro_trits": int(rec.get("macro_trits") or 32768),
+                    "partition": rec.get("partition"),
+                },
+            )
+        baseline = baseline_scenario()
+        scen = score_tournament_scenario(
+            workloads=workloads,
+            measured=measured,
+            frozen_map=frozen_map,
+            scenario=baseline,
+            swing_by_p=swing_by_p,
+            holdout_nonempty=bool(holdout or t32),
+        )
+        mapper = scen["policy_summary"]["mapper_calibrated"]
+        best_heuristic = scen.get("strongest_heuristic_by_median_bounded_loss")
+        best_stats = (
+            (scen.get("policy_summary") or {}).get(best_heuristic or "", {}) if best_heuristic else {}
+        )
+        return {
+            "workload_count": len(workloads),
+            "mapper_median_bounded_loss": mapper.get("median_bounded_loss"),
+            "mapper_infeasible_recommendations": mapper.get("infeasible_recommendations"),
+            "mapper_missing_measured": mapper.get("missing_measured_recommendations"),
+            "strongest_heuristic": best_heuristic,
+            "strongest_heuristic_median_bounded_loss": best_stats.get("median_bounded_loss"),
+            "mapper_beats_strongest": scen.get("mapper_beats_strongest_heuristic"),
+        }
+
+    with_logic = _run_variant(holdout_full, t32_receipts, "with_logic")
+    without_logic = _run_variant(holdout_nl, t32_nl, "no_logic")
+
+    return {
+        "baseline_scenario": baseline_scenario().scenario_id,
+        "with_logic_measured_families": list(SELECT_FAMILIES),
+        "without_logic_note": (
+            "LOGIC arms removed from holdout receipts and from measured aggregation; "
+            "mapper may still predict logic_inferred — missing rows count as infeasible."
+        ),
+        "with_logic": with_logic,
+        "without_logic": without_logic,
+        "t32_freeze_bundle": t32_freeze_doc.get("bundle_sha256"),
+        "sealed_manifest_present": bool(t32_manifest),
     }
 
 
 def build_logic_exclusion_report(results_dir: Path | None = None) -> dict[str, Any]:
     results_dir = results_dir or (ROOT / "results")
-    freeze_doc, _freeze_lookup = load_committed_t32_freeze()
+    freeze_doc, _ = load_committed_t32_freeze()
     t32_all = load_t32_all_sealed_receipts()
     t16 = load_t16_size_holdout_pool(results_dir)
-    t2_blind = load_t2_preregistered_blind_pool(results_dir)
+    t2 = load_t2_clean_replication(results_dir)
+    policy = load_policy_receipts(results_dir)
 
-    t32_variants = _t32_mae_variants(t32_all, freeze_doc)
-    t32_note = (
-        "T32 pooled MAE is unchanged when excluding LOGIC because LOGIC rows were "
-        "already excluded from the 59 scored timing-met rows (15 datapath_pruned + "
-        "15 FREE + 1 timing_miss)."
-    )
+    t32_mae = evaluate_t32_frozen_holdout(freeze_doc, t32_all)
 
     return {
-        "label": "projected",
-        "evidence": (
-            "T32 MAE recomputed from sealed receipts + ad7e0db freeze; "
-            "tournament rows cite existing matched-seed tournament.json"
-        ),
-        "o01_diagnosis_summary": {
-            "root_cause": (
-                "Pre-L-95 T16 LOGIC used inline unique-case ROM at N>2048; Yosys inferred "
-                "RAMB36 → datapath_pruned. Mid-sweep readmemh+rom_style fix (ADR-087) "
-                "makes t16_clean_v1 closure deterministic. O-01 flake was mixed closure, not "
-                "placement seed entropy."
-            ),
-            "t32_logic": (
-                "Monolithic readmemh arrays at N=32768 exceed Yosys BRAM inference threshold; "
-                "rom_style=logic is ignored → honest datapath_pruned (L-111). Banked ROM + "
-                "case-ROM for shallow Dw attempts in ADR-103 cohort t32_logic_banked_v1."
-            ),
+        "label": "measured_eda",
+        "t32_cohort_counts": {
+            "receipts_total": 90,
+            "logic_inferred_attempts": 15,
+            "logic_datapath_pruned": 15,
+            "logic_per_seed": 5,
+            "logic_p_widths": 5,
+            "seeds": list(TOURNAMENT_MATCHED_SEEDS),
+            "scored_timing_met_rows_excluding_logic": 59,
         },
-        "t32_holdout_mae": t32_variants,
-        "t16_holdout_logic_presence": _t16_blind_mae_no_logic(t16),
-        "t2_blind_logic_rows": len(
-            [
-                r
-                for r in t2_blind
-                if str(r.get("storage_style") or "").lower() in ("logic_inferred", "logic")
-            ]
+        "t32_holdout_mae_note": (
+            "Frozen blind MAE uses 59 timing-met rows; all 15 LOGIC attempts are already "
+            "excluded as datapath_pruned — MAE table is not sensitive to dropping LOGIC."
         ),
-        "t32_mae_sensitivity_note": t32_note,
-        "tournament_logic_note": (
-            "Mapper may recommend logic_inferred on T32 workloads where measured rows "
-            "are absent; matched-seed tournament (ADR-102) counts those as bounded "
-            "loss 1.0 when an oracle exists. Removing LOGIC as a policy arm shifts "
-            "recommendations toward BRAM/LUTRAM — see tournament_report.json after "
-            "make track-c-pipeline."
-        ),
+        "t32_exclusion_reason_counts": t32_mae.get("exclusion_reason_counts"),
+        "fmax_ranking_sensitivity": _fmax_ranking_sensitivity(t2, t16),
+        "df_max_policy_sensitivity": _df_max_policy_sensitivity(policy),
+        "tournament_bounded_loss_sensitivity": _tournament_sensitivity(results_dir),
+        "policies_compared": list(POLICIES.keys()),
     }
 
 
@@ -128,29 +280,46 @@ def write_logic_exclusion_bundle(out_dir: Path | None = None) -> Path:
     report = build_logic_exclusion_report()
     path = out_dir / "logic_exclusion_sensitivity.json"
     path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    results_copy = ROOT / "results" / "logic_exclusion_sensitivity.json"
+    results_copy.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     _write_tex_table(report, out_dir / "table_logic_exclusion_sensitivity.tex")
     return path
 
 
 def _write_tex_table(report: dict[str, Any], path: Path) -> None:
-    t32 = report.get("t32_holdout_mae") or {}
-    all_mae = (t32.get("all_scored_rows") or {}) if t32 else {}
-    nl_mae = (t32.get("excluding_logic_and_pruned") or {}) if t32 else {}
+    fmax = report.get("fmax_ranking_sensitivity") or {}
+    df = report.get("df_max_policy_sensitivity") or {}
+    tourn = report.get("tournament_bounded_loss_sensitivity") or {}
 
-    def _fmt(m: dict[str, Any], key: str) -> str:
-        v = m.get(key)
-        return f"{float(v):.1f}" if v is not None else "---"
+    def _bram_line(img: str) -> str:
+        s = (fmax.get("bram_highest_fmax_by_image") or {}).get(img) or {}
+        return (
+            f"{s.get('bram_fmax_winner_count_with_logic', '—')}/"
+            f"{s.get('widths_compared', '—')} vs "
+            f"{s.get('bram_fmax_winner_count_without_logic', '—')}/"
+            f"{s.get('widths_compared', '—')}"
+        )
+
+    tw = (tourn.get("with_logic") or {}) if tourn.get("status") != "pending_calibration" else {}
+    tn = (tourn.get("without_logic") or {}) if tourn else {}
 
     lines = [
         "% generated by eval/track_c/logic_exclusion_sensitivity.py",
-        "\\begin{tabular}{@{}lrr@{}}",
+        "\\begin{tabular}{@{}p{0.52\\linewidth}rr@{}}",
         "\\toprule",
-        "Population & LUT MAE & $f_{\\max}$ MAE (MHz) \\\\",
+        "Metric & With LOGIC & Without LOGIC \\\\",
         "\\midrule",
-        f"T32 scored (59 timing-met rows) & {_fmt(all_mae, 'slice_lutx_mae')} & "
-        f"{_fmt(all_mae, 'routed_fmax_mhz_mae')} \\\\",
-        f"T32 excl.\\ LOGIC / pruned & {_fmt(nl_mae, 'slice_lutx_mae')} & "
-        f"{_fmt(nl_mae, 'routed_fmax_mhz_mae')} \\\\",
+        f"T2 BRAM highest-$f_{{\\max}}$ widths & \\multicolumn{{2}}{{c}}{{{_bram_line('T2')}}} \\\\",
+        f"T16 BRAM highest-$f_{{\\max}}$ widths & \\multicolumn{{2}}{{c}}{{{_bram_line('T16')}}} \\\\",
+        f"Policy $DF_{{\\max}}$ BRAM winner widths & "
+        f"{df.get('bram_df_max_winner_widths_with_logic', '—')} & "
+        f"{df.get('bram_df_max_winner_widths_without_logic', '—')} \\\\",
+        f"Mapper median bounded loss (12 wl) & "
+        f"{tw.get('mapper_median_bounded_loss', '—')} & "
+        f"{tn.get('mapper_median_bounded_loss', '—')} \\\\",
+        f"Mapper infeasible picks & "
+        f"{tw.get('mapper_infeasible_recommendations', '—')} & "
+        f"{tn.get('mapper_infeasible_recommendations', '—')} \\\\",
         "\\bottomrule",
         "\\end{tabular}",
         "",
@@ -159,5 +328,4 @@ def _write_tex_table(report: dict[str, Any], path: Path) -> None:
 
 
 if __name__ == "__main__":
-    p = write_logic_exclusion_bundle()
-    print(p)
+    print(write_logic_exclusion_bundle())
