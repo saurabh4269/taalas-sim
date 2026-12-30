@@ -40,6 +40,12 @@ prospective-v1-verify:
 prospective-v1-score:
 	PYTHONPATH=. python3 eval/score_prospective_v1.py
 
+datapath-reeval:
+	PYTHONPATH=. python3 eval/datapath_reeval.py
+
+prospective-v1-score-sensitivity-initfix:
+	PYTHONPATH=. python3 eval/score_prospective_v1_sensitivity.py
+
 # Track C model, tables, and FCCM figures (paper/track_c/generated/).
 track-c-pipeline:
 	PYTHONPATH=. python3 -m eval.track_c.pipeline

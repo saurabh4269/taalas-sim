@@ -1,0 +1,2307 @@
+{
+  "schema": "taalas-prospective-v1-score/1",
+  "phase": 2,
+  "cohort": "prospective_v1",
+  "image_id": "PR16",
+  "macro_trits": 16384,
+  "freeze_anchor_commit_prefix": "3d6c1c3",
+  "prospective_bundle_sha256": "ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744",
+  "production_bundle_sha256": "2fa3be23005179ffe7f2fba977e35e3d11919b74989443da194e9e9fefd0b688",
+  "mapper_bundle_sha256": "97491ae24868ded17095f533ba4220fddb3527980a3dae14534d757aa1ad1b66",
+  "scenario": {
+    "scenario_id": "target_100mhz_bram_pre_0pct",
+    "target_mhz": 100.0,
+    "bram_preconsumed_fraction": 0.0
+  },
+  "evidence_label": "observed=measured_eda nextpnr-timed (corrected datapath_gate_ok census); predicted=frozen production seal",
+  "cohort_receipt_count": 88,
+  "expected_grid_cells": 75,
+  "scored_count": 75,
+  "exclusion_count": 13,
+  "exclusion_reason_counts": {
+    "free_diagnostic_excluded": 13
+  },
+  "exclusion_by_family_reason": {
+    "free": {
+      "free_diagnostic_excluded": 13
+    }
+  },
+  "timing_miss_count": 0,
+  "route_failure_count": 0,
+  "exclusions": [
+    {
+      "configuration_id": "PR16_OP_free_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "free",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_free_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "free",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P32_free_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "free",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P4_free_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "free",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P8_free_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "free",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_free_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "free",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P32_free_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "free",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P4_free_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "free",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P64_free_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "free",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P8_free_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "free",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_free_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "free",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P32_free_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "free",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P4_free_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    },
+    {
+      "configuration_id": "PR16_OP_free_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "free",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P8_free_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "exclusion_reason": "free_diagnostic_excluded"
+    }
+  ],
+  "evaluations": [
+    {
+      "configuration_id": "PR16_OP_bram_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_bram_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2049.0,
+        "routed_fmax_mhz": 198.29
+      },
+      "predicted": {
+        "slice_lutx": 2756.922750278485,
+        "routed_fmax_mhz": 182.58230816589085
+      },
+      "error": {
+        "slice_lutx": 707.9227502784852,
+        "routed_fmax_mhz": -15.707691834109141
+      },
+      "abs_error": {
+        "slice_lutx": 707.9227502784852,
+        "routed_fmax_mhz": 15.707691834109141
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_dist_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_dist_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2910.0,
+        "routed_fmax_mhz": 192.72
+      },
+      "predicted": {
+        "slice_lutx": 2984.984421518924,
+        "routed_fmax_mhz": 183.81668426593234
+      },
+      "error": {
+        "slice_lutx": 74.98442151892414,
+        "routed_fmax_mhz": -8.903315734067661
+      },
+      "abs_error": {
+        "slice_lutx": 74.98442151892414,
+        "routed_fmax_mhz": 8.903315734067661
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_init_p_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 5038.0,
+        "routed_fmax_mhz": 123.41
+      },
+      "predicted": {
+        "slice_lutx": 4275.564569610417,
+        "routed_fmax_mhz": 161.8402864238147
+      },
+      "error": {
+        "slice_lutx": -762.4354303895834,
+        "routed_fmax_mhz": 38.43028642381469
+      },
+      "abs_error": {
+        "slice_lutx": 762.4354303895834,
+        "routed_fmax_mhz": 38.43028642381469
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_init_s_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3587.0,
+        "routed_fmax_mhz": 140.61
+      },
+      "predicted": {
+        "slice_lutx": 3757.0915092891996,
+        "routed_fmax_mhz": 168.7670218912877
+      },
+      "error": {
+        "slice_lutx": 170.09150928919962,
+        "routed_fmax_mhz": 28.157021891287684
+      },
+      "abs_error": {
+        "slice_lutx": 170.09150928919962,
+        "routed_fmax_mhz": 28.157021891287684
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_inferred_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_logic_inferred_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4189.0,
+        "routed_fmax_mhz": 127.94
+      },
+      "predicted": {
+        "slice_lutx": 3963.6112914096057,
+        "routed_fmax_mhz": 158.38365135943445
+      },
+      "error": {
+        "slice_lutx": -225.38870859039434,
+        "routed_fmax_mhz": 30.443651359434455
+      },
+      "abs_error": {
+        "slice_lutx": 225.38870859039434,
+        "routed_fmax_mhz": 30.443651359434455
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P32_bram_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3920.0,
+        "routed_fmax_mhz": 185.84
+      },
+      "predicted": {
+        "slice_lutx": 4834.367808226338,
+        "routed_fmax_mhz": 160.2591137594676
+      },
+      "error": {
+        "slice_lutx": 914.3678082263377,
+        "routed_fmax_mhz": -25.580886240532408
+      },
+      "abs_error": {
+        "slice_lutx": 914.3678082263377,
+        "routed_fmax_mhz": 25.580886240532408
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_dist_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P32_dist_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4813.0,
+        "routed_fmax_mhz": 174.67
+      },
+      "predicted": {
+        "slice_lutx": 5062.429479466777,
+        "routed_fmax_mhz": 161.49348985950908
+      },
+      "error": {
+        "slice_lutx": 249.42947946677668,
+        "routed_fmax_mhz": -13.176510140490905
+      },
+      "abs_error": {
+        "slice_lutx": 249.42947946677668,
+        "routed_fmax_mhz": 13.176510140490905
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P32_init_p_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 7024.0,
+        "routed_fmax_mhz": 122.99
+      },
+      "predicted": {
+        "slice_lutx": 6157.284253580133,
+        "routed_fmax_mhz": 144.603698598691
+      },
+      "error": {
+        "slice_lutx": -866.7157464198672,
+        "routed_fmax_mhz": 21.613698598691016
+      },
+      "abs_error": {
+        "slice_lutx": 866.7157464198672,
+        "routed_fmax_mhz": 21.613698598691016
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P32_init_s_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 5621.0,
+        "routed_fmax_mhz": 128.88
+      },
+      "predicted": {
+        "slice_lutx": 5638.811193258916,
+        "routed_fmax_mhz": 151.53043406616402
+      },
+      "error": {
+        "slice_lutx": 17.81119325891632,
+        "routed_fmax_mhz": 22.650434066164024
+      },
+      "abs_error": {
+        "slice_lutx": 17.81119325891632,
+        "routed_fmax_mhz": 22.650434066164024
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_inferred_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P32_logic_inferred_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 6263.0,
+        "routed_fmax_mhz": 147.8
+      },
+      "predicted": {
+        "slice_lutx": 5845.330975379323,
+        "routed_fmax_mhz": 141.14706353431077
+      },
+      "error": {
+        "slice_lutx": -417.6690246206772,
+        "routed_fmax_mhz": -6.652936465689237
+      },
+      "abs_error": {
+        "slice_lutx": 417.6690246206772,
+        "routed_fmax_mhz": 6.652936465689237
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P4_bram_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 805.0,
+        "routed_fmax_mhz": 213.77
+      },
+      "predicted": {
+        "slice_lutx": 1272.2359720593968,
+        "routed_fmax_mhz": 197.41722650272095
+      },
+      "error": {
+        "slice_lutx": 467.2359720593968,
+        "routed_fmax_mhz": -16.35277349727906
+      },
+      "abs_error": {
+        "slice_lutx": 467.2359720593968,
+        "routed_fmax_mhz": 16.35277349727906
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_dist_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P4_dist_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 1745.0,
+        "routed_fmax_mhz": 162.52
+      },
+      "predicted": {
+        "slice_lutx": 1500.2976432998357,
+        "routed_fmax_mhz": 198.6516026027624
+      },
+      "error": {
+        "slice_lutx": -244.70235670016427,
+        "routed_fmax_mhz": 36.1316026027624
+      },
+      "abs_error": {
+        "slice_lutx": 244.70235670016427,
+        "routed_fmax_mhz": 36.1316026027624
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P4_init_p_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3662.0,
+        "routed_fmax_mhz": 130.19
+      },
+      "predicted": {
+        "slice_lutx": 2986.6031653694645,
+        "routed_fmax_mhz": 171.5885981793452
+      },
+      "error": {
+        "slice_lutx": -675.3968346305355,
+        "routed_fmax_mhz": 41.398598179345214
+      },
+      "abs_error": {
+        "slice_lutx": 675.3968346305355,
+        "routed_fmax_mhz": 41.398598179345214
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P4_init_s_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2265.0,
+        "routed_fmax_mhz": 154.37
+      },
+      "predicted": {
+        "slice_lutx": 2468.130105048248,
+        "routed_fmax_mhz": 178.5153336468182
+      },
+      "error": {
+        "slice_lutx": 203.13010504824797,
+        "routed_fmax_mhz": 24.145333646818187
+      },
+      "abs_error": {
+        "slice_lutx": 203.13010504824797,
+        "routed_fmax_mhz": 24.145333646818187
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_inferred_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P4_logic_inferred_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2943.0,
+        "routed_fmax_mhz": 132.64
+      },
+      "predicted": {
+        "slice_lutx": 2674.6498871686535,
+        "routed_fmax_mhz": 168.13196311496495
+      },
+      "error": {
+        "slice_lutx": -268.35011283134645,
+        "routed_fmax_mhz": 35.49196311496496
+      },
+      "abs_error": {
+        "slice_lutx": 268.35011283134645,
+        "routed_fmax_mhz": 35.49196311496496
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P64_bram_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 7656.0,
+        "routed_fmax_mhz": 116.1
+      },
+      "predicted": {
+        "slice_lutx": 8565.470878903468,
+        "routed_fmax_mhz": 119.4649554278792
+      },
+      "error": {
+        "slice_lutx": 909.4708789034685,
+        "routed_fmax_mhz": 3.3649554278792095
+      },
+      "abs_error": {
+        "slice_lutx": 909.4708789034685,
+        "routed_fmax_mhz": 3.3649554278792095
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P64_dist_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 8469.0,
+        "routed_fmax_mhz": 116.2
+      },
+      "predicted": {
+        "slice_lutx": 9021.594221384346,
+        "routed_fmax_mhz": 121.93370762796215
+      },
+      "error": {
+        "slice_lutx": 552.5942213843464,
+        "routed_fmax_mhz": 5.733707627962147
+      },
+      "abs_error": {
+        "slice_lutx": 552.5942213843464,
+        "routed_fmax_mhz": 5.733707627962147
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P64_init_p_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 11085.0,
+        "routed_fmax_mhz": 147.56
+      },
+      "predicted": {
+        "slice_lutx": 10018.586308508635,
+        "routed_fmax_mhz": 107.5872196577939
+      },
+      "error": {
+        "slice_lutx": -1066.4136914913652,
+        "routed_fmax_mhz": -39.97278034220611
+      },
+      "abs_error": {
+        "slice_lutx": 1066.4136914913652,
+        "routed_fmax_mhz": 39.97278034220611
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P64_init_s_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 9542.0,
+        "routed_fmax_mhz": 152.18
+      },
+      "predicted": {
+        "slice_lutx": 9500.113248187417,
+        "routed_fmax_mhz": 114.51395512526689
+      },
+      "error": {
+        "slice_lutx": -41.88675181258259,
+        "routed_fmax_mhz": -37.66604487473312
+      },
+      "abs_error": {
+        "slice_lutx": 41.88675181258259,
+        "routed_fmax_mhz": 37.66604487473312
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P64_logic_inferred_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 10328.0,
+        "routed_fmax_mhz": 141.74
+      },
+      "predicted": {
+        "slice_lutx": 9706.633030307825,
+        "routed_fmax_mhz": 104.13058459341364
+      },
+      "error": {
+        "slice_lutx": -621.3669696921752,
+        "routed_fmax_mhz": -37.609415406586365
+      },
+      "abs_error": {
+        "slice_lutx": 621.3669696921752,
+        "routed_fmax_mhz": 37.609415406586365
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P8_bram_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 1114.0,
+        "routed_fmax_mhz": 227.48
+      },
+      "predicted": {
+        "slice_lutx": 1767.1315647990932,
+        "routed_fmax_mhz": 192.47225372377758
+      },
+      "error": {
+        "slice_lutx": 653.1315647990932,
+        "routed_fmax_mhz": -35.007746276222406
+      },
+      "abs_error": {
+        "slice_lutx": 653.1315647990932,
+        "routed_fmax_mhz": 35.007746276222406
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_dist_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P8_dist_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2055.0,
+        "routed_fmax_mhz": 155.06
+      },
+      "predicted": {
+        "slice_lutx": 1995.1932360395322,
+        "routed_fmax_mhz": 193.70662982381907
+      },
+      "error": {
+        "slice_lutx": -59.80676396046783,
+        "routed_fmax_mhz": 38.64662982381907
+      },
+      "abs_error": {
+        "slice_lutx": 59.80676396046783,
+        "routed_fmax_mhz": 38.64662982381907
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P8_init_p_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4062.0,
+        "routed_fmax_mhz": 140.41
+      },
+      "predicted": {
+        "slice_lutx": 3383.6360711200923,
+        "routed_fmax_mhz": 169.18692869105163
+      },
+      "error": {
+        "slice_lutx": -678.3639288799077,
+        "routed_fmax_mhz": 28.776928691051637
+      },
+      "abs_error": {
+        "slice_lutx": 678.3639288799077,
+        "routed_fmax_mhz": 28.776928691051637
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P8_init_s_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2575.0,
+        "routed_fmax_mhz": 166.53
+      },
+      "predicted": {
+        "slice_lutx": 2865.163010798876,
+        "routed_fmax_mhz": 176.11366415852464
+      },
+      "error": {
+        "slice_lutx": 290.1630107988758,
+        "routed_fmax_mhz": 9.583664158524641
+      },
+      "abs_error": {
+        "slice_lutx": 290.1630107988758,
+        "routed_fmax_mhz": 9.583664158524641
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_inferred_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P8_logic_inferred_s7_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3225.0,
+        "routed_fmax_mhz": 132.24
+      },
+      "predicted": {
+        "slice_lutx": 3071.682792919282,
+        "routed_fmax_mhz": 165.73029362667137
+      },
+      "error": {
+        "slice_lutx": -153.31720708071816,
+        "routed_fmax_mhz": 33.49029362667136
+      },
+      "abs_error": {
+        "slice_lutx": 153.31720708071816,
+        "routed_fmax_mhz": 33.49029362667136
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_bram_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2049.0,
+        "routed_fmax_mhz": 206.87
+      },
+      "predicted": {
+        "slice_lutx": 2756.922750278485,
+        "routed_fmax_mhz": 182.58230816589085
+      },
+      "error": {
+        "slice_lutx": 707.9227502784852,
+        "routed_fmax_mhz": -24.287691834109154
+      },
+      "abs_error": {
+        "slice_lutx": 707.9227502784852,
+        "routed_fmax_mhz": 24.287691834109154
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_dist_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2910.0,
+        "routed_fmax_mhz": 184.91
+      },
+      "predicted": {
+        "slice_lutx": 2984.984421518924,
+        "routed_fmax_mhz": 183.81668426593234
+      },
+      "error": {
+        "slice_lutx": 74.98442151892414,
+        "routed_fmax_mhz": -1.0933157340676587
+      },
+      "abs_error": {
+        "slice_lutx": 74.98442151892414,
+        "routed_fmax_mhz": 1.0933157340676587
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "init_p",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_init_p_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 5038.0,
+        "routed_fmax_mhz": 135.59
+      },
+      "predicted": {
+        "slice_lutx": 4275.564569610417,
+        "routed_fmax_mhz": 161.8402864238147
+      },
+      "error": {
+        "slice_lutx": -762.4354303895834,
+        "routed_fmax_mhz": 26.250286423814686
+      },
+      "abs_error": {
+        "slice_lutx": 762.4354303895834,
+        "routed_fmax_mhz": 26.250286423814686
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "init_s",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_init_s_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3587.0,
+        "routed_fmax_mhz": 138.66
+      },
+      "predicted": {
+        "slice_lutx": 3757.0915092891996,
+        "routed_fmax_mhz": 168.7670218912877
+      },
+      "error": {
+        "slice_lutx": 170.09150928919962,
+        "routed_fmax_mhz": 30.1070218912877
+      },
+      "abs_error": {
+        "slice_lutx": 170.09150928919962,
+        "routed_fmax_mhz": 30.1070218912877
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_logic_inferred_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4189.0,
+        "routed_fmax_mhz": 146.16
+      },
+      "predicted": {
+        "slice_lutx": 3963.6112914096057,
+        "routed_fmax_mhz": 158.38365135943445
+      },
+      "error": {
+        "slice_lutx": -225.38870859039434,
+        "routed_fmax_mhz": 12.223651359434456
+      },
+      "abs_error": {
+        "slice_lutx": 225.38870859039434,
+        "routed_fmax_mhz": 12.223651359434456
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "bram",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P32_bram_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3920.0,
+        "routed_fmax_mhz": 172.35
+      },
+      "predicted": {
+        "slice_lutx": 4834.367808226338,
+        "routed_fmax_mhz": 160.2591137594676
+      },
+      "error": {
+        "slice_lutx": 914.3678082263377,
+        "routed_fmax_mhz": -12.090886240532399
+      },
+      "abs_error": {
+        "slice_lutx": 914.3678082263377,
+        "routed_fmax_mhz": 12.090886240532399
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "dist",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P32_dist_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4813.0,
+        "routed_fmax_mhz": 155.3
+      },
+      "predicted": {
+        "slice_lutx": 5062.429479466777,
+        "routed_fmax_mhz": 161.49348985950908
+      },
+      "error": {
+        "slice_lutx": 249.42947946677668,
+        "routed_fmax_mhz": 6.1934898595090715
+      },
+      "abs_error": {
+        "slice_lutx": 249.42947946677668,
+        "routed_fmax_mhz": 6.1934898595090715
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "init_p",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P32_init_p_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 7024.0,
+        "routed_fmax_mhz": 124.92
+      },
+      "predicted": {
+        "slice_lutx": 6157.284253580133,
+        "routed_fmax_mhz": 144.603698598691
+      },
+      "error": {
+        "slice_lutx": -866.7157464198672,
+        "routed_fmax_mhz": 19.68369859869101
+      },
+      "abs_error": {
+        "slice_lutx": 866.7157464198672,
+        "routed_fmax_mhz": 19.68369859869101
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "init_s",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P32_init_s_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 5621.0,
+        "routed_fmax_mhz": 145.03
+      },
+      "predicted": {
+        "slice_lutx": 5638.811193258916,
+        "routed_fmax_mhz": 151.53043406616402
+      },
+      "error": {
+        "slice_lutx": 17.81119325891632,
+        "routed_fmax_mhz": 6.5004340661640185
+      },
+      "abs_error": {
+        "slice_lutx": 17.81119325891632,
+        "routed_fmax_mhz": 6.5004340661640185
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P32_logic_inferred_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 6263.0,
+        "routed_fmax_mhz": 130.48
+      },
+      "predicted": {
+        "slice_lutx": 5845.330975379323,
+        "routed_fmax_mhz": 141.14706353431077
+      },
+      "error": {
+        "slice_lutx": -417.6690246206772,
+        "routed_fmax_mhz": 10.667063534310785
+      },
+      "abs_error": {
+        "slice_lutx": 417.6690246206772,
+        "routed_fmax_mhz": 10.667063534310785
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "bram",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P4_bram_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 805.0,
+        "routed_fmax_mhz": 245.94
+      },
+      "predicted": {
+        "slice_lutx": 1272.2359720593968,
+        "routed_fmax_mhz": 197.41722650272095
+      },
+      "error": {
+        "slice_lutx": 467.2359720593968,
+        "routed_fmax_mhz": -48.52277349727905
+      },
+      "abs_error": {
+        "slice_lutx": 467.2359720593968,
+        "routed_fmax_mhz": 48.52277349727905
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "dist",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P4_dist_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 1745.0,
+        "routed_fmax_mhz": 158.65
+      },
+      "predicted": {
+        "slice_lutx": 1500.2976432998357,
+        "routed_fmax_mhz": 198.6516026027624
+      },
+      "error": {
+        "slice_lutx": -244.70235670016427,
+        "routed_fmax_mhz": 40.001602602762404
+      },
+      "abs_error": {
+        "slice_lutx": 244.70235670016427,
+        "routed_fmax_mhz": 40.001602602762404
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "init_p",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P4_init_p_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3662.0,
+        "routed_fmax_mhz": 125.08
+      },
+      "predicted": {
+        "slice_lutx": 2986.6031653694645,
+        "routed_fmax_mhz": 171.5885981793452
+      },
+      "error": {
+        "slice_lutx": -675.3968346305355,
+        "routed_fmax_mhz": 46.50859817934521
+      },
+      "abs_error": {
+        "slice_lutx": 675.3968346305355,
+        "routed_fmax_mhz": 46.50859817934521
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "init_s",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P4_init_s_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2265.0,
+        "routed_fmax_mhz": 150.94
+      },
+      "predicted": {
+        "slice_lutx": 2468.130105048248,
+        "routed_fmax_mhz": 178.5153336468182
+      },
+      "error": {
+        "slice_lutx": 203.13010504824797,
+        "routed_fmax_mhz": 27.575333646818194
+      },
+      "abs_error": {
+        "slice_lutx": 203.13010504824797,
+        "routed_fmax_mhz": 27.575333646818194
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P4_logic_inferred_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2943.0,
+        "routed_fmax_mhz": 144.45
+      },
+      "predicted": {
+        "slice_lutx": 2674.6498871686535,
+        "routed_fmax_mhz": 168.13196311496495
+      },
+      "error": {
+        "slice_lutx": -268.35011283134645,
+        "routed_fmax_mhz": 23.681963114964958
+      },
+      "abs_error": {
+        "slice_lutx": 268.35011283134645,
+        "routed_fmax_mhz": 23.681963114964958
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P64_bram_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 7656.0,
+        "routed_fmax_mhz": 131.89
+      },
+      "predicted": {
+        "slice_lutx": 8565.470878903468,
+        "routed_fmax_mhz": 119.4649554278792
+      },
+      "error": {
+        "slice_lutx": 909.4708789034685,
+        "routed_fmax_mhz": -12.425044572120783
+      },
+      "abs_error": {
+        "slice_lutx": 909.4708789034685,
+        "routed_fmax_mhz": 12.425044572120783
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P64_dist_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 8469.0,
+        "routed_fmax_mhz": 125.96
+      },
+      "predicted": {
+        "slice_lutx": 9021.594221384346,
+        "routed_fmax_mhz": 121.93370762796215
+      },
+      "error": {
+        "slice_lutx": 552.5942213843464,
+        "routed_fmax_mhz": -4.026292372037844
+      },
+      "abs_error": {
+        "slice_lutx": 552.5942213843464,
+        "routed_fmax_mhz": 4.026292372037844
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P64_init_p_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 11085.0,
+        "routed_fmax_mhz": 144.05
+      },
+      "predicted": {
+        "slice_lutx": 10018.586308508635,
+        "routed_fmax_mhz": 107.5872196577939
+      },
+      "error": {
+        "slice_lutx": -1066.4136914913652,
+        "routed_fmax_mhz": -36.462780342206116
+      },
+      "abs_error": {
+        "slice_lutx": 1066.4136914913652,
+        "routed_fmax_mhz": 36.462780342206116
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P64_init_s_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 9542.0,
+        "routed_fmax_mhz": 128.57
+      },
+      "predicted": {
+        "slice_lutx": 9500.113248187417,
+        "routed_fmax_mhz": 114.51395512526689
+      },
+      "error": {
+        "slice_lutx": -41.88675181258259,
+        "routed_fmax_mhz": -14.056044874733104
+      },
+      "abs_error": {
+        "slice_lutx": 41.88675181258259,
+        "routed_fmax_mhz": 14.056044874733104
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P64_logic_inferred_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 10328.0,
+        "routed_fmax_mhz": 143.51
+      },
+      "predicted": {
+        "slice_lutx": 9706.633030307825,
+        "routed_fmax_mhz": 104.13058459341364
+      },
+      "error": {
+        "slice_lutx": -621.3669696921752,
+        "routed_fmax_mhz": -39.37941540658635
+      },
+      "abs_error": {
+        "slice_lutx": 621.3669696921752,
+        "routed_fmax_mhz": 39.37941540658635
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P8_bram_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 1114.0,
+        "routed_fmax_mhz": 226.3
+      },
+      "predicted": {
+        "slice_lutx": 1767.1315647990932,
+        "routed_fmax_mhz": 192.47225372377758
+      },
+      "error": {
+        "slice_lutx": 653.1315647990932,
+        "routed_fmax_mhz": -33.82774627622243
+      },
+      "abs_error": {
+        "slice_lutx": 653.1315647990932,
+        "routed_fmax_mhz": 33.82774627622243
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P8_dist_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2055.0,
+        "routed_fmax_mhz": 153.09
+      },
+      "predicted": {
+        "slice_lutx": 1995.1932360395322,
+        "routed_fmax_mhz": 193.70662982381907
+      },
+      "error": {
+        "slice_lutx": -59.80676396046783,
+        "routed_fmax_mhz": 40.61662982381907
+      },
+      "abs_error": {
+        "slice_lutx": 59.80676396046783,
+        "routed_fmax_mhz": 40.61662982381907
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P8_init_p_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4062.0,
+        "routed_fmax_mhz": 119.63
+      },
+      "predicted": {
+        "slice_lutx": 3383.6360711200923,
+        "routed_fmax_mhz": 169.18692869105163
+      },
+      "error": {
+        "slice_lutx": -678.3639288799077,
+        "routed_fmax_mhz": 49.55692869105164
+      },
+      "abs_error": {
+        "slice_lutx": 678.3639288799077,
+        "routed_fmax_mhz": 49.55692869105164
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P8_init_s_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2575.0,
+        "routed_fmax_mhz": 142.78
+      },
+      "predicted": {
+        "slice_lutx": 2865.163010798876,
+        "routed_fmax_mhz": 176.11366415852464
+      },
+      "error": {
+        "slice_lutx": 290.1630107988758,
+        "routed_fmax_mhz": 33.33366415852464
+      },
+      "abs_error": {
+        "slice_lutx": 290.1630107988758,
+        "routed_fmax_mhz": 33.33366415852464
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 13,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P8_logic_inferred_s13_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3225.0,
+        "routed_fmax_mhz": 152.6
+      },
+      "predicted": {
+        "slice_lutx": 3071.682792919282,
+        "routed_fmax_mhz": 165.73029362667137
+      },
+      "error": {
+        "slice_lutx": -153.31720708071816,
+        "routed_fmax_mhz": 13.130293626671374
+      },
+      "abs_error": {
+        "slice_lutx": 153.31720708071816,
+        "routed_fmax_mhz": 13.130293626671374
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_bram_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2049.0,
+        "routed_fmax_mhz": 224.11
+      },
+      "predicted": {
+        "slice_lutx": 2756.922750278485,
+        "routed_fmax_mhz": 182.58230816589085
+      },
+      "error": {
+        "slice_lutx": 707.9227502784852,
+        "routed_fmax_mhz": -41.52769183410916
+      },
+      "abs_error": {
+        "slice_lutx": 707.9227502784852,
+        "routed_fmax_mhz": 41.52769183410916
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_dist_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2910.0,
+        "routed_fmax_mhz": 187.16
+      },
+      "predicted": {
+        "slice_lutx": 2984.984421518924,
+        "routed_fmax_mhz": 183.81668426593234
+      },
+      "error": {
+        "slice_lutx": 74.98442151892414,
+        "routed_fmax_mhz": -3.3433157340676587
+      },
+      "abs_error": {
+        "slice_lutx": 74.98442151892414,
+        "routed_fmax_mhz": 3.3433157340676587
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "init_p",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_init_p_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 5038.0,
+        "routed_fmax_mhz": 133.98
+      },
+      "predicted": {
+        "slice_lutx": 4275.564569610417,
+        "routed_fmax_mhz": 161.8402864238147
+      },
+      "error": {
+        "slice_lutx": -762.4354303895834,
+        "routed_fmax_mhz": 27.8602864238147
+      },
+      "abs_error": {
+        "slice_lutx": 762.4354303895834,
+        "routed_fmax_mhz": 27.8602864238147
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "init_s",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_init_s_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3587.0,
+        "routed_fmax_mhz": 138.89
+      },
+      "predicted": {
+        "slice_lutx": 3757.0915092891996,
+        "routed_fmax_mhz": 168.7670218912877
+      },
+      "error": {
+        "slice_lutx": 170.09150928919962,
+        "routed_fmax_mhz": 29.87702189128771
+      },
+      "abs_error": {
+        "slice_lutx": 170.09150928919962,
+        "routed_fmax_mhz": 29.87702189128771
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P16",
+      "read_parallelism_p": 16,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_logic_inferred_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4189.0,
+        "routed_fmax_mhz": 137.67
+      },
+      "predicted": {
+        "slice_lutx": 3963.6112914096057,
+        "routed_fmax_mhz": 158.38365135943445
+      },
+      "error": {
+        "slice_lutx": -225.38870859039434,
+        "routed_fmax_mhz": 20.713651359434465
+      },
+      "abs_error": {
+        "slice_lutx": 225.38870859039434,
+        "routed_fmax_mhz": 20.713651359434465
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "bram",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P32_bram_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3920.0,
+        "routed_fmax_mhz": 181.39
+      },
+      "predicted": {
+        "slice_lutx": 4834.367808226338,
+        "routed_fmax_mhz": 160.2591137594676
+      },
+      "error": {
+        "slice_lutx": 914.3678082263377,
+        "routed_fmax_mhz": -21.13088624053239
+      },
+      "abs_error": {
+        "slice_lutx": 914.3678082263377,
+        "routed_fmax_mhz": 21.13088624053239
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "dist",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P32_dist_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4813.0,
+        "routed_fmax_mhz": 173.52
+      },
+      "predicted": {
+        "slice_lutx": 5062.429479466777,
+        "routed_fmax_mhz": 161.49348985950908
+      },
+      "error": {
+        "slice_lutx": 249.42947946677668,
+        "routed_fmax_mhz": -12.026510140490927
+      },
+      "abs_error": {
+        "slice_lutx": 249.42947946677668,
+        "routed_fmax_mhz": 12.026510140490927
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "init_p",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P32_init_p_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 7024.0,
+        "routed_fmax_mhz": 133.94
+      },
+      "predicted": {
+        "slice_lutx": 6157.284253580133,
+        "routed_fmax_mhz": 144.603698598691
+      },
+      "error": {
+        "slice_lutx": -866.7157464198672,
+        "routed_fmax_mhz": 10.663698598691013
+      },
+      "abs_error": {
+        "slice_lutx": 866.7157464198672,
+        "routed_fmax_mhz": 10.663698598691013
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "init_s",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P32_init_s_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 5621.0,
+        "routed_fmax_mhz": 142.03
+      },
+      "predicted": {
+        "slice_lutx": 5638.811193258916,
+        "routed_fmax_mhz": 151.53043406616402
+      },
+      "error": {
+        "slice_lutx": 17.81119325891632,
+        "routed_fmax_mhz": 9.500434066164019
+      },
+      "abs_error": {
+        "slice_lutx": 17.81119325891632,
+        "routed_fmax_mhz": 9.500434066164019
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P32",
+      "read_parallelism_p": 32,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P32_logic_inferred_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 6263.0,
+        "routed_fmax_mhz": 146.22
+      },
+      "predicted": {
+        "slice_lutx": 5845.330975379323,
+        "routed_fmax_mhz": 141.14706353431077
+      },
+      "error": {
+        "slice_lutx": -417.6690246206772,
+        "routed_fmax_mhz": -5.072936465689224
+      },
+      "abs_error": {
+        "slice_lutx": 417.6690246206772,
+        "routed_fmax_mhz": 5.072936465689224
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "bram",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P4_bram_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 805.0,
+        "routed_fmax_mhz": 241.31
+      },
+      "predicted": {
+        "slice_lutx": 1272.2359720593968,
+        "routed_fmax_mhz": 197.41722650272095
+      },
+      "error": {
+        "slice_lutx": 467.2359720593968,
+        "routed_fmax_mhz": -43.89277349727905
+      },
+      "abs_error": {
+        "slice_lutx": 467.2359720593968,
+        "routed_fmax_mhz": 43.89277349727905
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "dist",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P4_dist_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 1745.0,
+        "routed_fmax_mhz": 151.54
+      },
+      "predicted": {
+        "slice_lutx": 1500.2976432998357,
+        "routed_fmax_mhz": 198.6516026027624
+      },
+      "error": {
+        "slice_lutx": -244.70235670016427,
+        "routed_fmax_mhz": 47.11160260276242
+      },
+      "abs_error": {
+        "slice_lutx": 244.70235670016427,
+        "routed_fmax_mhz": 47.11160260276242
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "init_p",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P4_init_p_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3662.0,
+        "routed_fmax_mhz": 135.74
+      },
+      "predicted": {
+        "slice_lutx": 2986.6031653694645,
+        "routed_fmax_mhz": 171.5885981793452
+      },
+      "error": {
+        "slice_lutx": -675.3968346305355,
+        "routed_fmax_mhz": 35.8485981793452
+      },
+      "abs_error": {
+        "slice_lutx": 675.3968346305355,
+        "routed_fmax_mhz": 35.8485981793452
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "init_s",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P4_init_s_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2265.0,
+        "routed_fmax_mhz": 159.62
+      },
+      "predicted": {
+        "slice_lutx": 2468.130105048248,
+        "routed_fmax_mhz": 178.5153336468182
+      },
+      "error": {
+        "slice_lutx": 203.13010504824797,
+        "routed_fmax_mhz": 18.895333646818187
+      },
+      "abs_error": {
+        "slice_lutx": 203.13010504824797,
+        "routed_fmax_mhz": 18.895333646818187
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P4",
+      "read_parallelism_p": 4,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P4_logic_inferred_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2943.0,
+        "routed_fmax_mhz": 157.16
+      },
+      "predicted": {
+        "slice_lutx": 2674.6498871686535,
+        "routed_fmax_mhz": 168.13196311496495
+      },
+      "error": {
+        "slice_lutx": -268.35011283134645,
+        "routed_fmax_mhz": 10.97196311496495
+      },
+      "abs_error": {
+        "slice_lutx": 268.35011283134645,
+        "routed_fmax_mhz": 10.97196311496495
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P64_bram_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 7656.0,
+        "routed_fmax_mhz": 147.69
+      },
+      "predicted": {
+        "slice_lutx": 8565.470878903468,
+        "routed_fmax_mhz": 119.4649554278792
+      },
+      "error": {
+        "slice_lutx": 909.4708789034685,
+        "routed_fmax_mhz": -28.225044572120794
+      },
+      "abs_error": {
+        "slice_lutx": 909.4708789034685,
+        "routed_fmax_mhz": 28.225044572120794
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P64_dist_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 8469.0,
+        "routed_fmax_mhz": 135.26
+      },
+      "predicted": {
+        "slice_lutx": 9021.594221384346,
+        "routed_fmax_mhz": 121.93370762796215
+      },
+      "error": {
+        "slice_lutx": 552.5942213843464,
+        "routed_fmax_mhz": -13.326292372037841
+      },
+      "abs_error": {
+        "slice_lutx": 552.5942213843464,
+        "routed_fmax_mhz": 13.326292372037841
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P64_init_p_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 11085.0,
+        "routed_fmax_mhz": 134.72
+      },
+      "predicted": {
+        "slice_lutx": 10018.586308508635,
+        "routed_fmax_mhz": 107.5872196577939
+      },
+      "error": {
+        "slice_lutx": -1066.4136914913652,
+        "routed_fmax_mhz": -27.132780342206104
+      },
+      "abs_error": {
+        "slice_lutx": 1066.4136914913652,
+        "routed_fmax_mhz": 27.132780342206104
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P64_init_s_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 9542.0,
+        "routed_fmax_mhz": 144.09
+      },
+      "predicted": {
+        "slice_lutx": 9500.113248187417,
+        "routed_fmax_mhz": 114.51395512526689
+      },
+      "error": {
+        "slice_lutx": -41.88675181258259,
+        "routed_fmax_mhz": -29.576044874733114
+      },
+      "abs_error": {
+        "slice_lutx": 41.88675181258259,
+        "routed_fmax_mhz": 29.576044874733114
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P64",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P64_logic_inferred_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 10328.0,
+        "routed_fmax_mhz": 127.84
+      },
+      "predicted": {
+        "slice_lutx": 9706.633030307825,
+        "routed_fmax_mhz": 104.13058459341364
+      },
+      "error": {
+        "slice_lutx": -621.3669696921752,
+        "routed_fmax_mhz": -23.70941540658636
+      },
+      "abs_error": {
+        "slice_lutx": 621.3669696921752,
+        "routed_fmax_mhz": 23.70941540658636
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_bram_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P8_bram_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 1114.0,
+        "routed_fmax_mhz": 254.0
+      },
+      "predicted": {
+        "slice_lutx": 1767.1315647990932,
+        "routed_fmax_mhz": 192.47225372377758
+      },
+      "error": {
+        "slice_lutx": 653.1315647990932,
+        "routed_fmax_mhz": -61.527746276222416
+      },
+      "abs_error": {
+        "slice_lutx": 653.1315647990932,
+        "routed_fmax_mhz": 61.527746276222416
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_lutram_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P8_dist_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2055.0,
+        "routed_fmax_mhz": 168.55
+      },
+      "predicted": {
+        "slice_lutx": 1995.1932360395322,
+        "routed_fmax_mhz": 193.70662982381907
+      },
+      "error": {
+        "slice_lutx": -59.80676396046783,
+        "routed_fmax_mhz": 25.15662982381906
+      },
+      "abs_error": {
+        "slice_lutx": 59.80676396046783,
+        "routed_fmax_mhz": 25.15662982381906
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_p_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P8_init_p_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 4062.0,
+        "routed_fmax_mhz": 125.28
+      },
+      "predicted": {
+        "slice_lutx": 3383.6360711200923,
+        "routed_fmax_mhz": 169.18692869105163
+      },
+      "error": {
+        "slice_lutx": -678.3639288799077,
+        "routed_fmax_mhz": 43.90692869105163
+      },
+      "abs_error": {
+        "slice_lutx": 678.3639288799077,
+        "routed_fmax_mhz": 43.90692869105163
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_init_s_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P8_init_s_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 2575.0,
+        "routed_fmax_mhz": 162.0
+      },
+      "predicted": {
+        "slice_lutx": 2865.163010798876,
+        "routed_fmax_mhz": 176.11366415852464
+      },
+      "error": {
+        "slice_lutx": 290.1630107988758,
+        "routed_fmax_mhz": 14.113664158524642
+      },
+      "abs_error": {
+        "slice_lutx": 290.1630107988758,
+        "routed_fmax_mhz": 14.113664158524642
+      }
+    },
+    {
+      "configuration_id": "PR16_OP_logic_P8",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 29,
+      "path": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P8_logic_inferred_s29_pr16_prospective_v1.json",
+      "timing_met": true,
+      "route_completed": true,
+      "observed": {
+        "slice_lutx": 3225.0,
+        "routed_fmax_mhz": 132.01
+      },
+      "predicted": {
+        "slice_lutx": 3071.682792919282,
+        "routed_fmax_mhz": 165.73029362667137
+      },
+      "error": {
+        "slice_lutx": -153.31720708071816,
+        "routed_fmax_mhz": 33.72029362667138
+      },
+      "abs_error": {
+        "slice_lutx": 153.31720708071816,
+        "routed_fmax_mhz": 33.72029362667138
+      }
+    }
+  ],
+  "pooled_holdout_mae": {
+    "n": 75,
+    "slice_lutx_mae": 451.6858576852742,
+    "routed_fmax_mhz_mae": 25.142974196234608
+  },
+  "bootstrap_ci": {
+    "slice_lutx_mae": {
+      "n": 75,
+      "mean": 451.6858576852741,
+      "ci95_low": 383.02096007253533,
+      "ci95_high": 521.828494446371,
+      "bootstrap_reps": 10000,
+      "method": "bootstrap_percentile_mean"
+    },
+    "routed_fmax_mhz_mae": {
+      "n": 75,
+      "mean": 25.142974196234608,
+      "ci95_low": 22.070897299433135,
+      "ci95_high": 28.245983536171256,
+      "bootstrap_reps": 10000,
+      "method": "bootstrap_percentile_mean"
+    }
+  },
+  "by_storage_family_mae": {
+    "bram": {
+      "n": 15,
+      "slice_lutx_mae": 730.4257948533564,
+      "routed_fmax_mhz_mae": 28.23148920776999
+    },
+    "dist": {
+      "n": 15,
+      "slice_lutx_mae": 236.30344860613587,
+      "routed_fmax_mhz_mae": 19.69916313296508
+    },
+    "init_p": {
+      "n": 15,
+      "slice_lutx_mae": 809.8651263622519,
+      "routed_fmax_mhz_mae": 32.93779178035506
+    },
+    "init_s": {
+      "n": 15,
+      "slice_lutx_mae": 144.61651404156447,
+      "routed_fmax_mhz_mae": 22.382499727505532
+    },
+    "logic_inferred": {
+      "n": 15,
+      "slice_lutx_mae": 337.2184045630622,
+      "routed_fmax_mhz_mae": 22.463927132577382
+    }
+  },
+  "winner_agreement": {
+    "pooled_rate": 1.0,
+    "n_evaluable_workloads": 15,
+    "by_predicted_family": {
+      "bram": {
+        "n_workloads_with_predicted_winner": 15,
+        "n_agree": 15,
+        "agreement_rate": 1.0
+      }
+    },
+    "workloads": [
+      {
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 4,
+        "implementation_seed": 13,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 4,
+        "implementation_seed": 29,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 8,
+        "implementation_seed": 13,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 8,
+        "implementation_seed": 29,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 16,
+        "implementation_seed": 13,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 16,
+        "implementation_seed": 29,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 32,
+        "implementation_seed": 13,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 32,
+        "implementation_seed": 29,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 64,
+        "implementation_seed": 13,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      },
+      {
+        "read_parallelism_p": 64,
+        "implementation_seed": 29,
+        "predicted_winner": "bram",
+        "measured_winner": "bram",
+        "winner_agrees": true,
+        "families_observed": 5
+      }
+    ]
+  },
+  "mapper_calibrated_bounded_regret": {
+    "n_workloads": 15,
+    "mean_bounded_loss": 0.0,
+    "bootstrap_ci95": {
+      "low": 0.0,
+      "high": 0.0
+    },
+    "median_bounded_loss": 0.0,
+    "bounded_loss_values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "manifest_exclusion_rules": {
+    "phase": 1,
+    "eda_allowed": false,
+    "fit_eligible": false,
+    "partition": "holdout_content",
+    "calibration_pool_exclusion": "image_id=PR16 and logical_trits_sha256=5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f must not enter multi_image or balanced calibration loaders before phase-2 scoring",
+    "attempt_tag": "pr16_prospective_v1",
+    "free_family": {
+      "sweep_in_phase_2": true,
+      "included_in_ridge_prediction_grid": false,
+      "rationale": "MATCH SELECT_FAMILIES / T32 freeze (diagnostic FREE is separate)"
+    },
+    "scoring_denominator_phase_2": {
+      "requires": [
+        "route_completed",
+        "wire_overuse==0",
+        "datapath_gate_pass",
+        "init_gate_pass",
+        "storage_style in SELECT_FAMILIES",
+        "attempt tag pr16_prospective_v1",
+        "logical_trits_sha256 matches manifest"
+      ],
+      "primary_mae": "timing_met routed only (FREE excluded)",
+      "timing_miss_sensitivity": "report separately; do not silently drop legal misses"
+    },
+    "implementation_seeds": [
+      7,
+      13,
+      29
+    ],
+    "clock_cohort": "OOC_100MHz"
+  },
+  "analysis_kind": "post_hoc_sensitivity_protocol_deviation",
+  "primary_score_artifact": "/agent/repos/taalas-sim/paper/track_c/generated/prospective_v1_score.json",
+  "datapath_reeval_sidecar": "/agent/repos/taalas-sim/results/datapath_reeval_v1.json",
+  "sealed_cohort": {
+    "cohort_dir": "/agent/repos/taalas-sim/sealed/prospective_v1",
+    "receipt_count": 88,
+    "per_seed_manifests": [
+      {
+        "seed_subdir": "seed7",
+        "manifest_sha256": "c06735f6f38c8a17f3fca4dad55315ead9342a70c162daac05f5449519bed677",
+        "receipt_count": 29
+      },
+      {
+        "seed_subdir": "seed13",
+        "manifest_sha256": "2525d0338d74305061e6afd8ffa3aeb71fdce3325e944ea36c603ad2106d7acd",
+        "receipt_count": 30
+      },
+      {
+        "seed_subdir": "seed29",
+        "manifest_sha256": "0b1b9d81120fb6809ad8cb7f796893cf99b48af998cd94fe863097febd2e7954",
+        "receipt_count": 29
+      }
+    ]
+  },
+  "receipt_source": "/agent/repos/taalas-sim/sealed/prospective_v1",
+  "sensitivity_note": "INIT datapath_gate_ok false stamps on PR16/T16/T32-sized images reflected write_receipt.py omitting macro_trits in analyze_ooc_datapath (ADR-117/118); corrected flags restore leaf census pass without editing sealed receipt bytes."
+}

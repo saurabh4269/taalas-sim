@@ -1,0 +1,5 @@
+# Paper paragraph proposal (Track C / methods honesty)
+
+**For paper agent — do not merge into `paper/track_c/main.tex` from the gate-fix PR.**
+
+We discovered that post-synthesis `datapath_gate_ok` stamps on large holdout images (T16, T32, PR16; $N{>}2048$ trits) falsely failed INIT-P/S leaf census checks because receipt emission compared realized INIT leaves against PILOT7-default depth $N{=}2048$ (`ADR-117`–`ADR-118`). Primary prospective phase-2 scoring (**frozen** preregistered protocol) honors the committed receipt flags and therefore excludes INIT rows. A disclosed **post-hoc sensitivity** analysis recomputes the INIT leaf sub-check with each receipt's `macro_trits` (no re-synthesis) and reports MAE and winner agreement with all five SELECT families eligible; this sensitivity is **not** an additional preregistered endpoint. T16 blind ridge MAE rows included INIT families from nextpnr-timed receipts while the stored flag read `false`—consistent with the corrected census, and documented as a reporting consistency issue rather than an EDA prune.
