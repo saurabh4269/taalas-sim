@@ -5,6 +5,11 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
+export TAALAS_WS=${TAALAS_WS:-/home/ubuntu/taalas-research}
+export PYTHON=${PYTHON:-$ROOT/.venv/bin/python}
+if [ ! -x "$PYTHON" ]; then
+  export PYTHON=python3
+fi
 export RECEIPT_DIR="${RECEIPT_DIR:-sealed/prospective_v1/seed7}"
 export S0_IMAGE_ID=PR16
 export S0_PARTITION=holdout_content
