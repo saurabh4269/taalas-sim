@@ -21,14 +21,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  replay-shard:
-    name: replay shard ${{ matrix.shard }}
+  replay-matrix:
+    name: replay 20x same container
     runs-on: ubuntu-latest
     container: python:3.12-bookworm
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +36,7 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install --upgrade pip
           .venv/bin/pip install -r requirements.txt
-      - name: T32 freeze replay gate + CPU probe
+      - name: T32 freeze replay 20 iterations + CPU probes
         env:
           PYTHONPATH: ${{ github.workspace }}
           PYTHONHASHSEED: "0"
@@ -55,10 +51,13 @@ jobs:
           MKL_DYNAMIC: "FALSE"
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          taskset -c 0 .venv/bin/python eval/track_c/t32_replay_probe.py > "t32_replay_probe_${{ matrix.shard }}.json"
-          taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+          for shard in $(seq 1 20); do
+            echo "=== replay iteration ${shard}/20 ==="
+            taskset -c 0 .venv/bin/python eval/track_c/t32_replay_probe.py > "t32_replay_probe_${shard}.json"
+            taskset -c 0 .venv/bin/python eval/track_c/verify_t32_freeze_replay.py
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: t32-replay-probe-shard-${{ matrix.shard }}
-          path: t32_replay_probe_${{ matrix.shard }}.json
+          name: t32-replay-probes
+          path: t32_replay_probe_*.json
           retention-days: 14

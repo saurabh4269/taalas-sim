@@ -6,7 +6,7 @@ calibration on results/ at fit anchor ce734aa using eval code at that commit. Bl
 not timestamped preregistration (freeze commit post-dates sealed receipts on main).
 
 Requires single-thread BLAS. CI runs this gate inside the bookworm container contract
-(ADR-108) so OpenBLAS/NumPy match the host that produced ``c6cfb23b…`` / ``ad7e0db…``.
+(ADR-116) so OpenBLAS/NumPy match the host that produced ``c6cfb23b…`` / ``ad7e0db…``.
 Do not add retry-until-pass.
 """
 

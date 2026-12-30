@@ -36,6 +36,7 @@ fpga/p_storage/run_pilot7_clean_sweep.sh     # PILOT7 P=4,8,16,32,64 six-family 
 fpga/p_storage/run_pilot7_clean_v1_sweep.sh  # PILOT7 P∈{8,16,32} six-family OOC (SEEDS, PARALLEL_JOBS; attempt pilot7_clean_v1)
 fpga/p_storage/run_t16_clean_sweep.sh      # T16 b0_q 128×128 holdout_size OOC (seed 7, attempt t16_clean_v1; ADR-087)
 fpga/p_storage/run_seed10_replication_sweep.sh  # Ten-seed near-crossover replication (ADR-097; EXTRA_SEEDS, TOPUP_SEEDS, pre-emit)
+fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh  # T16 P=16 BRAM vs LUTRAM paired ten-seed (ADR-108; ADR-097 seeds)
 fpga/p_storage/run_pilot7_p8_bram_lutram_paired.sh  # PILOT7 P=8 BRAM vs LUTRAM paired ten seeds (ADR-104)
 fpga/p_storage/write_synth_ys.py          # per-family Yosys script writer for run_storage_width.sh
 fpga/p_storage/verify_ooc_datapath.py     # post-synth datapath + INIT leaf-count gate (before nextpnr)
