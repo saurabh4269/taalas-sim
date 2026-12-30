@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (ADR-106 T16 P=16 BRAM vs LUTRAM paired; ADR-105/104/103; ADR-102).**
+**Last updated: 2026-12-30 (ADR-107 T16 P=16 BRAM vs LUTRAM paired; ADR-106 prospective_v1; ADR-105/104/103; ADR-102).**
 
 ## Open issues
 
@@ -92,6 +92,10 @@ Cloud VM (`fpga/restore_box_toolchain.sh`, Yosys **0.72** Nix, chipdb `xc7a200ts
 
 Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (skips completed receipts). **Measured_eda:** **60** new receipts `results/p_storage_P{4,8,16,32,64}_{family}_s{13,29}_t2_clean_v1.json` plus **30** seed **7** → **90/90** total; datapath + INIT gates, `wire_overuse=0`, **nextpnr-timed** fmax. Partitions match S0 matrix (`holdout_width` P∈{4,16}, `calibration` P∈{8,32,64}). `SLICE_LUTX` matches across seeds at fixed (P, family); routed fmax varies by implementation seed (see `paper/track_c/generated/seed_variance_t2_clean_v1.json`). Tool wall/RSS **unverified**.
 
+## Track C prospective_v1 (phase 1 — predictions only, ADR-106)
+
+**PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Verified **untouched**: zero `results/` receipts and zero `git log -S` hits before seal. **Projected** only (`eval/track_c/prospective_v1.py`): production `track_c_ridge_residual_v2_selected` and **57**-row balanced sensitivity models fit from existing calibration pools (**no** refit on holdout; **no** `image_id=PR16` rows in fit). Grid: P∈{4,8,16,32,64}, five storage families × seeds **7/13/29** → **75** prediction rows per model; **15** mapper cells (policy picks at scenario `target_100mhz_bram_pre_0pct`). Artifacts: `paper/track_c/preregistered/prospective_v1/` (`SHA256SUMS.json` bundle `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). CI: `eval/track_c/verify_prospective_v1.py`. **No synthesis/P&R** in phase 1.
+
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102)
 
 **Measured_eda** receipts; ridge predictions are **projected**. **Historical production** `track_c_ridge_residual_v2_selected` (unchanged for T32 replay): forward grouped-CV on **64** `multi_image` calibration rows (includes seven extra T2 BRAM replication seeds) with **global** inner-CV standardisation; T2 blind pooled MAE **324.9** / **13.53** LUT / fmax MHz. **Balanced sensitivity** (`balanced_model_sensitivity.json`, **projected**): **57** rows (T2 seeds **7/13/29** only + **15** T16 cal-width), fold-local inner-CV scaling; T2 blind pooled MAE **333.8** / **13.07** LUT / fmax MHz; T32 **post-hoc** diagnostic (not `ad7e0db` freeze) on **59** rows: LUT **1109.4**, fmax **26.34** MHz. **T32** committed freeze unchanged: `bundle_sha256` `ad7e0db…`, replay **1304.6** / **28.85** MHz. Tournament **12** workloads, matched seeds **7/13/29** on T2/T32: bounded-loss medians count abstentions/infeasible/missing as **1.0**; mapper did not demonstrate strictly lower median bounded loss than strongest heuristic (baseline mapper/`always_bram` tie **0.0**); prior all-seed aggregation had reported **7.4%** finite regret at 225 MHz — **0%** after seed matching (**measured_eda**). Ten-seed table does not establish cross-family winner stability beyond five corners (ADR-102).
@@ -108,7 +112,7 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
 
-## T16 P=16 paired BRAM vs LUTRAM replication (ten seeds, ADR-106)
+## T16 P=16 paired BRAM vs LUTRAM replication (ten seeds, ADR-107)
 
 Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys **0.72**, `xc7a200tsbg484`, 16 GiB swapfile). Driver: `PARALLEL_JOBS=3 fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (ADR-097 seed set; skips existing seed **7** receipts on `main`). **Measured_eda** **20/20** `results/p_storage_P16_{bram,dist}_s{1,2,3,5,7,11,13,17,23,29}_t16_clean_v1.json`; `logical_trits_sha256` `858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8` on every row; `wire_overuse=0`; **nextpnr-timed** fmax. Paired Δ (BRAM−LUTRAM): seed **7** **+5.57** MHz (198.29 vs 192.72); median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon two-sided **p=0.001953**; BRAM faster on all **10** seeds. `SLICE_LUTX` / FF / RAM primitives invariant across implementation seeds (**2049** / **139** / **1.0** `ramb36_equiv` vs **2910** / **139** / **176** distributed RAM). Summary: [../results/t16_p16_bram_lutram_paired_replication.md](../results/t16_p16_bram_lutram_paired_replication.md). Sweep wall **3154** s on cloud VM; peak RSS **unverified**.
 

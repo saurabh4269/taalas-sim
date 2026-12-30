@@ -406,6 +406,25 @@ def test_t32_freeze_replay_ce734aa() -> None:
     assert summary["t32_rows_in_calibration"] == 0
 
 
+def test_prospective_v1_seal() -> None:
+    from eval.track_c.prospective_v1 import (
+        IMAGE_ID,
+        LOGICAL_TRITS_SHA256,
+        N_TRITS,
+        PROJECTION,
+        prospective_workloads,
+    )
+    from eval.track_c.verify_prospective_v1 import verify
+
+    assert IMAGE_ID == "PR16"
+    assert PROJECTION == "b1_q"
+    assert N_TRITS == 16_384
+    assert len(prospective_workloads()) == 5
+    summary = verify()
+    assert summary["status"] == "ok"
+    assert summary["logical_trits_sha256"] == LOGICAL_TRITS_SHA256
+
+
 def test_sealed_t32_freeze_manifest() -> None:
     from eval.track_c.model import fit_predictive_model
     from eval.track_c.sealed_cohorts import t32_clean_v1_workloads
