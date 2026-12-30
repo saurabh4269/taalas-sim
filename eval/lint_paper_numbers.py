@@ -130,9 +130,18 @@ def lint_track_c_manifest_alignment() -> list[str]:
     manifest_path = ROOT / "paper" / "track_c" / "generated" / "population_manifest.json"
     tex_path = PAPER / "track_c" / "main.tex"
     if not manifest_path.is_file():
-        return [
-            f"{manifest_path}: missing (regenerate with make track-c-pipeline before paper lint)"
-        ]
+        results = ROOT / "results"
+        if results.is_dir() and any(results.glob("p_storage_*.json")):
+            try:
+                from eval.track_c.population_manifest import write_population_manifest
+
+                write_population_manifest()
+            except Exception as exc:
+                return [f"{manifest_path}: could not be built from results/: {exc}"]
+        else:
+            return [
+                f"{manifest_path}: missing (run make track-c-pipeline before paper lint)"
+            ]
     if not tex_path.is_file():
         return []
     doc = json.loads(manifest_path.read_text())
