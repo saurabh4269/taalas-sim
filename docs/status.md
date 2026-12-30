@@ -6,13 +6,17 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (codex review actions **#5–#6**: matched-seed tournament denominators + **57**-row balanced fold-local ridge sensitivity; production **64**-row historical model and **ad7e0db** T32 freeze unchanged).**
+**Last updated: 2026-12-30 (ADR-103 PILOT7 P=8 BRAM vs LUTRAM paired ten-seed replication + Codex review actions **#5–#6** on tournament/ridge sensitivity).**
 
 ## Open issues
 
 | ID | Symptom | Status |
 |---|---|---|
 | **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: same RTL closure (`t16_clean_v1` source_closure), **datapath_pruned** (`RAMB36` in LOGIC arm) in one cloud run vs **routed** in another (P=8/P=32 observed 2026-12-29) | **Open** — gate order/tooling/env **unverified**; holdout receipts on `main` routed; L-117, L-119 |
+
+## PILOT7 P=8 BRAM vs LUTRAM paired replication (ADR-103)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`, `PARALLEL_JOBS=2`). Driver: `fpga/p_storage/run_pilot7_p8_bram_lutram_paired.sh`; seeds **1/2/3/5/7/11/13/17/23/29** (same set as ADR-097 P=8 BRAM corner). **10/10** matched pairs on `pilot7_clean_v1`; **7** new LUTRAM receipts (BRAM peers already on `main`); shared weight inputs verified before pairing. All **20** arms: `wire_overuse==0`, `timing_met=true`, **nextpnr-timed** fmax. Median BRAM **220.80** MHz vs LUTRAM **231.14** MHz; median paired Δ (LUTRAM−BRAM) **+6.88** MHz (bootstrap 95% CI **[-1.80, +24.93]** MHz); Wilcoxon two-sided **p≈0.074**; LUTRAM wins **7/10** seeds. Median routed LUTX **1101** (BRAM) vs **1210** (LUTRAM); median RAMB36eq **0.5** vs dist RAM cells **24**. Report: [pilot7_p8_bram_lutram_paired.md](../results/pilot7_p8_bram_lutram_paired.md). Tool wall/RSS **unverified**.
 
 ## Ten-seed fmax replication (near-crossover corners, ADR-097)
 
