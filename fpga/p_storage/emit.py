@@ -42,6 +42,7 @@ from fpga.p_storage.memory import (  # noqa: E402
     t2_trits,
     write_pilot7_hex,
     write_pilot7_manifest,
+    write_pr16_hex,
     write_t16_hex,
     write_t32_hex,
     write_t2_hex,
@@ -125,6 +126,13 @@ def load_image_trits(*, image: str = "pilot7", macro: int = 0) -> list[int]:
         trits = t32_trits()
         if len(trits) != T32_N:
             raise SystemExit("T32 trit length mismatch")
+        return trits
+    if image == "pr16":
+        from fpga.p_storage.memory import PR16_N, pr16_trits
+
+        trits = pr16_trits()
+        if len(trits) != PR16_N:
+            raise SystemExit("PR16 trit length mismatch")
         return trits
     if image == "macro":
         return load_macro_trits(macro)
@@ -474,6 +482,26 @@ def manifest(trits: list[int], banks: list[dict], *, image: str, image_meta: dic
                 if k in image_meta
             }
         )
+    elif image == "pr16":
+        from fpga.p_storage.memory import PR16_IMAGE_ID
+
+        base["image_id"] = PR16_IMAGE_ID
+        base["sha256"] = image_meta.get("sha256")
+        base.update(
+            {
+                k: image_meta[k]
+                for k in (
+                    "projection",
+                    "inputs",
+                    "outputs",
+                    "zero_fraction",
+                    "pattern",
+                    "controller_weights_hex_sha256",
+                    "logical_trits_sha256",
+                )
+                if k in image_meta
+            }
+        )
     else:
         base["macro_index"] = image_meta.get("macro_index", 0)
         base["image_id"] = "M0"
@@ -484,9 +512,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Emit matched P-storage RTL (Brief D/W05 API).")
     ap.add_argument(
         "--image",
-        choices=("pilot7", "t2", "t16", "t32", "macro"),
+        choices=("pilot7", "t2", "t16", "t32", "pr16", "macro"),
         default="pilot7",
-        help="S0 PILOT7, trained T2/T16/T32, or checkpoint macro",
+        help="S0 PILOT7, trained T2/T16/T32/PR16, or checkpoint macro",
     )
     ap.add_argument("--macro", type=int, default=0)
     ap.add_argument("--p", type=int, nargs="*", default=list(P_VALUES))
@@ -501,6 +529,8 @@ def main() -> None:
         image_meta = write_t16_hex(GEN / "t16_trits.hex")
     elif args.image == "t32":
         image_meta = write_t32_hex(GEN / "t32_trits.hex")
+    elif args.image == "pr16":
+        image_meta = write_pr16_hex(GEN / "pr16_trits.hex")
     else:
         image_meta = {"macro_index": args.macro}
     trits = load_image_trits(image=args.image, macro=args.macro)
