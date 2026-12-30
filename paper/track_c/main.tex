@@ -377,10 +377,10 @@ routed fmax values are nextpnr-timed slack reports, not laboratory oscilloscope 
 \label{sec:crossover}
 On the merged T2 policy pool (seed~7, \texttt{measured\_eda} routed census), BRAM
 minimises normalised $\mathrm{DF}_{\max}$ at every $P\in\{4,8,16,32,64\}$;
-\textbf{no} baseline family crossover occurs (Fig.~\ref{fig:track-c-crossover}).
+\textbf{no} baseline family crossover occurs (Fig.~\ref{fig:track-c-frontiers}).
 Higher \emph{nextpnr-timed} $f_{\max}$ on LUTRAM or INIT families at some widths does not
 change the $\mathrm{DF}_{\max}$ ranking on measured receipts.
-Modeled BRAM/SLICEM reservation sweeps (Table~\ref{tab:reservation}) re-run the same
+Modeled BRAM/SLICEM reservation sweeps (artifact \texttt{table\_reservation\_policy.tex}) re-run the same
 $\mathrm{DF}_{\max}$ argmin on \emph{projected} occupancy caps; they do not constitute
 incremental place-and-route under floorplan reservations.
 Fig.~\ref{fig:track-c-frontiers} overlays routed LUT occupancy vs.\ nextpnr-timed $f_{\max}$
@@ -392,13 +392,6 @@ on T2, T16, and T32 seed~7 snapshots (measured\_eda).
 \caption{Routed resource--timing frontiers per image at implementation seed~7 (measured\_eda nextpnr-timed $f_{\max}$; not board-measured). On T2, BRAM minimises descriptive $\mathrm{DF}_{\max}$ at every $P$ with no baseline crossover.}
 \label{fig:track-c-frontiers}
 \end{figure}
-
-\begin{table}[t]
-\centering
-\caption{Modeled reservation policy sweeps (projected budgets; not re-routed).}
-\label{tab:reservation}
-\input{generated/table_reservation_policy.tex}
-\end{table}
 
 \subsection{Blind holdout tournament vs.\ heuristics}
 % evidence-label: measured_eda
@@ -414,7 +407,6 @@ abstaining, or infeasible recommendations count as loss~1.0 on workloads with a 
 Medians use identical evaluable-oracle denominators per scenario (T2/T32 seeds 7/13/29 only;
 Table~\ref{tab:tournament-summary}).
 
-Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper bounded loss and regret.
 In all nine scenarios the calibrated mapper did not demonstrate strictly lower median bounded
 loss than the strongest evaluated heuristic (measured\_eda); at 100\,MHz / 0\% BRAM mapper and
 \texttt{always\_bram} tie on median bounded loss and \textbf{0\%} median regret.
@@ -423,13 +415,6 @@ Under matched seeds 7/13/29, median finite regret stays \textbf{0\%} at
 \textbf{7.4\%} at that scenario before seed matching; measured\_eda).
 Measured\_eda takeaway: extending holdout to T16/T32 does not establish mapper advantage over
 fixed BRAM under this objective; ties are not wins.
-
-\begin{table}[t]
-\centering
-\caption{Blind holdout tournament by scenario (measured holdout; BRAM preconsume modeled).}
-\label{tab:tournament-scenarios}
-{\footnotesize\input{generated/table_tournament_scenarios.tex}}
-\end{table}
 
 \begin{table}[t]
 \centering
@@ -555,8 +540,6 @@ $P$, so OOC fmax rankings are seed-fragile even when logic counts match.
 \input{generated/table_blind_holdout_mae_compare.tex}
 \end{table}
 
-\input{generated/table_blind_holdout_mae_by_seed.tex}
-
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig3_paired_seed_timing.png}
@@ -636,8 +619,6 @@ non-anonymous builds only).
 \section{Related work}
 % evidence-label: published
 \input{../sections/fccm_related_work}
-
-\input{generated/table_seed_variance_t2.tex}
 
 \section{Conclusion}
 % evidence-label: projected

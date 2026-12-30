@@ -12,6 +12,8 @@ muxing, and control; matched \texttt{FREE} receipts estimate the LFSR producer w
 wholesale \texttt{FREE} \texttt{SLICE\_LUTX} (\texttt{eval/track\_c/attribution.py}, \texttt{measured\_eda}).
 At seed~7 on T2, BRAM wins $\mathrm{DF}_{\max}$ at every $P$ with 0.06--0.13\,pp median runner-up
 margins (Table~\ref{tab:cost-winners}); LUT binds despite low BRAM fraction.
+Stack and margin charts are in generated artifacts \texttt{track\_c\_storage\_common\_stack.png} and
+\texttt{track\_c\_winner\_margin.png}.
 
 \begin{table}[t]
 \centering
@@ -21,34 +23,13 @@ margins (Table~\ref{tab:cost-winners}); LUT binds despite low BRAM fraction.
 \input{generated/table_cost_decomposition_summary.tex}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\begin{minipage}{0.49\linewidth}
-\centering
-\includegraphics[width=\linewidth]{generated/figures/track_c_storage_common_stack.png}
-\end{minipage}\hfill
-\begin{minipage}{0.49\linewidth}
-\centering
-\includegraphics[width=\linewidth]{generated/figures/track_c_winner_margin.png}
-\end{minipage}
-\caption{T2 seed~7: stacked storage vs.\ MAC/control LUT proxy (left) and median $\mathrm{DF}_{\max}$
-runner-up margin vs.\ $P$ (right). \texttt{measured\_eda}.}
-\label{fig:cost-stack}
-\end{figure}
-
 \subsection{Resource--timing Pareto slices and matched-seed timing}
 % evidence-label: measured
-Per-image, per-$P$ fronts mark non-dominated LUT--$f_{\max}$ pairs (\texttt{measured\_eda}, seed~7).
-T16 at $P{=}64$ shows \texttt{init\_s} above \texttt{bram} on matched seed~7 while LUT counts are higher
-(Fig.~\ref{fig:pareto-t16}). Tournament baseline accounting (ADR-102) reports abstentions,
+Per-image, per-$P$ fronts mark non-dominated LUT--$f_{\max}$ pairs (\texttt{measured\_eda}, seed~7;
+Fig.~\ref{fig:track-c-frontiers}).
+T16 at $P{=}64$ shows \texttt{init\_s} above \texttt{bram} on matched seed~7 while LUT counts are higher.
+Tournament baseline accounting (ADR-102) reports abstentions,
 infeasible picks, and missing measured rows separately from oracle regret (Table~\ref{tab:rec-failures}).
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.92\linewidth]{generated/figures/track_c_pareto_t16.png}
-\caption{T16 LUT vs.\ routed $f_{\max}$ by $P$ (seed~7). \texttt{measured\_eda}.}
-\label{fig:pareto-t16}
-\end{figure}
 
 \begin{table}[t]
 \centering
