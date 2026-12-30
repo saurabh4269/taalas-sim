@@ -26,19 +26,31 @@ export PARALLEL_JOBS
 
 bash "$ROOT/fpga/cloud_nexys_toolchain_install.sh"
 
-export TAALAS_WS=${TAALAS_WS:-/home/ubuntu/taalas-research}
-export YOSYS_NIX=${YOSYS_NIX:-$TAALAS_WS/yosys-nix}
-if [ -f "$ROOT/env/openxc7.sh" ]; then
+TAALAS_WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}
+export TAALAS_WS
+if [ -f "$TAALAS_WS/openxc7-cloud.sh" ]; then
   set +u
   # shellcheck disable=SC1091
-  source "$ROOT/env/openxc7.sh"
+  source "$TAALAS_WS/openxc7-cloud.sh"
   set -u
+else
+  export YOSYS_NIX=${YOSYS_NIX:-$TAALAS_WS/yosys-nix}
+  if [ -f "$ROOT/env/openxc7.sh" ]; then
+    set +u
+    # shellcheck disable=SC1091
+    source "$ROOT/env/openxc7.sh"
+    set -u
+  fi
+  if [ -x "$YOSYS_NIX/bin/yosys" ]; then
+    export PATH="$ROOT/env/openxc7-bin:$YOSYS_NIX/bin:$PATH"
+  fi
+  if [ -n "${ARTIX7_CHIPDB:-}" ] && [ -f "$ARTIX7_CHIPDB/xc7a200tsbg484.bin" ]; then
+    export CHIPDB="$ARTIX7_CHIPDB/xc7a200tsbg484.bin"
+  fi
 fi
-if [ -x "$YOSYS_NIX/bin/yosys" ]; then
-  export PATH="$YOSYS_NIX/bin:$PATH"
-fi
-if [ -n "${ARTIX7_CHIPDB:-}" ] && [ -f "$ARTIX7_CHIPDB/xc7a200tsbg484.bin" ]; then
-  export CHIPDB="$ARTIX7_CHIPDB/xc7a200tsbg484.bin"
+if ! command -v yosys >/dev/null 2>&1; then
+  echo "yosys not on PATH after openXC7 setup" >&2
+  exit 127
 fi
 
 mkdir -p "$ROOT/$RECEIPT_DIR"
@@ -55,13 +67,21 @@ run_corner() {
 
 export -f run_corner
 export ROOT IMPLEMENTATION_ATTEMPT S0_IMAGE_ID S0_PARTITION S0_EXPERIMENT_ID CLK_NS MEMCAP_KIB RECEIPT_DIR
+export PATH YOSYS_NIX ARTIX7_CHIPDB CHIPDB PRJXRAY_DB_DIR PRJXRAY FASM PYTHONPATH NEXTPNR_XILINX_DIR PYTHON
 
 JOBLIST=$(mktemp)
 trap 'rm -f "$JOBLIST"' EXIT
 SEEDS=${SEEDS:-13}
+# Optional: skip P=64 SELECT_FAMILIES when a sibling agent owns those corners (phase-2 split).
+SKIP_P64_FAMILIES=${SKIP_P64_FAMILIES:-0}
 for SEED in $SEEDS; do
   for P in 4 8 16 32 64; do
     for STYLE in init_p init_s logic_inferred dist bram free; do
+      if [ "$P" = 64 ] && [ "$SKIP_P64_FAMILIES" = 1 ]; then
+        case "$STYLE" in
+          init_p|init_s|logic_inferred|dist|bram) continue ;;
+        esac
+      fi
       printf '%s %s %s\n' "$SEED" "$P" "$STYLE" >>"$JOBLIST"
     done
   done

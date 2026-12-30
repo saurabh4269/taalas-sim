@@ -88,7 +88,7 @@ case "${S0_IMAGE_ID:-}" in
 esac
 mkdir -p runs/fpga
 if [ -f "$TRITS_SRC" ]; then
-  cp "$TRITS_SRC" "runs/fpga/weight_slice${MACRO_TRITS}.hex"
+  cp -f "$TRITS_SRC" "runs/fpga/weight_slice${MACRO_TRITS}.hex"
 elif [ -f fpga/gen/weights.hex ]; then
   head -n "$MACRO_TRITS" fpga/gen/weights.hex > "runs/fpga/weight_slice${MACRO_TRITS}.hex"
 else
