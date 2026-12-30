@@ -1,23 +1,16 @@
 % Codex review additions (2026-12-30): mapping literature + device geometry citations.
-\subsection{Logical-to-physical mapping and estimation}
-\label{sec:related-mapping-additions}
-
-Classical FPGA compilers map user-defined memories to embedded block RAM, distributed
-RAM, and related primitives under fragmentation and power objectives~\cite{tessier2007ram}.
-Dataflow CNN accelerators reshape the same question for throughput-dependent parameter
-buffers: evolutionary bin packing co-locates layer weights in on-chip
-memory~\cite{kroes2020binpacking}, and frequency-compensated packing for FINN-style
-pipelines reduces BRAM waste without retuning compute
-folding~\cite{petrica2020fcmp}.
-Pre-synthesis estimators such as rule4ml regress LUT, BRAM, DSP, flip-flop, and
-latency from neural topology for HLS4ML flows~\cite{rule4ml}.
-These lines target programmable CNN memories or analytic proxies, not a matched study of
-\emph{frozen} ternary coefficients under one streaming MAC contract.
-We instead characterize five immutable BitNet storage realizations---initialized BRAM,
-LUTRAM, explicit \texttt{LUT6\_2} INIT, inferred logic, plus a diagnostic
-control---with post-route BEL occupancy and nextpnr-timed $f_{\max}$ on XC7A200T,
-grounding capacity denominators and INIT geometry in published 7-series slice and
-primitive definitions~\cite{amd_ug474,amd_ds180,amd_ug953}.
-A ridge predictor on calibration receipts extrapolates resource and timing coordinates;
-routed receipts show where simple BRAM heuristics suffice and where image-scale transfer
-and seed variance defeat learned storage selection.
+\noindent
+Classical FPGA tools map logical memories to block and distributed RAM under
+fragmentation objectives~\cite{tessier2007ram}.
+FINN-era dataflow accelerators bin-pack throughput-shaped parameter buffers into
+on-chip memory~\cite{kroes2020binpacking,petrica2020fcmp}; rule4ml estimates
+LUT/BRAM/DSP and latency before HLS synthesis~\cite{rule4ml}.
+These targets differ from matched \emph{frozen} ternary slices under one streaming
+MAC.
+We characterize five immutable realizations (BRAM, LUTRAM, \texttt{LUT6\_2} INIT,
+inferred logic, diagnostic control) with post-route BEL census and nextpnr
+$f_{\max}$ on XC7A200T, using published slice and \texttt{LUT6\_2}
+limits~\cite{amd_ug474,amd_ds180,amd_ug953}.
+A ridge model on calibration receipts extrapolates resource and timing coordinates;
+routed evidence shows when BRAM heuristics suffice and when image scale or seed
+variance breaks learned selection.
