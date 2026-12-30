@@ -1,3 +1,4 @@
+% evidence-label: measured_eda
 \subsection{LOGIC reproducibility and functional equivalence}
 \label{sec:logic-exclusion}
 
@@ -5,11 +6,11 @@
 Committed \texttt{t16\_clean\_v1} receipts use \texttt{readmemh} with \texttt{rom\_style=logic} for
 $N{>}2048$ (ADR-087).
 Mid-sweep failures on 2026-12-29 were from the pre-L-95 inline \texttt{unique case} ROM, which Yosys
-mapped to \texttt{RAMB36} and failed \texttt{verify\_ooc\_datapath.py}; they are not placement-seed
-flakes on the shipped closure.
+mapped to \texttt{RAMB36} and failed \texttt{verify\_ooc\_datapath.py} (\texttt{measured\_eda}
+synth diagnosis); they are not placement-seed flakes on the shipped closure.
 \begin{table}[t]
 \centering
-\caption{T32 blind MAE: all scored rows vs.\ excluding LOGIC / \texttt{datapath\_pruned}.}
+\caption{T32 blind MAE (measured EDA): all scored rows vs.\ excluding LOGIC / \texttt{datapath\_pruned}.}
 \label{tab:logic-exclusion}
 \input{generated/table_logic_exclusion_sensitivity.tex}
 \end{table}

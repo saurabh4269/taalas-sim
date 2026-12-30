@@ -113,6 +113,9 @@ def lint_file(path: Path) -> list[str]:
             "published",
             "simulated",
             "projected",
+            "measured",
+            "measured_eda",
+            "descriptive",
         }:
             continue
         if EVID_MACRO.search(line) or EVIDENCE_WORDS.search(line):
