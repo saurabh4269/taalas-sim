@@ -237,6 +237,22 @@ def test_grouped_ridge_fit_and_blind_eval() -> None:
     assert "slice_lutx" in pred["coordinates"]
 
 
+def test_pareto_and_matched_seed() -> None:
+    from eval.track_c.matched_seed_report import aggregate_seed_delta_medians, matched_seed_fmax_deltas
+    from eval.track_c.pareto_analysis import pareto_points_at_p
+
+    bram = _calib(image="T2", p=8, style="bram", lutx=1100, fmax=173.0, ramb18=1)
+    dist = _calib(image="T2", p=8, style="dist", lutx=1200, fmax=222.0)
+    bram["seed"] = {"implementation": 7}
+    dist["seed"] = {"implementation": 7}
+    pts = pareto_points_at_p([bram, dist], image_id="T2", read_parallelism_p=8, seed=7)
+    assert any(p.get("on_pareto_lut_fmax") for p in pts)
+    deltas = matched_seed_fmax_deltas([bram, dist], pairs=[("bram", "dist")], seeds=[7])
+    assert deltas and deltas[0]["delta_a_minus_b_mhz"] < 0
+    agg = aggregate_seed_delta_medians(deltas)
+    assert agg[0]["n_seeds"] == 1
+
+
 def test_cost_decomposition() -> None:
     from eval.track_c.attribution import incremental_vs_free, match_free_control
     from eval.track_c.mechanism import cost_decomposition_rows, winner_margin_row
@@ -492,6 +508,7 @@ def main() -> None:
     test_blind_holdout_allows_fit_eligible_false()
     test_predict_denormalizes_targets()
     test_grouped_ridge_fit_and_blind_eval()
+    test_pareto_and_matched_seed()
     test_cost_decomposition()
     test_mechanism_and_crossover()
     test_attribution_and_mapper_policy()

@@ -72,9 +72,19 @@ Matched implementation seeds $\{7,13,29\}$ yield paired $\Delta f_{\max}$ tables
 policy accounting (ADR-102) reports abstentions and infeasible recommendations separately from oracle
 regret (\texttt{measured\_eda}).
 
+\begin{table}[t]
+\centering
+\caption{Matched-seed median $f_{\max}$ deltas (MHz, \texttt{measured\_eda} nextpnr-timed).}
+\label{tab:matched-seed-delta}
 \input{generated/table_matched_seed_fmax_deltas.tex}
+\end{table}
 
+\begin{table}[t]
+\centering
+\caption{Tournament recommendation failures on holdout workloads (baseline scenario, \texttt{measured\_eda}).}
+\label{tab:rec-failures}
 \input{generated/table_recommendation_failures.tex}
+\end{table}
 
 \begin{figure}[t]
 \centering
