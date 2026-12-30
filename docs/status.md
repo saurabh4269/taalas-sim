@@ -6,13 +6,17 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (codex review **#5/#8**: LOGIC O-01 diagnosis + T32 exclusion sensitivity; banked LOGIC emitter ADR-103; functional-equivalence matrix + T32 Verilator consumer).**
+**Last updated: 2026-12-30 (ADR-104 PILOT7 P=8 BRAM vs LUTRAM paired replication; ADR-103 LOGIC O-01 + equiv matrix; ADR-102 tournament/balanced ridge).**
 
 ## Open issues
 
 | ID | Symptom | Status |
 |---|---|---|
 | **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: **datapath_pruned** vs routed on same nominal closure | **Closed (diagnosed)** — pre-L-95 inline case ROM inferred **RAMB36**; committed `t16_clean_v1` uses readmemh + `rom_style=logic` (**0** synth RAMB on all **5** LOGIC receipts). Repro: `fpga/p_storage/run_t16_logic_repro.sh`. See `results/logic_synth_diagnosis.json`, ADR-103 |
+
+## PILOT7 P=8 BRAM vs LUTRAM paired replication (ADR-104)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys 0.72, `xc7a200tsbg484.bin`, `PARALLEL_JOBS=2`). Driver: `fpga/p_storage/run_pilot7_p8_bram_lutram_paired.sh`; seeds **1/2/3/5/7/11/13/17/23/29** (same set as ADR-097 P=8 BRAM corner). **10/10** matched pairs on `pilot7_clean_v1`; **7** new LUTRAM receipts (BRAM peers already on `main`); shared weight inputs verified before pairing. All **20** arms: `wire_overuse==0`, `timing_met=true`, **nextpnr-timed** fmax. Median BRAM **220.80** MHz vs LUTRAM **231.14** MHz; median paired Δ (LUTRAM−BRAM) **+6.88** MHz (bootstrap 95% CI **[-1.80, +24.93]** MHz); Wilcoxon two-sided **p≈0.074**; LUTRAM wins **7/10** seeds. Median routed LUTX **1101** (BRAM) vs **1210** (LUTRAM); median RAMB36eq **0.5** vs dist RAM cells **24**. Report: [pilot7_p8_bram_lutram_paired.md](../results/pilot7_p8_bram_lutram_paired.md). Tool wall/RSS **unverified**.
 
 ## Ten-seed fmax replication (near-crossover corners, ADR-097)
 
