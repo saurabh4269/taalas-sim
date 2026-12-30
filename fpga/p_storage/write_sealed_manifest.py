@@ -55,6 +55,7 @@ def build_manifest(
     image_id: str,
     combine_subseeds: bool = False,
     manifest_note: str | None = None,
+    preregistered_manifest_sha256: str | None = None,
 ) -> dict:
     entries = collect_receipt_entries(cohort_dir, combine_subseeds=combine_subseeds)
     body: dict = {
@@ -71,6 +72,8 @@ def build_manifest(
         body["seed_subdirs"] = list(T32_SEED_SUBDIRS)
     if manifest_note:
         body["note"] = manifest_note
+    if preregistered_manifest_sha256:
+        body["preregistered_manifest_sha256"] = preregistered_manifest_sha256
     digest = hashlib.sha256(canonical_json(body).encode()).hexdigest()
     body["manifest_sha256"] = digest
     return body
@@ -97,6 +100,12 @@ def main() -> int:
         action="store_true",
         help="At t32_clean_v1 root: include seed7/ seed13/ seed29/ receipts",
     )
+    ap.add_argument(
+        "--preregistered-manifest",
+        type=Path,
+        default=None,
+        help="Frozen phase-1 manifest.json; records sha256 on sealed receipt manifest",
+    )
     args = ap.parse_args()
     cohort = args.dir if args.dir.is_absolute() else ROOT / args.dir
     if not cohort.is_dir():
@@ -122,12 +131,20 @@ def main() -> int:
         return 0
 
     is_subseed = cohort.parent.resolve() == T32_COHORT_ROOT.resolve() and cohort.name.startswith("seed")
+    prereg_sha: str | None = None
+    if args.preregistered_manifest is not None:
+        prereg_path = args.preregistered_manifest if args.preregistered_manifest.is_absolute() else ROOT / args.preregistered_manifest
+        if not prereg_path.is_file():
+            print(f"missing preregistered manifest {prereg_path}", file=sys.stderr)
+            return 2
+        prereg_sha = sha256_file(prereg_path)
     doc = build_manifest(
         cohort,
         attempt=args.attempt,
         image_id=args.image_id,
         combine_subseeds=False,
         manifest_note=f"implementation_seed={cohort.name}" if is_subseed else None,
+        preregistered_manifest_sha256=prereg_sha,
     )
     write_manifest(cohort, doc)
     print(f"wrote {cohort / 'manifest.json'} ({doc['receipt_count']} receipts, manifest_sha256={doc['manifest_sha256'][:16]}…)")

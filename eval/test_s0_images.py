@@ -22,10 +22,14 @@ def test_t2_t16_t32_deterministic_digests() -> None:
         T2_N,
         t16_digest,
         t16_trits,
+        PR16_N,
+        pr16_digest,
+        pr16_trits,
         t32_digest,
         t32_trits,
         t2_digest,
         t2_trits,
+        write_pr16_hex,
         write_t16_hex,
         write_t32_hex,
         write_t2_hex,
@@ -37,6 +41,13 @@ def test_t2_t16_t32_deterministic_digests() -> None:
     assert t16_trits() == t16_trits()
     assert len(t16_trits()) == T16_N == 16_384
     assert t16_digest() == digest_trits(t16_trits())
+    assert pr16_trits() == pr16_trits()
+    assert len(pr16_trits()) == PR16_N == 16_384
+    assert pr16_digest() == digest_trits(pr16_trits())
+    assert (
+        pr16_digest()
+        == "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f"
+    )
     assert t32_trits() == t32_trits()
     assert len(t32_trits()) == T32_N == 32_768
     assert t32_digest() == digest_trits(t32_trits())
@@ -44,8 +55,10 @@ def test_t2_t16_t32_deterministic_digests() -> None:
         m2 = write_t2_hex(Path(td) / "t2.hex")
         m16 = write_t16_hex(Path(td) / "t16.hex")
         m32 = write_t32_hex(Path(td) / "t32.hex")
+        m16p = write_pr16_hex(Path(td) / "pr16.hex")
         assert m2["sha256"] == t2_digest()
         assert m16["sha256"] == t16_digest()
+        assert m16p["sha256"] == pr16_digest()
         assert m32["sha256"] == t32_digest()
         assert m32["controller_weights_hex_sha256"] == PRIMARY_WEIGHTS_HEX_SHA256
 
@@ -127,6 +140,15 @@ def test_partition_and_fit_eligibility_t2() -> None:
         assert ok_hold is False and reason == "holdout_partition"
 
 
+def test_partition_holdout_content_pr16() -> None:
+    from eval.s0_matrix import matrix_fit_eligible, resolve_partition
+    from fpga.p_storage.memory import pr16_digest
+
+    assert resolve_partition(image_id="PR16", p=32) == "holdout_content"
+    assert matrix_fit_eligible(image_id="PR16", partition="holdout_content", p=32) is False
+    assert pr16_digest() == "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f"
+
+
 def test_partition_holdout_size_t32() -> None:
     from eval.experiment_integrity import fit_eligibility
     from eval.s0_matrix import matrix_fit_eligible, resolve_partition
@@ -169,6 +191,7 @@ def main() -> None:
     test_emit_t2_image_cli()
     test_emit_t32_image_cli()
     test_partition_and_fit_eligibility_t2()
+    test_partition_holdout_content_pr16()
     test_partition_holdout_size_t32()
     print("s0 image tests passed")
 

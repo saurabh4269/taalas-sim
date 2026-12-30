@@ -275,6 +275,13 @@ T16_J = 128
 T16_LAYER = 0
 T16_SUFFIX = "q"
 
+PR16_IMAGE_ID = "PR16"
+PR16_N = 16_384
+PR16_I = 128
+PR16_J = 128
+PR16_LAYER = 1
+PR16_SUFFIX = "q"
+
 T32_IMAGE_ID = "T32"
 T32_N = 32_768
 T32_I = 128
@@ -340,6 +347,13 @@ def t16_trits() -> list[int]:
     return codes
 
 
+def pr16_trits() -> list[int]:
+    codes = _projection_slice_codes(PR16_LAYER, PR16_SUFFIX, i0=0, i1=PR16_I, j0=0, j1=PR16_J)
+    if len(codes) != PR16_N:
+        raise SystemExit(f"PR16 length {len(codes)} != {PR16_N}")
+    return codes
+
+
 def t32_trits() -> list[int]:
     codes = _projection_slice_codes(T32_LAYER, T32_SUFFIX, i0=0, i1=T32_I, j0=0, j1=T32_J)
     if len(codes) != T32_N:
@@ -353,6 +367,10 @@ def t2_digest() -> str:
 
 def t16_digest() -> str:
     return digest_trits(t16_trits())
+
+
+def pr16_digest() -> str:
+    return digest_trits(pr16_trits())
 
 
 def t32_digest() -> str:
@@ -395,6 +413,25 @@ def write_t16_hex(path: Path) -> dict:
     }
 
 
+def write_pr16_hex(path: Path) -> dict:
+    trits = pr16_trits()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(f"{t & 3:x}" for t in trits) + "\n")
+    n0 = trits.count(0)
+    return {
+        "image_id": PR16_IMAGE_ID,
+        "n_trits": len(trits),
+        "projection": "b1_q",
+        "inputs": PR16_I,
+        "outputs": PR16_J,
+        "zero_fraction": n0 / len(trits),
+        "pattern": "trained_primary_checkpoint",
+        "controller_weights_hex_sha256": PRIMARY_WEIGHTS_HEX_SHA256,
+        "sha256": digest_trits(trits),
+        "code_histogram": {0: n0, 1: trits.count(1), 2: trits.count(2)},
+    }
+
+
 def write_t32_hex(path: Path) -> dict:
     trits = t32_trits()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -424,6 +461,8 @@ def image_n_trits(image_id: str) -> int:
         return T16_N
     if iid == T32_IMAGE_ID:
         return T32_N
+    if iid == PR16_IMAGE_ID:
+        return PR16_N
     return PILOT7_N
 
 
@@ -437,6 +476,8 @@ def image_logical_digest(image_id: str) -> str | None:
         return t16_digest()
     if iid == T32_IMAGE_ID:
         return t32_digest()
+    if iid == PR16_IMAGE_ID:
+        return pr16_digest()
     return None
 
 

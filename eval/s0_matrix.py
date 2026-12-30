@@ -34,7 +34,7 @@ STYLE_TO_MATRIX_FAMILY: dict[str, str] = {
 def s0_configuration_id(*, image_id: str, style: str, p: int) -> str:
     iid = image_id.strip().upper()
     fam = STYLE_TO_MATRIX_FAMILY.get(style.strip().lower(), style.strip().lower())
-    if iid in ("T2", "T16", "T32"):
+    if iid in ("T2", "T16", "T32", "PR16"):
         return f"{iid}_OP_{fam}_P{p}"
     return f"p_sweep_ooc_P{p}_{style}"
 
@@ -45,6 +45,8 @@ def resolve_partition(*, image_id: str, p: int, explicit: str | None = None) -> 
     iid = image_id.strip().upper()
     if iid == "T32":
         return "holdout_size"
+    if iid == "PR16":
+        return "holdout_content"
     if iid in ("T2", "T16"):
         if p in WIDTHS_HOLDOUT:
             return "holdout_width"
@@ -55,7 +57,9 @@ def resolve_partition(*, image_id: str, p: int, explicit: str | None = None) -> 
 
 def matrix_fit_eligible(*, image_id: str, partition: str, p: int) -> bool:
     iid = image_id.strip().upper()
-    if partition == "holdout_size":
+    if partition in ("holdout_size", "holdout_content"):
+        return False
+    if iid == "PR16":
         return False
     if iid in ("T2", "T16"):
         if partition == "holdout_width" and p in WIDTHS_HOLDOUT:
