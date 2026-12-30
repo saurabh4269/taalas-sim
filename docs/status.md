@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (ADR-117 prospective_v1 phase-2 score: **88** sealed receipts, **45** primary MAE rows; INIT **30** excluded `datapath_gate_failed`; `make prospective-v1-score` reads `sealed/prospective_v1/seed*/`).**
+**Last updated: 2026-12-30 (`main` **41811b1** ADR-116 T32 replay bookworm matrix **20/20**; ADR-117 prospective_v1 phase-2 score **88** receipts / **45** primary MAE rows, `make prospective-v1-score` → `sealed/prospective_v1/seed*/`).**
 
 ## Open issues
 
