@@ -2045,19 +2045,62 @@
   "bootstrap_ci": {
     "slice_lutx_mae": {
       "n": 75,
+      "n_clusters": 15,
       "mean": 451.6858576852741,
-      "ci95_low": 383.02096007253533,
-      "ci95_high": 521.828494446371,
+      "ci95_low": 401.4959784935178,
+      "ci95_high": 507.8302854871113,
       "bootstrap_reps": 10000,
-      "method": "bootstrap_percentile_mean"
+      "method": "bootstrap_percentile_mean_clustered_workload"
     },
     "routed_fmax_mhz_mae": {
       "n": 75,
+      "n_clusters": 15,
       "mean": 25.142974196234608,
-      "ci95_low": 22.070897299433135,
-      "ci95_high": 28.245983536171256,
+      "ci95_low": 21.0707087313411,
+      "ci95_high": 28.99638196872133,
       "bootstrap_reps": 10000,
-      "method": "bootstrap_percentile_mean"
+      "method": "bootstrap_percentile_mean_clustered_workload"
+    },
+    "note": "Primary CIs resample workload clusters (read_parallelism_p, implementation_seed); secondary row bootstrap in bootstrap_ci_secondary."
+  },
+  "bootstrap_ci_secondary": {
+    "slice_lutx_mae": {
+      "primary": {
+        "n": 75,
+        "n_clusters": 15,
+        "mean": 451.6858576852741,
+        "ci95_low": 401.4959784935178,
+        "ci95_high": 507.8302854871113,
+        "bootstrap_reps": 10000,
+        "method": "bootstrap_percentile_mean_clustered_workload"
+      },
+      "secondary_row_bootstrap": {
+        "n": 75,
+        "mean": 451.6858576852741,
+        "ci95_low": 382.3109727694945,
+        "ci95_high": 521.9318265302704,
+        "bootstrap_reps": 10000,
+        "method": "bootstrap_percentile_mean_row"
+      }
+    },
+    "routed_fmax_mhz_mae": {
+      "primary": {
+        "n": 75,
+        "n_clusters": 15,
+        "mean": 25.142974196234608,
+        "ci95_low": 21.0707087313411,
+        "ci95_high": 28.99638196872133,
+        "bootstrap_reps": 10000,
+        "method": "bootstrap_percentile_mean_clustered_workload"
+      },
+      "secondary_row_bootstrap": {
+        "n": 75,
+        "mean": 25.142974196234608,
+        "ci95_low": 22.035109784898633,
+        "ci95_high": 28.26467908830839,
+        "bootstrap_reps": 10000,
+        "method": "bootstrap_percentile_mean_row"
+      }
     }
   },
   "by_storage_family_mae": {
@@ -2090,6 +2133,29 @@
   "winner_agreement": {
     "pooled_rate": 1.0,
     "n_evaluable_workloads": 15,
+    "n_agree": 15,
+    "denominator_definition": "Each workload = one (read_parallelism_p, implementation_seed) cell among 5 widths \u00d7 3 seeds = 15 cells. Evaluable workloads have a measured $DF_{max}$ oracle among surviving families (up to 5 scoring families after exclusions). Pooled rate = n_agree / n_evaluable_workloads.",
+    "grid_widths_p": [
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "grid_implementation_seeds": [
+      7,
+      13,
+      29
+    ],
+    "scoring_families": [
+      "init_p",
+      "init_s",
+      "logic_inferred",
+      "dist",
+      "bram"
+    ],
+    "n_workload_cells": 15,
+    "n_scoring_families": 5,
     "by_predicted_family": {
       "bram": {
         "n_workloads_with_predicted_winner": 15,

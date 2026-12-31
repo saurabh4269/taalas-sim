@@ -7,6 +7,7 @@ Does not mutate committed receipt JSON; writes ``results/datapath_reeval_v1.json
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -161,6 +162,30 @@ def run_reeval(*, out_path: Path | None = None) -> dict[str, Any]:
     out.write_text(json.dumps(doc, indent=2) + "\n")
     doc["output_path"] = str(out)
     return doc
+
+
+def apply_corrected_datapath_flags(
+    receipts: list[dict[str, Any]],
+    corrected: dict[str, bool],
+) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for rec in receipts:
+        doc = copy.deepcopy(rec)
+        path = str(doc.get("_path") or "")
+        rel = ""
+        try:
+            rel = str(Path(path).relative_to(ROOT))
+        except ValueError:
+            rel = path
+        flag = corrected.get(rel)
+        if flag is None and path:
+            flag = corrected.get(path)
+        if flag is not None:
+            res = dict(doc.get("resources") or {})
+            res["datapath_gate_ok"] = flag
+            doc["resources"] = res
+        out.append(doc)
+    return out
 
 
 def lookup_corrected_flags(rows: list[dict[str, Any]]) -> dict[str, bool]:

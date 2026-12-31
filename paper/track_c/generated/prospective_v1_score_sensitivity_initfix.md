@@ -14,8 +14,8 @@
 
 ## Pooled MAE (primary)
 
-- LUT `slice_lutx` MAE: **451.6858576852742** (95% bootstrap CI [383.02096007253533, 521.828494446371])
-- Routed fmax MAE (MHz): **25.142974196234608** (95% bootstrap CI [22.070897299433135, 28.245983536171256])
+- LUT `slice_lutx` MAE: **451.6858576852742** (95% clustered bootstrap CI [401.4959784935178, 507.8302854871113]; clusters **15** workloads)
+- Routed fmax MAE (MHz): **25.142974196234608** (95% clustered bootstrap CI [21.0707087313411, 28.99638196872133])
 
 ## Per-family MAE
 
@@ -29,7 +29,7 @@
 
 ## Winner agreement (predicted vs measured $DF_{\max}$ oracle)
 
-- Pooled agreement: **1.0** over **15** workloads
+- Pooled agreement: **15** / **15** (**1.0**; grid **15** cells = **5** widths × **3** seeds, up to **5** families per workload)
 
 | Predicted winner family | n | agree | rate |
 |-------------------------|--:|------:|-----:|

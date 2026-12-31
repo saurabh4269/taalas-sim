@@ -7,12 +7,16 @@ Protocol deviation — does not replace primary ``prospective_v1_score.{json,md}
 from __future__ import annotations
 
 import argparse
-import copy
 import json
 from pathlib import Path
 from typing import Any
 
-from eval.datapath_reeval import DEFAULT_OUT as REEVAL_PATH, lookup_corrected_flags, run_reeval
+from eval.datapath_reeval import (
+    DEFAULT_OUT as REEVAL_PATH,
+    apply_corrected_datapath_flags,
+    lookup_corrected_flags,
+    run_reeval,
+)
 from eval.score_prospective_v1 import (
     DEFAULT_OUT_JSON,
     DEFAULT_OUT_MD,
@@ -27,30 +31,6 @@ from eval.score_prospective_v1 import (
 ROOT = Path(__file__).resolve().parents[1]
 SENS_JSON = ROOT / "paper" / "track_c" / "generated" / "prospective_v1_score_sensitivity_initfix.json"
 SENS_MD = ROOT / "paper" / "track_c" / "generated" / "prospective_v1_score_sensitivity_initfix.md"
-
-
-def apply_corrected_datapath_flags(
-    receipts: list[dict[str, Any]],
-    corrected: dict[str, bool],
-) -> list[dict[str, Any]]:
-    out: list[dict[str, Any]] = []
-    for rec in receipts:
-        doc = copy.deepcopy(rec)
-        path = str(doc.get("_path") or "")
-        rel = ""
-        try:
-            rel = str(Path(path).relative_to(ROOT))
-        except ValueError:
-            rel = path
-        flag = corrected.get(rel)
-        if flag is None and path:
-            flag = corrected.get(path)
-        if flag is not None:
-            res = dict(doc.get("resources") or {})
-            res["datapath_gate_ok"] = flag
-            doc["resources"] = res
-        out.append(doc)
-    return out
 
 
 def render_sensitivity_markdown(report: dict[str, Any]) -> str:
