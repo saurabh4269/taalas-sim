@@ -6,8 +6,13 @@ WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}
 # shellcheck disable=SC1091
 source "$WS/openxc7-cloud.sh"
 
-OUT="$ROOT/runs/cloud_nexys_video"
-LOG_DIR="$WS/nexys-flow-logs"
+OUT="${CLOUD_NEXYS_OUT:-$ROOT/runs/cloud_nexys_video}"
+LOG_DIR="${CLOUD_NEXYS_LOG_DIR:-$WS/nexys-flow-logs}"
+NEXYS_PNR_THREADS=${NEXYS_PNR_THREADS:-$(nproc)}
+PNR_EXTRA=(--threads "$NEXYS_PNR_THREADS")
+if [ -n "${NEXYS_IMPL_SEED:-}" ]; then
+  PNR_EXTRA+=(--seed "$NEXYS_IMPL_SEED")
+fi
 mkdir -p "$OUT" "$LOG_DIR" "$ROOT/results"
 export NEXYS_PNR_ONLY=1
 # 28 GiB RSS+swap cap (15 GiB RAM + 16 GiB swap); measured peaks to ~20.98 GiB before chip.json (L-88).
@@ -144,6 +149,7 @@ MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$NEXYS_MEMCAP_KIB" \
   nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip.json" \
     --xdc "$ROOT/fpga/constraints/nexys_video.xdc" \
     --placer static --router router2 --no-route \
+    "${PNR_EXTRA[@]}" \
     --write "$OUT/chip_placed.json" --timing-allow-fail -v \
     -l "$OUT/nextpnr-place.log"
 
@@ -200,6 +206,7 @@ if ! MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$NEXYS_MEMCAP_KIB" \
   /usr/bin/time -v -o "$OUT/nextpnr-route.time" \
   nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip_route_in.json" \
     --no-pack --no-place --router router2 \
+    "${PNR_EXTRA[@]}" \
     --write "$OUT/chip_routed.json" --fasm "$OUT/chip.fasm" --timing-allow-fail -v \
     -l "$OUT/nextpnr-route.log"; then
   echo "router2 failed; trying router1" | tee -a "$LOG_DIR/flow.log"
@@ -208,6 +215,7 @@ if ! MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$NEXYS_MEMCAP_KIB" \
     /usr/bin/time -v -o "$OUT/nextpnr-route.time" \
     nextpnr-xilinx --chipdb "$CHIPDB" --json "$OUT/chip_route_in.json" \
       --no-pack --no-place --router router1 \
+      "${PNR_EXTRA[@]}" \
       --write "$OUT/chip_routed.json" --fasm "$OUT/chip.fasm" --timing-allow-fail -v \
       -l "$OUT/nextpnr-route.log"
 fi
