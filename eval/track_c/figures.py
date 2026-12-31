@@ -92,9 +92,10 @@ def figure_lut_resources(
     *,
     pending: bool,
     measured: bool = False,
+    figsize: tuple[float, float] = (6.5, 4.0),
 ) -> None:
     p_vals = data["p_values"]
-    fig, ax = plt.subplots(figsize=(6.5, 4.0))
+    fig, ax = plt.subplots(figsize=figsize)
     for name, series in data["series"].items():
         ax.plot(p_vals, series["lut_sites"], marker="o", label=name)
     ax.set_xlabel("Read parallelism P")
@@ -344,12 +345,14 @@ def figure_crossover_regime(
     dest: Path,
     *,
     scenario: str = "baseline",
+    figsize: tuple[float, float] | None = None,
 ) -> None:
     """Which storage family wins each P under df_max (measured_eda census)."""
     scenarios = regime_doc.get("scenarios") or {}
     rows = scenarios.get(scenario) or []
+    default_fig = figsize or (6.5, 3.5)
     if not rows:
-        fig, ax = plt.subplots(figsize=(6.5, 3.5))
+        fig, ax = plt.subplots(figsize=default_fig)
         _stamp(ax, "Crossover regime (pending data)", pending=True, measured=False)
         fig.tight_layout()
         fig.savefig(dest, dpi=150)
@@ -362,7 +365,7 @@ def figure_crossover_regime(
     style_to_y = {s: i for i, s in enumerate(styles)}
     ys = [style_to_y.get(w, -1) for w in winners]
 
-    fig, ax = plt.subplots(figsize=(6.8, 3.8))
+    fig, ax = plt.subplots(figsize=figsize or (6.8, 3.8))
     ax.step(ps, ys, where="mid", linewidth=2.0, color="#1d3557")
     for p, y, w in zip(ps, ys, winners):
         if y >= 0:
@@ -791,13 +794,21 @@ def render_publication_bundle(
         out / "track_c_fmax_vs_p.png",
         out / "track_c_pareto.png",
     ]
-    figure_lut_resources(data, legacy_paths[0], pending=pending, measured=measured)
+    legacy_fig = (6.5, 2.65)
+    figure_lut_resources(
+        data, legacy_paths[0], pending=pending, measured=measured, figsize=legacy_fig
+    )
     figure_fmax(data, legacy_paths[1], pending=pending, measured=measured)
     figure_pareto(data, legacy_paths[2], pending=pending, measured=measured)
     paths.extend(legacy_paths)
     crossover_path = out / "track_c_crossover_regime.png"
     if regime_doc:
-        figure_crossover_regime(regime_doc, crossover_path, scenario="baseline")
+        figure_crossover_regime(
+            regime_doc,
+            crossover_path,
+            scenario="baseline",
+            figsize=legacy_fig,
+        )
         paths.append(crossover_path)
     return paths
 

@@ -1187,48 +1187,69 @@ def _fmt_wtl(counts: dict[str, int] | None) -> str:
     )
 
 
-def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> None:
-    lines = [
-        "% auto-generated; measured_eda holdout; modeled BRAM preconsume + fmax targets",
-        "% Population PRIMARY: 9 fit-disjoint groups; RETROSPECTIVE: 12 incl. 3 calibration overlap",
-        "\\begin{tabular}{@{}l l r r r r r r l@{}}",
-        "\\toprule",
-        "Pop. & Scenario & $n_{\\mathrm{oracle}}$ & Mapper BL & BRAM BL & Best-fixed BL & "
-        "W/T/L vs BRAM & W/T/L vs best-fixed & Note \\\\",
-        "\\midrule",
-    ]
+def _scenario_pop_doc(
+    report: dict[str, Any], pop_name: str, sid: str
+) -> dict[str, Any]:
     pops = report.get("populations") or {
         POPULATION_RETROSPECTIVE: {"scenarios": report.get("scenarios") or {}},
     }
-    pop_short = {POPULATION_PRIMARY: "PRI", POPULATION_RETROSPECTIVE: "RET"}
-    for pop_name in (POPULATION_PRIMARY, POPULATION_RETROSPECTIVE):
-        pop_doc = pops.get(pop_name) or {}
-        scenarios = pop_doc.get("scenarios") or {}
-        for sid in report.get("scenario_ids") or []:
-            doc = scenarios.get(sid) or {}
-            cmp_doc = doc.get("comparators") or {}
-            bram = cmp_doc.get("always_bram") or {}
-            fixed = cmp_doc.get("best_fixed_family") or {}
-            n_oracle = doc.get("n_evaluable_oracle", 0)
-            note = ""
-            if doc.get("insufficient_n_for_inference"):
-                note = "insufficient-$n$"
-            med_bl = doc.get("policy_summary", {}).get("mapper_calibrated", {}).get(
-                "median_bounded_loss"
-            )
-            frac = doc.get("bram_preconsumed_fraction")
-            frac_s = f"{round(float(frac) * 100)}\\%" if frac is not None else "---"
-            target = int(doc.get("target_mhz") or 0)
-            sid_tex = f"{_tex_policy(sid)} ({target}\\,MHz, {frac_s} BRAM pre)"
-            lines.append(
-                f"{pop_short.get(pop_name, pop_name)} & {sid_tex} & {n_oracle} & "
-                f"{_fmt_bl(med_bl)} & {_fmt_bl(bram.get('median_bounded_loss'))} & "
-                f"{_fmt_bl(fixed.get('median_bounded_loss'))} & "
-                f"{_fmt_wtl(bram.get('mapper_vs'))} & "
-                f"{_fmt_wtl(fixed.get('mapper_vs'))} & {note} \\\\"
-            )
-    lines.append("\\bottomrule")
-    lines.append("\\end{tabular}")
+    pop_doc = pops.get(pop_name) or {}
+    scenarios = pop_doc.get("scenarios") or {}
+    return scenarios.get(sid) or {}
+
+
+def _scenario_row_cells(doc: dict[str, Any]) -> tuple[str, str]:
+    cmp_doc = doc.get("comparators") or {}
+    bram = cmp_doc.get("always_bram") or {}
+    fixed = cmp_doc.get("best_fixed_family") or {}
+    n_oracle = doc.get("n_evaluable_oracle", 0)
+    med_bl = doc.get("policy_summary", {}).get("mapper_calibrated", {}).get(
+        "median_bounded_loss"
+    )
+    note = "insuff." if doc.get("insufficient_n_for_inference") else ""
+    metrics = (
+        f"{n_oracle} & {_fmt_bl(med_bl)} & {_fmt_bl(bram.get('median_bounded_loss'))} & "
+        f"{_fmt_bl(fixed.get('median_bounded_loss'))} & "
+        f"{_fmt_wtl(bram.get('mapper_vs'))} & {_fmt_wtl(fixed.get('mapper_vs'))}"
+    )
+    return metrics, note
+
+
+def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> None:
+    # One row per scenario; PRI and RET columns side-by-side (saves a float page vs 18 rows).
+    lines = [
+        "% auto-generated; measured_eda holdout; modeled BRAM preconsume + fmax targets",
+        "% PRIMARY: 9 fit-disjoint groups; RETROSPECTIVE: 12 incl. 3 calibration overlap",
+        "{\\scriptsize",
+        "\\resizebox{\\linewidth}{!}{%",
+        "\\begin{tabular}{@{}r r rrrrrr rrrrrr l@{}}",
+        "\\toprule",
+        " &  & \\multicolumn{6}{c|}{PRIMARY} & \\multicolumn{6}{c}{RETROSPECTIVE} & \\\\",
+        "$f$ (MHz) & BRAM & $n$ & Map & BRAM & Fix & W/T/L$_B$ & W/T/L$_F$ & "
+        "$n$ & Map & BRAM & Fix & W/T/L$_B$ & W/T/L$_F$ & Note \\\\",
+        "\\midrule",
+    ]
+    for sid in report.get("scenario_ids") or []:
+        pri = _scenario_pop_doc(report, POPULATION_PRIMARY, sid)
+        retro = _scenario_pop_doc(report, POPULATION_RETROSPECTIVE, sid)
+        doc0 = pri or retro
+        target = int(doc0.get("target_mhz") or 0)
+        frac = doc0.get("bram_preconsumed_fraction")
+        frac_s = f"{round(float(frac) * 100)}" if frac is not None else "---"
+        pri_cells, pri_note = _scenario_row_cells(pri)
+        retro_cells, retro_note = _scenario_row_cells(retro)
+        note = pri_note or retro_note
+        lines.append(
+            f"{target} & {frac_s}\\% & {pri_cells} & {retro_cells} & {note} \\\\"
+        )
+    lines.extend(
+        [
+            "\\bottomrule",
+            "\\end{tabular}",
+            "}}",
+            "}",
+        ]
+    )
     (out_dir / "table_tournament_scenarios.tex").write_text("\n".join(lines) + "\n")
 
 
