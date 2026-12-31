@@ -623,12 +623,12 @@ def write_geometry_bundle(out_dir: Path | None = None) -> dict[str, str]:
     write_geometry_proposal(proposal)
 
     return {
-        "json": str(json_path.relative_to(ROOT)),
-        "markdown": str(md_path.relative_to(ROOT)),
-        "table_geometry_invariance": str(tex_geom.relative_to(ROOT)),
-        "table_copy_baseline": str(tex_copy.relative_to(ROOT)),
-        "table_init_mechanism": str(tex_mech.relative_to(ROOT)),
-        "proposal": str(proposal.relative_to(ROOT)),
+        "json": str(json_path.resolve()),
+        "markdown": str(md_path.resolve()),
+        "table_geometry_invariance": str(tex_geom.resolve()),
+        "table_copy_baseline": str(tex_copy.resolve()),
+        "table_init_mechanism": str(tex_mech.resolve()),
+        "proposal": str(proposal.resolve()),
     }
 
 
