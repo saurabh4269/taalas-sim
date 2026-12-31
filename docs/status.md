@@ -10,6 +10,7 @@
 **Last updated: 2026-12-31 (`main` **e12a311** **#123**/#**122**/#**121**: related-work + anon **10** pp; ADR-117 **88**/**45** prospective score; ADR-118 INIT sensitivity + clustered CIs; **PR #127** ADR-120 Codex 31b tournament tables on `cursor/codex-tournament-figures-030b`).**
 **Last updated: 2026-12-31 (PR **#130** merges `main` through **#129**: **ADR-121** geometry invariance — T16 vs PR16 **24/24** non-logic exact coords where paired; post-hoc copy baseline **19.11** / **10.20** vs ridge **503.46** / **22.06** on **27** cal-width rows; `paper/track_c/generated/geometry_invariance.*` + three TeX tables; **ADR-117** prospective_v1 **88** receipts / **45** MAE rows; **#123** related-work cites; **#129** Nexys `bash` helper fix; anon PDF **10-page** budget per **#123**).**
 **Last updated: 2026-12-31 (`main` **c974295** **#123** Codex related-work cites + anon **10** pp; ADR-117 **88**/**45** prospective score; ADR-118 **#122** T16/T32 INIT sensitivity + clustered bootstrap CIs).**
+**Last updated: 2026-12-31 (Nexys checker follow-up PR: T16 P=16 BRAM `route_incomplete` at hard cap **06:30Z**, iter **8** `overuse=13183`; T16 **P=8** BRAM checker route **in progress**; **no measured_board**).**
 
 ## Open issues
 
@@ -77,7 +78,7 @@ Distinct from the protected full-model route (PR #67). Target **Digilent Nexys V
 | BRAM | **198.29 MHz** | 0 | 2049 | 1 | `69c97de50a49197ebedf76daf3ba1bc3cda6d0647248687dd29ce8911c7c6763` |
 | INIT-S | **140.61 MHz** | 0 | 3587 | 0 | `c3f3d8e75cf8443ef2c6aebde57c58e4580caef4e7c3133302df365efddd5b77` |
 
-Receipts: `results/nexys_fallback_t16_p16_{bram,init_s}.json` (**storage-only** summary; `storage_reference` → `results/p_storage_P16_*_s7_nexys_fb.json`). Driver: `fpga/nexys_fallback/run_ooc_storage.sh`. **Checker top** (`nexys_fallback_core` + MMCM + golden UART): L-121 **fixed** (JSON export + `verify_checker_netlist.py`); T16 P=16 BRAM checker **place/route in progress** on cloud VM (`fpga/nexys_fallback/run_build.sh`, seed 7) — checker fmax/sha256 **pending** (**nextpnr-timed**, not **measured_board**); INIT-S checker queued after BRAM.
+Receipts: `results/nexys_fallback_t16_p16_{bram,init_s}.json` (**storage-only** summary; `storage_reference` → `results/p_storage_P16_*_s7_nexys_fb.json`). Driver: `fpga/nexys_fallback/run_ooc_storage.sh`. **Checker top** (`nexys_fallback_core` + MMCM + golden UART): L-121 synth/JSON gate **pass**; T16 P=16 BRAM checker **`route_incomplete`** after **~31 h** router2 (seed **7**, iter **8**, `overuse=13183`, no `chip.fasm`) — `results/nexys_fallback_t16_p16_bram_checker.json` (**nextpnr-timed** claim **none**; not **measured_board**). Parallel **T16 P=8** BRAM checker `run_build.sh` **in progress** on cloud VM (seed **7**); INIT-S checker **unverified** until BRAM shrink path settles (ADR-092).
 
 ## T2 openXC7 OOC sweep (implementation seed 7, attempt `t2_clean_v1`)
 
