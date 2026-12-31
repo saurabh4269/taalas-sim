@@ -1,0 +1,111 @@
+{
+  "image": "t16",
+  "p": 8,
+  "family": "lutram",
+  "cell_dir": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/t16_P8_lutram",
+  "checks": [
+    {
+      "name": "oracle_word_identity",
+      "passed": true,
+      "label": "derived",
+      "detail": "all 2048 words match WP01 OP",
+      "counterexample": null
+    },
+    {
+      "name": "synthesis_closure_defines",
+      "passed": true,
+      "label": "derived",
+      "detail": "synthesis_defines match emitter",
+      "counterexample": null
+    },
+    {
+      "name": "oracle_scoreboard_full_stream",
+      "passed": true,
+      "label": "simulated",
+      "detail": "checked 2048 transactions"
+    },
+    {
+      "name": "oracle_scoreboard_stall_semantics",
+      "passed": true,
+      "label": "simulated",
+      "detail": "stall hold violation must fail scoreboard"
+    },
+    {
+      "name": "source_sim_exhaustive_legal_words",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "source_sim_sustained_throughput",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "source_sim_address_bank_boundary",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "source_sim_stall_backpressure",
+      "passed": false,
+      "label": "simulated",
+      "detail": "qual_tb scenario=3 errors=1",
+      "counterexample": null
+    },
+    {
+      "name": "source_sim_reset_inflight",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "uniform_latency_cycles",
+      "passed": true,
+      "label": "simulated",
+      "detail": "probe LAT cycles [6, 6, 6, 6] (expect uniform 6)",
+      "counterexample": null
+    },
+    {
+      "name": "inflight_inflight_output_stall_stable",
+      "passed": true,
+      "label": "simulated",
+      "detail": "rsp_valid held with TICK 0; PEEK state stable; drained with POLL",
+      "counterexample": null
+    },
+    {
+      "name": "inflight_reset_clears_inflight_rsp",
+      "passed": true,
+      "label": "simulated",
+      "detail": "no rsp_valid immediately after reset following burst REQ",
+      "counterexample": null
+    },
+    {
+      "name": "inflight_inflight_random_backpressure_stream",
+      "passed": true,
+      "label": "simulated",
+      "detail": "drained 16/16 under random rsp_ready",
+      "counterexample": null
+    },
+    {
+      "name": "mapped_netlist_sim",
+      "passed": false,
+      "label": "measured_eda",
+      "detail": "WP03 Yosys OOC failed on this host (measured_eda); LUTRAM/BRAM memory map not supported in packaged yosys 0.33 \u2014 use WP03 run_matched_cell.sh artifacts for authoritative netlist.json",
+      "unsupported_primitives": [],
+      "counterexample": {
+        "yosys_log_tail": "c36cf1f686c607328b2929462a98\\matched_storage_lutram_p.mem: removing const-0 lane 29\n$paramod$34ad928eba96c36cf1f686c607328b2929462a98\\matched_storage_lutram_p.mem: removing const-0 lane 30\n$paramod$34ad928eba96c36cf1f686c607328b2929462a98\\matched_storage_lutram_p.mem: removing const-0 lane 31\nPerformed a total of 2 transformations.\n\n9.25.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).\nPerformed a total of 0 transformations.\n\n9.25.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).\n\n9.25.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).\n\n9.25.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).\n\n9.25.6. Executing OPT_CLEAN pass (remove unused cells and wires).\nFinding unused cells or wires in module $paramod$34ad928eba96c36cf1f686c607328b2929462a98\\matched_storage_lutram_p..\nFinding unused cells or wires in module $paramod$4207cba84de8b29243a1528087da40542054e0d9\\ternary_mac_p..\nFinding unused cells or wires in module $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\\matched_weight_unit_p..\nFinding unused cells or wires in module \\matched_v2_lutram_P8..\nRemoved 16 unused cells and 1 unused wires.\n<suppressed ~17 debug messages>\n\n9.25.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).\n\n9.25.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).\nPerformed a total of 0 transformations.\n\n9.25.9. Executing OPT_CLEAN pass (remove unused cells and wires).\nFinding unused cells or wires in module $paramod$34ad928eba96c36cf1f686c607328b2929462a98\\matched_storage_lutram_p..\nFinding unused cells or wires in module $paramod$4207cba84de8b29243a1528087da40542054e0d9\\ternary_mac_p..\nFinding unused cells or wires in module $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\\matched_weight_unit_p..\nFinding unused cells or wires in module \\matched_v2_lutram_P8..\n\n9.25.10. Executing MEMORY_COLLECT pass (generating $mem cells).\n\n9.26. Executing OPT_CLEAN pass (remove unused cells and wires).\nFinding unused cells or wires in module $paramod$34ad928eba96c36cf1f686c607328b2929462a98\\matched_storage_lutram_p..\nFinding unused cells or wires in module $paramod$4207cba84de8b29243a1528087da40542054e0d9\\ternary_mac_p..\nFinding unused cells or wires in module $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\\matched_weight_unit_p..\nFinding unused cells or wires in module \\matched_v2_lutram_P8..\n\n9.27. Executing MEMORY_LIBMAP pass (mapping memories to cells).\n",
+        "closure": "run_matched_cell.sh yosys stage"
+      }
+    }
+  ],
+  "verdict": "fail",
+  "functional_verdict": "fail",
+  "wall_s": 36.02
+}
