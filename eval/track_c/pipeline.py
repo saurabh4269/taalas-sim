@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI: regenerate Track C model, tables, and FCCM figures."""
+"""CLI: regenerate Track C model, tables, and FCCM figures (not prospective_v1_score)."""
 
 from __future__ import annotations
 
@@ -72,16 +72,11 @@ from eval.track_c.model import (
 )
 from eval.track_c.seed_variance import write_seed_variance_outputs, write_t2_seed_variance_outputs
 from eval.track_c.seed_replication_report import build_report, default_seed10_corners
-from eval.track_c.tables import (
-    write_evaluation_membership_table,
-    write_matched_seed_tables,
-    write_supplemental_tables,
-    write_tables,
-)
+from eval.track_c.tables import write_matched_seed_tables, write_supplemental_tables, write_tables
 from eval.track_c.logic_exclusion_sensitivity import write_logic_exclusion_bundle
+from eval.track_c.geometry_invariance import write_geometry_bundle
 from eval.track_c.tournament import run_tournament
 from eval.functional_equivalence_coverage import write_bundle as write_func_equiv_bundle
-from eval.track_c.geometry_invariance import write_geometry_bundle
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
@@ -104,11 +99,6 @@ def run_all(
     cal_balanced = load_balanced_multi_image_calibration_pool(results_dir)
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
-    write_evaluation_membership_table(
-        membership_path,
-        out_dir=out_dir,
-        t2_width_holdout_n=len(blind),
-    )
     policy = load_policy_receipts(results_dir)
     mapper_census = load_t2_seed7_mapper_census_pool(results_dir)
     free_diag = load_free_diagnostic_receipts(results_dir)
@@ -176,7 +166,10 @@ def run_all(
 
     size_desc_path = write_size_descriptor_sensitivity(out_dir=out_dir)
     write_tournament_holdout_accounting(out_dir=out_dir)
-    geometry_paths = write_geometry_bundle(out_dir)
+
+    from eval.track_c.t16_p64_paired_replication import write_p64_paired_replication_macros
+
+    write_p64_paired_replication_macros(out_dir=out_dir)
 
     policy_mapper_s7 = mapper_census or load_membership_docs(
         "t2_mapper_policy_seed7", results_dir, manifest_path=membership_path
@@ -225,13 +218,27 @@ def run_all(
         regime_doc=regime_doc,
         cost_decomposition_doc=cost_decomp_doc,
     )
-    seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir, emit_figure=False)
-    t2_seed_paths = write_t2_seed_variance_outputs(t2_rep, out_dir=out_dir, emit_figure=False)
+    fig_out = out_dir / "figures"
+    fig_out.mkdir(parents=True, exist_ok=True)
+    fig_paths: list[Path] = []
+    if cost_decomp_doc:
+        stack_path = fig_out / "track_c_storage_common_stack.png"
+        margin_path = fig_out / "track_c_winner_margin.png"
+        figure_storage_common_stack(cost_decomp_doc.get("stack_chart") or {}, stack_path)
+        figure_winner_margin(
+            cost_decomp_doc.get("winner_margin_by_image_p") or [],
+            margin_path,
+            image_id="T2",
+        )
+        fig_paths.extend([stack_path, margin_path])
+    seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
+    t2_seed_paths = write_t2_seed_variance_outputs(t2_rep, out_dir=out_dir)
     tournament_report = run_tournament(
         results_dir=results_dir,
         out_dir=out_dir,
         replication_receipts=pilot7_rep,
     )
+    geometry_paths = write_geometry_bundle(out_dir)
 
     t16_loo_blind_report: dict[str, Any] | None = None
     t16_mixed_blind_report: dict[str, Any] | None = None
@@ -320,30 +327,6 @@ def run_all(
             ),
         }
 
-    fig_paths = render_publication_bundle(
-        cal,
-        policy_pool,
-        out_dir=out_dir / "figures",
-        regime_doc=regime_doc,
-        t16_holdout=t16_hold_s7,
-        t32_sealed=t32_sealed_all,
-        pilot7_replication=pilot7_rep,
-        blind_report=blind_report,
-        t16_blind_report=t16_loo_blind_report,
-        t32_blind_report=t32_blind_report,
-    )
-    fig_out = out_dir / "figures"
-    if cost_decomp_doc:
-        stack_path = fig_out / "track_c_storage_common_stack.png"
-        margin_path = fig_out / "track_c_winner_margin.png"
-        figure_storage_common_stack(cost_decomp_doc.get("stack_chart") or {}, stack_path)
-        figure_winner_margin(
-            cost_decomp_doc.get("winner_margin_by_image_p") or [],
-            margin_path,
-            image_id="T2",
-        )
-        fig_paths.extend([stack_path, margin_path])
-
     seed10_report: dict[str, Any] | None = None
     try:
         seed10_report = build_report(default_seed10_corners())
@@ -356,9 +339,6 @@ def run_all(
     (out_dir / "t16_p16_paired_replication.md").write_text(t16_paired_md(paired_t16))
     pilot7_paired = build_paired_report()
     write_generated_json(out_dir / "pilot7_p8_paired_replication.json", pilot7_paired)
-    from eval.track_c.t16_p64_paired_replication import write_p64_paired_replication_macros
-
-    p64_macro_path = write_p64_paired_replication_macros(out_dir=out_dir)
 
     supplemental_paths = write_supplemental_tables(
         out_dir=out_dir,
@@ -394,6 +374,19 @@ def run_all(
             pair=("init_s", "bram"),
         )
         fig_paths.extend([p2_path, p16_path, ms_path])
+
+    fig_paths = render_publication_bundle(
+        cal,
+        policy_pool,
+        out_dir=fig_out,
+        regime_doc=regime_doc,
+        t16_holdout=t16_hold_s7,
+        t32_sealed=t32_sealed_all,
+        pilot7_replication=pilot7_rep,
+        blind_report=blind_report,
+        t16_blind_report=t16_loo_blind_report,
+        t32_blind_report=t32_blind_report,
+    ) + fig_paths
 
     def _rel(p: Path) -> str:
         try:
@@ -455,9 +448,10 @@ def run_all(
             "model_full_v2": _rel(model_full_path) if model_full_path.is_file() else None,
             "tables": {k: _rel(v) for k, v in table_paths.items()},
             "supplemental": {k: _rel(v) for k, v in supplemental_paths.items()},
-            "figures": [_rel(p) for p in fig_paths],
-            "seed_variance_json": [_rel(seed_paths["json"]), _rel(t2_seed_paths["json"])],
+            "figures": [_rel(p) for p in fig_paths]
+            + [_rel(seed_paths["figure"]), _rel(t2_seed_paths["figure"])],
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
+            "geometry_invariance": {k: _rel(Path(v)) for k, v in geometry_paths.items()},
         },
     }
     write_logic_exclusion_bundle(out_dir)

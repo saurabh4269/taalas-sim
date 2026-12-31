@@ -209,19 +209,13 @@ def load_tournament_holdout_pool(directory: Path | None = None) -> list[dict[str
         if style == "free":
             continue
         doc["_path"] = str(path)
-        key = (
-            str(doc.get("configuration_id") or ""),
-            int((doc.get("seed") or {}).get("implementation") or 0),
-        )
+        key = (str(doc.get("configuration_id") or ""), int((doc.get("seed") or {}).get("implementation") or 0))
         if key in seen:
             continue
         seen.add(key)
         out.append(doc)
     for doc in _tournament_t2_p16_bram_replication_extra(base):
-        key = (
-            str(doc.get("configuration_id") or ""),
-            int((doc.get("seed") or {}).get("implementation") or 0),
-        )
+        key = (str(doc.get("configuration_id") or ""), int((doc.get("seed") or {}).get("implementation") or 0))
         if key in seen:
             continue
         seen.add(key)
@@ -236,30 +230,10 @@ def workload_key(receipt: dict[str, Any]) -> str:
 
 
 def classify_tournament_workload(wk: str, meta: dict[str, Any]) -> dict[str, Any]:
-    image = str(meta.get("image_id") or "")
-    p = int(meta.get("read_parallelism_p") or 0)
-    overlap_fit = False
-    cohort = "unknown"
-    if image == "T2" and p in T2_WIDTH_BLIND:
-        cohort = "t2_width_blind"
-    elif image == "T16" and p in T16_WIDTH_BLIND:
-        cohort = "t16_width_blind"
-    elif image == "T16" and p in T16_OVERLAP_BLIND_WIDTHS:
-        cohort = "t16_calibration_width_blind_scored"
-        overlap_fit = True
-    elif image == "T32":
-        cohort = "t32_image_blind"
-    elif image == "T16":
-        cohort = "t16_other_blind"
-    return {
-        "workload_key": wk,
-        "image_id": image,
-        "read_parallelism_p": p,
-        "partition": meta.get("partition"),
-        "cohort": cohort,
-        "overlaps_production_fit": overlap_fit,
-        "fit_disjoint": not overlap_fit,
-    }
+    """Delegate to population_manifest (lazy import avoids tournament ↔ manifest cycle)."""
+    from eval.track_c.population_manifest import classify_tournament_workload as _classify
+
+    return _classify(wk, meta)
 
 
 def workloads_for_population(
@@ -387,12 +361,29 @@ def measured_row(receipt: dict[str, Any]) -> dict[str, Any]:
 def aggregate_measured_by_family(
     receipts: Sequence[dict[str, Any]],
     *,
-    matched_seeds_only: bool = True,
+    primary_implementation_seed: int | None = 7,
+    matched_seeds_sensitivity: bool = False,
+    matched_seeds_only: bool | None = None,
 ) -> dict[tuple[str, int, str], dict[str, Any]]:
-    """One row per (image, P, family); fmax uses conservative min across matched seeds."""
+    """One row per (image, P, family).
+
+    Primary tournament (default): implementation seed 7 for every image/family.
+    ``matched_seeds_sensitivity=True``: conservative min fmax across seeds 7/13/29 (T2/T16/T32).
+    """
+    if matched_seeds_only is not None and not matched_seeds_sensitivity:
+        matched_seeds_sensitivity = bool(matched_seeds_only) and primary_implementation_seed is None
+
+    def _include(rec: dict[str, Any]) -> bool:
+        impl = int((rec.get("seed") or {}).get("implementation") or 0)
+        if matched_seeds_sensitivity:
+            return _tournament_seed_ok(rec)
+        if primary_implementation_seed is not None:
+            return impl == primary_implementation_seed
+        return True
+
     buckets: dict[tuple[str, int, str], list[dict[str, Any]]] = defaultdict(list)
     for rec in receipts:
-        if matched_seeds_only and not _tournament_seed_ok(rec):
+        if not _include(rec):
             continue
         image = str(rec.get("image_id") or "")
         p = int(rec.get("read_parallelism_p") or 0)
@@ -1020,7 +1011,10 @@ def score_tournament_scenario(
                 if mapper_beats_bram_median
                 else "mapper did not strictly beat always_bram median bounded loss (ties are not wins)"
             ),
-            "seed_policy": "T2/T32 use implementation seeds 7/13/29 only; per-family fmax is min across matched seeds",
+            "seed_policy": (
+                "Primary: implementation seed 7 on every image; fmax/lut from that receipt. "
+                "T2/T32 matched-seed sensitivity: min fmax across seeds 7/13/29 where present."
+            ),
         },
     }
 
@@ -1038,22 +1032,32 @@ def run_tournament(
     calibration = load_multi_image_calibration_pool(results_dir)
     holdout = load_tournament_holdout_pool(results_dir)
     t32_receipts = load_t32_holdout_pool(results_dir)
-    measured = aggregate_measured_by_family(holdout)
+    measured = aggregate_measured_by_family(
+        holdout, primary_implementation_seed=7, matched_seeds_sensitivity=False
+    )
+    measured_matched = aggregate_measured_by_family(
+        holdout, matched_seeds_sensitivity=True, primary_implementation_seed=None
+    )
 
     swing_by_p = seed_swing_table(replication_receipts or [])
 
     t2_cal_n = sum(1 for r in calibration if str(r.get("image_id")) == "T2")
     t16_cal_n = len(calibration) - t2_cal_n
 
+    results_holdout_count = len(holdout)
+
     if len(calibration) < 2:
         pending = {
             "status": "pending_calibration",
             "eligible_calibration_count": len(calibration),
-            "holdout_receipt_count": len(holdout),
+            "results_holdout_receipt_count": results_holdout_count,
+            "holdout_receipt_count": results_holdout_count,
             "independent_workload_count": 0,
         }
+        from eval.track_c.repo_paths import write_generated_json
+
         path = out_dir / "tournament_report.json"
-        path.write_text(json.dumps(pending, indent=2) + "\n")
+        write_generated_json(path, pending)
         return pending
 
     from eval.track_c.model import fit_production_model
@@ -1068,7 +1072,9 @@ def run_tournament(
     ).hexdigest()
     t32_freeze_doc["receipts_present"] = bool(t32_receipts)
     t32_freeze_path = out_dir / "tournament_predictions_t32_sealed.json"
-    t32_freeze_path.write_text(json.dumps(t32_freeze_doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json as _wgj
+
+    _wgj(t32_freeze_path, t32_freeze_doc)
 
     workloads: dict[str, dict[str, Any]] = {}
     for rec in holdout:
@@ -1105,7 +1111,15 @@ def run_tournament(
         for key, row in t32_frozen_map.items():
             frozen_map[key] = row
         holdout = holdout + t32_receipts
-        measured = aggregate_measured_by_family(holdout)
+        scorer_receipt_count = len(holdout)
+        measured = aggregate_measured_by_family(
+            holdout, primary_implementation_seed=7, matched_seeds_sensitivity=False
+        )
+        measured_matched = aggregate_measured_by_family(
+            holdout, matched_seeds_sensitivity=True, primary_implementation_seed=None
+        )
+    else:
+        scorer_receipt_count = results_holdout_count
 
     population_workloads = {
         POPULATION_PRIMARY: workloads_for_population(workloads, POPULATION_PRIMARY),
@@ -1188,10 +1202,16 @@ def run_tournament(
         "calibration_receipt_count": len(calibration),
         "calibration_t2_count": t2_cal_n,
         "calibration_t16_count": t16_cal_n,
-        "holdout_receipt_count": len(holdout),
+        "results_holdout_receipt_count": results_holdout_count,
+        "scorer_receipt_count": scorer_receipt_count,
+        "holdout_receipt_count": scorer_receipt_count,
         "t32_receipt_count": len(t32_receipts),
+        "scorer_accounting": (
+            f"{results_holdout_count} results_holdout + {len(t32_receipts)} t32_scored"
+        ),
         "t32_sealed_frozen_before_scoring": True,
         "workload_group_count": len(workloads),
+        "fit_disjoint_workload_group_count": len(primary_workloads),
         "primary_workload_group_count": len(primary_workloads),
         "retrospective_workload_group_count": len(workloads),
         "overlapping_fit_workload_group_count": len(workloads) - len(primary_workloads),
@@ -1212,6 +1232,21 @@ def run_tournament(
             },
         },
         "scenarios": scenario_results,
+        "matched_seed_sensitivity": {
+            "baseline_scenario_id": baseline.scenario_id,
+            "policy_summary": (
+                score_tournament_scenario(
+                    workloads=workloads,
+                    measured=measured_matched,
+                    frozen_map=frozen_map,
+                    scenario=baseline,
+                    swing_by_p=swing_by_p,
+                    holdout_nonempty=bool(holdout),
+                )["policy_summary"]
+                if holdout
+                else {}
+            ),
+        },
         "policy_summary": baseline_doc["policy_summary"],
         "mapper_beats_strongest_heuristic": baseline_doc["mapper_beats_strongest_heuristic"],
         "strongest_heuristic_by_median_bounded_loss": baseline_doc[
@@ -1243,10 +1278,12 @@ def run_tournament(
         },
     }
 
+    from eval.track_c.repo_paths import write_generated_json
+
     freeze_path = out_dir / "tournament_predictions_frozen.json"
-    freeze_path.write_text(json.dumps(freeze_doc, indent=2) + "\n")
+    write_generated_json(freeze_path, freeze_doc)
     report_path = out_dir / "tournament_report.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\n")
+    write_generated_json(report_path, report)
 
     _write_tournament_tables(report, out_dir)
     _write_tournament_scenarios_table(report, out_dir)

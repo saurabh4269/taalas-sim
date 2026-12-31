@@ -146,7 +146,6 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
         pool_hash = calibration_pool_bytes_sha256(multi_cal) if multi_cal else None
     t16_cal = load_t16_calibration_fit_rows(results_dir)
     t2_blind = load_t2_preregistered_blind_pool(results_dir)
-    t2_holdout_width = t2_blind
     t16_hold_all = load_t16_size_holdout_pool(results_dir)
     t16_hold_s7 = [d for d in t16_hold_all if _seed(d) == 7]
     t16_hold_matched = [
@@ -188,11 +187,6 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
             "description": "T2 t2_clean_v1 calibration-fit rows (all eligible implementation seeds).",
             "label": "measured_eda",
             "receipts": _rows_from_docs(t2_cal),
-        },
-        "t2_holdout_width": {
-            "description": "T2 holdout_width scoring pool (retrospective; not in ridge fit).",
-            "label": "measured_eda",
-            "receipts": _rows_from_docs(t2_holdout_width),
         },
         "multi_image_calibration": {
             "description": (

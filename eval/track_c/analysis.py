@@ -30,7 +30,6 @@ from eval.track_c.sealed_cohorts import T32_SEALED_ROOT
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
 
-
 def _frozen_multi_image_calibration_reference() -> dict[str, Any]:
     ref = ROOT / "eval" / "track_c" / "t32_replay_reference.json"
     return json.loads(ref.read_text(encoding="utf-8"))
@@ -142,7 +141,7 @@ def discover_track_c_receipts(directory: Path | None = None) -> list[dict[str, A
 
 
 def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[str, Any]]:
-    """T16 t16_clean_v1 calibration widths P∈{8,32,64}, implementation seed 7 only.
+    """T16 t16_clean_v1 calibration widths P∈{8,32,64}, implementation seed 7 only (frozen fit).
 
     Excludes holdout replication corners (e.g. P=64 seeds 1–29 from ADR-115) that share
     the results/ filename glob but are not production-fit rows.
@@ -179,7 +178,12 @@ def load_multi_image_calibration_pool(
     *,
     enforce_frozen_production_pool: bool | None = None,
 ) -> list[dict[str, Any]]:
-    """T2 calibration rows plus T16 calibration-width rows for size-aware ridge fit."""
+    """T2 calibration rows plus T16 calibration-width rows for size-aware ridge fit.
+
+    Membership frozen at ce734aa: 49 T2 + 15 T16 (seed 7 × WIDTHS_CALIBRATION). On the
+    committed ``results/`` tree, assertions fail if new receipts would change the fit pool.
+    Synthetic/test directories skip enforcement unless explicitly requested.
+    """
     base = (directory or RESULTS).resolve()
     if enforce_frozen_production_pool is None:
         enforce_frozen_production_pool = base == RESULTS.resolve()

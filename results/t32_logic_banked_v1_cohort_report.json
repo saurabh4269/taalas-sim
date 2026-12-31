@@ -1,0 +1,103 @@
+{
+  "banked": {
+    "families": {
+      "logic_inferred": {
+        "count": 15,
+        "datapath_pruned": 9,
+        "fmax_mhz_max": 127.47,
+        "fmax_mhz_median": 113.38,
+        "fmax_mhz_min": 106.71,
+        "lut_max": 5769.0,
+        "lut_median": 3043.0,
+        "lut_min": 743.0,
+        "routed": 6,
+        "timing_met": 6
+      }
+    },
+    "label": "t32_logic_banked_v1",
+    "receipt_count": 15,
+    "routed_count": 6,
+    "timing_met_count": 6
+  },
+  "note": "Banked cohort is post-hoc under results/; sealed holdout is not rescored.",
+  "sealed_t32_clean_v1": {
+    "families": {
+      "bram": {
+        "count": 15,
+        "datapath_pruned": 0,
+        "fmax_mhz_max": 254.65,
+        "fmax_mhz_median": 204.37,
+        "fmax_mhz_min": 122.52,
+        "lut_max": 7657.0,
+        "lut_median": 2050.0,
+        "lut_min": 806.0,
+        "routed": 15,
+        "timing_met": 15
+      },
+      "dist": {
+        "count": 15,
+        "datapath_pruned": 0,
+        "fmax_mhz_max": 171.82,
+        "fmax_mhz_median": 153.63,
+        "fmax_mhz_min": 113.06,
+        "lut_max": 9414.0,
+        "lut_median": 3807.0,
+        "lut_min": 2686.0,
+        "routed": 15,
+        "timing_met": 15
+      },
+      "free": {
+        "count": 15,
+        "datapath_pruned": 0,
+        "fmax_mhz_max": 250.19,
+        "fmax_mhz_median": 206.83,
+        "fmax_mhz_min": 132.49,
+        "lut_max": 7680.0,
+        "lut_median": 2073.0,
+        "lut_min": 829.0,
+        "routed": 15,
+        "timing_met": 15
+      },
+      "init_p": {
+        "count": 15,
+        "datapath_pruned": 0,
+        "fmax_mhz_max": 123.35,
+        "fmax_mhz_median": 111.96,
+        "fmax_mhz_min": 95.81,
+        "lut_max": 13902.0,
+        "lut_median": 7893.0,
+        "lut_min": 6413.0,
+        "routed": 15,
+        "timing_met": 14
+      },
+      "init_s": {
+        "count": 15,
+        "datapath_pruned": 0,
+        "fmax_mhz_max": 148.32,
+        "fmax_mhz_median": 132.38,
+        "fmax_mhz_min": 119.16,
+        "lut_max": 11090.0,
+        "lut_median": 5043.0,
+        "lut_min": 3667.0,
+        "routed": 15,
+        "timing_met": 15
+      },
+      "logic_inferred": {
+        "count": 15,
+        "datapath_pruned": 15,
+        "fmax_mhz_max": null,
+        "fmax_mhz_median": null,
+        "fmax_mhz_min": null,
+        "lut_max": 3043.0,
+        "lut_median": 743.0,
+        "lut_min": 48.0,
+        "routed": 0,
+        "timing_met": 0
+      }
+    },
+    "label": "t32_clean_v1",
+    "receipt_count": 90,
+    "routed_count": 75,
+    "timing_met_count": 74
+  }
+}

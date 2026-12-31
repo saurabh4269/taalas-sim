@@ -1,14 +1,5 @@
 % Codex review additions (2026-12-30); included from fccm_related_work positioning.
 \noindent
-Logical-to-physical RAM mapping~\cite{tessier2007ram}, parameter-memory packing
-for dataflow CNNs~\cite{kroes2020binpacking,petrica2020fcmp}, and pre-synthesis
-resource estimators~\cite{rule4ml} target programmable memories, not matched
-frozen ternary slices under one MAC.
-A \emph{controlled, matched} study still requires explicit \texttt{LUT6\_2} INIT,
-inferred distributed ROM, and BRAM under one read contract with predictive
-models fit only on calibration partitions and tested on held-out configurations.
-We report immutable BRAM, LUTRAM, INIT, and inferred-logic realizations with
-post-route BEL census and nextpnr $f_{\max}$ on XC7A200T
-(\cite{amd7series_docs}), plus a ridge predictor; routed evidence shows when
-BRAM heuristics suffice and when scale or seed variance breaks learned storage
-selection.
+RAM mapping~\cite{tessier2007ram}, CNN parameter packing~\cite{kroes2020binpacking,petrica2020fcmp}, and estimators~\cite{rule4ml}
+omit matched frozen ternary slices.
+We instead compare \texttt{LUT6\_2} INIT, distributed ROM, and BRAM under one read contract with ridge models fit on calibration and scored on blind holdouts, reporting post-route census and nextpnr $f_{\max}$ on XC7A200T~\cite{amd7series_docs}.

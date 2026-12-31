@@ -1,14 +1,28 @@
-# Positive allowlist for tools/make_anon_mirror.sh (one repo-relative path per line).
-# Comments and blank lines are ignored. Directories are copied recursively.
-paper/track_c
-paper/sections
+# Positive allowlist for FCCM double-blind export / mirror (one repo-relative path per line).
+# Directories copy recursively (no .git). tools/scrub_anon_mirror.sh runs after export.
+eval/
+fpga/
+sealed/
+paper/track_c/
 paper/refs.bib
-eval/track_c
-eval/storage_model.py
-eval/lint_paper_numbers.py
+paper/sections/
 requirements.txt
 Makefile
+tools/make_anon_export.sh
 tools/make_anon_mirror.sh
-tools/check_track_c_anon_pdf.sh
 tools/scrub_anon_mirror.sh
+tools/scrub_anon_mirror.py
+tools/anon_hash_pinned_paths.py
+tools/scrub_anon_content.py
+tools/scan_anon_leaks.py
+tools/anon_scan_allowlist.txt
 tools/anon_mirror_manifest.txt
+tools/verify_anon_export_repro.sh
+tools/verify_anon_paper_rebuild.sh
+tools/check_track_c_anon_pdf.sh
+tools/check_track_c_anon_pdf_body.py
+tools/track_c_anon_pdf_checks.py
+tools/prune_export_results.sh
+tools/compute_fit_anchor_pool_hash.py
+eval/lint_paper_numbers.py
+eval/lint_track_c_manifest.py

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Export an anonymised allowlisted source mirror (no git history) for external review.
-# Usage: tools/make_anon_mirror.sh [DEST_DIR]
+# Copy allowlisted tree from tools/anon_mirror_manifest.txt (no .git).
+# Prefer tools/make_anon_export.sh for scrub, fit-anchor snapshot, and tarball.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEST="${1:-${ROOT}/../taalas-sim-anon-mirror}"
+DEST="${1:?usage: make_anon_mirror.sh DEST_DIR}"
 MANIFEST="${ROOT}/tools/anon_mirror_manifest.txt"
 
 if [[ -e "$DEST" ]]; then
@@ -23,6 +23,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   line="${line%%#*}"
   line="$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
   [[ -z "$line" ]] && continue
+  line="${line%/}"
   src="${ROOT}/${line}"
   if [[ ! -e "$src" ]]; then
     echo "manifest entry missing from checkout: $line" >&2
@@ -30,32 +31,54 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   fi
   dest_parent="$(dirname "$DEST/$line")"
   mkdir -p "$dest_parent"
-  if [[ -d "$src" ]]; then
-    rsync -a \
-      --exclude '.git/' \
-      --exclude '*.pdf' \
-      --exclude '__pycache__/' \
-      --exclude '*.pyc' \
-      "$src/" "$DEST/$line/"
-  else
+  if [[ -f "$src" ]]; then
     rsync -a "$src" "$DEST/$line"
+  elif [[ -d "$src" ]]; then
+    extra_exclude=()
+    if [[ "$(basename "$line")" == "eval" ]]; then
+      extra_exclude+=(--exclude 'test_anon_tools.py')
+    fi
+    if [[ "$(basename "$line")" == "fpga" ]]; then
+      while IFS= read -r -d '' pyf; do
+        rel="${pyf#"$src/"}"
+        mkdir -p "$DEST/$line/$(dirname "$rel")"
+        rsync -a "$pyf" "$DEST/$line/$rel"
+      done < <(find "$src" -name '*.py' -print0)
+    else
+      rsync -a \
+        --exclude '.git/' \
+        --exclude '__pycache__/' \
+        --exclude '*.pyc' \
+        "${extra_exclude[@]}" \
+        "$src/" "$DEST/$line/"
+    fi
+  else
+    echo "manifest entry not file or dir: $line" >&2
+    exit 1
   fi
 done < "$MANIFEST"
 
-# Never ship VCS metadata even if a manifest path is mis-edited.
 find "$DEST" -name '.git' -prune -exec rm -rf {} + 2>/dev/null || true
 
-bash "${ROOT}/tools/scrub_anon_mirror.sh" "$DEST"
+# Receipt JSON for eval/pipeline (scrubbed later by tools/scrub_anon_mirror.sh).
+mkdir -p "$DEST/results"
+if [[ -d "$ROOT/results" ]]; then
+  find "$ROOT/results" -maxdepth 1 \( -name 'p_storage_P*.json' -o -name '*_OP_*_P*.json' \) -print0 |
+    while IFS= read -r -d '' jf; do
+      cp -f "$jf" "$DEST/results/$(basename "$jf")"
+    done
+fi
+if [[ -d "$DEST/sealed/prospective_v1" ]]; then
+  find "$DEST/sealed/prospective_v1" -name 'p_storage_*.json' -print0 |
+    while IFS= read -r -d '' jf; do
+      cp -f "$jf" "$DEST/results/$(basename "$jf")"
+    done
+fi
 
-cat >"$DEST/README_ANON_MIRROR.txt" <<'EOF'
-Anonymised allowlisted export (no git history).
-
-This tree is intentionally incomplete for EDA replay: T32 freeze verification uses
-git worktrees at the fit anchor inside a full repository checkout.
-
-Rebuild the anonymised PDF from a complete checkout with receipts:
-  make track-c-pipeline && make -C paper/track_c anon
-  bash tools/check_track_c_anon_pdf.sh paper/track_c/main_anon.pdf
-EOF
-
-printf 'Anonymised mirror written to: %s\n' "$DEST"
+if [[ "${ANON_SCRUB_AFTER_MIRROR:-0}" == "1" ]]; then
+  bash "${ROOT}/tools/scrub_anon_mirror.sh" "$DEST"
+  echo "mirror tree scrubbed: $DEST"
+else
+  echo "mirror tree staged (not scrubbed): $DEST"
+  echo "hint: tools/make_anon_export.sh scrubs; or ANON_SCRUB_AFTER_MIRROR=1" >&2
+fi

@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""Document tournament scorer receipt arithmetic (ADR-119); no receipt synthesis."""
+"""Document tournament scorer receipt arithmetic (ADR-119); no receipt synthesis.
+
+Historical holdout at 41811b1 comes from a committed snapshot only (no git).
+"""
 
 from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
 from pathlib import Path
 from typing import Any
 
-from eval.receipts import load_receipt
 from eval.track_c.analysis import load_t32_holdout_pool, load_tournament_scorer_receipts
 from eval.track_c.population_manifest import receipt_row_key
-from eval.track_c.tournament import _cohort_clean_v1, load_tournament_holdout_pool
-from eval.track_c.receipt_gate import blind_validation_eligible
-from eval.experiment_integrity import apply_integrity_fields
+from eval.track_c.tournament import load_tournament_holdout_pool
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMIT_REF = "41811b1c6ae56d1486fa785552e7a0892d4f1a2e"
+SNAPSHOT_PATH = (
+    ROOT / "paper" / "track_c" / "preregistered" / "tournament_holdout_41811b1_snapshot.json"
+)
+EXPECTED_SNAPSHOT_HOLDOUT_COUNT = 73
 
 
 def _sha256_file(path: Path) -> str:
@@ -28,63 +31,52 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def _old_seed_ok(receipt: dict[str, Any]) -> bool:
-    from eval.track_c.tournament import TOURNAMENT_MATCHED_SEEDS
-
-    image = str(receipt.get("image_id") or "").upper()
-    impl = int((receipt.get("seed") or {}).get("implementation") or 0)
-    if image in ("T2", "T32"):
-        return impl in TOURNAMENT_MATCHED_SEEDS
-    return True
+def _parse_row_key(raw: Any) -> str:
+    if raw is None:
+        raise ValueError("missing row_key in snapshot row")
+    return str(raw)
 
 
-def _storage_receipt_paths_at_commit(commit: str) -> list[str]:
-    """Receipt paths under ``results/``; falls back to workspace glob when ``commit`` is unavailable (shallow CI)."""
-    try:
-        names = subprocess.check_output(
-            ["git", "ls-tree", "-r", "--name-only", commit, "results/"],
-            cwd=ROOT,
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).splitlines()
-        return [p for p in names if "p_storage_" in p and p.endswith(".json")]
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        if not (ROOT / "results").is_dir():
-            return []
-        return sorted(
-            str(p.relative_to(ROOT)).replace("\\", "/")
-            for p in (ROOT / "results").rglob("p_storage_*.json")
+def _load_holdout_snapshot() -> dict[str, Any]:
+    if not SNAPSHOT_PATH.is_file():
+        raise FileNotFoundError(
+            f"missing tournament holdout snapshot (no git lookup): {SNAPSHOT_PATH}"
         )
+    doc = json.loads(SNAPSHOT_PATH.read_text())
+    if str(doc.get("git_commit") or "") != COMMIT_REF:
+        raise ValueError(
+            f"snapshot git_commit {doc.get('git_commit')!r} != expected {COMMIT_REF}"
+        )
+    rows = doc.get("holdout_rows")
+    if not isinstance(rows, list) or len(rows) != EXPECTED_SNAPSHOT_HOLDOUT_COUNT:
+        raise ValueError(
+            f"snapshot holdout_rows count {len(rows) if isinstance(rows, list) else '—'} "
+            f"!= expected {EXPECTED_SNAPSHOT_HOLDOUT_COUNT}"
+        )
+    return doc
 
 
-def _load_holdout_old_policy_at_commit(commit: str = COMMIT_REF) -> list[dict[str, Any]]:
-    rel_paths = _storage_receipt_paths_at_commit(commit)
+def _holdout_docs_from_snapshot() -> list[dict[str, Any]]:
+    snap = _load_holdout_snapshot()
     out: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for rel in sorted(rel_paths):
-        path = ROOT / rel
-        if not path.is_file():
-            continue
-        try:
-            doc = apply_integrity_fields(load_receipt(path))
-        except (json.JSONDecodeError, ValueError):
-            continue
-        if not _cohort_clean_v1(doc):
-            continue
-        ok, _ = blind_validation_eligible(doc)
-        if not ok:
-            continue
-        if not _old_seed_ok(doc):
-            continue
-        if str(doc.get("storage_style") or "").lower() == "free":
-            continue
-        doc["_path"] = rel
-        key = receipt_row_key(doc)
-        if key in seen:
-            continue
-        seen.add(key)
+    for row in snap["holdout_rows"]:
+        doc: dict[str, Any] = {
+            "_path": row["path"],
+            "image_id": row["image_id"],
+            "read_parallelism_p": row["read_parallelism_p"],
+            "storage_style": row["storage_style"],
+            "seed": {"implementation": row.get("implementation_seed")},
+            "_snapshot_sha256": row.get("sha256"),
+            "_snapshot_row_key": _parse_row_key(row["row_key"]),
+        }
         out.append(doc)
     return out
+
+
+def _row_key_from_doc(doc: dict[str, Any]) -> str:
+    if "_snapshot_row_key" in doc:
+        return str(doc["_snapshot_row_key"])
+    return receipt_row_key(doc)
 
 
 def _row_record(doc: dict[str, Any]) -> dict[str, Any]:
@@ -92,9 +84,12 @@ def _row_record(doc: dict[str, Any]) -> dict[str, Any]:
     if rel.startswith("agent/"):
         rel = rel.split("taalas-sim/", 1)[-1] if "taalas-sim/" in rel else rel
     path = ROOT / rel if rel else None
-    sha = _sha256_file(path) if path and path.is_file() else None
+    snap_sha = doc.get("_snapshot_sha256")
+    sha = str(snap_sha) if snap_sha else None
+    if sha is None and path and path.is_file():
+        sha = _sha256_file(path)
     return {
-        "row_key": receipt_row_key(doc),
+        "row_key": _row_key_from_doc(doc),
         "path": rel,
         "sha256": sha,
         "image_id": doc.get("image_id"),
@@ -108,11 +103,13 @@ def build_tournament_holdout_accounting() -> dict[str, Any]:
     results_holdout = load_tournament_holdout_pool()
     t32 = load_t32_holdout_pool()
     scorer = load_tournament_scorer_receipts()
-    old_holdout = _load_holdout_old_policy_at_commit()
-    old_keys = {receipt_row_key(d) for d in old_holdout}
+    old_holdout = _holdout_docs_from_snapshot()
+    old_keys = {_row_key_from_doc(d) for d in old_holdout}
     new_keys = {receipt_row_key(d) for d in results_holdout}
-    excluded = [d for d in old_holdout if receipt_row_key(d) not in new_keys]
+    excluded = [d for d in old_holdout if _row_key_from_doc(d) not in new_keys]
     added = [d for d in results_holdout if receipt_row_key(d) not in old_keys]
+
+    snap = _load_holdout_snapshot()
 
     return {
         "schema": "tournament_holdout_accounting/1",
@@ -134,6 +131,8 @@ def build_tournament_holdout_accounting() -> dict[str, Any]:
         },
         "gap_vs_commit_41811b1": {
             "commit": COMMIT_REF,
+            "snapshot_path": str(SNAPSHOT_PATH.relative_to(ROOT)),
+            "snapshot_provenance": snap.get("provenance"),
             "old_results_holdout_count": len(old_holdout),
             "current_results_holdout_count": len(results_holdout),
             "net_delta": len(results_holdout) - len(old_holdout),

@@ -14,7 +14,7 @@ ATTEMPT = "t32_logic_banked_v1"
 
 def inventory(results_dir: Path | None = None) -> dict:
     results_dir = results_dir or (ROOT / "results")
-    paths = sorted(results_dir.glob(f"p_storage_P*_*_{ATTEMPT}.json"))
+    paths = sorted(results_dir.glob(f"p_storage_P*_logic_inferred_*_{ATTEMPT}.json"))
     rows: list[dict] = []
     for path in paths:
         doc = json.loads(path.read_text())
@@ -37,7 +37,7 @@ def inventory(results_dir: Path | None = None) -> dict:
         "implementation_attempt": ATTEMPT,
         "receipt_paths": [str(p.relative_to(ROOT)) for p in paths],
         "receipt_count": len(rows),
-        "target_corners": 90,
+        "target_corners": 15,
         "by_seed": dict(sorted(by_seed.items())),
         "routed_count": routed,
         "logic_inferred_datapath_status": dict(logic_status),

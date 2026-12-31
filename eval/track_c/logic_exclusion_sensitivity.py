@@ -69,23 +69,16 @@ def _fmax_ranking_sensitivity(
     changes: list[dict[str, Any]] = []
     summary: dict[str, Any] = {"T2": {}, "T16": {}}
     for image_id, pool in (("T2", t2), ("T16", t16)):
-        if image_id == "T16":
-            pool = [
-                r
-                for r in pool
-                if int((r.get("seed") or {}).get("implementation") or 0) == 7
-            ]
-            full_m = aggregate_measured_by_family(pool, matched_seeds_only=False)
-            nl_m = aggregate_measured_by_family(
-                [r for r in pool if not _is_logic(r)],
-                matched_seeds_only=False,
-            )
-        else:
-            full_m = aggregate_measured_by_family(pool, matched_seeds_only=True)
-            nl_m = aggregate_measured_by_family(
-                [r for r in pool if not _is_logic(r)],
-                matched_seeds_only=True,
-            )
+        full_m = aggregate_measured_by_family(
+            pool,
+            matched_seeds_sensitivity=(image_id == "T2"),
+            primary_implementation_seed=7 if image_id != "T2" else None,
+        )
+        nl_m = aggregate_measured_by_family(
+            [r for r in pool if not _is_logic(r)],
+            matched_seeds_sensitivity=(image_id == "T2"),
+            primary_implementation_seed=7 if image_id != "T2" else None,
+        )
         ps = sorted({int(r.get("read_parallelism_p") or 0) for r in pool})
         bram_wins_all = 0
         bram_wins_no_logic = 0

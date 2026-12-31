@@ -14,65 +14,6 @@ from eval.track_c.model import try_fit_or_pending
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "paper" / "track_c" / "generated"
 
-# Paper-facing rows from evaluation_membership.json (ADR-119); order is authoritative.
-_MEMBERSHIP_PAPER_ROWS: tuple[tuple[str, str, str], ...] = (
-    ("multi_image_calibration", "Production grouped-ridge fit", "Fit"),
-    ("loo_train_t16_test_t2", "T16 cal-width rows in LOO train", "Fit (LOO)"),
-    ("t2_holdout_width", "T2 \\texttt{holdout\\_width} scoring", "Score"),
-    ("loo_train_t2_test_t16", "LOO T2$\\rightarrow$T16 (seed 7)", "Score"),
-    ("t16_holdout_all_seeds", "T16 \\texttt{holdout\\_size} (all seeds)", "Score / diagnostic"),
-    ("t32_holdout", "T32 sealed holdout", "Score (replay freeze)"),
-    ("tournament", "Tournament scorer (results+T32)", "Score (policy)"),
-    ("paired_replication_pilot7_p8", "PILOT7 $P{=}8$ paired replication", "Replication"),
-    ("paired_replication_t16_p16", "T16 $P{=}16$ paired replication", "Replication"),
-    ("paired_replication_t16_p64", "T16 $P{=}64$ INIT-S vs BRAM (ten seeds)", "Replication"),
-)
-
-
-def evaluation_membership_summary_tex(
-    manifest: dict[str, Any],
-    *,
-    t2_width_holdout_n: int | None = None,
-) -> str:
-    pops = manifest.get("populations") or {}
-    lines = [
-        "% auto-generated from evaluation_membership.json; evidence: measured_eda / projected per row",
-        "\\begin{tabular}{@{}p{0.40\\linewidth}r p{0.18\\linewidth}@{}}",
-        "\\toprule",
-        "Population (ADR-119) & $n$ & Role \\\\",
-        "\\midrule",
-    ]
-    for key, title, role in _MEMBERSHIP_PAPER_ROWS:
-        if key == "t2_holdout_width":
-            n = t2_width_holdout_n
-            if n is None:
-                continue
-        else:
-            pop = pops.get(key) or {}
-            n = len(pop.get("receipts") or [])
-        lines.append(f"{title} & {n} & {role} \\\\")
-    lines.append("\\bottomrule")
-    lines.append("\\end{tabular}")
-    return "\n".join(lines) + "\n"
-
-
-def write_evaluation_membership_table(
-    manifest_path: Path,
-    *,
-    out_dir: Path | None = None,
-    t2_width_holdout_n: int | None = None,
-) -> Path:
-    out = out_dir or OUT_DIR
-    out.mkdir(parents=True, exist_ok=True)
-    manifest = json.loads(manifest_path.read_text())
-    path = out / "table_evaluation_membership.tex"
-    path.write_text(
-        evaluation_membership_summary_tex(
-            manifest, t2_width_holdout_n=t2_width_holdout_n
-        )
-    )
-    return path
-
 
 def _tex_escape(s: str) -> str:
     return (
