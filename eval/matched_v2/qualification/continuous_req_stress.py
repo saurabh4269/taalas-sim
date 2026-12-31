@@ -140,8 +140,9 @@ def run_one(*, image: str, p: int, family: str, wp02_sha: str = WP02_STRESS_SHA)
     lost = False
     for line in out.splitlines():
         if line.startswith("continuous_stress:"):
+            tail = line.replace("continuous_stress:", "").strip().split()
             parts = dict(
-                p.split("=", 1) for p in line.replace("continuous_stress:", "").strip().split()
+                p.split("=", 1) for p in tail if "=" in p and len(p.split("=", 1)) == 2
             )
             errors = int(parts.get("errors", -1))
             accepted = int(parts.get("accepted", 0))

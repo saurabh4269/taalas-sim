@@ -121,6 +121,7 @@ module continuous_req_stress_tb #(
     int next_idx;
     int accepted;
     int drained;
+    int guard;
 
     initial begin
         errors = 0;
@@ -142,9 +143,21 @@ module continuous_req_stress_tb #(
         next_idx = 0;
         req_valid = 1'b1;
         load_req(0);
+        guard = 0;
         while (accepted < N_TXN || q_count > 0 || rsp_valid) begin
+            guard = guard + 1;
+            if (guard > N_TXN * 64) begin
+                errors = errors + 1;
+                $display(
+                    "continuous_stress: TIMEOUT guard=%0d accepted=%0d drained=%0d q_count=%0d rsp_valid=%b",
+                    guard, accepted, drained, q_count, rsp_valid
+                );
+                $finish;
+            end
+            rsp_ready = $urandom_range(1, 0);
             if (rsp_valid && !rsp_ready)
                 saw_valid_without_drain = 1'b1;
+            // Score on rsp_valid&&rsp_ready before edge (cosim BEAT sample point).
             if (rsp_valid && rsp_ready && q_count > 0) begin
                 if (rsp_error || fatal_error) begin
                     errors = errors + 1;
@@ -169,7 +182,6 @@ module continuous_req_stress_tb #(
                 saw_valid_without_drain = 1'b0;
             end else if (rsp_valid && rsp_ready && q_count == 0 && drained < N_TXN)
                 errors = errors + 1;
-            rsp_ready = $urandom_range(1, 0);
             @(posedge clk);
             if (rsp_valid_d && !rsp_valid && saw_valid_without_drain) begin
                 errors = errors + 1;

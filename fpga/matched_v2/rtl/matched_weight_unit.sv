@@ -217,30 +217,29 @@ module matched_weight_unit_p #(
             if (dly_mac.v && !dly_mac.req_err && trit_fatal(dly_mac.trits))
                 fatal_error <= 1'b1;
 
-            rsp_valid <= mac_out_valid || mac_err_rsp;
-            if (mac_err_rsp) begin
-                rsp_tag <= dly_mac.tag;
-                rsp_first <= dly_mac.first;
-                rsp_last <= dly_mac.last;
-                rsp_trits <= dly_mac.trits;
-                rsp_error <= 1'b1;
-                rsp_error_code <= ERR_ADDR_ILLEGAL;
-                rsp_partial_ip <= '0;
-                rsp_partial_op <= '0;
-            end else if (mac_out_valid) begin
-                rsp_tag <= mac_line_in.tag;
-                rsp_first <= mac_line_in.first;
-                rsp_last <= mac_line_in.last;
-                rsp_trits <= mac_line_in.trits;
-                rsp_error <= 1'b0;
-                rsp_error_code <= '0;
-                rsp_partial_ip <= mac_partial_ip;
-                rsp_partial_op <= mac_partial_op;
-            end else begin
-                rsp_error <= 1'b0;
-                rsp_error_code <= '0;
-                rsp_partial_ip <= '0;
-                rsp_partial_op <= '0;
+            if (rsp_valid && rsp_ready) begin
+                rsp_valid <= 1'b0;
+            end else if (!rsp_valid && (mac_out_valid || mac_err_rsp)) begin
+                rsp_valid <= 1'b1;
+                if (mac_err_rsp) begin
+                    rsp_tag <= dly_mac.tag;
+                    rsp_first <= dly_mac.first;
+                    rsp_last <= dly_mac.last;
+                    rsp_trits <= dly_mac.trits;
+                    rsp_error <= 1'b1;
+                    rsp_error_code <= ERR_ADDR_ILLEGAL;
+                    rsp_partial_ip <= '0;
+                    rsp_partial_op <= '0;
+                end else begin
+                    rsp_tag <= mac_line_in.tag;
+                    rsp_first <= mac_line_in.first;
+                    rsp_last <= mac_line_in.last;
+                    rsp_trits <= mac_line_in.trits;
+                    rsp_error <= 1'b0;
+                    rsp_error_code <= '0;
+                    rsp_partial_ip <= mac_partial_ip;
+                    rsp_partial_op <= mac_partial_op;
+                end
             end
         end
     end
