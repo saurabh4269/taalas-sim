@@ -11,7 +11,7 @@ import statistics
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Literal, Sequence
 
 import numpy as np
 
@@ -53,6 +53,23 @@ TOURNAMENT_MATCHED_SEEDS = set(T2_PREREGISTERED_BLIND_SEEDS)
 
 BRAM_PRECONSUME_FRACTIONS = (0.0, 0.25, 0.5)
 FMAX_TARGETS_MHZ = (100.0, 200.0, 225.0)
+
+T2_WIDTH_BLIND = frozenset({4, 16})
+T16_WIDTH_BLIND = frozenset({4, 16})
+T16_OVERLAP_BLIND_WIDTHS = frozenset({8, 32, 64})
+
+POPULATION_PRIMARY = "PRIMARY"
+POPULATION_RETROSPECTIVE = "RETROSPECTIVE_SECONDARY"
+
+FIXED_FAMILY_POLICIES: tuple[str, ...] = (
+    "always_bram",
+    "always_init_p",
+    "always_init_s",
+    "always_logic_inferred",
+    "always_dist",
+)
+
+PopulationName = Literal["PRIMARY", "RETROSPECTIVE_SECONDARY"]
 
 
 @dataclass(frozen=True)
@@ -174,6 +191,51 @@ def workload_key(receipt: dict[str, Any]) -> str:
     image = str(receipt.get("image_id") or "unknown")
     p = int(receipt.get("read_parallelism_p") or 0)
     return f"{image}|P{p}"
+
+
+def classify_tournament_workload(wk: str, meta: dict[str, Any]) -> dict[str, Any]:
+    image = str(meta.get("image_id") or "")
+    p = int(meta.get("read_parallelism_p") or 0)
+    overlap_fit = False
+    cohort = "unknown"
+    if image == "T2" and p in T2_WIDTH_BLIND:
+        cohort = "t2_width_blind"
+    elif image == "T16" and p in T16_WIDTH_BLIND:
+        cohort = "t16_width_blind"
+    elif image == "T16" and p in T16_OVERLAP_BLIND_WIDTHS:
+        cohort = "t16_calibration_width_blind_scored"
+        overlap_fit = True
+    elif image == "T32":
+        cohort = "t32_image_blind"
+    elif image == "T16":
+        cohort = "t16_other_blind"
+    return {
+        "workload_key": wk,
+        "image_id": image,
+        "read_parallelism_p": p,
+        "partition": meta.get("partition"),
+        "cohort": cohort,
+        "overlaps_production_fit": overlap_fit,
+        "fit_disjoint": not overlap_fit,
+    }
+
+
+def workloads_for_population(
+    workloads: dict[str, dict[str, Any]],
+    population: PopulationName,
+) -> dict[str, dict[str, Any]]:
+    if population == POPULATION_RETROSPECTIVE:
+        return workloads
+    return {
+        wk: meta
+        for wk, meta in workloads.items()
+        if classify_tournament_workload(wk, meta)["fit_disjoint"]
+    }
+
+
+def _tex_policy(name: str) -> str:
+    escaped = name.replace("_", r"\_")
+    return rf"\texttt{{{escaped}}}"
 
 
 def synthetic_holdout_receipt(
@@ -571,6 +633,46 @@ def _regret(chosen_df: float, oracle_df: float) -> float | None:
     return (chosen_df - oracle_df) / oracle_df
 
 
+def _best_fixed_family(policy_summary: dict[str, Any]) -> tuple[str | None, float]:
+    best_policy = None
+    best_median = math.inf
+    for name in FIXED_FAMILY_POLICIES:
+        med = policy_summary.get(name, {}).get("median_bounded_loss")
+        if med is not None and med < best_median:
+            best_median = med
+            best_policy = name
+    if best_policy is None:
+        return None, math.inf
+    return best_policy, best_median
+
+
+def _mapper_vs_comparator(
+    workload_decisions: list[dict[str, Any]],
+    comparator: str,
+) -> dict[str, int]:
+    wins = ties = losses = skipped = 0
+    for entry in workload_decisions:
+        if not entry.get("oracle_family"):
+            continue
+        mapper_bl = entry["policies"]["mapper_calibrated"].get("bounded_loss")
+        comp_bl = entry["policies"][comparator].get("bounded_loss")
+        if mapper_bl is None or comp_bl is None:
+            skipped += 1
+            continue
+        if mapper_bl < comp_bl - 1e-12:
+            wins += 1
+        elif mapper_bl > comp_bl + 1e-12:
+            losses += 1
+        else:
+            ties += 1
+    return {
+        "strict_wins": wins,
+        "ties": ties,
+        "strict_losses": losses,
+        "skipped": skipped,
+    }
+
+
 def _strongest_heuristic(policy_summary: dict[str, Any]) -> tuple[str | None, float]:
     heuristic_names = [
         n
@@ -740,11 +842,26 @@ def score_tournament_scenario(
         workload_decisions, holdout_nonempty=holdout_nonempty
     )
     best_heuristic, best_median = _strongest_heuristic(policy_summary)
+    best_fixed, best_fixed_median = _best_fixed_family(policy_summary)
     mapper_med = policy_summary["mapper_calibrated"].get("median_bounded_loss")
+    bram_med = policy_summary["always_bram"].get("median_bounded_loss")
     mapper_beats = (
         mapper_med is not None
         and best_heuristic is not None
         and mapper_med < best_median - 1e-12
+    )
+    n_oracle = int(policy_summary["mapper_calibrated"].get("n_evaluable_oracle") or 0)
+    insufficient_n = scenario.target_mhz >= 225.0 - 1e-6 and n_oracle < 3
+    mapper_vs_bram = _mapper_vs_comparator(workload_decisions, "always_bram")
+    mapper_vs_fixed = (
+        _mapper_vs_comparator(workload_decisions, best_fixed)
+        if best_fixed
+        else None
+    )
+    mapper_beats_bram_median = (
+        mapper_med is not None
+        and bram_med is not None
+        and mapper_med < bram_med - 1e-12
     )
     return {
         "scenario_id": scenario.scenario_id,
@@ -755,6 +872,27 @@ def score_tournament_scenario(
         "mapper_beats_strongest_heuristic": mapper_beats,
         "strongest_heuristic_by_median_bounded_loss": best_heuristic,
         "workloads": workload_decisions,
+        "n_evaluable_oracle": n_oracle,
+        "insufficient_n_for_inference": insufficient_n,
+        "comparators": {
+            "always_bram": {
+                "median_bounded_loss": bram_med,
+                "mapper_median_bounded_loss": mapper_med,
+                "mapper_strictly_lower_median": mapper_beats_bram_median,
+                "mapper_vs": mapper_vs_bram,
+            },
+            "best_fixed_family": {
+                "policy": best_fixed,
+                "median_bounded_loss": best_fixed_median if best_fixed else None,
+                "mapper_median_bounded_loss": mapper_med,
+                "mapper_strictly_lower_median": (
+                    mapper_med is not None
+                    and best_fixed is not None
+                    and mapper_med < best_fixed_median - 1e-12
+                ),
+                "mapper_vs": mapper_vs_fixed,
+            },
+        },
         "honesty": {
             "mapper_vs_heuristic": (
                 "mapper_calibrated demonstrates lower median bounded loss than the strongest "
@@ -762,6 +900,11 @@ def score_tournament_scenario(
                 if mapper_beats
                 else "mapper_calibrated did not demonstrate lower median bounded loss than the "
                 "strongest evaluated heuristic on the matched-oracle workload set"
+            ),
+            "mapper_vs_always_bram_median": (
+                "mapper strictly lower median bounded loss than always_bram"
+                if mapper_beats_bram_median
+                else "mapper did not strictly beat always_bram median bounded loss (ties are not wins)"
             ),
             "seed_policy": "T2/T32 use implementation seeds 7/13/29 only; per-family fmax is min across matched seeds",
         },
@@ -850,19 +993,29 @@ def run_tournament(
         holdout = holdout + t32_receipts
         measured = aggregate_measured_by_family(holdout)
 
-    scenario_results: dict[str, Any] = {}
-    for scenario in tournament_scenarios():
-        scenario_results[scenario.scenario_id] = score_tournament_scenario(
-            workloads=workloads,
-            measured=measured,
-            frozen_map=frozen_map,
-            scenario=scenario,
-            swing_by_p=swing_by_p,
-            holdout_nonempty=bool(holdout),
-        )
+    population_workloads = {
+        POPULATION_PRIMARY: workloads_for_population(workloads, POPULATION_PRIMARY),
+        POPULATION_RETROSPECTIVE: workloads,
+    }
+    population_scenarios: dict[str, dict[str, Any]] = {}
+    for pop_name, wl in population_workloads.items():
+        pop_scenarios: dict[str, Any] = {}
+        for scenario in tournament_scenarios():
+            pop_scenarios[scenario.scenario_id] = score_tournament_scenario(
+                workloads=wl,
+                measured=measured,
+                frozen_map=frozen_map,
+                scenario=scenario,
+                swing_by_p=swing_by_p,
+                holdout_nonempty=bool(holdout),
+            )
+        population_scenarios[pop_name] = pop_scenarios
+
+    scenario_results = population_scenarios[POPULATION_RETROSPECTIVE]
 
     baseline = baseline_scenario()
     baseline_doc = scenario_results[baseline.scenario_id]
+    primary_workloads = population_workloads[POPULATION_PRIMARY]
 
     report = {
         "status": "scored",
@@ -879,8 +1032,26 @@ def run_tournament(
         "holdout_receipt_count": len(holdout),
         "t32_receipt_count": len(t32_receipts),
         "t32_sealed_frozen_before_scoring": True,
+        "workload_group_count": len(workloads),
+        "primary_workload_group_count": len(primary_workloads),
+        "retrospective_workload_group_count": len(workloads),
+        "overlapping_fit_workload_group_count": len(workloads) - len(primary_workloads),
         "independent_workload_count": len(workloads),
         "holdout_families": list(SELECT_FAMILIES),
+        "populations": {
+            POPULATION_PRIMARY: {
+                "label": "fit_disjoint_primary",
+                "workload_group_count": len(primary_workloads),
+                "workload_keys": sorted(primary_workloads),
+                "scenarios": population_scenarios[POPULATION_PRIMARY],
+            },
+            POPULATION_RETROSPECTIVE: {
+                "label": "retrospective_including_calibration_overlap",
+                "workload_group_count": len(workloads),
+                "workload_keys": sorted(workloads),
+                "scenarios": scenario_results,
+            },
+        },
         "scenarios": scenario_results,
         "policy_summary": baseline_doc["policy_summary"],
         "mapper_beats_strongest_heuristic": baseline_doc["mapper_beats_strongest_heuristic"],
@@ -913,6 +1084,7 @@ def run_tournament(
 
     _write_tournament_tables(report, out_dir)
     _write_tournament_scenarios_table(report, out_dir)
+    _write_tournament_population_summary(report, out_dir)
     _write_regret_cdf(report, out_dir / "figures" / "track_c_regret_cdf.png")
 
     def _rel(p: Path) -> str:
@@ -948,7 +1120,7 @@ def _write_tournament_tables(report: dict[str, Any], out_dir: Path) -> None:
         infeas = stats.get("infeasible_recommendations")
         infeas_s = str(infeas) if infeas is not None else "---"
         lines.append(
-            f"\\texttt{{{name.replace('_', '\\_')}}} & {stats.get('n_evaluable_oracle', 0)} & "
+            f"{_tex_policy(name)} & {stats.get('n_evaluable_oracle', 0)} & "
             f"{med_bl_s} & {med_s} & {fr_s} & {infeas_s} \\\\"
         )
     lines.append("\\bottomrule")
@@ -990,40 +1162,97 @@ def _write_tournament_tables(report: dict[str, Any], out_dir: Path) -> None:
     mp_bl_s = f"{mp_bl:.3f}" if mp_bl is not None else "---"
     best_bl_s = f"{best_bl:.3f}" if best_bl is not None else "---"
     cmp_lines.append(
-        f"Strongest evaluated heuristic: \\texttt{{{str(best).replace('_', '\\_') if best else '---'}}} "
+        f"Strongest evaluated heuristic: {_tex_policy(str(best)) if best else '---'} "
         f"(median bounded loss {best_bl_s}); mapper {mp_bl_s}; strict improvement: \\textbf{{{beats}}}."
+    )
+    cmp_lines.append(
+        "Ties against \\texttt{always\\_bram} are not wins; see "
+        "Table~\\ref{tab:tournament-scenarios} for per-scenario strict win/tie/loss counts."
     )
     cmp_lines.append("\\bottomrule")
     cmp_lines.append("\\end{tabular}")
     (out_dir / "table_tournament_vs_heuristic.tex").write_text("\n".join(cmp_lines) + "\n")
 
 
+def _fmt_bl(value: float | None) -> str:
+    return f"{value:.5f}" if value is not None else "---"
+
+
+def _fmt_wtl(counts: dict[str, int] | None) -> str:
+    if not counts:
+        return "---"
+    return (
+        f"{counts.get('strict_wins', 0)}/{counts.get('ties', 0)}/"
+        f"{counts.get('strict_losses', 0)}"
+    )
+
+
 def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> None:
     lines = [
         "% auto-generated; measured_eda holdout; modeled BRAM preconsume + fmax targets",
-        "\\begin{tabular}{@{}l r r l l l@{}}",
+        "% Population PRIMARY: 9 fit-disjoint groups; RETROSPECTIVE: 12 incl. 3 calibration overlap",
+        "\\begin{tabular}{@{}l l r r r r r r l@{}}",
         "\\toprule",
-        "Scenario & $f_{\\mathrm{target}}$ (MHz) & BRAM pre & Mapper b.\\ loss & Mapper regret & Strict beat? \\\\",
+        "Pop. & Scenario & $n_{\\mathrm{oracle}}$ & Mapper BL & BRAM BL & Best-fixed BL & "
+        "W/T/L vs BRAM & W/T/L vs best-fixed & Note \\\\",
         "\\midrule",
     ]
-    for sid in report.get("scenario_ids") or []:
-        doc = (report.get("scenarios") or {}).get(sid) or {}
-        mp = doc.get("policy_summary", {}).get("mapper_calibrated", {})
-        med_bl = mp.get("median_bounded_loss")
-        med_bl_s = f"{med_bl:.3f}" if med_bl is not None else "---"
-        med = mp.get("median_finite_regret")
-        med_s = f"{med:.3f}" if med is not None else "---"
-        frac = doc.get("bram_preconsumed_fraction")
-        frac_s = f"{round(float(frac) * 100)}\\%" if frac is not None else "---"
-        beats = doc.get("mapper_beats_strongest_heuristic")
-        best = doc.get("strongest_heuristic_by_median_bounded_loss") or "---"
-        lines.append(
-            f"\\texttt{{{sid.replace('_', '\\_')}}} & {int(doc.get('target_mhz') or 0)} & "
-            f"{frac_s} & {med_bl_s} & {med_s} & {beats} (vs \\texttt{{{str(best).replace('_', '\\_')}}}) \\\\"
-        )
+    pops = report.get("populations") or {
+        POPULATION_RETROSPECTIVE: {"scenarios": report.get("scenarios") or {}},
+    }
+    pop_short = {POPULATION_PRIMARY: "PRI", POPULATION_RETROSPECTIVE: "RET"}
+    for pop_name in (POPULATION_PRIMARY, POPULATION_RETROSPECTIVE):
+        pop_doc = pops.get(pop_name) or {}
+        scenarios = pop_doc.get("scenarios") or {}
+        for sid in report.get("scenario_ids") or []:
+            doc = scenarios.get(sid) or {}
+            cmp_doc = doc.get("comparators") or {}
+            bram = cmp_doc.get("always_bram") or {}
+            fixed = cmp_doc.get("best_fixed_family") or {}
+            n_oracle = doc.get("n_evaluable_oracle", 0)
+            note = ""
+            if doc.get("insufficient_n_for_inference"):
+                note = "insufficient-$n$"
+            med_bl = doc.get("policy_summary", {}).get("mapper_calibrated", {}).get(
+                "median_bounded_loss"
+            )
+            frac = doc.get("bram_preconsumed_fraction")
+            frac_s = f"{round(float(frac) * 100)}\\%" if frac is not None else "---"
+            target = int(doc.get("target_mhz") or 0)
+            sid_tex = f"{_tex_policy(sid)} ({target}\\,MHz, {frac_s} BRAM pre)"
+            lines.append(
+                f"{pop_short.get(pop_name, pop_name)} & {sid_tex} & {n_oracle} & "
+                f"{_fmt_bl(med_bl)} & {_fmt_bl(bram.get('median_bounded_loss'))} & "
+                f"{_fmt_bl(fixed.get('median_bounded_loss'))} & "
+                f"{_fmt_wtl(bram.get('mapper_vs'))} & "
+                f"{_fmt_wtl(fixed.get('mapper_vs'))} & {note} \\\\"
+            )
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
     (out_dir / "table_tournament_scenarios.tex").write_text("\n".join(lines) + "\n")
+
+
+def _write_tournament_population_summary(report: dict[str, Any], out_dir: Path) -> None:
+    pri_n = report.get("primary_workload_group_count")
+    retro_n = report.get("retrospective_workload_group_count")
+    overlap = report.get("overlapping_fit_workload_group_count")
+    lines = [
+        "% auto-generated; tournament workload populations (measured_eda)",
+        "\\begin{tabular}{@{}p{0.92\\linewidth}@{}}",
+        "\\toprule",
+        f"PRIMARY evaluation uses \\textbf{{{pri_n}}} fit-disjoint workload groups "
+        f"(T2 $P\\in\\{{4,16\\}}$, T16 $P\\in\\{{4,16\\}}$, T32 all five widths). \\\\",
+        f"RETROSPECTIVE secondary scoring uses \\textbf{{{retro_n}}} groups, including "
+        f"\\textbf{{{overlap}}} T16 calibration-width groups ($P\\in\\{{8,32,64\\}}$) "
+        "that also appear in the production fit pool. \\\\",
+        "Matched implementation seeds 7/13/29 on T2/T32; per-family timing uses the "
+        "conservative minimum $f_{\\max}$ across matched seeds. \\\\",
+        "Per-scenario strict wins/ties/losses compare mapper bounded loss to each comparator; "
+        "ties are not counted as wins. \\\\",
+        "\\bottomrule",
+        "\\end{tabular}",
+    ]
+    (out_dir / "table_tournament_populations.tex").write_text("\n".join(lines) + "\n")
 
 
 def _write_regret_cdf(report: dict[str, Any], dest: Path) -> None:

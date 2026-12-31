@@ -158,13 +158,9 @@ def run_all(
         regime_doc=regime_doc,
         cost_decomposition_doc=cost_decomp_doc,
     )
-    fig_paths = render_publication_bundle(
-        cal,
-        policy_pool,
-        out_dir=out_dir / "figures",
-        regime_doc=regime_doc,
-    )
     fig_out = out_dir / "figures"
+    fig_out.mkdir(parents=True, exist_ok=True)
+    fig_paths: list[Path] = []
     if cost_decomp_doc:
         stack_path = fig_out / "track_c_storage_common_stack.png"
         margin_path = fig_out / "track_c_winner_margin.png"
@@ -304,6 +300,19 @@ def run_all(
             pair=("init_s", "bram"),
         )
         fig_paths.extend([p2_path, p16_path, ms_path])
+
+    fig_paths = render_publication_bundle(
+        cal,
+        policy_pool,
+        out_dir=fig_out,
+        regime_doc=regime_doc,
+        t16_holdout=t16_hold,
+        t32_sealed=t32_sealed_all,
+        pilot7_replication=pilot7_rep,
+        blind_report=blind_report,
+        t16_blind_report=t16_blind_report,
+        t32_blind_report=t32_blind_report,
+    ) + fig_paths
 
     def _rel(p: Path) -> str:
         try:
