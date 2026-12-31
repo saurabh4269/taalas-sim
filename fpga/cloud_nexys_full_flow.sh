@@ -21,7 +21,7 @@ ROM="$ROOT/fpga/gen/weight_rom_lut.sv"
 export NEXYS_ROM_SV="$ROM"
 
 echo "=== nexys flow $(date -u +%FT%TZ) chipdb=$CHIPDB ===" | tee "$LOG_DIR/flow.log"
-sh "$ROOT/fpga/cloud_nexys_campaign_budget.sh"
+bash "$ROOT/fpga/cloud_nexys_campaign_budget.sh"
 if ! sh "$ROOT/fpga/cloud_nexys_stop_check.sh"; then
   rc=$?
   echo "cloud_nexys_stop_check failed with exit $rc; aborting flow (ADR-095)" | tee -a "$LOG_DIR/flow.log"
@@ -30,7 +30,7 @@ fi
 
 "$PY" "$ROOT/fpga/gen_model.py" --lut
 "$PY" "$ROOT/fpga/rom_integrity.py" || true
-sh "$ROOT/fpga/bitstream_init_gate.sh" --lut "$ROM"
+bash "$ROOT/fpga/bitstream_init_gate.sh" --lut "$ROM"
 
 {
   echo "read_verilog -lib $CELLS_SIM"
@@ -64,7 +64,7 @@ MEMCAP="$ROOT/fpga/box_queue/run_memcap.sh"
 MEMCAP_STAMP="$OUT/memory_cap" "$MEMCAP" "$NEXYS_MEMCAP_KIB" \
   /usr/bin/time -v -o "$OUT/yosys.time" yosys -q -l "$OUT/yosys.log" -s "$OUT/synth.ys"
 
-sh "$ROOT/fpga/bitstream_init_gate.sh" --json "$OUT/chip.json"
+bash "$ROOT/fpga/bitstream_init_gate.sh" --json "$OUT/chip.json"
 
 "$PY" - "$OUT/yosys.log" "$OUT/synth_verify.json" <<'PY'
 import json, re, sys
@@ -211,7 +211,7 @@ fi
 grep -E "MHz|Max frequency|slack|Router.*done|overused" "$OUT/nextpnr-route.log" | tail -50 | tee "$OUT/route_timing_snippet.txt" || true
 
 echo "=== bitstream ===" | tee -a "$LOG_DIR/flow.log"
-sh "$ROOT/fpga/bitstream_init_gate.sh" --json "$OUT/chip_routed.json"
+bash "$ROOT/fpga/bitstream_init_gate.sh" --json "$OUT/chip_routed.json"
 
 PART=xc7a200tsbg484-1
 if [ -d "$PRJXRAY_DB_DIR/artix7" ]; then

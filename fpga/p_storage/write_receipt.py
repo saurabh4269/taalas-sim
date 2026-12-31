@@ -93,12 +93,18 @@ def build_receipt(
     slice_lutx, lutx_label = _pack_lutx(out_dir / "nextpnr.log")
     target_mhz = target_mhz_from_period_ns(period_ns)
 
+    from fpga.p_storage.memory import image_n_trits  # noqa: WPS433
+
+    macro_n_datapath = int(macro_trits if macro_trits is not None else image_n_trits(image_id))
+
     datapath_metrics: dict[str, Any] = {}
     netlist_path = out_dir / "netlist.json"
     if netlist_path.is_file():
         try:
             design = json.loads(netlist_path.read_text())
-            dp = analyze_ooc_datapath(design, style=style, p=p)
+            dp = analyze_ooc_datapath(
+                design, style=style, p=p, n_trits=macro_n_datapath
+            )
             datapath_metrics = {
                 "weight_init_leaves": dp.weight_init_leaves,
                 "expected_weight_init_leaves": dp.expected_weight_init_leaves,

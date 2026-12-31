@@ -50,6 +50,15 @@ anon-export-scan:
 anon-export-repro:
 	bash tools/verify_anon_export_repro.sh $(or $(DEST),../taalas-sim-anon-export)
 
+datapath-reeval:
+	PYTHONPATH=. python3 eval/datapath_reeval.py
+
+prospective-v1-score-sensitivity-initfix:
+	PYTHONPATH=. python3 eval/score_prospective_v1_sensitivity.py
+
+t16-t32-datapath-sensitivity-initfix:
+	PYTHONPATH=. python3 eval/score_t16_t32_datapath_sensitivity.py
+
 # Track C model, tables, and FCCM figures (paper/track_c/generated/).
 track-c-pipeline:
 	PYTHONPATH=. python3 -m eval.track_c.pipeline

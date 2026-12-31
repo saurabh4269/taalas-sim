@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import random
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -26,6 +25,12 @@ from eval.track_c.prospective_v1 import (
     WIDTHS_P,
     sha256_file,
 )
+from eval.bootstrap_track_c import (
+    BOOTSTRAP_REPS,
+    bootstrap_mean_ci,
+    bootstrap_mean_ci_clustered,
+    dual_bootstrap_mae,
+)
 from eval.track_c.tournament import (
     SELECT_FAMILIES,
     TournamentScenario,
@@ -39,8 +44,12 @@ from eval.track_c.tournament import (
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RESULTS = ROOT / "results"
+DEFAULT_SEALED_COHORT = ROOT / "sealed" / "prospective_v1"
+PROSPECTIVE_SEED_SUBDIRS = ("seed7", "seed13", "seed29")
+EXPECTED_COHORT_RECEIPT_COUNT = 88
 DEFAULT_OUT_JSON = ROOT / "paper" / "track_c" / "generated" / "prospective_v1_score.json"
 DEFAULT_OUT_MD = ROOT / "paper" / "track_c" / "generated" / "prospective_v1_score.md"
+
 
 EXPECTED_PROSPECTIVE_BUNDLE_SHA256 = (
     "ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744"
@@ -48,7 +57,6 @@ EXPECTED_PROSPECTIVE_BUNDLE_SHA256 = (
 FREEZE_ANCHOR_COMMIT_PREFIX = "3d6c1c3"
 
 COORDS = ("slice_lutx", "routed_fmax_mhz")
-BOOTSTRAP_REPS = 10_000
 
 
 class ProspectiveFreezeError(RuntimeError):
@@ -170,16 +178,113 @@ def is_prospective_v1_cohort_receipt(
     return True
 
 
+def _canonical_manifest_digest(doc: dict[str, Any]) -> str:
+    import hashlib
+
+    body = dict(doc)
+    body.pop("manifest_sha256", None)
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def verify_sealed_seed_manifest(seed_dir: Path) -> dict[str, Any]:
+    """Verify manifest.sha256 and per-receipt digests for one prospective_v1 seed."""
+    manifest_path = seed_dir / "manifest.json"
+    sha_path = seed_dir / "manifest.sha256"
+    for path in (manifest_path, sha_path):
+        if not path.is_file():
+            raise ProspectiveFreezeError(f"missing sealed manifest artifact: {path}")
+    doc = _read_json(manifest_path)
+    computed = _canonical_manifest_digest(doc)
+    embedded = str(doc.get("manifest_sha256") or "")
+    if embedded != computed:
+        raise ProspectiveFreezeError(
+            f"{seed_dir.name} manifest_sha256 field mismatch: embedded {embedded[:16]}… "
+            f"!= recomputed {computed[:16]}…"
+        )
+    pinned = sha_path.read_text().strip()
+    if pinned != embedded:
+        raise ProspectiveFreezeError(
+            f"{seed_dir.name} manifest.sha256 pin mismatch: file {pinned[:16]}… "
+            f"!= manifest {embedded[:16]}…"
+        )
+    for entry in doc.get("receipts") or []:
+        rel = str(entry.get("path") or "")
+        expected_sha = str(entry.get("sha256") or "")
+        rpath = seed_dir / rel
+        if not rpath.is_file():
+            raise ProspectiveFreezeError(f"{seed_dir.name} manifest lists missing receipt: {rel}")
+        actual_sha = sha256_file(rpath)
+        if actual_sha != expected_sha:
+            raise ProspectiveFreezeError(
+                f"{seed_dir.name} receipt digest mismatch for {rel}: "
+                f"manifest {expected_sha[:16]}… != file {actual_sha[:16]}…"
+            )
+    receipt_count = int(doc.get("receipt_count") or 0)
+    listed = len(doc.get("receipts") or [])
+    if receipt_count != listed:
+        raise ProspectiveFreezeError(
+            f"{seed_dir.name} manifest receipt_count={receipt_count} != listed {listed}"
+        )
+    return {
+        "seed_subdir": seed_dir.name,
+        "manifest_sha256": embedded,
+        "receipt_count": receipt_count,
+    }
+
+
+def verify_sealed_cohort(
+    cohort_dir: Path | None = None,
+    *,
+    expected_total: int = EXPECTED_COHORT_RECEIPT_COUNT,
+) -> dict[str, Any]:
+    """Verify all prospective_v1 seed manifests before scoring."""
+    root = cohort_dir or DEFAULT_SEALED_COHORT
+    if not root.is_dir():
+        raise ProspectiveFreezeError(f"missing sealed cohort directory: {root}")
+    per_seed: list[dict[str, Any]] = []
+    paths: list[Path] = []
+    for sub in PROSPECTIVE_SEED_SUBDIRS:
+        seed_dir = root / sub
+        if not seed_dir.is_dir():
+            raise ProspectiveFreezeError(f"missing seed subdirectory: {seed_dir}")
+        per_seed.append(verify_sealed_seed_manifest(seed_dir))
+        paths.extend(sorted(seed_dir.glob("p_storage_*.json")))
+    if len(paths) != expected_total:
+        raise ProspectiveFreezeError(
+            f"prospective_v1 cohort receipt count {len(paths)} != expected {expected_total}"
+        )
+    return {
+        "cohort_dir": str(root),
+        "receipt_count": len(paths),
+        "per_seed_manifests": per_seed,
+    }
+
+
+def _iter_default_sealed_receipt_paths(cohort_dir: Path) -> list[Path]:
+    verify_sealed_cohort(cohort_dir)
+    paths: list[Path] = []
+    for sub in PROSPECTIVE_SEED_SUBDIRS:
+        paths.extend(sorted((cohort_dir / sub).glob("p_storage_*.json")))
+    return paths
+
+
 def load_prospective_receipts(
     results_dir: Path | None = None,
     *,
     logical_trits_sha256: str = LOGICAL_TRITS_SHA256,
+    sealed_cohort_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    base = results_dir or DEFAULT_RESULTS
-    if not base.is_dir():
-        return []
+    if results_dir is None:
+        cohort = sealed_cohort_dir or DEFAULT_SEALED_COHORT
+        paths = _iter_default_sealed_receipt_paths(cohort)
+    else:
+        base = results_dir
+        if not base.is_dir():
+            return []
+        paths = list(_iter_receipt_paths(base))
     out: list[dict[str, Any]] = []
-    for path in _iter_receipt_paths(base):
+    for path in paths:
         try:
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError, OSError):
@@ -222,6 +327,26 @@ def mapper_cell_lookup(mapper_doc: dict[str, Any]) -> dict[tuple[int, int], dict
         seed = int(cell.get("implementation_seed") or 0)
         out[(p, seed)] = cell
     return out
+
+
+def _datapath_exclusion_evidence(receipt: dict[str, Any]) -> dict[str, Any] | None:
+    res = receipt.get("resources") or {}
+    if res.get("datapath_gate_ok") is True:
+        return None
+    cells = res.get("cells_by_type") or res.get("yosys_synth_cells", {}).get("cells_by_type") or {}
+    lut6 = int(cells.get("LUT6") or 0)
+    lut6_2 = int(cells.get("LUT6_2") or 0)
+    return {
+        "datapath_gate_ok": res.get("datapath_gate_ok"),
+        "weight_init_leaves": res.get("weight_init_leaves"),
+        "expected_weight_init_leaves": res.get("expected_weight_init_leaves"),
+        "lut6": lut6,
+        "lut6_2": lut6_2,
+        "slice_lutx": res.get("slice_lutx"),
+        "macro_trits": receipt.get("macro_trits"),
+        "synth_completed": receipt.get("synth_completed"),
+        "failure_class": receipt.get("failure_class"),
+    }
 
 
 def _primary_scoring_exclusion(receipt: dict[str, Any]) -> str | None:
@@ -285,44 +410,6 @@ def _measured_winner_at_workload(
     return winner, oracle_df
 
 
-def bootstrap_mean_ci(
-    values: Sequence[float],
-    *,
-    reps: int = BOOTSTRAP_REPS,
-    alpha: float = 0.05,
-    seed: int = 0,
-) -> dict[str, Any]:
-    vals = [float(v) for v in values]
-    n = len(vals)
-    if n == 0:
-        return {"n": 0, "mean": None, "ci95_low": None, "ci95_high": None, "bootstrap_reps": reps}
-    if n == 1:
-        return {
-            "n": 1,
-            "mean": vals[0],
-            "ci95_low": vals[0],
-            "ci95_high": vals[0],
-            "bootstrap_reps": reps,
-            "method": "bootstrap_percentile_mean",
-        }
-    rng = random.Random(seed)
-    samples: list[float] = []
-    for _ in range(reps):
-        draw = [vals[rng.randrange(n)] for _ in range(n)]
-        samples.append(statistics.fmean(draw))
-    samples.sort()
-    lo = samples[int((alpha / 2) * reps)]
-    hi = samples[int((1 - alpha / 2) * reps) - 1]
-    return {
-        "n": n,
-        "mean": float(statistics.fmean(vals)),
-        "ci95_low": float(lo),
-        "ci95_high": float(hi),
-        "bootstrap_reps": reps,
-        "method": "bootstrap_percentile_mean",
-    }
-
-
 def evaluate_prospective_v1(
     receipts: Sequence[dict[str, Any]],
     *,
@@ -358,6 +445,10 @@ def evaluate_prospective_v1(
         reason = _primary_scoring_exclusion(rec)
         if reason:
             entry["exclusion_reason"] = reason
+            if reason == "datapath_gate_failed":
+                evidence = _datapath_exclusion_evidence(rec)
+                if evidence:
+                    entry["datapath_evidence"] = evidence
             exclusions.append(entry)
             continue
 
@@ -388,8 +479,12 @@ def evaluate_prospective_v1(
         by_workload[(p, seed)][style] = obs
 
     ex_counts: dict[str, int] = defaultdict(int)
+    ex_by_family_reason: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for row in exclusions:
-        ex_counts[str(row.get("exclusion_reason") or "unknown")] += 1
+        reason = str(row.get("exclusion_reason") or "unknown")
+        ex_counts[reason] += 1
+        fam = str(row.get("storage_style") or "unknown")
+        ex_by_family_reason[fam][reason] += 1
 
     timing_miss_count = ex_counts.get("timing_miss", 0)
     route_failure_count = (
@@ -405,8 +500,9 @@ def evaluate_prospective_v1(
         fam: _mae_summary(rows) for fam, rows in sorted(by_family.items()) if rows
     }
 
-    lut_ci = bootstrap_mean_ci([r["abs_error"]["slice_lutx"] for r in scored])
-    fmax_ci = bootstrap_mean_ci([r["abs_error"]["routed_fmax_mhz"] for r in scored])
+    dual_ci = dual_bootstrap_mae(scored, seed=0)
+    lut_ci = dual_ci["slice_lutx_mae"]["primary"]
+    fmax_ci = dual_ci["routed_fmax_mhz_mae"]["primary"]
 
     winner_rows: list[dict[str, Any]] = []
     winner_by_predicted: dict[str, dict[str, int]] = defaultdict(lambda: {"n": 0, "agree": 0})
@@ -467,7 +563,14 @@ def evaluate_prospective_v1(
         for fam, stats in sorted(winner_by_predicted.items())
     }
 
-    bounded_ci = bootstrap_mean_ci(bounded_losses) if bounded_losses else bootstrap_mean_ci([])
+    regret_clusters = [[float(x)] for x in bounded_losses]
+    bounded_ci = (
+        bootstrap_mean_ci_clustered(
+            regret_clusters, seed=4, method="bootstrap_percentile_mean_clustered_workload"
+        )
+        if bounded_losses
+        else bootstrap_mean_ci_clustered([], seed=4)
+    )
 
     expected_cells = len(WIDTHS_P) * len(STORAGE_FAMILIES) * len(IMPLEMENTATION_SEEDS)
 
@@ -494,6 +597,10 @@ def evaluate_prospective_v1(
         "scored_count": len(scored),
         "exclusion_count": len(exclusions),
         "exclusion_reason_counts": dict(sorted(ex_counts.items())),
+        "exclusion_by_family_reason": {
+            fam: dict(sorted(reasons.items()))
+            for fam, reasons in sorted(ex_by_family_reason.items())
+        },
         "timing_miss_count": timing_miss_count,
         "route_failure_count": route_failure_count,
         "exclusions": exclusions,
@@ -502,11 +609,30 @@ def evaluate_prospective_v1(
         "bootstrap_ci": {
             "slice_lutx_mae": lut_ci,
             "routed_fmax_mhz_mae": fmax_ci,
+            "note": (
+                "Primary CIs resample workload clusters (read_parallelism_p, implementation_seed); "
+                "secondary row bootstrap in bootstrap_ci_secondary."
+            ),
         },
+        "bootstrap_ci_secondary": dual_ci,
         "by_storage_family_mae": family_mae,
         "winner_agreement": {
             "pooled_rate": winner_agreement_rate,
             "n_evaluable_workloads": len(evaluable_winners),
+            "n_agree": sum(1 for w in evaluable_winners if w["winner_agrees"]),
+            "denominator_definition": (
+                "Each workload = one (read_parallelism_p, implementation_seed) cell among "
+                f"{len(WIDTHS_P)} widths × {len(IMPLEMENTATION_SEEDS)} seeds = "
+                f"{len(WIDTHS_P) * len(IMPLEMENTATION_SEEDS)} cells. "
+                f"Evaluable workloads have a measured $DF_{{max}}$ oracle among surviving families "
+                f"(up to {len(SELECT_FAMILIES)} scoring families after exclusions). "
+                "Pooled rate = n_agree / n_evaluable_workloads."
+            ),
+            "grid_widths_p": list(WIDTHS_P),
+            "grid_implementation_seeds": list(IMPLEMENTATION_SEEDS),
+            "scoring_families": list(SELECT_FAMILIES),
+            "n_workload_cells": len(WIDTHS_P) * len(IMPLEMENTATION_SEEDS),
+            "n_scoring_families": len(SELECT_FAMILIES),
             "by_predicted_family": per_family_winner,
             "workloads": winner_rows,
         },
@@ -528,14 +654,17 @@ def evaluate_prospective_v1(
 
 def render_markdown(report: dict[str, Any]) -> str:
     mae = report.get("pooled_holdout_mae") or {}
-    lut_ci = (report.get("bootstrap_ci") or {}).get("slice_lutx_mae") or {}
-    fmax_ci = (report.get("bootstrap_ci") or {}).get("routed_fmax_mhz_mae") or {}
+    bci = report.get("bootstrap_ci") or {}
+    lut_ci = bci.get("slice_lutx_mae") or {}
+    fmax_ci = bci.get("routed_fmax_mhz_mae") or {}
     reg = report.get("mapper_calibrated_bounded_regret") or {}
     win = report.get("winner_agreement") or {}
 
     lines = [
         "# Track C prospective_v1 phase-2 score",
         "",
+        f"- {report.get('evidence_label', 'observed=measured_eda; predicted=frozen seal')}",
+        f"- Receipt source: `{report.get('receipt_source', 'sealed/prospective_v1/seed*/')}`",
         f"- Bundle `prospective_bundle_sha256`: `{report.get('prospective_bundle_sha256')}`",
         f"- Anchor commit prefix: `{report.get('freeze_anchor_commit_prefix')}`",
         f"- Cohort receipts: **{report.get('cohort_receipt_count')}** "
@@ -548,9 +677,10 @@ def render_markdown(report: dict[str, Any]) -> str:
         "## Pooled MAE (primary)",
         "",
         f"- LUT `slice_lutx` MAE: **{mae.get('slice_lutx_mae')}** "
-        f"(95% bootstrap CI [{lut_ci.get('ci95_low')}, {lut_ci.get('ci95_high')}])",
+        f"(95% clustered bootstrap CI [{lut_ci.get('ci95_low')}, {lut_ci.get('ci95_high')}]; "
+        f"clusters **{lut_ci.get('n_clusters', '—')}** workloads)",
         f"- Routed fmax MAE (MHz): **{mae.get('routed_fmax_mhz_mae')}** "
-        f"(95% bootstrap CI [{fmax_ci.get('ci95_low')}, {fmax_ci.get('ci95_high')}])",
+        f"(95% clustered bootstrap CI [{fmax_ci.get('ci95_low')}, {fmax_ci.get('ci95_high')}])",
         "",
         "## Per-family MAE",
         "",
@@ -568,8 +698,10 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "## Winner agreement (predicted vs measured $DF_{\\max}$ oracle)",
             "",
-            f"- Pooled agreement: **{win.get('pooled_rate')}** "
-            f"over **{win.get('n_evaluable_workloads')}** workloads",
+            f"- Pooled agreement: **{win.get('n_agree')}** / **{win.get('n_evaluable_workloads')}** "
+            f"(**{win.get('pooled_rate')}**; grid **{win.get('n_workload_cells')}** cells = "
+            f"**{len(win.get('grid_widths_p') or [])}** widths × **{len(win.get('grid_implementation_seeds') or [])}** seeds, "
+            f"up to **{win.get('n_scoring_families')}** families per workload)",
             "",
             "| Predicted winner family | n | agree | rate |",
             "|-------------------------|--:|------:|-----:|",
@@ -608,12 +740,21 @@ def run_score(
     prereg_dir: Path | None = None,
     out_json: Path | None = None,
     out_md: Path | None = None,
+    sealed_cohort_dir: Path | None = None,
 ) -> dict[str, Any]:
     manifest, production, mapper = load_frozen_artifacts(prereg_dir)
-    receipts = load_prospective_receipts(results_dir)
+    sealed_info: dict[str, Any] | None = None
+    if results_dir is None:
+        sealed_info = verify_sealed_cohort(sealed_cohort_dir)
+    receipts = load_prospective_receipts(results_dir, sealed_cohort_dir=sealed_cohort_dir)
     report = evaluate_prospective_v1(
         receipts, manifest=manifest, production=production, mapper=mapper
     )
+    if sealed_info:
+        report["sealed_cohort"] = sealed_info
+        report["receipt_source"] = sealed_info.get("cohort_dir")
+    elif results_dir is not None:
+        report["receipt_source"] = str(results_dir)
     jpath = out_json or DEFAULT_OUT_JSON
     mpath = out_md or DEFAULT_OUT_MD
     jpath.parent.mkdir(parents=True, exist_ok=True)
