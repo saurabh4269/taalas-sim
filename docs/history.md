@@ -908,3 +908,7 @@ Continued on critical-path RC **2350e89**: experimented with **2-entry rsp fifo 
 ## 2026-12-31 — WP02 L-167 closed on lutram/bram (PR **#147**, `cursor/fccm-matched-v2-wp02`)
 
 **Simulated:** `matched_weight_unit_p` — **2-entry packed `rsp_beat_t` fifo**, **`rsp_hold`** drives `rsp_*` until handshake; **`pending_mac_beat`** absorbs MAC completions when fifo is full; **`advance`** allows drain when `rsp_hold_valid&&rsp_ready` even under MAC push pressure. WP05 `continuous_stress_harness.cpp` tick matches cosim **BEAT** (eval low, eval high); `continuous_req_stress_tb.sv` scores on **`negedge clk`**. **`continuous_req_stress`**: lutram+bram **16** matrix cells × seeds **41/7/99** → **0** errors, **`lost_rsp_pulse=0`**. `test_full_matrix.py` hard-gates continuous stress on lutram/bram. INIT-P/S/LOGIC: pass with `rsp_ready=1`; random `rsp_ready` payload mismatches (**open**, not handshake). **Measured EDA:** `run_synth_matrix.py` **not run** on cloud VM (no Yosys). See ADR-125, `docs/matched_v2/wp02.md`.
+
+## 2027-01-01 — WP02 generated ROM stalls and response latency
+
+Reproduced the L-167 payload failure at `8095c4c`. Applied [ADR-126](decisions.md) locally and verified the cause by disabling replay alone in a temporary copy. The pre-edge stress harness and scoreboards were unchanged. [Simulation results and open qualification failures](fpga-flow.md#wp02-stall-replay-2027-01-01) cover the original RTL, patched RTL and control. Synthesis remains unverified for this patch.

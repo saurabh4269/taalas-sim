@@ -214,3 +214,20 @@ Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 
 Cloud VM: `yosys -p 'read_verilog -sv fpga/rtl/{uart_phy,taalas_counters,taalas_protocol_v2}.sv; hierarchy -check -top taalas_protocol_v2'` — exit **0**, wall ~120 s, Yosys **0.33** (`yosys -V`). Box Yosys **0.72** re-check via `fpga/yosys/check_nexys_elab.sh` remains **unverified** this pass. Evidence label: **simulated** (parse/elab only, not P&R).
+
+## WP02 stall replay (2027-01-01)
+
+Local RTL on `8095c4c`, ADR-126. **Simulated** with Verilator 5.032 and Icarus 12.0. The matrix spans T16 and PR16, P8/16/32/64, LUTRAM, BRAM, INIT-P, INIT-S and LOGIC. Wall time and peak RSS are GNU time values for each driver including its children. RSS is the largest reported process peak, not a sum across workers. Local log stems are `codexwp02_<run>`.
+
+| Run | Configuration and result | Wall (s) | Peak RSS (KiB) |
+|---|---|---:|---:|
+| baseline | Original T16 P8 seed 41, 128 accepted and drained per family. LUTRAM and BRAM had 0 errors, each generated reader had 119. INIT-P LAT 7. | 15.59 | 270668 |
+| control | Patched T16 P8 seed 41 with replay alone removed in a temporary copy. INIT-P, INIT-S and LOGIC each returned to 119 errors. | 4.69 | 236952 |
+| stress | Direct `continuous_req_stress.run_one`, 40 cells × SEED 41/7/99. Each binary also reran with matching `+verilator+seed+`. All 240 runs had 128 accepted, 128 drained, 0 errors and no lost pulse. | 158.85 | 302744 |
+| cosims | WP01 exhaustive legal words and LAT probes on all 40 cells passed, 6 cycles throughout. Separate T16 P8 INIT-P stall suite failed on both revisions with `PYTHONHASHSEED=0` (699 original, 269 patched scoreboard mismatches, 0 hold failures each). See L-171. | 46.59 | 291052 |
+| extra | Local Icarus pre-edge monitor, 5,000 cycles per T16 P8 family plus LUTRAM depth 1500. All six passed full response, bubble, stall, II and reset checks. Each accepted 2,311, drained 2,295 and flushed 16 on reset. The last case included 959 illegal requests. | 2.50 | 21604 |
+| acceptance | `test_matched_acceptance.py` passed 4/4. | 33.31 | 301976 |
+| addr | `test_addr_domain.py` passed 2/3 on each revision. Word 999 contains 0x0bb5 and triggers fatal. See L-172. | 2.25 | 151080 |
+| check | Derived source check, 20/20 T16 and PR16 generated fileset pairs match after normalizing INIT literals and cell directory paths. Distinct hex payloads confirmed. | 0.15 | 34448 |
+
+The Python full-matrix runner gates continuous stress only for LUTRAM and BRAM. Invoke the stress function directly for the other families. The full runner is unqualified. Post-synthesis topology, area and timing are **unverified**. The OOC generator ties ready high, so the stall logic also needs a dynamic-ready top for implementation checks.
