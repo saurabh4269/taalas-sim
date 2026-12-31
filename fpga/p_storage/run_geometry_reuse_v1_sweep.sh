@@ -49,9 +49,20 @@ if ! command -v yosys >/dev/null 2>&1; then
   exit 127
 fi
 
+# Historical-series driver (halted for corrected prospective). Corrected target EDA uses
+# matched_v2 prospective runner after predictions seal (WP10).
+if [ "${GEOMETRY_REUSE_HISTORICAL_EDA:-0}" != 1 ]; then
+  echo "geometry_reuse_v1 historical target EDA is halted (WP10)." >&2
+  echo "Corrected series requires:" >&2
+  echo "  1) results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json" >&2
+  echo "  2) geometry_reuse_corrected_v1_predictions.json after corrected-source receipts" >&2
+  echo "  3) orchestrator release before target jobs." >&2
+  echo "Set GEOMETRY_REUSE_HISTORICAL_EDA=1 only for the distinct historical-architecture series." >&2
+  exit 3
+fi
 PREREG="$ROOT/preregistered/geometry_reuse_v1.json"
 if [ ! -f "$PREREG" ]; then
-  echo "missing preregistration $PREREG (commit before EDA)" >&2
+  echo "missing historical preregistration $PREREG" >&2
   exit 2
 fi
 

@@ -208,13 +208,13 @@ def score_holdout(root: Path, prereg: dict[str, Any]) -> dict[str, Any]:
                 row_out["observed_routed_fmax_mhz"] = res.get("routed_fmax_mhz")
                 outcomes.append(row_out)
 
-    non_logic_total = counts["non_logic_pass"] + counts["non_logic_fail"]
-    logic_total = counts["logic_pass"] + counts["logic_fail"]
     overall = (
-        counts["non_logic_fail"] == 0
+        counts["missing_receipt"] == 0
+        and counts["ineligible"] == 0
+        and counts["missing_prediction"] == 0
+        and counts["non_logic_fail"] == 0
         and counts["logic_fail"] == 0
-        and non_logic_total == 12 * len(IMPLEMENTATION_SEEDS)
-        and logic_total == len(IMPLEMENTATION_SEEDS) * len(WIDTHS_P)
+        and counts["eligible"] == counts["planned"]
     )
     return {
         "schema": "geometry-reuse-v1-score",

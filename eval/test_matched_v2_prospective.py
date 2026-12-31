@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROTO = ROOT / "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json"
+
+
+class MatchedV2ProspectiveTests(unittest.TestCase):
+    def test_corrected_protocol_has_no_predictions(self) -> None:
+        from eval.matched_v2.prospective.geometry_reuse_protocol import write_corrected_protocol
+
+        write_corrected_protocol(PROTO)
+        doc = json.loads(PROTO.read_text())
+        self.assertEqual(doc["phase"], "protocol")
+        self.assertFalse(doc["predictions_policy"]["included_in_this_file"])
+        self.assertNotIn("prediction_rows", doc)
+        self.assertEqual(doc["implementation_grid"]["widths_p"], [8, 64])
+        self.assertEqual(doc["implementation_grid"]["planned_attempts"], 30)
+
+    def test_build_predictions_seal_refuses_without_source(self) -> None:
+        from eval.matched_v2.prospective import build_predictions_seal as bps
+
+        with self.assertRaises(SystemExit):
+            bps.build_predictions_document(ROOT, json.loads(PROTO.read_text()))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -81,6 +81,14 @@
       "functional_streaming_equivalence"
     ]
   },
+  "analysis_script": "eval/score_geometry_reuse_v1.py",
+  "analysis_script_sha256": "2cca9aa4fcc1a60af2df8517ec67cf673b576aa3b84598c16fe3e108bb4fbc58",
+  "sealed_output": "sealed/geometry_reuse_v1/seed7/",
+  "architecture_generation": "historical_aligned_pre_v2",
+  "phase": "historical_combined",
+  "target_eda_status": "halted_use_corrected_series_for_prospective",
+  "successor_protocol": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "release_sequence_note": "Corrected campaign uses two-stage protocol then predictions seal per WP10; this bundle used historical t16_clean_v1 references and is not valid for corrected scoring.",
   "predictions": {
     "prediction_rows": [
       {
@@ -757,7 +765,5 @@
       }
     ]
   },
-  "analysis_script": "eval/score_geometry_reuse_v1.py",
-  "analysis_script_sha256": "2cca9aa4fcc1a60af2df8517ec67cf673b576aa3b84598c16fe3e108bb4fbc58",
-  "sealed_output": "sealed/geometry_reuse_v1/seed7/"
+  "deprecated_as_combined": true
 }

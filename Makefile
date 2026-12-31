@@ -46,6 +46,15 @@ geometry-reuse-v1-prereg:
 geometry-reuse-v1-score:
 	PYTHONPATH=. python3 eval/score_geometry_reuse_v1.py
 
+geometry-reuse-corrected-protocol:
+	PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py --write-protocol
+
+geometry-reuse-corrected-predictions:
+	PYTHONPATH=. python3 eval/matched_v2/prospective/build_predictions_seal.py
+
+geometry-reuse-corrected-score:
+	PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py
+
 # FCCM double-blind export (local artifact only; see tools/make_anon_export.sh).
 anon-export:
 	bash tools/make_anon_export.sh
