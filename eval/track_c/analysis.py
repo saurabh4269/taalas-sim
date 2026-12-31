@@ -171,16 +171,25 @@ def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[st
     return out
 
 
-def load_multi_image_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
+def load_multi_image_calibration_pool(
+    directory: Path | None = None,
+    *,
+    enforce_frozen_production_pool: bool | None = None,
+) -> list[dict[str, Any]]:
     """T2 calibration rows plus T16 calibration-width rows for size-aware ridge fit.
 
-    Membership frozen at ce734aa: 49 T2 + 15 T16 (seed 7 × WIDTHS_CALIBRATION). Assertions
-    fail if results/ adds receipts that would change the production fit pool.
+    Membership frozen at ce734aa: 49 T2 + 15 T16 (seed 7 × WIDTHS_CALIBRATION). On the
+    committed ``results/`` tree, assertions fail if new receipts would change the fit pool.
+    Synthetic/test directories skip enforcement unless explicitly requested.
     """
+    base = (directory or RESULTS).resolve()
+    if enforce_frozen_production_pool is None:
+        enforce_frozen_production_pool = base == RESULTS.resolve()
     t2 = load_calibration_pool(directory)
     t16 = load_t16_calibration_fit_rows(directory)
     rows = t2 + t16
-    assert_frozen_production_calibration_pool(rows)
+    if enforce_frozen_production_pool:
+        assert_frozen_production_calibration_pool(rows)
     return rows
 
 

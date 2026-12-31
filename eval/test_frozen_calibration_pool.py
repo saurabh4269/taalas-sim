@@ -36,6 +36,8 @@ def test_extra_t16_p64_replication_receipt_does_not_change_pool(tmp_path: Path) 
     doc.setdefault("seed", {})["implementation"] = 99
     fake.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
-    rows_after = load_multi_image_calibration_pool(tmp_path)
+    rows_after = load_multi_image_calibration_pool(
+        tmp_path, enforce_frozen_production_pool=True
+    )
     assert len(rows_after) == 64
     assert multi_image_calibration_pool_bytes_sha256(rows_after) == baseline_hash
