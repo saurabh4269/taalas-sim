@@ -17,6 +17,10 @@ if str(ROOT) not in sys.path:
 
 from fpga.matched_v2.generator.emit_cell import emit_one_cell  # noqa: E402
 from fpga.parse_xilinx_stat import load_cells  # noqa: E402
+from fpga.matched_v2.sim.analyze_synth_netlist import (  # noqa: E402
+    analyze_cell_dir,
+    compare_init_s_topology,
+)
 
 GEN = ROOT / "fpga" / "matched_v2" / "generator"
 OUT_ROOT = ROOT / "results" / "matched_v2" / "synth"
@@ -94,6 +98,10 @@ def run_one(*, image: str, p: int, family: str, yosys: str) -> dict:
         env={**os.environ, "PYTHONPATH": str(ROOT)},
     )
     cells = _summarize(cell)
+    meta = json.loads((cell / "cell_meta.json").read_text())
+    lut_breakdown = analyze_cell_dir(
+        cell, family=family, p=p, n_trits=int(meta["n_trits"])
+    )
     return {
         "image": image,
         "p": p,
@@ -101,6 +109,7 @@ def run_one(*, image: str, p: int, family: str, yosys: str) -> dict:
         "cell_dir": str(cell.relative_to(ROOT)),
         "cells": cells,
         "rollup": _roll(cells),
+        "lut_breakdown": lut_breakdown,
         "label": "measured_eda",
     }
 
@@ -111,7 +120,25 @@ def main() -> int:
     rows: list[dict] = []
     if RESULTS.is_file():
         rows = json.loads(RESULTS.read_text())
-    done = {(r["image"], r["p"], r["family"]) for r in rows}
+    done = {
+        (r["image"], r["p"], r["family"])
+        for r in rows
+        if "lut_breakdown" in r and "rollup" in r and "error" not in r
+    }
+    # Backfill lut_breakdown on existing synth rows without re-synthesizing.
+    for r in rows:
+        if "lut_breakdown" in r or "error" in r or "cell_dir" not in r:
+            continue
+        cell = ROOT / r["cell_dir"]
+        if not (cell / "cell_meta.json").is_file():
+            continue
+        meta = json.loads((cell / "cell_meta.json").read_text())
+        try:
+            r["lut_breakdown"] = analyze_cell_dir(
+                cell, family=r["family"], p=int(r["p"]), n_trits=int(meta["n_trits"])
+            )
+        except FileNotFoundError:
+            continue
     for image in IMAGES:
         for p in P_VALUES:
             for family in FAMILIES:
@@ -144,6 +171,11 @@ def main() -> int:
                         f"t16={a['rollup'].get(metric)} pr16={b['rollup'].get(metric)}",
                         file=sys.stderr,
                     )
+    topo = {}
+    for p in P_VALUES:
+        topo.update(compare_init_s_topology(rows, p=p))
+    summary_path = OUT_ROOT / "synth_topology_summary.json"
+    summary_path.write_text(json.dumps(topo, indent=2) + "\n")
     return 0
 
 

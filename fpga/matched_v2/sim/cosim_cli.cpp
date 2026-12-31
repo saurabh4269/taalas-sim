@@ -19,6 +19,26 @@ static void tick(int rsp_ready) {
     top->eval();
 }
 
+static void trits_string(std::string* out);
+
+static void rsp_fields(std::string* trhex, uint32_t* op0) {
+    trits_string(trhex);
+    *op0 = top->rsp_partial_op[0];
+}
+
+static int snapshots_match(const std::string& a_tr, uint32_t a_op, int a_tag, int a_err, int a_fatal,
+                           int a_first, int a_last) {
+    std::string tr;
+    uint32_t op0;
+    rsp_fields(&tr, &op0);
+    if (top->rsp_valid == 0) return 0;
+    if (tr != a_tr || op0 != a_op || (int)top->rsp_tag != a_tag || (int)top->rsp_error != a_err
+        || (int)top->fatal_error != a_fatal || (int)top->rsp_first != a_first
+        || (int)top->rsp_last != a_last)
+        return 0;
+    return 1;
+}
+
 static void do_reset() {
     top->rst_n = 0;
     top->req_valid = 0;
@@ -124,6 +144,46 @@ int main(int argc, char** argv) {
         } else if (!strcmp(cmd, "PEEK")) {
             printf("STATE %d %d %d %d\n", top->req_ready, top->rsp_valid,
                    top->rsp_error, top->fatal_error);
+        } else if (!strcmp(cmd, "SNAP")) {
+            std::string trhex;
+            uint32_t op0;
+            rsp_fields(&trhex, &op0);
+            printf("SNAP %d %d %d %d %d %d %s %u\n", (int)top->rsp_valid, (int)top->rsp_tag,
+                   (int)top->rsp_error, (int)top->fatal_error, (int)top->rsp_first,
+                   (int)top->rsp_last, trhex.c_str(), op0);
+        } else if (!strcmp(cmd, "POLLSTALL")) {
+            int mx = 48, hold = 8;
+            sscanf(line, "POLLSTALL %d %d", &mx, &hold);
+            int saw = 0, cyc = 0;
+            for (int i = 0; i < mx; i++) {
+                tick(1);
+                cyc++;
+                if (top->rsp_valid) {
+                    saw = 1;
+                    std::string trhex;
+                    uint32_t op0;
+                    rsp_fields(&trhex, &op0);
+                    int tag = (int)top->rsp_tag;
+                    int err = (int)top->rsp_error;
+                    int fatal = (int)top->fatal_error;
+                    int first = (int)top->rsp_first;
+                    int last = (int)top->rsp_last;
+                    int hold_ok = 1;
+                    for (int h = 0; h < hold; h++) {
+                        tick(0);
+                        if (!snapshots_match(trhex, op0, tag, err, fatal, first, last)) {
+                            hold_ok = 0;
+                            break;
+                        }
+                    }
+                    printf("RSP 1 %d %d %d %s %u %d %d %d\n", tag, err, fatal, trhex.c_str(), op0,
+                           cyc, first, last);
+                    printf("HOLD %d\n", hold_ok);
+                    tick(1);
+                    break;
+                }
+            }
+            if (!saw) printf("RSP 0 0 0 0 0 %d\n", cyc);
         } else if (!strcmp(cmd, "QUIT")) {
             break;
         }

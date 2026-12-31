@@ -57,7 +57,12 @@ class TestFullMatrix(unittest.TestCase):
 
     def _run_one(self, image: str, p: int, family: str) -> None:
         for row in self.__class__.rows:
-            if row.get("image") == image and row.get("p") == p and row.get("family") == family:
+            if (
+                row.get("image") == image
+                and row.get("p") == p
+                and row.get("family") == family
+                and row.get("stall_qualification") == "pass"
+            ):
                 return
         cell = _cell(image, p, family)
         ex = subprocess.run(
@@ -99,6 +104,27 @@ class TestFullMatrix(unittest.TestCase):
         )
         self.assertEqual(sc.returncode, 0, msg=sc.stdout + sc.stderr)
 
+        stall = subprocess.run(
+            [
+                sys.executable,
+                str(ORACLE_COSIM),
+                "--exe",
+                str(exe),
+                "--cell-dir",
+                str(cell),
+                "--image",
+                image,
+                "--p",
+                str(p),
+                "--stall-suite",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        self.assertEqual(stall.returncode, 0, msg=stall.stdout + stall.stderr)
+
         lat = subprocess.run(
             [
                 sys.executable,
@@ -125,6 +151,17 @@ class TestFullMatrix(unittest.TestCase):
             msg=f"unequal latency across probe words: {lats}",
         )
 
+        for i, row in enumerate(self.__class__.rows):
+            if row.get("image") == image and row.get("p") == p and row.get("family") == family:
+                self.__class__.rows[i] = {
+                    **row,
+                    "exhaustive_words": "pass",
+                    "scoreboard_exhaustive": "pass",
+                    "stall_qualification": "pass",
+                    "latency_cycles": lats,
+                    "label": "simulated",
+                }
+                return
         self.__class__.rows.append(
             {
                 "image": image,
@@ -132,6 +169,7 @@ class TestFullMatrix(unittest.TestCase):
                 "family": family,
                 "exhaustive_words": "pass",
                 "scoreboard_exhaustive": "pass",
+                "stall_qualification": "pass",
                 "latency_cycles": lats,
                 "label": "simulated",
             }

@@ -66,6 +66,7 @@ synth_xilinx -top {top} -family xc7 -run finalize:"""
 hierarchy -check -top {top}
 {synth_body}
 write_verilog synth.v
+write_json netlist.json
 stat
 """
     out_ys.write_text(script)
