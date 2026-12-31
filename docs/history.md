@@ -775,6 +775,10 @@ CI `verify_prospective_v1` replay vs committed production JSON: `('PR16', 64, 'd
 
 Merged **`origin/main`** into `cursor/evaluation-membership-freeze-8b6c`; resolved docs + `eval/bootstrap_track_c.py` / `eval/score_prospective_v1.py` (union ADR-118 sidecar/sensitivity with ADR-119 width-cluster bootstrap and generated JSON path stripping). **Simulated:** `eval/test_track_c.py`, `eval/track_c/verify_prospective_v1.py`, frozen calibration pool hash assert.
 
+## 2026-12-31 — PR **#128** anon page trim (10-page gate)
+
+Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related_work.tex` after ADR-119 prose expansion (CI reported 11 pages).
+
 ## 2026-12-31 — PR **#128** tournament snapshot (no pipeline git)
 
 `paper/track_c/preregistered/tournament_holdout_41811b1_snapshot.json` pins **73** holdout rows (+ sha256) at commit **41811b1**; `tournament_accounting.py` reads snapshot only (fixes shallow-clone / anon-mirror `make track-c-pipeline` failures). **paper.yml** also runs on `cursor/**` push (same path filters) when PR `pull_request` events are delayed. **Simulated:** `eval/test_track_c.py` (`test_tournament_holdout_accounting_snapshot`), local `make track-c-pipeline`.
