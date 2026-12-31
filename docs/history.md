@@ -612,6 +612,10 @@ After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze J
 
 Cloud agent merged `origin/main` **`90bc9c7`** (ADR-101 T32 unseal/replay) into `cursor/nexys-fallback-board-evidence-99fd`; union `docs/status.md` last-updated line. BRAM checker nextpnr left running on VM. **Simulated:** `eval/test_nexys_fallback.py`.
 
+## 2026-12-30 — T16 P=64 INIT-S vs BRAM ten-seed paired replication (ADR-115)
+
+Cloud agent on `cursor/t16-p64-paired-replication-549b`: Codex review §4 experiment **#2** — matched **INIT-S** vs **BRAM** at T16 `b0_q` 128×128, **P=64**, `t16_clean_v1`, ten implementation seeds (ADR-097 set). `fpga/cloud_nexys_toolchain_install.sh` + `run_t16_p64_init_s_bram_seed10.sh` (`PARALLEL_JOBS=2`); **18** new receipts + seed **7** pair unchanged (`858d7fd5…` digest). **Measured_eda:** paired nextpnr-timed $f_{\max}$ median Δ **+2.55** MHz; INIT-S wins **5/10**; Wilcoxon **p≈0.96**; bootstrap 95% CI **[−17.76, +16.34]** MHz — seed-**7** **+36.1** MHz advantage **not** replicated. **Simulated:** `eval/test_t16_p64_paired_replication.py`. L-155 (joblist `sort -u -k3` dropped BRAM jobs on first pass).
+
 ## 2026-12-30 — Codex review tournament + balanced model (ADR-102, `main` **13a2097** / PR **#104**)
 
 Cloud agent on `cursor/codex-review-actions-5-6-09de`: implemented codex_fullreview actions **#5–#6** — tournament matched seeds **7/13/29**, bounded-loss denominator repair (missing/infeasible/abstain → loss **1.0**), expanded policy accounting in TeX tables; ridge equation text matches implementation; **57**-row balanced-seed fit with fold-local inner-CV (`balanced_model_sensitivity.json`) beside unchanged historical **64**-row production model and **ad7e0db** T32 freeze. **Measured_eda** tournament baseline: mapper/`always_bram` median bounded loss and regret **0.0** (was **7.4%** finite regret at 225 MHz under all-seed min-fmax). Balanced T2 blind MAE **333.8** / **13.07** MHz vs historical **324.9** / **13.53**; T32 post-hoc diagnostic **1109.4** / **26.34** MHz vs freeze replay **1304.6** / **28.85**. **Simulated:** `eval/test_track_c.py` (14 cases), `make track-c-pipeline`, `lint_paper_numbers.py`, `lint_track_c_manifest.py`.
@@ -724,3 +728,7 @@ Cloud agent on `cursor/codex-integrity-a1-a5-28e1`: merged **`origin/main`** aft
 ## 2026-12-31 — #106 anon page gate + ADR-109 LOO protocol cite
 
 Reverted `tools/check_track_c_anon_pdf.sh` **`TRACK_C_MAX_PAGES` default to 10** (copy trim on **#115**; **#124** owns further script edits). **ADR-109** documents LOO `t16_blind` seed-7 filter against frozen `paper/track_c/main.tex` **§`sec:t16-blind`** (T16 blind grid at implementation seed **7**, **25**-row `train_t2_test_t16` fold).
+
+## 2026-12-31 — PR **#128** frozen **64**-row calibration pool (ADR-115 isolation)
+
+Merged ADR-115 T16 P64 paired replication into **#128**; fixed `load_t16_calibration_fit_rows` to P∈{8,32,64} and implementation seed **7** only (ADR-115 P64 ten-seed files no longer enter production fit). **`eval/track_c/calibration_pool.py`** pins bytes hash **`c3e7ef55…`**; **`evaluation_membership.json`** asserts on build; **`pipeline.py`** fits via **`load_membership_docs("multi_image_calibration")`**. Before: **82** rows after P64 merge; after: **64** rows, hash matches T32 freeze gate. **Simulated:** `eval/test_track_c.py` (incl. `test_frozen_calibration_pool_hash`).

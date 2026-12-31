@@ -10,7 +10,10 @@ from typing import Any
 from eval.experiment_integrity import apply_integrity_fields, fit_eligibility
 from eval.receipts import SCHEMA_V2, load_receipt
 from eval.track_c.matrix import frozen_matrix
-from eval.s0_matrix import WIDTHS_CALIBRATION
+from eval.track_c.calibration_pool import (
+    T16_CALIBRATION_IMPLEMENTATION_SEED,
+    T16_CALIBRATION_WIDTHS,
+)
 from eval.track_c.receipt_gate import (
     blind_validation_eligible,
     calibration_fit_eligible,
@@ -106,7 +109,11 @@ def discover_track_c_receipts(directory: Path | None = None) -> list[dict[str, A
 
 
 def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[str, Any]]:
-    """T16 t16_clean_v1 at S0 calibration widths (P∈8,32,64), including holdout_size stamp."""
+    """T16 t16_clean_v1 calibration widths P∈{8,32,64}, implementation seed 7 only.
+
+    Excludes holdout replication corners (e.g. P=64 seeds 1–29 from ADR-115) that share
+    the results/ filename glob but are not production-fit rows.
+    """
     base = directory or RESULTS
     out: list[dict[str, Any]] = []
     for path in _iter_receipt_paths(base):
@@ -118,8 +125,11 @@ def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[st
             continue
         if not is_t16_clean_v1(doc):
             continue
+        impl = int((doc.get("seed") or {}).get("implementation") or 0)
+        if impl != T16_CALIBRATION_IMPLEMENTATION_SEED:
+            continue
         p = int(doc.get("read_parallelism_p") or 0)
-        if p not in WIDTHS_CALIBRATION:
+        if p not in T16_CALIBRATION_WIDTHS:
             continue
         if str(doc.get("storage_style") or "").lower() == "free":
             continue
@@ -128,14 +138,14 @@ def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[st
             continue
         doc["_path"] = str(path)
         out.append(doc)
-    return out
+    return sorted(out, key=lambda r: str(r.get("_path") or ""))
 
 
 def load_multi_image_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
     """T2 calibration rows plus T16 calibration-width rows for size-aware ridge fit."""
     t2 = load_calibration_pool(directory)
     t16 = load_t16_calibration_fit_rows(directory)
-    return t2 + t16
+    return sorted(t2 + t16, key=lambda r: str(r.get("_path") or ""))
 
 
 def load_balanced_multi_image_calibration_pool(
@@ -279,6 +289,55 @@ def load_t32_all_sealed_receipts() -> list[dict[str, Any]]:
         doc["_path"] = str(path)
         out.append(doc)
     return out
+
+
+def load_tournament_scorer_receipts(directory: Path | None = None) -> list[dict[str, Any]]:
+    """Holdout receipts actually passed to tournament scoring (results + sealed T32)."""
+    from eval.track_c.tournament import load_tournament_holdout_pool
+
+    base = directory or RESULTS
+    return load_tournament_holdout_pool(base) + load_t32_holdout_pool(base)
+
+
+def load_t32_sealed_nonfree_routed() -> list[dict[str, Any]]:
+    """All sealed T32 non-FREE receipts with route_completed (includes timing_miss)."""
+    out: list[dict[str, Any]] = []
+    for doc in load_t32_all_sealed_receipts():
+        if str(doc.get("storage_style") or "").lower() == "free":
+            continue
+        if not doc.get("route_completed"):
+            continue
+        out.append(doc)
+    return out
+
+
+def count_t2_executed_calibration_timing_misses(directory: Path | None = None) -> list[dict[str, Any]]:
+    """T2 t2_clean_v1 timing_miss on executed calibration grid P∈{8,32,64}, seeds 7/13/29 (before fit gate)."""
+    from eval.s0_matrix import WIDTHS_CALIBRATION as _W  # noqa: F401 — legacy import guard
+
+    executed_widths = (8, 32, 64)
+    allowed = {7, 13, 29}
+    base = directory or RESULTS
+    misses: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if not is_t2_clean_v1(doc):
+            continue
+        if str(doc.get("partition") or "") != "calibration":
+            continue
+        p = int(doc.get("read_parallelism_p") or 0)
+        if p not in executed_widths:
+            continue
+        impl = int((doc.get("seed") or {}).get("implementation") or 0)
+        if impl not in allowed:
+            continue
+        if doc.get("route_completed") and doc.get("timing_met") is False:
+            doc["_path"] = str(path)
+            misses.append(doc)
+    return misses
 
 
 def load_t32_holdout_pool(directory: Path | None = None) -> list[dict[str, Any]]:

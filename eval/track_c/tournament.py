@@ -141,7 +141,7 @@ def _cohort_clean_v1(receipt: dict[str, Any]) -> bool:
 def _tournament_seed_ok(receipt: dict[str, Any]) -> bool:
     image = str(receipt.get("image_id") or "").upper()
     impl = int((receipt.get("seed") or {}).get("implementation") or 0)
-    if image in ("T2", "T32"):
+    if image in ("T2", "T16", "T32"):
         return impl in TOURNAMENT_MATCHED_SEEDS
     return True
 

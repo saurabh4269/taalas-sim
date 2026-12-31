@@ -92,7 +92,9 @@ def run_all(
     membership_path = write_evaluation_membership(
         results_dir=results_dir, out_path=out_dir / "evaluation_membership.json"
     )
-    cal = load_multi_image_calibration_pool(results_dir)
+    cal = load_membership_docs(
+        "multi_image_calibration", results_dir, manifest_path=membership_path
+    )
     cal_balanced = load_balanced_multi_image_calibration_pool(results_dir)
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
