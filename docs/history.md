@@ -759,6 +759,10 @@ Removed `\cite{}` from the abstract (tool-flow § keeps Yosys/nextpnr, openXC7, 
 
 Trimmed `main.tex` / related work / mechanism (artifact pointers for tournament populations, LOGIC sensitivity, decomposition tables). Merged **#124**-style `tools/check_track_c_anon_pdf_body.py` + aux `\label{lastbodypage}` before `\bibliography`; `paper.yml` sets `TRACK_C_ENFORCE_BODY_PAGES=1`. **Simulated:** anon PDF **8** pages total, `body=7` (limit 8), `lint_paper_numbers.py`, `TRACK_C_ENFORCE_BODY_PAGES=1` check script.
 
+## 2026-12-31 — Codex review 2026-12-31b prose pass (PR **#115**)
+
+Addressed N7/N8 prose on `paper/track_c/main.tex`: authoritative `table_evaluation_membership.tex` from `evaluation_membership.json`; corrected multi-image fit membership (15 T16 cal-width rows via `receipt_gate.py`); PR16 prospective vs retrospective; T32 replay tolerance; INIT-S/TLMAC wording; mapper reservation ties vs LUTRAM; removed unsupported T16 P64 ten-seed replication and INIT-leaf/MAE overclaim; anon threats empty-parens fix. Draft reframe abstract in `paper/track_c/drafts/abstract_contributions_reframe_2026-12-31.md` (not applied). **Verified:** `lint_paper_numbers.py`, anon `body=7`.
+
 ## 2026-12-31 — ADR-119 numbers from `#128` into Track C manuscript (PR **#115**)
 
 Merged `origin/cursor/evaluation-membership-freeze-8b6c` (**#128**); fixed `eval/track_c/pipeline.py` (`t16_hold_s7` / `t16_loo_blind_report`). Filled `\todo{}` in `paper/track_c/main.tex` from `paper/track_c/generated/*`: LOO primary **25**-row seed-7 T2→T16 **39.42** MHz / **1315.9** LUT, secondary **43**-row all-seed **32.11** MHz / **974.9** LUT + clustered CI **[22.98, 40.49]** MHz; T16 diagnostic table; P16 BRAM median **207.885** MHz; PILOT7 Wilcoxon **p=0.08398**; mapper **365** RAMB36-equiv + T2 P16 **2037** LUT / **210.00** MHz; prospective clustered CIs from **#122** + INIT-inclusive sensitivity (**75** rows). Restored `table_cost_decomposition_summary.tex` in `sections/mechanism.tex`. **Verified:** `python3 eval/lint_paper_numbers.py`, `make anon`, `TRACK_C_ENFORCE_BODY_PAGES=1` (**body=7**).

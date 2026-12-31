@@ -72,7 +72,12 @@ from eval.track_c.model import (
 )
 from eval.track_c.seed_variance import write_seed_variance_outputs, write_t2_seed_variance_outputs
 from eval.track_c.seed_replication_report import build_report, default_seed10_corners
-from eval.track_c.tables import write_matched_seed_tables, write_supplemental_tables, write_tables
+from eval.track_c.tables import (
+    write_evaluation_membership_table,
+    write_matched_seed_tables,
+    write_supplemental_tables,
+    write_tables,
+)
 from eval.track_c.logic_exclusion_sensitivity import write_logic_exclusion_bundle
 from eval.track_c.tournament import run_tournament
 from eval.functional_equivalence_coverage import write_bundle as write_func_equiv_bundle
@@ -96,6 +101,11 @@ def run_all(
     cal_balanced = load_balanced_multi_image_calibration_pool(results_dir)
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
+    write_evaluation_membership_table(
+        membership_path,
+        out_dir=out_dir,
+        t2_width_holdout_n=len(blind),
+    )
     policy = load_policy_receipts(results_dir)
     mapper_census = load_t2_seed7_mapper_census_pool(results_dir)
     free_diag = load_free_diagnostic_receipts(results_dir)
