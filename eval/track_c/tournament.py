@@ -545,11 +545,14 @@ def policy_mapper_calibrated(
     frozen: dict[tuple[str, int, str], dict[str, Any]],
     ctx: dict[str, Any],
 ) -> tuple[str | None, str, dict[str, Any]]:
+    mapper_frozen: dict[tuple[str, int, str], dict[str, Any]] = (
+        ctx.get("mapper_frozen_map") or frozen
+    )
     scenario: TournamentScenario = ctx["scenario"]
     swing = float(ctx.get("seed_swing_by_p", {}).get(p, 0.0))
     feasible: list[tuple[str, float]] = []
     for fam in SELECT_FAMILIES:
-        row = frozen.get((image, p, fam))
+        row = mapper_frozen.get((image, p, fam))
         if not row:
             continue
         if predicted_feasible_scenario(row, scenario, seed_swing_mhz=swing):
@@ -557,14 +560,15 @@ def policy_mapper_calibrated(
     pool = feasible
     if not pool:
         pool = [
-            (fam, df_max_for_scenario(frozen[(image, p, fam)], scenario))
+            (fam, df_max_for_scenario(mapper_frozen[(image, p, fam)], scenario))
             for fam in SELECT_FAMILIES
-            if (image, p, fam) in frozen
+            if (image, p, fam) in mapper_frozen
         ]
     if not pool:
         return None, "missing_frozen_prediction", {}
     fam = _tie_pick(pool)
-    return fam, frozen[(image, p, fam)]["label"], frozen[(image, p, fam)]
+    pick = mapper_frozen[(image, p, fam)]
+    return fam, pick["label"], pick
 
 
 POLICIES: dict[str, PolicyFn] = {
@@ -644,6 +648,45 @@ def _best_fixed_family(policy_summary: dict[str, Any]) -> tuple[str | None, floa
     if best_policy is None:
         return None, math.inf
     return best_policy, best_median
+
+
+def frozen_map_clamp_nonneg_bram(
+    frozen_map: dict[tuple[str, int, str], dict[str, Any]],
+) -> dict[tuple[str, int, str], dict[str, Any]]:
+    """Post-hoc sensitivity: clip negative predicted RAMB36 at 0 (production freeze untouched)."""
+    out: dict[tuple[str, int, str], dict[str, Any]] = {}
+    for key, row in frozen_map.items():
+        nr = dict(row)
+        lutx = float(nr.get("slice_lutx") or 0)
+        ramb = max(0.0, float(nr.get("ramb36_equiv") or 0))
+        ffx = float(nr.get("slice_ffx") or 0)
+        nr["ramb36_equiv"] = ramb
+        nr["df_max"] = _df_max_fraction(lutx, ramb, ffx)
+        out[key] = nr
+    return out
+
+
+def _negative_bram_prediction_examples(
+    frozen_map: dict[tuple[str, int, str], dict[str, Any]],
+    *,
+    limit: int = 6,
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for (image, p, fam), row in sorted(frozen_map.items()):
+        ramb = float(row.get("ramb36_equiv") or 0)
+        if ramb >= -1e-12:
+            continue
+        rows.append(
+            {
+                "image_id": image,
+                "read_parallelism_p": p,
+                "storage_style": fam,
+                "ramb36_equiv": round(ramb, 5),
+            }
+        )
+        if len(rows) >= limit:
+            break
+    return rows
 
 
 def _mapper_vs_comparator(
@@ -749,6 +792,15 @@ def _policy_stats_for_scenario(
     return {name: _policy_stats(name) for name in POLICIES}
 
 
+def _mapper_choice_counts(workload_decisions: list[dict[str, Any]]) -> dict[str, int]:
+    counts: dict[str, int] = defaultdict(int)
+    for entry in workload_decisions:
+        choice = entry["policies"]["mapper_calibrated"].get("choice")
+        if choice:
+            counts[str(choice)] += 1
+    return dict(counts)
+
+
 def score_tournament_scenario(
     *,
     workloads: dict[str, dict[str, Any]],
@@ -757,13 +809,16 @@ def score_tournament_scenario(
     scenario: TournamentScenario,
     swing_by_p: dict[int, float],
     holdout_nonempty: bool,
+    mapper_frozen_map: dict[tuple[str, int, str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     workload_decisions: list[dict[str, Any]] = []
-    ctx = {
+    ctx: dict[str, Any] = {
         "scenario": scenario,
         "target_mhz": scenario.target_mhz,
         "seed_swing_by_p": swing_by_p,
     }
+    if mapper_frozen_map is not None:
+        ctx["mapper_frozen_map"] = mapper_frozen_map
 
     for wk, meta in sorted(workloads.items()):
         image = str(meta["image_id"])
@@ -863,6 +918,20 @@ def score_tournament_scenario(
         and bram_med is not None
         and mapper_med < bram_med - 1e-12
     )
+
+    def _comparator_block(policy_name: str) -> dict[str, Any]:
+        pol_med = policy_summary.get(policy_name, {}).get("median_bounded_loss")
+        return {
+            "median_bounded_loss": pol_med,
+            "mapper_median_bounded_loss": mapper_med,
+            "mapper_strictly_lower_median": (
+                mapper_med is not None
+                and pol_med is not None
+                and mapper_med < pol_med - 1e-12
+            ),
+            "mapper_vs": _mapper_vs_comparator(workload_decisions, policy_name),
+        }
+
     return {
         "scenario_id": scenario.scenario_id,
         "target_mhz": scenario.target_mhz,
@@ -881,6 +950,8 @@ def score_tournament_scenario(
                 "mapper_strictly_lower_median": mapper_beats_bram_median,
                 "mapper_vs": mapper_vs_bram,
             },
+            "always_lutram": _comparator_block("always_lutram"),
+            "always_init_s": _comparator_block("always_init_s"),
             "best_fixed_family": {
                 "policy": best_fixed,
                 "median_bounded_loss": best_fixed_median if best_fixed else None,
@@ -893,6 +964,7 @@ def score_tournament_scenario(
                 "mapper_vs": mapper_vs_fixed,
             },
         },
+        "mapper_choice_counts": _mapper_choice_counts(workload_decisions),
         "honesty": {
             "mapper_vs_heuristic": (
                 "mapper_calibrated demonstrates lower median bounded loss than the strongest "
@@ -1013,6 +1085,51 @@ def run_tournament(
 
     scenario_results = population_scenarios[POPULATION_RETROSPECTIVE]
 
+    clipped_frozen = frozen_map_clamp_nonneg_bram(frozen_map)
+    physical_sensitivity: dict[str, Any] = {
+        "label": "post_hoc_mapper_nonneg_bram_clamp",
+        "touches_committed_freeze": False,
+        "negative_bram_examples": _negative_bram_prediction_examples(frozen_map),
+        "populations": {},
+    }
+    for pop_name, wl in population_workloads.items():
+        pop_sens: dict[str, Any] = {}
+        for scenario in tournament_scenarios():
+            sid = scenario.scenario_id
+            baseline_doc = population_scenarios[pop_name][sid]
+            clipped_doc = score_tournament_scenario(
+                workloads=wl,
+                measured=measured,
+                frozen_map=frozen_map,
+                mapper_frozen_map=clipped_frozen,
+                scenario=scenario,
+                swing_by_p=swing_by_p,
+                holdout_nonempty=bool(holdout),
+            )
+            pop_sens[sid] = {
+                "baseline_mapper_vs_always_bram": (
+                    baseline_doc.get("comparators", {})
+                    .get("always_bram", {})
+                    .get("mapper_vs")
+                ),
+                "clipped_mapper_vs_always_bram": (
+                    clipped_doc.get("comparators", {})
+                    .get("always_bram", {})
+                    .get("mapper_vs")
+                ),
+                "baseline_mapper_vs_lutram": (
+                    baseline_doc.get("comparators", {})
+                    .get("always_lutram", {})
+                    .get("mapper_vs")
+                ),
+                "clipped_mapper_vs_lutram": (
+                    clipped_doc.get("comparators", {})
+                    .get("always_lutram", {})
+                    .get("mapper_vs")
+                ),
+            }
+        physical_sensitivity["populations"][pop_name] = pop_sens
+
     baseline = baseline_scenario()
     baseline_doc = scenario_results[baseline.scenario_id]
     primary_workloads = population_workloads[POPULATION_PRIMARY]
@@ -1036,7 +1153,7 @@ def run_tournament(
         "primary_workload_group_count": len(primary_workloads),
         "retrospective_workload_group_count": len(workloads),
         "overlapping_fit_workload_group_count": len(workloads) - len(primary_workloads),
-        "independent_workload_count": len(workloads),
+        "independent_workload_count": len(primary_workloads),
         "holdout_families": list(SELECT_FAMILIES),
         "populations": {
             POPULATION_PRIMARY: {
@@ -1059,6 +1176,13 @@ def run_tournament(
             "strongest_heuristic_by_median_bounded_loss"
         ],
         "workloads": baseline_doc["workloads"],
+        "physical_clamp_sensitivity": physical_sensitivity,
+        "reservation_objective_note": (
+            "Modeled BRAM preconsume adds reserved block RAM to each candidate's consumed "
+            "BRAM before device-fraction max; zero-BRAM families can tie on measured DF_max. "
+            "Mapper advantage vs always_bram at 25--50% reservation is largely selection among "
+            "LUTRAM-class picks, not unique regret reduction vs fixed LUTRAM/INIT-S."
+        ),
         "honesty": {
             "measured_eda_scoring": True,
             "frozen_predictions_before_scoring": True,
@@ -1085,6 +1209,8 @@ def run_tournament(
     _write_tournament_tables(report, out_dir)
     _write_tournament_scenarios_table(report, out_dir)
     _write_tournament_population_summary(report, out_dir)
+    _write_tournament_wtl_table(report, out_dir)
+    _write_tournament_physical_clamp_table(report, out_dir)
     _write_regret_cdf(report, out_dir / "figures" / "track_c_regret_cdf.png")
 
     def _rel(p: Path) -> str:
@@ -1202,15 +1328,18 @@ def _scenario_row_cells(doc: dict[str, Any]) -> tuple[str, str]:
     cmp_doc = doc.get("comparators") or {}
     bram = cmp_doc.get("always_bram") or {}
     fixed = cmp_doc.get("best_fixed_family") or {}
+    lutram = cmp_doc.get("always_lutram") or {}
+    init_s = cmp_doc.get("always_init_s") or {}
     n_oracle = doc.get("n_evaluable_oracle", 0)
     med_bl = doc.get("policy_summary", {}).get("mapper_calibrated", {}).get(
         "median_bounded_loss"
     )
     note = "insuff." if doc.get("insufficient_n_for_inference") else ""
     metrics = (
-        f"{n_oracle} & {_fmt_bl(med_bl)} & {_fmt_bl(bram.get('median_bounded_loss'))} & "
-        f"{_fmt_bl(fixed.get('median_bounded_loss'))} & "
-        f"{_fmt_wtl(bram.get('mapper_vs'))} & {_fmt_wtl(fixed.get('mapper_vs'))}"
+        f"{n_oracle} & {_fmt_bl(med_bl)} & "
+        f"{_fmt_wtl(bram.get('mapper_vs'))} & {_fmt_wtl(fixed.get('mapper_vs'))} & "
+        f"{_fmt_wtl(lutram.get('mapper_vs'))} & {_fmt_wtl(init_s.get('mapper_vs'))} & "
+        f"{_fmt_bl(bram.get('median_bounded_loss'))}"
     )
     return metrics, note
 
@@ -1222,11 +1351,13 @@ def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> 
         "% PRIMARY: 9 fit-disjoint groups; RETROSPECTIVE: 12 incl. 3 calibration overlap",
         "{\\scriptsize",
         "\\resizebox{\\linewidth}{!}{%",
-        "\\begin{tabular}{@{}r r rrrrrr rrrrrr l@{}}",
+        "\\begin{tabular}{@{}r r rrrrrrr rrrrrrr l@{}}",
         "\\toprule",
-        " &  & \\multicolumn{6}{c|}{PRIMARY} & \\multicolumn{6}{c}{RETROSPECTIVE} & \\\\",
-        "$f$ (MHz) & BRAM & $n$ & Map & BRAM & Fix & W/T/L$_B$ & W/T/L$_F$ & "
-        "$n$ & Map & BRAM & Fix & W/T/L$_B$ & W/T/L$_F$ & Note \\\\",
+        " &  & \\multicolumn{7}{c|}{PRIMARY} & \\multicolumn{7}{c|}{RETROSPECTIVE} & \\\\",
+        "$f$ & BRAM\\% & $n$ & Map & W/T/L$_B$ & W/T/L$_{fix}$ & W/T/L$_{lut}$ & "
+        "W/T/L$_{initS}$ & BRAM BL & "
+        "$n$ & Map & W/T/L$_B$ & W/T/L$_{fix}$ & W/T/L$_{lut}$ & W/T/L$_{initS}$ & "
+        "BRAM BL & Note \\\\",
         "\\midrule",
     ]
     for sid in report.get("scenario_ids") or []:
@@ -1257,23 +1388,105 @@ def _write_tournament_population_summary(report: dict[str, Any], out_dir: Path) 
     pri_n = report.get("primary_workload_group_count")
     retro_n = report.get("retrospective_workload_group_count")
     overlap = report.get("overlapping_fit_workload_group_count")
+    indep = report.get("independent_workload_count")
+    note = report.get("reservation_objective_note") or ""
+    retro_pop = (report.get("populations") or {}).get(POPULATION_RETROSPECTIVE, {})
+    res_lines: list[str] = []
+    for frac_pct in (25, 50):
+        sid = f"target_100mhz_bram_pre_{frac_pct}pct"
+        sdoc = (retro_pop.get("scenarios") or {}).get(sid) or {}
+        counts = sdoc.get("mapper_choice_counts") or {}
+        lut_n = counts.get("dist", 0)
+        cmp_doc = sdoc.get("comparators") or {}
+        lut_bl = (cmp_doc.get("always_lutram") or {}).get("median_bounded_loss")
+        init_bl = (cmp_doc.get("always_init_s") or {}).get("median_bounded_loss")
+        res_lines.append(
+            f"At 100\\,MHz / {frac_pct}\\% modeled BRAM preconsume (retrospective "
+            f"$n={sdoc.get('n_evaluable_oracle', '---')}$): mapper picks LUTRAM/dist on "
+            f"\\textbf{{{lut_n}}}/{retro_n} groups; fixed LUTRAM and INIT-S median bounded "
+            f"loss {_fmt_bl(lut_bl)} and {_fmt_bl(init_bl)}. \\\\"
+        )
     lines = [
         "% auto-generated; tournament workload populations (measured_eda)",
         "\\begin{tabular}{@{}p{0.92\\linewidth}@{}}",
         "\\toprule",
-        f"PRIMARY evaluation uses \\textbf{{{pri_n}}} fit-disjoint workload groups "
-        f"(T2 $P\\in\\{{4,16\\}}$, T16 $P\\in\\{{4,16\\}}$, T32 all five widths). \\\\",
-        f"RETROSPECTIVE secondary scoring uses \\textbf{{{retro_n}}} groups, including "
-        f"\\textbf{{{overlap}}} T16 calibration-width groups ($P\\in\\{{8,32,64\\}}$) "
-        "that also appear in the production fit pool. \\\\",
-        "Matched implementation seeds 7/13/29 on T2/T32; per-family timing uses the "
-        "conservative minimum $f_{\\max}$ across matched seeds. \\\\",
-        "Per-scenario strict wins/ties/losses compare mapper bounded loss to each comparator; "
-        "ties are not counted as wins. \\\\",
+        f"PRIMARY ($n={pri_n}$ fit-disjoint): T2 $P\\in\\{{4,16\\}}$, T16 $P\\in\\{{4,16\\}}$, "
+        f"T32 all five widths; `independent\\_workload\\_count`={indep}. \\\\",
+        f"RETROSPECTIVE ($n={retro_n}$, overlap {overlap} T16 $P\\in\\{{8,32,64\\}}$ in fit). \\\\",
+        f"{note} \\\\",
+        *res_lines,
+        "Comparators per scenario: `always\\_bram`, best fixed family, fixed LUTRAM "
+        "(`always\\_lutram`$\\equiv$dist), fixed INIT-S; strict W/T/L per evaluable oracle "
+        "(ties $\\neq$ wins). \\\\",
         "\\bottomrule",
         "\\end{tabular}",
     ]
     (out_dir / "table_tournament_populations.tex").write_text("\n".join(lines) + "\n")
+
+
+def _write_tournament_wtl_table(report: dict[str, Any], out_dir: Path) -> None:
+    """Codex audit table: per-scenario mapper vs always_bram strict W/T/L (PRI + RET)."""
+    lines = [
+        "% auto-generated; mapper vs always_bram strict W/T/L (measured_eda holdout)",
+        "{\\footnotesize",
+        "\\begin{tabular}{@{}r r r r r r r@{}}",
+        "\\toprule",
+        "$f$ (MHz) & BRAM pre & $n_{pri}$ & PRI W/T/L & $n_{ret}$ & RET W/T/L & Note \\\\",
+        "\\midrule",
+    ]
+    for sid in report.get("scenario_ids") or []:
+        pri = _scenario_pop_doc(report, POPULATION_PRIMARY, sid)
+        retro = _scenario_pop_doc(report, POPULATION_RETROSPECTIVE, sid)
+        doc0 = pri or retro
+        target = int(doc0.get("target_mhz") or 0)
+        frac = doc0.get("bram_preconsumed_fraction")
+        frac_s = f"{round(float(frac) * 100)}\\%" if frac is not None else "---"
+        pri_wtl = _fmt_wtl((pri.get("comparators") or {}).get("always_bram", {}).get("mapper_vs"))
+        ret_wtl = _fmt_wtl(
+            (retro.get("comparators") or {}).get("always_bram", {}).get("mapper_vs")
+        )
+        note = "insuff." if (pri.get("insufficient_n_for_inference") or retro.get("insufficient_n_for_inference")) else ""
+        lines.append(
+            f"{target} & {frac_s} & {pri.get('n_evaluable_oracle', 0)} & {pri_wtl} & "
+            f"{retro.get('n_evaluable_oracle', 0)} & {ret_wtl} & {note} \\\\"
+        )
+    lines.extend(["\\bottomrule", "\\end{tabular}", "}"])
+    (out_dir / "table_tournament_wtl_bram.tex").write_text("\n".join(lines) + "\n")
+
+
+def _write_tournament_physical_clamp_table(report: dict[str, Any], out_dir: Path) -> None:
+    sens = report.get("physical_clamp_sensitivity") or {}
+    pops = sens.get("populations") or {}
+    pri = pops.get(POPULATION_PRIMARY) or {}
+    ex = sens.get("negative_bram_examples") or []
+    lines = [
+        "% auto-generated; post-hoc mapper sensitivity (clip predicted RAMB36<0 at 0)",
+        "% Committed tournament freeze bundle untouched.",
+        "\\begin{tabular}{@{}p{0.92\\linewidth}@{}}",
+        "\\toprule",
+        "Ridge sometimes predicts negative BRAM equivalents on non-BRAM families; ranking "
+        "uses projected coordinates before measured scoring. \\\\",
+    ]
+    if ex:
+        samp = ex[0]
+        lines.append(
+            f"Example: {samp.get('image_id')} $P={samp.get('read_parallelism_p')}$ "
+            f"{samp.get('storage_style')} predicted RAMB36 $={samp.get('ramb36_equiv')}$. \\\\"
+        )
+    focus = [
+        ("target_200mhz_bram_pre_25pct", "200 MHz / 25\\% BRAM pre"),
+        ("target_200mhz_bram_pre_50pct", "200 MHz / 50\\% BRAM pre"),
+    ]
+    for sid, label in focus:
+        row = pri.get(sid) or {}
+        base = _fmt_wtl(row.get("baseline_mapper_vs_always_bram"))
+        clip = _fmt_wtl(row.get("clipped_mapper_vs_always_bram"))
+        lines.append(
+            f"PRIMARY {label}: mapper vs `always\\_bram` strict W/T/L baseline {base}, "
+            f"nonneg-BRAM clamp {clip}. \\\\"
+        )
+    lines.extend(["\\bottomrule", "\\end{tabular}"])
+    (out_dir / "table_tournament_physical_clamp.tex").write_text("\n".join(lines) + "\n")
 
 
 def _write_regret_cdf(report: dict[str, Any], dest: Path) -> None:

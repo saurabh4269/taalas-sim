@@ -407,6 +407,12 @@ FIG2 = "track_c_fig2_resource_frontiers.png"
 FIG3 = "track_c_fig3_paired_seed_timing.png"
 FIG4 = "track_c_fig4_prediction_errors.png"
 
+FIG4_COHORT_COLORS: dict[str, str] = {
+    "T2 width holdout": "#457b9d",
+    "T16 size holdout": "#e9c46a",
+    "T32 freeze gate": "#e76f51",
+}
+
 
 def _seed7(receipts: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
@@ -641,10 +647,13 @@ def figure_prediction_errors(
 
     x_base = list(range(len(styles_order)))
     plotted_vals: list[float] = []
-    missing_marks: list[tuple[float, str]] = []
-    for j, (cohort_name, rep) in enumerate(cohort_reports):
+    missing_marks: list[tuple[float, float, str]] = []
+    cohort_index = {name: i for i, name in enumerate(cohorts)}
+    for cohort_name, rep in cohort_reports:
         if not rep:
             continue
+        j = cohort_index[cohort_name]
+        color = FIG4_COHORT_COLORS.get(cohort_name, f"C{j}")
         fam = rep.get("by_storage_family") or {}
         offset = (j - (len(cohorts) - 1) / 2) * width
         for style_idx, style in enumerate(styles_order):
@@ -652,26 +661,28 @@ def figure_prediction_errors(
             v = entry.get("routed_fmax_mhz_mae")
             x = style_idx + offset
             if v is None:
-                missing_marks.append((x, cohort_name if style_idx == 0 else ""))
+                missing_marks.append((x, offset, cohort_name))
                 continue
             plotted_vals.append(float(v))
             ax.bar(
                 x,
                 float(v),
                 width=width * 0.9,
+                color=color,
                 label=cohort_name if style_idx == 0 else None,
                 alpha=0.85,
             )
     y_floor = min(plotted_vals) * 0.9 if plotted_vals else 0.0
-    for x, _label in missing_marks:
+    for x, _offset, cohort_name in missing_marks:
+        color = FIG4_COHORT_COLORS.get(cohort_name, "#dee2e6")
         ax.bar(
             x,
             max(y_floor, 0.1),
             width=width * 0.9,
-            color="#dee2e6",
+            color=color,
             edgecolor="#6c757d",
             hatch="///",
-            alpha=0.95,
+            alpha=0.35,
         )
         ax.text(x, max(y_floor, 0.1) * 1.05, "n/a", ha="center", va="bottom", fontsize=7, color="#6c757d")
 
@@ -739,9 +750,9 @@ def render_consolidated_publication_bundle(
     figure_paired_seed_timing(paired_doc, pilot7_replication, paths[2])
 
     cohort_reports = [
-        ("T2 blind", blind_report),
-        ("T16 size", t16_blind_report),
-        ("T32 freeze", t32_blind_report),
+        ("T2 width holdout", blind_report),
+        ("T16 size holdout", t16_blind_report),
+        ("T32 freeze gate", t32_blind_report),
     ]
     figure_prediction_errors(cohort_reports, paths[3])
 
