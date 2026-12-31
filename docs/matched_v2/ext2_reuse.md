@@ -13,23 +13,25 @@ Per reuse trial we now report `comparison.reviewer_verification` in `feasibility
 | **FASM INIT content** | Patched FASM INIT/INITP tokens match **PR16 full-route** `routed.fasm` (not a JSON self-compare) | `measured_eda` |
 | **WP01 checkpoint chain** | `pack_op_words(checkpoint donor)` digest == `cell_meta.word_digest` == `gen/weight_words.hex` | `measured_eda` |
 | **Scoreboard (patched hardware)** | WP01 transaction scoreboard on words from **post-route** patched `routed.json` primitive read (`patched_hardware.py`: merges SLICE_LUTX LUT5/LUT6 splits for INIT-P/S) | `simulated` |
-| **FASM mechanism** | T16 vs PR16 **full routes** at same seed: non-INIT FASM multiset symmetric difference count (`fasm_mechanism.py`) | `measured_eda` |
+| **FASM mechanism** | T16 vs PR16 at same seed: BEL/PIP Jaccard + **WP11 non-INIT feature-key** symdiff (`eval/matched_v2/topology/fasm_adjudication.py` via `fasm_mechanism.py`) | `measured_eda` |
 | **Patched timing** | INIT-patched `netlist.json` full re-place+route at parent `implementation_seed`; `patched_routed_fmax_mhz` from fresh `nextpnr.log` | `nextpnr_timed` |
 
 **Blocked post-route sim:** `lutram` (distributed-RAM hierarchy) and `bram` (RAMB INIT read model) — scoreboard reports `simulate_blocked` with explicit reason; FASM + WP01 oracle still gate those families.
 
 **Timing note:** Loading a finished `routed.json` with `--no-route` / `--report` crashes nextpnr (`std::out_of_range` on xc7a200tsbg484). Patched timing uses netlist INIT patch + reroute surrogate documented in `patched_timing.py`.
 
-### Headline (P8 seed 7, T16 vs PR16 full routes)
+### Mechanism (P8 seed 7, T16 vs PR16 full routes, xc7a200t)
 
-| Family | Non-INIT FASM symdiff | Positional match | Parent/donor fmax (MHz) |
-|--------|----------------------|------------------|-------------------------|
-| init_p | 1042 | false | 167.11 / 167.11 |
-| init_s | 1042 | false | 183.76 / 183.76 |
-| lutram | 1042 | false | 140.21 / 140.21 |
-| bram | 290 | false | 217.44 / 217.44 |
+| Family | BEL Jaccard | PIP Jaccard | Non-INIT key symdiff | Coeff-only FASM diffs | Parent/donor fmax (MHz) |
+|--------|-------------|-------------|----------------------|-------------------------|-------------------------|
+| init_p | 1.0 | 1.0 | **0** | yes (LUT INIT) | 167.11 / 167.11 |
+| init_s | 1.0 | 1.0 | **0** | yes | 183.76 / 183.76 |
+| lutram | 1.0 | 1.0 | **0** | yes | 140.21 / 140.21 |
+| bram | 1.0 | 1.0 | **0** | yes (RAMB INIT/INITP) | 217.44 / 217.44 |
 
-Equal reported fmax at seed 7 does **not** imply identical placement: non-INIT FASM differs (image changes netlist content before place). Patched INIT-P reroute timing at seed 7: **167.11 MHz** (Δ0 vs T16 parent).
+**Interpretation (Agent D adjudication, PR #141):** at a fixed placement seed, non-LOGIC storage families are **placement-equivalent** to re-running the donor image: only coefficient INIT/INITP values change. Early EXT2 token-strip counts (**1042** / **290**) were **inflated** (missed nextpnr lines like `CLUT.INIT[63:0] = …`). Reuse engineering value is **wall time saved** (patch vs full PR16 route) and **preserving the parent seed’s timing lottery**, not a different place/route graph.
+
+P64 large-case (BRAM, seed **1**): same pattern measured on matrix artifacts when both routes exist (`bel/pip` Jaccard **1.0**, non-INIT symdiff **0**).
 
 ## Commands
 

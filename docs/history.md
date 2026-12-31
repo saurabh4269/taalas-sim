@@ -885,9 +885,13 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-12-31 — EXT2 FASM adjudication fix (PR #148 + Agent D #141)
+
+`fasm_mechanism.py` now uses `eval/matched_v2/topology/fasm_adjudication.py` (WP11 non-INIT keys). Prior token-strip symdiff **1042/290** was INIT inflation on nextpnr `*.INIT[63:0] =` lines. Corrected P8: BEL/PIP Jaccard **1.0**, non-INIT symdiff **0**; coefficient-only INIT diffs. P64 BRAM large-case pair adjudicated on matrix artifacts.
+
 ## 2026-12-31 — EXT2 reviewer v2 (PR #148, cloud VM)
 
-`fpga/matched_v2/reuse/patched_hardware.py` drives WP01 scoreboard from placed INIT on patched post-route JSON (INIT-P/S); `fasm_mechanism.py` reports T16 vs PR16 non-INIT FASM symdiff at seed 7; `patched_timing.py` reroutes INIT-patched netlists (report-only on `routed.json` crashes nextpnr). P8 table `feasibility_reviewer_table_p8_v2.json`. LUTRAM/BRAM scoreboard blocked pending dist-RAM/RAMB read models.
+`fpga/matched_v2/reuse/patched_hardware.py` drives WP01 scoreboard from placed INIT on patched post-route JSON (INIT-P/S); `patched_timing.py` reroutes INIT-patched netlists. LUTRAM/BRAM scoreboard blocked pending dist-RAM/RAMB read models.
 
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 

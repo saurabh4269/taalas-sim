@@ -17,7 +17,11 @@ from fpga.matched_v2.reuse.decode_words import (
     verify_words_against_hex,
 )
 from fpga.matched_v2.reuse.eligibility import is_content_parameter
-from fpga.matched_v2.reuse.fasm_mechanism import compare_full_route_fasm, strip_content_fasm_features
+from fpga.matched_v2.reuse.fasm_mechanism import (
+    compare_full_route_fasm,
+    noninit_placement_kv_equal,
+    strip_content_fasm_features,
+)
 from fpga.matched_v2.reuse.fasm_patch import INIT_FEATURE_RE, SITE_PREFIX_RE, patch_fasm_file
 from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed
 from fpga.matched_v2.reuse.patched_timing import retime_patched_netlist, try_routed_json_retime_once
@@ -71,9 +75,7 @@ def verify_fasm_placement_and_content(
     patched_lines = patched_fasm.read_text(errors="replace").splitlines()
     donor_lines = donor_fasm.read_text(errors="replace").splitlines()
 
-    parent_phys = [strip_content_fasm_features(ln) for ln in parent_lines if ln.strip()]
-    patched_phys = [strip_content_fasm_features(ln) for ln in patched_lines if ln.strip()]
-    placement_ok = parent_phys == patched_phys
+    placement_ok = noninit_placement_kv_equal(parent_fasm, patched_fasm)
 
     donor_init = {
         ln.split()[0]: tuple(_init_tokens_from_line(ln))
@@ -360,6 +362,7 @@ def run_full_reviewer_suite(
         image_b_run=donor_run,
         label_a=parent_image_label,
         label_b=donor_image_label,
+        family=family,
     )
     scoreboard = verify_scoreboard_on_patched_hardware(
         patched_routed=patched_json,

@@ -11,6 +11,7 @@ from pathlib import Path
 from fpga.matched_v2.reuse.content_patch import patch_routed_json
 from fpga.matched_v2.reuse.eligibility import eligibility_for_family
 from fpga.matched_v2.reuse.fasm_patch import patch_fasm_lines
+from fpga.matched_v2.reuse.fasm_mechanism import strip_content_fasm_features
 from fpga.matched_v2.reuse.patched_hardware import read_op_words_init_p
 from fpga.matched_v2.reuse.structural import structural_fingerprint
 
@@ -48,6 +49,15 @@ class Ext2ReuseTests(unittest.TestCase):
         don = _load("lut_topology_donor.json")
         with self.assertRaises(ValueError):
             patch_routed_json(src, don, family="init_p")
+
+    def test_strip_nextpnr_clut_init_line(self) -> None:
+        line = (
+            "CLBLM_R_X53Y141.SLICEM_X0.CLUT.INIT[63:0] = "
+            "64'b0001100000100010110001100110001111000010000010010011000100010100"
+        )
+        self.assertEqual(strip_content_fasm_features(line), "")
+        keep = "CLBLM_R_X53Y141.SLICEM_X0.AOUTMUX.O5"
+        self.assertIn("AOUTMUX", strip_content_fasm_features(keep))
 
     def test_patched_hardware_lut6_split_init(self) -> None:
         doc = {
