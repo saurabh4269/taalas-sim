@@ -16,7 +16,12 @@ def ensure_worktree(
 ) -> Path:
     """Create or reuse a detached worktree at source_sha under dest."""
     dest = dest.resolve()
-    if dest.is_dir() and (dest / ".git").exists() or (dest / "fpga").is_dir():
+    subprocess.run(
+        ["git", "-C", str(repo_root), "worktree", "prune"],
+        capture_output=True,
+        check=False,
+    )
+    if dest.is_dir():
         head = subprocess.run(
             ["git", "-C", str(dest), "rev-parse", "HEAD"],
             capture_output=True,
@@ -25,10 +30,25 @@ def ensure_worktree(
         )
         if head.returncode == 0 and head.stdout.strip() == source_sha:
             return dest
-        shutil.rmtree(dest)
+        subprocess.run(
+            ["git", "-C", str(repo_root), "worktree", "remove", "--force", str(dest)],
+            capture_output=True,
+            check=False,
+        )
+        shutil.rmtree(dest, ignore_errors=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(
-        ["git", "-C", str(repo_root), "worktree", "add", "--detach", str(dest), source_sha],
+        [
+            "git",
+            "-C",
+            str(repo_root),
+            "worktree",
+            "add",
+            "--detach",
+            "-f",
+            str(dest),
+            source_sha,
+        ],
         capture_output=True,
         text=True,
         check=False,
