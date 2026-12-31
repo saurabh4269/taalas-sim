@@ -685,6 +685,19 @@ Merged `main` at **`ef4f6d2`**; codex review **#3**, **#7**, **#8**: storage-vs-
 
 Cloud agent on `cursor/t16-p16-bram-lutram-seed10-d332`: codex_fullreview §4 paired competing-family experiment — **T16** `b0_q` 128×128, **P=16**, `t16_clean_v1`, implementation seeds **1,2,3,5,7,11,13,17,23,29** (ADR-097 set). openXC7 OOC (`fpga/cloud_nexys_toolchain_install.sh`, pin `68a64b21…`, `xc7a200tsbg484`), driver `fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (`PARALLEL_JOBS=3`, pre-emit, skip existing seed **7** on `main`). **Measured_eda** **20/20** receipts + paired report (`eval/track_c/paired_family_replication_report.py`). Seed **7** trits match `main` (`logical_trits_sha256` `858d7fd5…`, BRAM fmax **198.29** / LUTRAM **192.72** MHz). Paired Δ (BRAM−LUTRAM) median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon **p=0.001953**; BRAM faster on all **10** seeds. Resources seed-invariant (**2049** vs **2910** `SLICE_LUTX`; **1.0** `ramb36_equiv` vs **176** distributed RAM). Sweep wall **3154** s (cloud log); peak RSS **unverified**. **Simulated:** `eval/test_seed_replication.py`, `eval/test_experiment_receipt_integrity.py`. No `paper/track_c/main.tex` edit.
 
+## 2026-12-31 — Merge `origin/main` (**#129**, **#123**) into geometry audit **PR #130**
+
+Merged `origin/main` at **`3427c1c`** into `cursor/geometry-invariance-analysis-5162`; resolved `docs/status.md` (union **Last updated**), kept **ADR-121** geometry work with **ADR-117** / **#123** related-work / **#129** Nexys bash fix from `main`. **Simulated:** CI on push.
+
+## 2026-12-31 — Geometry invariance and copy baseline audit (ADR-121)
+
+Cloud agent on `cursor/geometry-invariance-analysis-5162`: Codex review N5/N8 response — `eval/track_c/geometry_invariance.py` pairs T16 `t16_clean_v1` vs sealed PR16 receipts; post-hoc copy-T16-seed-7 predictor; `explicit_init_attribution()` for INIT-P/S mechanism table. **Measured_eda:** **24/24** non-\texttt{logic\_inferred} exact routed-coordinate matches across seeds **7/13/29** where both images have receipts; P8 INIT-S **2575** LUTX / **166.53** MHz identical T16 vs PR16 seed **7**. **Post-hoc** copy baseline at T16 cal widths reproduces Codex MAE (**27** and **45** row scenarios). **Simulated:** `eval/test_geometry_invariance.py`, `make track-c-pipeline`. No `main.tex` / preregistered / sealed edits.
+
+## 2026-12-31 — Nexys full-flow bash helper fix (**#129**)
+
+Merged on `main`: `fpga/cloud_nexys_full_flow.sh` invokes bash helper scripts with `bash` (not `sh`) so `set -o pipefail` works under Ubuntu dash (ADR footnote in history from **#129**).
+
+## 2026-12-30 — prospective_v1 phase-2 score on sealed cohort (ADR-117)
 ## 2026-12-31 — Merge `main` **c974295** (**#123**) into **PR #122** (ADR-118)
 
 Union `docs/status.md` after **#123** paper related-work landed on `main`; no code conflict beyond docs. Push to unblock merge once CI green.
