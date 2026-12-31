@@ -773,3 +773,15 @@ Cloud agent on `cursor/track-c-related-work-ac90`: addressed `docs/reviews/codex
 ## 2026-12-31 — Merge `main` **8cb89f0** (**#121**) into Track~C related-work **PR #123**
 
 Merged `origin/main` (prospective_v1 phase-2 scorer **#121** / ADR-117) into `cursor/track-c-related-work-ac90`; resolved `docs/status.md` conflict (union **Last updated**). Dropped duplicate `\input{sections/related_work_additions}` from `paper/track_c/main.tex` after merge (**#121** had re-added it; prose already included via `fccm_related_work.tex`). Local anon PDF **10/10** pages re-checked. **Simulated:** CI on push.
+
+## 2026-12-31 — Codex referee tournament populations + figure bundle (ADR-120)
+
+Cloud agent on `cursor/codex-tournament-figures-030b` from `main` **41811b1**: Codex 31 Dec referee fixes on **generated** Track C tournament tables and FCCM figures only (`eval/track_c/tournament.py`, `figures.py`, `tables.py`, `pipeline.py`). Tournament report now scores **PRIMARY** (**9** fit-disjoint groups) and **RETROSPECTIVE** (**12** groups, **3** T16 calibration-width overlaps) with per-scenario `$n_{\mathrm{oracle}}$`, mapper/`always_bram`/best-fixed median bounded loss, and strict win/tie/loss vs both comparators; **225 MHz** flagged insufficient-$n$. **Measured_eda** (`make track-c-pipeline` on committed `results/`): e.g. RETROSPECTIVE 100 MHz / 25% BRAM — mapper median **0** vs `always_bram` **0.01644**, **12/0/0** strict workload wins. Figure bundle: per-image Fig.2 panels, Fig.3 three-seed PILOT7 spread (not ten-seed), Fig.4 `n/a` hatch for missing MAE. **Simulated:** `eval/test_track_c.py` (**17** cases). No edits to `preregistered/`, sealed trees, or T32 replay gates.
+
+Follow-up on PR **#127**: restored `track_c_lut_vs_p.png` and `track_c_crossover_regime.png` emission alongside the four-panel bundle so `paper/track_c/main.tex` `\includegraphics` paths resolve in CI `track-c-anon`; compacted generated `table_tournament_scenarios.tex` (one row per scenario, PRI+RET columns, `\resizebox`) and shorter legacy figure heights for the **10-page** anon gate (**measured** locally: **9** pages, `check_track_c_anon_pdf.sh` ok).
+
+## 2026-12-31 — Merge `main` **e12a311** (ADR-118 **#122**) into **PR #127**
+
+Merged latest `origin/main` (INIT datapath gate fix, clustered prospective bootstrap, sensitivity artifacts) into `cursor/codex-tournament-figures-030b`; union `docs/status.md` / `docs/history.md` / `docs/lessons-learned.md`; kept `prospective_v1_score.{json,md}` from `main`; tournament TeX brace fix retained.
+
+**2026-12-31 (Codex 31b, PR #127):** merged `origin/main`; tournament generator pass 2 (`table_tournament_populations.tex`, `table_tournament_wtl_bram.tex`, W/T/L vs LUTRAM/INIT-S, physical-clamp sensitivity table); Fig.4 cohort colours. **Measured_eda** W/T/L vs `always_bram` matches Codex §4.4 (e.g. PRI 200 MHz / 25% BRAM **1/0/4**; POST clamp **0/0/5**). Restored committed `prospective_v1_score.{json,md}` byte-identical to `main` (**ADR-117**). Fixed `table_tournament_scenarios.tex` `\resizebox` brace pairing for CI `track-c-anon` (**10** pages at limit).

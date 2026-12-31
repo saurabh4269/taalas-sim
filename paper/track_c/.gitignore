@@ -1,4 +1,6 @@
-generated/
+generated/*
+!generated/prospective_v1_score.json
+!generated/prospective_v1_score.md
 main.aux
 main.bbl
 main.blg
