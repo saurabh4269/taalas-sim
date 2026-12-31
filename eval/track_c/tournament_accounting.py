@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Document tournament scorer receipt arithmetic (ADR-119); no receipt synthesis."""
+"""Document tournament scorer receipt arithmetic (ADR-119); no receipt synthesis.
+
+Historical holdout at 41811b1 comes from a committed snapshot only (no git).
+"""
 
 from __future__ import annotations
 
