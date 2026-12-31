@@ -1,4 +1,4 @@
-# Track C FCCM long-paper build (8 pp excluding references; CI anon gate 10 pp total).
+# Track C FCCM long-paper build (FCCM: 8 body pages excluding references).
 # From repo root:
 #   make track-c-pipeline   # from repo root
 #   make -C paper/track_c anon
@@ -7,25 +7,36 @@
 PY := python3
 ROOT := ../..
 
-.PHONY: generated anon all clean
+.PHONY: generated paper-macros anon all clean verify-logs
 
 generated:
 	PYTHONPATH=$(ROOT) $(PY) -m eval.track_c.pipeline --out $(CURDIR)/generated
 
-all: generated main.pdf
+paper-macros:
+	PYTHONPATH=$(ROOT) $(PY) $(ROOT)/tools/build_track_c_paper_macros.py
 
-anon: generated
+anon: generated paper-macros
+	PYTHONPATH=$(ROOT) $(PY) $(ROOT)/tools/build_refs_anon_bib.py
 	printf '%s\n' '\def\ANON{}\input{main.tex}' > anon_driver.tex
-	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
+	pdflatex -halt-on-error -interaction=nonstopmode -jobname=main_anon anon_driver.tex
 	bibtex main_anon
-	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
-	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
+	pdflatex -halt-on-error -interaction=nonstopmode -jobname=main_anon anon_driver.tex
+	pdflatex -halt-on-error -interaction=nonstopmode -jobname=main_anon anon_driver.tex
+	test -f main_anon.pdf
+	$(MAKE) verify-logs LOG=main_anon.log
 
-main.pdf: main.tex generated
-	pdflatex -interaction=nonstopmode main.tex
+all: generated paper-macros main.pdf
+
+main.pdf: main.tex generated paper-macros
+	PYTHONPATH=$(ROOT) $(PY) $(ROOT)/tools/build_refs_anon_bib.py
+	pdflatex -halt-on-error -interaction=nonstopmode main.tex
 	bibtex main
-	pdflatex -interaction=nonstopmode main.tex
-	pdflatex -interaction=nonstopmode main.tex
+	pdflatex -halt-on-error -interaction=nonstopmode main.tex
+	pdflatex -halt-on-error -interaction=nonstopmode main.tex
+	$(MAKE) verify-logs LOG=main.log
+
+verify-logs:
+	bash $(ROOT)/tools/check_track_c_latex_build.sh $(LOG)
 
 clean:
 	rm -f main.aux main.bbl main.blg main.log main.out main.pdf \

@@ -424,6 +424,41 @@ def _fallback_loaders() -> dict[str, Callable[[Path | None], list[dict[str, Any]
     }
 
 
+def evaluation_membership_summary_table_tex(
+    doc: dict[str, Any], *, results_dir: Path | None = None
+) -> str:
+    """Compact population→role table for paper/track_c (PR #115)."""
+    from eval.track_c.analysis import load_t2_preregistered_blind_pool
+
+    pops = doc.get("populations") or {}
+
+    def nrow(key: str) -> int:
+        return len((pops.get(key) or {}).get("receipts") or [])
+
+    t16_cal_rows = nrow("multi_image_calibration") - nrow("t2_calibration")
+    t2_blind_n = len(load_t2_preregistered_blind_pool(results_dir))
+    lines = [
+        "% auto-generated from evaluation_membership.json; evidence: measured_eda / projected per row",
+        r"\begin{tabular}{@{}p{0.40\linewidth}r p{0.18\linewidth}@{}}",
+        r"\toprule",
+        "Population (ADR-119) & $n$ & Role \\\\",
+        r"\midrule",
+        f"Production grouped-ridge fit & {nrow('multi_image_calibration')} & Fit \\\\",
+        f"T16 cal-width rows in LOO train & {t16_cal_rows} & Fit (LOO) \\\\",
+        f"T2 \\texttt{{holdout\\_width}} scoring & {t2_blind_n} & Score \\\\",
+        f"LOO T2$\\rightarrow$T16 (seed 7) & {nrow('loo_train_t2_test_t16')} & Score \\\\",
+        f"T16 \\texttt{{holdout\\_size}} (all seeds) & {nrow('t16_holdout_all_seeds')} & Score / diagnostic \\\\",
+        f"T32 sealed holdout & {nrow('t32_holdout')} & Score (replay freeze) \\\\",
+        f"Tournament scorer (results+T32) & {nrow('tournament')} & Score (policy) \\\\",
+        f"PILOT7 $P{{=}}8$ paired replication & {nrow('paired_replication_pilot7_p8')} & Replication \\\\",
+        f"T16 $P{{=}}16$ paired replication & {nrow('paired_replication_t16_p16')} & Replication \\\\",
+        f"T16 $P{{=}}64$ INIT-S vs BRAM (ten seeds) & {nrow('paired_replication_t16_p64')} & Replication \\\\",
+        r"\bottomrule",
+        r"\end{tabular}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def write_evaluation_membership(
     *,
     results_dir: Path | None = None,
@@ -435,6 +470,8 @@ def write_evaluation_membership(
 
     doc = build_evaluation_membership(results_dir)
     write_generated_json(out_path, doc)
+    tex_path = out_path.parent / "table_evaluation_membership.tex"
+    tex_path.write_text(evaluation_membership_summary_table_tex(doc, results_dir=results_dir))
     return out_path
 
 

@@ -167,6 +167,10 @@ def run_all(
     size_desc_path = write_size_descriptor_sensitivity(out_dir=out_dir)
     write_tournament_holdout_accounting(out_dir=out_dir)
 
+    from eval.track_c.t16_p64_paired_replication import write_p64_paired_replication_macros
+
+    write_p64_paired_replication_macros(out_dir=out_dir)
+
     policy_mapper_s7 = mapper_census or load_membership_docs(
         "t2_mapper_policy_seed7", results_dir, manifest_path=membership_path
     )

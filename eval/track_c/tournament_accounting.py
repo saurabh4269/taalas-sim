@@ -155,6 +155,21 @@ def build_tournament_holdout_accounting() -> dict[str, Any]:
     }
 
 
+def tournament_accounting_prose_tex(doc: dict[str, Any]) -> str:
+    auth = doc.get("authority") or {}
+    n = auth.get("scorer_receipt_count")
+    h = auth.get("results_holdout_count")
+    t32 = auth.get("t32_scored_count")
+    formula = auth.get("formula") or ""
+    return (
+        "% auto-generated from tournament_holdout_accounting.json; evidence: measured_eda\n"
+        f"\\newcommand{{\\TrackCTournamentScorerN}}{{{n}}}\n"
+        f"\\newcommand{{\\TrackCTournamentResultsHoldoutN}}{{{h}}}\n"
+        f"\\newcommand{{\\TrackCTournamentThirtyTwoScoredN}}{{{t32}}}\n"
+        f"\\newcommand{{\\TrackCTournamentScorerFormula}}{{{formula.replace('_', '\\_')}}}\n"
+    )
+
+
 def write_tournament_holdout_accounting(out_dir: Path | None = None) -> Path:
     from eval.track_c.repo_paths import write_generated_json
 
@@ -162,4 +177,6 @@ def write_tournament_holdout_accounting(out_dir: Path | None = None) -> Path:
     out_dir = out_dir or (ROOT / "paper" / "track_c" / "generated")
     path = out_dir / "tournament_holdout_accounting.json"
     write_generated_json(path, doc)
+    prose = out_dir / "tournament_accounting_macros.tex"
+    prose.write_text(tournament_accounting_prose_tex(doc))
     return path
