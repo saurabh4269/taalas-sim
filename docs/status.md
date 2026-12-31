@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (ADR-120 Codex referee tournament pass 2 on `cursor/codex-tournament-figures-030b`, merged `main` **41811b1**; ADR-116/117 context on `main`).**
+**Last updated: 2026-12-31 (`main` post-**#123**/**#121**: ADR-116 T32 replay **20/20**; ADR-117 prospective_v1 **88** receipts / **45** primary MAE rows + committed `prospective_v1_score.{json,md}`; Track~C related-work cites **#123**; **PR #127** ADR-120 Codex 31b tournament tables + figure fixes on `cursor/codex-tournament-figures-030b`).**
 
 ## Open issues
 
