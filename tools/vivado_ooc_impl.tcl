@@ -35,6 +35,7 @@ if {$M_BOARD_PART ne ""} {
 
 set fs [get_filesets sources_1]
 add_files -norecurse $M_SOURCES
+set_property file_type SystemVerilog [get_files -of_objects [get_filesets sources_1]]
 foreach inc [list $repo/fpga/rtl $repo/fpga/gen $repo/fpga/gen/p_storage] {
   if {[file isdirectory $inc]} {
     set_property include_dirs $inc $fs

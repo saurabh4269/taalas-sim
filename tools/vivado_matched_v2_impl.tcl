@@ -30,6 +30,7 @@ create_project -force matched_v2 $run_root -part $M_PART
 
 set fs [get_filesets sources_1]
 add_files -norecurse $M_SOURCES
+set_property file_type SystemVerilog [get_files -of_objects [get_filesets sources_1]]
 foreach inc $M_INCLUDE_DIRS {
   if {[file isdirectory $inc]} {
     set_property include_dirs $inc $fs

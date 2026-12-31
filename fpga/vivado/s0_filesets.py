@@ -170,7 +170,11 @@ def p_storage_ooc_sources(
     top = f"p_storage_{style_key}_P{p}"
     gen_top = P_GEN / f"top_{style_key}_P{p}.sv"
 
-    defines = ["WEIGHT_STORAGE_SLICE"]
+    defines = ["WEIGHT_STORAGE_SLICE", "WEIGHT_STORAGE_YOSYS_OOC"]
+    if style_key == "bram":
+        defines.append("WEIGHT_STORAGE_FORCE_BLOCK_RAM")
+    if style_key in ("lut", "init_s"):
+        defines.append("WEIGHT_STORAGE_YOSYS_PRIM")
     vlist: list[Path] = [
         RTL / "lut6_trit_cell.sv",
         RTL / "ternary_mac_p.sv",

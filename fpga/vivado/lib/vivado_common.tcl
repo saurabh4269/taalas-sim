@@ -45,6 +45,6 @@ proc vivado_write_reports {outdir} {
   report_methodology -file [file join $outdir methodology.rpt]
   report_drc -file [file join $outdir drc.rpt]
   report_clock_interaction -file [file join $outdir clock_interaction.rpt]
-  report_high_fanout -max_fanout 200 -file [file join $outdir high_fanout.rpt]
+  catch {report_high_fanout_nets -max_fanout 200 -file [file join $outdir high_fanout.rpt]}
   report_pulse_width -file [file join $outdir pulse_width.rpt]
 }

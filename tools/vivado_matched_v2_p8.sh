@@ -14,7 +14,7 @@ RECEIPT=${MATCHED_V2_VIVADO_RECEIPT:-results/matched_v2/vivado/pre_acceptance_p8
 
 VIVADO=${VIVADO:-}
 if ! command -v vivado >/dev/null 2>&1; then
-  for cand in /home/ubuntu/Xilinx/Vivado/*/bin/vivado; do
+  for cand in /home/ubuntu/Xilinx/*/Vivado/bin/vivado /home/ubuntu/Xilinx/Vivado/*/bin/vivado; do
     if [ -x "$cand" ]; then
       # shellcheck disable=SC1090
       source "$(dirname "$cand")/../settings64.sh"

@@ -8,7 +8,7 @@ cd "$ROOT"
 
 VIVADO=${VIVADO:-}
 if [ -z "$VIVADO" ]; then
-  for cand in /home/ubuntu/Xilinx/Vivado/*/bin/vivado /opt/Xilinx/Vivado/*/bin/vivado; do
+  for cand in /home/ubuntu/Xilinx/*/Vivado/bin/vivado /home/ubuntu/Xilinx/Vivado/*/bin/vivado /opt/Xilinx/Vivado/*/bin/vivado /opt/Xilinx/*/Vivado/bin/vivado; do
     if [ -x "$cand" ]; then
       VIVADO=$cand
       # shellcheck disable=SC1090
@@ -31,19 +31,19 @@ LOG_DIR=${VIVADO_LOG_DIR:-logs/vivado_crosscheck}
 mkdir -p "$MANIFEST_DIR" "$RUN_ROOT" "$LOG_DIR"
 
 qualify_trivial() {
-  local manifest=$MANIFEST_DIR/bringup_smoke.json
-  python3 fpga/vivado/generate_manifests.py write-bringup "$manifest"
-  local log=$LOG_DIR/qual_bringup_smoke.log
-  echo "=== qualification: nexys bringup smoke ==="
-  vivado -mode batch -source fpga/vivado/run_manifest.tcl -tclargs "$manifest" >"$log" 2>&1
-  local latest
-  latest=$(find "$ROOT/runs/vivado" -name util.rpt -path '*bringup*' 2>/dev/null | sort | tail -1)
-  if [ -z "$latest" ]; then
-    echo "ERROR: bringup qualification produced no util.rpt (see $log)" >&2
-    tail -40 "$log" >&2
+  # OOC-only (no Digilent board_part DB in trimmed Standard install).
+  python3 fpga/p_storage/emit.py --image t16 --p 8 --styles bram
+  local manifest=$MANIFEST_DIR/ooc_t16_bram_P8.json
+  python3 fpga/vivado/generate_manifests.py write-ooc --storage BRAM --p 8 --image T16 "$manifest"
+  local log=$LOG_DIR/qual_t16_p8_bram_trivial.log
+  echo "=== qualification: T16 P8 BRAM OOC (trivial workload) ==="
+  vivado -mode batch -source tools/vivado_ooc_impl.tcl -tclargs "$manifest" Default qual_trivial >"$log" 2>&1
+  if ! find "$ROOT/runs/vivado_crosscheck" -path '*qual_trivial*/reports/util.rpt' -print -quit 2>/dev/null | grep -q .; then
+    echo "ERROR: trivial OOC qualification failed (see $log)" >&2
+    tail -50 "$log" >&2
     exit 1
   fi
-  echo "OK bringup reports at ${latest%/util.rpt}"
+  echo "OK trivial T16 P8 BRAM OOC routed"
 }
 
 qualify_historical_cell() {
@@ -54,7 +54,7 @@ qualify_historical_cell() {
   local log=$LOG_DIR/qual_t16_p16_bram.log
   echo "=== qualification: T16 P16 BRAM OOC ==="
   vivado -mode batch -source tools/vivado_ooc_impl.tcl -tclargs "$manifest" Default qual_t16_p16_bram >"$log" 2>&1
-  if ! [ -f "$RUN_ROOT/ooc_t16_bram_P16_qual_t16_p16_bram"*/reports/util.rpt ]; then
+  if ! find "$ROOT/runs/vivado_crosscheck" -path '*qual_t16_p16_bram*/reports/util.rpt' -print -quit 2>/dev/null | grep -q .; then
     echo "ERROR: T16 P16 BRAM qualification failed (see $log)" >&2
     tail -50 "$log" >&2
     exit 1
