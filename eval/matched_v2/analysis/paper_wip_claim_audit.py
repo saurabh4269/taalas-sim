@@ -26,16 +26,31 @@ PAPER_SNAPSHOT_BRANCH = "cursor/fccm-paper-results-figures-036d"
 PAPER_MAIN_TEX = "paper/track_c/main.tex"
 PR_NUMBER = 115
 
-PLACEMENT_ROUTING_IDENTITY = "unresolved"
-PLACEMENT_ADJUDICATION = {
-    "status": "pending_agent_d",
-    "ext2": {"pr": 148, "finding": "non-INIT FASM symdiff 1042/290 on 200T for matched comparison"},
-    "wp11b": {"finding": "0 FASM symdiff on 100T pre-accept matched-seed matrix"},
-    "until_resolved": (
-        "Phrase same-seed T16 vs PR16 identity in terms of nextpnr-timed timing only "
-        "(Δfmax=0 where observed). Do not assert placement/routing identity."
-    ),
-}
+def _placement_verdict() -> dict[str, Any]:
+    from eval.matched_v2.analysis.adjudication_panel import build_jaccard_panel_data, summarize_adjudication_verdict
+
+    panel = build_jaccard_panel_data()
+    ident = panel["placement_routing_identity"]
+    return {
+        "status": "resolved_agent_d_pr_141",
+        "non_logic": ident.get("non_logic"),
+        "logic": ident.get("logic"),
+        "summary": summarize_adjudication_verdict(panel),
+        "dispute_resolution": (
+            "EXT2 multiset symdiff inflated because INIT tokens are suffix paths in himbaechel FASM; "
+            "WP11 compared non-INIT keys only. Independent comparator: BEL Jaccard 1.0, PIP Jaccard 1.0 "
+            "on 100T/200T; coefficient INIT/INITP value diffs only (512 LUT INITs; 144 BRAM INIT/INITP)."
+        ),
+        "mixed_seed_copy_baseline": (
+            "Copy T16 seed-7 vs PR16 seeds 13/29 remains a mixed-seed confound for timing MAE — "
+            "unchanged by placement identity."
+        ),
+    }
+
+
+def placement_routing_identity_label() -> str:
+    v = _placement_verdict()
+    return str(v.get("non_logic") or "resolved_identical_placement_routing")
 
 # Prose claims at 20ce092 that use or imply T16 seed-7 vs PR16 multi-seed timing/resource comparison.
 _STATIC_MIXED_SEED_CLAIMS: list[dict[str, Any]] = [
@@ -50,11 +65,9 @@ _STATIC_MIXED_SEED_CLAIMS: list[dict[str, Any]] = [
             "(non-LOGIC) versus when LOGIC inference and INIT packing drive gaps."
         ),
         "retraction_guidance": (
-            "Split claims: (1) matched-seed timing — non-LOGIC Δfmax=0 is supported on 200T historical "
-            "and 100T WP02 pre-accept receipts; (2) placement/routing identity — mark unresolved "
-            "(EXT2 PR #148 vs WP11b; Agent D adjudicating). Retract or qualify 'routed resources are "
-            "invariant to weight digests' as timing/placement-colocation without proving cross-image "
-            "FASM identity. Copy baseline is not a matched-seed T16↔PR16 geometry test."
+            "Non-LOGIC: cite PR #141 FASM adjudication — identical placement/routing (BEL/PIP Jaccard 1.0) "
+            "with coefficient INIT/INITP-only diffs; Δfmax=0 at matched seeds. LOGIC differs. "
+            "Copy baseline arm still mixes T16 seed 7 with PR16 seeds 13/29 — qualify timing MAE, not geometry."
         ),
     },
     {
@@ -109,9 +122,8 @@ _MATCHED_SEED_PLACEMENT_CAVEAT: list[dict[str, Any]] = [
             "non-logic_inferred resource and timing coordinates agree; logic_inferred pairs differ."
         ),
         "retraction_guidance": (
-            "Not a mixed-seed claim. Retain timing identity (Δfmax=0 non-LOGIC on historical 200T). "
-            "Soften 'resource and timing coordinates agree' to timing + packed-resource census where "
-            "receipts support it; mark placement/routing FASM identity unresolved pending Agent D."
+            "Not mixed-seed. Non-LOGIC: timing Δfmax=0 plus PR #141 placement/routing identity (BEL/PIP 1.0; "
+            "INIT value diffs only). LOGIC pairs differ as stated."
         ),
     },
     {
@@ -121,8 +133,8 @@ _MATCHED_SEED_PLACEMENT_CAVEAT: list[dict[str, Any]] = [
         "comparison": "matched_seed_coordinate_exact",
         "excerpt": "28/28 exact on seeds 7/13/29 where both receipts exist (non-LOGIC).",
         "retraction_guidance": (
-            "Coordinate-exact on 200T linear-layout receipts; placement FASM symdiff contested "
-            "(EXT2 vs WP11b). Prefer Δfmax=0 wording for cross-image same-seed identity."
+            "Coordinate-exact on 200T linear-layout receipts; align with PR #141 FASM adjudication for "
+            "placement/routing identity at matched seeds (pre-accept RTL P16 s7)."
         ),
     },
 ]
@@ -192,27 +204,32 @@ def build_paper_115_retraction_register() -> dict[str, Any]:
         "narratives if seeds are not matched."
     )
 
+    verdict = _placement_verdict()
     return {
-        "schema": "paper_wip_mixed_seed_retraction_register/1",
+        "schema": "paper_wip_mixed_seed_retraction_register/2",
         "paper_snapshot": {
             "pr_number": PR_NUMBER,
             "git_sha": PAPER_SNAPSHOT_SHA,
             "branch": PAPER_SNAPSHOT_BRANCH,
             "main_tex": PAPER_MAIN_TEX,
         },
-        "placement_routing_identity": PLACEMENT_ROUTING_IDENTITY,
-        "placement_adjudication": PLACEMENT_ADJUDICATION,
+        "placement_routing_identity": verdict["non_logic"],
+        "placement_adjudication": verdict,
         "same_seed_identity_wording": {
-            "allowed": "nextpnr-timed timing identity: Δfmax=0 at matched (P, family, implementation_seed)",
-            "forbidden_until_adjudicated": (
-                "placement/routing FASM identity, BEL fingerprint identity as proof of unchanged placement"
+            "allowed": (
+                "Non-LOGIC matched-seed: nextpnr-timed Δfmax=0; placement/routing identical "
+                "(BEL/PIP Jaccard 1.0, coefficient INIT/INITP only) per PR #141."
             ),
+            "logic": "LOGIC: content-sensitive placement/routing (BEL ~0.24, PIP ~0.06 at P16 s7).",
+            "mixed_seed_copy": verdict["mixed_seed_copy_baseline"],
         },
         "mixed_seed_t16_vs_pr16_prose_claims": _STATIC_MIXED_SEED_CLAIMS,
         "matched_seed_claims_needing_placement_caveat": _MATCHED_SEED_PLACEMENT_CAVEAT,
         "copy_baseline_mixed_seed_cells": programmatic,
-        "analyst_notes": [hist_mixed_note],
-        "figure_guidance": "Keep geometry vs seed figures on Δfmax (MHz); do not add BEL/FASM panels until D reports.",
+        "analyst_notes": [hist_mixed_note, verdict["summary"]],
+        "figure_guidance": (
+            "fig_content_vs_seed.pdf: panel (a) |Δfmax|; panel (b) BEL/PIP Jaccard cross-image vs cross-seed."
+        ),
     }
 
 
@@ -222,17 +239,21 @@ def write_paper_115_retraction_bundle(out_dir: Path) -> dict[str, Path]:
     json_path = out_dir / "paper_115_mixed_seed_retraction_register.json"
     json_path.write_text(json.dumps(doc, indent=2) + "\n")
     md_path = out_dir / "paper_115_mixed_seed_retraction_register.md"
+    v = doc["placement_adjudication"]
     lines = [
         "# Paper #115 WIP — mixed-seed T16 vs PR16 claim register",
         "",
         f"Snapshot `{PAPER_SNAPSHOT_SHA[:7]}` (`{PAPER_MAIN_TEX}` on `{PAPER_SNAPSHOT_BRANCH}`).",
         "",
-        f"**Placement/routing identity:** {PLACEMENT_ROUTING_IDENTITY} "
-        f"(EXT2 PR #148 vs WP11b; Agent D adjudicating).",
+        f"**Placement/routing identity (non-LOGIC):** `{doc['placement_routing_identity']}` (PR #141).",
+        "",
+        v.get("summary", ""),
         "",
         "## Same-seed identity (allowed wording)",
         "",
         doc["same_seed_identity_wording"]["allowed"],
+        "",
+        doc["same_seed_identity_wording"].get("logic", ""),
         "",
         "## Prose claims using mixed-seed T16↔PR16 comparison (retract or qualify)",
         "",
@@ -244,7 +265,7 @@ def write_paper_115_retraction_bundle(out_dir: Path) -> dict[str, Path]:
         lines.append("")
         lines.append(f"**Guidance:** {c['retraction_guidance']}")
         lines.append("")
-    lines.append("## Matched-seed claims (timing OK; placement caveat)")
+    lines.append("## Matched-seed claims (updated after PR #141)")
     lines.append("")
     for c in _MATCHED_SEED_PLACEMENT_CAVEAT:
         lines.append(f"- **{c['claim_id']}** ({c['source']} L{c['lines'][0]}–{c['lines'][1]}): {c['retraction_guidance']}")

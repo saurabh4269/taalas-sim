@@ -4,17 +4,137 @@
   "device": "xc7a100tcsg324",
   "read_parallelism_p": 8,
   "rtl_note": "WP02 commit a270789; known backpressure defect \u2014 rerun pending (not acceptance RTL).",
-  "placement_routing_identity": "unresolved",
+  "placement_routing_identity": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
   "placement_adjudication": {
-    "status": "pending_agent_d",
-    "ext2": {
-      "pr": 148,
-      "finding": "non-INIT FASM symdiff 1042/290 on 200T for matched comparison"
+    "status": "resolved_agent_d_pr_141",
+    "non_logic": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
+    "logic": "content_sensitive_placement_routing",
+    "summary": "Non-LOGIC T16 vs PR16 at matched seed: BEL and PIP Jaccard 1.0 on 100T and 200T (PR #141); FASM diffs are coefficient INIT/INITP values only (512 LUT INITs; 144 BRAM INIT/INITP). LOGIC: BEL ~0.24 and PIP ~0.06 (P16 seed 7). Scope: pre-acceptance RTL `a270789`; fixed RTL shadow matrices rerun (P8 full FASM cross-seed)",
+    "dispute_resolution": "EXT2 multiset symdiff inflated because INIT tokens are suffix paths in himbaechel FASM; WP11 compared non-INIT keys only. Independent comparator: BEL Jaccard 1.0, PIP Jaccard 1.0 on 100T/200T; coefficient INIT/INITP value diffs only (512 LUT INITs; 144 BRAM INIT/INITP).",
+    "mixed_seed_copy_baseline": "Copy T16 seed-7 vs PR16 seeds 13/29 remains a mixed-seed confound for timing MAE \u2014 unchanged by placement identity."
+  },
+  "jaccard_panel": {
+    "schema": "matched_v2_jaccard_panel/1",
+    "placement_routing_identity": {
+      "non_logic": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
+      "logic": "content_sensitive_placement_routing",
+      "adjudication_pr": 141,
+      "rtl_commit": "a270789",
+      "extend_when": "fixed RTL shadow matrices rerun (P8 full FASM cross-seed)"
     },
-    "wp11b": {
-      "finding": "0 FASM symdiff on 100T pre-accept matched-seed matrix"
+    "sources": {
+      "fasm_adjudication_100t": "/agent/repos/taalas-sim/results/matched_v2/topology/fasm_adjudication_xc7a100tcsg324_P16_s7.json",
+      "fasm_adjudication_200t": "/agent/repos/taalas-sim/results/matched_v2/topology/fasm_adjudication_xc7a200tsbg484_P16_s7.json",
+      "placement_metrics": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/placement_metrics.json",
+      "historical_topology": "/agent/repos/taalas-sim/results/matched_v2/topology/historical_p16_s7_v1.json"
     },
-    "until_resolved": "Phrase same-seed T16 vs PR16 identity in terms of nextpnr-timed timing only (\u0394fmax=0 where observed). Do not assert placement/routing identity."
+    "per_family": {
+      "bram": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "coefficient_fasm_only_differences": true,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3019,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0
+        }
+      },
+      "lutram": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "coefficient_fasm_only_differences": true,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.1456,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0
+        }
+      },
+      "init_p": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "coefficient_fasm_only_differences": true,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3776,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0
+        }
+      },
+      "init_s": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "coefficient_fasm_only_differences": true,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3642,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0
+        }
+      },
+      "logic": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 0.180967,
+          "pip_set_jaccard": 0.049346,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": false,
+          "coefficient_fasm_only_differences": false,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.5734,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 0.238134,
+          "pip_set_jaccard": 0.059085
+        }
+      }
+    }
   },
   "per_family": {
     "bram": {
@@ -87,7 +207,7 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Same-seed T16\u2192PR16 timing identity: \u0394fmax=0 on 100T pre-accept; placement/routing identity unresolved. Seed sweep spread up to 49.26 MHz dominates |\u0394fmax|."
+      "interpretation": "Same-seed T16\u2192PR16: \u0394fmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). Seed sweep spread up to 49.26 MHz dominates |\u0394fmax|."
     },
     "init_p": {
       "coefficient_change_same_seed": [
@@ -159,7 +279,7 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Same-seed T16\u2192PR16 timing identity: \u0394fmax=0 on 100T pre-accept; placement/routing identity unresolved. Seed sweep spread up to 12.38 MHz dominates |\u0394fmax|."
+      "interpretation": "Same-seed T16\u2192PR16: \u0394fmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). Seed sweep spread up to 12.38 MHz dominates |\u0394fmax|."
     },
     "init_s": {
       "coefficient_change_same_seed": [
@@ -231,7 +351,7 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Same-seed T16\u2192PR16 timing identity: \u0394fmax=0 on 100T pre-accept; placement/routing identity unresolved. Seed sweep spread up to 13.24 MHz dominates |\u0394fmax|."
+      "interpretation": "Same-seed T16\u2192PR16: \u0394fmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). Seed sweep spread up to 13.24 MHz dominates |\u0394fmax|."
     },
     "logic": {
       "coefficient_change_same_seed": [
@@ -375,11 +495,11 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Same-seed T16\u2192PR16 timing identity: \u0394fmax=0 on 100T pre-accept; placement/routing identity unresolved. Seed sweep spread up to 25.14 MHz dominates |\u0394fmax|."
+      "interpretation": "Same-seed T16\u2192PR16: \u0394fmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). Seed sweep spread up to 25.14 MHz dominates |\u0394fmax|."
     }
   },
   "headline_pattern": {
-    "explicit_families_timing_same_seed": "Same-seed T16 vs PR16 (explicit families): nextpnr-timed \u0394fmax=0 on 100T pre-accept matrix; robust with historical 200T matched-seed receipts. Placement/routing identity is unresolved (EXT2 PR #148 vs WP11b; Agent D adjudicating) \u2014 do not assert FASM/BEL sameness as settled cross-image identity.",
+    "explicit_families_timing_same_seed": "Non-LOGIC T16 vs PR16 at matched seed: BEL and PIP Jaccard 1.0 on 100T and 200T (PR #141); FASM diffs are coefficient INIT/INITP values only (512 LUT INITs; 144 BRAM INIT/INITP). LOGIC: BEL ~0.24 and PIP ~0.06 (P16 seed 7). Scope: pre-acceptance RTL `a270789`; fixed RTL shadow matrices rerun (P8 full FASM cross-seed)",
     "seed_effect": "Across seeds 7/13/29: large fmax spread (12\u201349 MHz on 100T) while packed LUT census often constant; seed dominates |\u0394fmax| vs same-seed T16\u2194PR16 timing deltas.",
     "logic": "LOGIC: same-seed T16\u2194PR16 shows non-zero \u0394fmax and differing placement fingerprints (content-sensitive inferred logic)."
   }

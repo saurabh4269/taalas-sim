@@ -1,0 +1,116 @@
+{
+  "schema_version": "fasm-adjudication-v1",
+  "rows": [
+    {
+      "family": "lutram",
+      "device": "xc7a100tcsg324",
+      "placement_seed": 7,
+      "bel_binding_jaccard": 1.0,
+      "pip_set_jaccard": 1.0,
+      "fasm_category_symmetric_diff_features": {},
+      "fasm_category_value_mismatch_on_shared_keys": {
+        "lut_init": 512
+      },
+      "legacy_ext2_noninit_multiset_symdiff": 1032,
+      "legacy_wp11_noninit_key_symdiff": 0,
+      "nextpnr_fmax_mhz_t16": 136.43,
+      "nextpnr_fmax_mhz_pr16": 136.43,
+      "nextpnr_fmax_identical": true,
+      "t16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/T16_P16_lutram_s7",
+      "pr16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/PR16_P16_lutram_s7",
+      "label": "measured_eda",
+      "placement_routing_identical_non_coefficient_fasm": true,
+      "coefficient_fasm_only_differences": true
+    },
+    {
+      "family": "bram",
+      "device": "xc7a100tcsg324",
+      "placement_seed": 7,
+      "bel_binding_jaccard": 1.0,
+      "pip_set_jaccard": 1.0,
+      "fasm_category_symmetric_diff_features": {},
+      "fasm_category_value_mismatch_on_shared_keys": {
+        "bram_init_initp": 144
+      },
+      "legacy_ext2_noninit_multiset_symdiff": 296,
+      "legacy_wp11_noninit_key_symdiff": 0,
+      "nextpnr_fmax_mhz_t16": 155.74,
+      "nextpnr_fmax_mhz_pr16": 155.74,
+      "nextpnr_fmax_identical": true,
+      "t16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/T16_P16_bram_s7",
+      "pr16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/PR16_P16_bram_s7",
+      "label": "measured_eda",
+      "placement_routing_identical_non_coefficient_fasm": true,
+      "coefficient_fasm_only_differences": true
+    },
+    {
+      "family": "init_p",
+      "device": "xc7a100tcsg324",
+      "placement_seed": 7,
+      "bel_binding_jaccard": 1.0,
+      "pip_set_jaccard": 1.0,
+      "fasm_category_symmetric_diff_features": {},
+      "fasm_category_value_mismatch_on_shared_keys": {
+        "lut_init": 512
+      },
+      "legacy_ext2_noninit_multiset_symdiff": 1032,
+      "legacy_wp11_noninit_key_symdiff": 0,
+      "nextpnr_fmax_mhz_t16": 142.8,
+      "nextpnr_fmax_mhz_pr16": 142.8,
+      "nextpnr_fmax_identical": true,
+      "t16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/T16_P16_init_p_s7",
+      "pr16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/PR16_P16_init_p_s7",
+      "label": "measured_eda",
+      "placement_routing_identical_non_coefficient_fasm": true,
+      "coefficient_fasm_only_differences": true
+    },
+    {
+      "family": "init_s",
+      "device": "xc7a100tcsg324",
+      "placement_seed": 7,
+      "bel_binding_jaccard": 1.0,
+      "pip_set_jaccard": 1.0,
+      "fasm_category_symmetric_diff_features": {},
+      "fasm_category_value_mismatch_on_shared_keys": {
+        "lut_init": 512
+      },
+      "legacy_ext2_noninit_multiset_symdiff": 1032,
+      "legacy_wp11_noninit_key_symdiff": 0,
+      "nextpnr_fmax_mhz_t16": 146.95,
+      "nextpnr_fmax_mhz_pr16": 146.95,
+      "nextpnr_fmax_identical": true,
+      "t16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/T16_P16_init_s_s7",
+      "pr16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/PR16_P16_init_s_s7",
+      "label": "measured_eda",
+      "placement_routing_identical_non_coefficient_fasm": true,
+      "coefficient_fasm_only_differences": true
+    },
+    {
+      "family": "logic",
+      "device": "xc7a100tcsg324",
+      "placement_seed": 7,
+      "bel_binding_jaccard": 0.180967,
+      "pip_set_jaccard": 0.049346,
+      "fasm_category_symmetric_diff_features": {
+        "lut_init": 2065,
+        "other": 12,
+        "routing_pip": 61591,
+        "site_bel_config": 34226
+      },
+      "fasm_category_value_mismatch_on_shared_keys": {
+        "lut_init": 1167
+      },
+      "legacy_ext2_noninit_multiset_symdiff": 104106,
+      "legacy_wp11_noninit_key_symdiff": 95829,
+      "nextpnr_fmax_mhz_t16": 163.4,
+      "nextpnr_fmax_mhz_pr16": 161.84,
+      "nextpnr_fmax_identical": false,
+      "t16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/T16_P16_logic_s7",
+      "pr16_dir": "/agent/repos/taalas-sim/runs/matched_v2/adjudication/a270789/xc7a100tcsg324/PR16_P16_logic_s7",
+      "label": "measured_eda",
+      "placement_routing_identical_non_coefficient_fasm": false,
+      "coefficient_fasm_only_differences": false
+    }
+  ],
+  "verdict_note": "EXT2 under-strips prjxray lines where INIT is a suffix on the feature path (not a token prefix), inflating non-INIT multiset symdiff. WP11 compares only non-INIT feature *keys*, hiding value-only INIT routing identity when keys match."
+}

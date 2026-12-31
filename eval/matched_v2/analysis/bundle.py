@@ -160,8 +160,8 @@ def build_full_historical_bundle_doc() -> dict[str, Any]:
         "codex_note": "10,772 / 16,384 positions differ (checkpoint decode; not re-run here).",
         "layout_caveat": report["caveat"],
         "same_seed_identity": (
-            "Timing: non-LOGIC T16 vs PR16 Δfmax=0 at matched implementation seeds on 200T "
-            "linear-layout receipts. Placement/routing FASM identity: unresolved (EXT2 PR #148 vs WP11b; Agent D)."
+            "Timing: non-LOGIC T16 vs PR16 Δfmax=0 at matched seeds. Placement/routing: BEL/PIP Jaccard 1.0 "
+            "(PR #141 FASM adjudication P16 s7); coefficient INIT/INITP only. LOGIC differs."
         ),
     }
     return report

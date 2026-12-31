@@ -716,6 +716,10 @@ Cloud agent on `cursor/geometry-vs-seed-analysis-7dba`: Codex meta 1231 scope **
 
 Same branch: WP02 pre-accept **100T** `content_vs_seed` decomposition and `fig_content_vs_seed.pdf` (**Δfmax** bars only). Same-seed T16↔PR16 **timing identity** (Δfmax=0 on explicit families + 200T historical audit); **placement/routing identity** marked **unresolved** (EXT2 **PR #148** non-INIT FASM symdiff **1042/290** on **200T** vs WP11b **0** on **100T**; Agent D adjudicating). `eval/matched_v2/analysis/paper_wip_claim_audit.py` inventories paper **#115** WIP snapshot **`20ce092`** prose + **30/45** copy-baseline cells that score T16 seed **7** against PR16 at seeds **13/29**. **Simulated:** `eval/test_content_vs_seed_decomposition.py`. No `main.tex` edit.
 
+## 2026-12-31 — FASM adjudication integrated into Analyst B figure (**PR #139** + **#141**)
+
+Merged Agent D artifacts: `eval/matched_v2/topology/fasm_adjudication.py`, `results/matched_v2/topology/fasm_adjudication_xc7a{100,200}*_P16_s7.json`. **Non-LOGIC** same-seed T16↔PR16: BEL/PIP Jaccard **1.0** on **100T** and **200T**; FASM diff is coefficient INIT/INITP values only (**512** LUT INITs; **144** BRAM INIT/INITP). **LOGIC:** BEL ~**0.24**, PIP ~**0.06**. Updated retraction register and `fig_content_vs_seed.pdf` two-panel layout (Δfmax + Jaccard). **Simulated:** `eval/matched_v2/topology/test_fasm_adjudication.py`, `eval/test_content_vs_seed_decomposition.py`.
+
 ## 2026-12-31 — Merge `origin/main` (**#129**, **#123**) into geometry audit **PR #130**
 
 Merged `origin/main` at **`3427c1c`** into `cursor/geometry-invariance-analysis-5162`; resolved `docs/status.md` (union **Last updated**), kept **ADR-121** geometry work with **ADR-117** / **#123** related-work / **#129** Nexys bash fix from `main`. **Simulated:** CI on push.

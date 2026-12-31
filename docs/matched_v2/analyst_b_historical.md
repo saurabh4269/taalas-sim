@@ -39,7 +39,7 @@ Inputs: `results/matched_v2/device_replication/runs/wp02_preaccept/placement_met
 
 Main figure candidate: `paper/matched_v2/generated/preaccept_wp02_100t/figures/fig_content_vs_seed.pdf` (same-seed |Δfmax| vs cross-seed spread, per family; **Δfmax only**).
 
-**Placement/routing identity:** `unresolved` — EXT2 (PR #148) vs WP11b; Agent D adjudicating. Phrase same-seed T16↔PR16 identity as **timing** (Δfmax=0) until D reports.
+**Placement/routing identity:** resolved for **non-LOGIC** (PR **#141**, `fasm_adjudication.py`, `results/matched_v2/topology/fasm_adjudication_*_P16_s7.json`): BEL/PIP Jaccard **1.0** on 100T/200T; coefficient INIT/INITP only. LOGIC: BEL ~0.24, PIP ~0.06. Extend with shadow matrices after fixed-RTL rerun.
 
 **Paper #115 writer register** (snapshot `20ce092`, no `main.tex` edit): `paper/matched_v2/generated/historical_linear_layout/paper_115_mixed_seed_retraction_register.md`.
 

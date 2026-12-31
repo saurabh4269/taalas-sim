@@ -11,10 +11,8 @@ import statistics
 from pathlib import Path
 from typing import Any
 
-from eval.matched_v2.analysis.paper_wip_claim_audit import (
-    PLACEMENT_ADJUDICATION,
-    PLACEMENT_ROUTING_IDENTITY,
-)
+from eval.matched_v2.analysis.adjudication_panel import build_jaccard_panel_data, summarize_adjudication_verdict
+from eval.matched_v2.analysis.paper_wip_claim_audit import _placement_verdict, placement_routing_identity_label
 from eval.matched_v2.analysis.placement_metrics import DEFAULT_PLACEMENT_JSON, iter_cells, load_placement_metrics
 
 EXPLICIT_FAMILIES = ("bram", "lutram", "init_p", "init_s")
@@ -100,22 +98,19 @@ def decomposition_from_cells(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "interpretation": _family_interpretation(fam, content_rows, seed_effects),
         }
 
+    panel = build_jaccard_panel_data()
     return {
         "schema": "matched_v2_content_vs_seed/1",
         "series": "matched_v2_corrected_preacceptance",
         "device": "xc7a100tcsg324",
         "read_parallelism_p": 8,
         "rtl_note": "WP02 commit a270789; known backpressure defect — rerun pending (not acceptance RTL).",
-        "placement_routing_identity": PLACEMENT_ROUTING_IDENTITY,
-        "placement_adjudication": PLACEMENT_ADJUDICATION,
+        "placement_routing_identity": placement_routing_identity_label(),
+        "placement_adjudication": _placement_verdict(),
+        "jaccard_panel": panel,
         "per_family": per_family,
         "headline_pattern": {
-            "explicit_families_timing_same_seed": (
-                "Same-seed T16 vs PR16 (explicit families): nextpnr-timed Δfmax=0 on 100T pre-accept "
-                "matrix; robust with historical 200T matched-seed receipts. Placement/routing identity "
-                "is unresolved (EXT2 PR #148 vs WP11b; Agent D adjudicating) — do not assert FASM/BEL "
-                "sameness as settled cross-image identity."
-            ),
+            "explicit_families_timing_same_seed": summarize_adjudication_verdict(panel),
             "seed_effect": (
                 "Across seeds 7/13/29: large fmax spread (12–49 MHz on 100T) while packed LUT census "
                 "often constant; seed dominates |Δfmax| vs same-seed T16↔PR16 timing deltas."
@@ -141,8 +136,8 @@ def _family_interpretation(
     ) if seed else 0.0
     if fam in EXPLICIT_FAMILIES and all_fmax:
         return (
-            f"Same-seed T16→PR16 timing identity: Δfmax=0 on 100T pre-accept; placement/routing "
-            f"identity unresolved. Seed sweep spread up to {max_seed_spread:.2f} MHz dominates |Δfmax|."
+            f"Same-seed T16→PR16: Δfmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). "
+            f"Seed sweep spread up to {max_seed_spread:.2f} MHz dominates |Δfmax|."
         )
     if fam in ("logic", "logic_inferred"):
         return (

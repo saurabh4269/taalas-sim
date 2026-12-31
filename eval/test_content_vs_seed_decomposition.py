@@ -34,7 +34,8 @@ def test_placement_routing_marked_unresolved() -> None:
     if not DEFAULT_PLACEMENT_JSON.is_file():
         return
     d = build_preaccept_decomposition()
-    assert d["placement_routing_identity"] == "unresolved"
+    assert "resolved" in d["placement_routing_identity"]
+    assert d["jaccard_panel"]["per_family"]["bram"]["cross_image_same_seed"]["bel_binding_jaccard"] == 1.0
 
 
 def test_paper_115_mixed_seed_register() -> None:

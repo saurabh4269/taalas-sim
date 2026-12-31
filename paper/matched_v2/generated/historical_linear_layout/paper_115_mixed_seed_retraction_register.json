@@ -1,26 +1,24 @@
 {
-  "schema": "paper_wip_mixed_seed_retraction_register/1",
+  "schema": "paper_wip_mixed_seed_retraction_register/2",
   "paper_snapshot": {
     "pr_number": 115,
     "git_sha": "20ce09271d51ad59fc3bfebc847e70cd8b03a5cb",
     "branch": "cursor/fccm-paper-results-figures-036d",
     "main_tex": "paper/track_c/main.tex"
   },
-  "placement_routing_identity": "unresolved",
+  "placement_routing_identity": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
   "placement_adjudication": {
-    "status": "pending_agent_d",
-    "ext2": {
-      "pr": 148,
-      "finding": "non-INIT FASM symdiff 1042/290 on 200T for matched comparison"
-    },
-    "wp11b": {
-      "finding": "0 FASM symdiff on 100T pre-accept matched-seed matrix"
-    },
-    "until_resolved": "Phrase same-seed T16 vs PR16 identity in terms of nextpnr-timed timing only (\u0394fmax=0 where observed). Do not assert placement/routing identity."
+    "status": "resolved_agent_d_pr_141",
+    "non_logic": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
+    "logic": "content_sensitive_placement_routing",
+    "summary": "Non-LOGIC T16 vs PR16 at matched seed: BEL and PIP Jaccard 1.0 on 100T and 200T (PR #141); FASM diffs are coefficient INIT/INITP values only (512 LUT INITs; 144 BRAM INIT/INITP). LOGIC: BEL ~0.24 and PIP ~0.06 (P16 seed 7). Scope: pre-acceptance RTL `a270789`; fixed RTL shadow matrices rerun (P8 full FASM cross-seed)",
+    "dispute_resolution": "EXT2 multiset symdiff inflated because INIT tokens are suffix paths in himbaechel FASM; WP11 compared non-INIT keys only. Independent comparator: BEL Jaccard 1.0, PIP Jaccard 1.0 on 100T/200T; coefficient INIT/INITP value diffs only (512 LUT INITs; 144 BRAM INIT/INITP).",
+    "mixed_seed_copy_baseline": "Copy T16 seed-7 vs PR16 seeds 13/29 remains a mixed-seed confound for timing MAE \u2014 unchanged by placement identity."
   },
   "same_seed_identity_wording": {
-    "allowed": "nextpnr-timed timing identity: \u0394fmax=0 at matched (P, family, implementation_seed)",
-    "forbidden_until_adjudicated": "placement/routing FASM identity, BEL fingerprint identity as proof of unchanged placement"
+    "allowed": "Non-LOGIC matched-seed: nextpnr-timed \u0394fmax=0; placement/routing identical (BEL/PIP Jaccard 1.0, coefficient INIT/INITP only) per PR #141.",
+    "logic": "LOGIC: content-sensitive placement/routing (BEL ~0.24, PIP ~0.06 at P16 s7).",
+    "mixed_seed_copy": "Copy T16 seed-7 vs PR16 seeds 13/29 remains a mixed-seed confound for timing MAE \u2014 unchanged by placement identity."
   },
   "mixed_seed_t16_vs_pr16_prose_claims": [
     {
@@ -32,7 +30,7 @@
       ],
       "comparison": "T16_s7_copy_baseline vs PR16_all_seeds plus matched-seed geometry framing",
       "excerpt": "Geometry versus coefficient content: matched T16/PR16 coordinate comparison and copy-from-T16 baselines show when routed resources are invariant to weight digests (non-LOGIC) versus when LOGIC inference and INIT packing drive gaps.",
-      "retraction_guidance": "Split claims: (1) matched-seed timing \u2014 non-LOGIC \u0394fmax=0 is supported on 200T historical and 100T WP02 pre-accept receipts; (2) placement/routing identity \u2014 mark unresolved (EXT2 PR #148 vs WP11b; Agent D adjudicating). Retract or qualify 'routed resources are invariant to weight digests' as timing/placement-colocation without proving cross-image FASM identity. Copy baseline is not a matched-seed T16\u2194PR16 geometry test."
+      "retraction_guidance": "Non-LOGIC: cite PR #141 FASM adjudication \u2014 identical placement/routing (BEL/PIP Jaccard 1.0) with coefficient INIT/INITP-only diffs; \u0394fmax=0 at matched seeds. LOGIC differs. Copy baseline arm still mixes T16 seed 7 with PR16 seeds 13/29 \u2014 qualify timing MAE, not geometry."
     },
     {
       "claim_id": "geometry_posthoc_copy_baseline_prose",
@@ -78,7 +76,7 @@
       ],
       "comparison": "matched_(P,family,seed)_T16_vs_PR16",
       "excerpt": "Across matched T16 versus sealed PR16 corners at identical (P,family,seed), non-logic_inferred resource and timing coordinates agree; logic_inferred pairs differ.",
-      "retraction_guidance": "Not a mixed-seed claim. Retain timing identity (\u0394fmax=0 non-LOGIC on historical 200T). Soften 'resource and timing coordinates agree' to timing + packed-resource census where receipts support it; mark placement/routing FASM identity unresolved pending Agent D."
+      "retraction_guidance": "Not mixed-seed. Non-LOGIC: timing \u0394fmax=0 plus PR #141 placement/routing identity (BEL/PIP 1.0; INIT value diffs only). LOGIC pairs differ as stated."
     },
     {
       "claim_id": "generated_geometry_invariance_md_nonlogic",
@@ -89,7 +87,7 @@
       ],
       "comparison": "matched_seed_coordinate_exact",
       "excerpt": "28/28 exact on seeds 7/13/29 where both receipts exist (non-LOGIC).",
-      "retraction_guidance": "Coordinate-exact on 200T linear-layout receipts; placement FASM symdiff contested (EXT2 vs WP11b). Prefer \u0394fmax=0 wording for cross-image same-seed identity."
+      "retraction_guidance": "Coordinate-exact on 200T linear-layout receipts; align with PR #141 FASM adjudication for placement/routing identity at matched seeds (pre-accept RTL P16 s7)."
     }
   ],
   "copy_baseline_mixed_seed_cells": [
@@ -2843,7 +2841,8 @@
     }
   ],
   "analyst_notes": [
-    "Historical 200T linear-layout audit (not prose in 20ce092 main.tex): comparing T16 seed 7 to PR16 at seeds 13/29 yields |\u0394fmax| up to ~32 MHz on non-LOGIC \u2014 confounds coefficient narratives if seeds are not matched."
+    "Historical 200T linear-layout audit (not prose in 20ce092 main.tex): comparing T16 seed 7 to PR16 at seeds 13/29 yields |\u0394fmax| up to ~32 MHz on non-LOGIC \u2014 confounds coefficient narratives if seeds are not matched.",
+    "Non-LOGIC T16 vs PR16 at matched seed: BEL and PIP Jaccard 1.0 on 100T and 200T (PR #141); FASM diffs are coefficient INIT/INITP values only (512 LUT INITs; 144 BRAM INIT/INITP). LOGIC: BEL ~0.24 and PIP ~0.06 (P16 seed 7). Scope: pre-acceptance RTL `a270789`; fixed RTL shadow matrices rerun (P8 full FASM cross-seed)"
   ],
-  "figure_guidance": "Keep geometry vs seed figures on \u0394fmax (MHz); do not add BEL/FASM panels until D reports."
+  "figure_guidance": "fig_content_vs_seed.pdf: panel (a) |\u0394fmax|; panel (b) BEL/PIP Jaccard cross-image vs cross-seed."
 }

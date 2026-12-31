@@ -2,11 +2,15 @@
 
 Snapshot `20ce092` (`paper/track_c/main.tex` on `cursor/fccm-paper-results-figures-036d`).
 
-**Placement/routing identity:** unresolved (EXT2 PR #148 vs WP11b; Agent D adjudicating).
+**Placement/routing identity (non-LOGIC):** `resolved_identical_placement_routing_preaccept_rtl_p16_s7` (PR #141).
+
+Non-LOGIC T16 vs PR16 at matched seed: BEL and PIP Jaccard 1.0 on 100T and 200T (PR #141); FASM diffs are coefficient INIT/INITP values only (512 LUT INITs; 144 BRAM INIT/INITP). LOGIC: BEL ~0.24 and PIP ~0.06 (P16 seed 7). Scope: pre-acceptance RTL `a270789`; fixed RTL shadow matrices rerun (P8 full FASM cross-seed)
 
 ## Same-seed identity (allowed wording)
 
-nextpnr-timed timing identity: Δfmax=0 at matched (P, family, implementation_seed)
+Non-LOGIC matched-seed: nextpnr-timed Δfmax=0; placement/routing identical (BEL/PIP Jaccard 1.0, coefficient INIT/INITP only) per PR #141.
+
+LOGIC: content-sensitive placement/routing (BEL ~0.24, PIP ~0.06 at P16 s7).
 
 ## Prose claims using mixed-seed T16↔PR16 comparison (retract or qualify)
 
@@ -14,7 +18,7 @@ nextpnr-timed timing identity: Δfmax=0 at matched (P, family, implementation_se
 
 > Geometry versus coefficient content: matched T16/PR16 coordinate comparison and copy-from-T16 baselines show when routed resources are invariant to weight digests (non-LOGIC) versus when LOGIC inference and INIT packing drive gaps.
 
-**Guidance:** Split claims: (1) matched-seed timing — non-LOGIC Δfmax=0 is supported on 200T historical and 100T WP02 pre-accept receipts; (2) placement/routing identity — mark unresolved (EXT2 PR #148 vs WP11b; Agent D adjudicating). Retract or qualify 'routed resources are invariant to weight digests' as timing/placement-colocation without proving cross-image FASM identity. Copy baseline is not a matched-seed T16↔PR16 geometry test.
+**Guidance:** Non-LOGIC: cite PR #141 FASM adjudication — identical placement/routing (BEL/PIP Jaccard 1.0) with coefficient INIT/INITP-only diffs; Δfmax=0 at matched seeds. LOGIC differs. Copy baseline arm still mixes T16 seed 7 with PR16 seeds 13/29 — qualify timing MAE, not geometry.
 
 ### `geometry_posthoc_copy_baseline_prose` (paper/track_c/main.tex L387–388)
 
@@ -34,10 +38,10 @@ nextpnr-timed timing identity: Δfmax=0 at matched (P, family, implementation_se
 
 **Guidance:** Regenerate or annotate: copy fmax MAE (~8–10 MHz) blends matched-seed (s7) and mixed-seed (s13/29) errors. Not evidence that coefficient change moves fmax at fixed seed.
 
-## Matched-seed claims (timing OK; placement caveat)
+## Matched-seed claims (updated after PR #141)
 
-- **geometry_posthoc_matched_corners** (paper/track_c/main.tex L382–386): Not a mixed-seed claim. Retain timing identity (Δfmax=0 non-LOGIC on historical 200T). Soften 'resource and timing coordinates agree' to timing + packed-resource census where receipts support it; mark placement/routing FASM identity unresolved pending Agent D.
-- **generated_geometry_invariance_md_nonlogic** (paper/track_c/generated/geometry_invariance.md L5–8): Coordinate-exact on 200T linear-layout receipts; placement FASM symdiff contested (EXT2 vs WP11b). Prefer Δfmax=0 wording for cross-image same-seed identity.
+- **geometry_posthoc_matched_corners** (paper/track_c/main.tex L382–386): Not mixed-seed. Non-LOGIC: timing Δfmax=0 plus PR #141 placement/routing identity (BEL/PIP 1.0; INIT value diffs only). LOGIC pairs differ as stated.
+- **generated_geometry_invariance_md_nonlogic** (paper/track_c/generated/geometry_invariance.md L5–8): Coordinate-exact on 200T linear-layout receipts; align with PR #141 FASM adjudication for placement/routing identity at matched seeds (pre-accept RTL P16 s7).
 
 ## Copy-baseline mixed-seed cell counts
 

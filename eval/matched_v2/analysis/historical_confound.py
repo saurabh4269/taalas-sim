@@ -145,17 +145,16 @@ def historical_timing_confound_audit() -> dict[str, Any]:
         "per_family": by_family,
         "summary": {
             "non_logic_same_seed_fmax_all_zero": non_logic_all_zero,
-            "placement_routing_identity": "unresolved",
+            "placement_routing_identity": "resolved_identical_non_logic_pr_141",
             "placement_adjudication": (
-                "EXT2 (PR #148) reports non-INIT FASM symdiff 1042/290 on 200T vs WP11b 0 on 100T; "
-                "Agent D adjudicating with a single categorising comparator."
+                "PR #141 fasm_adjudication: non-LOGIC BEL/PIP Jaccard 1.0 (100T/200T P16 s7); "
+                "INIT/INITP coefficient values only; LOGIC differs."
             ),
             "interpretation": (
                 "For non-LOGIC families, T16 vs PR16 at the same implementation seed shows "
-                "zero nextpnr-timed fmax delta (timing identity) wherever both receipts exist; "
-                "placement/routing FASM identity remains unresolved. Large timing moves align with "
-                "PR16 seed changes and with mixed-seed T16↔PR16 comparisons — not with coefficient "
-                "replacement at fixed seed."
+                "zero nextpnr-timed fmax delta and identical placement/routing (PR #141). "
+                "Large timing moves align with PR16 seed changes and mixed-seed T16↔PR16 contrasts — "
+                "not coefficient replacement at fixed seed."
                 if non_logic_all_zero
                 else "See per-family verdicts."
             ),
