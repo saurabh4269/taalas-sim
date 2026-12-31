@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Synthesize matched_v2 OOC cells (measured_eda): 5 families x P8/P64 x T16/PR16."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from fpga.matched_v2.generator.emit_cell import emit_one_cell  # noqa: E402
+from fpga.parse_xilinx_stat import load_cells  # noqa: E402
+
+GEN = ROOT / "fpga" / "matched_v2" / "generator"
+OUT_ROOT = ROOT / "results" / "matched_v2" / "synth"
+RESULTS = OUT_ROOT / "synth_matrix_results.json"
+
+FAMILIES = ("lutram", "bram", "init_p", "init_s", "logic")
+P_VALUES = (8, 64)
+IMAGES = ("t16", "pr16")
+
+DIST_RAM = re.compile(r"^RAM(32|64|128|256|512)X1[DS]|^RAM32M|^RAM64M")
+
+
+def _yosys_bin() -> str:
+    env = os.environ.get("YOSYS_NIX")
+    if env and Path(env).joinpath("bin/yosys").is_file():
+        return str(Path(env) / "bin/yosys")
+    w = shutil.which("yosys")
+    if not w:
+        raise SystemExit("yosys not found; source openxc7-cloud.sh")
+    return w
+
+
+def _write_ys(manifest: Path, ys: Path) -> None:
+    subprocess.run(
+        [
+            sys.executable,
+            str(GEN / "write_synth_ys.py"),
+            "--manifest",
+            str(manifest),
+            "--out",
+            str(ys),
+        ],
+        cwd=ROOT,
+        check=True,
+    )
+
+
+def _summarize(cell_dir: Path) -> dict[str, int]:
+    cells, _src = load_cells(cell_dir)
+    return dict(cells)
+
+
+def _roll(cells: dict[str, int]) -> dict[str, int]:
+    ramb = sum(cells.get(k, 0) for k in cells if k.startswith("RAMB"))
+    dist = sum(v for k, v in cells.items() if DIST_RAM.match(k))
+    lut6_2 = cells.get("LUT6_2", 0)
+    lut6 = cells.get("LUT6", 0)
+    logic_only = sum(
+        v
+        for k, v in cells.items()
+        if k.startswith("LUT") or k in ("MUXF7", "MUXF8", "CARRY4")
+    )
+    return {
+        "RAMB18E1": cells.get("RAMB18E1", 0),
+        "RAMB36E1": cells.get("RAMB36E1", 0),
+        "ramb_total": ramb,
+        "distributed_ram": dist,
+        "LUT6_2": lut6_2,
+        "LUT6": lut6,
+        "lut_related": logic_only,
+    }
+
+
+def run_one(*, image: str, p: int, family: str, yosys: str) -> dict:
+    cell = OUT_ROOT / "cells" / f"{image}_P{p}_{family}"
+    emit_one_cell(image=image, p=p, family=family, out_dir=cell, source_commit="synth_matrix")
+    manifest = cell / "synthesis_manifest.json"
+    ys = cell / "synth.ys"
+    _write_ys(manifest, ys)
+    log = cell / "yosys.log"
+    subprocess.run(
+        [yosys, "-l", "yosys.log", "-q", "-s", "synth.ys"],
+        cwd=cell,
+        check=True,
+        env={**os.environ, "PYTHONPATH": str(ROOT)},
+    )
+    cells = _summarize(cell)
+    return {
+        "image": image,
+        "p": p,
+        "family": family,
+        "cell_dir": str(cell.relative_to(ROOT)),
+        "cells": cells,
+        "rollup": _roll(cells),
+        "label": "measured_eda",
+    }
+
+
+def main() -> int:
+    yosys = _yosys_bin()
+    OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    rows: list[dict] = []
+    if RESULTS.is_file():
+        rows = json.loads(RESULTS.read_text())
+    done = {(r["image"], r["p"], r["family"]) for r in rows}
+    for image in IMAGES:
+        for p in P_VALUES:
+            for family in FAMILIES:
+                key = (image, p, family)
+                if key in done:
+                    continue
+                print(f"synth {key}", flush=True)
+                try:
+                    rows.append(run_one(image=image, p=p, family=family, yosys=yosys))
+                except subprocess.CalledProcessError as exc:
+                    rows.append(
+                        {
+                            "image": image,
+                            "p": p,
+                            "family": family,
+                            "error": str(exc),
+                            "label": "measured_eda",
+                        }
+                    )
+                RESULTS.write_text(json.dumps(rows, indent=2) + "\n")
+    # Topology check: same primitive rollups per (p, family) across images.
+    for p in P_VALUES:
+        for family in FAMILIES:
+            a = next(r for r in rows if r["image"] == "t16" and r["p"] == p and r["family"] == family)
+            b = next(r for r in rows if r["image"] == "pr16" and r["p"] == p and r["family"] == family)
+            for metric in ("ramb_total", "distributed_ram", "LUT6_2", "LUT6"):
+                if a["rollup"].get(metric) != b["rollup"].get(metric):
+                    print(
+                        f"WARN topology {family} P{p} {metric}: "
+                        f"t16={a['rollup'].get(metric)} pr16={b['rollup'].get(metric)}",
+                        file=sys.stderr,
+                    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
