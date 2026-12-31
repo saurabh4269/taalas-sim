@@ -29,6 +29,16 @@ PYTHONPATH=. python3 eval/test_matched_v2_historical_analysis.py
 PYTHONPATH=. python3 eval/test_geometry_seed_analysis.py
 ```
 
+## Content vs seed (corrected pre-acceptance, PR #150)
+
+```bash
+PYTHONPATH=. python3 -m eval.matched_v2.analysis.write_preaccept_bundle
+```
+
+Inputs: `results/matched_v2/device_replication/runs/wp02_preaccept/placement_metrics.json` (WP02 `a270789`, **known backpressure defect** — not acceptance RTL).
+
+Main figure candidate: `paper/matched_v2/generated/preaccept_wp02_100t/figures/fig_content_vs_seed.pdf` (same-seed |Δfmax| vs cross-seed spread, per family).
+
 ## WP12 follow-on
 
-Reusable modules under `eval/matched_v2/analysis/` (`loaders.load_manifest`, `metrics.delta_coefficient_change`, `metrics.delta_seed_change`) will ingest `results/matched_v2/**` when the corrected series lands. Do not pool historical and `matched_v2_corrected` receipts.
+Reusable modules: `content_vs_seed.decomposition_from_cells`, `historical_confound.historical_timing_confound_audit`, `placement_metrics.load_placement_metrics`. Rerun when fixed RTL receipts replace pre-acceptance runs. Do not pool historical and `matched_v2_corrected` receipts.
