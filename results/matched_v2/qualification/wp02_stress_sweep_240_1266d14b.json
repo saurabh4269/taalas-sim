@@ -1,0 +1,8 @@
+{
+  "label": "simulated",
+  "git_head": "1266d14bad106f6367b400dde8422bce7d3ae787",
+  "total_runs": 240,
+  "passed_runs": 240,
+  "failed": [],
+  "drained_total": 15360
+}
