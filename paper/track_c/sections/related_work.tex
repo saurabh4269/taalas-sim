@@ -1,0 +1,84 @@
+% Related-work body for the FCCM long paper (\input from main.tex by PR #115).
+% Bibliography: paper/track_c/refs_related.bib (merge or \bibliography alongside refs.bib).
+
+\noindent
+Prior work spans four lines that intersect but rarely compare under one
+measurement contract: (i)~weights encoded as \emph{learned} LUT functions or
+table-lookup arithmetic~\cite{nullanet,lutnet,logicnets,polylut,tlmac};
+(ii)~quantized CNN/LLM accelerators whose parameters are mapped into BRAM,
+URAM, or HBM by vendor or HLS flows~\cite{finn,hls4ml,bitnet,tridgell2019};
+(iii)~mask-ROM and compute-in-ROM accelerators that freeze weights at
+silicon~\cite{bitrom,tom}; and (iv)~FPGA memory-placement and QoR-estimation
+research that optimizes logical buffer shapes or predicts post-route cost
+without holding network semantics
+fixed~\cite{tessier2007ram,kroes2020binpacking,petrica2020fcmp,hybrid_bram_lut,dai_ustun_qor_fccm2018,zhao_hls_congestion_date2019,rule4ml}.
+Open Verilog-to-bitstream stacks (Yosys, nextpnr, Project~X-Ray / F4PGA) make
+routed characterization reproducible on commercial 7-series devices but
+still treat ML netlists as ordinary designs~\cite{yosysnextpnr_fccm2019,symbiflow_micro2020}.
+
+\paragraph{LUT INIT and ROM-resident parameters.}
+NullaNet, LUTNet, LogicNets, and PolyLUT train Boolean or polynomial
+\emph{neurons} and store the result in LUT configuration; inference can change
+if weights are retrained~\cite{nullanet,lutnet,logicnets,polylut}.
+FINN, hls4ml, and table-lookup MAC lines fold quantized operators into
+streaming fabrics, usually with on-chip memories rather than an explicit
+study of BRAM vs.\ distributed ROM vs.\ dual-output INIT for the \emph{same}
+immutable coefficient tensor~\cite{finn,hls4ml,tlmac}.
+Tridgell et al.\ unroll fixed ternary networks into customized adder trees on
+FPGA but do not report a storage-family allocation sweep with matched
+post-route census~\cite{tridgell2019}.
+Recent mask-ROM LLM proposals (BitROM, TOM) assume weights are fabrication-time
+constants on custom silicon, not five interchangeable Xilinx
+realizations~\cite{bitrom,tom}.
+Sekertzis and Dimitrakopoulos partition SNN weight \emph{bits} between BRAM and
+LUTs~\cite{hybrid_bram_lut}; Tessier et al.\ and the FINN memory-packing line
+optimize logical RAM shapes for CNN dataflow without cross-image checks that
+hold geometry while swapping coefficient
+content~\cite{tessier2007ram,kroes2020binpacking,petrica2020fcmp}.
+
+\paragraph{Predictors, seeds, and tooling.}
+ML predictors for FPGA QoR---from HLS reports, congestion proxies, or graph
+features---target design-space exploration rather than choosing among
+heterogeneous immutable storage macros on one
+MAC~\cite{dai_ustun_qor_fccm2018,zhao_hls_congestion_date2019,rule4ml}.
+Heuristic FPGA CAD is seed-sensitive: rerunning placement and routing with
+different seeds shifts delay and power even when area is
+fixed~\cite{cad_noise_fpga2012}, so single-seed timing rankings can invert after
+paired replication.
+Our open-stack measurement uses nextpnr-timed out-of-context $f_{\max}$ on
+7-series Artix; experimental 7-series support in nextpnr remains a reason to
+scope timing claims conservatively~\cite{yosysnextpnr_fccm2019}.
+
+\paragraph{Positioning.}
+Table~\ref{tab:related-compare} summarizes the closest FPGA-facing threads.
+None jointly (a)~hold a streaming ternary MAC and read contract fixed,
+(b)~instantiate the same frozen BitNet-style coefficient image in BRAM,
+LUTRAM, dual- and single-output INIT, and inferred logic,
+(c)~report post-route LUT occupancy, RAMB usage, and tool-timed $f_{\max}$ with
+multi-seed replication, and (d)~score a prospectively frozen ridge mapper
+against geometry-copy and fixed-policy baselines on blind coefficient images.
+That controlled isolation---memory geometry versus coefficient \emph{content},
+the physical premium of explicit INIT packing, seed instability of apparent
+timing wins, and sealed predictor evaluation---is the contribution relative to
+LUT-learning, memory-fed LLM accelerators, and prior mapping
+heuristics~\cite{lutnet,logicnets,finn,hybrid_bram_lut,dai_ustun_qor_fccm2018}.
+
+\begin{table}[t]
+\caption{Comparison to closest FPGA-related threads (not exhaustive).}
+\label{tab:related-compare}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Work & Weights & Storage & Objective & Post-route & Multi-seed & Cross-content \\
+\midrule
+LUTNet / LogicNets~\cite{lutnet,logicnets} & trained & LUT fn. & latency & synth./reports & rare & retrain \\
+FINN / hls4ml~\cite{finn,hls4ml} & quant.\ fold & BRAM/HLS & DSE / $\mu$s lat. & reports & rare & new fold \\
+Kroes / Petrica~\cite{kroes2020binpacking,petrica2020fcmp} & CNN const & BRAM pack & mem.\ eff. & tool reports & no & new CNN \\
+Hybrid BRAM/LUT~\cite{hybrid_bram_lut} & SNN bits & BRAM+LUT & utilization & author & no & new model \\
+QoR ML~\cite{dai_ustun_qor_fccm2018,zhao_hls_congestion_date2019,rule4ml} & any HLS & --- & predict QoR & partial & no & new design \\
+\textbf{This study} & frozen ternary & 5 families & characterize & routed census & yes & blind images \\
+\bottomrule
+\end{tabular}
+\end{table}
