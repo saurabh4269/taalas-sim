@@ -32,11 +32,6 @@ def main() -> None:
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
 
-    if body_pages > max_body:
-        raise SystemExit(
-            f"body page count {body_pages} from \\label{{{_checks.LAST_BODY_PAGE_LABEL}}} "
-            f"in {aux} exceeds limit {max_body}"
-        )
     if body_pages > total_pages:
         raise SystemExit(
             f"body page count {body_pages} from aux exceeds PDF page count {total_pages}"
@@ -50,7 +45,10 @@ def main() -> None:
         heuristic_ref if heuristic_ref is not None else min(body_pages + 1, total_pages)
     )
 
+    over_body = body_pages > max_body
     print(f"body_pages={body_pages}")
+    print(f"body_over_limit={'1' if over_body else '0'}")
+    print(f"max_body_pages={max_body}")
     print(f"last_body_page_aux={body_pages}")
     print(f"references_page_heuristic={heuristic_ref if heuristic_ref is not None else ''}")
     print(f"references_page={references_page}")

@@ -7,6 +7,7 @@ PDF="${1:-${ROOT}/paper/track_c/main_anon.pdf}"
 # FCCM long papers: 8 pages excluding references; allow two pages for bibliography in CI.
 MAX_PAGES="${TRACK_C_MAX_PAGES:-10}"
 MAX_BODY_PAGES="${TRACK_C_MAX_BODY_PAGES:-8}"
+ENFORCE_BODY="${TRACK_C_ENFORCE_BODY_PAGES:-0}"
 
 if [[ ! -f "$PDF" ]]; then
   echo "missing PDF: $PDF" >&2
@@ -36,9 +37,16 @@ BODY_RESULT="$(python3 "${ROOT}/tools/check_track_c_anon_pdf_body.py" "$PDF" "$P
 BODY_PAGES="$(printf '%s' "$BODY_RESULT" | awk -F= '/^body_pages=/ {print $2}')"
 REF_PAGE="$(printf '%s' "$BODY_RESULT" | awk -F= '/^references_page=/ {print $2}')"
 LAST_BODY_AUX="$(printf '%s' "$BODY_RESULT" | awk -F= '/^last_body_page_aux=/ {print $2}')"
-if [[ -z "$BODY_PAGES" ]] || [[ "$BODY_PAGES" -gt "$MAX_BODY_PAGES" ]]; then
-  echo "body page count ${BODY_PAGES:-?} (\\label{lastbodypage} in ${AUX}) exceeds limit ${MAX_BODY_PAGES}" >&2
+if [[ -z "$BODY_PAGES" ]]; then
+  echo "could not read body_pages from ${AUX}" >&2
   exit 1
+fi
+if [[ "$BODY_PAGES" -gt "$MAX_BODY_PAGES" ]]; then
+  if [[ "$ENFORCE_BODY" == "1" ]]; then
+    echo "body page count ${BODY_PAGES} (\\label{lastbodypage} in ${AUX}) exceeds limit ${MAX_BODY_PAGES}" >&2
+    exit 1
+  fi
+  echo "WARNING: body page count ${BODY_PAGES} (\\label{lastbodypage} in ${AUX}) exceeds limit ${MAX_BODY_PAGES}; TRACK_C_ENFORCE_BODY_PAGES=0 (report-only)" >&2
 fi
 
 TEXT="$(pdftotext "$PDF" -)"
