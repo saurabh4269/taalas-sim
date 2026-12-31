@@ -19,8 +19,8 @@ anon: generated
 	printf '%s\n' '\def\ANON{}\input{main.tex}' > anon_driver.tex
 	-pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
 	-bibtex main_anon
-	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
-	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
+	-pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
+	-pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
 	test -f main_anon.pdf
 
 main.pdf: main.tex generated

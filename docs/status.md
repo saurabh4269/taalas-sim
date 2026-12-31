@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#115**: anon `pdftotext` gate — no acknowledgment, no `taalas`/`github.com/`; `refs_anon.bib`; merge **#126**/#**127**/#**130**; anon PDF ≤**8** total / ≤**7** body).**
+**Last updated: 2026-12-31 (PR **#115**: anon `pdftotext` — no acknowledgment; no deanonymising strings; LaTeX macro rename fixes `track-c-anon` CI; anon PDF ≤**8** total / ≤**7** body).**
 
 ## Open issues
 

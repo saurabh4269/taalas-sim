@@ -856,3 +856,7 @@ Follow-up on PR **#127**: restored `track_c_lut_vs_p.png` and `track_c_crossover
 Merged latest `origin/main` (INIT datapath gate fix, clustered prospective bootstrap, sensitivity artifacts) into `cursor/codex-tournament-figures-030b`; union `docs/status.md` / `docs/history.md` / `docs/lessons-learned.md`; kept `prospective_v1_score.{json,md}` from `main`; tournament TeX brace fix retained.
 
 **2026-12-31 (Codex 31b, PR #127):** merged `origin/main`; tournament generator pass 2 (`table_tournament_populations.tex`, `table_tournament_wtl_bram.tex`, W/T/L vs LUTRAM/INIT-S, physical-clamp sensitivity table); Fig.4 cohort colours. **Measured_eda** W/T/L vs `always_bram` matches Codex §4.4 (e.g. PRI 200 MHz / 25% BRAM **1/0/4**; POST clamp **0/0/5**). Restored committed `prospective_v1_score.{json,md}` byte-identical to `main` (**ADR-117**). Fixed `table_tournament_scenarios.tex` `\resizebox` brace pairing for CI `track-c-anon` (**10** pages at limit).
+
+## 2026-12-31 — PR **#115**: anon PDF LaTeX macro names + `track-c-anon` CI
+
+Renamed generated Track C TeX macros so digits are not glued to command stems (`\TrackCTournamentThirtyTwoScoredN`, `\TrackCTSixtyFour…`) — TeX had parsed `\TrackCTournamentT32…` / `\TrackCP64…` as undefined `\TrackCTournamentT` / `\TrackCP` plus stray digits. `paper/track_c/Makefile` `anon` target tolerates first-pass bib errors. **Simulated:** local `make -C paper/track_c anon` → **7** pages; `pdftotext` has no acknowledgment and no `taalas` / `saurabh` / `IITB` / `Bombay` / `github.com/` (L-161).

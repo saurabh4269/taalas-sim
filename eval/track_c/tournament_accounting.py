@@ -166,7 +166,7 @@ def tournament_accounting_prose_tex(doc: dict[str, Any]) -> str:
         "% auto-generated from tournament_holdout_accounting.json; evidence: measured_eda\n"
         f"\\newcommand{{\\TrackCTournamentScorerN}}{{{n}}}\n"
         f"\\newcommand{{\\TrackCTournamentResultsHoldoutN}}{{{h}}}\n"
-        f"\\newcommand{{\\TrackCTournamentT32ScoredN}}{{{t32}}}\n"
+        f"\\newcommand{{\\TrackCTournamentThirtyTwoScoredN}}{{{t32}}}\n"
         f"\\newcommand{{\\TrackCTournamentScorerFormula}}{{{formula.replace('_', '\\_')}}}\n"
     )
 

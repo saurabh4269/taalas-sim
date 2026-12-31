@@ -225,15 +225,15 @@ def p64_paired_replication_macros_tex(report: dict[str, Any]) -> str:
     diff7 = float(s7["diff_mhz"])
     return (
         "% auto-generated from t16_p64_init_s_bram_paired_seed10.json; evidence: measured_eda\n"
-        f"\\newcommand{{\\TrackCP64SeedSevenInitSMhz}}{{{_fmt_mhz(float(s7['init_s_mhz']), 1)}}}\n"
-        f"\\newcommand{{\\TrackCP64SeedSevenBramMHz}}{{{_fmt_mhz(float(s7['bram_mhz']), 1)}}}\n"
-        f"\\newcommand{{\\TrackCP64SeedSevenDiffMHz}}{{{diff7:+.1f}}}\n"
-        f"\\newcommand{{\\TrackCP64PairedMedianDiffMHz}}{{{_fmt_mhz(float(s['median_diff_init_s_minus_bram_mhz']))}}}\n"
-        f"\\newcommand{{\\TrackCP64InitSWins}}{{{wins}}}\n"
-        f"\\newcommand{{\\TrackCP64PairedN}}{{{n}}}\n"
-        f"\\newcommand{{\\TrackCP64WilcoxonP}}{{{p_tex}}}\n"
-        f"\\newcommand{{\\TrackCP64BootstrapCILowMHz}}{{{_fmt_mhz(float(b['ci_low_mhz']))}}}\n"
-        f"\\newcommand{{\\TrackCP64BootstrapCIHighMHz}}{{{_fmt_mhz(float(b['ci_high_mhz']))}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourSeedSevenInitSMhz}}{{{_fmt_mhz(float(s7['init_s_mhz']), 1)}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourSeedSevenBramMHz}}{{{_fmt_mhz(float(s7['bram_mhz']), 1)}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourSeedSevenDiffMHz}}{{{diff7:+.1f}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourPairedMedianDiffMHz}}{{{_fmt_mhz(float(s['median_diff_init_s_minus_bram_mhz']))}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourInitSWins}}{{{wins}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourPairedN}}{{{n}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourWilcoxonP}}{{{p_tex}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourBootstrapCILowMHz}}{{{_fmt_mhz(float(b['ci_low_mhz']))}}}\n"
+        f"\\newcommand{{\\TrackCTSixtyFourBootstrapCIHighMHz}}{{{_fmt_mhz(float(b['ci_high_mhz']))}}}\n"
     )
 
 

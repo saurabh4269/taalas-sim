@@ -374,7 +374,7 @@ BRAM preconsumption $\{0,25,50\}\%$; \texttt{eval/track\_c/tournament.py}).
 define the two reporting populations.
 The scorer evaluates \textbf{\TrackCTournamentScorerN} measured\_eda receipts
 (\textbf{\TrackCTournamentResultsHoldoutN} from \texttt{results/} holdout plus
-\textbf{\TrackCTournamentT32ScoredN} sealed T32 rows;
+\textbf{\TrackCTournamentThirtyTwoScoredN} sealed T32 rows;
 \texttt{tournament\_holdout\_accounting.json}; membership Table~\ref{tab:evaluation-membership}).
 Bounded loss is $\min(1,\mathrm{regret})$ on workloads with a feasible oracle; abstentions and
 infeasible picks count as loss~1.0 (measured\_eda holdout receipts, projected policy layer).
@@ -417,13 +417,13 @@ Table~\ref{tab:t16-fmax} summarises nextpnr-timed $f_{\max}$ (100\,MHz OOC timin
 Measured\_eda on this cohort at implementation seed~7 only: BRAM reports the highest nextpnr-timed
 $f_{\max}$ at $P\in\{4,8,16,32\}$ and the fewest $\mathrm{SLICE\_LUTX}$ at every width; LUTRAM
 matches BRAM within 0.1\,MHz at $P{=}64$ (reported measured\_eda; Table~\ref{tab:t16-fmax}).
-At seed~7 $P{=}64$, measured\_eda reports INIT-S \textbf{\TrackCP64SeedSevenInitSMhz}\,MHz vs.\
-BRAM \textbf{\TrackCP64SeedSevenBramMHz}\,MHz ($\Delta{=}\mathbf{\TrackCP64SeedSevenDiffMHz}$\,MHz).
+At seed~7 $P{=}64$, measured\_eda reports INIT-S \textbf{\TrackCTSixtyFourSeedSevenInitSMhz}\,MHz vs.\
+BRAM \textbf{\TrackCTSixtyFourSeedSevenBramMHz}\,MHz ($\Delta{=}\mathbf{\TrackCTSixtyFourSeedSevenDiffMHz}$\,MHz).
 A matched ten-seed INIT-S vs.\ BRAM replication (Table~\ref{tab:evaluation-membership}) gives
-median paired $\Delta$ (INIT-S$-$BRAM) \textbf{\TrackCP64PairedMedianDiffMHz}\,MHz; INIT-S wins
-\textbf{\TrackCP64InitSWins}/\textbf{\TrackCP64PairedN} seeds; Wilcoxon $p{\approx}\mathbf{\TrackCP64WilcoxonP}$;
-bootstrap 95\% CI [\textbf{\TrackCP64BootstrapCILowMHz}, \textbf{\TrackCP64BootstrapCIHighMHz}]\,MHz.
-The seed-7 \textbf{\TrackCP64SeedSevenDiffMHz}\,MHz advantage \emph{did not replicate} across seeds.
+median paired $\Delta$ (INIT-S$-$BRAM) \textbf{\TrackCTSixtyFourPairedMedianDiffMHz}\,MHz; INIT-S wins
+\textbf{\TrackCTSixtyFourInitSWins}/\textbf{\TrackCTSixtyFourPairedN} seeds; Wilcoxon $p{\approx}\mathbf{\TrackCTSixtyFourWilcoxonP}$;
+bootstrap 95\% CI [\textbf{\TrackCTSixtyFourBootstrapCILowMHz}, \textbf{\TrackCTSixtyFourBootstrapCIHighMHz}]\,MHz.
+The seed-7 \textbf{\TrackCTSixtyFourSeedSevenDiffMHz}\,MHz advantage \emph{did not replicate} across seeds.
 
 \begin{table}[t]
 \centering
