@@ -1,0 +1,62 @@
+{
+  "schema": "nexys-fullchip-cloudvm-v1",
+  "status": "failed",
+  "design": "chip_top_nexys_video",
+  "part": "xc7a200tsbg484-1",
+  "board": "Digilent Nexys Video (XC7A200T-1SBG484C)",
+  "implementation_seed": 1,
+  "nextpnr_threads": 4,
+  "core_clock_target_mhz": 25.0,
+  "router2_final": null,
+  "wire_overuse": null,
+  "fmax_mhz": null,
+  "fmax_label": null,
+  "route_completed": false,
+  "route_legal": null,
+  "timing_met": null,
+  "toolchain": {
+    "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )"
+  },
+  "vm_spec": {
+    "recorded_utc": "2026-12-31T14:55:33Z",
+    "nproc": 4,
+    "uname": {
+      "system": "Linux",
+      "node": "cursor",
+      "release": "6.12.120+",
+      "version": "#1 SMP PREEMPT_DYNAMIC Tue Dec 29 02:34:56 UTC 2026",
+      "machine": "x86_64",
+      "processor": "x86_64"
+    },
+    "mem_gib": "15",
+    "swap_gib": "15",
+    "mem_available_gib": "14",
+    "disk_root": "/dev/vdc        254G   39G  215G  16% /"
+  },
+  "git_commit": "f022ebfe86b1d20cfa58cd1115cae92ce3e47ed3",
+  "wall_seconds_total": 0,
+  "runtime": {
+    "yosys": {
+      "wall_seconds": null,
+      "peak_rss_kib": null
+    },
+    "nextpnr_place": {},
+    "nextpnr_route": {}
+  },
+  "artifacts": {
+    "run_dir": "runs/cloud_nexys_video",
+    "chip_bit_sha256": null,
+    "flow_log": "logs/cloud_nexys_fullchip_seed1/fullchip_seed1_flow.log"
+  },
+  "note": "fmax is nextpnr-timed EDA only, never board-measured.",
+  "route_analysis": {
+    "route_completed": false,
+    "route_legal": null,
+    "wire_overuse": null,
+    "router2_final": null,
+    "note": "no nextpnr route log"
+  },
+  "place_analysis": null
+}

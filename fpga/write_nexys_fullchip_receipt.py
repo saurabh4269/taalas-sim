@@ -85,20 +85,31 @@ def main() -> None:
         )
 
     route_rc = 0
-    if route_log.is_file() and "Killed" in route_log.read_text(encoding="utf-8", errors="replace"):
-        route_rc = 137
-    route_analysis = analyze_nextpnr_files(
-        route_log,
-        target_mhz=25.0,
-        routed_json=routed_json if routed_json.is_file() else None,
-        exit_code=route_rc,
-    )
+    route_analysis: dict = {
+        "route_completed": False,
+        "route_legal": None,
+        "wire_overuse": None,
+        "router2_final": None,
+        "note": "no nextpnr route log",
+    }
+    if route_log.is_file():
+        if "Killed" in route_log.read_text(encoding="utf-8", errors="replace"):
+            route_rc = 137
+        route_analysis = analyze_nextpnr_files(
+            route_log,
+            target_mhz=25.0,
+            routed_json=routed_json if routed_json.is_file() else None,
+            exit_code=route_rc,
+        )
 
     status = args.status
     if status == "routed" and not route_analysis.get("route_completed"):
         status = "route_incomplete"
-    if status == "failed_memcap":
-        status = "failed"
+    if status in ("failed_memcap", "failed"):
+        if (out / "yosys.time").is_file() and not (out / "chip.json").is_file():
+            status = "failed"
+        elif status == "failed_memcap":
+            status = "failed"
 
     fmax = None
     fmax_label = None
