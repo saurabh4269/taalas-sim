@@ -294,7 +294,7 @@ def assert_manifest_invariants(manifest: dict[str, Any] | None = None) -> None:
     acct = doc.get("accounting") or {}
     if tourn and acct.get("tournament_scorer_receipt_count") != tourn:
         raise AssertionError("tournament_scorer receipt count mismatch")
-    if tourn and tourn not in (133, 123, 151):
+    if tourn and tourn not in (133, 130, 123, 151):
         if tourn < 100:
             raise AssertionError(f"unexpected tournament_scorer holdout count {tourn}")
 

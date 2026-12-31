@@ -250,8 +250,15 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
             "receipts": _rows_from_docs(t32_hold),
         },
         "tournament": {
-            "description": "Tournament scorer input: T2/T16 blind (seeds 7/13/29) + sealed T32 timing_met.",
+            "description": (
+                "Tournament scorer input: results holdout (T2/T16 blind seeds 7/13/29, includes "
+                "ADR-097 T2 P16 BRAM replication extras) + sealed T32 timing_met."
+            ),
             "label": "measured_eda",
+            "receipt_count": len(tournament),
+            "tournament_accounting": (
+                f"{len(tournament) - len(t32_hold)} results_holdout + {len(t32_hold)} t32_scored"
+            ),
             "receipts": _rows_from_docs(tournament),
         },
         "paired_replication_pilot7_p8": {
@@ -423,8 +430,10 @@ def write_evaluation_membership(
 ) -> Path:
     out_path = out_path or DEFAULT_MANIFEST
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    from eval.track_c.repo_paths import strip_abs_paths_in_obj
+
     doc = build_evaluation_membership(results_dir)
-    out_path.write_text(json.dumps(doc, indent=2) + "\n")
+    out_path.write_text(json.dumps(strip_abs_paths_in_obj(doc), indent=2) + "\n")
     return out_path
 
 

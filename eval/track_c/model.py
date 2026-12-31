@@ -356,8 +356,16 @@ def select_calibration_features(
     groups = [workload_group_id(r) for r in rows]
     ys = np.vstack([observed_resource_vector(r) for r in rows])
 
+    def _varying(names: Sequence[str]) -> list[str]:
+        keep: list[str] = []
+        for name in names:
+            vals = [structural_feature_vector(r, feature_names=(name,))[0] for r in rows]
+            if max(vals) - min(vals) > 1e-9:
+                keep.append(name)
+        return keep
+
     selected: list[str] = []
-    remaining = list(FEATURE_CANDIDATE_POOL)
+    remaining = _varying(FEATURE_CANDIDATE_POOL)
     cv_scores: list[dict[str, Any]] = []
 
     while len(selected) < max_features and remaining:

@@ -158,6 +158,10 @@ def run_all(
     if len(cal) >= 64:
         assert_manifest_invariants(json.loads(pop_manifest_path.read_text()))
 
+    from eval.track_c.size_descriptor_sensitivity import write_size_descriptor_sensitivity
+
+    size_desc_path = write_size_descriptor_sensitivity(out_dir=out_dir)
+
     policy_mapper_s7 = mapper_census or load_membership_docs(
         "t2_mapper_policy_seed7", results_dir, manifest_path=membership_path
     )
@@ -177,13 +181,21 @@ def run_all(
 
     cost_decomp_doc: dict[str, Any] | None = None
     cost_paths: dict[str, Path] = {}
+    from eval.track_c.near_crossover import BASELINE_SEEDS as _BASELINE_SEEDS
+
     decomp_pool = policy_mapper_s7 or policy_pool or cal
+    pilot7_three_seed = [
+        r
+        for r in (pilot7_rep or [])
+        if int((r.get("seed") or {}).get("implementation") or 0) in set(_BASELINE_SEEDS)
+    ]
     if decomp_pool and free_diag:
         cost_paths = write_cost_decomposition_bundle(
             decomp_pool,
             free_diag,
             out_dir=out_dir,
             cohort="t2_seed7_policy",
+            margin_receipts=pilot7_three_seed or None,
         )
         cost_decomp_doc = json.loads(cost_paths["cost_decomposition_json"].read_text())
 
