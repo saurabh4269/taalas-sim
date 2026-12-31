@@ -67,23 +67,23 @@ case "${S0_IMAGE_ID}" in
   PR16) EMIT_IMAGE=pr16 ;;
 esac
 
-# Private emit into worktree gen/ (never parent checkout).
-GEN_ROOT="$CELL_ATTEMPT_DIR/private_gen"
-mkdir -p "$GEN_ROOT/p_storage"
-rm -rf "$ROOT/fpga/gen/p_storage"
-mkdir -p "$ROOT/fpga/gen"
-ln -sfn "$GEN_ROOT/p_storage" "$ROOT/fpga/gen/p_storage"
+# Emit into the isolated worktree only (never the coordinator checkout).
+GEN_ROOT="$ROOT/fpga/gen/p_storage"
+mkdir -p "$GEN_ROOT"
 
 "$PYTHON" "$ROOT/fpga/p_storage/emit.py" --image "$EMIT_IMAGE" --p "$P"
 
+mkdir -p "$CELL_ATTEMPT_DIR/private_gen/p_storage"
+cp -a "$GEN_ROOT/." "$CELL_ATTEMPT_DIR/private_gen/p_storage/"
+
 MACRO_TRITS=$("$PYTHON" -c "from fpga.p_storage.memory import image_n_trits; print(image_n_trits('${S0_IMAGE_ID}'))")
-TRITS_SRC="$GEN_ROOT/p_storage/${EMIT_IMAGE}_trits.hex"
+TRITS_SRC="$GEN_ROOT/pilot7_trits.hex"
 case "${S0_IMAGE_ID}" in
-  T2) TRITS_SRC="$GEN_ROOT/p_storage/t2_trits.hex" ;;
-  T16) TRITS_SRC="$GEN_ROOT/p_storage/t16_trits.hex" ;;
-  T32) TRITS_SRC="$GEN_ROOT/p_storage/t32_trits.hex" ;;
-  PR16) TRITS_SRC="$GEN_ROOT/p_storage/pr16_trits.hex" ;;
-  PILOT7|M0) TRITS_SRC="$GEN_ROOT/p_storage/pilot7_trits.hex" ;;
+  T2) TRITS_SRC="$GEN_ROOT/t2_trits.hex" ;;
+  T16) TRITS_SRC="$GEN_ROOT/t16_trits.hex" ;;
+  T32) TRITS_SRC="$GEN_ROOT/t32_trits.hex" ;;
+  PR16) TRITS_SRC="$GEN_ROOT/pr16_trits.hex" ;;
+  PILOT7|M0) TRITS_SRC="$GEN_ROOT/pilot7_trits.hex" ;;
 esac
 
 RUN_FPGA="$CELL_ATTEMPT_DIR/sim_weight"
@@ -113,7 +113,7 @@ if [ "$READ_CMD" = read_slang ]; then
 else
   SLANG_TOP=""
 fi
-printf '`define WEIGHT_STORAGE_WORD_HEX "%s/weight_words_P%s.hex"\n' "$GEN_ROOT/p_storage" "$P" > "$OUT/word_hex.svh"
+printf '`define WEIGHT_STORAGE_WORD_HEX "%s/weight_words_P%s.hex"\n' "$GEN_ROOT" "$P" > "$OUT/word_hex.svh"
 WORD_HEX_INC=""
 case "$STYLE" in
   bram|dist|logic_inferred) WORD_HEX_INC="$OUT" ;;
@@ -152,10 +152,10 @@ fi
 
 INIT_HEX_ARGS=()
 case "${S0_IMAGE_ID}" in
-  T2) INIT_HEX_ARGS=(--weights-hex "$GEN_ROOT/p_storage/t2_trits.hex") ;;
-  T16) INIT_HEX_ARGS=(--weights-hex "$GEN_ROOT/p_storage/t16_trits.hex") ;;
-  T32) INIT_HEX_ARGS=(--weights-hex "$GEN_ROOT/p_storage/t32_trits.hex") ;;
-  PR16) INIT_HEX_ARGS=(--weights-hex "$GEN_ROOT/p_storage/pr16_trits.hex") ;;
+  T2) INIT_HEX_ARGS=(--weights-hex "$GEN_ROOT/t2_trits.hex") ;;
+  T16) INIT_HEX_ARGS=(--weights-hex "$GEN_ROOT/t16_trits.hex") ;;
+  T32) INIT_HEX_ARGS=(--weights-hex "$GEN_ROOT/t32_trits.hex") ;;
+  PR16) INIT_HEX_ARGS=(--weights-hex "$GEN_ROOT/pr16_trits.hex") ;;
 esac
 if [ "$STYLE" = init_p ] || [ "$STYLE" = init_s ] || [ "$STYLE" = lut ]; then
   if ! "$PYTHON" "$ROOT/fpga/p_storage/verify_ooc_init.py" \
