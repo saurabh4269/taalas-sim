@@ -21,15 +21,19 @@ ROM="$ROOT/fpga/gen/weight_rom_lut.sv"
 export NEXYS_ROM_SV="$ROM"
 
 echo "=== nexys flow $(date -u +%FT%TZ) chipdb=$CHIPDB ===" | tee "$LOG_DIR/flow.log"
+export PYTHON="$PY"
+bash "$ROOT/fpga/cloud_nexys_prepare.sh"
+PY=${PYTHON:-$PY}
+export PYTHON="$PY"
 bash "$ROOT/fpga/cloud_nexys_campaign_budget.sh"
-if ! sh "$ROOT/fpga/cloud_nexys_stop_check.sh"; then
+if ! bash "$ROOT/fpga/cloud_nexys_stop_check.sh"; then
   rc=$?
   echo "cloud_nexys_stop_check failed with exit $rc; aborting flow (ADR-095)" | tee -a "$LOG_DIR/flow.log"
   exit "$rc"
 fi
 
 "$PY" "$ROOT/fpga/gen_model.py" --lut
-"$PY" "$ROOT/fpga/rom_integrity.py" || true
+bash "$ROOT/fpga/cloud_nexys_verify_weights.sh"
 bash "$ROOT/fpga/bitstream_init_gate.sh" --lut "$ROM"
 
 {
@@ -37,7 +41,7 @@ bash "$ROOT/fpga/bitstream_init_gate.sh" --lut "$ROM"
   if [ -n "${CELLS_XTRA:-}" ] && [ -f "$CELLS_XTRA" ]; then
     echo "read_verilog -lib $CELLS_XTRA"
   fi
-  ROOT=$ROOT NEXYS_ROM_SV="$ROM" sh "$ROOT/fpga/nexys_synth.inc.sh"
+  ROOT=$ROOT NEXYS_ROM_SV="$ROM" bash "$ROOT/fpga/nexys_synth.inc.sh"
   if [ "${NEXYS_USE_LEGACY_UART:-0}" = 1 ]; then
     echo "chparam -set USE_PROTOCOL_V2 0 chip_top_nexys_video"
   fi
