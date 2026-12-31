@@ -102,6 +102,7 @@ jobs:
           .venv/bin/python -m pytest eval/test_prospective_v1_verify.py -q
           .venv/bin/python eval/test_score_prospective_v1.py
           .venv/bin/python eval/test_seed_replication.py
+          .venv/bin/python eval/test_t16_p64_paired_replication.py
       - name: Compile and bit-exact RTL
         run: |
           .venv/bin/python fpga/gen_test_vectors.py
