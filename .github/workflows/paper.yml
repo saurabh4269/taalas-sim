@@ -1,5 +1,6 @@
 name: paper
 
+# PR jobs run track-c-pipeline without git history (41811b1 snapshot in preregistered/).
 on:
   pull_request:
     paths:
