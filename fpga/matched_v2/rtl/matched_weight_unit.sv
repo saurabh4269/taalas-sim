@@ -12,7 +12,7 @@ module matched_weight_unit_p #(
     parameter int DEPTH_WORDS = 2048,
     parameter int ADDR_W = 11,
     parameter int ACT_W = 8,
-    parameter int TAG_W = 8,
+    parameter int TAG_W = 16,
     parameter int ERR_W = 4,
     parameter int OUT_W = 32,
     parameter int FAMILY = 0, // 0 lutram 1 bram 2 init_p 3 init_s 4 logic

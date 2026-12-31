@@ -45,6 +45,7 @@ module matched_storage_lutram_p #(
     output logic [2*P-1:0]     trit_pack
 );
     localparam int WWORD = 2 * P;
+    // 32-bit word packing matches p_storage dist mapping (Yosys RAM32x1d); payload is WWORD.
     localparam int STORE_W = (WWORD < 32) ? 32 : WWORD;
 
     (* ram_style = "distributed", rom_style = "distributed" *)
@@ -54,26 +55,17 @@ module matched_storage_lutram_p #(
     initial $readmemh("weight_words.hex", mem);
 `endif
 
-`ifdef MATCHED_V2_LUTRAM_COMB_READ
-    logic [STORE_W-1:0] mem_rd;
-    always_comb mem_rd = mem[word_addr];
+    // Sticky-false write so Xilinx MEMORY mapping accepts distributed RAM (p_storage dist).
     (* keep *) logic dummy_we = 1'b0;
-    always_ff @(posedge clk) begin
-        dummy_we <= dummy_we;
-        if (dummy_we)
-            mem[word_addr] <= mem[word_addr];
-    end
-`endif
-
     always_ff @(posedge clk) begin
         if (!rst_n)
             trit_pack <= '0;
-        else if (advance) begin
-`ifdef MATCHED_V2_LUTRAM_COMB_READ
-            trit_pack <= mem_rd[WWORD-1:0];
-`else
-            trit_pack <= mem[word_addr][WWORD-1:0];
-`endif
+        else begin
+            dummy_we <= dummy_we;
+            if (dummy_we)
+                mem[word_addr] <= mem[word_addr];
+            if (advance)
+                trit_pack <= mem[word_addr][WWORD-1:0];
         end
     end
 endmodule

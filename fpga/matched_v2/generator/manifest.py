@@ -29,7 +29,7 @@ def build_manifest(
     elif family == "logic":
         gen_files.append(out_dir / f"weight_logic_inferred_P{p}.sv")
     if family in ("bram", "lutram"):
-        gen_files.extend([out_dir / "word_hex.svh", out_dir / f"weight_words_P{p}.hex"])
+        gen_files.append(out_dir / "word_hex.svh")
 
     static = [
         RTL / "matched_weight_unit.sv",

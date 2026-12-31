@@ -18,8 +18,7 @@ def synth_defines(family: str) -> list[str]:
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
     if family == "bram":
         defs.append("-DMATCHED_V2_FORCE_BLOCK_RAM")
-    if family == "lutram":
-        defs.append("-DMATCHED_V2_LUTRAM_COMB_READ")
+    # matched treatment: LUTRAM uses one registered read (no comb-read path).
     return defs
 
 
@@ -61,7 +60,7 @@ module {mod} (
   (* keep *) logic req_valid;
   (* keep *) wire  req_ready;
   (* keep *) logic [ADDR_W-1:0] req_addr;
-  (* keep *) logic [7:0] req_tag;
+  (* keep *) logic [15:0] req_tag;
   (* keep *) logic signed [7:0] req_act_op;
   (* keep *) logic signed [8*P-1:0] req_act_ip;
   (* keep *) logic req_first;
@@ -72,7 +71,7 @@ module {mod} (
   logic signed [32*P-1:0] rsp_partial_op;
   logic signed [31:0] rsp_partial_ip;
   logic [2*P-1:0] rsp_trits;
-  logic [7:0] rsp_tag;
+  logic [15:0] rsp_tag;
   logic rsp_first;
   logic rsp_last;
   logic rsp_error;

@@ -45,20 +45,31 @@ def main() -> int:
     files = man["rtl"] + man["generated"]
     read_files = "\n".join(f"{read_cmd} {define_flags} {inc_flags} {p}" for p in files)
     top = man["ooc_top_module"]
-    abc = _abc_lut6_body_memory() if family in ("bram", "lutram") else _abc_lut6_body()
+    if family in ("init_p", "init_s"):
+        abc = _abc_lut6_body()
+        synth_body = f"""synth_xilinx -top {top} -family xc7 -run begin:map_luts
+{abc}
+synth_xilinx -top {top} -family xc7 -run finalize:"""
+    elif family in ("bram", "lutram"):
+        abc = _abc_lut6_body_memory()
+        dist_nosrl = "-nosrl -widemux 0 " if family == "lutram" else ""
+        synth_body = f"""synth_xilinx {dist_nosrl}-top {top} -family xc7 -run begin:map_luts
+{abc}
+synth_xilinx -top {top} -family xc7 -run finalize:"""
+    else:
+        synth_body = f"synth_xilinx -flatten -abc9 -family xc7 -top {top}"
+    out_ys = args.out.resolve()
+    out_ys.parent.mkdir(parents=True, exist_ok=True)
     script = f"""# matched_v2 OOC synthesis — generated from synthesis_manifest.json
 {lib}
 {read_files}
 hierarchy -check -top {top}
-proc; opt; fsm; opt; memory; opt
-memory_libmap -lib +/xilinx/cells_map.v -tech xilinx -rule +/xilinx/xc7k_xc7v_bram.txt
-{abc}
-write_verilog {args.out.with_suffix('.v')}
+{synth_body}
+write_verilog synth.v
 stat
 """
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(script)
-    print(f"wrote {args.out}")
+    out_ys.write_text(script)
+    print(f"wrote {out_ys}")
     return 0
 
 
