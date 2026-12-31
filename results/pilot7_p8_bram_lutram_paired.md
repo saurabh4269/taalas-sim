@@ -17,7 +17,7 @@ Measured EDA, nextpnr_timed, OOC_100MHz.
 
 - Median BRAM: **220.80** MHz; median LUTRAM: **231.14** MHz.
 - Median paired Δ (LUTRAM−BRAM): **+6.88** MHz (bootstrap 95% CI [-1.80, +24.93] MHz).
-- Wilcoxon signed-rank (LUTRAM vs BRAM, two-sided): W+=45.0, p≈0.07446 (wilcoxon_signed_rank_normal_approx, n_nonzero=10).
+- Wilcoxon signed-rank (LUTRAM vs BRAM, two-sided): W+=45.0, p≈0.08398 (wilcoxon_signed_rank_exact, n_nonzero=10).
 - Seed wins: LUTRAM **7**, BRAM **3**, ties **0**.
 
 **Median routed resources:**

@@ -76,8 +76,9 @@ def mapper_policy_tex(rows: list[dict[str, Any]]) -> str:
         winner = row.get("winner") or "---"
         cand = next((c for c in row.get("candidates") or [] if c.get("storage_style") == winner), None)
         if cand:
+            lut_s = int(cand["slice_lutx"])
             lines.append(
-                f"{p} & {_tex_escape(str(winner))} & {int(cand['slice_lutx'])} & "
+                f"{p} & {_tex_escape(str(winner))} & {lut_s} & "
                 f"{cand['ramb36_equiv']:.2f} & {cand['routed_fmax_mhz']:.2f} \\\\"
             )
         else:
@@ -261,6 +262,8 @@ def t16_routed_fmax_tex(receipts: list[dict[str, Any]]) -> str:
     """Nextpnr-timed fmax grid for t16_clean_v1 holdout_size cohort (seed 7)."""
     by_p: dict[int, dict[str, float]] = {}
     for doc in receipts:
+        if int((doc.get("seed") or {}).get("implementation") or -1) != 7:
+            continue
         if doc.get("storage_style") == "free":
             continue
         p = int(doc["read_parallelism_p"])
@@ -503,6 +506,7 @@ def write_supplemental_tables(
     out_dir: Path,
     t16_holdout_receipts: list[dict[str, Any]] | None = None,
     t16_blind_report: dict[str, Any] | None = None,
+    t16_mixed_blind_report: dict[str, Any] | None = None,
     t32_blind_report: dict[str, Any] | None = None,
     seed10_report: dict[str, Any] | None = None,
 ) -> dict[str, Path]:
@@ -517,9 +521,16 @@ def write_supplemental_tables(
         p = out / "table_t16_blind_extrapolation.tex"
         p.write_text(blind_error_tex(t16_blind_report))
         paths["t16_blind_extrapolation"] = p
-        j = out / "t16_holdout_size_blind.json"
+        j = out / "t16_holdout_size_blind_loo_t2.json"
         j.write_text(json.dumps(t16_blind_report, indent=2) + "\n")
         paths["t16_blind_json"] = j
+    if t16_mixed_blind_report:
+        p = out / "table_t16_mixed_model_diagnostic.tex"
+        p.write_text(blind_error_tex(t16_mixed_blind_report))
+        paths["t16_mixed_diagnostic"] = p
+        j = out / "t16_holdout_size_blind_mixed_model.json"
+        j.write_text(json.dumps(t16_mixed_blind_report, indent=2) + "\n")
+        paths["t16_mixed_json"] = j
     if t32_blind_report:
         p = out / "table_t32_blind_extrapolation.tex"
         p.write_text(blind_error_tex(t32_blind_report))

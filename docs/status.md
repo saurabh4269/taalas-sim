@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR **#117** ADR-116 + prospective_v1 replay atol; matrix **20/20** **52858000734**; merge `main` **4db18d9**).**
+**Last updated: 2026-12-31 (ADR-119 evaluation membership freeze: Track C pipeline loaders pinned to `evaluation_membership.json`; T2→T16 LOO **25** seed-7 rows restore **39.42** MHz / **1315.9** LUT MAE; **43**-row leaked diagnostic labelled; T16 P=16 BRAM median **207.885** MHz; PILOT7 Wilcoxon **p≈0.08398** exact).**
 
 ## Open issues
 
