@@ -1,0 +1,290 @@
+{
+  "schema": "t16_p64_paired_replication/1",
+  "label": "measured_eda",
+  "fmax_label": "nextpnr_timed",
+  "attempt": "t16_clean_v1",
+  "image_id": "T16",
+  "read_parallelism_p": 64,
+  "seeds": [
+    1,
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    23,
+    29
+  ],
+  "n_paired": 10,
+  "seed7_reference": {
+    "init_s_mhz": 152.18,
+    "bram_mhz": 116.1,
+    "diff_mhz": 36.08
+  },
+  "input_verification": {
+    "inputs_ok": true,
+    "expected_image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+    "notes": [
+      "seed7 snapshot init_s=152.18 bram=116.1 MHz (measured_eda)"
+    ]
+  },
+  "per_seed": [
+    {
+      "seed": 1,
+      "init_s_mhz": 125.23,
+      "bram_mhz": 150.63,
+      "diff_init_s_minus_bram_mhz": -25.4,
+      "init_s_wins": false,
+      "init_s": {
+        "routed_fmax_mhz": 125.23,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 150.63,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 2,
+      "init_s_mhz": 125.69,
+      "bram_mhz": 109.96,
+      "diff_init_s_minus_bram_mhz": 15.73,
+      "init_s_wins": true,
+      "init_s": {
+        "routed_fmax_mhz": 125.69,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 109.96,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 3,
+      "init_s_mhz": 159.16,
+      "bram_mhz": 142.21,
+      "diff_init_s_minus_bram_mhz": 16.95,
+      "init_s_wins": true,
+      "init_s": {
+        "routed_fmax_mhz": 159.16,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 142.21,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 5,
+      "init_s_mhz": 144.99,
+      "bram_mhz": 128.92,
+      "diff_init_s_minus_bram_mhz": 16.07,
+      "init_s_wins": true,
+      "init_s": {
+        "routed_fmax_mhz": 144.99,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 128.92,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 7,
+      "init_s_mhz": 152.18,
+      "bram_mhz": 116.1,
+      "diff_init_s_minus_bram_mhz": 36.08,
+      "init_s_wins": true,
+      "init_s": {
+        "routed_fmax_mhz": 152.18,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 116.1,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 11,
+      "init_s_mhz": 107.08,
+      "bram_mhz": 124.84,
+      "diff_init_s_minus_bram_mhz": -17.76,
+      "init_s_wins": false,
+      "init_s": {
+        "routed_fmax_mhz": 107.08,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 124.84,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 13,
+      "init_s_mhz": 128.57,
+      "bram_mhz": 131.89,
+      "diff_init_s_minus_bram_mhz": -3.32,
+      "init_s_wins": false,
+      "init_s": {
+        "routed_fmax_mhz": 128.57,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 131.89,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 17,
+      "init_s_mhz": 133.71,
+      "bram_mhz": 157.16,
+      "diff_init_s_minus_bram_mhz": -23.45,
+      "init_s_wins": false,
+      "init_s": {
+        "routed_fmax_mhz": 133.71,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 157.16,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 23,
+      "init_s_mhz": 147.36,
+      "bram_mhz": 138.93,
+      "diff_init_s_minus_bram_mhz": 8.43,
+      "init_s_wins": true,
+      "init_s": {
+        "routed_fmax_mhz": 147.36,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 138.93,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    },
+    {
+      "seed": 29,
+      "init_s_mhz": 144.09,
+      "bram_mhz": 147.69,
+      "diff_init_s_minus_bram_mhz": -3.6,
+      "init_s_wins": false,
+      "init_s": {
+        "routed_fmax_mhz": 144.09,
+        "slice_lutx": 9542,
+        "slice_ff": 8260,
+        "ramb36": 0,
+        "ramb18": 0,
+        "wire_overuse": 0
+      },
+      "bram": {
+        "routed_fmax_mhz": 147.69,
+        "slice_lutx": 7656,
+        "slice_ff": 7876,
+        "ramb36": 2,
+        "ramb18": 0,
+        "wire_overuse": 0
+      }
+    }
+  ],
+  "summary": {
+    "median_diff_init_s_minus_bram_mhz": 2.55,
+    "mean_diff_mhz": 1.97,
+    "min_diff_mhz": -25.4,
+    "max_diff_mhz": 36.08,
+    "init_s_wins": 5,
+    "bram_wins": 5,
+    "init_s_win_fraction": 0.5
+  },
+  "wilcoxon_signed_rank": {
+    "n": 10,
+    "w_plus": 28.0,
+    "w_minus": 27.0,
+    "statistic": 27.0,
+    "p_value_two_sided": 0.959354,
+    "null": "median paired diff (INIT-S minus BRAM fmax) == 0"
+  },
+  "bootstrap_median_diff": {
+    "median_diff_mhz": 2.55,
+    "ci_low_mhz": -17.76,
+    "ci_high_mhz": 16.34,
+    "n_boot": 10000,
+    "alpha": 0.05
+  },
+  "missing_pairs": []
+}

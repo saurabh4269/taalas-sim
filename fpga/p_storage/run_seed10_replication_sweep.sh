@@ -8,7 +8,11 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
-PYTHON=${PYTHON:-python3}
+ROOT_EARLY=$(cd "$(dirname "$0")/../.." && pwd)
+PYTHON=${PYTHON:-$ROOT_EARLY/.venv/bin/python3}
+if [ ! -x "$PYTHON" ]; then
+  PYTHON=python3
+fi
 export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$ROOT"
 
 if [ -f "$ROOT/env/openxc7.sh" ]; then
