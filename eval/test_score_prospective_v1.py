@@ -17,17 +17,17 @@ TEMPLATE = ROOT / "eval" / "track_c" / "fixtures" / "calibration_receipt_templat
 
 def _synth_base(**overrides: object) -> dict:
     doc = copy.deepcopy(json.loads(TEMPLATE.read_text()))
+    lt_sha = (
+        "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f"
+    )
     doc.update(
         {
             "image_id": "PR16",
             "partition": "holdout_content",
             "macro_trits": 16_384,
             "attempt_tag": "pr16_prospective_v1",
-            "inputs": {
-                "logical_trits_sha256": (
-                    "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f"
-                )
-            },
+            "logical_trits_sha256": lt_sha,
+            "inputs": {"logical_trits_sha256": lt_sha},
             "timing_met": True,
             "route_completed": True,
             "resources": doc["resources"],
@@ -183,6 +183,22 @@ def test_score_synthetic_fixture_mae_and_exclusions() -> None:
     assert report["mapper_calibrated_bounded_regret"]["n_workloads"] == 15
 
 
+def test_default_sealed_cohort_finds_88_receipts() -> None:
+    sealed = ROOT / "sealed" / "prospective_v1"
+    if not sealed.is_dir():
+        return
+    from eval.score_prospective_v1 import (
+        EXPECTED_COHORT_RECEIPT_COUNT,
+        load_prospective_receipts,
+        verify_sealed_cohort,
+    )
+
+    info = verify_sealed_cohort(sealed)
+    assert info["receipt_count"] == EXPECTED_COHORT_RECEIPT_COUNT == 88
+    receipts = load_prospective_receipts()
+    assert len(receipts) == 88
+
+
 def test_bundle_tamper_refuses() -> None:
     from eval.score_prospective_v1 import ProspectiveFreezeError, verify_frozen_bundle
 
@@ -205,6 +221,7 @@ def test_bundle_tamper_refuses() -> None:
 def main() -> None:
     test_verify_frozen_bundle_matches_main()
     test_score_synthetic_fixture_mae_and_exclusions()
+    test_default_sealed_cohort_finds_88_receipts()
     test_bundle_tamper_refuses()
     print("test_score_prospective_v1 passed")
 
