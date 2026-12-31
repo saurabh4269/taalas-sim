@@ -756,6 +756,10 @@ Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via
 
 Merged `origin/main` (**8cb89f0**, PR **#121**). Union `docs/decisions.md` (**ADR-111** + **ADR-117**); v2 **9/9** receipts unchanged.
 
+## 2026-12-31 — Anon export re-seal hash-pinned receipts (ADR-123)
+
+Owner Codex review: export-only `tools/anon_reseal_hash_pinned.py` scrubs host paths and identity tokens inside pinned `sealed/`/`results/`/preregistered JSON, regenerates manifest and `SHA256SUMS` pins, writes `anon/RESEAL_MAPPING.json` and `tools/verify_anon_reseal.py`. `tools/scan_anon_export_strict.py` gates the full tree. **`main` sealed bytes unchanged.** **Simulated (cloud VM):** **648** files re-sealed; strict scan **0** reviewer hits; prospective **88** + T32 export replay **ok**; export pool **`e4dd6e14…`**.
+
 ## 2026-12-31 — Hash-pinned export bytes skip scrub (PR **#124**)
 
 After **#124** merged `main` (**#117**), **anon-export** failed `make prospective-v1-score` (seed7 receipt digest mismatch) because scrub rewrote `/home/…` inside sealed receipts. `tools/anon_hash_pinned_paths.py` excludes `sealed/`, `paper/track_c/preregistered/`, `anon_snapshots/`, manifest-listed `results/` receipts, and the calibration pool from scrub; leak scan skips the same paths; identity audit (`tools/audit_anon_hash_pinned_identity.py`) reported **0** author/email/IIT hits in export (**measured**). Fit-anchor export pool hash reverted to archive bytes `c3e7ef55…`. **Simulated:** `eval/test_anon_tools.py` (12 tests).
@@ -885,6 +889,16 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-12-31 — PR **#133** anon re-seal CI repro ORIGINAL path (**L-168**)
+
+`verify_anon_export_repro.sh` and `verify_anon_paper_rebuild.sh` resolve checkout root from the script path before `cd` to the export tree so `verify_anon_reseal.py` compares against `main`, not the anonymised mirror.
+
+Re-seal prediction parity: `export_t32_reseal_prediction_max_abs_diff=0` and `export_t32_predictions_sha256` in `RESEAL_MAPPING.json`; skip scrub/reseal on `eval/receipts.py`; `SCHEMA_V2_ALIASES` gates; snapshot receipt-only reseal + `patch_fit_anchor_schema_aliases.py`.
+
+## 2026-12-31 — PR **#133** anon submission bundle (Codex findings **1**, **18**)
+
+`tools/anon_ship_manifest.txt` ships analysis reproduction only (neutral `tools/reproduce_export_analysis.sh`, `verify_export_bundle.py`, `requirements-analysis.txt`); maintainer scrub/reseal/scan drivers stay private. `tools/scan_submitted_export_tarball.py` scans the gzipped tarball using `tools/anon_identity_private.json` (never in the bundle). `tools/sanitize_export_submission.py` strips identity literals from `anon/RESEAL_MAPPING.json` before release. Default artefact: `../fccm-anon-bundle.tar.gz`. **Simulated:** `eval/test_anon_tools.py` (tarball extract + full repro). Export `track-c-pipeline` uses `calibration_pool_bytes_sha256_export` from `RESEAL_MAPPING.json` for frozen-pool gates.
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.

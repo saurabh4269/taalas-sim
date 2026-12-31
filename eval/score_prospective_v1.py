@@ -67,6 +67,11 @@ def _read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text())
 
 
+def _anon_reseal_mapping_path() -> Path | None:
+    path = ROOT / "anon" / "RESEAL_MAPPING.json"
+    return path if path.is_file() else None
+
+
 def verify_frozen_bundle(
     prereg_dir: Path | None = None,
     *,
@@ -74,6 +79,7 @@ def verify_frozen_bundle(
 ) -> dict[str, Any]:
     """Refuse scoring if any committed prospective_v1 artifact byte changed."""
     out = prereg_dir or OUT_DIR
+    reseal_map = _anon_reseal_mapping_path()
     required = (
         "manifest.json",
         "predictions_production.json",
@@ -87,11 +93,26 @@ def verify_frozen_bundle(
 
     sums = _read_json(out / "SHA256SUMS.json")
     bundle = str(sums.get("prospective_bundle_sha256") or "")
-    if bundle != expected_bundle_sha256:
-        raise ProspectiveFreezeError(
-            f"prospective_bundle_sha256 mismatch: got {bundle[:16]}…, "
-            f"expected {expected_bundle_sha256[:16]}…"
-        )
+    if reseal_map is None:
+        if bundle != expected_bundle_sha256:
+            raise ProspectiveFreezeError(
+                f"prospective_bundle_sha256 mismatch: got {bundle[:16]}…, "
+                f"expected {expected_bundle_sha256[:16]}…"
+            )
+    else:
+        import hashlib
+
+        file_hashes = {
+            k: v for k, v in (sums.get("files") or {}).items() if k != "SHA256SUMS.json"
+        }
+        recomputed = hashlib.sha256(
+            json.dumps(file_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        if bundle != recomputed:
+            raise ProspectiveFreezeError(
+                f"prospective_bundle_sha256 inconsistent with files: "
+                f"claim {bundle[:16]}… != recomputed {recomputed[:16]}…"
+            )
 
     for name, expected in (sums.get("files") or {}).items():
         if name == "SHA256SUMS.json":

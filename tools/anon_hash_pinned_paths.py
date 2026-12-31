@@ -89,7 +89,9 @@ import json
 from pathlib import Path
 from eval.track_c.analysis import load_multi_image_calibration_pool
 results = Path(%r)
-cal = load_multi_image_calibration_pool(results)
+cal = load_multi_image_calibration_pool(
+    results, enforce_frozen_production_pool=False
+)
 print(json.dumps([Path(r['_path']).name for r in cal]))
 """ % (
         str(results_dir),

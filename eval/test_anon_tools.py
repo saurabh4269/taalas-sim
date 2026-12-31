@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
 import re
 import subprocess
 import sys
@@ -22,40 +24,77 @@ def _load_tool_module(filename: str, modname: str):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-MANIFEST = ROOT / "tools" / "anon_mirror_manifest.txt"
+SHIP_MANIFEST = ROOT / "tools" / "anon_ship_manifest.txt"
 MAKE_EXPORT = ROOT / "tools" / "make_anon_export.sh"
 SCAN = ROOT / "tools" / "scan_anon_leaks.py"
+SCAN_TARBALL = ROOT / "tools" / "scan_submitted_export_tarball.py"
+FORBIDDEN_IN_SHIP = (
+    "tools/scrub_anon_mirror.py",
+    "tools/scrub_anon_content.py",
+    "tools/scan_anon_leaks.py",
+    "tools/anon_mirror_manifest.txt",
+    "tools/make_anon_export.sh",
+    "tools/anon_reseal_substitutions.py",
+)
 
 
-def test_anon_manifest_includes_repro_paths() -> None:
-    lines = [
+def _manifest_lines(path: Path) -> list[str]:
+    return [
         ln.split("#", 1)[0].strip()
-        for ln in MANIFEST.read_text().splitlines()
+        for ln in path.read_text().splitlines()
         if ln.split("#", 1)[0].strip()
     ]
-    joined = "\n".join(lines)
+
+
+def test_anon_ship_manifest_includes_repro_paths() -> None:
+    joined = "\n".join(_manifest_lines(SHIP_MANIFEST))
     assert "sealed/" in joined
-    assert "paper/track_c/" in joined
+    assert "paper/track_c/main.tex" in joined
     assert "paper/refs.bib" in joined
-    assert "paper/sections/" in joined
-    assert "tools/verify_anon_paper_rebuild.sh" in joined
+    assert "tools/reproduce_export_analysis.sh" in joined
+    assert "tools/verify_export_bundle.py" in joined
     assert "eval/" in joined
     assert ".git" not in joined
+    for banned in FORBIDDEN_IN_SHIP:
+        assert banned not in joined
 
 
-def test_make_anon_export_scrubs_and_scans() -> None:
+def test_make_anon_export_builds_tarball_without_identity_tooling() -> None:
+    STRICT = ROOT / "tools" / "scan_anon_export_strict.py"
     with tempfile.TemporaryDirectory() as tmp:
-        dest = Path(tmp) / "export"
-        subprocess.check_call([str(MAKE_EXPORT), str(dest)], cwd=ROOT)
+        dest = Path(tmp) / "fccm-anon-bundle"
+        tarball = Path(tmp) / "fccm-anon-bundle.tar.gz"
+        subprocess.check_call([str(MAKE_EXPORT), str(dest), "--tarball", str(tarball)], cwd=ROOT)
+        assert tarball.is_file()
         assert not any(dest.rglob(".git"))
-        subprocess.check_call(
-            [str(SCAN), str(dest), "--allowlist", str(ROOT / "tools" / "anon_scan_allowlist.txt")]
-        )
+        assert (dest / "anon" / "RESEAL_MAPPING.json").is_file()
+        subprocess.check_call([sys.executable, str(STRICT), str(dest)])
+        subprocess.check_call([sys.executable, str(SCAN_TARBALL), str(tarball)], cwd=ROOT)
+        for banned in FORBIDDEN_IN_SHIP:
+            assert not (dest / banned).exists(), banned
+        req = (dest / "requirements.txt").read_text()
+        assert "git+" not in req or "REDACTED" not in req
+        assert "ankhdjet" not in req
         readme = (dest / "README_ANON_EXPORT.txt").read_text()
-        assert "no git history" in readme.lower()
+        assert "no git history" in readme.lower() or "extracted tree" in readme.lower()
         snap = dest / "anon_snapshots" / "t32_fit_anchor_ce734aa"
         assert snap.is_dir(), "fit-anchor snapshot missing (git anchor unavailable?)"
         assert not (dest / "tools" / "anon_fit_anchor_hash_map.json").exists()
+
+
+def test_export_tarball_extract_self_contained_repro() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "fccm-anon-bundle"
+        tarball = Path(tmp) / "fccm-anon-bundle.tar.gz"
+        subprocess.check_call([str(MAKE_EXPORT), str(dest), "--tarball", str(tarball)], cwd=ROOT)
+        extract = Path(tmp) / "extracted"
+        extract.mkdir()
+        subprocess.check_call(["tar", "-xzf", str(tarball), "-C", str(extract)])
+        roots = [p for p in extract.iterdir() if p.is_dir()]
+        assert len(roots) == 1
+        bundle = roots[0]
+        subprocess.check_call(["bash", str(bundle / "tools/reproduce_export_analysis.sh")])
+        subprocess.check_call([sys.executable, str(SCAN_TARBALL), str(tarball)], cwd=ROOT)
 
 
 def test_scrub_refs_bib_preserves_braces() -> None:
@@ -126,13 +165,29 @@ def test_heuristic_cross_check_warns(capfd) -> None:
     assert "disagrees" in captured.err
 
 
-def test_export_hash_pinned_files_match_manifest_after_scrub() -> None:
+def test_export_hash_pinned_files_match_manifest_after_reseal() -> None:
     pins_mod = _load_tool_module("anon_hash_pinned_paths.py", "anon_hash_pinned_paths")
+    verify_reseal = ROOT / "tools" / "verify_anon_reseal.py"
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "export"
         subprocess.check_call([str(MAKE_EXPORT), str(dest)], cwd=ROOT)
         errors = pins_mod.verify_manifest_pinned_digests(dest)
         assert errors == [], "\n".join(errors)
+        subprocess.check_call([sys.executable, str(verify_reseal), str(ROOT), str(dest)])
+
+
+def test_reseal_substitution_replay_roundtrip() -> None:
+    subs = _load_tool_module("anon_reseal_substitutions.py", "anon_reseal_substitutions")
+    raw = (
+        '{"schema_version":"taalas-experiment-v2",'
+        '"tools":{"yosys":{"path":"/home/ubuntu/taalas-research/bin/yosys"}},'
+        '"_path":"/agent/repos/taalas-sim/results/x.json"}'
+    )
+    out, recs = subs.apply_text(raw)
+    assert "taalas" not in out.lower()
+    assert "/home/ubuntu" not in out
+    assert "/agent/repos" not in out
+    assert recs
 
 
 def test_scrub_skips_sealed_receipt_bytes() -> None:
@@ -166,6 +221,29 @@ def test_scrub_leaves_pdf_check_script_valid_bash() -> None:
         subprocess.check_call(["bash", "-n", str(copied)])
 
 
+def test_verify_export_repro_resolves_repo_before_cd_dest() -> None:
+    """CI passes DEST outside checkout; script must not resolve ORIGINAL after cd DEST."""
+    verify_reseal = ROOT / "tools" / "verify_anon_reseal.py"
+    repro_header = (ROOT / "tools" / "verify_anon_export_repro.sh").read_text()
+    assert "_SCRIPT_DIR=" in repro_header and "_REPO_ROOT=" in repro_header
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "export"
+        subprocess.check_call([str(MAKE_EXPORT), str(dest)], cwd=ROOT)
+        subprocess.check_call([sys.executable, str(verify_reseal), str(ROOT), str(dest)])
+
+
+def test_reseal_does_not_change_t32_predictions() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "fccm-anon-bundle"
+        tarball = Path(tmp) / "fccm-anon-bundle.tar.gz"
+        subprocess.check_call(
+            [str(MAKE_EXPORT), str(dest), "--tarball", str(tarball)], cwd=ROOT
+        )
+        mapping = json.loads((dest / "anon" / "RESEAL_MAPPING.json").read_text())
+        assert mapping.get("export_t32_reseal_prediction_max_abs_diff") == 0.0
+        assert mapping.get("export_t32_predictions_sha256")
+
+
 def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:
     leak = tmp_path / "leak.txt"
     leak.write_text("contact saurabh4269@example.com\n")
@@ -179,8 +257,8 @@ def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:
 
 
 if __name__ == "__main__":
-    test_anon_manifest_includes_repro_paths()
-    test_make_anon_export_scrubs_and_scans()
+    test_anon_ship_manifest_includes_repro_paths()
+    test_make_anon_export_builds_tarball_without_identity_tooling()
     with tempfile.TemporaryDirectory() as tmp:
         test_scan_fails_on_residual_identity(Path(tmp))
     print("test_anon_tools passed")

@@ -43,6 +43,11 @@ SKIP_REL_PATHS = frozenset(
         "tools/check_track_c_anon_pdf.sh",
         "tools/check_track_c_anon_pdf_body.py",
         "tools/verify_anon_paper_rebuild.sh",
+        "tools/verify_anon_reseal.py",
+        "tools/anon_reseal_substitutions.py",
+        "tools/anon_reseal_hash_pinned.py",
+        "tools/scan_anon_export_strict.py",
+        "anon/RESEAL_MAPPING.json",
         "eval/test_anon_tools.py",
     }
 )

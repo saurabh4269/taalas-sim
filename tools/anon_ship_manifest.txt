@@ -1,0 +1,20 @@
+# Files shipped in the FCCM anonymised submission tarball (one repo-relative path per line).
+# Maintainer-only tooling (scrubbers, scanners, export drivers) must NOT appear here.
+eval/
+fpga/
+sealed/
+paper/refs.bib
+paper/sections/
+paper/track_c/main.tex
+paper/track_c/Makefile
+paper/track_c/sections/
+paper/track_c/preregistered/
+paper/track_c/generated/
+requirements-analysis.txt
+Makefile
+tools/reproduce_export_analysis.sh
+tools/reproduce_export_paper.sh
+tools/verify_export_bundle.py
+tools/check_track_c_anon_pdf.sh
+tools/check_track_c_anon_pdf_body.py
+tools/track_c_anon_pdf_checks.py
