@@ -20,11 +20,15 @@ Preregistration: [part_preregistration.md](../../fpga/matched_v2/device_replicat
 
 ## Step 2 — P8 matrix (deadline 3 Jan 2026 20:00 IST)
 
-After orchestrator relays **accepted** WP02 RTL (`cursor/fccm-matched-v2-wp02`), swap emitter/RTL inputs per WP03 runner integration. Until then:
+WP02 RC **`a270789`** on `cursor/fccm-matched-v2-wp02` (PR #147) via WP03 `run_matched_cell.sh` / `run-single` (merged on this branch). Device routing uses `run_matched_cell_device.sh` (Nexys A7 XDC + `xc7a100tcsg324` chipdb forwarded from the coordinator).
 
 ```bash
-PRE_ACCEPTANCE=1 bash fpga/matched_v2/device_replication/run_p8_matrix.sh
+export PYTHON=$PWD/.venv/bin/python3
+bash fpga/matched_v2/device_replication/run_p8_matrix.sh
+# optional: WP11_SEEDS="7 13 29" WP02_SOURCE_SHA=a2707890601b85bfd9ed3d2ec113faa1e48fdaf1
 ```
+
+Labels: `candidate_label` = `pre-acceptance candidate`; receipts keep **measured_eda** / **nextpnr_timed**.
 
 Labels: `measured_eda` (synthesis/routed resources), `nextpnr_timed` (nextpnr delay estimates).
 
@@ -52,4 +56,10 @@ Labels: `measured_eda` (synthesis/routed resources), `nextpnr_timed` (nextpnr de
 Receipt: `results/matched_v2/device_replication/qualification/qualification.json`.  
 `bash fpga/matched_v2/device_replication/test_qualification.sh` passes.
 
-_Last updated: 2026-12-31 (Step 1 qualification complete on cloud VM)._
+## WP02 pre-acceptance smoke (2026-12-31 UTC)
+
+T16 P8 BRAM seed 7 at `a270789` → `qualified` on `xc7a100tcsg324.bin` (`runs/wp02_preaccept/.../smoke_t16_p8_bram_s7`).
+
+Full ten-cell × seed matrix: `bash fpga/matched_v2/device_replication/run_p8_matrix.sh` (dispatch in progress on cloud VM when launched).
+
+_Last updated: 2026-12-31 (WP02 RC integrated; Step 1 qualification + smoke cell)._

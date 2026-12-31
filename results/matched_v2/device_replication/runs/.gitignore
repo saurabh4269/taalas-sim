@@ -1,0 +1,7 @@
+wp02_preaccept/**/*
+!wp02_preaccept/**/status_summary.json
+!wp02_preaccept/**/receipt_publish/*.json
+!wp02_preaccept/matrix_summary.json
+!wp02_preaccept/**/candidate_label.txt
+!wp02_preaccept/**/cell_meta.json
+!wp02_preaccept/**/wp02_synthesis_manifest.json

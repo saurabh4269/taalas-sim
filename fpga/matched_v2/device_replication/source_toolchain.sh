@@ -3,12 +3,12 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}
-if [ -f "$WS/openxc7-cloud.sh" ]; then
-  # shellcheck disable=SC1091
-  source "$WS/openxc7-cloud.sh"
-elif [ -f "$ROOT/env/openxc7.sh" ]; then
+if [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
   source "$ROOT/env/openxc7.sh"
+elif [ -f "$WS/openxc7-cloud.sh" ]; then
+  # shellcheck disable=SC1091
+  source "$WS/openxc7-cloud.sh"
 else
   echo "openXC7 not installed; run fpga/cloud_nexys_toolchain_install.sh" >&2
   exit 1
