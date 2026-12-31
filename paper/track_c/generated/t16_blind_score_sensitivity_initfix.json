@@ -1,0 +1,3420 @@
+{
+  "schema": "taalas-t16-datapath-sensitivity/1",
+  "datapath_reeval_sidecar": "/agent/repos/taalas-sim/results/datapath_reeval_v1.json",
+  "init_gate_reconciliation_audit": {
+    "t16_calibration_fit_init": {
+      "cohort": "t16_cal_fit",
+      "init_receipt_count": 6,
+      "stored_datapath_gate_ok_false": 6,
+      "corrected_datapath_gate_ok_true": 6,
+      "rows": [
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P32_init_p_s7_t16_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P32_init_s_s7_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_p_s7_t16_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s7_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P8_init_p_s7_t16_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P8_init_s_s7_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        }
+      ]
+    },
+    "t16_holdout_init": {
+      "cohort": "t16_holdout",
+      "init_receipt_count": 10,
+      "stored_datapath_gate_ok_false": 10,
+      "corrected_datapath_gate_ok_true": 10,
+      "rows": [
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P16_init_p_s7_t16_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 16,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P16_init_s_s7_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 16,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P32_init_p_s7_t16_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P32_init_s_s7_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P4_init_p_s7_t16_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 4,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P4_init_s_s7_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 4,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_p_s7_t16_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s7_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P8_init_p_s7_t16_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P8_init_s_s7_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        }
+      ]
+    },
+    "t32_holdout_init": {
+      "cohort": "t32_sealed",
+      "init_receipt_count": 30,
+      "stored_datapath_gate_ok_false": 30,
+      "corrected_datapath_gate_ok_true": 30,
+      "rows": [
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P16_init_p_s13_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 16,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P16_init_s_s13_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 16,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P32_init_p_s13_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P32_init_s_s13_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P4_init_p_s13_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 4,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P4_init_s_s13_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 4,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P64_init_p_s13_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P64_init_s_s13_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P8_init_p_s13_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed13/p_storage_P8_init_s_s13_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P16_init_p_s29_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 16,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P16_init_s_s29_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 16,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P32_init_p_s29_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P32_init_s_s29_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P4_init_p_s29_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 4,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P4_init_s_s29_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 4,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P64_init_p_s29_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P64_init_s_s29_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P8_init_p_s29_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed29/p_storage_P8_init_s_s29_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P16_init_p_s7_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 16,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P16_init_s_s7_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 16,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P32_init_p_s7_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P32_init_s_s7_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 32,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P4_init_p_s7_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 4,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P4_init_s_s7_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 4,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P64_init_p_s7_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P64_init_s_s7_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P8_init_p_s7_t32_clean_v1.json",
+          "storage_style": "init_p",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/sealed/t32_clean_v1/seed7/p_storage_P8_init_s_s7_t32_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 8,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        }
+      ]
+    }
+  },
+  "historical": {
+    "label": "projected",
+    "blind_cohort": "t2_clean_v1",
+    "evaluations": [
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 11,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 210.26
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -12.273015016472954
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 12.273015016472954
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 13,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 206.87
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -8.883015016472967
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 8.883015016472967
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 17,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 219.3
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -21.313015016472974
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 21.313015016472974
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 1,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 191.9
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": 6.0869849835270315
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 6.0869849835270315
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 23,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 201.49
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -3.503015016472972
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 3.503015016472972
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 29,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 224.11
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -26.123015016472976
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 26.123015016472976
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 2,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 208.9
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -10.913015016472968
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 10.913015016472968
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 3,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 209.69
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -11.70301501647296
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 11.70301501647296
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 5,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 198.81
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -0.823015016472965
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 0.823015016472965
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 198.29
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -0.3030150164729548
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 0.3030150164729548
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 11,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 162.31
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 45.320757852448395
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 45.320757852448395
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 13,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 184.91
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 22.7207578524484
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 22.7207578524484
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 17,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 171.44
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 36.1907578524484
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 36.1907578524484
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 1,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 182.95
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 24.68075785244841
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 24.68075785244841
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 23,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 184.33
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 23.300757852448385
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 23.300757852448385
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 29,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 187.16
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 20.4707578524484
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 20.4707578524484
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 2,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 179.05
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 28.580757852448386
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 28.580757852448386
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 3,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 156.76
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 50.870757852448406
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 50.870757852448406
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 5,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 166.22
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 41.4107578524484
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 41.4107578524484
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 192.72
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 14.910757852448398
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 14.910757852448398
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P16",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 5038.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2212.0,
+          "routed_fmax_mhz": 123.41
+        },
+        "predicted": {
+          "slice_lutx": 2467.083885064754,
+          "ramb36_equiv": -0.03789161668372254,
+          "slice_ffx": 2226.2503495421715,
+          "routed_fmax_mhz": 190.50752416740863
+        },
+        "error": {
+          "slice_lutx": -2570.916114935246,
+          "ramb36_equiv": -0.03789161668372254,
+          "slice_ffx": 14.250349542171534,
+          "routed_fmax_mhz": 67.09752416740864
+        },
+        "abs_error": {
+          "slice_lutx": 2570.916114935246,
+          "ramb36_equiv": 0.03789161668372254,
+          "slice_ffx": 14.250349542171534,
+          "routed_fmax_mhz": 67.09752416740864
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P16",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3587.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2212.0,
+          "routed_fmax_mhz": 140.61
+        },
+        "predicted": {
+          "slice_lutx": 2330.2976435654564,
+          "ramb36_equiv": -0.0015701511837730164,
+          "slice_ffx": 2223.5990681073386,
+          "routed_fmax_mhz": 198.36057837133797
+        },
+        "error": {
+          "slice_lutx": -1256.7023564345436,
+          "ramb36_equiv": -0.0015701511837730164,
+          "slice_ffx": 11.599068107338553,
+          "routed_fmax_mhz": 57.75057837133795
+        },
+        "abs_error": {
+          "slice_lutx": 1256.7023564345436,
+          "ramb36_equiv": 0.0015701511837730164,
+          "slice_ffx": 11.599068107338553,
+          "routed_fmax_mhz": 57.75057837133795
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P16",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 4187.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2212.0,
+          "routed_fmax_mhz": 146.33
+        },
+        "predicted": {
+          "slice_lutx": 2369.2909849773773,
+          "ramb36_equiv": -0.001570151183773072,
+          "slice_ffx": 2223.5990681073386,
+          "routed_fmax_mhz": 193.14521895749357
+        },
+        "error": {
+          "slice_lutx": -1817.7090150226227,
+          "ramb36_equiv": -0.001570151183773072,
+          "slice_ffx": 11.599068107338553,
+          "routed_fmax_mhz": 46.815218957493556
+        },
+        "abs_error": {
+          "slice_lutx": 1817.7090150226227,
+          "ramb36_equiv": 0.001570151183773072,
+          "slice_ffx": 11.599068107338553,
+          "routed_fmax_mhz": 46.815218957493556
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P32",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3920.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 4036.0,
+          "routed_fmax_mhz": 185.84
+        },
+        "predicted": {
+          "slice_lutx": 3960.5556714067516,
+          "ramb36_equiv": 0.9572294837204876,
+          "slice_ffx": 4047.735371722578,
+          "routed_fmax_mhz": 174.18377353317766
+        },
+        "error": {
+          "slice_lutx": 40.55567140675157,
+          "ramb36_equiv": -0.04277051627951245,
+          "slice_ffx": 11.735371722577838,
+          "routed_fmax_mhz": -11.656226466822346
+        },
+        "abs_error": {
+          "slice_lutx": 40.55567140675157,
+          "ramb36_equiv": 0.04277051627951245,
+          "slice_ffx": 11.735371722577838,
+          "routed_fmax_mhz": 11.656226466822346
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P32",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 4813.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 4101.0,
+          "routed_fmax_mhz": 174.67
+        },
+        "predicted": {
+          "slice_lutx": 3941.864632274973,
+          "ramb36_equiv": 0.04094546286157241,
+          "slice_ffx": 4078.861603981524,
+          "routed_fmax_mhz": 183.82754640209902
+        },
+        "error": {
+          "slice_lutx": -871.1353677250272,
+          "ramb36_equiv": 0.04094546286157241,
+          "slice_ffx": -22.138396018476215,
+          "routed_fmax_mhz": 9.15754640209903
+        },
+        "abs_error": {
+          "slice_lutx": 871.1353677250272,
+          "ramb36_equiv": 0.04094546286157241,
+          "slice_ffx": 22.138396018476215,
+          "routed_fmax_mhz": 9.15754640209903
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P32",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 7024.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 4228.0,
+          "routed_fmax_mhz": 122.99
+        },
+        "predicted": {
+          "slice_lutx": 4440.022390129988,
+          "ramb36_equiv": 0.009345227909762,
+          "slice_ffx": 4213.947944778405,
+          "routed_fmax_mhz": 166.70431271705925
+        },
+        "error": {
+          "slice_lutx": -2583.977609870012,
+          "ramb36_equiv": 0.009345227909762,
+          "slice_ffx": -14.052055221594856,
+          "routed_fmax_mhz": 43.71431271705926
+        },
+        "abs_error": {
+          "slice_lutx": 2583.977609870012,
+          "ramb36_equiv": 0.009345227909762,
+          "slice_ffx": 14.052055221594856,
+          "routed_fmax_mhz": 43.71431271705926
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P32",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 5621.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 4228.0,
+          "routed_fmax_mhz": 128.88
+        },
+        "predicted": {
+          "slice_lutx": 4303.23614863069,
+          "ramb36_equiv": 0.04566669340971152,
+          "slice_ffx": 4211.296663343573,
+          "routed_fmax_mhz": 174.55736692098856
+        },
+        "error": {
+          "slice_lutx": -1317.76385136931,
+          "ramb36_equiv": 0.04566669340971152,
+          "slice_ffx": -16.703336656427382,
+          "routed_fmax_mhz": 45.67736692098856
+        },
+        "abs_error": {
+          "slice_lutx": 1317.76385136931,
+          "ramb36_equiv": 0.04566669340971152,
+          "slice_ffx": 16.703336656427382,
+          "routed_fmax_mhz": 45.67736692098856
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P32",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 6185.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 4228.0,
+          "routed_fmax_mhz": 126.29
+        },
+        "predicted": {
+          "slice_lutx": 4342.22949004261,
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": 4211.296663343573,
+          "routed_fmax_mhz": 169.3420075071442
+        },
+        "error": {
+          "slice_lutx": -1842.7705099573895,
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": -16.703336656427382,
+          "routed_fmax_mhz": 43.05200750714418
+        },
+        "abs_error": {
+          "slice_lutx": 1842.7705099573895,
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": 16.703336656427382,
+          "routed_fmax_mhz": 43.05200750714418
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P4",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 805.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 676.0,
+          "routed_fmax_mhz": 213.77
+        },
+        "predicted": {
+          "slice_lutx": 673.9014756940505,
+          "ramb36_equiv": 0.7525061686666439,
+          "slice_ffx": 594.7928346228705,
+          "routed_fmax_mhz": 219.64251173897492
+        },
+        "error": {
+          "slice_lutx": -131.09852430594947,
+          "ramb36_equiv": -0.24749383133335612,
+          "slice_ffx": -81.20716537712951,
+          "routed_fmax_mhz": 5.872511738974907
+        },
+        "abs_error": {
+          "slice_lutx": 131.09852430594947,
+          "ramb36_equiv": 0.24749383133335612,
+          "slice_ffx": 81.20716537712951,
+          "routed_fmax_mhz": 5.872511738974907
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P4",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 1745.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 685.0,
+          "routed_fmax_mhz": 162.52
+        },
+        "predicted": {
+          "slice_lutx": 655.2104365622713,
+          "ramb36_equiv": -0.16377785219227142,
+          "slice_ffx": 625.9190668818164,
+          "routed_fmax_mhz": 229.28628460789628
+        },
+        "error": {
+          "slice_lutx": -1089.7895634377287,
+          "ramb36_equiv": -0.16377785219227142,
+          "slice_ffx": -59.080933118183566,
+          "routed_fmax_mhz": 66.76628460789627
+        },
+        "abs_error": {
+          "slice_lutx": 1089.7895634377287,
+          "ramb36_equiv": 0.16377785219227142,
+          "slice_ffx": 59.080933118183566,
+          "routed_fmax_mhz": 66.76628460789627
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P4",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3662.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 700.0,
+          "routed_fmax_mhz": 130.19
+        },
+        "predicted": {
+          "slice_lutx": 1153.3681944172868,
+          "ramb36_equiv": -0.19537808714408184,
+          "slice_ffx": 761.0054076786982,
+          "routed_fmax_mhz": 212.1630509228565
+        },
+        "error": {
+          "slice_lutx": -2508.6318055827132,
+          "ramb36_equiv": -0.19537808714408184,
+          "slice_ffx": 61.00540767869825,
+          "routed_fmax_mhz": 81.97305092285652
+        },
+        "abs_error": {
+          "slice_lutx": 2508.6318055827132,
+          "ramb36_equiv": 0.19537808714408184,
+          "slice_ffx": 61.00540767869825,
+          "routed_fmax_mhz": 81.97305092285652
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P4",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2265.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 700.0,
+          "routed_fmax_mhz": 154.37
+        },
+        "predicted": {
+          "slice_lutx": 1016.5819529179894,
+          "ramb36_equiv": -0.1590566216441323,
+          "slice_ffx": 758.3541262438653,
+          "routed_fmax_mhz": 220.01610512678582
+        },
+        "error": {
+          "slice_lutx": -1248.4180470820106,
+          "ramb36_equiv": -0.1590566216441323,
+          "slice_ffx": 58.35412624386527,
+          "routed_fmax_mhz": 65.64610512678581
+        },
+        "abs_error": {
+          "slice_lutx": 1248.4180470820106,
+          "ramb36_equiv": 0.1590566216441323,
+          "slice_ffx": 58.35412624386527,
+          "routed_fmax_mhz": 65.64610512678581
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P4",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3035.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 700.0,
+          "routed_fmax_mhz": 143.29
+        },
+        "predicted": {
+          "slice_lutx": 1055.5752943299099,
+          "ramb36_equiv": -0.15905662164413242,
+          "slice_ffx": 758.3541262438653,
+          "routed_fmax_mhz": 214.80074571294145
+        },
+        "error": {
+          "slice_lutx": -1979.4247056700901,
+          "ramb36_equiv": -0.15905662164413242,
+          "slice_ffx": 58.35412624386527,
+          "routed_fmax_mhz": 71.51074571294146
+        },
+        "abs_error": {
+          "slice_lutx": 1979.4247056700901,
+          "ramb36_equiv": 0.15905662164413242,
+          "slice_ffx": 58.35412624386527,
+          "routed_fmax_mhz": 71.51074571294146
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 116.1
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335152,
+          "ramb36_equiv": 1.9019403591059856,
+          "slice_ffx": 7877.340592790181,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.2434866648482,
+          "ramb36_equiv": -0.09805964089401442,
+          "slice_ffx": 1.3405927901812902,
+          "routed_fmax_mhz": 20.999305982745938
+        },
+        "abs_error": {
+          "slice_lutx": 96.2434866648482,
+          "ramb36_equiv": 0.09805964089401442,
+          "slice_ffx": 1.3405927901812902,
+          "routed_fmax_mhz": 20.999305982745938
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P64",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 8469.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8005.0,
+          "routed_fmax_mhz": 116.2
+        },
+        "predicted": {
+          "slice_lutx": 8020.532192926608,
+          "ramb36_equiv": 0.03777208243634478,
+          "slice_ffx": 8074.679398104955,
+          "routed_fmax_mhz": 139.26361803554892
+        },
+        "error": {
+          "slice_lutx": -448.46780707339167,
+          "ramb36_equiv": 0.03777208243634478,
+          "slice_ffx": 69.679398104955,
+          "routed_fmax_mhz": 23.063618035548913
+        },
+        "abs_error": {
+          "slice_lutx": 448.46780707339167,
+          "ramb36_equiv": 0.03777208243634478,
+          "slice_ffx": 69.679398104955,
+          "routed_fmax_mhz": 23.063618035548913
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 11085.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 147.56
+        },
+        "predicted": {
+          "slice_lutx": 8518.689950781623,
+          "ramb36_equiv": 0.006171847484534365,
+          "slice_ffx": 8209.765738901837,
+          "routed_fmax_mhz": 122.14038435050917
+        },
+        "error": {
+          "slice_lutx": -2566.3100492183767,
+          "ramb36_equiv": 0.006171847484534365,
+          "slice_ffx": -50.23426109816319,
+          "routed_fmax_mhz": -25.419615649490837
+        },
+        "abs_error": {
+          "slice_lutx": 2566.3100492183767,
+          "ramb36_equiv": 0.006171847484534365,
+          "slice_ffx": 50.23426109816319,
+          "routed_fmax_mhz": 25.419615649490837
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 152.18
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448389,
+          "slice_ffx": 8207.114457467003,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448389,
+          "slice_ffx": -52.885542532996624,
+          "routed_fmax_mhz": -22.18656144556155
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448389,
+          "slice_ffx": 52.885542532996624,
+          "routed_fmax_mhz": 22.18656144556155
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P64",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 10256.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 122.47
+        },
+        "predicted": {
+          "slice_lutx": 8420.897050694246,
+          "ramb36_equiv": 0.04249331298448378,
+          "slice_ffx": 8207.114457467003,
+          "routed_fmax_mhz": 124.77807914059412
+        },
+        "error": {
+          "slice_lutx": -1835.102949305754,
+          "ramb36_equiv": 0.04249331298448378,
+          "slice_ffx": -52.885542532996624,
+          "routed_fmax_mhz": 2.308079140594117
+        },
+        "abs_error": {
+          "slice_lutx": 1835.102949305754,
+          "ramb36_equiv": 0.04249331298448378,
+          "slice_ffx": 52.885542532996624,
+          "routed_fmax_mhz": 2.308079140594117
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P8",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 1114.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 1156.0,
+          "routed_fmax_mhz": 227.48
+        },
+        "predicted": {
+          "slice_lutx": 1067.543189069484,
+          "ramb36_equiv": 0.8375506820241625,
+          "slice_ffx": 1076.4002806937078,
+          "routed_fmax_mhz": 211.40983797577607
+        },
+        "error": {
+          "slice_lutx": -46.456810930515985,
+          "ramb36_equiv": -0.1624493179758375,
+          "slice_ffx": -79.59971930629217,
+          "routed_fmax_mhz": -16.07016202422392
+        },
+        "abs_error": {
+          "slice_lutx": 46.456810930515985,
+          "ramb36_equiv": 0.1624493179758375,
+          "slice_ffx": 79.59971930629217,
+          "routed_fmax_mhz": 16.07016202422392
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P8",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2055.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 1173.0,
+          "routed_fmax_mhz": 155.06
+        },
+        "predicted": {
+          "slice_lutx": 1048.8521499377052,
+          "ramb36_equiv": -0.07873333883475275,
+          "slice_ffx": 1107.5265129526538,
+          "routed_fmax_mhz": 221.05361084469743
+        },
+        "error": {
+          "slice_lutx": -1006.1478500622948,
+          "ramb36_equiv": -0.07873333883475275,
+          "slice_ffx": -65.47348704734623,
+          "routed_fmax_mhz": 65.99361084469743
+        },
+        "abs_error": {
+          "slice_lutx": 1006.1478500622948,
+          "ramb36_equiv": 0.07873333883475275,
+          "slice_ffx": 65.47348704734623,
+          "routed_fmax_mhz": 65.99361084469743
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P8",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 4062.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 1204.0,
+          "routed_fmax_mhz": 140.41
+        },
+        "predicted": {
+          "slice_lutx": 1547.0099077927202,
+          "ramb36_equiv": -0.11033357378656317,
+          "slice_ffx": 1242.6128537495356,
+          "routed_fmax_mhz": 203.93037715965767
+        },
+        "error": {
+          "slice_lutx": -2514.9900922072798,
+          "ramb36_equiv": -0.11033357378656317,
+          "slice_ffx": 38.61285374953559,
+          "routed_fmax_mhz": 63.52037715965767
+        },
+        "abs_error": {
+          "slice_lutx": 2514.9900922072798,
+          "ramb36_equiv": 0.11033357378656317,
+          "slice_ffx": 38.61285374953559,
+          "routed_fmax_mhz": 63.52037715965767
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P8",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2575.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 1204.0,
+          "routed_fmax_mhz": 166.53
+        },
+        "predicted": {
+          "slice_lutx": 1410.2236662934233,
+          "ramb36_equiv": -0.0740121082866137,
+          "slice_ffx": 1239.9615723147026,
+          "routed_fmax_mhz": 211.78343136358697
+        },
+        "error": {
+          "slice_lutx": -1164.7763337065767,
+          "ramb36_equiv": -0.0740121082866137,
+          "slice_ffx": 35.96157231470261,
+          "routed_fmax_mhz": 45.25343136358697
+        },
+        "abs_error": {
+          "slice_lutx": 1164.7763337065767,
+          "ramb36_equiv": 0.0740121082866137,
+          "slice_ffx": 35.96157231470261,
+          "routed_fmax_mhz": 45.25343136358697
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P8",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3247.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 1204.0,
+          "routed_fmax_mhz": 137.85
+        },
+        "predicted": {
+          "slice_lutx": 1449.2170077053433,
+          "ramb36_equiv": -0.07401210828661375,
+          "slice_ffx": 1239.9615723147026,
+          "routed_fmax_mhz": 206.5680719497426
+        },
+        "error": {
+          "slice_lutx": -1797.7829922946567,
+          "ramb36_equiv": -0.07401210828661375,
+          "slice_ffx": 35.96157231470261,
+          "routed_fmax_mhz": 68.71807194974261
+        },
+        "abs_error": {
+          "slice_lutx": 1797.7829922946567,
+          "ramb36_equiv": 0.07401210828661375,
+          "slice_ffx": 35.96157231470261,
+          "routed_fmax_mhz": 68.71807194974261
+        }
+      }
+    ],
+    "by_storage_family": {
+      "bram": {
+        "n": 14,
+        "slice_lutx_mae": 66.29877356377753,
+        "slice_lutx_rmse": 69.65791527433973,
+        "slice_ffx_mae": 52.39322030948132,
+        "ramb36_equiv_mae": 0.10363192251519202,
+        "routed_fmax_mhz_mae": 11.180166167467917,
+        "routed_fmax_mhz_rmse": 13.474612303649296
+      },
+      "dist": {
+        "n": 14,
+        "slice_lutx_mae": 916.162808300075,
+        "slice_lutx_rmse": 926.4438666261904,
+        "slice_ffx_mae": 56.76658048829027,
+        "ramb36_equiv_mae": 0.02743875383171876,
+        "routed_fmax_mhz_mae": 33.81704560105184,
+        "routed_fmax_mhz_rmse": 38.00531146204538
+      },
+      "init_p": {
+        "n": 5,
+        "slice_lutx_mae": 2548.9651343627256,
+        "slice_lutx_rmse": 2549.153032948178,
+        "slice_ffx_mae": 35.63098545803268,
+        "ramb36_equiv_mae": 0.07182407060173278,
+        "routed_fmax_mhz_mae": 56.34497612329458,
+        "routed_fmax_mhz_rmse": 59.688516714013026
+      },
+      "init_s": {
+        "n": 5,
+        "slice_lutx_mae": 1229.551375862023,
+        "slice_lutx_rmse": 1231.0058742527358,
+        "slice_ffx_mae": 35.100729171066085,
+        "ramb36_equiv_mae": 0.06455977750174288,
+        "routed_fmax_mhz_mae": 47.30280864565217,
+        "routed_fmax_mhz_rmse": 49.540042043446505
+      },
+      "logic_inferred": {
+        "n": 5,
+        "slice_lutx_mae": 1854.5580344501025,
+        "slice_lutx_rmse": 1855.6733496504637,
+        "slice_ffx_mae": 35.100729171066085,
+        "ramb36_equiv_mae": 0.0645597775017429,
+        "routed_fmax_mhz_mae": 46.480824653583184,
+        "routed_fmax_mhz_rmse": 52.699957249818496
+      }
+    },
+    "by_implementation_seed": {
+      "1": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 15.38387141798772
+      },
+      "11": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 28.796886434460674
+      },
+      "13": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 15.801886434460684
+      },
+      "17": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 28.751886434460687
+      },
+      "2": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 19.746886434460677
+      },
+      "23": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 13.401886434460678
+      },
+      "29": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 23.29688643446069
+      },
+      "3": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 31.286886434460683
+      },
+      "5": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 21.11688643446068
+      },
+      "7": {
+        "n": 25,
+        "slice_lutx_mae": 1315.9089804571804,
+        "routed_fmax_mhz_mae": 39.41744344338319
+      }
+    },
+    "pooled_holdout_mae": {
+      "n": 43,
+      "slice_lutx_mae": 974.8798806853068,
+      "routed_fmax_mhz_mae": 32.10707004353316
+    },
+    "model_feature_count": 8,
+    "model_feature_names": [
+      "p",
+      "ramb36_equiv",
+      "fam_dist",
+      "log2_p",
+      "fam_init_s",
+      "fam_logic_inferred",
+      "log2_n_trits",
+      "n_trits"
+    ],
+    "scoring_rule": "historical_post_adr081_no_datapath_gate_filter",
+    "analysis_kind": "frozen_historical_reference",
+    "note": "Receipt gate (`post_adr081_verified` in receipt_gate.py) does not check datapath_gate_ok; INIT rows with false stamps remain in blind MAE."
+  },
+  "sensitivity": {
+    "label": "projected",
+    "blind_cohort": "t2_clean_v1",
+    "evaluations": [
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 11,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 210.26
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -12.273015016472954
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 12.273015016472954
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 13,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 206.87
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -8.883015016472967
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 8.883015016472967
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 17,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 219.3
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -21.313015016472974
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 21.313015016472974
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 1,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 191.9
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": 6.0869849835270315
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 6.0869849835270315
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 23,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 201.49
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -3.503015016472972
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 3.503015016472972
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 29,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 224.11
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -26.123015016472976
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 26.123015016472976
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 2,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 208.9
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -10.913015016472968
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 10.913015016472968
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 3,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 209.69
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -11.70301501647296
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 11.70301501647296
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 5,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 198.81
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -0.823015016472965
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 0.823015016472965
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P16",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2049.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 2116.0,
+          "routed_fmax_mhz": 198.29
+        },
+        "predicted": {
+          "slice_lutx": 1987.617166341518,
+          "ramb36_equiv": 0.9099926391270032,
+          "slice_ffx": 2060.0377764863442,
+          "routed_fmax_mhz": 197.98698498352704
+        },
+        "error": {
+          "slice_lutx": -61.382833658482014,
+          "ramb36_equiv": -0.09000736087299677,
+          "slice_ffx": -55.96222351365577,
+          "routed_fmax_mhz": -0.3030150164729548
+        },
+        "abs_error": {
+          "slice_lutx": 61.382833658482014,
+          "ramb36_equiv": 0.09000736087299677,
+          "slice_ffx": 55.96222351365577,
+          "routed_fmax_mhz": 0.3030150164729548
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 11,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 162.31
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 45.320757852448395
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 45.320757852448395
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 13,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 184.91
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 22.7207578524484
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 22.7207578524484
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 17,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 171.44
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 36.1907578524484
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 36.1907578524484
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 1,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 182.95
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 24.68075785244841
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 24.68075785244841
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 23,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 184.33
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 23.300757852448385
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 23.300757852448385
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 29,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 187.16
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 20.4707578524484
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 20.4707578524484
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 2,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 179.05
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 28.580757852448386
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 28.580757852448386
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 3,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 156.76
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 50.870757852448406
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 50.870757852448406
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 5,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 166.22
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 41.4107578524484
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 41.4107578524484
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P16",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2910.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2149.0,
+          "routed_fmax_mhz": 192.72
+        },
+        "predicted": {
+          "slice_lutx": 1968.9261272097392,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": 2091.1640087452897,
+          "routed_fmax_mhz": 207.6307578524484
+        },
+        "error": {
+          "slice_lutx": -941.0738727902608,
+          "ramb36_equiv": -0.006291381731912127,
+          "slice_ffx": -57.83599125471028,
+          "routed_fmax_mhz": 14.910757852448398
+        },
+        "abs_error": {
+          "slice_lutx": 941.0738727902608,
+          "ramb36_equiv": 0.006291381731912127,
+          "slice_ffx": 57.83599125471028,
+          "routed_fmax_mhz": 14.910757852448398
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P16",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 5038.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2212.0,
+          "routed_fmax_mhz": 123.41
+        },
+        "predicted": {
+          "slice_lutx": 2467.083885064754,
+          "ramb36_equiv": -0.03789161668372254,
+          "slice_ffx": 2226.2503495421715,
+          "routed_fmax_mhz": 190.50752416740863
+        },
+        "error": {
+          "slice_lutx": -2570.916114935246,
+          "ramb36_equiv": -0.03789161668372254,
+          "slice_ffx": 14.250349542171534,
+          "routed_fmax_mhz": 67.09752416740864
+        },
+        "abs_error": {
+          "slice_lutx": 2570.916114935246,
+          "ramb36_equiv": 0.03789161668372254,
+          "slice_ffx": 14.250349542171534,
+          "routed_fmax_mhz": 67.09752416740864
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P16",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3587.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2212.0,
+          "routed_fmax_mhz": 140.61
+        },
+        "predicted": {
+          "slice_lutx": 2330.2976435654564,
+          "ramb36_equiv": -0.0015701511837730164,
+          "slice_ffx": 2223.5990681073386,
+          "routed_fmax_mhz": 198.36057837133797
+        },
+        "error": {
+          "slice_lutx": -1256.7023564345436,
+          "ramb36_equiv": -0.0015701511837730164,
+          "slice_ffx": 11.599068107338553,
+          "routed_fmax_mhz": 57.75057837133795
+        },
+        "abs_error": {
+          "slice_lutx": 1256.7023564345436,
+          "ramb36_equiv": 0.0015701511837730164,
+          "slice_ffx": 11.599068107338553,
+          "routed_fmax_mhz": 57.75057837133795
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P16",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 4187.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 2212.0,
+          "routed_fmax_mhz": 146.33
+        },
+        "predicted": {
+          "slice_lutx": 2369.2909849773773,
+          "ramb36_equiv": -0.001570151183773072,
+          "slice_ffx": 2223.5990681073386,
+          "routed_fmax_mhz": 193.14521895749357
+        },
+        "error": {
+          "slice_lutx": -1817.7090150226227,
+          "ramb36_equiv": -0.001570151183773072,
+          "slice_ffx": 11.599068107338553,
+          "routed_fmax_mhz": 46.815218957493556
+        },
+        "abs_error": {
+          "slice_lutx": 1817.7090150226227,
+          "ramb36_equiv": 0.001570151183773072,
+          "slice_ffx": 11.599068107338553,
+          "routed_fmax_mhz": 46.815218957493556
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P32",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3920.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 4036.0,
+          "routed_fmax_mhz": 185.84
+        },
+        "predicted": {
+          "slice_lutx": 3960.5556714067516,
+          "ramb36_equiv": 0.9572294837204876,
+          "slice_ffx": 4047.735371722578,
+          "routed_fmax_mhz": 174.18377353317766
+        },
+        "error": {
+          "slice_lutx": 40.55567140675157,
+          "ramb36_equiv": -0.04277051627951245,
+          "slice_ffx": 11.735371722577838,
+          "routed_fmax_mhz": -11.656226466822346
+        },
+        "abs_error": {
+          "slice_lutx": 40.55567140675157,
+          "ramb36_equiv": 0.04277051627951245,
+          "slice_ffx": 11.735371722577838,
+          "routed_fmax_mhz": 11.656226466822346
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P32",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 4813.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 4101.0,
+          "routed_fmax_mhz": 174.67
+        },
+        "predicted": {
+          "slice_lutx": 3941.864632274973,
+          "ramb36_equiv": 0.04094546286157241,
+          "slice_ffx": 4078.861603981524,
+          "routed_fmax_mhz": 183.82754640209902
+        },
+        "error": {
+          "slice_lutx": -871.1353677250272,
+          "ramb36_equiv": 0.04094546286157241,
+          "slice_ffx": -22.138396018476215,
+          "routed_fmax_mhz": 9.15754640209903
+        },
+        "abs_error": {
+          "slice_lutx": 871.1353677250272,
+          "ramb36_equiv": 0.04094546286157241,
+          "slice_ffx": 22.138396018476215,
+          "routed_fmax_mhz": 9.15754640209903
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P32",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 7024.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 4228.0,
+          "routed_fmax_mhz": 122.99
+        },
+        "predicted": {
+          "slice_lutx": 4440.022390129988,
+          "ramb36_equiv": 0.009345227909762,
+          "slice_ffx": 4213.947944778405,
+          "routed_fmax_mhz": 166.70431271705925
+        },
+        "error": {
+          "slice_lutx": -2583.977609870012,
+          "ramb36_equiv": 0.009345227909762,
+          "slice_ffx": -14.052055221594856,
+          "routed_fmax_mhz": 43.71431271705926
+        },
+        "abs_error": {
+          "slice_lutx": 2583.977609870012,
+          "ramb36_equiv": 0.009345227909762,
+          "slice_ffx": 14.052055221594856,
+          "routed_fmax_mhz": 43.71431271705926
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P32",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 5621.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 4228.0,
+          "routed_fmax_mhz": 128.88
+        },
+        "predicted": {
+          "slice_lutx": 4303.23614863069,
+          "ramb36_equiv": 0.04566669340971152,
+          "slice_ffx": 4211.296663343573,
+          "routed_fmax_mhz": 174.55736692098856
+        },
+        "error": {
+          "slice_lutx": -1317.76385136931,
+          "ramb36_equiv": 0.04566669340971152,
+          "slice_ffx": -16.703336656427382,
+          "routed_fmax_mhz": 45.67736692098856
+        },
+        "abs_error": {
+          "slice_lutx": 1317.76385136931,
+          "ramb36_equiv": 0.04566669340971152,
+          "slice_ffx": 16.703336656427382,
+          "routed_fmax_mhz": 45.67736692098856
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P32",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 32,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 6185.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 4228.0,
+          "routed_fmax_mhz": 126.29
+        },
+        "predicted": {
+          "slice_lutx": 4342.22949004261,
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": 4211.296663343573,
+          "routed_fmax_mhz": 169.3420075071442
+        },
+        "error": {
+          "slice_lutx": -1842.7705099573895,
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": -16.703336656427382,
+          "routed_fmax_mhz": 43.05200750714418
+        },
+        "abs_error": {
+          "slice_lutx": 1842.7705099573895,
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": 16.703336656427382,
+          "routed_fmax_mhz": 43.05200750714418
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P4",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 805.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 676.0,
+          "routed_fmax_mhz": 213.77
+        },
+        "predicted": {
+          "slice_lutx": 673.9014756940505,
+          "ramb36_equiv": 0.7525061686666439,
+          "slice_ffx": 594.7928346228705,
+          "routed_fmax_mhz": 219.64251173897492
+        },
+        "error": {
+          "slice_lutx": -131.09852430594947,
+          "ramb36_equiv": -0.24749383133335612,
+          "slice_ffx": -81.20716537712951,
+          "routed_fmax_mhz": 5.872511738974907
+        },
+        "abs_error": {
+          "slice_lutx": 131.09852430594947,
+          "ramb36_equiv": 0.24749383133335612,
+          "slice_ffx": 81.20716537712951,
+          "routed_fmax_mhz": 5.872511738974907
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P4",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 1745.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 685.0,
+          "routed_fmax_mhz": 162.52
+        },
+        "predicted": {
+          "slice_lutx": 655.2104365622713,
+          "ramb36_equiv": -0.16377785219227142,
+          "slice_ffx": 625.9190668818164,
+          "routed_fmax_mhz": 229.28628460789628
+        },
+        "error": {
+          "slice_lutx": -1089.7895634377287,
+          "ramb36_equiv": -0.16377785219227142,
+          "slice_ffx": -59.080933118183566,
+          "routed_fmax_mhz": 66.76628460789627
+        },
+        "abs_error": {
+          "slice_lutx": 1089.7895634377287,
+          "ramb36_equiv": 0.16377785219227142,
+          "slice_ffx": 59.080933118183566,
+          "routed_fmax_mhz": 66.76628460789627
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P4",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3662.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 700.0,
+          "routed_fmax_mhz": 130.19
+        },
+        "predicted": {
+          "slice_lutx": 1153.3681944172868,
+          "ramb36_equiv": -0.19537808714408184,
+          "slice_ffx": 761.0054076786982,
+          "routed_fmax_mhz": 212.1630509228565
+        },
+        "error": {
+          "slice_lutx": -2508.6318055827132,
+          "ramb36_equiv": -0.19537808714408184,
+          "slice_ffx": 61.00540767869825,
+          "routed_fmax_mhz": 81.97305092285652
+        },
+        "abs_error": {
+          "slice_lutx": 2508.6318055827132,
+          "ramb36_equiv": 0.19537808714408184,
+          "slice_ffx": 61.00540767869825,
+          "routed_fmax_mhz": 81.97305092285652
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P4",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2265.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 700.0,
+          "routed_fmax_mhz": 154.37
+        },
+        "predicted": {
+          "slice_lutx": 1016.5819529179894,
+          "ramb36_equiv": -0.1590566216441323,
+          "slice_ffx": 758.3541262438653,
+          "routed_fmax_mhz": 220.01610512678582
+        },
+        "error": {
+          "slice_lutx": -1248.4180470820106,
+          "ramb36_equiv": -0.1590566216441323,
+          "slice_ffx": 58.35412624386527,
+          "routed_fmax_mhz": 65.64610512678581
+        },
+        "abs_error": {
+          "slice_lutx": 1248.4180470820106,
+          "ramb36_equiv": 0.1590566216441323,
+          "slice_ffx": 58.35412624386527,
+          "routed_fmax_mhz": 65.64610512678581
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P4",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 4,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3035.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 700.0,
+          "routed_fmax_mhz": 143.29
+        },
+        "predicted": {
+          "slice_lutx": 1055.5752943299099,
+          "ramb36_equiv": -0.15905662164413242,
+          "slice_ffx": 758.3541262438653,
+          "routed_fmax_mhz": 214.80074571294145
+        },
+        "error": {
+          "slice_lutx": -1979.4247056700901,
+          "ramb36_equiv": -0.15905662164413242,
+          "slice_ffx": 58.35412624386527,
+          "routed_fmax_mhz": 71.51074571294146
+        },
+        "abs_error": {
+          "slice_lutx": 1979.4247056700901,
+          "ramb36_equiv": 0.15905662164413242,
+          "slice_ffx": 58.35412624386527,
+          "routed_fmax_mhz": 71.51074571294146
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 116.1
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335152,
+          "ramb36_equiv": 1.9019403591059856,
+          "slice_ffx": 7877.340592790181,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.2434866648482,
+          "ramb36_equiv": -0.09805964089401442,
+          "slice_ffx": 1.3405927901812902,
+          "routed_fmax_mhz": 20.999305982745938
+        },
+        "abs_error": {
+          "slice_lutx": 96.2434866648482,
+          "ramb36_equiv": 0.09805964089401442,
+          "slice_ffx": 1.3405927901812902,
+          "routed_fmax_mhz": 20.999305982745938
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P64",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 8469.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8005.0,
+          "routed_fmax_mhz": 116.2
+        },
+        "predicted": {
+          "slice_lutx": 8020.532192926608,
+          "ramb36_equiv": 0.03777208243634478,
+          "slice_ffx": 8074.679398104955,
+          "routed_fmax_mhz": 139.26361803554892
+        },
+        "error": {
+          "slice_lutx": -448.46780707339167,
+          "ramb36_equiv": 0.03777208243634478,
+          "slice_ffx": 69.679398104955,
+          "routed_fmax_mhz": 23.063618035548913
+        },
+        "abs_error": {
+          "slice_lutx": 448.46780707339167,
+          "ramb36_equiv": 0.03777208243634478,
+          "slice_ffx": 69.679398104955,
+          "routed_fmax_mhz": 23.063618035548913
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 11085.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 147.56
+        },
+        "predicted": {
+          "slice_lutx": 8518.689950781623,
+          "ramb36_equiv": 0.006171847484534365,
+          "slice_ffx": 8209.765738901837,
+          "routed_fmax_mhz": 122.14038435050917
+        },
+        "error": {
+          "slice_lutx": -2566.3100492183767,
+          "ramb36_equiv": 0.006171847484534365,
+          "slice_ffx": -50.23426109816319,
+          "routed_fmax_mhz": -25.419615649490837
+        },
+        "abs_error": {
+          "slice_lutx": 2566.3100492183767,
+          "ramb36_equiv": 0.006171847484534365,
+          "slice_ffx": 50.23426109816319,
+          "routed_fmax_mhz": 25.419615649490837
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 152.18
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448389,
+          "slice_ffx": 8207.114457467003,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448389,
+          "slice_ffx": -52.885542532996624,
+          "routed_fmax_mhz": -22.18656144556155
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448389,
+          "slice_ffx": 52.885542532996624,
+          "routed_fmax_mhz": 22.18656144556155
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P64",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 64,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 10256.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 122.47
+        },
+        "predicted": {
+          "slice_lutx": 8420.897050694246,
+          "ramb36_equiv": 0.04249331298448378,
+          "slice_ffx": 8207.114457467003,
+          "routed_fmax_mhz": 124.77807914059412
+        },
+        "error": {
+          "slice_lutx": -1835.102949305754,
+          "ramb36_equiv": 0.04249331298448378,
+          "slice_ffx": -52.885542532996624,
+          "routed_fmax_mhz": 2.308079140594117
+        },
+        "abs_error": {
+          "slice_lutx": 1835.102949305754,
+          "ramb36_equiv": 0.04249331298448378,
+          "slice_ffx": 52.885542532996624,
+          "routed_fmax_mhz": 2.308079140594117
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P8",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 1114.0,
+          "ramb36_equiv": 1.0,
+          "slice_ffx": 1156.0,
+          "routed_fmax_mhz": 227.48
+        },
+        "predicted": {
+          "slice_lutx": 1067.543189069484,
+          "ramb36_equiv": 0.8375506820241625,
+          "slice_ffx": 1076.4002806937078,
+          "routed_fmax_mhz": 211.40983797577607
+        },
+        "error": {
+          "slice_lutx": -46.456810930515985,
+          "ramb36_equiv": -0.1624493179758375,
+          "slice_ffx": -79.59971930629217,
+          "routed_fmax_mhz": -16.07016202422392
+        },
+        "abs_error": {
+          "slice_lutx": 46.456810930515985,
+          "ramb36_equiv": 0.1624493179758375,
+          "slice_ffx": 79.59971930629217,
+          "routed_fmax_mhz": 16.07016202422392
+        }
+      },
+      {
+        "configuration_id": "T16_OP_lutram_P8",
+        "partition": "holdout_size",
+        "storage_style": "dist",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2055.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 1173.0,
+          "routed_fmax_mhz": 155.06
+        },
+        "predicted": {
+          "slice_lutx": 1048.8521499377052,
+          "ramb36_equiv": -0.07873333883475275,
+          "slice_ffx": 1107.5265129526538,
+          "routed_fmax_mhz": 221.05361084469743
+        },
+        "error": {
+          "slice_lutx": -1006.1478500622948,
+          "ramb36_equiv": -0.07873333883475275,
+          "slice_ffx": -65.47348704734623,
+          "routed_fmax_mhz": 65.99361084469743
+        },
+        "abs_error": {
+          "slice_lutx": 1006.1478500622948,
+          "ramb36_equiv": 0.07873333883475275,
+          "slice_ffx": 65.47348704734623,
+          "routed_fmax_mhz": 65.99361084469743
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_p_P8",
+        "partition": "holdout_size",
+        "storage_style": "init_p",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 4062.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 1204.0,
+          "routed_fmax_mhz": 140.41
+        },
+        "predicted": {
+          "slice_lutx": 1547.0099077927202,
+          "ramb36_equiv": -0.11033357378656317,
+          "slice_ffx": 1242.6128537495356,
+          "routed_fmax_mhz": 203.93037715965767
+        },
+        "error": {
+          "slice_lutx": -2514.9900922072798,
+          "ramb36_equiv": -0.11033357378656317,
+          "slice_ffx": 38.61285374953559,
+          "routed_fmax_mhz": 63.52037715965767
+        },
+        "abs_error": {
+          "slice_lutx": 2514.9900922072798,
+          "ramb36_equiv": 0.11033357378656317,
+          "slice_ffx": 38.61285374953559,
+          "routed_fmax_mhz": 63.52037715965767
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P8",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 2575.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 1204.0,
+          "routed_fmax_mhz": 166.53
+        },
+        "predicted": {
+          "slice_lutx": 1410.2236662934233,
+          "ramb36_equiv": -0.0740121082866137,
+          "slice_ffx": 1239.9615723147026,
+          "routed_fmax_mhz": 211.78343136358697
+        },
+        "error": {
+          "slice_lutx": -1164.7763337065767,
+          "ramb36_equiv": -0.0740121082866137,
+          "slice_ffx": 35.96157231470261,
+          "routed_fmax_mhz": 45.25343136358697
+        },
+        "abs_error": {
+          "slice_lutx": 1164.7763337065767,
+          "ramb36_equiv": 0.0740121082866137,
+          "slice_ffx": 35.96157231470261,
+          "routed_fmax_mhz": 45.25343136358697
+        }
+      },
+      {
+        "configuration_id": "T16_OP_logic_P8",
+        "partition": "holdout_size",
+        "storage_style": "logic_inferred",
+        "read_parallelism_p": 8,
+        "implementation_seed": 7,
+        "observed": {
+          "slice_lutx": 3247.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 1204.0,
+          "routed_fmax_mhz": 137.85
+        },
+        "predicted": {
+          "slice_lutx": 1449.2170077053433,
+          "ramb36_equiv": -0.07401210828661375,
+          "slice_ffx": 1239.9615723147026,
+          "routed_fmax_mhz": 206.5680719497426
+        },
+        "error": {
+          "slice_lutx": -1797.7829922946567,
+          "ramb36_equiv": -0.07401210828661375,
+          "slice_ffx": 35.96157231470261,
+          "routed_fmax_mhz": 68.71807194974261
+        },
+        "abs_error": {
+          "slice_lutx": 1797.7829922946567,
+          "ramb36_equiv": 0.07401210828661375,
+          "slice_ffx": 35.96157231470261,
+          "routed_fmax_mhz": 68.71807194974261
+        }
+      }
+    ],
+    "by_storage_family": {
+      "bram": {
+        "n": 14,
+        "slice_lutx_mae": 66.29877356377753,
+        "slice_lutx_rmse": 69.65791527433973,
+        "slice_ffx_mae": 52.39322030948132,
+        "ramb36_equiv_mae": 0.10363192251519202,
+        "routed_fmax_mhz_mae": 11.180166167467917,
+        "routed_fmax_mhz_rmse": 13.474612303649296
+      },
+      "dist": {
+        "n": 14,
+        "slice_lutx_mae": 916.162808300075,
+        "slice_lutx_rmse": 926.4438666261904,
+        "slice_ffx_mae": 56.76658048829027,
+        "ramb36_equiv_mae": 0.02743875383171876,
+        "routed_fmax_mhz_mae": 33.81704560105184,
+        "routed_fmax_mhz_rmse": 38.00531146204538
+      },
+      "init_p": {
+        "n": 5,
+        "slice_lutx_mae": 2548.9651343627256,
+        "slice_lutx_rmse": 2549.153032948178,
+        "slice_ffx_mae": 35.63098545803268,
+        "ramb36_equiv_mae": 0.07182407060173278,
+        "routed_fmax_mhz_mae": 56.34497612329458,
+        "routed_fmax_mhz_rmse": 59.688516714013026
+      },
+      "init_s": {
+        "n": 5,
+        "slice_lutx_mae": 1229.551375862023,
+        "slice_lutx_rmse": 1231.0058742527358,
+        "slice_ffx_mae": 35.100729171066085,
+        "ramb36_equiv_mae": 0.06455977750174288,
+        "routed_fmax_mhz_mae": 47.30280864565217,
+        "routed_fmax_mhz_rmse": 49.540042043446505
+      },
+      "logic_inferred": {
+        "n": 5,
+        "slice_lutx_mae": 1854.5580344501025,
+        "slice_lutx_rmse": 1855.6733496504637,
+        "slice_ffx_mae": 35.100729171066085,
+        "ramb36_equiv_mae": 0.0645597775017429,
+        "routed_fmax_mhz_mae": 46.480824653583184,
+        "routed_fmax_mhz_rmse": 52.699957249818496
+      }
+    },
+    "by_implementation_seed": {
+      "1": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 15.38387141798772
+      },
+      "11": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 28.796886434460674
+      },
+      "13": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 15.801886434460684
+      },
+      "17": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 28.751886434460687
+      },
+      "2": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 19.746886434460677
+      },
+      "23": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 13.401886434460678
+      },
+      "29": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 23.29688643446069
+      },
+      "3": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 31.286886434460683
+      },
+      "5": {
+        "n": 2,
+        "slice_lutx_mae": 501.2283532243714,
+        "routed_fmax_mhz_mae": 21.11688643446068
+      },
+      "7": {
+        "n": 25,
+        "slice_lutx_mae": 1315.9089804571804,
+        "routed_fmax_mhz_mae": 39.41744344338319
+      }
+    },
+    "pooled_holdout_mae": {
+      "n": 43,
+      "slice_lutx_mae": 974.8798806853068,
+      "routed_fmax_mhz_mae": 32.10707004353316
+    },
+    "model_feature_count": 8,
+    "model_feature_names": [
+      "p",
+      "ramb36_equiv",
+      "fam_dist",
+      "log2_p",
+      "fam_init_s",
+      "fam_logic_inferred",
+      "log2_n_trits",
+      "n_trits"
+    ],
+    "scoring_rule": "post_hoc_uniform_datapath_gate_corrected_flags_prospective_style",
+    "analysis_kind": "post_hoc_sensitivity_protocol_deviation",
+    "exclusion_count_datapath_uniform": 0,
+    "uniform_exclusions": [],
+    "bootstrap_ci": {
+      "slice_lutx_mae": {
+        "n": 43,
+        "n_clusters": 14,
+        "mean": 974.8798806853068,
+        "ci95_low": 725.4663276343024,
+        "ci95_high": 1156.5448351802386,
+        "bootstrap_reps": 10000,
+        "method": "bootstrap_percentile_mean_clustered_workload"
+      },
+      "routed_fmax_mhz_mae": {
+        "n": 43,
+        "n_clusters": 14,
+        "mean": 32.10707004353316,
+        "ci95_low": 22.98157408862392,
+        "ci95_high": 40.491623548612274,
+        "bootstrap_reps": 10000,
+        "method": "bootstrap_percentile_mean_clustered_workload"
+      }
+    },
+    "bootstrap_ci_secondary": {
+      "slice_lutx_mae": {
+        "primary": {
+          "n": 43,
+          "n_clusters": 14,
+          "mean": 974.8798806853068,
+          "ci95_low": 725.4663276343024,
+          "ci95_high": 1156.5448351802386,
+          "bootstrap_reps": 10000,
+          "method": "bootstrap_percentile_mean_clustered_workload"
+        },
+        "secondary_row_bootstrap": {
+          "n": 43,
+          "mean": 974.8798806853068,
+          "ci95_low": 739.8093267001891,
+          "ci95_high": 1222.2061974690776,
+          "bootstrap_reps": 10000,
+          "method": "bootstrap_percentile_mean_row"
+        }
+      },
+      "routed_fmax_mhz_mae": {
+        "primary": {
+          "n": 43,
+          "n_clusters": 14,
+          "mean": 32.10707004353316,
+          "ci95_low": 22.98157408862392,
+          "ci95_high": 40.491623548612274,
+          "bootstrap_reps": 10000,
+          "method": "bootstrap_percentile_mean_clustered_workload"
+        },
+        "secondary_row_bootstrap": {
+          "n": 43,
+          "mean": 32.10707004353316,
+          "ci95_low": 25.45438347252982,
+          "ci95_high": 39.14188302640167,
+          "bootstrap_reps": 10000,
+          "method": "bootstrap_percentile_mean_row"
+        }
+      }
+    },
+    "scored_count": 43
+  }
+}

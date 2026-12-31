@@ -685,9 +685,21 @@ Merged `main` at **`ef4f6d2`**; codex review **#3**, **#7**, **#8**: storage-vs-
 
 Cloud agent on `cursor/t16-p16-bram-lutram-seed10-d332`: codex_fullreview §4 paired competing-family experiment — **T16** `b0_q` 128×128, **P=16**, `t16_clean_v1`, implementation seeds **1,2,3,5,7,11,13,17,23,29** (ADR-097 set). openXC7 OOC (`fpga/cloud_nexys_toolchain_install.sh`, pin `68a64b21…`, `xc7a200tsbg484`), driver `fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (`PARALLEL_JOBS=3`, pre-emit, skip existing seed **7** on `main`). **Measured_eda** **20/20** receipts + paired report (`eval/track_c/paired_family_replication_report.py`). Seed **7** trits match `main` (`logical_trits_sha256` `858d7fd5…`, BRAM fmax **198.29** / LUTRAM **192.72** MHz). Paired Δ (BRAM−LUTRAM) median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon **p=0.001953**; BRAM faster on all **10** seeds. Resources seed-invariant (**2049** vs **2910** `SLICE_LUTX`; **1.0** `ramb36_equiv` vs **176** distributed RAM). Sweep wall **3154** s (cloud log); peak RSS **unverified**. **Simulated:** `eval/test_seed_replication.py`, `eval/test_experiment_receipt_integrity.py`. No `paper/track_c/main.tex` edit.
 
-## 2026-12-30 — prospective_v1 phase-2 score on sealed cohort (ADR-117)
+## 2026-12-31 — Merge `main` **c974295** (**#123**) into **PR #122** (ADR-118)
 
-Cloud agent on `cursor/prospective-v1-scorer-sealed-14ae` from **`main` 4db18d9** (post-#112/#116/#119/#120): fixed `eval/score_prospective_v1.py` default receipt discovery (`sealed/prospective_v1/seed{7,13,29}/`, manifest pin verification, **88**-file guard); aligned scoring denominator with `eval/track_c/prospective_phase2.py`; INIT datapath exclusions documented as honest EDA (`weight_init_leaves` vs `expected_weight_init_leaves`, same as T16 INIT at 128×128). **Measured_eda** vs **frozen** predictions: **45** scored rows, LUT MAE **434.6**, fmax MAE **23.46** MHz (bootstrap CIs in `paper/track_c/generated/prospective_v1_score.{json,md}`). **Simulated:** `eval/test_score_prospective_v1.py` (+ **88**-receipt integration when sealed tree present). No preregistered / replay-gate / `.github` edits. T32 replay flake on CI **reported only** (L-147).
+Union `docs/status.md` after **#123** paper related-work landed on `main`; no code conflict beyond docs. Push to unblock merge once CI green.
+
+## 2026-12-31 — ADR-118 referee scope: T16/T32 uniform INIT sensitivity + clustered bootstrap (PR **#122**)
+
+Cloud agent on `cursor/init-datapath-gate-n-14ae` (stacked on **#121** + `main` **41811b1**): `eval/score_t16_t32_datapath_sensitivity.py` documents historical vs corrected-flag uniform gates — **6** T16 cal-fit INIT rows and **29** T32 holdout INIT scored under `datapath_gate_ok=false` historically; sensitivities at corrected census match row counts (**43** T16 blind, **59** T32 freeze). Prospective scorer: workload-clustered bootstrap CIs (**15** clusters) as primary, row bootstrap secondary; explicit winner denominator **5×3** workloads × up to **5** families. Regenerated `prospective_v1_score*` and sensitivity artifacts. Merged **`main` 8cb89f0** after **#121** landed. **Simulated:** `eval/test_bootstrap_clustered.py`, `eval/test_score_prospective_v1.py`.
+
+## 2026-12-30 — INIT datapath gate N-trits fix + census reeval (ADR-118)
+
+Cloud agent on `cursor/init-datapath-gate-n-14ae`: `write_receipt.py` passes `macro_trits` into `analyze_ooc_datapath`; `eval/datapath_reeval.py` sidecar over PILOT7/T2/T16/T32/prospective (**424** receipts, **70** INIT flips, PILOT7/T2 **0**); POST-HOC `prospective_v1_score_sensitivity_initfix` (**75** scored vs primary **45**). No sealed receipt byte edits. **Simulated:** `eval/test_init_datapath_n_trits.py`.
+
+## 2026-12-30 — prospective_v1 phase-2 score on sealed cohort (ADR-117, merged PR **#121**)
+
+Cloud agent on `cursor/prospective-v1-scorer-sealed-14ae` from **`main` 4db18d9** (post-#112/#116/#119/#120): fixed `eval/score_prospective_v1.py` default receipt discovery (`sealed/prospective_v1/seed{7,13,29}/`, manifest pin verification, **88**-file guard). **ADR-117 amendment:** INIT exclusions are receipt-stamped `datapath_gate_ok=false` (gate bookkeeping at default **N=2048**, not pruned INIT); frozen ADR-113 eligibility unchanged. **Measured_eda** vs **frozen** predictions: **45** scored rows, LUT MAE **434.6**, fmax MAE **23.46** MHz. **Simulated:** `eval/test_score_prospective_v1.py`. Merged to `main` as **8cb89f0**.
 
 ## 2026-12-30 — prospective_v1 seed **13** PR **#116** merge `main` **5db1ce0**
 
