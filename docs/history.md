@@ -614,8 +614,85 @@ Cloud agent merged `origin/main` **`90bc9c7`** (ADR-101 T32 unseal/replay) into 
 
 ## 2026-12-30 — T16 P=64 INIT-S vs BRAM ten-seed paired replication (ADR-115)
 
-Cloud agent on `cursor/t16-p64-paired-replication-549b`: Codex review §4 experiment **#2** — matched **INIT-S** vs **BRAM** at T16 `b0_q` 128×128, **P=64**, `t16_clean_v1`, ten implementation seeds (ADR-097 set). `fpga/cloud_nexys_toolchain_install.sh` + `run_t16_p64_init_s_bram_seed10.sh` (`PARALLEL_JOBS=2`); **18** new receipts + seed **7** pair unchanged (`858d7fd5…` digest). **Measured_eda:** paired nextpnr-timed $f_{\max}$ median Δ **+2.55** MHz; INIT-S wins **5/10**; Wilcoxon **p≈0.96**; bootstrap 95% CI **[−17.76, +16.34]** MHz — seed-**7** **+36.1** MHz advantage **not** replicated. **Simulated:** `eval/test_t16_p64_paired_replication.py`. L-147 (joblist `sort -u -k3` dropped BRAM jobs on first pass).
+Cloud agent on `cursor/t16-p64-paired-replication-549b`: Codex review §4 experiment **#2** — matched **INIT-S** vs **BRAM** at T16 `b0_q` 128×128, **P=64**, `t16_clean_v1`, ten implementation seeds (ADR-097 set). `fpga/cloud_nexys_toolchain_install.sh` + `run_t16_p64_init_s_bram_seed10.sh` (`PARALLEL_JOBS=2`); **18** new receipts + seed **7** pair unchanged (`858d7fd5…` digest). **Measured_eda:** paired nextpnr-timed $f_{\max}$ median Δ **+2.55** MHz; INIT-S wins **5/10**; Wilcoxon **p≈0.96**; bootstrap 95% CI **[−17.76, +16.34]** MHz — seed-**7** **+36.1** MHz advantage **not** replicated. **Simulated:** `eval/test_t16_p64_paired_replication.py`. L-155 (joblist `sort -u -k3` dropped BRAM jobs on first pass).
 
-## 2026-12-30 — Codex review tournament + balanced model (ADR-102)
+## 2026-12-30 — Codex review tournament + balanced model (ADR-102, `main` **13a2097** / PR **#104**)
 
 Cloud agent on `cursor/codex-review-actions-5-6-09de`: implemented codex_fullreview actions **#5–#6** — tournament matched seeds **7/13/29**, bounded-loss denominator repair (missing/infeasible/abstain → loss **1.0**), expanded policy accounting in TeX tables; ridge equation text matches implementation; **57**-row balanced-seed fit with fold-local inner-CV (`balanced_model_sensitivity.json`) beside unchanged historical **64**-row production model and **ad7e0db** T32 freeze. **Measured_eda** tournament baseline: mapper/`always_bram` median bounded loss and regret **0.0** (was **7.4%** finite regret at 225 MHz under all-seed min-fmax). Balanced T2 blind MAE **333.8** / **13.07** MHz vs historical **324.9** / **13.53**; T32 post-hoc diagnostic **1109.4** / **26.34** MHz vs freeze replay **1304.6** / **28.85**. **Simulated:** `eval/test_track_c.py` (14 cases), `make track-c-pipeline`, `lint_paper_numbers.py`, `lint_track_c_manifest.py`.
+
+## 2026-12-30 — Track C prospective_v1 phase-2 seed 13 receipts (ADR-112)
+
+Cloud agent on `cursor/prospective-v1-seed13-a4c4` merged `origin/main` **ef4f6d2**: `fpga/cloud_nexys_toolchain_install.sh` (openXC7 pin `68a64b21…`, `xc7a200tsbg484`); `PARALLEL_JOBS=3` `fpga/p_storage/run_prospective_v1_sweep.sh` with P64 SELECT_FAMILIES deferred (`SKIP_P64_FAMILIES=1`); **P64** `free` only after aborting overlapping P64 routes (L-154). **Measured_eda:** **25/30** receipts under `sealed/prospective_v1/seed13/`; all **25** routed `wire_overuse=0`, partition `holdout_content`, digest `5a00a0a1…032f`; sealed `manifest_sha256` `d26efb9ba91e18055bd29006dd958a1db3873b405991c9f36e9b9d6dabe27cfce5`; `preregistered_manifest_sha256` `5d15413eaaa20cd60e2304ef9e1ba8c0a2f5e6c977aa413f46ddf811e9c6f1f4`. **No scoring.** **Simulated:** `eval/test_experiment_receipt_integrity.py`, `eval/test_s0_images.py`. Remaining **5** P64 family corners: sibling agent.
+
+## 2026-12-30 — PR #119 merge `main` (prospective seed7 + upstream ADR-108/113)
+
+Merged `origin/main` into `cursor/prospective-v1-phase2-seed7-64b5` for **#119**: union docs (`status`, `decisions`, `fpga-flow`); PR16 emitter checks from `main`; regenerated `sealed/prospective_v1/seed7/manifest.json` + `manifest.sha256` via `write_sealed_manifest.py` (**24** receipts unchanged). **#120** may add P64 to the same tree — second lander must rerun the manifest tool for seed **7**.
+
+## 2026-12-30 — Track C prospective_v1 phase-2 seed7 OOC (ADR-112)
+
+Cloud agent on `cursor/prospective-v1-phase2-seed7-64b5` (merge `main` at PR time): openXC7 **PR16** `b1_q` content holdout (`attempt_tag` `pr16_prospective_v1`, `partition=holdout_content`, `CLK_NS=10`, mirror `t16_clean_v1`). Drivers `run_prospective_v1_seed7_sweep.sh` / `run_prospective_v1_seed7_resume.sh` (`SKIP_WIDTHS_P=64`). Sealed **24** receipts under `sealed/prospective_v1/seed7/` + `manifest.json`, `manifest.sha256`, `preregistered_manifest.sha256` (`5d15413e…1f4`). Rollup: **routed=24**, **timing_met=24**, **scoring_denominator_eligible=12**, **excluded=12** (`storage_style_not_select`×4, `datapath_gate`×8). **P64** six corners farmed to helper. Logs `logs/prospective_v1_seed7*.log` (wall/RSS **unverified**). **No prediction read; no MAE.**
+
+
+## 2026-12-30 — LOGIC diagnosis, exclusion sensitivity, equiv matrix (ADR-103)
+
+Cloud agent on `cursor/logic-diagnosis-equiv-678b`: closed **O-01** — T16 LOGIC flake was pre-L-95 inline case ROM **RAMB36** inference, not seed variance; `results/logic_synth_diagnosis.json` lists **45** T32 LOGIC `datapath_pruned` receipts (**4× RAMB36E1** in Yosys) vs **5** routed T16 LOGIC rows with **datapath_gate_ok`. Banked LOGIC emitter (**1024** words/bank) + shallow-$D_w$ case ROM (ADR-103); probe cohort `t32_logic_banked_v1` **pending** openXC7 replay. `logic_exclusion_sensitivity.json`: T32 MAE **1304.6** / **28.85** MHz unchanged excl. LOGIC (never in **59** scored rows). `functional_equivalence_coverage.json`; `eval/test_t32_consumer.py`. **Simulated:** `eval/test_logic_bank_emit.py`.
+
+## 2026-12-30 — PILOT7 P=8 BRAM vs LUTRAM paired replication (ADR-104)
+
+Cloud agent on `cursor/pilot7-p8-bram-lutram-paired-77ea`: Codex review §4 matched-family experiment — ten implementation seeds (**1/2/3/5/7/11/13/17/23/29**) on PILOT7 P=8 **BRAM** (existing `pilot7_clean_v1` peers) vs **LUTRAM** (`dist`). Restored openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (pin `68a64b21…`); driver `fpga/p_storage/run_pilot7_p8_bram_lutram_paired.sh` (`PARALLEL_JOBS=2`). **Measured_eda (nextpnr-timed):** **7/7** new LUTRAM receipts, **10/10** pairs; `wire_overuse==0`, `timing_met=true`. Median paired Δ (LUTRAM−BRAM) **+6.88** MHz (bootstrap 95% CI **[-1.80, +24.93]**); Wilcoxon **p≈0.074**; LUTRAM faster **7/10** seeds. Report `results/pilot7_p8_bram_lutram_paired.{json,md}`; stats `eval/track_c/paired_family_replication.py`. **Simulated:** `eval/test_seed_replication.py`. Paper `main.tex` untouched (fold agent). Tool wall/RSS **unverified**.
+
+## 2026-12-30 — LOGIC follow-up: counts, headline sensitivity, banked cohort driver (ADR-105)
+
+Cloud agent on `cursor/logic-sensitivity-banked-cohort-678b` (post-PR **#108**): fixed T32 LOGIC count narrative to **15** total LOGIC `datapath_pruned` rows (**5** $P$ widths per seed × **3** seeds, **90** receipts) in `logic_synth_diagnosis.json` / `eval/logic_synth_diagnosis.py`. Expanded `logic_exclusion_sensitivity.json` — zero fmax/$DF_{\max}$/tournament baseline changes with vs without LOGIC on committed receipts (mapper and `always_bram` median bounded loss **0.0** both arms). Added `run_t32_logic_banked_v1_sweep.sh` + `eval/t32_logic_banked_inventory.py` for post-hoc **`t32_logic_banked_v1`** under `results/` (full **90**-corner grid launched on cloud openXC7; first routed banked LOGIC **P=8** seed **7**: `datapath_gate_ok`, **0** RAMB36, **127.47** MHz nextpnr-timed). **Simulated:** `eval/test_logic_bank_emit.py`.
+
+## 2026-12-30 — prospective_v1 seed 13 manifest regen (**#120** merge **`d65f201`** / **#116**)
+
+Cloud agent on `cursor/prospective-v1-eda-p64-f3e9`: merged `origin/main` (**#116** seed **13** **25** receipts); regenerated all three seed dirs with `write_sealed_manifest.py --preregistered-manifest` (seed **13** **30** receipts; seeds **7**/**29** **29** unchanged file count). `verify_prospective_v1.py` **ok**.
+
+## 2026-12-30 — prospective_v1 seed 7/29 manifest regen (**#120** merge **#119** / **#112**)
+
+Cloud agent on `cursor/prospective-v1-eda-p64-f3e9`: merged `origin/main` at **`5db1ce0`** (**#119** seed **7** partial grid); regenerated `sealed/prospective_v1/seed{7,29}/manifest.json` + `manifest.sha256` (**29** receipts each) and seed **13** (**5** receipts) via `write_sealed_manifest.py`. **No** receipt byte edits.
+
+## 2026-12-30 — prospective_v1 seed 29 manifest regen (**#120** merge **#112**)
+
+Cloud agent on `cursor/prospective-v1-eda-p64-f3e9`: merged `origin/main` after **#112**; regenerated `sealed/prospective_v1/seed{7,13,29}/manifest.json` + `manifest.sha256` with `fpga/p_storage/write_sealed_manifest.py` (seed **29** **29** receipts; seeds **7/13** **5** each). **No** receipt byte edits; `eval/track_c/verify_prospective_v1.py` **ok**.
+
+## 2026-12-30 — Prospective_v1 phase-2 EDA P=64 receipts (ADR-112)
+
+Cloud agent on `cursor/prospective-v1-eda-p64-f3e9` from `main` `38c06af`: openXC7 Nix pin `68a64b2137d6229599ae149f43c8dfa43235cd26`; **PR16** holdout grid **P=64** × five families × implementation seeds **7/13/29** (**15** corners, no FREE). **Measured_eda:** **15/15** `route_completed`, **15/15** `timing_met`, `wire_overuse=0`; sealed paths `sealed/prospective_v1/seed{7,13,29}/`. Wall **4789** s (`PARALLEL_JOBS=4`). Summary `logs/prospective_v1_p64_summary.md`. PR #112 check: seed 29 had no `P64` filenames before this run. **No** preregistered prediction edits; **no** integrity-gate changes.
+
+## 2026-12-30 — Track C prospective_v1 phase-2 scorer (ADR-113)
+
+Cloud agent on `cursor/score-prospective-v1-14ae` from `main` `472fa8b`: added `eval/score_prospective_v1.py` — verifies frozen bundle `ecb0b0c2…`, loads `results/` cohort receipts for **PR16** `pr16_prospective_v1`, reports LUT/fmax MAE (bootstrap 95% CI), per-family MAE, $DF_{\max}$ winner agreement, mapper calibrated bounded regret; `timing_miss` and route failures in `exclusion_reason_counts` (never silently dropped). Makefile target `prospective-v1-score`; CI `eval/test_score_prospective_v1.py` uses **SYNTH_** fixtures only. **No** preregistered bytes changed; **no** real EDA receipts committed. Follow-up: T32 replay gate on GHA (`8886a342…` digest drift, L-147) — prediction-payload equality is the blind contract; `verify_t32_freeze_replay.py` no longer hard-fails digest alone when cells match.
+
+## 2026-12-30 — Track C prospective_v1 phase-1 seal (ADR-106)
+
+Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: selected untouched trained projection **PR16** `b1_q` 128×128 (`logical_trits_sha256` `5a00a0a1…032f`, distinct from T16 `858d7fd5…`) under primary `weights.hex` `964fe29f…`; verified zero prior receipts/`git log -S`. **Projected** production + balanced ridge predictions (**75** rows/model) and mapper policy grid (**15** cells, P∈{4,8,16,32,64} × seeds 7/13/29) sealed under `paper/track_c/preregistered/prospective_v1/` (`prospective_bundle_sha256` `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). **No EDA** this pass. **Simulated:** `eval/track_c/verify_prospective_v1.py`, `eval/test_track_c.py`.
+
+## 2026-12-30 — ADR-116 prospective_v1 replay atol + explicit compares (PR **#117**)
+
+Extended ADR-116: `verify_prospective_v1.py` uses `compare_production_predictions_to_replay` (exact bundle/manifest/identifiers/cardinality; numeric **`atol=2e-12`** only). Negative test **`eval/test_prospective_v1_verify.py`**. **Simulated:** pytest **2/2**.
+
+## 2026-12-30 — T32 replay: ADR-116 numerically equivalent cross-host contract (PR **#117**)
+
+Merged `origin/main` **4db18d9** (**#120** prospective_v1 receipts). Codex policy: committed freeze stays canonical **c6cfb23b…** / **ad7e0db…** (bundle recomputed from payload); cross-host replay accepts only paired digests **(c6cfb…, ad7e0db…)** or **(8886a342…, 80d22d51…)** with shared rounded-model digest **7da22608…**, all **25** predictions within **2e-12** abs (max observed **1.8189894035458565e-12**), identical baseline policy selections; negative tests + pinned `t32_replay_reference.json`. **Simulated:** `eval/test_t32_replay_contract.py`, `eval/test_track_c.py` (`T32_REPLAY_STRICT_CI=1`). **Measured_ci (matrix run 52857054906 @ `1ce3455`):** **20/20** `contract_ok`; variants **14** canonical / **6** alternate (shards **3,7,9,10,17,18** alternate; **EPYC 7763** on **3,9,10,18**). `ci/test` failed unrelated prospective verify until **145c37f** (L-154).
+
+## 2026-12-30 — T32 replay: parallel matrix + OpenBLAS pin (ADR-116, PR **#117**)
+
+Strict **#118** gate restored (no **#114** relaxation). **Measured_ci (parallel `bookworm`, separate GHA runners):** unpinned **7/20** fail digest **8886a342…** (shards **2,3,6,10,14,18,19**, run **52817425054**); **Haswell** pin **20/20** → **8886…** (**52826187131**); NPY AVX-512 off **15/20** **c6cfb…** with **5/5** fails on **AMD EPYC 7763** (**52828851018**, shards **5,6,8,9,15** logged); **Zen3**+NPY **16/20** **c6cfb…**, **4/4** fails still **EPYC 7763** (**52832400993**, shards **5,11,13,15**). Passing shards use other Azure SKUs (EPYC 9V45/9V74, Xeon 6975P/8370C/8573C). **Honest limit:** committed **c6cfb23b…** not reproduced on EPYC 7763 with pins tried; **20/20 parallel canonical** not guaranteed on `ubuntu-latest` pool. CI: **20** parallel shards, probes + `matrix-summary`; pins in `deterministic_replay_env()` + subprocess. Merged `main` **274e0c8** (**#111**/**#112**). **Simulated:** `eval/test_track_c.py`.
+
+## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
+
+Merged `main` at **`ef4f6d2`**; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
+
+## 2026-12-30 — T16 P=16 matched BRAM vs LUTRAM ten-seed replication (ADR-108)
+
+Cloud agent on `cursor/t16-p16-bram-lutram-seed10-d332`: codex_fullreview §4 paired competing-family experiment — **T16** `b0_q` 128×128, **P=16**, `t16_clean_v1`, implementation seeds **1,2,3,5,7,11,13,17,23,29** (ADR-097 set). openXC7 OOC (`fpga/cloud_nexys_toolchain_install.sh`, pin `68a64b21…`, `xc7a200tsbg484`), driver `fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (`PARALLEL_JOBS=3`, pre-emit, skip existing seed **7** on `main`). **Measured_eda** **20/20** receipts + paired report (`eval/track_c/paired_family_replication_report.py`). Seed **7** trits match `main` (`logical_trits_sha256` `858d7fd5…`, BRAM fmax **198.29** / LUTRAM **192.72** MHz). Paired Δ (BRAM−LUTRAM) median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon **p=0.001953**; BRAM faster on all **10** seeds. Resources seed-invariant (**2049** vs **2910** `SLICE_LUTX`; **1.0** `ramb36_equiv` vs **176** distributed RAM). Sweep wall **3154** s (cloud log); peak RSS **unverified**. **Simulated:** `eval/test_seed_replication.py`, `eval/test_experiment_receipt_integrity.py`. No `paper/track_c/main.tex` edit.
+
+## 2026-12-30 — prospective_v1 seed **13** PR **#116** merge `main` **5db1ce0**
+
+Merged `origin/main` (**5db1ce0**, **#119** seed **7** receipts) into `cursor/prospective-v1-seed13-a4c4`; union docs (seeds **7** / **13** / **29** narratives). No seed13 manifest regen (`main` has no `seed13` tree). PR stays **25/30** sealed receipts + **ADR-112** docs only; no gate/workflow/preregistered edits.
+
+## 2026-12-30 — prospective_v1 phase-2 EDA seed 29 partial (ADR-112)
+
+Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.

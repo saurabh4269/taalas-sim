@@ -338,6 +338,26 @@ def load_pilot7_clean_replication(directory: Path | None = None) -> list[dict[st
     return out
 
 
+def load_free_diagnostic_receipts(directory: Path | None = None) -> list[dict[str, Any]]:
+    """FREE-arm receipts for matched common-datapath baselines (diagnostic only)."""
+    base = directory or RESULTS
+    out: list[dict[str, Any]] = []
+    for path in _iter_receipt_paths(base):
+        try:
+            doc = apply_integrity_fields(load_receipt(path))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if str(doc.get("storage_style") or "").lower() != "free":
+            continue
+        if not doc.get("route_completed"):
+            continue
+        if not is_t2_clean_v1(doc) and not is_t16_clean_v1(doc) and not is_pilot7_clean_v1(doc):
+            continue
+        doc["_path"] = str(path)
+        out.append(doc)
+    return out
+
+
 def load_policy_receipts(directory: Path | None = None) -> list[dict[str, Any]]:
     """Routed post-ADR-081 receipts for mapper policy (calibration or blind only)."""
     base = directory or RESULTS

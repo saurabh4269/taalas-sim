@@ -1,0 +1,108 @@
+{
+  "schema": "taalas-prospective-v1-manifest",
+  "status": "frozen",
+  "phase": 1,
+  "cohort": "prospective_v1",
+  "image_id": "PR16",
+  "projection": "b1_q",
+  "geometry": {
+    "inputs": 128,
+    "outputs": 128,
+    "n_trits": 16384,
+    "same_dimensions_as": "T16_b0_q_128x128",
+    "distinct_coefficients": true
+  },
+  "logical_trits_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+  "controller_weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+  "widths_p": [
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "storage_families": [
+    "init_p",
+    "init_s",
+    "logic_inferred",
+    "dist",
+    "bram"
+  ],
+  "implementation_seeds": [
+    7,
+    13,
+    29
+  ],
+  "exclusion_rules": {
+    "phase": 1,
+    "eda_allowed": false,
+    "fit_eligible": false,
+    "partition": "holdout_content",
+    "calibration_pool_exclusion": "image_id=PR16 and logical_trits_sha256=5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f must not enter multi_image or balanced calibration loaders before phase-2 scoring",
+    "attempt_tag": "pr16_prospective_v1",
+    "free_family": {
+      "sweep_in_phase_2": true,
+      "included_in_ridge_prediction_grid": false,
+      "rationale": "MATCH SELECT_FAMILIES / T32 freeze (diagnostic FREE is separate)"
+    },
+    "scoring_denominator_phase_2": {
+      "requires": [
+        "route_completed",
+        "wire_overuse==0",
+        "datapath_gate_pass",
+        "init_gate_pass",
+        "storage_style in SELECT_FAMILIES",
+        "attempt tag pr16_prospective_v1",
+        "logical_trits_sha256 matches manifest"
+      ],
+      "primary_mae": "timing_met routed only (FREE excluded)",
+      "timing_miss_sensitivity": "report separately; do not silently drop legal misses"
+    },
+    "implementation_seeds": [
+      7,
+      13,
+      29
+    ],
+    "clock_cohort": "OOC_100MHz"
+  },
+  "models": {
+    "production": {
+      "model_id": "track_c_ridge_residual_v2_selected",
+      "refit_on_holdout": false,
+      "fit_pool": "load_multi_image_calibration_pool(results/) at generator git_head",
+      "model_digest_sha256": "c6cfb23bb462e7df4b9541381f61f73014a46e4c5aa9a6c973e34f47a1694497"
+    },
+    "balanced_sensitivity": {
+      "model_id": "track_c_ridge_residual_v2_selected_balanced_foldlocal",
+      "refit_on_holdout": false,
+      "fit_pool": "load_balanced_multi_image_calibration_pool(results/)",
+      "inner_cv_preprocessing": "fold_local",
+      "model_digest_sha256": "a54017ba752d47912b037edf6670cd9291a10e5b2f85c74fa8273b252abd97f5"
+    }
+  },
+  "mapper_policies": [
+    "mapper_calibrated",
+    "always_bram",
+    "always_init_p",
+    "always_init_s",
+    "always_logic_inferred",
+    "always_dist",
+    "minimum_wasted_bits",
+    "uncalibrated_structural"
+  ],
+  "mapper_scenario_id": "target_100mhz_bram_pre_0pct",
+  "untouched_verification": {
+    "logical_trits_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+    "results_receipt_hits": [],
+    "git_log_hits_lines": [],
+    "untouched_ok": true
+  },
+  "git_head": "13a20979faea56baa38b6288f5bbd010def431f6",
+  "artifact_sha256": {
+    "predictions_production.json": "b67e305295d2b3ec39230fe8ab7602cdfce9ff064645f299f1c01441739221ca",
+    "predictions_balanced_sensitivity.json": "b21651903d4e7df403db4c2f549679ee09870a58d472e78d418e2185778a1447",
+    "mapper_choices.json": "c5e32b5ed2ee9b600dcb005c2b4326edf33099b003741d430941e33f4a606475",
+    "SHA256SUMS.json": "3712aaf22f078372a67e13854393ad527888d7aa833d1a39265e5ed8ba53aa67",
+    "manifest.json": "79187e16ac39fabb396980a2b9e3d1db8c3b455d3761f29f629cdaf364365961"
+  }
+}
