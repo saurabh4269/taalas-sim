@@ -1,5 +1,5 @@
 {
-  "cpu_model": "",
+  "cpu_model": "Intel(R) Xeon(R) Processor",
   "nproc": 4,
   "mem_total_gib": 15.63,
   "swap_total_gib": 0.0
