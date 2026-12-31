@@ -38,13 +38,27 @@ def _old_seed_ok(receipt: dict[str, Any]) -> bool:
     return True
 
 
+def _storage_receipt_paths_at_commit(commit: str) -> list[str]:
+    """Receipt paths under ``results/``; falls back to workspace glob when ``commit`` is unavailable (shallow CI)."""
+    try:
+        names = subprocess.check_output(
+            ["git", "ls-tree", "-r", "--name-only", commit, "results/"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).splitlines()
+        return [p for p in names if "p_storage_" in p and p.endswith(".json")]
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        if not (ROOT / "results").is_dir():
+            return []
+        return sorted(
+            str(p.relative_to(ROOT)).replace("\\", "/")
+            for p in (ROOT / "results").rglob("p_storage_*.json")
+        )
+
+
 def _load_holdout_old_policy_at_commit(commit: str = COMMIT_REF) -> list[dict[str, Any]]:
-    names = subprocess.check_output(
-        ["git", "ls-tree", "-r", "--name-only", commit, "results/"],
-        cwd=ROOT,
-        text=True,
-    ).splitlines()
-    rel_paths = [p for p in names if "p_storage_" in p and p.endswith(".json")]
+    rel_paths = _storage_receipt_paths_at_commit(commit)
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     for rel in sorted(rel_paths):
