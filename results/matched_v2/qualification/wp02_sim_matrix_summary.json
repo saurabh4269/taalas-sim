@@ -1,0 +1,16 @@
+{
+  "label": "simulated",
+  "git_head": "526b63630f3a21d122e497cbb0749d75c024ed69",
+  "cells": 40,
+  "passed": 40,
+  "stall_qualification": "pass",
+  "continuous_req_stress": "pass",
+  "latency_cycles": 6,
+  "families": [
+    "bram",
+    "init_p",
+    "init_s",
+    "logic",
+    "lutram"
+  ]
+}
