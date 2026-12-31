@@ -196,12 +196,12 @@ T16 calibration-width rows against T2 calibration (projected methodology;
 Train T2-cal $\rightarrow$ test T16-holdout yields projected $f_{\max}$ MAE
 \todo{39.42 vs 32.11 MHz} ($\mathrm{SLICE\_LUTX}$ \todo{1315.9 under review}); train T16-cal
 $\rightarrow$ test T2-cal yields projected $f_{\max}$ MAE \todo{24.42 MHz}
-($\mathrm{SLICE\_LUTX}$ \textbf{893.9}; measured\_eda observations).
+($\mathrm{SLICE\_LUTX}$ \todo{893.9 LUT MAE under review}; measured\_eda observations).
 An earlier seed-7-only \textbf{29}-row snapshot reported harsher LOO errors
 (\textbf{51.99}\,MHz / \textbf{3150} LUT); multi-seed calibration and per-fold feature
-selection improved honest extrapolation at the cost of higher T2 width blind LUT MAE.
-We do not claim T2-only in-sample blind scores transfer to T16 without multi-image calibration.
-A \textbf{45}-row feature-selection trim briefly lowered T2 LUT blind MAE to \textbf{86.6}
+selection improved honest extrapolation at the cost of higher T2 width holdout LUT MAE.
+We do not claim T2-only in-sample holdout scores transfer to T16 without multi-image calibration.
+A \textbf{45}-row feature-selection trim briefly lowered T2 LUT holdout MAE to \textbf{86.6}
 but failed size-robust LOO checks and is documented only as an ablation.
 
 \section{Automatic storage mapper}
@@ -290,8 +290,12 @@ T32 scoring is \textbf{frozen-before-scoring} with replay-verified payloads
 (\S\ref{sec:t32-blind}).
 Table~\ref{tab:protocol-deviations} contrasts normative S0 settings with what was run;
 three T16 tournament workloads overlap calibration widths by design---they are scored as
-holdouts but must not be read as statistically independent blind draws from disjoint
-populations.
+holdouts but must not be read as statistically independent draws from disjoint populations.
+This matches the holdout narrative above: calibration-only ridge fits, retrospective T2 width
+scores, and replay-verified T32 payloads (\emph{projected} errors against measured\_eda receipts).
+Tournament strict W/T/L accounting (\S\ref{sec:tournament}) treats per-workload ties with
+\texttt{always\_bram} as non-wins even when scenario medians match at 0\% modeled BRAM
+preconsumption (projected policy).
 
 \begin{table}[t]
 \centering
@@ -306,7 +310,7 @@ populations.
 Calibration groups &
 Ten workload groups; documented prediction seals (not all immutable freezes) &
 \textbf{64} fit rows across six $(\text{image},P)$ groups; mixed seed counts \\
-Blind primary grid &
+Holdout primary grid &
 Twenty held-out workload groups &
 Reduced width/image grid; T16 $P{\in}\{8,32,64\}$ used for \emph{fit} while wider T16/T32 rows are scored as holdouts \\
 T2 width holdout &
@@ -316,8 +320,8 @@ T32 image holdout &
 Independent seal before routing &
 \textbf{Frozen-before-scoring + replay-verified payloads}: zero T32 calibration rows; CI matches committed prediction bytes; no timestamped preregistration claim \\
 Tournament workloads &
-Disjoint blind populations &
-Twelve \emph{scored} groups include three that overlap calibration widths on T16 \\
+Tournament populations &
+Twelve \emph{scored} RETROSPECTIVE groups (nine fit-disjoint PRIMARY) include three T16 widths that overlap calibration (\S\ref{sec:tournament}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -327,15 +331,14 @@ Twelve \emph{scored} groups include three that overlap calibration widths on T16
 \textbf{PILOT7} --- deterministic 2048-trit macro slice for width sweeps and seed
 replication (\texttt{pilot7\_clean\_v1}, development partition, measured\_eda).
 \textbf{T2} --- trained primary-checkpoint slice
-(\texttt{b0\_k}, $16{\times}128$, \texttt{logical\_trits\_sha256}
-\texttt{0bc84773…adf2}, measured\_software digest);
+(\texttt{b0\_k}, $16{\times}128$; logical-trit digest in receipts, measured\_software);
 \textbf{29/30} corners meet 100\,MHz OOC on seed~7 (measured\_eda; exception: $P{=}64$
 \texttt{logic\_inferred} \texttt{timing\_miss}, nextpnr-timed reported $f_{\max}{=}94.8$\,MHz);
 calibration at $P\in\{8,32,64\}$ (\textbf{14} fit rows after excluding
 \texttt{timing\_met=false}), holdout widths $P\in\{4,16\}$
 (\texttt{t2\_clean\_v1}, measured\_eda).
-\textbf{T16} (\texttt{b0\_q}, $128{\times}128$, \texttt{t16\_clean\_v1}, measured\_software digest
-\texttt{858d7fd5…cc2b8}): all \textbf{30/30} corners routed at seed~7 (measured\_eda) with
+\textbf{T16} (\texttt{b0\_q}, $128{\times}128$, \texttt{t16\_clean\_v1}; measured\_software digest in
+receipts): all \textbf{30/30} corners routed at seed~7 (measured\_eda) with
 \texttt{partition=holdout\_size} (holdout image-size extrapolation; measured\_eda
 nextpnr-timed).
 \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$): cohort manifest
@@ -488,7 +491,7 @@ size extrapolation.
 
 \begin{table}[t]
 \centering
-\caption{T16 vs.\ T2-only ridge (diagnostic; not honest LOO). measured EDA observations.}
+\caption{T16 vs.\ T2-only ridge (diagnostic; not honest LOO). measured\_eda observations.}
 \label{tab:t16-blind-mae}
 \input{generated/table_t16_blind_extrapolation.tex}
 \end{table}
@@ -498,8 +501,8 @@ size extrapolation.
 % evidence-label: measured_eda
 Image \textbf{T32} (\texttt{b1\_gate}, $N{=}32{,}768$) repeats the five-family grid at
 $P\in\{4,8,16,32,64\}$ with implementation seeds $\{7,13,29\}$.
-Receipts live under \texttt{sealed/t32\_clean\_v1/}; scoring reloads the committed
-\texttt{ce734aa} immutable freeze only (\S\ref{sec:protocol}), without refitting on
+Receipts live under \texttt{sealed/t32\_clean\_v1/}; scoring reloads the committed immutable
+freeze in preregistered tournament artifacts only (\S\ref{sec:protocol}), without refitting on
 measured rows.
 \textbf{90} corners were built; \textbf{15} \texttt{logic\_inferred} rows stop at
 \texttt{datapath\_pruned} (Yosys infers block RAM), \textbf{1} \texttt{init\_p} row reports
@@ -531,11 +534,12 @@ On PILOT7 \texttt{pilot7\_clean\_v1} at $P{=}8$ we hold weight inputs fixed and
 re-implement only BRAM vs distributed RAM (\texttt{dist}) across implementation seeds
 $\{1,2,3,5,7,11,13,17,23,29\}$ (measured\_eda, nextpnr-timed).
 All \textbf{20} measured arms routed with \texttt{wire\_overuse=0}.
-Reported medians (measured\_eda): BRAM \textbf{220.80}\,MHz vs LUTRAM \textbf{231.14}\,MHz; paired
-$\Delta$ (LUTRAM$-$BRAM) \textbf{+6.88}\,MHz (bootstrap 95\% CI \textbf{[$-1.80$, $+24.93$]}\,MHz; measured);
+Reported medians (measured\_eda, nextpnr-timed): BRAM \textbf{220.80}\,MHz vs LUTRAM \textbf{231.14}\,MHz;
+reported paired $\Delta$ (LUTRAM$-$BRAM) \textbf{+6.88}\,MHz (measured\_eda, nextpnr-timed;
+bootstrap 95\% CI \textbf{[$-1.80$, $+24.93$]}\,MHz, measured\_eda).
 Wilcoxon two-sided $p{=}0.08398$; LUTRAM faster on \textbf{7/10} seeds (measured\_eda).
-Median routed $\mathrm{SLICE\_LUTX}$ \textbf{1101} (BRAM) vs \textbf{1210} (LUTRAM; measured);
-median RAMB36-equivalent \textbf{0.5} vs \textbf{24} distributed RAM cells (measured).
+Median routed $\mathrm{SLICE\_LUTX}$ \textbf{1101} (BRAM) vs \textbf{1210} (LUTRAM; measured\_eda);
+median RAMB36-equivalent \textbf{0.5} vs \textbf{24} distributed RAM cells (measured\_eda).
 Fig.~\ref{fig:track-c-paired-seeds} panel~(a) plots the paired trajectories; panel~(b) contrasts
 three-seed spread at the same corner.
 
