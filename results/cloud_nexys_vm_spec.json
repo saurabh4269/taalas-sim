@@ -1,0 +1,16 @@
+{
+  "recorded_utc": "2026-12-31T14:55:33Z",
+  "nproc": 4,
+  "uname": {
+    "system": "Linux",
+    "node": "cursor",
+    "release": "6.12.120+",
+    "version": "#1 SMP PREEMPT_DYNAMIC Tue Dec 29 02:34:56 UTC 2026",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "mem_gib": "15",
+  "swap_gib": "15",
+  "mem_available_gib": "14",
+  "disk_root": "/dev/vdc        254G   39G  215G  16% /"
+}

@@ -1,0 +1,48 @@
+cloud_nexys_prepare: creating .venv and installing requirements.txt
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.12-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /agent/repos/taalas-sim/.venv/bin/python3
+
+cloud_nexys_prepare: python3 -m venv failed; installing python3-venv (sudo -n apt)
+debconf: delaying package configuration, since apt-utils is not installed
+Selecting previously unselected package python3-pip-whl.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 78627 files and directories currently installed.)
+Preparing to unpack .../python3-pip-whl_24.0+dfsg-1ubuntu1.3_all.deb ...
+Unpacking python3-pip-whl (24.0+dfsg-1ubuntu1.3) ...
+Selecting previously unselected package python3-setuptools-whl.
+Preparing to unpack .../python3-setuptools-whl_68.1.2-2ubuntu1.3_all.deb ...
+Unpacking python3-setuptools-whl (68.1.2-2ubuntu1.3) ...
+Selecting previously unselected package python3.12-venv.
+Preparing to unpack .../python3.12-venv_3.12.3-1ubuntu0.19_amd64.deb ...
+Unpacking python3.12-venv (3.12.3-1ubuntu0.19) ...
+Selecting previously unselected package python3-venv.
+Preparing to unpack .../python3-venv_3.12.3-0ubuntu2.1_amd64.deb ...
+Unpacking python3-venv (3.12.3-0ubuntu2.1) ...
+Setting up python3-setuptools-whl (68.1.2-2ubuntu1.3) ...
+Setting up python3-pip-whl (24.0+dfsg-1ubuntu1.3) ...
+Setting up python3.12-venv (3.12.3-1ubuntu0.19) ...
+Setting up python3-venv (3.12.3-0ubuntu2.1) ...
+cloud_nexys_prepare: PYTHON=/agent/repos/taalas-sim/.venv/bin/python
+ankhdjet 0.1.1 (pip pin b9e364327aff…)
+cloud_nexys_prepare: bundle missing; running compile/compile_tiny.py
+loaded 655,361 ternary values (includes the tied lm_head placeholder)
+{
+  "totals": {
+    "macros": 320,
+    "weights": 655360,
+    "padded": 0,
+    "wmat_bytes": 675840
+  },
+  "act_w": 8,
+  "acc_w": 16
+}
+wrote /agent/repos/taalas-sim/results/compile_tiny.json
+ok representative_wmat sha256 83fe78f07fc4…
+cloud_nexys_prepare: ok
