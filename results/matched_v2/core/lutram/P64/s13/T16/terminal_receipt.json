@@ -50,8 +50,8 @@
   },
   "eda_label": "measured_eda",
   "timing_evidence": "nextpnr_timed",
-  "routed_fmax_mhz": null,
-  "route_legal": null,
+  "routed_fmax_mhz": 134.28,
+  "route_legal": true,
   "primitive_census": {
     "slice_lutx": 8270,
     "slice_lutx_label": "measured_eda",
@@ -213,7 +213,7 @@
       "cp_owner": "routing-heavy"
     }
   },
-  "physical_census": null,
+  "physical_census": {},
   "occupied_sites_digest": null,
   "bel_list_digest": null
 }
