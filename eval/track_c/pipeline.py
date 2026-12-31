@@ -127,8 +127,8 @@ def run_all(
             model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
 
     t16_hold = load_t16_size_holdout_pool(results_dir)
-    # Supplemental T16 MAE table (ADR-109): seed-7 holdout grid only — exclude ADR-108
-    # ten-seed P=16 paired rows that share partition holdout_size.
+    # ADR-109: paper/track_c/main.tex sec:t16-blind — T16 blind = t16_clean_v1 seed 7
+    # (5 P × 5 families = 25 rows). Exclude ADR-108 P=16 paired replication seeds.
     t16_hold_loo = [
         r
         for r in t16_hold

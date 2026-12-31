@@ -708,3 +708,7 @@ Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via
 ## 2026-12-31 — #106 merge `main` **8cb89f0** (ADR-117 #121 prospective sealed score)
 
 Cloud agent on `cursor/codex-integrity-a1-a5-28e1`: merged **`origin/main`** after **#121** (**ADR-117** sealed `prospective_v1` scorer + generated score artifacts from `main`); docs union kept **ADR-109** (#106) with **ADR-113**/**ADR-117**; no edits to replay gate, preregistered bundle, or `sealed/` receipt bytes.
+
+## 2026-12-31 — #106 anon page gate + ADR-109 LOO protocol cite
+
+Reverted `tools/check_track_c_anon_pdf.sh` **`TRACK_C_MAX_PAGES` default to 10** (copy trim on **#115**; **#124** owns further script edits). **ADR-109** documents LOO `t16_blind` seed-7 filter against frozen `paper/track_c/main.tex` **§`sec:t16-blind`** (T16 blind grid at implementation seed **7**, **25**-row `train_t2_test_t16` fold).

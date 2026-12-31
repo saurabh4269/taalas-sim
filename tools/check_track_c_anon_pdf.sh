@@ -4,9 +4,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PDF="${1:-${ROOT}/paper/track_c/main_anon.pdf}"
-# FCCM long papers: 8 pages excluding references; allow bibliography tail in CI.
-# Current anon PDF (mechanism + population tables on main) is 11 pages until copy trim.
-MAX_PAGES="${TRACK_C_MAX_PAGES:-11}"
+# FCCM long papers: 8 pages excluding references; allow two pages for bibliography in CI.
+MAX_PAGES="${TRACK_C_MAX_PAGES:-10}"
 
 if [[ ! -f "$PDF" ]]; then
   echo "missing PDF: $PDF" >&2

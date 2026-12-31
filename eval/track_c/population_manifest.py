@@ -273,7 +273,8 @@ def assert_manifest_invariants(manifest: dict[str, Any] | None = None) -> None:
         raise AssertionError(f"expected 25 T2 seed-7 mapper census rows (5 P × 5 families), got {census_n}")
 
 
-# Committed-receipt LOO fold train_t2_test_t16 (T2-only fit on 49 rows, score 25 T16 holdout).
+# LOO fold train_t2_test_t16 (T2-only fit 49 rows, score 25 T16 blind @ seed 7 per
+# paper/track_c/main.tex sec:t16-blind — not ADR-108 replication rows).
 LOO_TRAIN_T2_TEST_T16_EXPECTED = {
     "n_train": 49,
     "n_test": 25,
