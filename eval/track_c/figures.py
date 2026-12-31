@@ -769,14 +769,37 @@ def render_publication_bundle(
     regime_doc: dict[str, Any] | None = None,
     **kwargs: Any,
 ) -> list[Path]:
-    """Publication figures: four consolidated FCCM panels (Codex review item #12)."""
-    return render_consolidated_publication_bundle(
-        calibration_receipts,
-        policy_receipts,
-        out_dir=out_dir,
-        regime_doc=regime_doc,
-        **kwargs,
+    """Four consolidated FCCM panels plus legacy paths still cited in main.tex."""
+    out = out_dir or DEFAULT_PUB_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    paths = list(
+        render_consolidated_publication_bundle(
+            calibration_receipts,
+            policy_receipts,
+            out_dir=out,
+            regime_doc=regime_doc,
+            **kwargs,
+        )
     )
+    plot_receipts = calibration_receipts or policy_receipts
+    series = _series_from_receipts(plot_receipts)
+    pending = not calibration_receipts
+    measured = bool(calibration_receipts and series)
+    data = series if measured else _load_fixture()
+    legacy_paths = [
+        out / "track_c_lut_vs_p.png",
+        out / "track_c_fmax_vs_p.png",
+        out / "track_c_pareto.png",
+    ]
+    figure_lut_resources(data, legacy_paths[0], pending=pending, measured=measured)
+    figure_fmax(data, legacy_paths[1], pending=pending, measured=measured)
+    figure_pareto(data, legacy_paths[2], pending=pending, measured=measured)
+    paths.extend(legacy_paths)
+    crossover_path = out / "track_c_crossover_regime.png"
+    if regime_doc:
+        figure_crossover_regime(regime_doc, crossover_path, scenario="baseline")
+        paths.append(crossover_path)
+    return paths
 
 
 def main() -> None:
