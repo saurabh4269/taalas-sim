@@ -56,6 +56,8 @@ jobs:
       - name: Lint Track C numbers and anon hygiene
         env:
           TRACK_C_ENFORCE_BODY_PAGES: "1"
+          TRACK_C_MAX_PAGES: "8"
+          TRACK_C_MAX_BODY_PAGES: "7"
         run: |
           make lint-paper
           python3 eval/lint_track_c_manifest.py

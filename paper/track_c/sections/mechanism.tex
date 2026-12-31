@@ -6,39 +6,14 @@ Routed \texttt{SLICE\_LUTX} on calibrated T2/T16 images is often dominated by
 \texttt{weight\_unit\_p} and \texttt{ternary\_mac\_p}, not the weight array alone
 (\texttt{measured\_eda}).
 BRAM still wins descriptive $\mathrm{DF}_{\max}$ at every T2 $P$ on seed~7 with thin
-0.06--0.13\,pp runner-up margins (Table~\ref{tab:cost-winners}; stack chart in
-\texttt{track\_c\_storage\_common\_stack.png}).
+0.06--0.13\,pp runner-up margins (generated \texttt{table\_cost\_decomposition\_summary.tex}).
 Matched-seed median $f_{\max}$ deltas between families are summarised in
 \texttt{generated/table\_matched\_seed\_fmax\_deltas.tex} and \S\ref{sec:paired-bram-lutram}.
 T16 $P{=}64$ seed~7 INIT-S timing is not replicated across ten seeds (\S\ref{sec:t16-blind}).
 Tournament abstentions and infeasible picks enter bounded-loss accounting
 (Table~\ref{tab:tournament-scenarios}).
 
-\begin{table}[t]
-\centering
-\caption{Minimum $\mathrm{DF}_{\max}$ winner and median runner-up margin (pp) by image and $P$
-(\texttt{measured\_eda}; T2 margins median over seeds 7/13/29).}
-\label{tab:cost-winners}
-\footnotesize
-\input{generated/table_cost_decomposition_summary.tex}
-\end{table}
-
-\subsection{Post-hoc geometry vs.\ content (ADR-121)}
-\label{sec:geometry-posthoc}
-% evidence-label: measured_eda
-\emph{Post-hoc} (not preregistered): for each PR16 receipt we pair the routed T16
-\texttt{t16\_clean\_v1} corner at the same storage family and $P$ (implementation seed~7).
-Non-LOGIC families show exact coordinate matches across differing coefficient digests;
-LOGIC does not (Table~\ref{tab:geometry-invariance}).
-Post-hoc copy-from-T16 measurements beat frozen ridge on overlapping calibration-width PR16 rows
-(generated \texttt{table\_copy\_baseline.tex}; ADR-121).
-INIT-P versus INIT-S share explicit weight-leaf counts but differ in packed LUTX, occupied LUT
-positions, and routing share (generated \texttt{table\_init\_mechanism.tex}; measured\_eda).
-
-\begin{table}[t]
-\centering
-\caption{Post-hoc T16/PR16 coordinate equality (ADR-121). measured\_eda receipts.}
-\label{tab:geometry-invariance}
-\scriptsize
-\input{generated/table_geometry_invariance.tex}
-\end{table}
+\emph{Post-hoc} (ADR-121, not preregistered): routed T16 vs.\ sealed PR16 corners at matched
+$(P,\mathrm{family},\mathrm{seed})$ show exact non-LOGIC coordinates where paired; copy-from-T16
+measurements outperform frozen ridge on overlapping calibration-width PR16 rows
+(\texttt{generated/table\_geometry\_invariance.tex}, \texttt{table\_copy\_baseline.tex}).

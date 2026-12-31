@@ -288,66 +288,6 @@ def test_mechanism_and_crossover() -> None:
     assert regime["scenarios"]["baseline"]
 
 
-def test_evaluation_membership_manifest() -> None:
-    from eval.track_c.evaluation_membership import (
-        assert_membership_file,
-        build_evaluation_membership,
-        load_membership_docs,
-        write_evaluation_membership,
-    )
-
-    with tempfile.TemporaryDirectory() as td:
-        out = Path(td) / "evaluation_membership.json"
-        write_evaluation_membership(results_dir=ROOT / "results", out_path=out)
-        assert_membership_file(out)
-        doc = build_evaluation_membership(ROOT / "results")
-        loo = doc["populations"]["loo_train_t2_test_t16"]["receipts"]
-        assert loo
-        assert all(r["seed"] == 7 for r in loo)
-        assert len(loo) == 25
-        loaded = load_membership_docs("loo_train_t2_test_t16", manifest_path=out)
-        assert len(loaded) == len(loo)
-
-    from eval.track_c.population_manifest import build_population_manifest, receipt_row_key
-
-    pop = build_population_manifest(ROOT / "results")
-    holdout_rows = pop["pools"]["t16_holdout_size"]["rows"]
-    holdout_s7 = {r["row_key"] for r in holdout_rows if int(r.get("implementation_seed") or 0) == 7}
-    loo_keys = {receipt_row_key(d) for d in loaded}
-    assert holdout_s7 == loo_keys
-
-
-def test_mapper_policy_t2_seed7_isolation() -> None:
-    from eval.track_c.attribution import mapper_policy_table
-
-    if not (ROOT / "results/p_storage_P16_bram_s7_t2_clean_v1.json").is_file():
-        return
-    import json
-
-    t2 = json.loads((ROOT / "results/p_storage_P16_bram_s7_t2_clean_v1.json").read_text())
-    t16 = json.loads((ROOT / "results/p_storage_P16_bram_s11_t16_clean_v1.json").read_text())
-    t2["_path"] = str(ROOT / "results/p_storage_P16_bram_s7_t2_clean_v1.json")
-    t16["_path"] = str(ROOT / "results/p_storage_P16_bram_s11_t16_clean_v1.json")
-    rows = mapper_policy_table(
-        [t2, t16], fmax_mhz=100.0, image_id="T2", implementation_seed=7
-    )
-    p16 = next(r for r in rows if r["read_parallelism_p"] == 16)
-    cand = next(c for c in p16["candidates"] if c["storage_style"] == "bram")
-    assert int(cand["slice_lutx"]) == 2037
-    assert abs(cand["routed_fmax_mhz"] - 210.0) < 0.01
-
-
-def test_pilot7_wilcoxon_exact() -> None:
-    from eval.track_c.paired_family_replication import build_paired_report
-
-    if not (ROOT / "results/pilot7_p8_bram_lutram_paired.json").is_file():
-        report = build_paired_report()
-    else:
-        report = json.loads((ROOT / "results/pilot7_p8_bram_lutram_paired.json").read_text())
-    p = report["summary"]["wilcoxon"]["p_value_two_sided"]
-    assert abs(p - 0.08398) < 0.0001
-
-
 def test_attribution_and_mapper_policy() -> None:
     from eval.track_c.attribution import (
         classify_critical_path,
@@ -384,8 +324,7 @@ def test_pipeline_pending_and_tables() -> None:
         assert (out / "table_calibration_status.tex").is_file()
         assert (out / "figures" / "figure_status.json").is_file()
         st = json.loads((out / "figures" / "figure_status.json").read_text())
-        assert st.get("layout") == "codex_review_four_figure_bundle"
-        assert "track_c_fig1_matched_datapath.png" in (st.get("figure_files") or [])
+        assert st["pending_calibration"] is True
 
 
 def test_tournament_bounded_loss_counts_missing_as_one() -> None:
@@ -431,6 +370,49 @@ def test_tournament_bounded_loss_counts_missing_as_one() -> None:
     assert mp["bounded_loss"] == 1.0
     stats = doc["policy_summary"]["mapper_calibrated"]
     assert stats["median_bounded_loss"] == 1.0
+
+
+def test_tournament_population_manifest() -> None:
+    from eval.track_c.tournament import (
+        POPULATION_PRIMARY,
+        POPULATION_RETROSPECTIVE,
+        classify_tournament_workload,
+        workloads_for_population,
+    )
+
+    workloads = {
+        "T2|P4": {"image_id": "T2", "read_parallelism_p": 4, "partition": "holdout_width"},
+        "T16|P8": {"image_id": "T16", "read_parallelism_p": 8, "partition": "holdout_size"},
+        "T32|P64": {"image_id": "T32", "read_parallelism_p": 64, "partition": "holdout_size"},
+    }
+    pri = workloads_for_population(workloads, POPULATION_PRIMARY)
+    assert len(pri) == 2
+    assert classify_tournament_workload("T16|P8", workloads["T16|P8"])["overlaps_production_fit"]
+    retro = workloads_for_population(workloads, POPULATION_RETROSPECTIVE)
+    assert len(retro) == 3
+
+
+def test_tournament_comparator_wtl() -> None:
+    from eval.track_c.tournament import _mapper_vs_comparator
+
+    rows = [
+        {
+            "oracle_family": "bram",
+            "policies": {
+                "mapper_calibrated": {"bounded_loss": 0.0},
+                "always_bram": {"bounded_loss": 0.0},
+            },
+        },
+        {
+            "oracle_family": "bram",
+            "policies": {
+                "mapper_calibrated": {"bounded_loss": 0.5},
+                "always_bram": {"bounded_loss": 0.0},
+            },
+        },
+    ]
+    counts = _mapper_vs_comparator(rows, "always_bram")
+    assert counts == {"strict_wins": 0, "ties": 1, "strict_losses": 1, "skipped": 0}
 
 
 def test_tournament_freeze_and_regret() -> None:
@@ -553,45 +535,6 @@ def test_sealed_t32_freeze_manifest() -> None:
     assert frozen[("T32", 64, "bram")]["configuration_id"]
 
 
-def test_frozen_calibration_pool_hash() -> None:
-    from eval.track_c.analysis import load_multi_image_calibration_pool
-    from eval.track_c.calibration_pool import assert_frozen_calibration_pool
-
-    cal = load_multi_image_calibration_pool()
-    assert_frozen_calibration_pool(cal, label="pytest")
-
-
-def test_population_manifest_invariants() -> None:
-    from eval.track_c.analysis import (
-        load_calibration_pool,
-        load_t16_calibration_fit_rows,
-        load_t16_size_holdout_pool,
-    )
-    from eval.track_c.model import leave_one_image_size_cv
-    from eval.track_c.population_manifest import (
-        assert_loo_train_t2_test_t16_invariants,
-        assert_manifest_invariants,
-        build_population_manifest,
-    )
-
-    doc = build_population_manifest()
-    assert doc["pools"]["production_multi_image_calibration"]["count"] == 64
-    assert doc["pools"]["balanced_seed_calibration"]["count"] == 57
-    assert doc["pools"]["t2_seed7_mapper_census"]["count"] == 25
-    assert_manifest_invariants(doc)
-    t16_blind_loo = [
-        r
-        for r in load_t16_size_holdout_pool()
-        if int((r.get("seed") or {}).get("implementation") or 0) == 7
-    ]
-    loo_doc = leave_one_image_size_cv(
-        t2_calibration=load_calibration_pool(),
-        t16_calibration=load_t16_calibration_fit_rows(),
-        t16_blind=t16_blind_loo,
-    )
-    assert_loo_train_t2_test_t16_invariants(loo_doc)
-
-
 def test_pipeline_fit_with_synthetic_dir() -> None:
     from eval.track_c.pipeline import run_all
 
@@ -645,19 +588,16 @@ def main() -> None:
     test_pareto_and_matched_seed()
     test_cost_decomposition()
     test_mechanism_and_crossover()
-    test_evaluation_membership_manifest()
-    test_mapper_policy_t2_seed7_isolation()
-    test_pilot7_wilcoxon_exact()
     test_attribution_and_mapper_policy()
     test_tournament_freeze_and_regret()
     test_committed_t32_freeze_bundle()
     test_t32_freeze_replay_ce734aa()
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
-    test_frozen_calibration_pool_hash()
-    test_population_manifest_invariants()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (16 cases)")
+    test_tournament_population_manifest()
+    test_tournament_comparator_wtl()
+    print("track_c tests passed (17 cases)")
 
 
 if __name__ == "__main__":

@@ -92,9 +92,10 @@ def figure_lut_resources(
     *,
     pending: bool,
     measured: bool = False,
+    figsize: tuple[float, float] = (6.5, 4.0),
 ) -> None:
     p_vals = data["p_values"]
-    fig, ax = plt.subplots(figsize=(6.5, 4.0))
+    fig, ax = plt.subplots(figsize=figsize)
     for name, series in data["series"].items():
         ax.plot(p_vals, series["lut_sites"], marker="o", label=name)
     ax.set_xlabel("Read parallelism P")
@@ -344,12 +345,14 @@ def figure_crossover_regime(
     dest: Path,
     *,
     scenario: str = "baseline",
+    figsize: tuple[float, float] | None = None,
 ) -> None:
     """Which storage family wins each P under df_max (measured_eda census)."""
     scenarios = regime_doc.get("scenarios") or {}
     rows = scenarios.get(scenario) or []
+    default_fig = figsize or (6.5, 3.5)
     if not rows:
-        fig, ax = plt.subplots(figsize=(6.5, 3.5))
+        fig, ax = plt.subplots(figsize=default_fig)
         _stamp(ax, "Crossover regime (pending data)", pending=True, measured=False)
         fig.tight_layout()
         fig.savefig(dest, dpi=150)
@@ -362,7 +365,7 @@ def figure_crossover_regime(
     style_to_y = {s: i for i, s in enumerate(styles)}
     ys = [style_to_y.get(w, -1) for w in winners]
 
-    fig, ax = plt.subplots(figsize=(6.8, 3.8))
+    fig, ax = plt.subplots(figsize=figsize or (6.8, 3.8))
     ax.step(ps, ys, where="mid", linewidth=2.0, color="#1d3557")
     for p, y, w in zip(ps, ys, winners):
         if y >= 0:
@@ -403,6 +406,12 @@ FIG1 = "track_c_fig1_matched_datapath.png"
 FIG2 = "track_c_fig2_resource_frontiers.png"
 FIG3 = "track_c_fig3_paired_seed_timing.png"
 FIG4 = "track_c_fig4_prediction_errors.png"
+
+FIG4_COHORT_COLORS: dict[str, str] = {
+    "T2 width holdout": "#457b9d",
+    "T16 size holdout": "#e9c46a",
+    "T32 freeze gate": "#e76f51",
+}
 
 
 def _seed7(receipts: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -638,10 +647,13 @@ def figure_prediction_errors(
 
     x_base = list(range(len(styles_order)))
     plotted_vals: list[float] = []
-    missing_marks: list[tuple[float, str]] = []
-    for j, (cohort_name, rep) in enumerate(cohort_reports):
+    missing_marks: list[tuple[float, float, str]] = []
+    cohort_index = {name: i for i, name in enumerate(cohorts)}
+    for cohort_name, rep in cohort_reports:
         if not rep:
             continue
+        j = cohort_index[cohort_name]
+        color = FIG4_COHORT_COLORS.get(cohort_name, f"C{j}")
         fam = rep.get("by_storage_family") or {}
         offset = (j - (len(cohorts) - 1) / 2) * width
         for style_idx, style in enumerate(styles_order):
@@ -649,26 +661,28 @@ def figure_prediction_errors(
             v = entry.get("routed_fmax_mhz_mae")
             x = style_idx + offset
             if v is None:
-                missing_marks.append((x, cohort_name if style_idx == 0 else ""))
+                missing_marks.append((x, offset, cohort_name))
                 continue
             plotted_vals.append(float(v))
             ax.bar(
                 x,
                 float(v),
                 width=width * 0.9,
+                color=color,
                 label=cohort_name if style_idx == 0 else None,
                 alpha=0.85,
             )
     y_floor = min(plotted_vals) * 0.9 if plotted_vals else 0.0
-    for x, _label in missing_marks:
+    for x, _offset, cohort_name in missing_marks:
+        color = FIG4_COHORT_COLORS.get(cohort_name, "#dee2e6")
         ax.bar(
             x,
             max(y_floor, 0.1),
             width=width * 0.9,
-            color="#dee2e6",
+            color=color,
             edgecolor="#6c757d",
             hatch="///",
-            alpha=0.95,
+            alpha=0.35,
         )
         ax.text(x, max(y_floor, 0.1) * 1.05, "n/a", ha="center", va="bottom", fontsize=7, color="#6c757d")
 
@@ -736,9 +750,9 @@ def render_consolidated_publication_bundle(
     figure_paired_seed_timing(paired_doc, pilot7_replication, paths[2])
 
     cohort_reports = [
-        ("T2 blind", blind_report),
-        ("T16 size", t16_blind_report),
-        ("T32 freeze", t32_blind_report),
+        ("T2 width holdout", blind_report),
+        ("T16 size holdout", t16_blind_report),
+        ("T32 freeze gate", t32_blind_report),
     ]
     figure_prediction_errors(cohort_reports, paths[3])
 
@@ -769,14 +783,45 @@ def render_publication_bundle(
     regime_doc: dict[str, Any] | None = None,
     **kwargs: Any,
 ) -> list[Path]:
-    """Publication figures: four consolidated FCCM panels (Codex review item #12)."""
-    return render_consolidated_publication_bundle(
-        calibration_receipts,
-        policy_receipts,
-        out_dir=out_dir,
-        regime_doc=regime_doc,
-        **kwargs,
+    """Four consolidated FCCM panels plus legacy paths still cited in main.tex."""
+    out = out_dir or DEFAULT_PUB_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    paths = list(
+        render_consolidated_publication_bundle(
+            calibration_receipts,
+            policy_receipts,
+            out_dir=out,
+            regime_doc=regime_doc,
+            **kwargs,
+        )
     )
+    plot_receipts = calibration_receipts or policy_receipts
+    series = _series_from_receipts(plot_receipts)
+    pending = not calibration_receipts
+    measured = bool(calibration_receipts and series)
+    data = series if measured else _load_fixture()
+    legacy_paths = [
+        out / "track_c_lut_vs_p.png",
+        out / "track_c_fmax_vs_p.png",
+        out / "track_c_pareto.png",
+    ]
+    legacy_fig = (6.5, 2.65)
+    figure_lut_resources(
+        data, legacy_paths[0], pending=pending, measured=measured, figsize=legacy_fig
+    )
+    figure_fmax(data, legacy_paths[1], pending=pending, measured=measured)
+    figure_pareto(data, legacy_paths[2], pending=pending, measured=measured)
+    paths.extend(legacy_paths)
+    crossover_path = out / "track_c_crossover_regime.png"
+    if regime_doc:
+        figure_crossover_regime(
+            regime_doc,
+            crossover_path,
+            scenario="baseline",
+            figsize=legacy_fig,
+        )
+        paths.append(crossover_path)
+    return paths
 
 
 def main() -> None:

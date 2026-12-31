@@ -25,6 +25,7 @@ _MEMBERSHIP_PAPER_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tournament", "Tournament scorer (results+T32)", "Score (policy)"),
     ("paired_replication_pilot7_p8", "PILOT7 $P{=}8$ paired replication", "Replication"),
     ("paired_replication_t16_p16", "T16 $P{=}16$ paired replication", "Replication"),
+    ("paired_replication_t16_p64", "T16 $P{=}64$ INIT-S vs BRAM (ten seeds)", "Replication"),
 )
 
 
@@ -308,11 +309,14 @@ def reservation_policy_tex(regime_doc: dict[str, Any]) -> str:
         "\\midrule",
     ]
     for name in names:
-        for row in scenarios.get(name, []):
+        block = scenarios.get(name) or []
+        for idx, row in enumerate(block):
             p = row.get("read_parallelism_p")
             w = _tex_escape(str(row.get("winner") or "---"))
-            scen = _tex_escape(name.replace("_", "\\_"))
-            lines.append(f"{scen} & {p} & {w} \\\\")
+            scen_cell = _tex_escape(name.replace("_", "\\_"))
+            if idx > 0:
+                scen_cell = ""
+            lines.append(f"{scen_cell} & {p} & {w} \\\\")
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
     return "\n".join(lines) + "\n"

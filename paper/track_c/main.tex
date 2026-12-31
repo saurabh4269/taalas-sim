@@ -13,6 +13,7 @@
 \newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TODO: #1]}}}
 \fi
 \input{generated/tournament_accounting_macros.tex}
+\input{generated/p64_paired_replication_macros.tex}
 
 \begin{document}
 
@@ -250,7 +251,7 @@ the same $P$---an honest trade-off, not a universal ``LUT storage never wins'' l
 
 \textbf{Scope.}
 The $\mathrm{DF}_{\max}$ argmin on seed~7 T2 receipts is a \emph{descriptive} census
-(Table~\ref{tab:mapper}, Fig.~\ref{fig:track-c-frontiers}).
+(\S\ref{sec:crossover}).
 It does \textbf{not} imply uniform mapper dominance under every modeled BRAM reservation or
 $f_{\max}$ floor (\S\ref{sec:tournament}).
 
@@ -299,51 +300,11 @@ claim a multi-trial same-netlist timing study beyond committed single-route rece
 \subsection{Protocol deviations from documented S0 proposal}
 \label{sec:protocol}
 % evidence-label: projected
-The repository retains a dated experimental specification (S0) as evidence of prior
-intent; owner acceptance of that contract remains pending.
-We executed a \emph{reduced} subset of the proposed grid.
-Table~\ref{tab:evaluation-membership} is the authoritative fit/score partition (ADR-119,
-\texttt{evaluation\_membership.json}).
-T2 width holdout is \textbf{retrospective} (no prediction seal predating receipts).
-\textbf{PR16} (\texttt{prospective\_v1}) is a \textbf{prospective} content holdout
-(\S\ref{sec:prospective-v1}).
-T32 scoring is \textbf{frozen-before-scoring} with replay-verified equivalence checks
-(\S\ref{sec:t32-blind}).
-Table~\ref{tab:protocol-deviations} contrasts normative S0 settings with executed cohorts;
-three T16 tournament workloads overlap calibration widths by design and are not independent
-draws from disjoint populations.
-Tournament strict W/T/L accounting (\S\ref{sec:tournament}) treats per-workload ties with
-\texttt{always\_bram} as non-wins even when scenario medians match at 0\% modeled BRAM
-preconsumption (projected policy).
-
-\begin{table}[t]
-\centering
-\caption{Documented protocol deviations (S0 proposal vs.\ executed Track~C cohort). projected policy accounting.}
-\label{tab:protocol-deviations}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{0.21\linewidth}p{0.35\linewidth}p{0.38\linewidth}@{}}
-\toprule
-\textbf{Topic} & \textbf{S0 proposal} & \textbf{Executed} \\
-\midrule
-Calibration groups &
-Ten workload groups; documented prediction seals (not all immutable freezes) &
-\textbf{64} fit rows across six $(\text{image},P)$ groups; mixed seed counts \\
-Holdout primary grid &
-Twenty held-out workload groups &
-Reduced width/image grid; T16 $P{\in}\{8,32,64\}$ in the fit pool while $P{\in}\{4,16\}$ and T32 rows are holdout-scored only \\
-T2 width holdout &
-Prospective sealed predictions &
-\textbf{Retrospective}: no committed prediction file predates measured T2 receipts \\
-T32 image holdout &
-Independent seal before routing &
-\textbf{Frozen-before-scoring + replay-verified payloads}: zero T32 fit rows; CI replays commits against \texttt{t32\_replay\_reference.json} (permitted alternate digests; numeric tolerance $2{\times}10^{-12}$); no timestamped preregistration claim \\
-Tournament workloads &
-Tournament populations &
-Twelve \emph{scored} RETROSPECTIVE groups (nine fit-disjoint PRIMARY) include three T16 widths that overlap calibration (\S\ref{sec:tournament}) \\
-\bottomrule
-\end{tabular}
-\end{table}
+We executed a reduced subset of the dated S0 proposal (owner acceptance pending).
+Table~\ref{tab:evaluation-membership} is the fit/score partition (ADR-119).
+T2 width holdout is \textbf{retrospective}; \textbf{PR16} is \textbf{prospective}
+(\S\ref{sec:prospective-v1}); T32 is \textbf{frozen-before-scoring} (\S\ref{sec:t32-blind}).
+Twelve RETROSPECTIVE tournament groups include three T16 calibration widths (\S\ref{sec:tournament}).
 
 \begin{table}[t]
 \centering
@@ -374,7 +335,7 @@ receipts): all corners use the \texttt{holdout\_size} stamp; $P{\in}\{8,32,64\}$
 are sealed in \texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json}.
 Fit uses the Table~\ref{tab:evaluation-membership} pool (no T32 rows); holdout scoring reloads
 the committed freeze and checks replay-verified equivalence in CI (\textbf{90/90} corners built;
-Table~\ref{tab:protocol-deviations}).
+Table~\ref{tab:evaluation-membership}).
 T2 width holdout uses S0 \texttt{holdout\_width} stamps but is scored \textbf{retrospectively}
 (no committed prediction file predated measured receipts).
 
@@ -394,40 +355,13 @@ synthetic random trits.
 \label{sec:results}
 
 \subsection{Calibration and model status}
-\input{generated/table_calibration_status.tex}
+Calibration LOO errors and ridge fit status are in generated \texttt{table\_calibration\_status.tex}.
 
-\subsection{Descriptive $\mathrm{DF}_{\max}$ census on T2 seed~7}
-Table~\ref{tab:mapper} lists routed $\mathrm{DF}_{\max}$ minima at each $P$ using T2
-\texttt{t2\_clean\_v1} receipts (measured\_eda).
-BRAM minimises normalised device fraction for every listed width on this cohort;
-routed fmax values are nextpnr-timed slack reports, not laboratory oscilloscope measurements.
-
-\begin{table}[t]
-\centering
-\caption{Descriptive $\mathrm{DF}_{\max}$ minima on T2 seed~7 (not holdout tournament score). measured\_eda nextpnr-timed.}
-\label{tab:mapper}
-\input{generated/table_mapper_policy.tex}
-\end{table}
-
-\subsection{Normalized device fraction and crossover regime}
+\subsection{Descriptive occupancy and crossover}
 \label{sec:crossover}
-On the merged T2 policy pool (seed~7, \texttt{measured\_eda} routed census), BRAM
-minimises normalised $\mathrm{DF}_{\max}$ at every $P\in\{4,8,16,32,64\}$;
-\textbf{no} baseline family crossover occurs (Fig.~\ref{fig:track-c-frontiers}).
-Higher \emph{nextpnr-timed} $f_{\max}$ on LUTRAM or INIT families at some widths does not
-change the $\mathrm{DF}_{\max}$ ranking on measured receipts.
-Modeled BRAM/SLICEM reservation sweeps (artifact \texttt{table\_reservation\_policy.tex}) re-run the same
-$\mathrm{DF}_{\max}$ argmin on \emph{projected} occupancy caps; they do not constitute
-incremental place-and-route under floorplan reservations.
-Fig.~\ref{fig:track-c-frontiers} overlays routed LUT occupancy vs.\ nextpnr-timed $f_{\max}$
-on T2, T16, and T32 seed~7 snapshots (measured\_eda).
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig2_resource_frontiers.png}
-\caption{Routed resource--timing frontiers per image at implementation seed~7 (measured\_eda nextpnr-timed $f_{\max}$; not board-measured). On T2, BRAM minimises descriptive $\mathrm{DF}_{\max}$ at every $P$ with no baseline crossover.}
-\label{fig:track-c-frontiers}
-\end{figure}
+On T2 seed~7 receipts (measured\_eda), BRAM minimises descriptive $\mathrm{DF}_{\max}$ at
+every $P$ with no baseline crossover (generated \texttt{table\_mapper\_policy.tex},
+\texttt{track\_c\_fig2\_resource\_frontiers.png}).
 
 \subsection{Holdout tournament vs.\ heuristics}
 % evidence-label: projected
@@ -436,7 +370,7 @@ After freezing ridge predictions we score holdout receipts under nine \textbf{pr
 policy scenarios (projected nextpnr-timed $f_{\max}$ floors $\{100,200,225\}$\,MHz with modeled
 BRAM preconsumption $\{0,25,50\}\%$; \texttt{eval/track\_c/tournament.py}).
 \textbf{PRIMARY} (\textbf{9} fit-disjoint workload groups) and \textbf{RETROSPECTIVE}
-(\textbf{12} scored groups, including three T16 calibration widths; Table~\ref{tab:protocol-deviations})
+(\textbf{12} scored groups, including three T16 calibration widths)
 define the two reporting populations.
 The scorer evaluates \textbf{\TrackCTournamentScorerN} measured\_eda receipts
 (\textbf{\TrackCTournamentResultsHoldoutN} from \texttt{results/} holdout plus
@@ -444,29 +378,15 @@ The scorer evaluates \textbf{\TrackCTournamentScorerN} measured\_eda receipts
 \texttt{tournament\_holdout\_accounting.json}; membership Table~\ref{tab:evaluation-membership}).
 Bounded loss is $\min(1,\mathrm{regret})$ on workloads with a feasible oracle; abstentions and
 infeasible picks count as loss~1.0 (measured\_eda holdout receipts, projected policy layer).
-Strict wins/ties/losses (W/T/L) compare per-workload mapper bounded loss to \texttt{always\_bram}
-and to the best fixed-family heuristic; ties are not wins.
-
-At \textbf{100}\,MHz with \textbf{0\%} BRAM reservation (projected), mapper and \texttt{always\_bram}
-both have median bounded loss \textbf{0} on all \textbf{12} RETROSPECTIVE groups and \textbf{9}
-PRIMARY groups (projected W/T/L \textbf{0/12/0} and \textbf{0/9/0} vs.\ BRAM).
-An earlier \textbf{two}-workload T2-only retrospective run reported \textbf{16.48\%} median mapper
-regret at that scenario before this expansion (measured\_eda).
-With \textbf{25\%}/\textbf{50\%} reservation (projected), \texttt{always\_bram} median bounded loss
-rises to \textbf{0.01644}/\textbf{0.00822} on RETROSPECTIVE twelve groups while the mapper stays at
-\textbf{0}---projected strict W/T/L \textbf{12/0/0} vs.\ BRAM---and to \textbf{0.02192} at PRIMARY
-25\% only (\textbf{9/0/0} vs.\ BRAM).
-Under the same reservations \texttt{always\_lutram} matches mapper median loss on these cohorts;
-we treat that as an objective tie, not evidence that the mapper adaptively beats BRAM.
-At 200\,MHz with reservation, vs.\ best-fixed heuristics can include rare strict mapper wins
-(e.g.\ T32 $P{=}64$ INIT-P missing the floor at seed~29); those are scenario-specific, not a
-general timing oracle.
-Projected \textbf{225}\,MHz scenarios retain at most \textbf{two} oracle-eligible RET workloads and
-one PRIMARY workload (\emph{insufficient-$n$}); we do not interpret them as population means.
+Strict wins/ties/losses (W/T/L) compare per-workload mapper bounded loss to fixed policies;
+ties are not wins (Table~\ref{tab:tournament-scenarios}; strict mapper-vs-BRAM W/T/L in generated \texttt{table\_tournament\_wtl\_bram.tex}).
+Under modeled BRAM preconsumption, zero-BRAM families often tie on projected feasibility; the
+mapper frequently matches fixed LUTRAM/INIT-S median loss rather than strictly beating BRAM
+(generated \texttt{table\_tournament\_populations.tex}).
 
 \begin{table}[t]
 \centering
-\caption{Per-scenario median bounded loss and strict W/T/L (auto-generated; measured\_eda holdout, projected policy).}
+\caption{Per-scenario bounded loss and multi-comparator W/T/L (auto-generated; measured\_eda holdout, projected policy; PRIMARY and RETROSPECTIVE columns).}
 \label{tab:tournament-scenarios}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -474,8 +394,8 @@ one PRIMARY workload (\emph{insufficient-$n$}); we do not interpret them as popu
 \end{table}
 
 \subsection{Holdout MAE}
-Fig.~\ref{fig:track-c-pred-errors} summarises holdout $f_{\max}$ MAE by family on T2, T16, and
-T32 (measured\_eda observations; projected model errors).
+Holdout $f_{\max}$ MAE by family (measured\_eda vs.\ projected scores) is in
+\texttt{track\_c\_fig4\_prediction\_errors.png} and the tables below.
 \begin{table}[t]
 \centering
 \caption{T2 width holdout: mean absolute error of ridge predictions vs.\ routed
@@ -497,10 +417,13 @@ Table~\ref{tab:t16-fmax} summarises nextpnr-timed $f_{\max}$ (100\,MHz OOC timin
 Measured\_eda on this cohort at implementation seed~7 only: BRAM reports the highest nextpnr-timed
 $f_{\max}$ at $P\in\{4,8,16,32\}$ and the fewest $\mathrm{SLICE\_LUTX}$ at every width; LUTRAM
 matches BRAM within 0.1\,MHz at $P{=}64$ (reported measured\_eda; Table~\ref{tab:t16-fmax}).
-At seed~7 $P{=}64$, measured\_eda reports \textbf{INIT-S} \textbf{152.2}\,MHz vs.\ BRAM
-\textbf{116.1}\,MHz ($\Delta{=}+36.1$\,MHz); we treat that as a single-seed placement snapshot,
-not a replicated family advantage (ten-seed BRAM/INIT-S pairing at this width is not in the
-membership table).
+At seed~7 $P{=}64$, measured\_eda reports INIT-S \textbf{\TrackCP64SeedSevenInitSMhz}\,MHz vs.\
+BRAM \textbf{\TrackCP64SeedSevenBramMHz}\,MHz ($\Delta{=}\mathbf{\TrackCP64SeedSevenDiffMHz}$\,MHz).
+A matched ten-seed INIT-S vs.\ BRAM replication (Table~\ref{tab:evaluation-membership}) gives
+median paired $\Delta$ (INIT-S$-$BRAM) \textbf{\TrackCP64PairedMedianDiffMHz}\,MHz; INIT-S wins
+\textbf{\TrackCP64InitSWins}/\textbf{\TrackCP64PairedN} seeds; Wilcoxon $p{\approx}\mathbf{\TrackCP64WilcoxonP}$;
+bootstrap 95\% CI [\textbf{\TrackCP64BootstrapCILowMHz}, \textbf{\TrackCP64BootstrapCIHighMHz}]\,MHz.
+The seed-7 \textbf{\TrackCP64SeedSevenDiffMHz}\,MHz advantage \emph{did not replicate} across seeds.
 
 \begin{table}[t]
 \centering
@@ -546,7 +469,7 @@ measured\_eda).
 \end{table}
 
 $f_{\max}$ MAE on T2 width holdout remains sensitive to placement seed
-(\S\ref{sec:seedvar}, \S\ref{sec:seed10}; T2 multi-seed rollups in
+(\S\ref{sec:seedvar}; T2 multi-seed rollups in
 \texttt{table\_seed\_variance\_t2.tex}).
 
 \subsection{LOGIC receipts and equivalence}
@@ -561,77 +484,25 @@ Headline sensitivity without LOGIC families and Verilator equivalence coverage a
 \subsection{Matched BRAM vs LUTRAM paired replication}
 % evidence-label: measured
 \label{sec:paired-bram-lutram}
-On PILOT7 \texttt{pilot7\_clean\_v1} at $P{=}8$ we hold weight inputs fixed and
-re-implement only BRAM vs distributed RAM (\texttt{dist}) across implementation seeds
-$\{1,2,3,5,7,11,13,17,23,29\}$ (measured\_eda, nextpnr-timed).
-All \textbf{20} measured arms routed with \texttt{wire\_overuse=0}.
-Reported medians (measured\_eda, nextpnr-timed): BRAM \textbf{220.80}\,MHz vs LUTRAM \textbf{231.14}\,MHz;
-reported paired $\Delta$ (LUTRAM$-$BRAM) \textbf{+6.88}\,MHz (measured\_eda, nextpnr-timed;
-bootstrap 95\% CI \textbf{[$-1.80$, $+24.93$]}\,MHz, measured\_eda).
-Wilcoxon two-sided $p{=}0.08398$; LUTRAM faster on \textbf{7/10} seeds (measured\_eda).
-Median routed $\mathrm{SLICE\_LUTX}$ \textbf{1101} (BRAM) vs \textbf{1210} (LUTRAM; measured\_eda);
-median RAMB36-equivalent \textbf{0.5} vs \textbf{24} distributed RAM cells (measured\_eda).
-Fig.~\ref{fig:track-c-paired-seeds} panel~(a) plots the paired trajectories; panel~(b) contrasts
-three-seed spread at the same corner.
+Matched PILOT7 $P{=}8$ BRAM vs LUTRAM (\texttt{dist}) and T16 $P{=}16$ BRAM vs LUTRAM pairs across
+ten implementation seeds (measured\_eda, nextpnr-timed; generated
+\texttt{pilot7\_p8\_paired\_replication.md}, \texttt{t16\_p16\_bram\_lutram\_paired\_replication.md},
+\texttt{track\_c\_fig3\_paired\_seed\_timing.png}).
+PILOT7 median paired $\Delta$ (LUTRAM$-$BRAM) is positive but not significant at $\alpha{=}0.05$;
+T16 $P{=}16$ favors BRAM on all ten seeds (Wilcoxon $p{<}0.002$).
 
-On holdout-size image \textbf{T16} \texttt{t16\_clean\_v1} at $P{=}16$ the same ten-seed matched
-design repeats with inverted timing ranking (measured\_eda, nextpnr-timed): reported medians
-(measured\_eda): BRAM median \textbf{207.885}\,MHz vs LUTRAM \textbf{181.0}\,MHz;
-paired $\Delta$ (BRAM$-$LUTRAM)
-\textbf{+31.22}\,MHz (bootstrap 95\% CI \textbf{[$+15.46$, $+47.86$]}\,MHz; measured\_eda); Wilcoxon
-two-sided $p{=}0.001953$; BRAM faster on \textbf{10/10} seeds (measured\_eda).
-Median routed $\mathrm{SLICE\_LUTX}$ \textbf{2049} (BRAM) vs \textbf{2910} (LUTRAM; measured\_eda);
-median RAMB36-equivalent \textbf{1.0} vs \textbf{176} distributed RAM cells (measured\_eda).
-Both resource coordinates are invariant across the ten implementation seeds (measured\_eda).
-
-\subsection{Prospective content holdout}
-% evidence-label: measured_eda
 \label{sec:prospective-v1}
-\textbf{PR16} content holdout (\texttt{prospective\_v1}): predictions sealed before phase~2 openXC7
-receipts (\textbf{projected} vs.\ \texttt{measured\_eda}).
-Primary scorer (\textbf{45} MAE rows): pooled LUT MAE \textbf{434.6} (clustered 95\%
-\textbf{[360.1, 516.4]}; measured\_eda vs.\ projected) and $f_{\max}$ MAE \textbf{23.46}\,MHz
-(\textbf{[18.57, 28.41]}\,MHz; nextpnr-timed; \texttt{prospective\_v1\_score.json}).
-Post-hoc INIT-inclusive sensitivity (\textbf{75} scored rows): LUT \textbf{451.7}, $f_{\max}$
-\textbf{25.14}\,MHz, winner agreement \textbf{15/15} (artifact
-\texttt{prospective\_v1\_score\_sensitivity\_initfix.json}).
+\textbf{PR16} prospective content holdout (\texttt{prospective\_v1}; \S\ref{sec:threats}) scores
+\textbf{45} primary MAE rows from frozen predictions (generated
+\texttt{prospective\_v1\_score.json}; measured\_eda vs.\ projected).
 
 \subsection{PILOT7 implementation seed variance}
 % evidence-label: measured
 \label{sec:seedvar}
-Fig.~\ref{fig:track-c-paired-seeds} and generated \texttt{table\_seed\_variance.tex} summarise PILOT7
-\texttt{pilot7\_clean\_v1} replications at seeds $\{7,13,29\}$ for
-$P\in\{8,16,32\}$ (measured\_eda nextpnr-timed).
-Resource columns are identical across seeds 13 and 29 for committed receipts; only
-$f_{\max}$ swings.
-Cross-family min/max spreads often exceed the gap between family means at a fixed
-$P$, so OOC fmax rankings are seed-fragile even when logic counts match.
+PILOT7 \texttt{pilot7\_clean\_v1} replications at seeds $\{7,13,29\}$ show identical resource
+columns but large $f_{\max}$ spreads (generated \texttt{table\_seed\_variance.tex}; measured\_eda).
 
 \input{sections/mechanism}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig3_paired_seed_timing.png}
-\caption{Implementation-seed timing (measured\_eda): (a)~matched PILOT7 $P{=}8$ BRAM vs LUTRAM ten-seed pairs;
-(b)~three-seed min/mean/max at $P{=}8$ (nextpnr-timed; not board-measured).}
-\label{fig:track-c-paired-seeds}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig4_prediction_errors.png}
-\caption{Holdout nextpnr-timed fmax MAE by storage family (measured\_eda observations vs.\ projected ridge or replay-verified T32 freeze).}
-\label{fig:track-c-pred-errors}
-\end{figure}
-
-\subsection{Ten-seed near-crossover replication}
-\label{sec:seed10}
-% evidence-label: measured_eda
-Five corners with family-mean $f_{\max}$ gaps smaller than seed swing were replicated across ten
-implementation seeds (measured\_eda; \texttt{results/seed\_replication\_table.md},
-\texttt{table\_seed10\_replication.tex}).
-Matched BRAM vs.\ LUTRAM pairs at PILOT7 $P{=}8$ and T16 $P{=}16$ (\S\ref{sec:paired-bram-lutram})
-provide family-matched timing replication on two widths.
 
 \section{Threats to validity}
 \label{sec:threats}
@@ -646,27 +517,18 @@ Banked T32 LOGIC at $P{=}8$ routes at nextpnr-timed \textbf{127.47}\,MHz (measur
 \textbf{External:} single Artix-7 package (SBG484).
 \textbf{Generalisation:} $\mathrm{DF}_{\max}$ minima and tournament regret attach to this checkpoint and device.
 
-\section{Related work}
-\label{sec:fccm-related}
-% evidence-label: published
 \input{../sections/fccm_related_work}
 
 \section{Conclusion}
 % evidence-label: projected
-Under one streaming MAC contract, immutable ternary weights trade BRAM headroom against
-seed-sensitive LUT/INIT timing on Artix-7; routed open-flow receipts with explicit protocol
-deviations bound mapper and ridge claims (\S\ref{sec:tournament}, \S\ref{sec:model}).
-T32 uses frozen-before-scoring replay-verified payloads; T2 width holdout is retrospective; PR16 is
-prospective (\S\ref{sec:prospective-v1}).
-Seed~7 T2 BRAM still minimises descriptive $\mathrm{DF}_{\max}$ at every swept $P$.
-
-\section*{Acknowledgment}
-\textcolor{red!70!black}{\textbf{[PROPOSAL---owner confirmation pending:]}}
-Generative AI tools assisted with software and manuscript drafting; authors reviewed outputs and
-retain responsibility for methodology, results, and conclusions.
+Immutable ternary weights under one streaming MAC contract trade BRAM headroom for
+seed-sensitive LUT/INIT timing on Artix-7; membership-bound receipts and tournament W/T/L tables
+bound mapper and ridge claims without throughput claims (\S\ref{sec:tournament}).
 
 \label{lastbodypage}% FCCM anon PDF body-page gate (tools/check_track_c_anon_pdf.sh)
-\bibliographystyle{IEEEtran}
-\bibliography{../refs}
+{\small\bibliographystyle{IEEEtran}\bibliography{../refs}}
+
+\section*{Acknowledgment}
+Generative AI tools assisted drafting; authors retain responsibility for methodology and results.
 
 \end{document}

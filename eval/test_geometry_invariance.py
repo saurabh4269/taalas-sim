@@ -25,15 +25,15 @@ def test_p8_init_s_seed7_identical_coordinates() -> None:
 def test_non_logic_invariance_seed7() -> None:
     doc = exhaustive_geometry_comparison(seeds=(7,))
     nl = doc["non_logic_inferred"]
-    assert nl["n"] >= 20
-    assert nl["exact_coordinate_matches"] == nl["n"]
+    assert nl["n"] == 20
+    assert nl["exact_coordinate_matches"] == 20
 
 
-def test_codex_non_logic_across_available_seeds() -> None:
+def test_codex_non_logic_24_across_available_seeds() -> None:
     doc = exhaustive_geometry_comparison()
     nl = doc["non_logic_inferred"]
-    assert nl["n"] >= 24
-    assert nl["exact_coordinate_matches"] == nl["n"]
+    assert nl["n"] == 24
+    assert nl["exact_coordinate_matches"] == 24
 
 
 def test_copy_baseline_mae_matches_codex_audit() -> None:

@@ -107,57 +107,6 @@ def workload_clusters_from_scored(
     return [buckets[k] for k in sorted(buckets)]
 
 
-def width_clusters_from_scored(
-    scored: Sequence[dict[str, Any]],
-    value_fn: Callable[[dict[str, Any]], float],
-) -> list[list[float]]:
-    """Cluster by read_parallelism_p (all seeds/families at a width move together)."""
-    from collections import defaultdict
-
-    buckets: dict[int, list[float]] = defaultdict(list)
-    for row in scored:
-        p = int(row.get("read_parallelism_p") or 0)
-        buckets[p].append(value_fn(row))
-    return [buckets[k] for k in sorted(buckets)]
-
-
-def dual_bootstrap_mae_with_width_cluster(
-    scored: Sequence[dict[str, Any]],
-    *,
-    seed: int = 0,
-) -> dict[str, Any]:
-    """Workload-cluster primary CIs plus width-cluster sensitivity (PR16 post-hoc)."""
-    dual = dual_bootstrap_mae(scored, seed=seed)
-    lut_w = width_clusters_from_scored(
-        scored, lambda r: float(r["abs_error"]["slice_lutx"])
-    )
-    fmax_w = width_clusters_from_scored(
-        scored, lambda r: float(r["abs_error"]["routed_fmax_mhz"])
-    )
-    dual["slice_lutx_mae"]["width_cluster_sensitivity"] = bootstrap_mean_ci_clustered(
-        lut_w,
-        seed=seed + 10,
-        method="bootstrap_percentile_mean_clustered_width",
-    )
-    dual["routed_fmax_mhz_mae"]["width_cluster_sensitivity"] = bootstrap_mean_ci_clustered(
-        fmax_w,
-        seed=seed + 11,
-        method="bootstrap_percentile_mean_clustered_width",
-    )
-    dual["estimand"] = {
-        "workload_cluster": (
-            "Resample (read_parallelism_p, implementation_seed) clusters with replacement; "
-            "each draw keeps all families at the selected workloads."
-        ),
-        "width_cluster_sensitivity": (
-            "Resample read_parallelism_p clusters with replacement; all seeds and families "
-            "at a selected width move together."
-        ),
-        "row_bootstrap": "IID resample of scored rows (secondary; ignores correlation).",
-    }
-    return dual
-
-
 def dual_bootstrap_mae(
     scored: Sequence[dict[str, Any]],
     *,

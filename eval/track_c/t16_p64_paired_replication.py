@@ -208,6 +208,51 @@ def build_report(seeds: Sequence[int] = ALL_SEEDS) -> dict[str, Any]:
     }
 
 
+def _fmt_mhz(x: float, decimals: int = 2) -> str:
+    return f"{x:.{decimals}f}"
+
+
+def p64_paired_replication_macros_tex(report: dict[str, Any]) -> str:
+    """LaTeX macros from committed paired-replication JSON (ADR-115)."""
+    s7 = report["seed7_reference"]
+    s = report["summary"]
+    w = report["wilcoxon_signed_rank"]
+    b = report["bootstrap_median_diff"]
+    n = int(report["n_paired"])
+    wins = int(s["init_s_wins"])
+    p_raw = float(w["p_value_two_sided"])
+    p_tex = f"{p_raw:.2f}" if p_raw >= 0.01 else f"{p_raw:.3f}"
+    diff7 = float(s7["diff_mhz"])
+    return (
+        "% auto-generated from t16_p64_init_s_bram_paired_seed10.json; evidence: measured_eda\n"
+        f"\\newcommand{{\\TrackCP64SeedSevenInitSMhz}}{{{_fmt_mhz(float(s7['init_s_mhz']), 1)}}}\n"
+        f"\\newcommand{{\\TrackCP64SeedSevenBramMHz}}{{{_fmt_mhz(float(s7['bram_mhz']), 1)}}}\n"
+        f"\\newcommand{{\\TrackCP64SeedSevenDiffMHz}}{{{diff7:+.1f}}}\n"
+        f"\\newcommand{{\\TrackCP64PairedMedianDiffMHz}}{{{_fmt_mhz(float(s['median_diff_init_s_minus_bram_mhz']))}}}\n"
+        f"\\newcommand{{\\TrackCP64InitSWins}}{{{wins}}}\n"
+        f"\\newcommand{{\\TrackCP64PairedN}}{{{n}}}\n"
+        f"\\newcommand{{\\TrackCP64WilcoxonP}}{{{p_tex}}}\n"
+        f"\\newcommand{{\\TrackCP64BootstrapCILowMHz}}{{{_fmt_mhz(float(b['ci_low_mhz']))}}}\n"
+        f"\\newcommand{{\\TrackCP64BootstrapCIHighMHz}}{{{_fmt_mhz(float(b['ci_high_mhz']))}}}\n"
+    )
+
+
+def write_p64_paired_replication_macros(
+    *,
+    out_dir: Path | None = None,
+    json_path: Path | None = None,
+) -> Path:
+    json_path = json_path or (ROOT / "results" / "t16_p64_init_s_bram_paired_seed10.json")
+    report = json.loads(json_path.read_text())
+    if report.get("missing_pairs"):
+        raise SystemExit(f"incomplete paired replication: {report['missing_pairs']}")
+    out = out_dir or (ROOT / "paper" / "track_c" / "generated")
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "p64_paired_replication_macros.tex"
+    path.write_text(p64_paired_replication_macros_tex(report))
+    return path
+
+
 def markdown_table(report: dict[str, Any]) -> str:
     lines = [
         "# T16 P=64 INIT-S vs BRAM — ten-seed paired replication (ADR-115)",

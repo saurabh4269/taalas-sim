@@ -356,6 +356,9 @@ def run_all(
     (out_dir / "t16_p16_paired_replication.md").write_text(t16_paired_md(paired_t16))
     pilot7_paired = build_paired_report()
     write_generated_json(out_dir / "pilot7_p8_paired_replication.json", pilot7_paired)
+    from eval.track_c.t16_p64_paired_replication import write_p64_paired_replication_macros
+
+    p64_macro_path = write_p64_paired_replication_macros(out_dir=out_dir)
 
     supplemental_paths = write_supplemental_tables(
         out_dir=out_dir,
