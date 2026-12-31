@@ -885,6 +885,18 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-12-31 — Codex review 2026-12-31c analysis fixes (ADR-123)
+
+Cloud agent on `cursor/codex-review-analysis-fixes-f643`: archived [reviews/codex_fullreview_2026-12-31.md](reviews/codex_fullreview_2026-12-31.md); regenerated datapath sidecar (**442**/**79**); T16 all-seed INIT-fix sensitivity **61** rows; tournament population accounting + matched-seed complete-grid intersection + remaining-capacity reservation POST-HOC; size-descriptor normalization fix; functional-equivalence from pytest; production CV preprocessing sensitivity; headline-claim manifest/lint. **Simulated:** `eval/test_datapath_reeval_census.py`, `eval/test_size_descriptor_sensitivity.py`, `eval/test_track_c.py` (22). Sealed/preregistered bytes untouched.
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
+
+## 2026-12-31 — PR **#138** headline-claim artifacts for paper CI
+
+Committed `paper/track_c/generated/headline_claims.json` and `macros_headline_claims.tex` (gitignore whitelists) so `make lint-paper` passes without a full `track-c-pipeline` on the paper workflow runner.
+
+## 2026-12-31 — PR **#138** functional-equiv TeX `not_run` escapes
+
+`eval/functional_equivalence_coverage.py` escapes `postsynth_sim` / `formal_equivalence` cells (`not_run` underscores broke anon `pdflatex`; **L-152**).

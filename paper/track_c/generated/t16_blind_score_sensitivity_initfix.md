@@ -4,15 +4,15 @@
 
 ## Historical (unchanged rule)
 
-- Scored rows: **43**
-- Pooled LUT MAE: **974.8798806853068**
-- Pooled fmax MAE (MHz): **32.10707004353316**
+- Scored rows: **61**
+- Pooled LUT MAE: **872.5720141952607**
+- Pooled fmax MAE (MHz): **26.184610939913792**
 
 ## Sensitivity (corrected INIT gates)
 
-- Scored rows: **43**
-- Pooled LUT MAE: **974.8798806853068** (95% clustered CI [725.4663276343024, 1156.5448351802386])
-- Pooled fmax MAE (MHz): **32.10707004353316** (95% clustered CI [22.98157408862392, 40.491623548612274])
+- Scored rows: **61**
+- Pooled LUT MAE: **872.5720141952607** (95% clustered CI [682.0220575796432, 1028.5900596800457])
+- Pooled fmax MAE (MHz): **26.184610939913792** (95% clustered CI [18.441231059946116, 33.68543883615845])
 
 ## T16 calibration-fit INIT audit (multi_image pool)
 

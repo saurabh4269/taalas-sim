@@ -473,11 +473,32 @@ def fit_production_model(
     *,
     pool: str = "multi_image",
 ) -> tuple[TrackCPredictiveModel, dict[str, Any]]:
-    """Historical production predictor (global inner-CV standardization)."""
+    """Historical production predictor (global inner-CV standardization).
+
+    Frozen bundles and replay gates depend on this path. New training should prefer
+  ``fit_production_model_standard`` (fold-local inner-CV).
+    """
     chosen, report = select_calibration_features(receipts, pool=pool, preprocessing="global")
     model = fit_predictive_model(receipts, pool=pool, feature_names=chosen)
     report["selected_feature_count"] = len(chosen)
     report["model_role"] = "historical_production"
+    return model, report
+
+
+def fit_production_model_standard(
+    receipts: Sequence[dict[str, Any]],
+    *,
+    pool: str = "multi_image",
+) -> tuple[TrackCPredictiveModel, dict[str, Any]]:
+    """Fold-local inner grouped-CV (standard for future training; projected)."""
+    chosen, report = select_calibration_features(
+        receipts, pool=pool, preprocessing="fold_local"
+    )
+    model = fit_predictive_model(
+        receipts, pool=pool, feature_names=chosen, preprocessing="fold_local"
+    )
+    report["selected_feature_count"] = len(chosen)
+    report["model_role"] = "production_standard_foldlocal_cv"
     return model, report
 
 

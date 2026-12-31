@@ -66,9 +66,9 @@
     },
     "t16_holdout_init": {
       "cohort": "t16_holdout",
-      "init_receipt_count": 10,
-      "stored_datapath_gate_ok_false": 10,
-      "corrected_datapath_gate_ok_true": 10,
+      "init_receipt_count": 19,
+      "stored_datapath_gate_ok_false": 19,
+      "corrected_datapath_gate_ok_true": 19,
       "rows": [
         {
           "path": "/agent/repos/taalas-sim/results/p_storage_P16_init_p_s7_t16_clean_v1.json",
@@ -127,6 +127,87 @@
         {
           "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_p_s7_t16_clean_v1.json",
           "storage_style": "init_p",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s11_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s13_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s17_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s1_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s23_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s29_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s2_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s3_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s5_t16_clean_v1.json",
+          "storage_style": "init_s",
           "read_parallelism_p": 64,
           "partition": "holdout_size",
           "stored_datapath_gate_ok": false,

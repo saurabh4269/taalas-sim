@@ -515,7 +515,8 @@ def test_tournament_freeze_and_regret() -> None:
 
         rep = run_tournament(results_dir=results, out_dir=out, replication_receipts=[])
         assert rep["status"] == "scored"
-        assert rep["independent_workload_count"] >= 1
+        acct = rep.get("population_receipt_accounting") or {}
+        assert acct.get("PRIMARY", {}).get("workload_count", 0) >= 1
         assert (out / "tournament_report.json").is_file()
         assert (out / "tournament_predictions_t32_sealed.json").is_file()
 

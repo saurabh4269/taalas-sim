@@ -11,10 +11,10 @@ from typing import Any, Sequence
 import numpy as np
 
 from eval.track_c.analysis import (
-    load_blind_pool,
     load_multi_image_calibration_pool,
-    load_t32_holdout_pool,
+    load_t2_preregistered_blind_pool,
 )
+from eval.track_c.evaluation_membership import load_membership_docs
 from eval.track_c.model import (
     RESOURCE_COORDS,
     _pick_lambda_grouped_cv,
@@ -69,7 +69,7 @@ def _mae_on_rows(
 
     def predict_row(rec: dict[str, Any]) -> np.ndarray:
         x = structural_feature_vector(rec, feature_names=chosen).reshape(1, -1)
-        xz_row, _, _ = _standardize(x)
+        xz_row = (x - mu) / sigma
         out = np.zeros(len(RESOURCE_COORDS))
         for c, coef in enumerate(coefs):
             out[c] = _ridge_predict(xz_row, coef)[0] * y_sigma[c] + y_mu[c]
@@ -93,8 +93,8 @@ def _mae_on_rows(
 
 def build_size_descriptor_sensitivity_report() -> dict[str, Any]:
     cal = load_multi_image_calibration_pool()
-    t2_blind = load_blind_pool()
-    t32 = load_t32_holdout_pool()
+    t2_blind = load_t2_preregistered_blind_pool()
+    t32 = load_membership_docs("t32_holdout")
     t2_only_cal = [r for r in cal if str(r.get("image_id")) == "T2"]
 
     log2_m = _mae_on_rows(cal, t2_blind + t32, size_feature="log2_n_trits")

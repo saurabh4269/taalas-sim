@@ -127,6 +127,44 @@ def lint_file(path: Path) -> list[str]:
     return errors
 
 
+def lint_headline_claim_manifest() -> list[str]:
+    """Every committed headline claim must resolve to a generated macro value."""
+    errors: list[str] = []
+    manifest_path = ROOT / "paper" / "track_c" / "generated" / "headline_claims.json"
+    tex_path = ROOT / "paper" / "track_c" / "generated" / "macros_headline_claims.tex"
+    if not manifest_path.is_file() or not tex_path.is_file():
+        return [
+            f"{manifest_path}: missing (run make track-c-pipeline / headline_claims.py)"
+        ]
+    doc = json.loads(manifest_path.read_text())
+    tex = tex_path.read_text()
+    macro_claim_ids = {
+        "production_calibration_rows",
+        "t16_all_seed_row_count",
+        "t16_all_seed_lut_mae",
+        "t16_all_seed_fmax_mae",
+        "tournament_scorer_receipts",
+        "tournament_primary_workloads",
+        "geometry_nonlogic_matches",
+        "negative_bram_predictions",
+    }
+    for claim in doc.get("claims") or []:
+        cid = claim.get("id")
+        value = claim.get("value")
+        if value is None:
+            errors.append(f"claim {cid}: unresolved value ({claim.get('source')})")
+            continue
+        if cid not in macro_claim_ids:
+            continue
+        if isinstance(value, float):
+            needle = f"{value:.2f}"
+            if needle not in tex and str(int(value)) not in tex:
+                errors.append(f"claim {cid}: macro file missing formatted value {value}")
+        elif str(value) not in tex:
+            errors.append(f"claim {cid}: macro file missing value {value}")
+    return errors
+
+
 def lint_track_c_manifest_alignment() -> list[str]:
     """Cross-check headline Track C counts and denominators against canonical manifest."""
     errors: list[str] = []
@@ -186,6 +224,7 @@ def main() -> int:
     for path in paths:
         all_err.extend(lint_file(path))
     all_err.extend(lint_track_c_manifest_alignment())
+    all_err.extend(lint_headline_claim_manifest())
     if all_err:
         print("paper number lint failed:", file=sys.stderr)
         for e in all_err:

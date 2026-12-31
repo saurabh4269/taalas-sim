@@ -123,6 +123,25 @@ def scenario_df_max(
         ffx / DEVICE_FF,
     )
 
+
+def scenario_df_max_remaining_capacity(
+    lutx: float,
+    ramb_eq: float,
+    ffx: float,
+    *,
+    bram_preconsumed_fraction: float,
+) -> float:
+    """POST-HOC sensitivity: BRAM denominator is remaining pool B/[365(1-r)]."""
+    remaining = max((1.0 - bram_preconsumed_fraction) * DEVICE_RAMB36, 1e-9)
+    return max(
+        lutx / DEVICE_LUT_POSITIONS,
+        ramb_eq / remaining,
+        ffx / DEVICE_FF,
+    )
+
+
+ReservationDfMode = Literal["additive_preconsume", "remaining_capacity_denominator"]
+
 PolicyFn = Callable[
     [str, int, int, dict[tuple[str, int, str], dict[str, Any]], dict[str, Any]],
     tuple[str | None, str, dict[str, Any]],
@@ -358,17 +377,39 @@ def measured_row(receipt: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _workload_complete_seed_grid(
+    buckets: dict[tuple[str, int, str], list[dict[str, Any]]],
+    image: str,
+    p: int,
+) -> frozenset[int]:
+    """Seeds 7/13/29 where every SELECT family has a receipt for (image, P)."""
+    complete: set[int] = set()
+    for seed in TOURNAMENT_MATCHED_SEEDS:
+        if all(
+            any(
+                int((r.get("seed") or {}).get("implementation") or 0) == seed
+                for r in buckets.get((image, p, fam), [])
+            )
+            for fam in SELECT_FAMILIES
+        ):
+            complete.add(seed)
+    return frozenset(complete)
+
+
 def aggregate_measured_by_family(
     receipts: Sequence[dict[str, Any]],
     *,
     primary_implementation_seed: int | None = 7,
     matched_seeds_sensitivity: bool = False,
     matched_seeds_only: bool | None = None,
+    matched_seeds_require_complete_grid: bool = True,
 ) -> dict[tuple[str, int, str], dict[str, Any]]:
     """One row per (image, P, family).
 
     Primary tournament (default): implementation seed 7 for every image/family.
-    ``matched_seeds_sensitivity=True``: conservative min fmax across seeds 7/13/29 (T2/T16/T32).
+    ``matched_seeds_sensitivity=True``: min fmax across seeds in the per-workload
+    intersection of {7,13,29} where every family has a receipt (when
+    ``matched_seeds_require_complete_grid``).
     """
     if matched_seeds_only is not None and not matched_seeds_sensitivity:
         matched_seeds_sensitivity = bool(matched_seeds_only) and primary_implementation_seed is None
@@ -392,8 +433,24 @@ def aggregate_measured_by_family(
             continue
         buckets[(image, p, style)].append(rec)
 
+    workload_seeds: dict[tuple[str, int], frozenset[int]] = {}
+    if matched_seeds_sensitivity and matched_seeds_require_complete_grid:
+        workloads_seen = {(image, p) for (image, p, _fam) in buckets}
+        for image, p in workloads_seen:
+            workload_seeds[(image, p)] = _workload_complete_seed_grid(buckets, image, p)
+
     out: dict[tuple[str, int, str], dict[str, Any]] = {}
     for key, group in buckets.items():
+        image, p, _style = key
+        if matched_seeds_sensitivity and matched_seeds_require_complete_grid:
+            allowed = workload_seeds.get((image, p), frozenset())
+            group = [
+                r
+                for r in group
+                if int((r.get("seed") or {}).get("implementation") or 0) in allowed
+            ]
+            if not group:
+                continue
         rows = [measured_row(r) for r in group]
         fmaxs = [r["routed_fmax_mhz"] for r in rows if r["routed_fmax_mhz"]]
         lutx = statistics.fmean([r["slice_lutx"] for r in rows])
@@ -453,11 +510,15 @@ def measured_feasible(row: dict[str, Any], *, target_mhz: float) -> bool:
     return fmax >= target_mhz
 
 
+def measured_bram_budget_feasible(row: dict[str, Any], scenario: TournamentScenario) -> bool:
+    budget = bram_weight_budget_equiv(scenario.bram_preconsumed_fraction)
+    return float(row.get("ramb36_equiv") or 0) <= budget + 1e-6
+
+
 def measured_feasible_scenario(row: dict[str, Any], scenario: TournamentScenario) -> bool:
     if not measured_feasible(row, target_mhz=scenario.target_mhz):
         return False
-    budget = bram_weight_budget_equiv(scenario.bram_preconsumed_fraction)
-    return float(row.get("ramb36_equiv") or 0) <= budget + 1e-6
+    return measured_bram_budget_feasible(row, scenario)
 
 
 def predicted_feasible_scenario(
@@ -478,18 +539,36 @@ def predicted_feasible_scenario(
     return float(row.get("ramb36_equiv") or 0) <= budget + 1e-6
 
 
-def df_max_for_scenario(row: dict[str, Any], scenario: TournamentScenario) -> float:
-    return scenario_df_max(
-        float(row.get("slice_lutx") or 0),
-        float(row.get("ramb36_equiv") or 0),
-        float(row.get("slice_ffx") or 0),
-        bram_preconsumed_fraction=scenario.bram_preconsumed_fraction,
-    )
+def df_max_for_scenario(
+    row: dict[str, Any],
+    scenario: TournamentScenario,
+    *,
+    reservation_df_mode: ReservationDfMode = "additive_preconsume",
+) -> float:
+    lutx = float(row.get("slice_lutx") or 0)
+    ramb = float(row.get("ramb36_equiv") or 0)
+    ffx = float(row.get("slice_ffx") or 0)
+    frac = scenario.bram_preconsumed_fraction
+    if reservation_df_mode == "remaining_capacity_denominator":
+        return scenario_df_max_remaining_capacity(lutx, ramb, ffx, bram_preconsumed_fraction=frac)
+    return scenario_df_max(lutx, ramb, ffx, bram_preconsumed_fraction=frac)
+
+
+def _policy_df_max(row: dict[str, Any], ctx: dict[str, Any]) -> float:
+    scenario: TournamentScenario = ctx["scenario"]
+    mode: ReservationDfMode = ctx.get("reservation_df_mode", "additive_preconsume")
+    return df_max_for_scenario(row, scenario, reservation_df_mode=mode)
 
 
 def _tie_pick(candidates: list[tuple[str, float]]) -> str:
     candidates.sort(key=lambda t: (t[1], SELECT_FAMILIES.index(t[0])))
     return candidates[0][0]
+
+
+MAPPER_TIE_BREAK_RULE = (
+    "lowest DF_max (or wasted-bits / structural objective), then FAMILY_ORDER index "
+    f"{list(SELECT_FAMILIES)}; not lower BRAM then lower LUTX"
+)
 
 
 def policy_always(storage_style: str) -> PolicyFn:
@@ -554,14 +633,14 @@ def policy_uncalibrated_structural(
         prow = frozen.get((image, p, fam))
         if prow and not predicted_feasible_scenario(prow, scenario, seed_swing_mhz=swing):
             continue
-        pool.append((fam, df_max_for_scenario(srow, scenario)))
+        pool.append((fam, _policy_df_max(srow, ctx)))
     if not pool:
         pool = [
             (
                 fam,
-                df_max_for_scenario(
+                _policy_df_max(
                     structural_resource_row(image, p, fam, macro_trits=n_trits),
-                    scenario,
+                    ctx,
                 ),
             )
             for fam in SELECT_FAMILIES
@@ -589,11 +668,11 @@ def policy_mapper_calibrated(
         if not row:
             continue
         if predicted_feasible_scenario(row, scenario, seed_swing_mhz=swing):
-            feasible.append((fam, df_max_for_scenario(row, scenario)))
+            feasible.append((fam, _policy_df_max(row, ctx)))
     pool = feasible
     if not pool:
         pool = [
-            (fam, df_max_for_scenario(mapper_frozen[(image, p, fam)], scenario))
+            (fam, _policy_df_max(mapper_frozen[(image, p, fam)], ctx))
             for fam in SELECT_FAMILIES
             if (image, p, fam) in mapper_frozen
         ]
@@ -699,6 +778,16 @@ def frozen_map_clamp_nonneg_bram(
     return out
 
 
+def count_negative_bram_predictions(
+    frozen_map: dict[tuple[str, int, str], dict[str, Any]],
+) -> int:
+    return sum(
+        1
+        for row in frozen_map.values()
+        if float(row.get("ramb36_equiv") or 0) < -1e-12
+    )
+
+
 def _negative_bram_prediction_examples(
     frozen_map: dict[tuple[str, int, str], dict[str, Any]],
     *,
@@ -720,6 +809,92 @@ def _negative_bram_prediction_examples(
         if len(rows) >= limit:
             break
     return rows
+
+
+def _count_scorer_receipts(
+    receipts: Sequence[dict[str, Any]],
+    *,
+    implementation_seed: int | None,
+    matched_intersection: bool = False,
+) -> int:
+    filtered = [
+        r
+        for r in receipts
+        if str(r.get("storage_style") or "").lower() in SELECT_FAMILIES
+    ]
+    if implementation_seed is not None:
+        return sum(
+            1
+            for r in filtered
+            if int((r.get("seed") or {}).get("implementation") or 0) == implementation_seed
+        )
+    if matched_intersection:
+        measured = aggregate_measured_by_family(
+            receipts,
+            matched_seeds_sensitivity=True,
+            primary_implementation_seed=None,
+        )
+        return sum(
+            int(row.get("n_receipts") or 0) for row in measured.values()
+        )
+    return len(filtered)
+
+
+def build_population_receipt_accounting(
+    *,
+    scorer_receipts: Sequence[dict[str, Any]],
+    primary_workloads: dict[str, dict[str, Any]],
+    retrospective_workloads: dict[str, dict[str, Any]],
+    population_scenarios: dict[str, dict[str, dict[str, Any]]],
+) -> dict[str, Any]:
+    loaded = len(scorer_receipts)
+    primary_used = _count_scorer_receipts(scorer_receipts, implementation_seed=7)
+    matched_used = _count_scorer_receipts(
+        scorer_receipts, implementation_seed=None, matched_intersection=True
+    )
+
+    def _scenario_oracle_counts(pop_name: str) -> dict[str, int]:
+        scenarios = population_scenarios.get(pop_name) or {}
+        return {
+            sid: int((doc or {}).get("n_evaluable_oracle") or 0)
+            for sid, doc in scenarios.items()
+        }
+
+    return {
+        POPULATION_PRIMARY: {
+            "label": "fit_disjoint_primary_seed_7",
+            "loaded_receipt_count": loaded,
+            "used_receipt_count": primary_used,
+            "workload_count": len(primary_workloads),
+            "implementation_seed_policy": 7,
+            "feasible_oracle_count_by_scenario": _scenario_oracle_counts(POPULATION_PRIMARY),
+        },
+        POPULATION_RETROSPECTIVE: {
+            "label": "retrospective_primary_seed_7",
+            "loaded_receipt_count": loaded,
+            "used_receipt_count": primary_used,
+            "workload_count": len(retrospective_workloads),
+            "implementation_seed_policy": 7,
+            "feasible_oracle_count_by_scenario": _scenario_oracle_counts(
+                POPULATION_RETROSPECTIVE
+            ),
+        },
+        "matched_seed_intersection_sensitivity": {
+            "label": "post_hoc_conservative_min_fmax",
+            "loaded_receipt_count": loaded,
+            "used_receipt_count": matched_used,
+            "implementation_seeds": sorted(TOURNAMENT_MATCHED_SEEDS),
+            "require_complete_family_grid_per_workload": True,
+            "feasible_oracle_count_baseline_scenario": int(
+                (
+                    population_scenarios.get(POPULATION_RETROSPECTIVE, {})
+                    .get("target_100mhz_bram_pre_0pct", {})
+                    .get("n_evaluable_oracle")
+                )
+                or 0
+            ),
+        },
+    }
 
 
 def _mapper_vs_comparator(
@@ -843,15 +1018,20 @@ def score_tournament_scenario(
     swing_by_p: dict[int, float],
     holdout_nonempty: bool,
     mapper_frozen_map: dict[tuple[str, int, str], dict[str, Any]] | None = None,
+    reservation_df_mode: ReservationDfMode = "additive_preconsume",
 ) -> dict[str, Any]:
     workload_decisions: list[dict[str, Any]] = []
     ctx: dict[str, Any] = {
         "scenario": scenario,
         "target_mhz": scenario.target_mhz,
         "seed_swing_by_p": swing_by_p,
+        "reservation_df_mode": reservation_df_mode,
     }
     if mapper_frozen_map is not None:
         ctx["mapper_frozen_map"] = mapper_frozen_map
+
+    def _df(row: dict[str, Any]) -> float:
+        return df_max_for_scenario(row, scenario, reservation_df_mode=reservation_df_mode)
 
     for wk, meta in sorted(workloads.items()):
         image = str(meta["image_id"])
@@ -864,7 +1044,7 @@ def score_tournament_scenario(
             if not mrow:
                 continue
             if measured_feasible_scenario(mrow, scenario):
-                oracle_pool.append((fam, df_max_for_scenario(mrow, scenario)))
+                oracle_pool.append((fam, _df(mrow)))
         oracle_family = _tie_pick(oracle_pool) if oracle_pool else None
         oracle_df = min((df for _f, df in oracle_pool), default=None)
 
@@ -886,13 +1066,19 @@ def score_tournament_scenario(
             mrow = measured.get((image, p, choice)) if choice else None
             pred_row = frozen_map.get((image, p, choice)) if choice else None
             swing = float(swing_by_p.get(p, 0.0))
-            meas_feas = measured_feasible_scenario(mrow, scenario) if mrow else False
+            meas_clock = (
+                measured_feasible(mrow, target_mhz=scenario.target_mhz) if mrow else False
+            )
+            meas_resource = (
+                measured_bram_budget_feasible(mrow, scenario) if mrow else False
+            )
+            meas_feas = meas_clock and meas_resource
             pred_feas = (
                 predicted_feasible_scenario(pred_row, scenario, seed_swing_mhz=swing)
                 if pred_row
                 else None
             )
-            chosen_df = df_max_for_scenario(mrow, scenario) if mrow else None
+            chosen_df = _df(mrow) if mrow else None
             reg = (
                 _regret(chosen_df, oracle_df)
                 if (mrow and oracle_df is not None and meas_feas and chosen_df is not None)
@@ -915,6 +1101,8 @@ def score_tournament_scenario(
                 "choice_label": label,
                 "measured_df_max": chosen_df,
                 "measured_feasible": meas_feas,
+                "measured_clock_feasible": meas_clock,
+                "measured_resource_feasible": meas_resource,
                 "predicted_feasible": pred_feas,
                 "false_feasible": false_feasible,
                 "abstained": abstained,
@@ -1142,9 +1330,15 @@ def run_tournament(
     scenario_results = population_scenarios[POPULATION_RETROSPECTIVE]
 
     clipped_frozen = frozen_map_clamp_nonneg_bram(frozen_map)
+    neg_bram_count = count_negative_bram_predictions(frozen_map)
+    neg_bram_total = len(
+        [k for k in frozen_map if str(k[2]) in SELECT_FAMILIES]
+    )
     physical_sensitivity: dict[str, Any] = {
         "label": "post_hoc_mapper_nonneg_bram_clamp",
         "touches_committed_freeze": False,
+        "negative_bram_prediction_count": neg_bram_count,
+        "negative_bram_prediction_denominator": neg_bram_total,
         "negative_bram_examples": _negative_bram_prediction_examples(frozen_map),
         "populations": {},
     }
@@ -1186,6 +1380,45 @@ def run_tournament(
             }
         physical_sensitivity["populations"][pop_name] = pop_sens
 
+    remaining_capacity_sensitivity: dict[str, Any] = {
+        "label": "post_hoc_remaining_capacity_denominator",
+        "formula": "df_bram = ramb36_equiv / (365 * (1 - r)); historical uses additive preconsume",
+        "touches_committed_freeze": False,
+        "populations": {},
+    }
+    for pop_name, wl in population_workloads.items():
+        pop_rem: dict[str, Any] = {}
+        for scenario in tournament_scenarios():
+            sid = scenario.scenario_id
+            baseline_doc = population_scenarios[pop_name][sid]
+            rem_doc = score_tournament_scenario(
+                workloads=wl,
+                measured=measured,
+                frozen_map=frozen_map,
+                scenario=scenario,
+                swing_by_p=swing_by_p,
+                holdout_nonempty=bool(holdout),
+                reservation_df_mode="remaining_capacity_denominator",
+            )
+            bram_cmp = (baseline_doc.get("comparators") or {}).get("always_bram") or {}
+            rem_cmp = (rem_doc.get("comparators") or {}).get("always_bram") or {}
+            pop_rem[sid] = {
+                "additive_mapper_vs_always_bram": bram_cmp.get("mapper_vs"),
+                "remaining_capacity_mapper_vs_always_bram": rem_cmp.get("mapper_vs"),
+                "mapper_ties_additive": (bram_cmp.get("mapper_vs") or {}).get("ties"),
+                "mapper_ties_remaining_capacity": (rem_cmp.get("mapper_vs") or {}).get(
+                    "ties"
+                ),
+            }
+        remaining_capacity_sensitivity["populations"][pop_name] = pop_rem
+
+    population_receipt_accounting = build_population_receipt_accounting(
+        scorer_receipts=holdout,
+        primary_workloads=population_workloads[POPULATION_PRIMARY],
+        retrospective_workloads=workloads,
+        population_scenarios=population_scenarios,
+    )
+
     baseline = baseline_scenario()
     baseline_doc = scenario_results[baseline.scenario_id]
     primary_workloads = population_workloads[POPULATION_PRIMARY]
@@ -1215,7 +1448,7 @@ def run_tournament(
         "primary_workload_group_count": len(primary_workloads),
         "retrospective_workload_group_count": len(workloads),
         "overlapping_fit_workload_group_count": len(workloads) - len(primary_workloads),
-        "independent_workload_count": len(primary_workloads),
+        "population_receipt_accounting": population_receipt_accounting,
         "holdout_families": list(SELECT_FAMILIES),
         "populations": {
             POPULATION_PRIMARY: {
@@ -1234,6 +1467,7 @@ def run_tournament(
         "scenarios": scenario_results,
         "matched_seed_sensitivity": {
             "baseline_scenario_id": baseline.scenario_id,
+            "complete_grid_intersection": True,
             "policy_summary": (
                 score_tournament_scenario(
                     workloads=workloads,
@@ -1254,6 +1488,8 @@ def run_tournament(
         ],
         "workloads": baseline_doc["workloads"],
         "physical_clamp_sensitivity": physical_sensitivity,
+        "remaining_capacity_reservation_sensitivity": remaining_capacity_sensitivity,
+        "mapper_tie_break_rule": MAPPER_TIE_BREAK_RULE,
         "reservation_objective_note": (
             "Modeled BRAM preconsume adds reserved block RAM to each candidate's consumed "
             "BRAM before device-fraction max; zero-BRAM families can tie on measured DF_max. "
@@ -1268,6 +1504,7 @@ def run_tournament(
             "t16_calibration_widths_in_fit": [8, 32, 64],
             "bram_preconsume_modeled": True,
             "matched_implementation_seeds": sorted(TOURNAMENT_MATCHED_SEEDS),
+            "mapper_tie_break_rule": MAPPER_TIE_BREAK_RULE,
             "bounded_loss_denominator": "workloads with feasible oracle; abstentions/missing/infeasible count as loss 1.0",
             "baseline": baseline_doc["honesty"],
             "per_scenario_mapper_beats": {
@@ -1467,7 +1704,7 @@ def _write_tournament_population_summary(report: dict[str, Any], out_dir: Path) 
     pri_n = report.get("primary_workload_group_count")
     retro_n = report.get("retrospective_workload_group_count")
     overlap = report.get("overlapping_fit_workload_group_count")
-    indep = report.get("independent_workload_count")
+    acct = (report.get("population_receipt_accounting") or {}).get(POPULATION_PRIMARY) or {}
     note = report.get("reservation_objective_note") or ""
     retro_pop = (report.get("populations") or {}).get(POPULATION_RETROSPECTIVE, {})
     res_lines: list[str] = []
@@ -1490,7 +1727,8 @@ def _write_tournament_population_summary(report: dict[str, Any], out_dir: Path) 
         "\\begin{tabular}{@{}p{0.92\\linewidth}@{}}",
         "\\toprule",
         f"PRIMARY ($n={pri_n}$ fit-disjoint): T2 $P\\in\\{{4,16\\}}$, T16 $P\\in\\{{4,16\\}}$, "
-        f"T32 all five widths; `independent\\_workload\\_count`={indep}. \\\\",
+        f"T32 all five widths; loaded receipts {acct.get('loaded_receipt_count', '---')}, "
+        f"seed-7 rows used {acct.get('used_receipt_count', '---')}. \\\\",
         f"RETROSPECTIVE ($n={retro_n}$, overlap {overlap} T16 $P\\in\\{{8,32,64\\}}$ in fit). \\\\",
         f"{note} \\\\",
         *res_lines,
@@ -1545,6 +1783,9 @@ def _write_tournament_physical_clamp_table(report: dict[str, Any], out_dir: Path
         "\\toprule",
         "Ridge sometimes predicts negative BRAM equivalents on non-BRAM families; ranking "
         "uses projected coordinates before measured scoring. \\\\",
+        f"Negative-BRAM prediction count: {sens.get('negative_bram_prediction_count', '---')}/"
+        f"{sens.get('negative_bram_prediction_denominator', '---')} (post-hoc projected). \\\\",
+        f"Mapper tie-break: {report.get('mapper_tie_break_rule', 'unverified')}. \\\\",
     ]
     if ex:
         samp = ex[0]
