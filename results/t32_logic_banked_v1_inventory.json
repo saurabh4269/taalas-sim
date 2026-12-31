@@ -1,19 +1,35 @@
 {
   "by_seed": {
-    "7": 1
+    "7": 5,
+    "13": 5,
+    "29": 5
   },
   "implementation_attempt": "t32_logic_banked_v1",
   "logic_inferred_datapath_status": {
-    "unknown": 1
+    "unknown": 15
   },
   "logic_ramb36_yosys_histogram": {
-    "0": 1
+    "0": 15
   },
   "note": "Post-hoc cohort only \u2014 not sealed t32_clean_v1 and not T32 freeze tournament scoring.",
-  "receipt_count": 1,
+  "receipt_count": 15,
   "receipt_paths": [
+    "results/p_storage_P16_logic_inferred_s13_t32_logic_banked_v1.json",
+    "results/p_storage_P16_logic_inferred_s29_t32_logic_banked_v1.json",
+    "results/p_storage_P16_logic_inferred_s7_t32_logic_banked_v1.json",
+    "results/p_storage_P32_logic_inferred_s13_t32_logic_banked_v1.json",
+    "results/p_storage_P32_logic_inferred_s29_t32_logic_banked_v1.json",
+    "results/p_storage_P32_logic_inferred_s7_t32_logic_banked_v1.json",
+    "results/p_storage_P4_logic_inferred_s13_t32_logic_banked_v1.json",
+    "results/p_storage_P4_logic_inferred_s29_t32_logic_banked_v1.json",
+    "results/p_storage_P4_logic_inferred_s7_t32_logic_banked_v1.json",
+    "results/p_storage_P64_logic_inferred_s13_t32_logic_banked_v1.json",
+    "results/p_storage_P64_logic_inferred_s29_t32_logic_banked_v1.json",
+    "results/p_storage_P64_logic_inferred_s7_t32_logic_banked_v1.json",
+    "results/p_storage_P8_logic_inferred_s13_t32_logic_banked_v1.json",
+    "results/p_storage_P8_logic_inferred_s29_t32_logic_banked_v1.json",
     "results/p_storage_P8_logic_inferred_s7_t32_logic_banked_v1.json"
   ],
-  "routed_count": 1,
-  "target_corners": 90
+  "routed_count": 6,
+  "target_corners": 15
 }

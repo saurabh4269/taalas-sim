@@ -687,7 +687,11 @@ Strict **#118** gate restored (no **#114** relaxation). **Measured_ci (parallel 
 
 ## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
 
-Merged `main` at **`ef4f6d2`**; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
+Merged `main` at **`4db18d9`** into PR **#113**; union docs with **ADR-110** v1 receipts. Prior mechanism merge (**ADR-107**, **#105**): storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate unchanged on receipt PRs. **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
+
+## 2026-12-30 — T32 banked LOGIC receipts (`t32_logic_banked_v1`, ADR-110)
+
+Cloud agent on `cursor/t32-banked-logic-receipts-678b`: scoped post-hoc cohort to **15** LOGIC corners (banked emitter alters only `logic_inferred`); aborted mistaken six-family grid. **Measured_eda (openXC7, cloud VM):** **6/15** routed+`timing_met` at **P∈{4,8}** (all seeds); **9/15** honest `datapath_pruned` at **P∈{16,32,64}** (case-ROM path still infers **RAMB36**, L-151). Routed banked LOGIC $f_{\max}$ **106.71–127.47** MHz; LUT **743–5769** vs sealed monolithic LOGIC (**0/15** routed). Receipts `results/p_storage_P{4,8,16,32,64}_logic_inferred_s{7,13,29}_t32_logic_banked_v1.json`; `results/t32_logic_banked_v1_cohort_report.json`. Tool wall/RSS **unverified**.
 
 ## 2026-12-30 — T16 P=16 matched BRAM vs LUTRAM ten-seed replication (ADR-108)
 
@@ -730,6 +734,13 @@ Merged `origin/main` (**5db1ce0**, **#119** seed **7** receipts) into `cursor/pr
 
 Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
 
+## 2026-12-31 — PR **#113** merge `main` **41811b1** (ADR-116 replay contract)
+
+Merged `origin/main` (**41811b1**, PR **#117** T32 freeze replay container gate). Union `docs/status.md`; no change to v1 **6/15** LOGIC receipts (**ADR-110**).
+
+## 2026-12-31 — PR **#113** merge `main` **8cb89f0** (ADR-117 prospective_v1 score)
+
+Merged `origin/main` (**8cb89f0**, PR **#121**). Union `docs/decisions.md` (**ADR-110** + **ADR-117**); v1 receipts unchanged.
 - 2026-12-31: `fpga/cloud_nexys_full_flow.sh` invoked bash scripts (`set -o pipefail`) with `sh`, which fails under dash on Ubuntu (Azure full-chip run, flow rc=2). Now invoked with `bash`.
 ## 2026-12-30 — Track C related-work additions (Codex full review)
 
