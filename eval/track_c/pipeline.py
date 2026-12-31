@@ -75,6 +75,7 @@ from eval.track_c.seed_replication_report import build_report, default_seed10_co
 from eval.track_c.tables import write_matched_seed_tables, write_supplemental_tables, write_tables
 from eval.track_c.logic_exclusion_sensitivity import write_logic_exclusion_bundle
 from eval.track_c.geometry_invariance import write_geometry_bundle
+from tools.netlist_topology_compare import emit_topology_artifacts
 from eval.track_c.tournament import run_tournament
 from eval.functional_equivalence_coverage import write_bundle as write_func_equiv_bundle
 
@@ -235,6 +236,10 @@ def run_all(
         replication_receipts=pilot7_rep,
     )
     geometry_paths = write_geometry_bundle(out_dir)
+    netlist_topo_dir = ROOT / "runs" / "fpga" / "netlist_topology_v1"
+    emit_topology_artifacts(
+        netlist_dir=netlist_topo_dir if netlist_topo_dir.is_dir() else None,
+    )
 
     t16_loo_blind_report: dict[str, Any] | None = None
     t16_mixed_blind_report: dict[str, Any] | None = None
