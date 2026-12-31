@@ -1,0 +1,175 @@
+{
+  "schema": "track_c_headline_claims/1",
+  "claims": [
+    {
+      "id": "production_calibration_rows",
+      "value": 64,
+      "unit": "rows",
+      "evidence_class": "measured_eda",
+      "source": "population_manifest.json",
+      "field": "pools.production_multi_image_calibration.count"
+    },
+    {
+      "id": "t2_blind_lut_mae",
+      "value": 324.86470525321363,
+      "unit": "LUT",
+      "evidence_class": "projected",
+      "source": "manifest.json",
+      "field": "blind_model_compare.pooled_holdout_mae.slice_lutx_mae"
+    },
+    {
+      "id": "t2_t16_primary_lut_mae",
+      "value": 1315.9089804571804,
+      "unit": "LUT",
+      "evidence_class": "projected",
+      "source": "loo_image_size_cv.json",
+      "field": "folds.train_t2_test_t16.overall.slice_lutx_mae"
+    },
+    {
+      "id": "t2_t16_primary_fmax_mae",
+      "value": 39.41744344338319,
+      "unit": "MHz",
+      "evidence_class": "projected",
+      "source": "loo_image_size_cv.json",
+      "field": "folds.train_t2_test_t16.overall.routed_fmax_mhz_mae"
+    },
+    {
+      "id": "t16_all_seed_lut_mae",
+      "value": 872.5720141952607,
+      "unit": "LUT",
+      "evidence_class": "projected",
+      "source": "t16_blind_score_sensitivity_initfix.json",
+      "field": "historical.pooled_holdout_mae.slice_lutx_mae"
+    },
+    {
+      "id": "t16_all_seed_fmax_mae",
+      "value": 26.184610939913792,
+      "unit": "MHz",
+      "evidence_class": "projected",
+      "source": "t16_blind_score_sensitivity_initfix.json",
+      "field": "historical.pooled_holdout_mae.routed_fmax_mhz_mae"
+    },
+    {
+      "id": "t16_all_seed_row_count",
+      "value": 61,
+      "unit": "rows",
+      "evidence_class": "measured_eda",
+      "source": "t16_blind_score_sensitivity_initfix.json",
+      "field": "historical.evaluations.length"
+    },
+    {
+      "id": "tournament_scorer_receipts",
+      "value": 130,
+      "unit": "receipts",
+      "evidence_class": "measured_eda",
+      "source": "tournament_report.json",
+      "field": "scorer_receipt_count"
+    },
+    {
+      "id": "tournament_primary_workloads",
+      "value": 9,
+      "unit": "workloads",
+      "evidence_class": "measured_eda",
+      "source": "tournament_report.json",
+      "field": "primary_workload_group_count"
+    },
+    {
+      "id": "geometry_nonlogic_matches",
+      "value": 28,
+      "unit": "pairs",
+      "evidence_class": "measured_eda",
+      "source": "geometry_invariance.json",
+      "field": "matched_non_logic.exact_match_count"
+    },
+    {
+      "id": "t32_holdout_lut_mae",
+      "value": 1304.6373229267958,
+      "unit": "LUT",
+      "evidence_class": "projected",
+      "source": "manifest.json",
+      "field": "t32_blind.pooled_holdout_mae.slice_lutx_mae"
+    },
+    {
+      "id": "size_descriptor_log2_t32_lut_mae",
+      "value": 2560.7344935629217,
+      "unit": "LUT",
+      "evidence_class": "post_hoc_projected",
+      "source": "size_descriptor_sensitivity.json",
+      "field": "descriptors.log2_n_trits.t2_only_fit_t32_holdout.slice_lutx_mae"
+    },
+    {
+      "id": "size_descriptor_raw_t32_lut_mae",
+      "value": 2560.7344935629217,
+      "unit": "LUT",
+      "evidence_class": "post_hoc_projected",
+      "source": "size_descriptor_sensitivity.json",
+      "field": "descriptors.n_trits.t2_only_fit_t32_holdout.slice_lutx_mae"
+    },
+    {
+      "id": "negative_bram_predictions",
+      "value": 26,
+      "unit": "predictions",
+      "evidence_class": "post_hoc_projected",
+      "source": "tournament_report.json",
+      "field": "physical_clamp_sensitivity.negative_bram_prediction_count"
+    }
+  ],
+  "cv_preprocessing": {
+    "64_production": {
+      "global_inner_cv": {
+        "slice_lutx_mae": 328.1243792989068,
+        "routed_fmax_mhz_mae": 12.17788834322974,
+        "chosen_features": [
+          "p",
+          "ramb36_equiv",
+          "log2_n_trits",
+          "read_path_depth",
+          "fam_init_s",
+          "fam_init_p"
+        ],
+        "lambda": 1.0
+      },
+      "fold_local_inner_cv": {
+        "slice_lutx_mae": 328.1243792989068,
+        "routed_fmax_mhz_mae": 12.17788834322974,
+        "chosen_features": [
+          "p",
+          "ramb36_equiv",
+          "log2_n_trits",
+          "read_path_depth",
+          "fam_init_s",
+          "fam_init_p"
+        ],
+        "lambda": 1.0
+      }
+    },
+    "57_balanced": {
+      "global_inner_cv": {
+        "slice_lutx_mae": 344.0216260286092,
+        "routed_fmax_mhz_mae": 11.830009304686136,
+        "chosen_features": [
+          "p",
+          "ramb36_equiv",
+          "log2_n_trits",
+          "read_path_depth",
+          "fam_init_s",
+          "fam_init_p"
+        ],
+        "lambda": 1.0
+      },
+      "fold_local_inner_cv": {
+        "slice_lutx_mae": 344.0216260286094,
+        "routed_fmax_mhz_mae": 11.83000930468614,
+        "chosen_features": [
+          "p",
+          "ramb36_equiv",
+          "n_trits",
+          "read_path_depth",
+          "fam_init_s",
+          "fam_init_p"
+        ],
+        "lambda": 1.0
+      }
+    }
+  }
+}
