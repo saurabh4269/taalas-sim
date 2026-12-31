@@ -15,12 +15,18 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.matched_v2.reuse.run_feasibility import compare_pair  # noqa: E402
-from fpga.matched_v2.reuse.wp03_runner import DRY_RUN_WP02_SHA, active_wp03_sha, run_wp03_single  # noqa: E402
+from fpga.matched_v2.reuse.wp03_runner import (  # noqa: E402
+    DRY_RUN_WP02_SHA,
+    active_wp03_sha,
+    attempt_dir_for,
+    run_wp03_single,
+)
 
 FAMILIES = ("bram", "lutram", "init_p", "init_s")
 SEEDS = (7, 13, 29)
 P = 64
 RESULTS = ROOT / "results/matched_v2/reuse/p64_core_matrix.jsonl"
+RTL_FINGERPRINT_PATH = "fpga/matched_v2/rtl/matched_weight_unit.sv"
 
 
 def _append(row: dict) -> None:
@@ -29,13 +35,52 @@ def _append(row: dict) -> None:
         fh.write(json.dumps(row, sort_keys=True) + "\n")
 
 
+def _matched_unit_bytes_sha256(source_sha: str) -> str | None:
+    import hashlib
+    import subprocess
+
+    proc = subprocess.run(
+        ["git", "show", f"{source_sha}:{RTL_FINGERPRINT_PATH}"],
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout:
+        return None
+    return hashlib.sha256(proc.stdout).hexdigest()
+
+
+def _load_qualified_summary(attempt_dir: Path) -> dict | None:
+    sp = attempt_dir / "status_summary.json"
+    if not sp.is_file():
+        return None
+    doc = json.loads(sp.read_text())
+    if doc.get("terminal_status") != "qualified":
+        return None
+    stages = {s["name"]: s for s in doc.get("stages", [])}
+    yosys_s = stages.get("yosys", {}).get("wall_s")
+    nxt_s = stages.get("nextpnr", {}).get("wall_s")
+    impl_wall = float(yosys_s) + float(nxt_s) if yosys_s is not None and nxt_s is not None else None
+    return {
+        "attempt_dir": str(attempt_dir),
+        "terminal_status": "qualified",
+        "implementation_wall_s": impl_wall,
+        "implementation_wall_s_label": "measured_eda",
+        "label": "measured_eda",
+        "receipt_path": doc.get("receipt_path"),
+        "resumed": True,
+    }
+
+
 def _run_cell(
     *,
     family: str,
     seed: int,
     source_sha: str,
+    candidate_label: str,
     run_eda: bool,
     dry_run: bool,
+    resume: bool,
 ) -> dict:
     row: dict = {
         "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -44,6 +89,8 @@ def _run_cell(
         "seed": seed,
         "family": family,
         "source_sha": source_sha,
+        "candidate_label": candidate_label,
+        "matched_weight_unit_sv_sha256": _matched_unit_bytes_sha256(source_sha),
         "dry_run": dry_run,
         "timing_label": "nextpnr_timed",
         "eda_label": "measured_eda",
@@ -52,31 +99,36 @@ def _run_cell(
         row["status"] = "skipped"
         return row
     out = RESULTS.parent / "eda_matrix" / f"P64_core_sha_{source_sha[:12]}" / f"seed{seed}" / family
-    parent = run_wp03_single(
-        image_id="T16",
-        family=family,
-        out_root=out,
-        attempt_id="parent",
-        p=P,
-        seed=seed,
-        source_sha=source_sha,
-        candidate_label="P64 core matrix (T16 parent)",
-    )
+    parent_dir = attempt_dir_for(out, "T16", family, "parent", p=P, seed=seed)
+    parent = _load_qualified_summary(parent_dir) if resume else None
+    if parent is None:
+        parent = run_wp03_single(
+            image_id="T16",
+            family=family,
+            out_root=out,
+            attempt_id="parent",
+            p=P,
+            seed=seed,
+            source_sha=source_sha,
+            candidate_label=f"{candidate_label} (T16 parent)",
+        )
     row["parent_route"] = parent
     if dry_run:
         row["status"] = parent.get("terminal_status")
-        row["simulated_label"] = "measured_eda"
         return row
-    donor = run_wp03_single(
-        image_id="PR16",
-        family=family,
-        out_root=out,
-        attempt_id="donor",
-        p=P,
-        seed=seed,
-        source_sha=source_sha,
-        candidate_label="P64 core matrix (PR16 donor)",
-    )
+    donor_dir = attempt_dir_for(out, "PR16", family, "donor", p=P, seed=seed)
+    donor = _load_qualified_summary(donor_dir) if resume else None
+    if donor is None:
+        donor = run_wp03_single(
+            image_id="PR16",
+            family=family,
+            out_root=out,
+            attempt_id="donor",
+            p=P,
+            seed=seed,
+            source_sha=source_sha,
+            candidate_label=f"{candidate_label} (PR16 donor)",
+        )
     row["donor_route"] = donor
     if parent.get("terminal_status") == "qualified" and donor.get("terminal_status") == "qualified":
         src = Path(parent["attempt_dir"])
@@ -105,6 +157,12 @@ def main() -> None:
         help=f"One T16 route per family at P64 seed 7 using dry-run SHA ({DRY_RUN_WP02_SHA}…)",
     )
     ap.add_argument("--skip-eda", action="store_true")
+    ap.add_argument("--no-resume", action="store_true", help="Re-run even when attempt_dir is already qualified")
+    ap.add_argument(
+        "--candidate-label",
+        default=os.environ.get("P64_CANDIDATE_LABEL", "fix_candidate"),
+        help="Receipt candidate_label (default: fix_candidate)",
+    )
     ap.add_argument("--families", default=",".join(FAMILIES))
     ap.add_argument("--seeds", default=",".join(str(s) for s in SEEDS))
     args = ap.parse_args()
@@ -114,12 +172,34 @@ def main() -> None:
     source_sha = args.source_sha.strip() or active_wp03_sha()
     if args.dry_run:
         source_sha = DRY_RUN_WP02_SHA
+    elif (
+        not args.source_sha.strip()
+        and args.candidate_label == "fix_candidate"
+        and not os.environ.get("WP03_SOURCE_SHA")
+    ):
+        source_sha = DRY_RUN_WP02_SHA
         families = [f.strip() for f in args.families.split(",") if f.strip()]
         seeds = [7]
         print(json.dumps({"mode": "dry_run", "source_sha": source_sha, "families": families}, indent=2))
     else:
         families = [f.strip() for f in args.families.split(",") if f.strip()]
         seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
+        if not args.source_sha and os.environ.get("WP03_SOURCE_SHA"):
+            source_sha = active_wp03_sha()
+
+    print(
+        json.dumps(
+            {
+                "mode": "dry_run" if args.dry_run else "full_matrix",
+                "source_sha": source_sha,
+                "candidate_label": args.candidate_label,
+                "matched_weight_unit_sv_sha256": _matched_unit_bytes_sha256(source_sha),
+                "families": families,
+                "seeds": seeds,
+            },
+            indent=2,
+        )
+    )
 
     for family in families:
         for seed in seeds:
@@ -127,8 +207,10 @@ def main() -> None:
                 family=family,
                 seed=seed,
                 source_sha=source_sha,
+                candidate_label=args.candidate_label,
                 run_eda=not args.skip_eda,
                 dry_run=args.dry_run,
+                resume=not args.no_resume,
             )
             _append(row)
             print(json.dumps(row, indent=2))

@@ -388,8 +388,7 @@ def run_full_reviewer_suite(
         rerun_patched_timing=rerun_patched_timing,
     )
     sb_ok = scoreboard.get("ok") is True
-    sb_blocked = bool(scoreboard.get("simulate_blocked"))
-    ok = bool(fasm.get("ok") and oracle.get("ok") and (sb_ok or sb_blocked))
+    ok = bool(fasm.get("ok") and oracle.get("ok") and sb_ok)
     return {
         "functional_ok": bool(ok),
         "fasm": fasm,

@@ -131,6 +131,41 @@ class Ext2ReuseTests(unittest.TestCase):
         want = [int(l, 16) for l in (gen / "weight_words_P8.hex").read_text().splitlines() if l.strip()]
         self.assertEqual((rep.get("words") or [])[:2048], want)
 
+    def test_patched_scoreboard_lutram_bram_p8(self) -> None:
+        from fpga.matched_v2.reuse.reviewer_verify import verify_scoreboard_on_patched_hardware
+        from fpga.matched_v2.reuse.content_patch import patch_file
+
+        for family in ("lutram", "bram"):
+            with self.subTest(family=family):
+                t16 = ROOT / f"results/matched_v2/reuse/eda_runs_wp03/{family}/T16_OP_{family}_P8__seed7/ext2_t16_{family}_s7"
+                pr16 = ROOT / f"results/matched_v2/reuse/eda_runs_wp03/{family}/PR16_OP_{family}_P8__seed7/ext2_pr16_{family}_s7"
+                if not (t16 / "routed.json").is_file():
+                    self.skipTest(f"{family} T16 fixture missing")
+                with tempfile.TemporaryDirectory() as td:
+                    patched = Path(td) / "patched.json"
+                    patch_file(
+                        t16 / "routed.json",
+                        pr16 / "routed.json",
+                        patched,
+                        family=family,
+                        source_netlist=t16 / "netlist.json",
+                        donor_netlist=pr16 / "netlist.json",
+                    )
+                    meta = json.loads((pr16 / "cell_meta.json").read_text())
+                    depth = int(meta["depth_words"])
+                    p = int(meta["p"])
+                    sb = verify_scoreboard_on_patched_hardware(
+                        patched_routed=patched,
+                        donor_image="PR16",
+                        family=family,
+                        p=p,
+                        depth_words=depth,
+                        gen_dir=pr16 / "gen",
+                        donor_routed=pr16 / "routed.json",
+                    )
+                    self.assertFalse(sb.get("simulate_blocked"), sb)
+                    self.assertTrue(sb.get("ok"), sb)
+
 
 if __name__ == "__main__":
     unittest.main()
