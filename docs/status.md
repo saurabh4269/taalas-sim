@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (codex review actions **#5–#6**: matched-seed tournament denominators + **57**-row balanced fold-local ridge sensitivity; production **64**-row historical model and **ad7e0db** T32 freeze unchanged).**
+**Last updated: 2026-12-30 (ADR-115 T16 P=64 INIT-S vs BRAM ten-seed paired replication; codex review **#5–#6** / ADR-102 unchanged).**
 
 ## Open issues
 
@@ -103,6 +103,21 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## T16 P=64 INIT-S vs BRAM — ten-seed paired replication (ADR-115)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys **0.72**, `xc7a200tsbg484`, 16 GiB swap). Driver: `fpga/p_storage/run_t16_p64_init_s_bram_seed10.sh` (`PARALLEL_JOBS=2`, pre-emit `t16` P=64, seeds **1–29** set matching ADR-097). Matched cohort `t16_clean_v1`, `partition=holdout_size`, `logical_trits_sha256` `858d7fd5…cc2b8`. Receipts: `results/p_storage_P64_{init_s,bram}_s{seed}_t16_clean_v1.json` (**20** paired rows; **18** new + seed **7** unchanged). Summary: [t16_p64_init_s_bram_paired_seed10.md](../results/t16_p64_init_s_bram_paired_seed10.md). All routes `wire_overuse=0`; fmax **nextpnr-timed** (100 MHz OOC).
+
+| Metric | Value (INIT-S − BRAM MHz) |
+|---|---:|
+| Median paired Δ | **+2.55** |
+| Mean paired Δ | **+1.97** |
+| INIT-S wins (of 10) | **5** |
+| Wilcoxon two-sided *p* | **0.959** |
+| Bootstrap 95% CI on median Δ | **[−17.76, +16.34]** MHz |
+| Seed **7** single-seed Δ (paper row) | **+36.1** (INIT-S **152.2** vs BRAM **116.1**) |
+
+Routed resources stable across implementation seeds per family: INIT-S `SLICE_LUTX` **9542**, `SLICE_FFX` **8260**, no block RAM; BRAM `SLICE_LUTX` **7656**, `SLICE_FFX` **7876**, `RAMB36E1` **2**. Tool wall **unverified**: ~**4.96 h** first pass (INIT-S only after L-147 joblist bug) + ~**1.87 h** BRAM top-up; peak RSS ~**2.4 GiB** per nextpnr from `/usr/bin/time` on cloud VM. **Conclusion (measured_eda):** the seed-**7** INIT-S timing lead **does not** survive ten-seed replication; paired median near zero with wide seed dispersion.
 
 ## Ten-seed fmax replication (near-crossover corners, ADR-097)
 

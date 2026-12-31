@@ -35,6 +35,7 @@ fpga/p_storage/run_pilot7_p16_p32_sweep.sh # PILOT7 P=16 and P=32 six-family OOC
 fpga/p_storage/run_pilot7_clean_sweep.sh     # PILOT7 P=4,8,16,32,64 six-family OOC (seed 7, attempt pilot7_clean_v1)
 fpga/p_storage/run_pilot7_clean_v1_sweep.sh  # PILOT7 P∈{8,16,32} six-family OOC (SEEDS, PARALLEL_JOBS; attempt pilot7_clean_v1)
 fpga/p_storage/run_t16_clean_sweep.sh      # T16 b0_q 128×128 holdout_size OOC (seed 7, attempt t16_clean_v1; ADR-087)
+fpga/p_storage/run_t16_p64_init_s_bram_seed10.sh  # T16 P=64 INIT-S vs BRAM ten-seed paired replication (ADR-115)
 fpga/p_storage/run_seed10_replication_sweep.sh  # Ten-seed near-crossover replication (ADR-097; EXTRA_SEEDS, TOPUP_SEEDS, pre-emit)
 fpga/p_storage/write_synth_ys.py          # per-family Yosys script writer for run_storage_width.sh
 fpga/p_storage/verify_ooc_datapath.py     # post-synth datapath + INIT leaf-count gate (before nextpnr)
@@ -167,6 +168,8 @@ IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/run_ooc_stora
 # Full checker top (MMCM + golden MAC + UART); omit OOC probe tops from Yosys closure
 STORAGE=bram IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/run_build.sh
 ```
+
+**2026-12-30 measured_eda** (ADR-115): T16 `t16_clean_v1` **P=64** paired **INIT-S** vs **BRAM**, implementation seeds **1, 2, 3, 5, 7, 11, 13, 17, 23, 29** on `xc7a200tsbg484`, `CLK_NS=10`. Driver `fpga/p_storage/run_t16_p64_init_s_bram_seed10.sh` + report `eval/track_c/t16_p64_paired_replication.py`. Receipts `results/p_storage_P64_{init_s,bram}_s{seed}_t16_clean_v1.json`; paired summary `results/t16_p64_init_s_bram_paired_seed10.json`. Cloud VM wall **unverified** ~**4.96 h** (INIT-S sweep) + ~**1.87 h** (BRAM top-up after L-147); `/usr/bin/time` peak RSS **~2.41 GiB** per route. All **20** corners `wire_overuse=0`.
 
 **2026-12-29 measured_eda** (seed 7, 40 ns core clock): T16 P=16 **storage-only** OOC routes — `results/nexys_fallback_t16_p16_*.json` (`stage=nexys_fallback_storage_ooc`, `storage_reference` → `results/p_storage_P16_*_s7_nexys_fb.json`). **Checker top** (`run_build.sh`): L-121 fixed via single-pass `write_json -noscopeinfo` after `synth_xilinx -flatten` (no `write_verilog` re-import; `chparam` before `hierarchy -check`; exclude `top_*` OOC probes); gate `fpga/nexys_fallback/verify_checker_netlist.py`. Full checker place/route/bitgen receipts land in the same `results/nexys_fallback_t16_p16_*.json` paths with `stage=nexys_fallback_checker` when route completes.
 
