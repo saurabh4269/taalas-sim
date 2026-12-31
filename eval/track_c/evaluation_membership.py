@@ -210,7 +210,7 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
         "t16_holdout_all_seeds": {
             "description": (
                 "Secondary diagnostic cohort: all eligible t16_clean_v1 holdout_size receipts "
-                "(all implementation seeds; typically 43 rows when fully swept)."
+                "(all implementation seeds; 61 rows after T16 P64 paired replication)."
             ),
             "label": "measured_eda",
             "receipts": _rows_from_docs(t16_hold_all),

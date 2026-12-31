@@ -1,60 +1,104 @@
 #!/usr/bin/env python3
-"""Machine-readable functional-equivalence coverage matrix (Codex review #8)."""
+"""Functional-equivalence coverage from actual pytest outcomes (Codex review #17)."""
 
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
-ROWS: list[dict[str, Any]] = [
+COVERAGE_SPEC: list[dict[str, Any]] = [
     {
         "image_id": "PILOT7",
         "cohort": "pilot7_clean_v1",
         "depth_trits": 2048,
-        "verilator_golden": "eval/test_weight_storage_p.py (P∈{1…128}, simulated)",
-        "postsynth_sim": "no",
-        "formal": "no",
-        "notes": "Exhaustive legal reads at P=8 in quick mode; full matrix with WEIGHT_STORAGE_FULL=1",
+        "pytest_nodeid": "eval/test_weight_storage_p.py",
+        "scope": "PILOT7-depth legal reads (quick mode; full with WEIGHT_STORAGE_FULL=1)",
     },
     {
         "image_id": "T2",
         "cohort": "t2_clean_v1",
         "depth_trits": 2048,
-        "verilator_golden": "eval/test_weight_storage_p.py + eval/test_e04_streaming.py",
-        "postsynth_sim": "no",
-        "formal": "no",
-        "notes": "Same PILOT7-depth slice; OOC receipts are storage+MAC integrated",
+        "pytest_nodeid": "eval/test_e04_streaming.py",
+        "scope": "E04 streaming vs integer oracle on T2 slice geometry",
+    },
+    {
+        "image_id": "T2",
+        "cohort": "t2_clean_v1",
+        "depth_trits": 2048,
+        "pytest_nodeid": "eval/test_weight_storage_p.py",
+        "scope": "Shared PILOT7-depth weight storage harness (not T2-dedicated widths)",
     },
     {
         "image_id": "T16",
         "cohort": "t16_clean_v1",
         "depth_trits": 16384,
-        "verilator_golden": "eval/test_t16_consumer.py (P∈{8,32,64}, seed 7)",
-        "postsynth_sim": "no",
-        "formal": "no",
-        "notes": "E06 b2b harness vs integer oracle; FREE skipped",
+        "pytest_nodeid": "eval/test_t16_consumer.py",
+        "scope": "P∈{8,32,64}, seed 7; E06 b2b vs integer oracle",
     },
     {
         "image_id": "T32",
         "cohort": "t32_clean_v1",
         "depth_trits": 32768,
-        "verilator_golden": "eval/test_t32_consumer.py (P∈{8,32,64}, seed 7)",
-        "postsynth_sim": "no",
-        "formal": "no",
-        "notes": "Added with this change; LOGIC arms depend on emitter banking (ADR-103 probe)",
+        "pytest_nodeid": "eval/test_t32_consumer.py",
+        "scope": "P∈{8,32,64}, seed 7; banked LOGIC depends on emitter (ADR-111)",
+    },
+    {
+        "image_id": "PR16",
+        "cohort": "pr16_prospective_v1",
+        "depth_trits": 16384,
+        "pytest_nodeid": "eval/test_score_prospective_v1.py",
+        "scope": "Prospective score fixtures (synthetic receipts); not PR16 Verilator MAC sweep",
     },
 ]
 
 
-def build_matrix() -> dict[str, Any]:
+def _pytest_outcome(nodeid: str) -> dict[str, Any]:
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", nodeid, "-q", "--tb=no"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    status = "pass" if proc.returncode == 0 else "fail"
+    skipped = "no tests ran" in (proc.stdout + proc.stderr).lower()
+    if skipped and proc.returncode == 5:
+        status = "skipped"
+    return {
+        "pytest_nodeid": nodeid,
+        "exit_code": proc.returncode,
+        "status": status,
+        "simulator": f"pytest/{sys.version.split()[0]}",
+        "command": f"{sys.executable} -m pytest {nodeid} -q --tb=no",
+    }
+
+
+def build_matrix(*, run_pytest: bool = True) -> dict[str, Any]:
+    rows: list[dict[str, Any]] = []
+    for spec in COVERAGE_SPEC:
+        outcome = _pytest_outcome(spec["pytest_nodeid"]) if run_pytest else {"status": "unverified"}
+        rows.append(
+            {
+                **spec,
+                "verilator_golden": outcome.get("status") == "pass",
+                "pytest": outcome,
+                "postsynth_sim": "not_run",
+                "formal_equivalence": "not_run",
+                "claim": (
+                    "simulated RTL vs independent integer oracle where pytest passed; "
+                    "not post-route functional verification"
+                ),
+            }
+        )
     return {
         "label": "simulated",
-        "rows": ROWS,
+        "rows": rows,
         "evidence_legend": {
-            "simulated": "Verilator vs independent integer oracle",
+            "simulated": "Verilator/pytest vs independent integer oracle",
             "postsynth_sim": "not run in repo",
             "formal": "not run in repo",
             "measured_eda": "openXC7 receipts; not functional simulation",
@@ -62,15 +106,18 @@ def build_matrix() -> dict[str, Any]:
     }
 
 
-def _tex_escape_path(s: str) -> str:
-    """Escape characters that break LaTeX tabular cells."""
+def _tex_escape(s: str) -> str:
     return s.replace("\\", "\\textbackslash{}").replace("_", r"\_").replace("&", r"\&")
 
 
-def write_bundle(out_dir: Path | None = None) -> Path:
+def write_bundle(
+    out_dir: Path | None = None,
+    *,
+    run_pytest: bool = True,
+) -> Path:
     out_dir = out_dir or (ROOT / "paper" / "track_c" / "generated")
     out_dir.mkdir(parents=True, exist_ok=True)
-    doc = build_matrix()
+    doc = build_matrix(run_pytest=run_pytest)
     json_path = out_dir / "functional_equivalence_coverage.json"
     json_path.write_text(json.dumps(doc, indent=2) + "\n")
     tex_path = out_dir / "table_functional_equivalence_coverage.tex"
@@ -78,23 +125,22 @@ def write_bundle(out_dir: Path | None = None) -> Path:
         "% generated by eval/functional_equivalence_coverage.py",
         "\\begin{tabular}{@{}llll@{}}",
         "\\toprule",
-        "Image / cohort & Verilator vs golden & Post-synth sim & Formal \\\\",
+        "Image / cohort & Pytest oracle & Post-synth sim & Formal \\\\",
         "\\midrule",
     ]
-    def _tex_escape(s: str) -> str:
-        return s.replace("_", r"\_")
-
-    for row in ROWS:
-        golden = _tex_escape(row["verilator_golden"].split("(")[0].strip())
+    for row in doc["rows"]:
+        st = row["pytest"].get("status", "unverified")
+        cell = "pass" if row.get("verilator_golden") else st
         tex_lines.append(
             f"{row['image_id']} / \\texttt{{{_tex_escape(row['cohort'])}}} & "
-            f"yes ({golden}) & "
-            f"{row['postsynth_sim']} & {row['formal']} \\\\"
+            f"{cell} ({_tex_escape(row['pytest_nodeid'].split('/')[-1])}) & "
+            f"{row['postsynth_sim']} & {row['formal_equivalence']} \\\\"
         )
     tex_lines += ["\\bottomrule", "\\end{tabular}", ""]
     tex_path.write_text("\n".join(tex_lines))
-    results_copy = ROOT / "results" / "functional_equivalence_coverage.json"
-    results_copy.write_text(json.dumps(doc, indent=2) + "\n")
+    (ROOT / "results" / "functional_equivalence_coverage.json").write_text(
+        json.dumps(doc, indent=2) + "\n"
+    )
     return json_path
 
 

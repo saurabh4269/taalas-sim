@@ -66,9 +66,9 @@
     },
     "t16_holdout_init": {
       "cohort": "t16_holdout",
-      "init_receipt_count": 10,
-      "stored_datapath_gate_ok_false": 10,
-      "corrected_datapath_gate_ok_true": 10,
+      "init_receipt_count": 19,
+      "stored_datapath_gate_ok_false": 19,
+      "corrected_datapath_gate_ok_true": 19,
       "rows": [
         {
           "path": "/agent/repos/taalas-sim/results/p_storage_P16_init_p_s7_t16_clean_v1.json",
@@ -127,6 +127,87 @@
         {
           "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_p_s7_t16_clean_v1.json",
           "storage_style": "init_p",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s11_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s13_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s17_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s1_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s23_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s29_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s2_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s3_t16_clean_v1.json",
+          "storage_style": "init_s",
+          "read_parallelism_p": 64,
+          "partition": "holdout_size",
+          "stored_datapath_gate_ok": false,
+          "corrected_datapath_gate_ok": true,
+          "used_in_historical_pools": true
+        },
+        {
+          "path": "/agent/repos/taalas-sim/results/p_storage_P64_init_s_s5_t16_clean_v1.json",
+          "storage_style": "init_s",
           "read_parallelism_p": 64,
           "partition": "holdout_size",
           "stored_datapath_gate_ok": false,
@@ -458,22 +539,22 @@
           "routed_fmax_mhz": 210.26
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -12.273015016472954
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -12.273015016472925
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 12.273015016472954
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 12.273015016472925
         }
       },
       {
@@ -489,22 +570,22 @@
           "routed_fmax_mhz": 206.87
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -8.883015016472967
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -8.883015016472939
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 8.883015016472967
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 8.883015016472939
         }
       },
       {
@@ -520,22 +601,22 @@
           "routed_fmax_mhz": 219.3
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -21.313015016472974
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -21.313015016472946
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 21.313015016472974
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 21.313015016472946
         }
       },
       {
@@ -551,22 +632,22 @@
           "routed_fmax_mhz": 191.9
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": 6.0869849835270315
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": 6.08698498352706
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 6.0869849835270315
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 6.08698498352706
         }
       },
       {
@@ -582,22 +663,22 @@
           "routed_fmax_mhz": 201.49
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -3.503015016472972
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -3.5030150164729434
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 3.503015016472972
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 3.5030150164729434
         }
       },
       {
@@ -613,22 +694,22 @@
           "routed_fmax_mhz": 224.11
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -26.123015016472976
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -26.123015016472948
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 26.123015016472976
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 26.123015016472948
         }
       },
       {
@@ -644,22 +725,22 @@
           "routed_fmax_mhz": 208.9
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -10.913015016472968
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -10.91301501647294
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 10.913015016472968
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 10.91301501647294
         }
       },
       {
@@ -675,22 +756,22 @@
           "routed_fmax_mhz": 209.69
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -11.70301501647296
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -11.703015016472932
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 11.70301501647296
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 11.703015016472932
         }
       },
       {
@@ -706,22 +787,22 @@
           "routed_fmax_mhz": 198.81
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -0.823015016472965
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -0.8230150164729366
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 0.823015016472965
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 0.8230150164729366
         }
       },
       {
@@ -737,22 +818,22 @@
           "routed_fmax_mhz": 198.29
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -0.3030150164729548
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -0.3030150164729264
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 0.3030150164729548
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 0.3030150164729264
         }
       },
       {
@@ -768,22 +849,22 @@
           "routed_fmax_mhz": 162.31
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 45.320757852448395
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 45.32075785244842
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 45.320757852448395
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 45.32075785244842
         }
       },
       {
@@ -799,22 +880,22 @@
           "routed_fmax_mhz": 184.91
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 22.7207578524484
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 22.72075785244843
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 22.7207578524484
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 22.72075785244843
         }
       },
       {
@@ -830,22 +911,22 @@
           "routed_fmax_mhz": 171.44
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 36.1907578524484
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 36.19075785244843
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 36.1907578524484
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 36.19075785244843
         }
       },
       {
@@ -861,22 +942,22 @@
           "routed_fmax_mhz": 182.95
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 24.68075785244841
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 24.680757852448437
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 24.68075785244841
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 24.680757852448437
         }
       },
       {
@@ -892,22 +973,22 @@
           "routed_fmax_mhz": 184.33
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 23.300757852448385
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 23.300757852448413
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 23.300757852448385
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 23.300757852448413
         }
       },
       {
@@ -923,22 +1004,22 @@
           "routed_fmax_mhz": 187.16
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 20.4707578524484
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 20.47075785244843
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 20.4707578524484
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 20.47075785244843
         }
       },
       {
@@ -954,22 +1035,22 @@
           "routed_fmax_mhz": 179.05
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 28.580757852448386
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 28.580757852448414
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 28.580757852448386
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 28.580757852448414
         }
       },
       {
@@ -985,22 +1066,22 @@
           "routed_fmax_mhz": 156.76
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 50.870757852448406
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 50.870757852448435
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 50.870757852448406
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 50.870757852448435
         }
       },
       {
@@ -1016,22 +1097,22 @@
           "routed_fmax_mhz": 166.22
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 41.4107578524484
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 41.41075785244843
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 41.4107578524484
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 41.41075785244843
         }
       },
       {
@@ -1047,22 +1128,22 @@
           "routed_fmax_mhz": 192.72
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 14.910757852448398
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 14.910757852448427
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 14.910757852448398
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 14.910757852448427
         }
       },
       {
@@ -1079,20 +1160,20 @@
         },
         "predicted": {
           "slice_lutx": 2467.083885064754,
-          "ramb36_equiv": -0.03789161668372254,
-          "slice_ffx": 2226.2503495421715,
+          "ramb36_equiv": -0.037891616683723095,
+          "slice_ffx": 2226.2503495421706,
           "routed_fmax_mhz": 190.50752416740863
         },
         "error": {
           "slice_lutx": -2570.916114935246,
-          "ramb36_equiv": -0.03789161668372254,
-          "slice_ffx": 14.250349542171534,
+          "ramb36_equiv": -0.037891616683723095,
+          "slice_ffx": 14.250349542170625,
           "routed_fmax_mhz": 67.09752416740864
         },
         "abs_error": {
           "slice_lutx": 2570.916114935246,
-          "ramb36_equiv": 0.03789161668372254,
-          "slice_ffx": 14.250349542171534,
+          "ramb36_equiv": 0.037891616683723095,
+          "slice_ffx": 14.250349542170625,
           "routed_fmax_mhz": 67.09752416740864
         }
       },
@@ -1109,21 +1190,21 @@
           "routed_fmax_mhz": 140.61
         },
         "predicted": {
-          "slice_lutx": 2330.2976435654564,
+          "slice_lutx": 2330.297643565456,
           "ramb36_equiv": -0.0015701511837730164,
-          "slice_ffx": 2223.5990681073386,
+          "slice_ffx": 2223.599068107334,
           "routed_fmax_mhz": 198.36057837133797
         },
         "error": {
-          "slice_lutx": -1256.7023564345436,
+          "slice_lutx": -1256.702356434544,
           "ramb36_equiv": -0.0015701511837730164,
-          "slice_ffx": 11.599068107338553,
+          "slice_ffx": 11.599068107334006,
           "routed_fmax_mhz": 57.75057837133795
         },
         "abs_error": {
-          "slice_lutx": 1256.7023564345436,
+          "slice_lutx": 1256.702356434544,
           "ramb36_equiv": 0.0015701511837730164,
-          "slice_ffx": 11.599068107338553,
+          "slice_ffx": 11.599068107334006,
           "routed_fmax_mhz": 57.75057837133795
         }
       },
@@ -1140,22 +1221,22 @@
           "routed_fmax_mhz": 146.33
         },
         "predicted": {
-          "slice_lutx": 2369.2909849773773,
-          "ramb36_equiv": -0.001570151183773072,
-          "slice_ffx": 2223.5990681073386,
-          "routed_fmax_mhz": 193.14521895749357
+          "slice_lutx": 2369.2909849773764,
+          "ramb36_equiv": -0.0015701511837731275,
+          "slice_ffx": 2223.599068107334,
+          "routed_fmax_mhz": 193.1452189574936
         },
         "error": {
-          "slice_lutx": -1817.7090150226227,
-          "ramb36_equiv": -0.001570151183773072,
-          "slice_ffx": 11.599068107338553,
-          "routed_fmax_mhz": 46.815218957493556
+          "slice_lutx": -1817.7090150226236,
+          "ramb36_equiv": -0.0015701511837731275,
+          "slice_ffx": 11.599068107334006,
+          "routed_fmax_mhz": 46.815218957493585
         },
         "abs_error": {
-          "slice_lutx": 1817.7090150226227,
-          "ramb36_equiv": 0.001570151183773072,
-          "slice_ffx": 11.599068107338553,
-          "routed_fmax_mhz": 46.815218957493556
+          "slice_lutx": 1817.7090150226236,
+          "ramb36_equiv": 0.0015701511837731275,
+          "slice_ffx": 11.599068107334006,
+          "routed_fmax_mhz": 46.815218957493585
         }
       },
       {
@@ -1172,21 +1253,21 @@
         },
         "predicted": {
           "slice_lutx": 3960.5556714067516,
-          "ramb36_equiv": 0.9572294837204876,
-          "slice_ffx": 4047.735371722578,
-          "routed_fmax_mhz": 174.18377353317766
+          "ramb36_equiv": 0.9572294837204884,
+          "slice_ffx": 4047.7353717225733,
+          "routed_fmax_mhz": 174.18377353317769
         },
         "error": {
           "slice_lutx": 40.55567140675157,
-          "ramb36_equiv": -0.04277051627951245,
-          "slice_ffx": 11.735371722577838,
-          "routed_fmax_mhz": -11.656226466822346
+          "ramb36_equiv": -0.04277051627951156,
+          "slice_ffx": 11.73537172257329,
+          "routed_fmax_mhz": -11.656226466822318
         },
         "abs_error": {
           "slice_lutx": 40.55567140675157,
-          "ramb36_equiv": 0.04277051627951245,
-          "slice_ffx": 11.735371722577838,
-          "routed_fmax_mhz": 11.656226466822346
+          "ramb36_equiv": 0.04277051627951156,
+          "slice_ffx": 11.73537172257329,
+          "routed_fmax_mhz": 11.656226466822318
         }
       },
       {
@@ -1202,22 +1283,22 @@
           "routed_fmax_mhz": 174.67
         },
         "predicted": {
-          "slice_lutx": 3941.864632274973,
-          "ramb36_equiv": 0.04094546286157241,
-          "slice_ffx": 4078.861603981524,
-          "routed_fmax_mhz": 183.82754640209902
+          "slice_lutx": 3941.8646322749723,
+          "ramb36_equiv": 0.040945462861572635,
+          "slice_ffx": 4078.8616039815174,
+          "routed_fmax_mhz": 183.82754640209905
         },
         "error": {
-          "slice_lutx": -871.1353677250272,
-          "ramb36_equiv": 0.04094546286157241,
-          "slice_ffx": -22.138396018476215,
-          "routed_fmax_mhz": 9.15754640209903
+          "slice_lutx": -871.1353677250277,
+          "ramb36_equiv": 0.040945462861572635,
+          "slice_ffx": -22.13839601848258,
+          "routed_fmax_mhz": 9.157546402099058
         },
         "abs_error": {
-          "slice_lutx": 871.1353677250272,
-          "ramb36_equiv": 0.04094546286157241,
-          "slice_ffx": 22.138396018476215,
-          "routed_fmax_mhz": 9.15754640209903
+          "slice_lutx": 871.1353677250277,
+          "ramb36_equiv": 0.040945462861572635,
+          "slice_ffx": 22.13839601848258,
+          "routed_fmax_mhz": 9.157546402099058
         }
       },
       {
@@ -1233,22 +1314,22 @@
           "routed_fmax_mhz": 122.99
         },
         "predicted": {
-          "slice_lutx": 4440.022390129988,
-          "ramb36_equiv": 0.009345227909762,
-          "slice_ffx": 4213.947944778405,
-          "routed_fmax_mhz": 166.70431271705925
+          "slice_lutx": 4440.022390129989,
+          "ramb36_equiv": 0.009345227909761389,
+          "slice_ffx": 4213.947944778403,
+          "routed_fmax_mhz": 166.70431271705928
         },
         "error": {
-          "slice_lutx": -2583.977609870012,
-          "ramb36_equiv": 0.009345227909762,
-          "slice_ffx": -14.052055221594856,
-          "routed_fmax_mhz": 43.71431271705926
+          "slice_lutx": -2583.9776098700113,
+          "ramb36_equiv": 0.009345227909761389,
+          "slice_ffx": -14.052055221596675,
+          "routed_fmax_mhz": 43.714312717059286
         },
         "abs_error": {
-          "slice_lutx": 2583.977609870012,
-          "ramb36_equiv": 0.009345227909762,
-          "slice_ffx": 14.052055221594856,
-          "routed_fmax_mhz": 43.71431271705926
+          "slice_lutx": 2583.9776098700113,
+          "ramb36_equiv": 0.009345227909761389,
+          "slice_ffx": 14.052055221596675,
+          "routed_fmax_mhz": 43.714312717059286
         }
       },
       {
@@ -1265,21 +1346,21 @@
         },
         "predicted": {
           "slice_lutx": 4303.23614863069,
-          "ramb36_equiv": 0.04566669340971152,
-          "slice_ffx": 4211.296663343573,
-          "routed_fmax_mhz": 174.55736692098856
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": 4211.296663343567,
+          "routed_fmax_mhz": 174.55736692098858
         },
         "error": {
           "slice_lutx": -1317.76385136931,
-          "ramb36_equiv": 0.04566669340971152,
-          "slice_ffx": -16.703336656427382,
-          "routed_fmax_mhz": 45.67736692098856
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": -16.70333665643284,
+          "routed_fmax_mhz": 45.67736692098859
         },
         "abs_error": {
           "slice_lutx": 1317.76385136931,
-          "ramb36_equiv": 0.04566669340971152,
-          "slice_ffx": 16.703336656427382,
-          "routed_fmax_mhz": 45.67736692098856
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": 16.70333665643284,
+          "routed_fmax_mhz": 45.67736692098859
         }
       },
       {
@@ -1296,21 +1377,21 @@
         },
         "predicted": {
           "slice_lutx": 4342.22949004261,
-          "ramb36_equiv": 0.04566669340971147,
-          "slice_ffx": 4211.296663343573,
-          "routed_fmax_mhz": 169.3420075071442
+          "ramb36_equiv": 0.045666693409711356,
+          "slice_ffx": 4211.296663343567,
+          "routed_fmax_mhz": 169.34200750714422
         },
         "error": {
           "slice_lutx": -1842.7705099573895,
-          "ramb36_equiv": 0.04566669340971147,
-          "slice_ffx": -16.703336656427382,
-          "routed_fmax_mhz": 43.05200750714418
+          "ramb36_equiv": 0.045666693409711356,
+          "slice_ffx": -16.70333665643284,
+          "routed_fmax_mhz": 43.05200750714421
         },
         "abs_error": {
           "slice_lutx": 1842.7705099573895,
-          "ramb36_equiv": 0.04566669340971147,
-          "slice_ffx": 16.703336656427382,
-          "routed_fmax_mhz": 43.05200750714418
+          "ramb36_equiv": 0.045666693409711356,
+          "slice_ffx": 16.70333665643284,
+          "routed_fmax_mhz": 43.05200750714421
         }
       },
       {
@@ -1328,20 +1409,20 @@
         "predicted": {
           "slice_lutx": 673.9014756940505,
           "ramb36_equiv": 0.7525061686666439,
-          "slice_ffx": 594.7928346228705,
-          "routed_fmax_mhz": 219.64251173897492
+          "slice_ffx": 594.7928346228837,
+          "routed_fmax_mhz": 219.64251173897483
         },
         "error": {
           "slice_lutx": -131.09852430594947,
           "ramb36_equiv": -0.24749383133335612,
-          "slice_ffx": -81.20716537712951,
-          "routed_fmax_mhz": 5.872511738974907
+          "slice_ffx": -81.20716537711633,
+          "routed_fmax_mhz": 5.872511738974822
         },
         "abs_error": {
           "slice_lutx": 131.09852430594947,
           "ramb36_equiv": 0.24749383133335612,
-          "slice_ffx": 81.20716537712951,
-          "routed_fmax_mhz": 5.872511738974907
+          "slice_ffx": 81.20716537711633,
+          "routed_fmax_mhz": 5.872511738974822
         }
       },
       {
@@ -1357,22 +1438,22 @@
           "routed_fmax_mhz": 162.52
         },
         "predicted": {
-          "slice_lutx": 655.2104365622713,
-          "ramb36_equiv": -0.16377785219227142,
-          "slice_ffx": 625.9190668818164,
-          "routed_fmax_mhz": 229.28628460789628
+          "slice_lutx": 655.2104365622708,
+          "ramb36_equiv": -0.16377785219227187,
+          "slice_ffx": 625.9190668818278,
+          "routed_fmax_mhz": 229.28628460789622
         },
         "error": {
-          "slice_lutx": -1089.7895634377287,
-          "ramb36_equiv": -0.16377785219227142,
-          "slice_ffx": -59.080933118183566,
-          "routed_fmax_mhz": 66.76628460789627
+          "slice_lutx": -1089.7895634377292,
+          "ramb36_equiv": -0.16377785219227187,
+          "slice_ffx": -59.0809331181722,
+          "routed_fmax_mhz": 66.76628460789621
         },
         "abs_error": {
-          "slice_lutx": 1089.7895634377287,
-          "ramb36_equiv": 0.16377785219227142,
-          "slice_ffx": 59.080933118183566,
-          "routed_fmax_mhz": 66.76628460789627
+          "slice_lutx": 1089.7895634377292,
+          "ramb36_equiv": 0.16377785219227187,
+          "slice_ffx": 59.0809331181722,
+          "routed_fmax_mhz": 66.76628460789621
         }
       },
       {
@@ -1388,22 +1469,22 @@
           "routed_fmax_mhz": 130.19
         },
         "predicted": {
-          "slice_lutx": 1153.3681944172868,
-          "ramb36_equiv": -0.19537808714408184,
-          "slice_ffx": 761.0054076786982,
-          "routed_fmax_mhz": 212.1630509228565
+          "slice_lutx": 1153.3681944172877,
+          "ramb36_equiv": -0.19537808714408306,
+          "slice_ffx": 761.0054076787133,
+          "routed_fmax_mhz": 212.16305092285643
         },
         "error": {
-          "slice_lutx": -2508.6318055827132,
-          "ramb36_equiv": -0.19537808714408184,
-          "slice_ffx": 61.00540767869825,
-          "routed_fmax_mhz": 81.97305092285652
+          "slice_lutx": -2508.6318055827123,
+          "ramb36_equiv": -0.19537808714408306,
+          "slice_ffx": 61.005407678713254,
+          "routed_fmax_mhz": 81.97305092285643
         },
         "abs_error": {
-          "slice_lutx": 2508.6318055827132,
-          "ramb36_equiv": 0.19537808714408184,
-          "slice_ffx": 61.00540767869825,
-          "routed_fmax_mhz": 81.97305092285652
+          "slice_lutx": 2508.6318055827123,
+          "ramb36_equiv": 0.19537808714408306,
+          "slice_ffx": 61.005407678713254,
+          "routed_fmax_mhz": 81.97305092285643
         }
       },
       {
@@ -1420,21 +1501,21 @@
         },
         "predicted": {
           "slice_lutx": 1016.5819529179894,
-          "ramb36_equiv": -0.1590566216441323,
-          "slice_ffx": 758.3541262438653,
-          "routed_fmax_mhz": 220.01610512678582
+          "ramb36_equiv": -0.15905662164413298,
+          "slice_ffx": 758.3541262438766,
+          "routed_fmax_mhz": 220.01610512678576
         },
         "error": {
           "slice_lutx": -1248.4180470820106,
-          "ramb36_equiv": -0.1590566216441323,
-          "slice_ffx": 58.35412624386527,
-          "routed_fmax_mhz": 65.64610512678581
+          "ramb36_equiv": -0.15905662164413298,
+          "slice_ffx": 58.354126243876635,
+          "routed_fmax_mhz": 65.64610512678576
         },
         "abs_error": {
           "slice_lutx": 1248.4180470820106,
-          "ramb36_equiv": 0.1590566216441323,
-          "slice_ffx": 58.35412624386527,
-          "routed_fmax_mhz": 65.64610512678581
+          "ramb36_equiv": 0.15905662164413298,
+          "slice_ffx": 58.354126243876635,
+          "routed_fmax_mhz": 65.64610512678576
         }
       },
       {
@@ -1450,22 +1531,301 @@
           "routed_fmax_mhz": 143.29
         },
         "predicted": {
-          "slice_lutx": 1055.5752943299099,
-          "ramb36_equiv": -0.15905662164413242,
-          "slice_ffx": 758.3541262438653,
-          "routed_fmax_mhz": 214.80074571294145
+          "slice_lutx": 1055.5752943299103,
+          "ramb36_equiv": -0.1590566216441332,
+          "slice_ffx": 758.3541262438766,
+          "routed_fmax_mhz": 214.8007457129414
         },
         "error": {
-          "slice_lutx": -1979.4247056700901,
-          "ramb36_equiv": -0.15905662164413242,
-          "slice_ffx": 58.35412624386527,
-          "routed_fmax_mhz": 71.51074571294146
+          "slice_lutx": -1979.4247056700897,
+          "ramb36_equiv": -0.1590566216441332,
+          "slice_ffx": 58.354126243876635,
+          "routed_fmax_mhz": 71.5107457129414
         },
         "abs_error": {
-          "slice_lutx": 1979.4247056700901,
-          "ramb36_equiv": 0.15905662164413242,
-          "slice_ffx": 58.35412624386527,
-          "routed_fmax_mhz": 71.51074571294146
+          "slice_lutx": 1979.4247056700897,
+          "ramb36_equiv": 0.1590566216441332,
+          "slice_ffx": 58.354126243876635,
+          "routed_fmax_mhz": 71.5107457129414
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 11,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 124.84
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 12.259305982745929
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 12.259305982745929
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 13,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 131.89
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 5.209305982745946
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 5.209305982745946
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 17,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 157.16
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -20.060694017254065
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 20.060694017254065
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 1,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 150.63
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -13.530694017254064
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 13.530694017254064
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 23,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 138.93
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -1.8306940172540749
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 1.8306940172540749
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 29,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 147.69
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -10.590694017254066
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 10.590694017254066
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 2,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 109.96
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 27.139305982745938
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 27.139305982745938
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 3,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 142.21
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -5.110694017254076
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 5.110694017254076
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 5,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 128.92
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 8.179305982745944
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 8.179305982745944
         }
       },
       {
@@ -1481,21 +1841,21 @@
           "routed_fmax_mhz": 116.1
         },
         "predicted": {
-          "slice_lutx": 7559.756513335152,
-          "ramb36_equiv": 1.9019403591059856,
-          "slice_ffx": 7877.340592790181,
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
           "routed_fmax_mhz": 137.09930598274593
         },
         "error": {
-          "slice_lutx": -96.2434866648482,
-          "ramb36_equiv": -0.09805964089401442,
-          "slice_ffx": 1.3405927901812902,
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
           "routed_fmax_mhz": 20.999305982745938
         },
         "abs_error": {
-          "slice_lutx": 96.2434866648482,
-          "ramb36_equiv": 0.09805964089401442,
-          "slice_ffx": 1.3405927901812902,
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
           "routed_fmax_mhz": 20.999305982745938
         }
       },
@@ -1513,20 +1873,20 @@
         },
         "predicted": {
           "slice_lutx": 8020.532192926608,
-          "ramb36_equiv": 0.03777208243634478,
-          "slice_ffx": 8074.679398104955,
+          "ramb36_equiv": 0.03777208243634428,
+          "slice_ffx": 8074.679398104959,
           "routed_fmax_mhz": 139.26361803554892
         },
         "error": {
           "slice_lutx": -448.46780707339167,
-          "ramb36_equiv": 0.03777208243634478,
-          "slice_ffx": 69.679398104955,
+          "ramb36_equiv": 0.03777208243634428,
+          "slice_ffx": 69.67939810495864,
           "routed_fmax_mhz": 23.063618035548913
         },
         "abs_error": {
           "slice_lutx": 448.46780707339167,
-          "ramb36_equiv": 0.03777208243634478,
-          "slice_ffx": 69.679398104955,
+          "ramb36_equiv": 0.03777208243634428,
+          "slice_ffx": 69.67939810495864,
           "routed_fmax_mhz": 23.063618035548913
         }
       },
@@ -1543,22 +1903,301 @@
           "routed_fmax_mhz": 147.56
         },
         "predicted": {
-          "slice_lutx": 8518.689950781623,
-          "ramb36_equiv": 0.006171847484534365,
-          "slice_ffx": 8209.765738901837,
-          "routed_fmax_mhz": 122.14038435050917
+          "slice_lutx": 8518.689950781625,
+          "ramb36_equiv": 0.006171847484532977,
+          "slice_ffx": 8209.765738901844,
+          "routed_fmax_mhz": 122.14038435050912
         },
         "error": {
-          "slice_lutx": -2566.3100492183767,
-          "ramb36_equiv": 0.006171847484534365,
-          "slice_ffx": -50.23426109816319,
-          "routed_fmax_mhz": -25.419615649490837
+          "slice_lutx": -2566.310049218375,
+          "ramb36_equiv": 0.006171847484532977,
+          "slice_ffx": -50.23426109815591,
+          "routed_fmax_mhz": -25.41961564949088
         },
         "abs_error": {
-          "slice_lutx": 2566.3100492183767,
-          "ramb36_equiv": 0.006171847484534365,
-          "slice_ffx": 50.23426109816319,
-          "routed_fmax_mhz": 25.419615649490837
+          "slice_lutx": 2566.310049218375,
+          "ramb36_equiv": 0.006171847484532977,
+          "slice_ffx": 50.23426109815591,
+          "routed_fmax_mhz": 25.41961564949088
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 11,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 107.08
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 22.913438554438457
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 22.913438554438457
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 13,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 128.57
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 1.4234385544384622
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 1.4234385544384622
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 17,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 133.71
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -3.7165614455615525
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 3.7165614455615525
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 1,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 125.23
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 4.763438554438451
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 4.763438554438451
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 23,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 147.36
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -17.36656144556156
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 17.36656144556156
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 29,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 144.09
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -14.096561445561548
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 14.096561445561548
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 2,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 125.69
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 4.303438554438458
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 4.303438554438458
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 3,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 159.16
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -29.16656144556154
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 29.16656144556154
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 5,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 144.99
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -14.996561445561554
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 14.996561445561554
         }
       },
       {
@@ -1575,20 +2214,20 @@
         },
         "predicted": {
           "slice_lutx": 8381.903709282327,
-          "ramb36_equiv": 0.04249331298448389,
-          "slice_ffx": 8207.114457467003,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
           "routed_fmax_mhz": 129.99343855443846
         },
         "error": {
           "slice_lutx": -1160.0962907176727,
-          "ramb36_equiv": 0.04249331298448389,
-          "slice_ffx": -52.885542532996624,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
           "routed_fmax_mhz": -22.18656144556155
         },
         "abs_error": {
           "slice_lutx": 1160.0962907176727,
-          "ramb36_equiv": 0.04249331298448389,
-          "slice_ffx": 52.885542532996624,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
           "routed_fmax_mhz": 22.18656144556155
         }
       },
@@ -1605,22 +2244,22 @@
           "routed_fmax_mhz": 122.47
         },
         "predicted": {
-          "slice_lutx": 8420.897050694246,
-          "ramb36_equiv": 0.04249331298448378,
-          "slice_ffx": 8207.114457467003,
-          "routed_fmax_mhz": 124.77807914059412
+          "slice_lutx": 8420.897050694248,
+          "ramb36_equiv": 0.042493312984482945,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 124.77807914059409
         },
         "error": {
-          "slice_lutx": -1835.102949305754,
-          "ramb36_equiv": 0.04249331298448378,
-          "slice_ffx": -52.885542532996624,
-          "routed_fmax_mhz": 2.308079140594117
+          "slice_lutx": -1835.1029493057522,
+          "ramb36_equiv": 0.042493312984482945,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 2.3080791405940886
         },
         "abs_error": {
-          "slice_lutx": 1835.102949305754,
-          "ramb36_equiv": 0.04249331298448378,
-          "slice_ffx": 52.885542532996624,
-          "routed_fmax_mhz": 2.308079140594117
+          "slice_lutx": 1835.1029493057522,
+          "ramb36_equiv": 0.042493312984482945,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 2.3080791405940886
         }
       },
       {
@@ -1636,22 +2275,22 @@
           "routed_fmax_mhz": 227.48
         },
         "predicted": {
-          "slice_lutx": 1067.543189069484,
-          "ramb36_equiv": 0.8375506820241625,
-          "slice_ffx": 1076.4002806937078,
-          "routed_fmax_mhz": 211.40983797577607
+          "slice_lutx": 1067.5431890694836,
+          "ramb36_equiv": 0.8375506820241629,
+          "slice_ffx": 1076.400280693711,
+          "routed_fmax_mhz": 211.40983797577604
         },
         "error": {
-          "slice_lutx": -46.456810930515985,
-          "ramb36_equiv": -0.1624493179758375,
-          "slice_ffx": -79.59971930629217,
-          "routed_fmax_mhz": -16.07016202422392
+          "slice_lutx": -46.45681093051644,
+          "ramb36_equiv": -0.16244931797583706,
+          "slice_ffx": -79.59971930628899,
+          "routed_fmax_mhz": -16.070162024223947
         },
         "abs_error": {
-          "slice_lutx": 46.456810930515985,
-          "ramb36_equiv": 0.1624493179758375,
-          "slice_ffx": 79.59971930629217,
-          "routed_fmax_mhz": 16.07016202422392
+          "slice_lutx": 46.45681093051644,
+          "ramb36_equiv": 0.16244931797583706,
+          "slice_ffx": 79.59971930628899,
+          "routed_fmax_mhz": 16.070162024223947
         }
       },
       {
@@ -1667,22 +2306,22 @@
           "routed_fmax_mhz": 155.06
         },
         "predicted": {
-          "slice_lutx": 1048.8521499377052,
-          "ramb36_equiv": -0.07873333883475275,
-          "slice_ffx": 1107.5265129526538,
-          "routed_fmax_mhz": 221.05361084469743
+          "slice_lutx": 1048.8521499377039,
+          "ramb36_equiv": -0.0787333388347527,
+          "slice_ffx": 1107.5265129526551,
+          "routed_fmax_mhz": 221.0536108446974
         },
         "error": {
-          "slice_lutx": -1006.1478500622948,
-          "ramb36_equiv": -0.07873333883475275,
-          "slice_ffx": -65.47348704734623,
-          "routed_fmax_mhz": 65.99361084469743
+          "slice_lutx": -1006.1478500622961,
+          "ramb36_equiv": -0.0787333388347527,
+          "slice_ffx": -65.47348704734486,
+          "routed_fmax_mhz": 65.9936108446974
         },
         "abs_error": {
-          "slice_lutx": 1006.1478500622948,
-          "ramb36_equiv": 0.07873333883475275,
-          "slice_ffx": 65.47348704734623,
-          "routed_fmax_mhz": 65.99361084469743
+          "slice_lutx": 1006.1478500622961,
+          "ramb36_equiv": 0.0787333388347527,
+          "slice_ffx": 65.47348704734486,
+          "routed_fmax_mhz": 65.9936108446974
         }
       },
       {
@@ -1698,22 +2337,22 @@
           "routed_fmax_mhz": 140.41
         },
         "predicted": {
-          "slice_lutx": 1547.0099077927202,
-          "ramb36_equiv": -0.11033357378656317,
-          "slice_ffx": 1242.6128537495356,
-          "routed_fmax_mhz": 203.93037715965767
+          "slice_lutx": 1547.0099077927212,
+          "ramb36_equiv": -0.11033357378656394,
+          "slice_ffx": 1242.612853749541,
+          "routed_fmax_mhz": 203.93037715965764
         },
         "error": {
-          "slice_lutx": -2514.9900922072798,
-          "ramb36_equiv": -0.11033357378656317,
-          "slice_ffx": 38.61285374953559,
-          "routed_fmax_mhz": 63.52037715965767
+          "slice_lutx": -2514.990092207279,
+          "ramb36_equiv": -0.11033357378656394,
+          "slice_ffx": 38.612853749541046,
+          "routed_fmax_mhz": 63.52037715965764
         },
         "abs_error": {
-          "slice_lutx": 2514.9900922072798,
-          "ramb36_equiv": 0.11033357378656317,
-          "slice_ffx": 38.61285374953559,
-          "routed_fmax_mhz": 63.52037715965767
+          "slice_lutx": 2514.990092207279,
+          "ramb36_equiv": 0.11033357378656394,
+          "slice_ffx": 38.612853749541046,
+          "routed_fmax_mhz": 63.52037715965764
         }
       },
       {
@@ -1729,21 +2368,21 @@
           "routed_fmax_mhz": 166.53
         },
         "predicted": {
-          "slice_lutx": 1410.2236662934233,
-          "ramb36_equiv": -0.0740121082866137,
-          "slice_ffx": 1239.9615723147026,
+          "slice_lutx": 1410.2236662934224,
+          "ramb36_equiv": -0.07401210828661386,
+          "slice_ffx": 1239.9615723147044,
           "routed_fmax_mhz": 211.78343136358697
         },
         "error": {
-          "slice_lutx": -1164.7763337065767,
-          "ramb36_equiv": -0.0740121082866137,
-          "slice_ffx": 35.96157231470261,
+          "slice_lutx": -1164.7763337065776,
+          "ramb36_equiv": -0.07401210828661386,
+          "slice_ffx": 35.961572314704426,
           "routed_fmax_mhz": 45.25343136358697
         },
         "abs_error": {
-          "slice_lutx": 1164.7763337065767,
-          "ramb36_equiv": 0.0740121082866137,
-          "slice_ffx": 35.96157231470261,
+          "slice_lutx": 1164.7763337065776,
+          "ramb36_equiv": 0.07401210828661386,
+          "slice_ffx": 35.961572314704426,
           "routed_fmax_mhz": 45.25343136358697
         }
       },
@@ -1761,138 +2400,136 @@
         },
         "predicted": {
           "slice_lutx": 1449.2170077053433,
-          "ramb36_equiv": -0.07401210828661375,
-          "slice_ffx": 1239.9615723147026,
+          "ramb36_equiv": -0.07401210828661398,
+          "slice_ffx": 1239.9615723147044,
           "routed_fmax_mhz": 206.5680719497426
         },
         "error": {
           "slice_lutx": -1797.7829922946567,
-          "ramb36_equiv": -0.07401210828661375,
-          "slice_ffx": 35.96157231470261,
+          "ramb36_equiv": -0.07401210828661398,
+          "slice_ffx": 35.961572314704426,
           "routed_fmax_mhz": 68.71807194974261
         },
         "abs_error": {
           "slice_lutx": 1797.7829922946567,
-          "ramb36_equiv": 0.07401210828661375,
-          "slice_ffx": 35.96157231470261,
+          "ramb36_equiv": 0.07401210828661398,
+          "slice_ffx": 35.961572314704426,
           "routed_fmax_mhz": 68.71807194974261
         }
       }
     ],
     "by_storage_family": {
       "bram": {
-        "n": 14,
-        "slice_lutx_mae": 66.29877356377753,
-        "slice_lutx_rmse": 69.65791527433973,
-        "slice_ffx_mae": 52.39322030948132,
-        "ramb36_equiv_mae": 0.10363192251519202,
-        "routed_fmax_mhz_mae": 11.180166167467917,
-        "routed_fmax_mhz_rmse": 13.474612303649296
+        "n": 23,
+        "slice_lutx_mae": 78.01626999463208,
+        "slice_lutx_rmse": 81.1055219193955,
+        "slice_ffx_mae": 32.416105193235346,
+        "ramb36_equiv_mae": 0.1014514644895127,
+        "routed_fmax_mhz_mae": 11.32317479833933,
+        "routed_fmax_mhz_rmse": 13.593360688519812
       },
       "dist": {
         "n": 14,
-        "slice_lutx_mae": 916.162808300075,
-        "slice_lutx_rmse": 926.4438666261904,
-        "slice_ffx_mae": 56.76658048829027,
-        "ramb36_equiv_mae": 0.02743875383171876,
-        "routed_fmax_mhz_mae": 33.81704560105184,
-        "routed_fmax_mhz_rmse": 38.00531146204538
+        "slice_lutx_mae": 916.1628083000762,
+        "slice_lutx_rmse": 926.4438666261914,
+        "slice_ffx_mae": 56.766580488293975,
+        "ramb36_equiv_mae": 0.02743875383171857,
+        "routed_fmax_mhz_mae": 33.817045601051845,
+        "routed_fmax_mhz_rmse": 38.005311462045384
       },
       "init_p": {
         "n": 5,
-        "slice_lutx_mae": 2548.9651343627256,
-        "slice_lutx_rmse": 2549.153032948178,
-        "slice_ffx_mae": 35.63098545803268,
-        "ramb36_equiv_mae": 0.07182407060173278,
+        "slice_lutx_mae": 2548.9651343627247,
+        "slice_lutx_rmse": 2549.153032948177,
+        "slice_ffx_mae": 35.630985458035504,
+        "ramb36_equiv_mae": 0.07182407060173289,
         "routed_fmax_mhz_mae": 56.34497612329458,
-        "routed_fmax_mhz_rmse": 59.688516714013026
+        "routed_fmax_mhz_rmse": 59.688516714013
       },
       "init_s": {
-        "n": 5,
-        "slice_lutx_mae": 1229.551375862023,
-        "slice_lutx_rmse": 1231.0058742527358,
-        "slice_ffx_mae": 35.100729171066085,
-        "ramb36_equiv_mae": 0.06455977750174288,
-        "routed_fmax_mhz_mae": 47.30280864565217,
-        "routed_fmax_mhz_rmse": 49.540042043446505
+        "n": 14,
+        "slice_lutx_mae": 1184.9016782692265,
+        "slice_lutx_rmse": 1185.9079687809988,
+        "slice_ffx_mae": 46.5338234751614,
+        "ramb36_equiv_mae": 0.05037419316921875,
+        "routed_fmax_mhz_mae": 24.94718604813017,
+        "routed_fmax_mhz_rmse": 32.10368146896426
       },
       "logic_inferred": {
         "n": 5,
         "slice_lutx_mae": 1854.5580344501025,
-        "slice_lutx_rmse": 1855.6733496504637,
-        "slice_ffx_mae": 35.100729171066085,
-        "ramb36_equiv_mae": 0.0645597775017429,
-        "routed_fmax_mhz_mae": 46.480824653583184,
-        "routed_fmax_mhz_rmse": 52.699957249818496
+        "slice_lutx_rmse": 1855.6733496504635,
+        "slice_ffx_mae": 35.10072917106781,
+        "ramb36_equiv_mae": 0.06455977750174292,
+        "routed_fmax_mhz_mae": 46.48082465358318,
+        "routed_fmax_mhz_rmse": 52.69995724981849
       }
     },
     "by_implementation_seed": {
       "1": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 15.38387141798772
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 12.265468851917003
       },
       "11": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 28.796886434460674
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 23.191629351526434
       },
       "13": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 15.801886434460684
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 9.559129351526444
       },
       "17": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 28.751886434460687
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 20.320257082934248
       },
       "2": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 19.746886434460677
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 17.734129351526438
       },
       "23": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 13.401886434460678
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 11.500257082934247
       },
       "29": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 23.29688643446069
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 17.820257082934248
       },
       "3": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 31.286886434460683
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 24.212757082934246
       },
       "5": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 21.11688643446068
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 16.352410074307215
       },
       "7": {
         "n": 25,
         "slice_lutx_mae": 1315.9089804571804,
-        "routed_fmax_mhz_mae": 39.41744344338319
+        "routed_fmax_mhz_mae": 39.41744344338318
       }
     },
     "pooled_holdout_mae": {
-      "n": 43,
-      "slice_lutx_mae": 974.8798806853068,
-      "routed_fmax_mhz_mae": 32.10707004353316
+      "n": 61,
+      "slice_lutx_mae": 872.5720141952607,
+      "routed_fmax_mhz_mae": 26.184610939913792
     },
-    "model_feature_count": 8,
+    "model_feature_count": 6,
     "model_feature_names": [
       "p",
       "ramb36_equiv",
       "fam_dist",
       "log2_p",
       "fam_init_s",
-      "fam_logic_inferred",
-      "log2_n_trits",
-      "n_trits"
+      "fam_logic_inferred"
     ],
     "scoring_rule": "historical_post_adr081_no_datapath_gate_filter",
     "analysis_kind": "frozen_historical_reference",
@@ -1915,22 +2552,22 @@
           "routed_fmax_mhz": 210.26
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -12.273015016472954
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -12.273015016472925
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 12.273015016472954
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 12.273015016472925
         }
       },
       {
@@ -1946,22 +2583,22 @@
           "routed_fmax_mhz": 206.87
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -8.883015016472967
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -8.883015016472939
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 8.883015016472967
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 8.883015016472939
         }
       },
       {
@@ -1977,22 +2614,22 @@
           "routed_fmax_mhz": 219.3
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -21.313015016472974
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -21.313015016472946
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 21.313015016472974
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 21.313015016472946
         }
       },
       {
@@ -2008,22 +2645,22 @@
           "routed_fmax_mhz": 191.9
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": 6.0869849835270315
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": 6.08698498352706
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 6.0869849835270315
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 6.08698498352706
         }
       },
       {
@@ -2039,22 +2676,22 @@
           "routed_fmax_mhz": 201.49
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -3.503015016472972
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -3.5030150164729434
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 3.503015016472972
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 3.5030150164729434
         }
       },
       {
@@ -2070,22 +2707,22 @@
           "routed_fmax_mhz": 224.11
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -26.123015016472976
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -26.123015016472948
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 26.123015016472976
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 26.123015016472948
         }
       },
       {
@@ -2101,22 +2738,22 @@
           "routed_fmax_mhz": 208.9
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -10.913015016472968
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -10.91301501647294
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 10.913015016472968
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 10.91301501647294
         }
       },
       {
@@ -2132,22 +2769,22 @@
           "routed_fmax_mhz": 209.69
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -11.70301501647296
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -11.703015016472932
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 11.70301501647296
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 11.703015016472932
         }
       },
       {
@@ -2163,22 +2800,22 @@
           "routed_fmax_mhz": 198.81
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -0.823015016472965
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -0.8230150164729366
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 0.823015016472965
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 0.8230150164729366
         }
       },
       {
@@ -2194,22 +2831,22 @@
           "routed_fmax_mhz": 198.29
         },
         "predicted": {
-          "slice_lutx": 1987.617166341518,
-          "ramb36_equiv": 0.9099926391270032,
-          "slice_ffx": 2060.0377764863442,
-          "routed_fmax_mhz": 197.98698498352704
+          "slice_lutx": 1987.617166341517,
+          "ramb36_equiv": 0.9099926391270039,
+          "slice_ffx": 2060.0377764863406,
+          "routed_fmax_mhz": 197.98698498352707
         },
         "error": {
-          "slice_lutx": -61.382833658482014,
-          "ramb36_equiv": -0.09000736087299677,
-          "slice_ffx": -55.96222351365577,
-          "routed_fmax_mhz": -0.3030150164729548
+          "slice_lutx": -61.38283365848292,
+          "ramb36_equiv": -0.0900073608729961,
+          "slice_ffx": -55.96222351365941,
+          "routed_fmax_mhz": -0.3030150164729264
         },
         "abs_error": {
-          "slice_lutx": 61.382833658482014,
-          "ramb36_equiv": 0.09000736087299677,
-          "slice_ffx": 55.96222351365577,
-          "routed_fmax_mhz": 0.3030150164729548
+          "slice_lutx": 61.38283365848292,
+          "ramb36_equiv": 0.0900073608729961,
+          "slice_ffx": 55.96222351365941,
+          "routed_fmax_mhz": 0.3030150164729264
         }
       },
       {
@@ -2225,22 +2862,22 @@
           "routed_fmax_mhz": 162.31
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 45.320757852448395
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 45.32075785244842
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 45.320757852448395
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 45.32075785244842
         }
       },
       {
@@ -2256,22 +2893,22 @@
           "routed_fmax_mhz": 184.91
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 22.7207578524484
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 22.72075785244843
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 22.7207578524484
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 22.72075785244843
         }
       },
       {
@@ -2287,22 +2924,22 @@
           "routed_fmax_mhz": 171.44
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 36.1907578524484
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 36.19075785244843
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 36.1907578524484
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 36.19075785244843
         }
       },
       {
@@ -2318,22 +2955,22 @@
           "routed_fmax_mhz": 182.95
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 24.68075785244841
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 24.680757852448437
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 24.68075785244841
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 24.680757852448437
         }
       },
       {
@@ -2349,22 +2986,22 @@
           "routed_fmax_mhz": 184.33
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 23.300757852448385
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 23.300757852448413
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 23.300757852448385
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 23.300757852448413
         }
       },
       {
@@ -2380,22 +3017,22 @@
           "routed_fmax_mhz": 187.16
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 20.4707578524484
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 20.47075785244843
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 20.4707578524484
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 20.47075785244843
         }
       },
       {
@@ -2411,22 +3048,22 @@
           "routed_fmax_mhz": 179.05
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 28.580757852448386
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 28.580757852448414
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 28.580757852448386
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 28.580757852448414
         }
       },
       {
@@ -2442,22 +3079,22 @@
           "routed_fmax_mhz": 156.76
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 50.870757852448406
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 50.870757852448435
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 50.870757852448406
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 50.870757852448435
         }
       },
       {
@@ -2473,22 +3110,22 @@
           "routed_fmax_mhz": 166.22
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 41.4107578524484
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 41.41075785244843
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 41.4107578524484
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 41.41075785244843
         }
       },
       {
@@ -2504,22 +3141,22 @@
           "routed_fmax_mhz": 192.72
         },
         "predicted": {
-          "slice_lutx": 1968.9261272097392,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": 2091.1640087452897,
-          "routed_fmax_mhz": 207.6307578524484
+          "slice_lutx": 1968.9261272097378,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": 2091.1640087452843,
+          "routed_fmax_mhz": 207.63075785244843
         },
         "error": {
-          "slice_lutx": -941.0738727902608,
-          "ramb36_equiv": -0.006291381731912127,
-          "slice_ffx": -57.83599125471028,
-          "routed_fmax_mhz": 14.910757852448398
+          "slice_lutx": -941.0738727902622,
+          "ramb36_equiv": -0.006291381731911849,
+          "slice_ffx": -57.835991254715736,
+          "routed_fmax_mhz": 14.910757852448427
         },
         "abs_error": {
-          "slice_lutx": 941.0738727902608,
-          "ramb36_equiv": 0.006291381731912127,
-          "slice_ffx": 57.83599125471028,
-          "routed_fmax_mhz": 14.910757852448398
+          "slice_lutx": 941.0738727902622,
+          "ramb36_equiv": 0.006291381731911849,
+          "slice_ffx": 57.835991254715736,
+          "routed_fmax_mhz": 14.910757852448427
         }
       },
       {
@@ -2536,20 +3173,20 @@
         },
         "predicted": {
           "slice_lutx": 2467.083885064754,
-          "ramb36_equiv": -0.03789161668372254,
-          "slice_ffx": 2226.2503495421715,
+          "ramb36_equiv": -0.037891616683723095,
+          "slice_ffx": 2226.2503495421706,
           "routed_fmax_mhz": 190.50752416740863
         },
         "error": {
           "slice_lutx": -2570.916114935246,
-          "ramb36_equiv": -0.03789161668372254,
-          "slice_ffx": 14.250349542171534,
+          "ramb36_equiv": -0.037891616683723095,
+          "slice_ffx": 14.250349542170625,
           "routed_fmax_mhz": 67.09752416740864
         },
         "abs_error": {
           "slice_lutx": 2570.916114935246,
-          "ramb36_equiv": 0.03789161668372254,
-          "slice_ffx": 14.250349542171534,
+          "ramb36_equiv": 0.037891616683723095,
+          "slice_ffx": 14.250349542170625,
           "routed_fmax_mhz": 67.09752416740864
         }
       },
@@ -2566,21 +3203,21 @@
           "routed_fmax_mhz": 140.61
         },
         "predicted": {
-          "slice_lutx": 2330.2976435654564,
+          "slice_lutx": 2330.297643565456,
           "ramb36_equiv": -0.0015701511837730164,
-          "slice_ffx": 2223.5990681073386,
+          "slice_ffx": 2223.599068107334,
           "routed_fmax_mhz": 198.36057837133797
         },
         "error": {
-          "slice_lutx": -1256.7023564345436,
+          "slice_lutx": -1256.702356434544,
           "ramb36_equiv": -0.0015701511837730164,
-          "slice_ffx": 11.599068107338553,
+          "slice_ffx": 11.599068107334006,
           "routed_fmax_mhz": 57.75057837133795
         },
         "abs_error": {
-          "slice_lutx": 1256.7023564345436,
+          "slice_lutx": 1256.702356434544,
           "ramb36_equiv": 0.0015701511837730164,
-          "slice_ffx": 11.599068107338553,
+          "slice_ffx": 11.599068107334006,
           "routed_fmax_mhz": 57.75057837133795
         }
       },
@@ -2597,22 +3234,22 @@
           "routed_fmax_mhz": 146.33
         },
         "predicted": {
-          "slice_lutx": 2369.2909849773773,
-          "ramb36_equiv": -0.001570151183773072,
-          "slice_ffx": 2223.5990681073386,
-          "routed_fmax_mhz": 193.14521895749357
+          "slice_lutx": 2369.2909849773764,
+          "ramb36_equiv": -0.0015701511837731275,
+          "slice_ffx": 2223.599068107334,
+          "routed_fmax_mhz": 193.1452189574936
         },
         "error": {
-          "slice_lutx": -1817.7090150226227,
-          "ramb36_equiv": -0.001570151183773072,
-          "slice_ffx": 11.599068107338553,
-          "routed_fmax_mhz": 46.815218957493556
+          "slice_lutx": -1817.7090150226236,
+          "ramb36_equiv": -0.0015701511837731275,
+          "slice_ffx": 11.599068107334006,
+          "routed_fmax_mhz": 46.815218957493585
         },
         "abs_error": {
-          "slice_lutx": 1817.7090150226227,
-          "ramb36_equiv": 0.001570151183773072,
-          "slice_ffx": 11.599068107338553,
-          "routed_fmax_mhz": 46.815218957493556
+          "slice_lutx": 1817.7090150226236,
+          "ramb36_equiv": 0.0015701511837731275,
+          "slice_ffx": 11.599068107334006,
+          "routed_fmax_mhz": 46.815218957493585
         }
       },
       {
@@ -2629,21 +3266,21 @@
         },
         "predicted": {
           "slice_lutx": 3960.5556714067516,
-          "ramb36_equiv": 0.9572294837204876,
-          "slice_ffx": 4047.735371722578,
-          "routed_fmax_mhz": 174.18377353317766
+          "ramb36_equiv": 0.9572294837204884,
+          "slice_ffx": 4047.7353717225733,
+          "routed_fmax_mhz": 174.18377353317769
         },
         "error": {
           "slice_lutx": 40.55567140675157,
-          "ramb36_equiv": -0.04277051627951245,
-          "slice_ffx": 11.735371722577838,
-          "routed_fmax_mhz": -11.656226466822346
+          "ramb36_equiv": -0.04277051627951156,
+          "slice_ffx": 11.73537172257329,
+          "routed_fmax_mhz": -11.656226466822318
         },
         "abs_error": {
           "slice_lutx": 40.55567140675157,
-          "ramb36_equiv": 0.04277051627951245,
-          "slice_ffx": 11.735371722577838,
-          "routed_fmax_mhz": 11.656226466822346
+          "ramb36_equiv": 0.04277051627951156,
+          "slice_ffx": 11.73537172257329,
+          "routed_fmax_mhz": 11.656226466822318
         }
       },
       {
@@ -2659,22 +3296,22 @@
           "routed_fmax_mhz": 174.67
         },
         "predicted": {
-          "slice_lutx": 3941.864632274973,
-          "ramb36_equiv": 0.04094546286157241,
-          "slice_ffx": 4078.861603981524,
-          "routed_fmax_mhz": 183.82754640209902
+          "slice_lutx": 3941.8646322749723,
+          "ramb36_equiv": 0.040945462861572635,
+          "slice_ffx": 4078.8616039815174,
+          "routed_fmax_mhz": 183.82754640209905
         },
         "error": {
-          "slice_lutx": -871.1353677250272,
-          "ramb36_equiv": 0.04094546286157241,
-          "slice_ffx": -22.138396018476215,
-          "routed_fmax_mhz": 9.15754640209903
+          "slice_lutx": -871.1353677250277,
+          "ramb36_equiv": 0.040945462861572635,
+          "slice_ffx": -22.13839601848258,
+          "routed_fmax_mhz": 9.157546402099058
         },
         "abs_error": {
-          "slice_lutx": 871.1353677250272,
-          "ramb36_equiv": 0.04094546286157241,
-          "slice_ffx": 22.138396018476215,
-          "routed_fmax_mhz": 9.15754640209903
+          "slice_lutx": 871.1353677250277,
+          "ramb36_equiv": 0.040945462861572635,
+          "slice_ffx": 22.13839601848258,
+          "routed_fmax_mhz": 9.157546402099058
         }
       },
       {
@@ -2690,22 +3327,22 @@
           "routed_fmax_mhz": 122.99
         },
         "predicted": {
-          "slice_lutx": 4440.022390129988,
-          "ramb36_equiv": 0.009345227909762,
-          "slice_ffx": 4213.947944778405,
-          "routed_fmax_mhz": 166.70431271705925
+          "slice_lutx": 4440.022390129989,
+          "ramb36_equiv": 0.009345227909761389,
+          "slice_ffx": 4213.947944778403,
+          "routed_fmax_mhz": 166.70431271705928
         },
         "error": {
-          "slice_lutx": -2583.977609870012,
-          "ramb36_equiv": 0.009345227909762,
-          "slice_ffx": -14.052055221594856,
-          "routed_fmax_mhz": 43.71431271705926
+          "slice_lutx": -2583.9776098700113,
+          "ramb36_equiv": 0.009345227909761389,
+          "slice_ffx": -14.052055221596675,
+          "routed_fmax_mhz": 43.714312717059286
         },
         "abs_error": {
-          "slice_lutx": 2583.977609870012,
-          "ramb36_equiv": 0.009345227909762,
-          "slice_ffx": 14.052055221594856,
-          "routed_fmax_mhz": 43.71431271705926
+          "slice_lutx": 2583.9776098700113,
+          "ramb36_equiv": 0.009345227909761389,
+          "slice_ffx": 14.052055221596675,
+          "routed_fmax_mhz": 43.714312717059286
         }
       },
       {
@@ -2722,21 +3359,21 @@
         },
         "predicted": {
           "slice_lutx": 4303.23614863069,
-          "ramb36_equiv": 0.04566669340971152,
-          "slice_ffx": 4211.296663343573,
-          "routed_fmax_mhz": 174.55736692098856
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": 4211.296663343567,
+          "routed_fmax_mhz": 174.55736692098858
         },
         "error": {
           "slice_lutx": -1317.76385136931,
-          "ramb36_equiv": 0.04566669340971152,
-          "slice_ffx": -16.703336656427382,
-          "routed_fmax_mhz": 45.67736692098856
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": -16.70333665643284,
+          "routed_fmax_mhz": 45.67736692098859
         },
         "abs_error": {
           "slice_lutx": 1317.76385136931,
-          "ramb36_equiv": 0.04566669340971152,
-          "slice_ffx": 16.703336656427382,
-          "routed_fmax_mhz": 45.67736692098856
+          "ramb36_equiv": 0.04566669340971147,
+          "slice_ffx": 16.70333665643284,
+          "routed_fmax_mhz": 45.67736692098859
         }
       },
       {
@@ -2753,21 +3390,21 @@
         },
         "predicted": {
           "slice_lutx": 4342.22949004261,
-          "ramb36_equiv": 0.04566669340971147,
-          "slice_ffx": 4211.296663343573,
-          "routed_fmax_mhz": 169.3420075071442
+          "ramb36_equiv": 0.045666693409711356,
+          "slice_ffx": 4211.296663343567,
+          "routed_fmax_mhz": 169.34200750714422
         },
         "error": {
           "slice_lutx": -1842.7705099573895,
-          "ramb36_equiv": 0.04566669340971147,
-          "slice_ffx": -16.703336656427382,
-          "routed_fmax_mhz": 43.05200750714418
+          "ramb36_equiv": 0.045666693409711356,
+          "slice_ffx": -16.70333665643284,
+          "routed_fmax_mhz": 43.05200750714421
         },
         "abs_error": {
           "slice_lutx": 1842.7705099573895,
-          "ramb36_equiv": 0.04566669340971147,
-          "slice_ffx": 16.703336656427382,
-          "routed_fmax_mhz": 43.05200750714418
+          "ramb36_equiv": 0.045666693409711356,
+          "slice_ffx": 16.70333665643284,
+          "routed_fmax_mhz": 43.05200750714421
         }
       },
       {
@@ -2785,20 +3422,20 @@
         "predicted": {
           "slice_lutx": 673.9014756940505,
           "ramb36_equiv": 0.7525061686666439,
-          "slice_ffx": 594.7928346228705,
-          "routed_fmax_mhz": 219.64251173897492
+          "slice_ffx": 594.7928346228837,
+          "routed_fmax_mhz": 219.64251173897483
         },
         "error": {
           "slice_lutx": -131.09852430594947,
           "ramb36_equiv": -0.24749383133335612,
-          "slice_ffx": -81.20716537712951,
-          "routed_fmax_mhz": 5.872511738974907
+          "slice_ffx": -81.20716537711633,
+          "routed_fmax_mhz": 5.872511738974822
         },
         "abs_error": {
           "slice_lutx": 131.09852430594947,
           "ramb36_equiv": 0.24749383133335612,
-          "slice_ffx": 81.20716537712951,
-          "routed_fmax_mhz": 5.872511738974907
+          "slice_ffx": 81.20716537711633,
+          "routed_fmax_mhz": 5.872511738974822
         }
       },
       {
@@ -2814,22 +3451,22 @@
           "routed_fmax_mhz": 162.52
         },
         "predicted": {
-          "slice_lutx": 655.2104365622713,
-          "ramb36_equiv": -0.16377785219227142,
-          "slice_ffx": 625.9190668818164,
-          "routed_fmax_mhz": 229.28628460789628
+          "slice_lutx": 655.2104365622708,
+          "ramb36_equiv": -0.16377785219227187,
+          "slice_ffx": 625.9190668818278,
+          "routed_fmax_mhz": 229.28628460789622
         },
         "error": {
-          "slice_lutx": -1089.7895634377287,
-          "ramb36_equiv": -0.16377785219227142,
-          "slice_ffx": -59.080933118183566,
-          "routed_fmax_mhz": 66.76628460789627
+          "slice_lutx": -1089.7895634377292,
+          "ramb36_equiv": -0.16377785219227187,
+          "slice_ffx": -59.0809331181722,
+          "routed_fmax_mhz": 66.76628460789621
         },
         "abs_error": {
-          "slice_lutx": 1089.7895634377287,
-          "ramb36_equiv": 0.16377785219227142,
-          "slice_ffx": 59.080933118183566,
-          "routed_fmax_mhz": 66.76628460789627
+          "slice_lutx": 1089.7895634377292,
+          "ramb36_equiv": 0.16377785219227187,
+          "slice_ffx": 59.0809331181722,
+          "routed_fmax_mhz": 66.76628460789621
         }
       },
       {
@@ -2845,22 +3482,22 @@
           "routed_fmax_mhz": 130.19
         },
         "predicted": {
-          "slice_lutx": 1153.3681944172868,
-          "ramb36_equiv": -0.19537808714408184,
-          "slice_ffx": 761.0054076786982,
-          "routed_fmax_mhz": 212.1630509228565
+          "slice_lutx": 1153.3681944172877,
+          "ramb36_equiv": -0.19537808714408306,
+          "slice_ffx": 761.0054076787133,
+          "routed_fmax_mhz": 212.16305092285643
         },
         "error": {
-          "slice_lutx": -2508.6318055827132,
-          "ramb36_equiv": -0.19537808714408184,
-          "slice_ffx": 61.00540767869825,
-          "routed_fmax_mhz": 81.97305092285652
+          "slice_lutx": -2508.6318055827123,
+          "ramb36_equiv": -0.19537808714408306,
+          "slice_ffx": 61.005407678713254,
+          "routed_fmax_mhz": 81.97305092285643
         },
         "abs_error": {
-          "slice_lutx": 2508.6318055827132,
-          "ramb36_equiv": 0.19537808714408184,
-          "slice_ffx": 61.00540767869825,
-          "routed_fmax_mhz": 81.97305092285652
+          "slice_lutx": 2508.6318055827123,
+          "ramb36_equiv": 0.19537808714408306,
+          "slice_ffx": 61.005407678713254,
+          "routed_fmax_mhz": 81.97305092285643
         }
       },
       {
@@ -2877,21 +3514,21 @@
         },
         "predicted": {
           "slice_lutx": 1016.5819529179894,
-          "ramb36_equiv": -0.1590566216441323,
-          "slice_ffx": 758.3541262438653,
-          "routed_fmax_mhz": 220.01610512678582
+          "ramb36_equiv": -0.15905662164413298,
+          "slice_ffx": 758.3541262438766,
+          "routed_fmax_mhz": 220.01610512678576
         },
         "error": {
           "slice_lutx": -1248.4180470820106,
-          "ramb36_equiv": -0.1590566216441323,
-          "slice_ffx": 58.35412624386527,
-          "routed_fmax_mhz": 65.64610512678581
+          "ramb36_equiv": -0.15905662164413298,
+          "slice_ffx": 58.354126243876635,
+          "routed_fmax_mhz": 65.64610512678576
         },
         "abs_error": {
           "slice_lutx": 1248.4180470820106,
-          "ramb36_equiv": 0.1590566216441323,
-          "slice_ffx": 58.35412624386527,
-          "routed_fmax_mhz": 65.64610512678581
+          "ramb36_equiv": 0.15905662164413298,
+          "slice_ffx": 58.354126243876635,
+          "routed_fmax_mhz": 65.64610512678576
         }
       },
       {
@@ -2907,22 +3544,301 @@
           "routed_fmax_mhz": 143.29
         },
         "predicted": {
-          "slice_lutx": 1055.5752943299099,
-          "ramb36_equiv": -0.15905662164413242,
-          "slice_ffx": 758.3541262438653,
-          "routed_fmax_mhz": 214.80074571294145
+          "slice_lutx": 1055.5752943299103,
+          "ramb36_equiv": -0.1590566216441332,
+          "slice_ffx": 758.3541262438766,
+          "routed_fmax_mhz": 214.8007457129414
         },
         "error": {
-          "slice_lutx": -1979.4247056700901,
-          "ramb36_equiv": -0.15905662164413242,
-          "slice_ffx": 58.35412624386527,
-          "routed_fmax_mhz": 71.51074571294146
+          "slice_lutx": -1979.4247056700897,
+          "ramb36_equiv": -0.1590566216441332,
+          "slice_ffx": 58.354126243876635,
+          "routed_fmax_mhz": 71.5107457129414
         },
         "abs_error": {
-          "slice_lutx": 1979.4247056700901,
-          "ramb36_equiv": 0.15905662164413242,
-          "slice_ffx": 58.35412624386527,
-          "routed_fmax_mhz": 71.51074571294146
+          "slice_lutx": 1979.4247056700897,
+          "ramb36_equiv": 0.1590566216441332,
+          "slice_ffx": 58.354126243876635,
+          "routed_fmax_mhz": 71.5107457129414
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 11,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 124.84
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 12.259305982745929
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 12.259305982745929
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 13,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 131.89
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 5.209305982745946
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 5.209305982745946
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 17,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 157.16
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -20.060694017254065
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 20.060694017254065
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 1,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 150.63
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -13.530694017254064
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 13.530694017254064
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 23,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 138.93
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -1.8306940172540749
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 1.8306940172540749
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 29,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 147.69
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -10.590694017254066
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 10.590694017254066
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 2,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 109.96
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 27.139305982745938
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 27.139305982745938
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 3,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 142.21
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": -5.110694017254076
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 5.110694017254076
+        }
+      },
+      {
+        "configuration_id": "T16_OP_bram_P64",
+        "partition": "holdout_size",
+        "storage_style": "bram",
+        "read_parallelism_p": 64,
+        "implementation_seed": 5,
+        "observed": {
+          "slice_lutx": 7656.0,
+          "ramb36_equiv": 2.0,
+          "slice_ffx": 7876.0,
+          "routed_fmax_mhz": 128.92
+        },
+        "predicted": {
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
+          "routed_fmax_mhz": 137.09930598274593
+        },
+        "error": {
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 8.179305982745944
+        },
+        "abs_error": {
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
+          "routed_fmax_mhz": 8.179305982745944
         }
       },
       {
@@ -2938,21 +3854,21 @@
           "routed_fmax_mhz": 116.1
         },
         "predicted": {
-          "slice_lutx": 7559.756513335152,
-          "ramb36_equiv": 1.9019403591059856,
-          "slice_ffx": 7877.340592790181,
+          "slice_lutx": 7559.756513335151,
+          "ramb36_equiv": 1.9019403591059874,
+          "slice_ffx": 7877.340592790184,
           "routed_fmax_mhz": 137.09930598274593
         },
         "error": {
-          "slice_lutx": -96.2434866648482,
-          "ramb36_equiv": -0.09805964089401442,
-          "slice_ffx": 1.3405927901812902,
+          "slice_lutx": -96.24348666484912,
+          "ramb36_equiv": -0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
           "routed_fmax_mhz": 20.999305982745938
         },
         "abs_error": {
-          "slice_lutx": 96.2434866648482,
-          "ramb36_equiv": 0.09805964089401442,
-          "slice_ffx": 1.3405927901812902,
+          "slice_lutx": 96.24348666484912,
+          "ramb36_equiv": 0.09805964089401265,
+          "slice_ffx": 1.3405927901840187,
           "routed_fmax_mhz": 20.999305982745938
         }
       },
@@ -2970,20 +3886,20 @@
         },
         "predicted": {
           "slice_lutx": 8020.532192926608,
-          "ramb36_equiv": 0.03777208243634478,
-          "slice_ffx": 8074.679398104955,
+          "ramb36_equiv": 0.03777208243634428,
+          "slice_ffx": 8074.679398104959,
           "routed_fmax_mhz": 139.26361803554892
         },
         "error": {
           "slice_lutx": -448.46780707339167,
-          "ramb36_equiv": 0.03777208243634478,
-          "slice_ffx": 69.679398104955,
+          "ramb36_equiv": 0.03777208243634428,
+          "slice_ffx": 69.67939810495864,
           "routed_fmax_mhz": 23.063618035548913
         },
         "abs_error": {
           "slice_lutx": 448.46780707339167,
-          "ramb36_equiv": 0.03777208243634478,
-          "slice_ffx": 69.679398104955,
+          "ramb36_equiv": 0.03777208243634428,
+          "slice_ffx": 69.67939810495864,
           "routed_fmax_mhz": 23.063618035548913
         }
       },
@@ -3000,22 +3916,301 @@
           "routed_fmax_mhz": 147.56
         },
         "predicted": {
-          "slice_lutx": 8518.689950781623,
-          "ramb36_equiv": 0.006171847484534365,
-          "slice_ffx": 8209.765738901837,
-          "routed_fmax_mhz": 122.14038435050917
+          "slice_lutx": 8518.689950781625,
+          "ramb36_equiv": 0.006171847484532977,
+          "slice_ffx": 8209.765738901844,
+          "routed_fmax_mhz": 122.14038435050912
         },
         "error": {
-          "slice_lutx": -2566.3100492183767,
-          "ramb36_equiv": 0.006171847484534365,
-          "slice_ffx": -50.23426109816319,
-          "routed_fmax_mhz": -25.419615649490837
+          "slice_lutx": -2566.310049218375,
+          "ramb36_equiv": 0.006171847484532977,
+          "slice_ffx": -50.23426109815591,
+          "routed_fmax_mhz": -25.41961564949088
         },
         "abs_error": {
-          "slice_lutx": 2566.3100492183767,
-          "ramb36_equiv": 0.006171847484534365,
-          "slice_ffx": 50.23426109816319,
-          "routed_fmax_mhz": 25.419615649490837
+          "slice_lutx": 2566.310049218375,
+          "ramb36_equiv": 0.006171847484532977,
+          "slice_ffx": 50.23426109815591,
+          "routed_fmax_mhz": 25.41961564949088
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 11,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 107.08
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 22.913438554438457
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 22.913438554438457
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 13,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 128.57
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 1.4234385544384622
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 1.4234385544384622
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 17,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 133.71
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -3.7165614455615525
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 3.7165614455615525
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 1,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 125.23
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 4.763438554438451
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 4.763438554438451
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 23,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 147.36
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -17.36656144556156
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 17.36656144556156
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 29,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 144.09
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -14.096561445561548
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 14.096561445561548
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 2,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 125.69
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 4.303438554438458
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 4.303438554438458
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 3,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 159.16
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -29.16656144556154
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 29.16656144556154
+        }
+      },
+      {
+        "configuration_id": "T16_OP_init_s_P64",
+        "partition": "holdout_size",
+        "storage_style": "init_s",
+        "read_parallelism_p": 64,
+        "implementation_seed": 5,
+        "observed": {
+          "slice_lutx": 9542.0,
+          "ramb36_equiv": 0.0,
+          "slice_ffx": 8260.0,
+          "routed_fmax_mhz": 144.99
+        },
+        "predicted": {
+          "slice_lutx": 8381.903709282327,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 129.99343855443846
+        },
+        "error": {
+          "slice_lutx": -1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": -14.996561445561554
+        },
+        "abs_error": {
+          "slice_lutx": 1160.0962907176727,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 14.996561445561554
         }
       },
       {
@@ -3032,20 +4227,20 @@
         },
         "predicted": {
           "slice_lutx": 8381.903709282327,
-          "ramb36_equiv": 0.04249331298448389,
-          "slice_ffx": 8207.114457467003,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 8207.114457467009,
           "routed_fmax_mhz": 129.99343855443846
         },
         "error": {
           "slice_lutx": -1160.0962907176727,
-          "ramb36_equiv": 0.04249331298448389,
-          "slice_ffx": -52.885542532996624,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": -52.88554253299117,
           "routed_fmax_mhz": -22.18656144556155
         },
         "abs_error": {
           "slice_lutx": 1160.0962907176727,
-          "ramb36_equiv": 0.04249331298448389,
-          "slice_ffx": 52.885542532996624,
+          "ramb36_equiv": 0.04249331298448311,
+          "slice_ffx": 52.88554253299117,
           "routed_fmax_mhz": 22.18656144556155
         }
       },
@@ -3062,22 +4257,22 @@
           "routed_fmax_mhz": 122.47
         },
         "predicted": {
-          "slice_lutx": 8420.897050694246,
-          "ramb36_equiv": 0.04249331298448378,
-          "slice_ffx": 8207.114457467003,
-          "routed_fmax_mhz": 124.77807914059412
+          "slice_lutx": 8420.897050694248,
+          "ramb36_equiv": 0.042493312984482945,
+          "slice_ffx": 8207.114457467009,
+          "routed_fmax_mhz": 124.77807914059409
         },
         "error": {
-          "slice_lutx": -1835.102949305754,
-          "ramb36_equiv": 0.04249331298448378,
-          "slice_ffx": -52.885542532996624,
-          "routed_fmax_mhz": 2.308079140594117
+          "slice_lutx": -1835.1029493057522,
+          "ramb36_equiv": 0.042493312984482945,
+          "slice_ffx": -52.88554253299117,
+          "routed_fmax_mhz": 2.3080791405940886
         },
         "abs_error": {
-          "slice_lutx": 1835.102949305754,
-          "ramb36_equiv": 0.04249331298448378,
-          "slice_ffx": 52.885542532996624,
-          "routed_fmax_mhz": 2.308079140594117
+          "slice_lutx": 1835.1029493057522,
+          "ramb36_equiv": 0.042493312984482945,
+          "slice_ffx": 52.88554253299117,
+          "routed_fmax_mhz": 2.3080791405940886
         }
       },
       {
@@ -3093,22 +4288,22 @@
           "routed_fmax_mhz": 227.48
         },
         "predicted": {
-          "slice_lutx": 1067.543189069484,
-          "ramb36_equiv": 0.8375506820241625,
-          "slice_ffx": 1076.4002806937078,
-          "routed_fmax_mhz": 211.40983797577607
+          "slice_lutx": 1067.5431890694836,
+          "ramb36_equiv": 0.8375506820241629,
+          "slice_ffx": 1076.400280693711,
+          "routed_fmax_mhz": 211.40983797577604
         },
         "error": {
-          "slice_lutx": -46.456810930515985,
-          "ramb36_equiv": -0.1624493179758375,
-          "slice_ffx": -79.59971930629217,
-          "routed_fmax_mhz": -16.07016202422392
+          "slice_lutx": -46.45681093051644,
+          "ramb36_equiv": -0.16244931797583706,
+          "slice_ffx": -79.59971930628899,
+          "routed_fmax_mhz": -16.070162024223947
         },
         "abs_error": {
-          "slice_lutx": 46.456810930515985,
-          "ramb36_equiv": 0.1624493179758375,
-          "slice_ffx": 79.59971930629217,
-          "routed_fmax_mhz": 16.07016202422392
+          "slice_lutx": 46.45681093051644,
+          "ramb36_equiv": 0.16244931797583706,
+          "slice_ffx": 79.59971930628899,
+          "routed_fmax_mhz": 16.070162024223947
         }
       },
       {
@@ -3124,22 +4319,22 @@
           "routed_fmax_mhz": 155.06
         },
         "predicted": {
-          "slice_lutx": 1048.8521499377052,
-          "ramb36_equiv": -0.07873333883475275,
-          "slice_ffx": 1107.5265129526538,
-          "routed_fmax_mhz": 221.05361084469743
+          "slice_lutx": 1048.8521499377039,
+          "ramb36_equiv": -0.0787333388347527,
+          "slice_ffx": 1107.5265129526551,
+          "routed_fmax_mhz": 221.0536108446974
         },
         "error": {
-          "slice_lutx": -1006.1478500622948,
-          "ramb36_equiv": -0.07873333883475275,
-          "slice_ffx": -65.47348704734623,
-          "routed_fmax_mhz": 65.99361084469743
+          "slice_lutx": -1006.1478500622961,
+          "ramb36_equiv": -0.0787333388347527,
+          "slice_ffx": -65.47348704734486,
+          "routed_fmax_mhz": 65.9936108446974
         },
         "abs_error": {
-          "slice_lutx": 1006.1478500622948,
-          "ramb36_equiv": 0.07873333883475275,
-          "slice_ffx": 65.47348704734623,
-          "routed_fmax_mhz": 65.99361084469743
+          "slice_lutx": 1006.1478500622961,
+          "ramb36_equiv": 0.0787333388347527,
+          "slice_ffx": 65.47348704734486,
+          "routed_fmax_mhz": 65.9936108446974
         }
       },
       {
@@ -3155,22 +4350,22 @@
           "routed_fmax_mhz": 140.41
         },
         "predicted": {
-          "slice_lutx": 1547.0099077927202,
-          "ramb36_equiv": -0.11033357378656317,
-          "slice_ffx": 1242.6128537495356,
-          "routed_fmax_mhz": 203.93037715965767
+          "slice_lutx": 1547.0099077927212,
+          "ramb36_equiv": -0.11033357378656394,
+          "slice_ffx": 1242.612853749541,
+          "routed_fmax_mhz": 203.93037715965764
         },
         "error": {
-          "slice_lutx": -2514.9900922072798,
-          "ramb36_equiv": -0.11033357378656317,
-          "slice_ffx": 38.61285374953559,
-          "routed_fmax_mhz": 63.52037715965767
+          "slice_lutx": -2514.990092207279,
+          "ramb36_equiv": -0.11033357378656394,
+          "slice_ffx": 38.612853749541046,
+          "routed_fmax_mhz": 63.52037715965764
         },
         "abs_error": {
-          "slice_lutx": 2514.9900922072798,
-          "ramb36_equiv": 0.11033357378656317,
-          "slice_ffx": 38.61285374953559,
-          "routed_fmax_mhz": 63.52037715965767
+          "slice_lutx": 2514.990092207279,
+          "ramb36_equiv": 0.11033357378656394,
+          "slice_ffx": 38.612853749541046,
+          "routed_fmax_mhz": 63.52037715965764
         }
       },
       {
@@ -3186,21 +4381,21 @@
           "routed_fmax_mhz": 166.53
         },
         "predicted": {
-          "slice_lutx": 1410.2236662934233,
-          "ramb36_equiv": -0.0740121082866137,
-          "slice_ffx": 1239.9615723147026,
+          "slice_lutx": 1410.2236662934224,
+          "ramb36_equiv": -0.07401210828661386,
+          "slice_ffx": 1239.9615723147044,
           "routed_fmax_mhz": 211.78343136358697
         },
         "error": {
-          "slice_lutx": -1164.7763337065767,
-          "ramb36_equiv": -0.0740121082866137,
-          "slice_ffx": 35.96157231470261,
+          "slice_lutx": -1164.7763337065776,
+          "ramb36_equiv": -0.07401210828661386,
+          "slice_ffx": 35.961572314704426,
           "routed_fmax_mhz": 45.25343136358697
         },
         "abs_error": {
-          "slice_lutx": 1164.7763337065767,
-          "ramb36_equiv": 0.0740121082866137,
-          "slice_ffx": 35.96157231470261,
+          "slice_lutx": 1164.7763337065776,
+          "ramb36_equiv": 0.07401210828661386,
+          "slice_ffx": 35.961572314704426,
           "routed_fmax_mhz": 45.25343136358697
         }
       },
@@ -3218,138 +4413,136 @@
         },
         "predicted": {
           "slice_lutx": 1449.2170077053433,
-          "ramb36_equiv": -0.07401210828661375,
-          "slice_ffx": 1239.9615723147026,
+          "ramb36_equiv": -0.07401210828661398,
+          "slice_ffx": 1239.9615723147044,
           "routed_fmax_mhz": 206.5680719497426
         },
         "error": {
           "slice_lutx": -1797.7829922946567,
-          "ramb36_equiv": -0.07401210828661375,
-          "slice_ffx": 35.96157231470261,
+          "ramb36_equiv": -0.07401210828661398,
+          "slice_ffx": 35.961572314704426,
           "routed_fmax_mhz": 68.71807194974261
         },
         "abs_error": {
           "slice_lutx": 1797.7829922946567,
-          "ramb36_equiv": 0.07401210828661375,
-          "slice_ffx": 35.96157231470261,
+          "ramb36_equiv": 0.07401210828661398,
+          "slice_ffx": 35.961572314704426,
           "routed_fmax_mhz": 68.71807194974261
         }
       }
     ],
     "by_storage_family": {
       "bram": {
-        "n": 14,
-        "slice_lutx_mae": 66.29877356377753,
-        "slice_lutx_rmse": 69.65791527433973,
-        "slice_ffx_mae": 52.39322030948132,
-        "ramb36_equiv_mae": 0.10363192251519202,
-        "routed_fmax_mhz_mae": 11.180166167467917,
-        "routed_fmax_mhz_rmse": 13.474612303649296
+        "n": 23,
+        "slice_lutx_mae": 78.01626999463208,
+        "slice_lutx_rmse": 81.1055219193955,
+        "slice_ffx_mae": 32.416105193235346,
+        "ramb36_equiv_mae": 0.1014514644895127,
+        "routed_fmax_mhz_mae": 11.32317479833933,
+        "routed_fmax_mhz_rmse": 13.593360688519812
       },
       "dist": {
         "n": 14,
-        "slice_lutx_mae": 916.162808300075,
-        "slice_lutx_rmse": 926.4438666261904,
-        "slice_ffx_mae": 56.76658048829027,
-        "ramb36_equiv_mae": 0.02743875383171876,
-        "routed_fmax_mhz_mae": 33.81704560105184,
-        "routed_fmax_mhz_rmse": 38.00531146204538
+        "slice_lutx_mae": 916.1628083000762,
+        "slice_lutx_rmse": 926.4438666261914,
+        "slice_ffx_mae": 56.766580488293975,
+        "ramb36_equiv_mae": 0.02743875383171857,
+        "routed_fmax_mhz_mae": 33.817045601051845,
+        "routed_fmax_mhz_rmse": 38.005311462045384
       },
       "init_p": {
         "n": 5,
-        "slice_lutx_mae": 2548.9651343627256,
-        "slice_lutx_rmse": 2549.153032948178,
-        "slice_ffx_mae": 35.63098545803268,
-        "ramb36_equiv_mae": 0.07182407060173278,
+        "slice_lutx_mae": 2548.9651343627247,
+        "slice_lutx_rmse": 2549.153032948177,
+        "slice_ffx_mae": 35.630985458035504,
+        "ramb36_equiv_mae": 0.07182407060173289,
         "routed_fmax_mhz_mae": 56.34497612329458,
-        "routed_fmax_mhz_rmse": 59.688516714013026
+        "routed_fmax_mhz_rmse": 59.688516714013
       },
       "init_s": {
-        "n": 5,
-        "slice_lutx_mae": 1229.551375862023,
-        "slice_lutx_rmse": 1231.0058742527358,
-        "slice_ffx_mae": 35.100729171066085,
-        "ramb36_equiv_mae": 0.06455977750174288,
-        "routed_fmax_mhz_mae": 47.30280864565217,
-        "routed_fmax_mhz_rmse": 49.540042043446505
+        "n": 14,
+        "slice_lutx_mae": 1184.9016782692265,
+        "slice_lutx_rmse": 1185.9079687809988,
+        "slice_ffx_mae": 46.5338234751614,
+        "ramb36_equiv_mae": 0.05037419316921875,
+        "routed_fmax_mhz_mae": 24.94718604813017,
+        "routed_fmax_mhz_rmse": 32.10368146896426
       },
       "logic_inferred": {
         "n": 5,
         "slice_lutx_mae": 1854.5580344501025,
-        "slice_lutx_rmse": 1855.6733496504637,
-        "slice_ffx_mae": 35.100729171066085,
-        "ramb36_equiv_mae": 0.0645597775017429,
-        "routed_fmax_mhz_mae": 46.480824653583184,
-        "routed_fmax_mhz_rmse": 52.699957249818496
+        "slice_lutx_rmse": 1855.6733496504635,
+        "slice_ffx_mae": 35.10072917106781,
+        "ramb36_equiv_mae": 0.06455977750174292,
+        "routed_fmax_mhz_mae": 46.48082465358318,
+        "routed_fmax_mhz_rmse": 52.69995724981849
       }
     },
     "by_implementation_seed": {
       "1": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 15.38387141798772
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 12.265468851917003
       },
       "11": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 28.796886434460674
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 23.191629351526434
       },
       "13": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 15.801886434460684
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 9.559129351526444
       },
       "17": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 28.751886434460687
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 20.320257082934248
       },
       "2": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 19.746886434460677
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 17.734129351526438
       },
       "23": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 13.401886434460678
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 11.500257082934247
       },
       "29": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 23.29688643446069
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 17.820257082934248
       },
       "3": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 31.286886434460683
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 24.212757082934246
       },
       "5": {
-        "n": 2,
-        "slice_lutx_mae": 501.2283532243714,
-        "routed_fmax_mhz_mae": 21.11688643446068
+        "n": 4,
+        "slice_lutx_mae": 564.6991209578167,
+        "routed_fmax_mhz_mae": 16.352410074307215
       },
       "7": {
         "n": 25,
         "slice_lutx_mae": 1315.9089804571804,
-        "routed_fmax_mhz_mae": 39.41744344338319
+        "routed_fmax_mhz_mae": 39.41744344338318
       }
     },
     "pooled_holdout_mae": {
-      "n": 43,
-      "slice_lutx_mae": 974.8798806853068,
-      "routed_fmax_mhz_mae": 32.10707004353316
+      "n": 61,
+      "slice_lutx_mae": 872.5720141952607,
+      "routed_fmax_mhz_mae": 26.184610939913792
     },
-    "model_feature_count": 8,
+    "model_feature_count": 6,
     "model_feature_names": [
       "p",
       "ramb36_equiv",
       "fam_dist",
       "log2_p",
       "fam_init_s",
-      "fam_logic_inferred",
-      "log2_n_trits",
-      "n_trits"
+      "fam_logic_inferred"
     ],
     "scoring_rule": "post_hoc_uniform_datapath_gate_corrected_flags_prospective_style",
     "analysis_kind": "post_hoc_sensitivity_protocol_deviation",
@@ -3357,20 +4550,20 @@
     "uniform_exclusions": [],
     "bootstrap_ci": {
       "slice_lutx_mae": {
-        "n": 43,
-        "n_clusters": 14,
-        "mean": 974.8798806853068,
-        "ci95_low": 725.4663276343024,
-        "ci95_high": 1156.5448351802386,
+        "n": 61,
+        "n_clusters": 23,
+        "mean": 872.5720141952607,
+        "ci95_low": 682.0220575796432,
+        "ci95_high": 1028.5900596800457,
         "bootstrap_reps": 10000,
         "method": "bootstrap_percentile_mean_clustered_workload"
       },
       "routed_fmax_mhz_mae": {
-        "n": 43,
-        "n_clusters": 14,
-        "mean": 32.10707004353316,
-        "ci95_low": 22.98157408862392,
-        "ci95_high": 40.491623548612274,
+        "n": 61,
+        "n_clusters": 23,
+        "mean": 26.1846109399138,
+        "ci95_low": 18.441231059946116,
+        "ci95_high": 33.68543883615845,
         "bootstrap_reps": 10000,
         "method": "bootstrap_percentile_mean_clustered_workload"
       }
@@ -3378,43 +4571,43 @@
     "bootstrap_ci_secondary": {
       "slice_lutx_mae": {
         "primary": {
-          "n": 43,
-          "n_clusters": 14,
-          "mean": 974.8798806853068,
-          "ci95_low": 725.4663276343024,
-          "ci95_high": 1156.5448351802386,
+          "n": 61,
+          "n_clusters": 23,
+          "mean": 872.5720141952607,
+          "ci95_low": 682.0220575796432,
+          "ci95_high": 1028.5900596800457,
           "bootstrap_reps": 10000,
           "method": "bootstrap_percentile_mean_clustered_workload"
         },
         "secondary_row_bootstrap": {
-          "n": 43,
-          "mean": 974.8798806853068,
-          "ci95_low": 739.8093267001891,
-          "ci95_high": 1222.2061974690776,
+          "n": 61,
+          "mean": 872.5720141952607,
+          "ci95_low": 691.5028173780886,
+          "ci95_high": 1066.5692288043538,
           "bootstrap_reps": 10000,
           "method": "bootstrap_percentile_mean_row"
         }
       },
       "routed_fmax_mhz_mae": {
         "primary": {
-          "n": 43,
-          "n_clusters": 14,
-          "mean": 32.10707004353316,
-          "ci95_low": 22.98157408862392,
-          "ci95_high": 40.491623548612274,
+          "n": 61,
+          "n_clusters": 23,
+          "mean": 26.1846109399138,
+          "ci95_low": 18.441231059946116,
+          "ci95_high": 33.68543883615845,
           "bootstrap_reps": 10000,
           "method": "bootstrap_percentile_mean_clustered_workload"
         },
         "secondary_row_bootstrap": {
-          "n": 43,
-          "mean": 32.10707004353316,
-          "ci95_low": 25.45438347252982,
-          "ci95_high": 39.14188302640167,
+          "n": 61,
+          "mean": 26.1846109399138,
+          "ci95_low": 20.836901865572454,
+          "ci95_high": 31.72350825682668,
           "bootstrap_reps": 10000,
           "method": "bootstrap_percentile_mean_row"
         }
       }
     },
-    "scored_count": 43
+    "scored_count": 61
   }
 }

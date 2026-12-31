@@ -23,9 +23,9 @@
     "fmax_winner_changes": [],
     "bram_highest_fmax_by_image": {
       "T2": {
-        "widths_compared": 5,
-        "bram_fmax_winner_count_with_logic": 2,
-        "bram_fmax_winner_count_without_logic": 2,
+        "widths_compared": 0,
+        "bram_fmax_winner_count_with_logic": 0,
+        "bram_fmax_winner_count_without_logic": 0,
         "bram_default_claim_holds": false
       },
       "T16": {

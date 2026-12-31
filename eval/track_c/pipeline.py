@@ -257,8 +257,9 @@ def run_all(
             model, t16_hold_all, blind_cohort="t16_mixed_model_diagnostic"
         )
         t16_mixed_blind_report["evidence_label"] = (
-            "secondary diagnostic: all implementation seeds on t16 holdout_size (43 rows when "
-            "fully swept); observed=measured_eda; predicted=multi-image production ridge "
+            "secondary diagnostic: all implementation seeds on t16 holdout_size "
+            f"({len(t16_hold_all)} rows on current census); observed=measured_eda; "
+            "predicted=multi-image production ridge "
             "(15 T16 cal-width rows overlapped training; not a T2-only transfer claim)"
         )
 
@@ -419,7 +420,9 @@ def run_all(
             "fit_disjoint_workload_group_count": tournament_report.get(
                 "fit_disjoint_workload_group_count"
             ),
-            "independent_workload_count": tournament_report.get("workload_group_count"),
+            "population_receipt_accounting": tournament_report.get(
+                "population_receipt_accounting"
+            ),
             "scenario_ids": tournament_report.get("scenario_ids"),
             "mapper_beats_strongest_heuristic": tournament_report.get(
                 "mapper_beats_strongest_heuristic"
@@ -451,7 +454,17 @@ def run_all(
         },
     }
     write_logic_exclusion_bundle(out_dir)
-    write_func_equiv_bundle(out_dir)
+    import os
+
+    write_func_equiv_bundle(
+        out_dir,
+        run_pytest=os.environ.get("SKIP_FUNC_EQUIV_PYTEST", "") != "1",
+    )
+    from eval.track_c.production_cv_preprocessing_sensitivity import write_bundle as write_cv_pre_sens
+    from eval.track_c.headline_claims import write_headline_claims
+
+    write_cv_pre_sens(out_dir=out_dir)
+    write_headline_claims(out_dir=out_dir)
 
     manifest_path = out_dir / "manifest.json"
     write_generated_json(manifest_path, manifest)
