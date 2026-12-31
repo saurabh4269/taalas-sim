@@ -135,6 +135,8 @@ def run_pipeline() -> dict:
         if b"=" in entry:
             k, _, v = entry.partition(b"=")
             env[k.decode()] = v.decode()
+    sbg484 = "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin"
+    yosys = "/home/ubuntu/taalas-ws/yosys-nix/bin"
     env.update(
         {
             "WORKTREE_ROOT": str(wt),
@@ -146,6 +148,8 @@ def run_pipeline() -> dict:
             "MATCHED_FAMILY": "init_p",
             "CANDIDATE_LABEL": LABEL,
             "OPENXC7_ENV": str(openxc7),
+            "CHIPDB": sbg484,
+            "PATH": f"{yosys}:{env.get('PATH', '')}",
             "IMPLEMENTATION_ATTEMPT": "shadow_intervention_rearranged_s7",
         }
     )

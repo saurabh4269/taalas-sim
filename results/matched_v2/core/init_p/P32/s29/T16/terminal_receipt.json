@@ -28,10 +28,38 @@
   "nextpnr_peak_rss_kib": 2368288,
   "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging/T16_OP_init_p_P32__seed29/shadow_T16_P32_s29/receipt_publish/p_storage_P32_init_p_s29_shadow_T16_P32_s29.json",
   "eda_label": "measured_eda",
-  "timing_evidence": null,
-  "nextpnr_fmax_mhz": null,
+  "timing_evidence": "nextpnr_timed",
+  "nextpnr_fmax_mhz": 167.28,
   "legal_route": true,
-  "primitive_census": null,
-  "packed_lutx": null,
-  "occupied_sites_digest": null
+  "primitive_census": {
+    "cells_by_type": {
+      "INV": 1374,
+      "LUT2": 22,
+      "LUT3": 73,
+      "LUT4": 1110,
+      "LUT5": 147,
+      "LUT6": 1494,
+      "FDRE": 267,
+      "LUT6_2": 512,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "cells_parse": "text-0.62",
+    "lut_cells": 3358,
+    "ff": 267,
+    "ramb36e1": null,
+    "ramb18e1": null,
+    "dsp48e1": null,
+    "carry4": 8,
+    "muxf7": null,
+    "muxf8": null,
+    "note": "Pre-route Yosys synthesis cell inventory; not a placed BEL census."
+  },
+  "packed_lutx": 5301,
+  "occupied_sites_digest": null,
+  "occupied_lut_positions": 4491,
+  "occupied_slices": 2256
 }
