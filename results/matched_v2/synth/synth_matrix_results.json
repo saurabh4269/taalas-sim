@@ -1,0 +1,602 @@
+[
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "lutram",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P8_lutram",
+    "cells": {
+      "INV": 394,
+      "LUT2": 20,
+      "LUT3": 16,
+      "LUT4": 271,
+      "LUT5": 43,
+      "LUT6": 386,
+      "RAM256X1S": 128,
+      "FDRE": 1223,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 128,
+      "LUT6_2": 0,
+      "LUT6": 386,
+      "lut_related": 744
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "bram",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P8_bram",
+    "cells": {
+      "INV": 379,
+      "LUT2": 20,
+      "RAMB36E1": 1,
+      "LUT4": 269,
+      "CARRY4": 8,
+      "FDRE": 1206,
+      "LUT3": 8,
+      "LUT5": 29,
+      "LUT6": 354,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 1,
+      "ramb_total": 1,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 354,
+      "lut_related": 688
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "init_p",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P8_init_p",
+    "cells": {
+      "INV": 378,
+      "LUT2": 23,
+      "LUT4": 288,
+      "CARRY4": 8,
+      "FDRE": 1222,
+      "LUT3": 27,
+      "LUT5": 80,
+      "LUT6": 684,
+      "LUT6_2": 512,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 512,
+      "LUT6": 684,
+      "lut_related": 1622
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "init_s",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P8_init_s",
+    "cells": {
+      "INV": 378,
+      "LUT2": 20,
+      "LUT4": 270,
+      "CARRY4": 8,
+      "FDRE": 1222,
+      "LUT5": 44,
+      "LUT6": 1042,
+      "LUT3": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 1042,
+      "lut_related": 1392
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "logic",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P8_logic",
+    "cells": {
+      "FDRE": 1222,
+      "CARRY4": 3,
+      "IBUF": 3,
+      "OBUF": 8,
+      "INV": 10,
+      "LUT2": 42,
+      "LUT4": 224,
+      "LUT6": 1044,
+      "LUT3": 48,
+      "LUT5": 382,
+      "MUXF7": 244,
+      "MUXF8": 20,
+      "BUFG": 1
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 1044,
+      "lut_related": 2007
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 64,
+    "family": "lutram",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P64_lutram",
+    "cells": {
+      "INV": 2857,
+      "LUT2": 48,
+      "LUT3": 31,
+      "LUT4": 2190,
+      "LUT5": 132,
+      "LUT6": 2461,
+      "FDRE": 8049,
+      "RAM256X1S": 128,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 128,
+      "LUT6_2": 0,
+      "LUT6": 2461,
+      "lut_related": 4870
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 64,
+    "family": "bram",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P64_bram",
+    "cells": {
+      "INV": 2730,
+      "LUT2": 48,
+      "RAMB36E1": 2,
+      "LUT4": 2190,
+      "CARRY4": 8,
+      "FDRE": 7920,
+      "LUT3": 31,
+      "LUT5": 132,
+      "LUT6": 2461,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 2,
+      "ramb_total": 2,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 2461,
+      "lut_related": 4870
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 64,
+    "family": "init_p",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P64_init_p",
+    "cells": {
+      "INV": 2729,
+      "LUT2": 49,
+      "LUT3": 113,
+      "LUT4": 2190,
+      "LUT5": 154,
+      "LUT6": 2741,
+      "FDRE": 8048,
+      "CARRY4": 8,
+      "LUT6_2": 512,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 512,
+      "LUT6": 2741,
+      "lut_related": 5767
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 64,
+    "family": "init_s",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P64_init_s",
+    "cells": {
+      "INV": 2729,
+      "LUT2": 47,
+      "LUT3": 31,
+      "LUT4": 2190,
+      "LUT5": 132,
+      "LUT6": 3101,
+      "FDRE": 8048,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 3101,
+      "lut_related": 5509
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "t16",
+    "p": 64,
+    "family": "logic",
+    "cell_dir": "results/matched_v2/synth/cells/t16_P64_logic",
+    "cells": {
+      "FDRE": 8048,
+      "CARRY4": 3,
+      "IBUF": 3,
+      "OBUF": 8,
+      "INV": 10,
+      "LUT2": 92,
+      "LUT3": 98,
+      "LUT4": 775,
+      "LUT5": 298,
+      "LUT6": 3345,
+      "MUXF7": 384,
+      "MUXF8": 123,
+      "BUFG": 1
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 3345,
+      "lut_related": 5118
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 8,
+    "family": "lutram",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P8_lutram",
+    "cells": {
+      "INV": 394,
+      "LUT2": 20,
+      "LUT3": 16,
+      "LUT4": 271,
+      "LUT5": 43,
+      "LUT6": 386,
+      "RAM256X1S": 128,
+      "FDRE": 1223,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 128,
+      "LUT6_2": 0,
+      "LUT6": 386,
+      "lut_related": 744
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 8,
+    "family": "bram",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P8_bram",
+    "cells": {
+      "INV": 379,
+      "LUT2": 20,
+      "RAMB36E1": 1,
+      "LUT4": 269,
+      "CARRY4": 8,
+      "FDRE": 1206,
+      "LUT3": 8,
+      "LUT5": 29,
+      "LUT6": 354,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 1,
+      "ramb_total": 1,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 354,
+      "lut_related": 688
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 8,
+    "family": "init_p",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P8_init_p",
+    "cells": {
+      "INV": 378,
+      "LUT2": 23,
+      "LUT4": 288,
+      "CARRY4": 8,
+      "FDRE": 1222,
+      "LUT3": 27,
+      "LUT5": 80,
+      "LUT6": 684,
+      "LUT6_2": 512,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 512,
+      "LUT6": 684,
+      "lut_related": 1622
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 8,
+    "family": "init_s",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P8_init_s",
+    "cells": {
+      "INV": 378,
+      "LUT2": 20,
+      "LUT4": 270,
+      "CARRY4": 8,
+      "FDRE": 1222,
+      "LUT5": 44,
+      "LUT6": 1042,
+      "LUT3": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 1042,
+      "lut_related": 1392
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 8,
+    "family": "logic",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P8_logic",
+    "cells": {
+      "FDRE": 1222,
+      "CARRY4": 3,
+      "IBUF": 3,
+      "OBUF": 8,
+      "INV": 10,
+      "LUT2": 51,
+      "LUT4": 196,
+      "LUT6": 1057,
+      "LUT3": 49,
+      "LUT5": 364,
+      "MUXF7": 260,
+      "MUXF8": 17,
+      "BUFG": 1
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 1057,
+      "lut_related": 1997
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 64,
+    "family": "lutram",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P64_lutram",
+    "cells": {
+      "INV": 2857,
+      "LUT2": 48,
+      "LUT3": 31,
+      "LUT4": 2190,
+      "LUT5": 132,
+      "LUT6": 2461,
+      "FDRE": 8049,
+      "RAM256X1S": 128,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 128,
+      "LUT6_2": 0,
+      "LUT6": 2461,
+      "lut_related": 4870
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 64,
+    "family": "bram",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P64_bram",
+    "cells": {
+      "INV": 2730,
+      "LUT2": 48,
+      "RAMB36E1": 2,
+      "LUT4": 2190,
+      "CARRY4": 8,
+      "FDRE": 7920,
+      "LUT3": 31,
+      "LUT5": 132,
+      "LUT6": 2461,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 2,
+      "ramb_total": 2,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 2461,
+      "lut_related": 4870
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 64,
+    "family": "init_p",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P64_init_p",
+    "cells": {
+      "INV": 2729,
+      "LUT2": 49,
+      "LUT3": 113,
+      "LUT4": 2190,
+      "LUT5": 154,
+      "LUT6": 2741,
+      "FDRE": 8048,
+      "CARRY4": 8,
+      "LUT6_2": 512,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 512,
+      "LUT6": 2741,
+      "lut_related": 5767
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 64,
+    "family": "init_s",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P64_init_s",
+    "cells": {
+      "INV": 2729,
+      "LUT2": 47,
+      "LUT3": 31,
+      "LUT4": 2190,
+      "LUT5": 132,
+      "LUT6": 3101,
+      "FDRE": 8048,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 3101,
+      "lut_related": 5509
+    },
+    "label": "measured_eda"
+  },
+  {
+    "image": "pr16",
+    "p": 64,
+    "family": "logic",
+    "cell_dir": "results/matched_v2/synth/cells/pr16_P64_logic",
+    "cells": {
+      "FDRE": 8048,
+      "CARRY4": 3,
+      "IBUF": 3,
+      "OBUF": 8,
+      "INV": 10,
+      "LUT2": 91,
+      "LUT3": 97,
+      "LUT4": 874,
+      "LUT5": 453,
+      "LUT6": 3276,
+      "MUXF7": 331,
+      "MUXF8": 108,
+      "BUFG": 1
+    },
+    "rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 3276,
+      "lut_related": 5233
+    },
+    "label": "measured_eda"
+  }
+]

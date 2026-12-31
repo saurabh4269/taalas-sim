@@ -885,9 +885,15 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+<<<<<<< HEAD
 ## 2026-12-31 — WP03 matched runner + WP02 fileset wiring (PR **#146**)
 
 `fpga/matched_v2/runner/run_matched_cell.sh` consumes WP02 `synthesis_manifest.json` / `cell_meta.json`; default `run-single` closure is `matched_v2`, `--legacy` keeps `run_legacy_cell.sh`. Generator runs on coordinator root (`requirements.txt`); Yosys `readmemh` uses absolute hex paths in `word_hex.svh` (L-167). **Measured_eda** pre-acceptance: T16 P8 seed **7**, all five families **qualified**, `nextpnr_timed` receipts, label `pre-acceptance candidate` (`preacceptance_summary.json`). Manifest `--seeds-wp08` → **300** cells; **43 s/cell** planning estimates (~**3.58 h** on 1 VM, ~**0.72 h** on 5 VMs). **Simulated:** `test_runner_acceptance.py`. No 90-cell sweep launched.
+=======
+## 2026-12-31 — WP02 matched_v2 RC (PR **#147**, cloud)
+
+**Simulated:** `fpga/matched_v2/sim/test_full_matrix.py` — **40/40** (5 families × P8/16/32/64 × T16/PR16), exhaustive legal words + WP01 `eval/matched_v2/oracle` scoreboard (stalls, reset, bubbles, -128/127 activations); latency **6** cycles all probe addresses per config (`runs/matched_v2/matrix/sim_matrix_results.json`). **Measured EDA:** openXC7 Nix **68a64b21…** on Cursor VM (`fpga/cloud_nexys_toolchain_install.sh`); `fpga/matched_v2/sim/run_synth_matrix.py` — **20/20** OOC synth cells (`results/matched_v2/synth/synth_matrix_results.json`); LUTRAM **RAM256X1S** at P8; BRAM **RAMB36E1**; INIT-P **512× LUT6_2**; LOGIC LUT counts image-dependent (readmemh content). Docs: `docs/matched_v2/wp02.md`.
+>>>>>>> origin/cursor/fccm-matched-v2-wp02
 
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 

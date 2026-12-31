@@ -35,6 +35,13 @@ RUN_LEGACY = Path(__file__).resolve().parent / "run_legacy_cell.sh"
 RUN_MATCHED = Path(__file__).resolve().parent / "run_matched_cell.sh"
 
 
+def matched_runner_script() -> Path:
+    override = os.environ.get("MATCHED_CELL_SCRIPT", "").strip()
+    if override:
+        return Path(override)
+    return RUN_MATCHED
+
+
 def run_cell(
     *,
     repo_root: Path,
@@ -80,7 +87,7 @@ def run_cell(
             )
         return evidence
 
-    script = RUN_MATCHED if cell.closure == CLOSURE_MATCHED_V2 else RUN_LEGACY
+    script = matched_runner_script() if cell.closure == CLOSURE_MATCHED_V2 else RUN_LEGACY
     env = os.environ.copy()
     base_env = {
         "WORKTREE_ROOT": str(worktree),

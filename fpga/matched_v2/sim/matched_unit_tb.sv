@@ -18,7 +18,7 @@ module matched_unit_tb #(
     logic rst_n;
     logic req_valid, req_ready;
     logic [ADDR_W-1:0] req_addr;
-    logic [7:0] req_tag;
+    logic [15:0] req_tag;
     logic signed [ACT_W-1:0] req_act_op;
     logic signed [ACT_W*P-1:0] req_act_ip;
     logic req_first, req_last;
