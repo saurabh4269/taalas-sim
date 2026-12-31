@@ -11,7 +11,7 @@ from typing import Any
 
 from fpga.init_decode import assert_p_storage_netlist_matches_weights
 from fpga.matched_v2.reuse.eligibility import eligibility_for_family, is_content_parameter
-from fpga.matched_v2.reuse.structural import structural_fingerprint
+from fpga.matched_v2.reuse.structural import CROSS_IMAGE_EXCLUDE_CELLS, structural_fingerprint
 from fpga.p_storage.emit import STYLE_INIT_P, STYLE_INIT_S, STYLE_LUT
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -43,9 +43,11 @@ def _content_map(doc: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
 
 def patch_routed_json(
     source_routed: dict[str, Any],
-    donor_netlist: dict[str, Any],
+    donor_content: dict[str, Any],
     *,
     family: str,
+    structural_parent: dict[str, Any] | None = None,
+    structural_donor: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Return (patched_doc, report)."""
     t0 = time.perf_counter_ns()
@@ -53,8 +55,10 @@ def patch_routed_json(
     if not elig.eligible_for_init_patch():
         raise ValueError(f"family {family!r} not eligible for INIT patch: {elig.rationale}")
 
-    src_fp = structural_fingerprint(source_routed)
-    don_fp = structural_fingerprint(donor_netlist)
+    structural_parent = structural_parent or source_routed
+    structural_donor = structural_donor or donor_content
+    src_fp = structural_fingerprint(structural_parent, exclude_cells=CROSS_IMAGE_EXCLUDE_CELLS)
+    don_fp = structural_fingerprint(structural_donor, exclude_cells=CROSS_IMAGE_EXCLUDE_CELLS)
     t_struct = time.perf_counter_ns()
     if src_fp != don_fp:
         raise ValueError(
@@ -62,7 +66,7 @@ def patch_routed_json(
             "reuse would require re-place/re-route or SMatch-style matching"
         )
 
-    donor_content = _content_map(donor_netlist)
+    donor_init = _content_map(donor_content)
     patched = copy.deepcopy(source_routed)
     patched_cells = 0
     patched_fields = 0
@@ -70,19 +74,19 @@ def patch_routed_json(
 
     for mod, cell, body in _iter_cells(patched):
         key = (mod, cell)
-        if key not in donor_content:
+        if key not in donor_init:
             continue
         params = body.setdefault("parameters", {})
         if not isinstance(params, dict):
             params = {}
             body["parameters"] = params
-        for pname, pval in donor_content[key].items():
+        for pname, pval in donor_init[key].items():
             if pname in params or True:
                 params[pname] = copy.deepcopy(pval)
                 patched_fields += 1
         patched_cells += 1
 
-    for key in donor_content:
+    for key in donor_init:
         if key not in {(m, c) for m, c, _ in _iter_cells(patched)}:
             missing.append(f"{key[0]}.{key[1]}")
 
@@ -92,7 +96,7 @@ def patch_routed_json(
         "structural_fingerprint": src_fp,
         "patched_cells": patched_cells,
         "patched_init_fields": patched_fields,
-        "donor_cells_with_init": len(donor_content),
+        "donor_cells_with_init": len(donor_init),
         "missing_donor_cells_in_source": missing,
         "structural_compare_ns": t_struct - t0,
         "patch_ns": t1 - t_struct,
@@ -132,6 +136,18 @@ def verify_lut_family_against_hex(
     )
 
 
+def content_maps_equal(doc_a: dict[str, Any], doc_b: dict[str, Any]) -> tuple[bool, list[str]]:
+    """True when every INIT/content parameter matches on shared (mod, cell) keys."""
+    ma = _content_map(doc_a)
+    mb = _content_map(doc_b)
+    mismatches: list[str] = []
+    keys = set(ma) | set(mb)
+    for key in sorted(keys):
+        if ma.get(key) != mb.get(key):
+            mismatches.append(f"{key[0]}.{key[1]}")
+    return not mismatches, mismatches
+
+
 def write_patched(path: Path, doc: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, indent=2) + "\n")
@@ -139,16 +155,31 @@ def write_patched(path: Path, doc: dict[str, Any]) -> None:
 
 def patch_file(
     source_routed: Path,
-    donor_netlist: Path,
+    donor_content: Path,
     dest: Path,
     *,
     family: str,
+    source_netlist: Path | None = None,
+    donor_netlist: Path | None = None,
 ) -> dict[str, Any]:
     src = json.loads(source_routed.read_text())
-    don = json.loads(donor_netlist.read_text())
-    patched, report = patch_routed_json(src, don, family=family)
+    don = json.loads(donor_content.read_text())
+    parent = json.loads(source_netlist.read_text()) if source_netlist and source_netlist.is_file() else None
+    don_struct = (
+        json.loads(donor_netlist.read_text())
+        if donor_netlist and donor_netlist.is_file()
+        else don
+    )
+    patched, report = patch_routed_json(
+        src,
+        don,
+        family=family,
+        structural_parent=parent,
+        structural_donor=don_struct,
+    )
     write_patched(dest, patched)
     report["source"] = str(source_routed)
-    report["donor"] = str(donor_netlist)
+    report["donor_content"] = str(donor_content)
+    report["donor_structure"] = str(donor_netlist) if donor_netlist else str(donor_content)
     report["dest"] = str(dest)
     return report

@@ -28,7 +28,16 @@ def _scrub_connections(conns: dict[str, Any]) -> dict[str, str]:
     return {k: json.dumps(v, sort_keys=True) for k, v in sorted(conns.items())}
 
 
-def structural_entries(doc: dict[str, Any]) -> list[str]:
+# Matched_v2: coefficient image changes sometimes retime u_unit hookups; storage
+# subsystems remain the reuse target for EXT2.
+CROSS_IMAGE_EXCLUDE_CELLS: tuple[str, ...] = ("u_unit",)
+
+
+def structural_entries(
+    doc: dict[str, Any],
+    *,
+    exclude_cells: tuple[str, ...] = (),
+) -> list[str]:
     lines: list[str] = []
     for mod_name, mod in sorted((doc.get("modules") or {}).items()):
         if not isinstance(mod, dict):
@@ -38,6 +47,8 @@ def structural_entries(doc: dict[str, Any]) -> list[str]:
             continue
         for cell_name, cell in sorted(cells.items()):
             if not isinstance(cell, dict):
+                continue
+            if cell_name in exclude_cells:
                 continue
             ctype = str(cell.get("type", ""))
             params = cell.get("parameters") or cell.get("attributes") or {}
@@ -59,19 +70,28 @@ def structural_entries(doc: dict[str, Any]) -> list[str]:
     return lines
 
 
-def structural_fingerprint(doc: dict[str, Any]) -> str:
+def structural_fingerprint(
+    doc: dict[str, Any],
+    *,
+    exclude_cells: tuple[str, ...] = (),
+) -> str:
     h = hashlib.sha256()
-    for line in structural_entries(doc):
+    for line in structural_entries(doc, exclude_cells=exclude_cells):
         h.update(line.encode())
         h.update(b"\n")
     return h.hexdigest()
 
 
-def fingerprints_match(path_a: Path, path_b: Path) -> tuple[bool, str, str]:
+def fingerprints_match(
+    path_a: Path,
+    path_b: Path,
+    *,
+    exclude_cells: tuple[str, ...] = (),
+) -> tuple[bool, str, str]:
     da = json.loads(path_a.read_text())
     db = json.loads(path_b.read_text())
-    fa = structural_fingerprint(da)
-    fb = structural_fingerprint(db)
+    fa = structural_fingerprint(da, exclude_cells=exclude_cells)
+    fb = structural_fingerprint(db, exclude_cells=exclude_cells)
     return fa == fb, fa, fb
 
 

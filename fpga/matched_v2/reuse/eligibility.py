@@ -76,8 +76,16 @@ def eligibility_for_family(family: str) -> EligibilityVerdict:
 
 
 def is_content_parameter(name: str) -> bool:
+    """INIT, LUT INIT_*, and RAMB36 INIT_xx / INITP_xx coefficient fields."""
     n = name.upper()
-    return n == "INIT" or n.startswith("INIT_")
+    if n == "INIT":
+        return True
+    if n.startswith("INIT_") or n.startswith("INITP_"):
+        return True
+    # RAMB18/36 collapsed names (no underscore): INIT00 … INIT7F
+    if len(n) == 6 and n.startswith("INIT") and n[4:].isalnum():
+        return True
+    return False
 
 
 def eligibility_check_overhead_us(structural_compare_ns: float, patch_ns: float) -> dict[str, float]:

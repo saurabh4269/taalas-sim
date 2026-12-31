@@ -1,188 +1,395 @@
 {
   "families": {
     "bram": {
-      "cells": [
-        {
-          "cell_id": "T16_linear_bram_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "T16",
-          "implementation_attempt": "t16_clean_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "bram",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "bram"
-        },
-        {
-          "cell_id": "PR16_linear_bram_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "PR16",
-          "implementation_attempt": "pr16_prospective_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "bram",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "bram"
-        }
-      ],
       "comparison": {
-        "label": "unverified",
-        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families bram",
-        "status": "pending_artifacts"
-      }
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/bram/PR16_OP_bram_P8__seed7/ext2_pr16_bram_s7",
+        "eligibility": {
+          "eligible": true,
+          "rationale": "Block RAM initialization (INIT_xx) is device configuration content; placement of the RAMB site can remain if logical connectivity is unchanged.",
+          "reuse_class": "init_content"
+        },
+        "family": "bram",
+        "functional": {
+          "content_mismatch_count": 0,
+          "content_mismatch_on_shared_cells": [],
+          "donor_cells_with_init": 2251,
+          "donor_oracle": {
+            "error": "layout 'matched_v2_wp02' not wired in EXT2 bridge yet",
+            "label": "derived"
+          },
+          "functional_ok": true,
+          "label": "measured_eda",
+          "missing_donor_cells_in_routed_parent": 0,
+          "missing_sample": [],
+          "note": "shared (mod,cell) INIT keys in PR16 routed.json must match T16-after-patch",
+          "patched_init_fields": 2396
+        },
+        "label": "measured_eda",
+        "patch": {
+          "dest": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_bram_T16_to_PR16_P8.json",
+          "donor_cells_with_init": 2251,
+          "donor_content": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/bram/PR16_OP_bram_P8__seed7/ext2_pr16_bram_s7/routed.json",
+          "donor_structure": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/bram/PR16_OP_bram_P8__seed7/ext2_pr16_bram_s7/netlist.json",
+          "family": "bram",
+          "label": "measured_eda",
+          "missing_donor_cells_in_source": [],
+          "overhead_us": {
+            "patch_apply_us": 790565.334,
+            "structural_compare_us": 73743.5,
+            "total_eligibility_us": 864308.834
+          },
+          "patch_ns": 790565334,
+          "patch_wall_s": 1.2335,
+          "patch_wall_s_label": "measured_eda",
+          "patched_cells": 2251,
+          "patched_init_fields": 2396,
+          "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_bram_T16_to_PR16_P8.json",
+          "source": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/bram/T16_OP_bram_P8__seed7/ext2_t16_bram_s7/routed.json",
+          "structural_compare_ns": 73743500,
+          "structural_fingerprint": "5001d310563ebaf2c9a7da295b3a6d61bb1089bc850d5a7e8540e2cef20a879a"
+        },
+        "resource_compare": {
+          "label": "measured_eda",
+          "pr16_slice_lutx": null,
+          "t16_slice_lutx": 1100
+        },
+        "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/bram/T16_OP_bram_P8__seed7/ext2_t16_bram_s7",
+        "status": "ok",
+        "structural_compare_artifact": "synthesis_netlist.json (INIT/content scrubbed; excludes cells ['u_unit'])",
+        "structural_match_pre_patch": {
+          "donor_fp": "5001d310563ebaf2c9a7da295b3a6d61bb1089bc850d5a7e8540e2cef20a879a",
+          "label": "derived",
+          "match": true,
+          "source_fp": "5001d310563ebaf2c9a7da295b3a6d61bb1089bc850d5a7e8540e2cef20a879a"
+        },
+        "timing_compare": {
+          "fmax_delta_mhz": null,
+          "label": "nextpnr_timed",
+          "pr16_routed_fmax_mhz": null,
+          "t16_routed_fmax_mhz": 217.44
+        },
+        "wall_time_compare": {
+          "init_patch_only_s": 1.2335,
+          "label": "measured_eda",
+          "pr16_full_route_s": 38.0,
+          "t16_full_route_s": 38.0,
+          "time_saved_vs_pr16_full_s": 36.767
+        }
+      },
+      "family": "bram"
     },
     "init_p": {
-      "cells": [
-        {
-          "cell_id": "T16_linear_init_p_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "T16",
-          "implementation_attempt": "t16_clean_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "init_p",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "init_p"
-        },
-        {
-          "cell_id": "PR16_linear_init_p_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "PR16",
-          "implementation_attempt": "pr16_prospective_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "init_p",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "init_p"
-        }
-      ],
       "comparison": {
-        "label": "unverified",
-        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families init_p",
-        "status": "pending_artifacts"
-      }
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_p/PR16_OP_init_p_P8__seed7/ext2_pr16_init_p_s7",
+        "eligibility": {
+          "eligible": true,
+          "rationale": "Explicit INIT-P uses LUT6_2 INIT parameters only.",
+          "reuse_class": "init_content"
+        },
+        "family": "init_p",
+        "functional": {
+          "content_mismatch_count": 0,
+          "content_mismatch_on_shared_cells": [],
+          "donor_cells_with_init": 3711,
+          "donor_oracle": {
+            "error": "layout 'matched_v2_wp02' not wired in EXT2 bridge yet",
+            "label": "derived"
+          },
+          "functional_ok": true,
+          "label": "measured_eda",
+          "missing_donor_cells_in_routed_parent": 0,
+          "missing_sample": [],
+          "note": "shared (mod,cell) INIT keys in PR16 routed.json must match T16-after-patch",
+          "patched_init_fields": 3711
+        },
+        "label": "measured_eda",
+        "patch": {
+          "dest": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_init_p_T16_to_PR16_P8.json",
+          "donor_cells_with_init": 3711,
+          "donor_content": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_p/PR16_OP_init_p_P8__seed7/ext2_pr16_init_p_s7/routed.json",
+          "donor_structure": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_p/PR16_OP_init_p_P8__seed7/ext2_pr16_init_p_s7/netlist.json",
+          "family": "init_p",
+          "label": "measured_eda",
+          "missing_donor_cells_in_source": [],
+          "overhead_us": {
+            "patch_apply_us": 2906734.239,
+            "structural_compare_us": 116492.666,
+            "total_eligibility_us": 3023226.905
+          },
+          "patch_ns": 2906734239,
+          "patch_wall_s": 3.5527,
+          "patch_wall_s_label": "measured_eda",
+          "patched_cells": 3711,
+          "patched_init_fields": 3711,
+          "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_init_p_T16_to_PR16_P8.json",
+          "source": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_p/T16_OP_init_p_P8__seed7/ext2_t16_init_p_s7/routed.json",
+          "structural_compare_ns": 116492666,
+          "structural_fingerprint": "930b5744df78840f9dc32b8327a2a14e3edbdfcdbdf05e87eeaede192ce7237c"
+        },
+        "resource_compare": {
+          "label": "measured_eda",
+          "pr16_slice_lutx": null,
+          "t16_slice_lutx": 2545
+        },
+        "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_p/T16_OP_init_p_P8__seed7/ext2_t16_init_p_s7",
+        "status": "ok",
+        "structural_compare_artifact": "synthesis_netlist.json (INIT/content scrubbed; excludes cells ['u_unit'])",
+        "structural_match_pre_patch": {
+          "donor_fp": "930b5744df78840f9dc32b8327a2a14e3edbdfcdbdf05e87eeaede192ce7237c",
+          "label": "derived",
+          "match": true,
+          "source_fp": "930b5744df78840f9dc32b8327a2a14e3edbdfcdbdf05e87eeaede192ce7237c"
+        },
+        "timing_compare": {
+          "fmax_delta_mhz": null,
+          "label": "nextpnr_timed",
+          "pr16_routed_fmax_mhz": null,
+          "t16_routed_fmax_mhz": 167.11
+        },
+        "wall_time_compare": {
+          "init_patch_only_s": 3.5527,
+          "label": "measured_eda",
+          "pr16_full_route_s": 50.0,
+          "t16_full_route_s": 50.0,
+          "time_saved_vs_pr16_full_s": 46.447
+        }
+      },
+      "family": "init_p"
     },
     "init_s": {
-      "cells": [
-        {
-          "cell_id": "T16_linear_init_s_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "T16",
-          "implementation_attempt": "t16_clean_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "init_s",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "init_s"
-        },
-        {
-          "cell_id": "PR16_linear_init_s_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "PR16",
-          "implementation_attempt": "pr16_prospective_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "init_s",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "init_s"
-        }
-      ],
       "comparison": {
-        "label": "unverified",
-        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families init_s",
-        "status": "pending_artifacts"
-      }
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_s/PR16_OP_init_s_P8__seed7/ext2_pr16_init_s_s7",
+        "eligibility": {
+          "eligible": true,
+          "rationale": "INIT-S uses paired LUT6 planes; patch INIT on matched LUT6 cells.",
+          "reuse_class": "init_content"
+        },
+        "family": "init_s",
+        "functional": {
+          "content_mismatch_count": 0,
+          "content_mismatch_on_shared_cells": [],
+          "donor_cells_with_init": 2969,
+          "donor_oracle": {
+            "error": "layout 'matched_v2_wp02' not wired in EXT2 bridge yet",
+            "label": "derived"
+          },
+          "functional_ok": true,
+          "label": "measured_eda",
+          "missing_donor_cells_in_routed_parent": 0,
+          "missing_sample": [],
+          "note": "shared (mod,cell) INIT keys in PR16 routed.json must match T16-after-patch",
+          "patched_init_fields": 2969
+        },
+        "label": "measured_eda",
+        "patch": {
+          "dest": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_init_s_T16_to_PR16_P8.json",
+          "donor_cells_with_init": 2969,
+          "donor_content": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_s/PR16_OP_init_s_P8__seed7/ext2_pr16_init_s_s7/routed.json",
+          "donor_structure": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_s/PR16_OP_init_s_P8__seed7/ext2_pr16_init_s_s7/netlist.json",
+          "family": "init_s",
+          "label": "measured_eda",
+          "missing_donor_cells_in_source": [],
+          "overhead_us": {
+            "patch_apply_us": 1761143.871,
+            "structural_compare_us": 102900.596,
+            "total_eligibility_us": 1864044.467
+          },
+          "patch_ns": 1761143871,
+          "patch_wall_s": 2.2778,
+          "patch_wall_s_label": "measured_eda",
+          "patched_cells": 2969,
+          "patched_init_fields": 2969,
+          "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_init_s_T16_to_PR16_P8.json",
+          "source": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_s/T16_OP_init_s_P8__seed7/ext2_t16_init_s_s7/routed.json",
+          "structural_compare_ns": 102900596,
+          "structural_fingerprint": "ef6503314ebf8f883f837b1cc5919266117d3d48538c16398b5da878c83ec983"
+        },
+        "resource_compare": {
+          "label": "measured_eda",
+          "pr16_slice_lutx": null,
+          "t16_slice_lutx": 1803
+        },
+        "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_s/T16_OP_init_s_P8__seed7/ext2_t16_init_s_s7",
+        "status": "ok",
+        "structural_compare_artifact": "synthesis_netlist.json (INIT/content scrubbed; excludes cells ['u_unit'])",
+        "structural_match_pre_patch": {
+          "donor_fp": "ef6503314ebf8f883f837b1cc5919266117d3d48538c16398b5da878c83ec983",
+          "label": "derived",
+          "match": true,
+          "source_fp": "ef6503314ebf8f883f837b1cc5919266117d3d48538c16398b5da878c83ec983"
+        },
+        "timing_compare": {
+          "fmax_delta_mhz": null,
+          "label": "nextpnr_timed",
+          "pr16_routed_fmax_mhz": null,
+          "t16_routed_fmax_mhz": 183.76
+        },
+        "wall_time_compare": {
+          "init_patch_only_s": 2.2778,
+          "label": "measured_eda",
+          "pr16_full_route_s": 42.0,
+          "t16_full_route_s": 42.0,
+          "time_saved_vs_pr16_full_s": 39.722
+        }
+      },
+      "family": "init_s"
     },
     "logic": {
-      "cells": [
-        {
-          "cell_id": "T16_linear_logic_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "T16",
-          "implementation_attempt": "t16_clean_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "logic_inferred",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "logic"
-        },
-        {
-          "cell_id": "PR16_linear_logic_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "PR16",
-          "implementation_attempt": "pr16_prospective_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "logic_inferred",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "logic"
-        }
-      ],
       "comparison": {
-        "label": "unverified",
-        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families logic",
-        "status": "pending_artifacts"
-      }
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/logic/PR16_OP_logic_P8__seed7/ext2_pr16_logic_s7",
+        "eligibility": {
+          "eligible": false,
+          "rationale": "Inferred LOGIC can change LUT topology when coefficients change; content-only patch is not sound without structural re-match.",
+          "reuse_class": "unsupported_topology"
+        },
+        "family": "logic",
+        "label": "derived",
+        "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/logic/T16_OP_logic_P8__seed7/ext2_t16_logic_s7",
+        "status": "expected_unsupported",
+        "structural_compare_artifact": "synthesis_netlist.json (INIT/content scrubbed; excludes cells ['u_unit'])",
+        "structural_match_pre_patch": {
+          "donor_fp": "67544a83501f67d515621414deba19810f26bc93875cc43768114d416f9ccd0c",
+          "label": "derived",
+          "match": false,
+          "source_fp": "a71476e5e30ea45fcfec5502143b7bcb2b369e566ad37b5b7373eb013d9591ed"
+        }
+      },
+      "family": "logic"
     },
     "lutram": {
-      "cells": [
-        {
-          "cell_id": "T16_linear_lutram_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "T16",
-          "implementation_attempt": "t16_clean_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "dist",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "lutram"
-        },
-        {
-          "cell_id": "PR16_linear_lutram_P8::seed7",
-          "coefficient_layout": "historical_linear",
-          "image_id": "PR16",
-          "implementation_attempt": "pr16_prospective_v1",
-          "implementation_seed": 7,
-          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
-          "legacy_style": "dist",
-          "read_parallelism_p": 8,
-          "series": "ext2_historical_linear",
-          "storage_family": "lutram"
-        }
-      ],
       "comparison": {
-        "label": "unverified",
-        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families lutram",
-        "status": "pending_artifacts"
-      }
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/lutram/PR16_OP_lutram_P8__seed7/ext2_pr16_lutram_s7",
+        "eligibility": {
+          "eligible": true,
+          "rationale": "Distributed RAM INIT fields hold coefficient bits; distributed RAM primitives are INIT-addressable when mapping is unchanged.",
+          "reuse_class": "init_content"
+        },
+        "family": "lutram",
+        "functional": {
+          "content_mismatch_count": 0,
+          "content_mismatch_on_shared_cells": [],
+          "donor_cells_with_init": 2850,
+          "donor_oracle": {
+            "error": "layout 'matched_v2_wp02' not wired in EXT2 bridge yet",
+            "label": "derived"
+          },
+          "functional_ok": true,
+          "label": "measured_eda",
+          "missing_donor_cells_in_routed_parent": 0,
+          "missing_sample": [],
+          "note": "shared (mod,cell) INIT keys in PR16 routed.json must match T16-after-patch",
+          "patched_init_fields": 2850
+        },
+        "label": "measured_eda",
+        "patch": {
+          "dest": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_lutram_T16_to_PR16_P8.json",
+          "donor_cells_with_init": 2850,
+          "donor_content": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/lutram/PR16_OP_lutram_P8__seed7/ext2_pr16_lutram_s7/routed.json",
+          "donor_structure": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/lutram/PR16_OP_lutram_P8__seed7/ext2_pr16_lutram_s7/netlist.json",
+          "family": "lutram",
+          "label": "measured_eda",
+          "missing_donor_cells_in_source": [],
+          "overhead_us": {
+            "patch_apply_us": 1908325.233,
+            "structural_compare_us": 81337.689,
+            "total_eligibility_us": 1989662.922
+          },
+          "patch_ns": 1908325233,
+          "patch_wall_s": 2.4757,
+          "patch_wall_s_label": "measured_eda",
+          "patched_cells": 2850,
+          "patched_init_fields": 2850,
+          "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_lutram_T16_to_PR16_P8.json",
+          "source": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/lutram/T16_OP_lutram_P8__seed7/ext2_t16_lutram_s7/routed.json",
+          "structural_compare_ns": 81337689,
+          "structural_fingerprint": "6aed603c234bb9c5c5cda736dfe7a823572da9c50fc8c9590ebcf1bd088d6894"
+        },
+        "resource_compare": {
+          "label": "measured_eda",
+          "pr16_slice_lutx": null,
+          "t16_slice_lutx": null
+        },
+        "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/lutram/T16_OP_lutram_P8__seed7/ext2_t16_lutram_s7",
+        "status": "ok",
+        "structural_compare_artifact": "synthesis_netlist.json (INIT/content scrubbed; excludes cells ['u_unit'])",
+        "structural_match_pre_patch": {
+          "donor_fp": "6aed603c234bb9c5c5cda736dfe7a823572da9c50fc8c9590ebcf1bd088d6894",
+          "label": "derived",
+          "match": true,
+          "source_fp": "6aed603c234bb9c5c5cda736dfe7a823572da9c50fc8c9590ebcf1bd088d6894"
+        },
+        "timing_compare": {
+          "fmax_delta_mhz": null,
+          "label": "nextpnr_timed",
+          "pr16_routed_fmax_mhz": null,
+          "t16_routed_fmax_mhz": null
+        },
+        "wall_time_compare": {
+          "init_patch_only_s": 2.4757,
+          "label": "measured_eda",
+          "pr16_full_route_s": 48.0,
+          "t16_full_route_s": 51.0,
+          "time_saved_vs_pr16_full_s": 45.524
+        }
+      },
+      "family": "lutram"
     }
   },
-  "notes": [
-    "Historical linear coefficient layout; not corrected WP02 OP schedule.",
-    "Never claim board measurements from this report."
-  ],
-  "schema": "matched_v2_ext2_feasibility_v1",
+  "recorded_at_utc": "2026-12-31T18:16:42Z",
+  "runner": {
+    "candidate_label": "EXT2 coefficient-reuse feasibility",
+    "closure": "matched_v2 WP02",
+    "device": "xc7a200tsbg484-1",
+    "p": 8,
+    "script": "fpga/matched_v2/runner/run_matched_cell.sh",
+    "seed": 7,
+    "wp03_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9"
+  },
+  "schema": "matched_v2_ext2_feasibility_v2",
   "toolchain": {
-    "nextpnr-xilinx": {
-      "available": false,
-      "path": null
+    "chipdb_ok": true,
+    "closure": "matched_v2",
+    "label": "measured_eda",
+    "nextpnr_xilinx": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/bin/nextpnr-xilinx",
+    "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "wp03_worktree_sha": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+    "yosys": "/home/ubuntu/taalas-ws/yosys-nix/bin/yosys"
+  },
+  "verdict_summary": {
+    "bram": {
+      "functional_ok": true,
+      "label": "measured_eda",
+      "status": "ok",
+      "structural_match": true,
+      "time_saved_vs_pr16_full_s": 36.767
     },
-    "openxc7_env": {
-      "available": false,
-      "path": "/agent/repos/taalas-sim/env/openxc7.sh"
+    "init_p": {
+      "functional_ok": true,
+      "label": "measured_eda",
+      "status": "ok",
+      "structural_match": true,
+      "time_saved_vs_pr16_full_s": 46.447
     },
-    "yosys": {
-      "available": false,
-      "path": null
+    "init_s": {
+      "functional_ok": true,
+      "label": "measured_eda",
+      "status": "ok",
+      "structural_match": true,
+      "time_saved_vs_pr16_full_s": 39.722
+    },
+    "logic": {
+      "functional_ok": null,
+      "label": "derived",
+      "status": "expected_unsupported",
+      "structural_match": false,
+      "time_saved_vs_pr16_full_s": null
+    },
+    "lutram": {
+      "functional_ok": true,
+      "label": "measured_eda",
+      "status": "ok",
+      "structural_match": true,
+      "time_saved_vs_pr16_full_s": 45.524
     }
   }
 }

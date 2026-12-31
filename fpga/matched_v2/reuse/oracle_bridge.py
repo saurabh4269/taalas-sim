@@ -22,7 +22,10 @@ def _historical_linear_digest(image: str) -> str:
 
 
 def wp01_available() -> bool:
-    return importlib.util.find_spec("eval.matched_v2.oracle.digests") is not None
+    try:
+        return importlib.util.find_spec("eval.matched_v2.oracle.digests") is not None
+    except ModuleNotFoundError:
+        return False
 
 
 def expected_logical_trits_sha256(image: str, *, layout: str = "historical_linear") -> dict[str, Any]:
