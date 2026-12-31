@@ -1,0 +1,30 @@
+/agent/repos/taalas-sim/fpga/rtl/nexys_clk_shell.sv:78: Warning: Replacing floating point parameter gen_mmcm_b25.u_mmcm.CLKOUT0_DUTY_CYCLE = 0.500000 with string.
+Successfully finished Verilog frontend.
+
+7. Executing Verilog-2005 frontend: /agent/repos/taalas-sim/fpga/rtl/nexys_reset_ctrl.sv
+Parsing SystemVerilog input from `/agent/repos/taalas-sim/fpga/rtl/nexys_reset_ctrl.sv' to AST representation.
+Generating RTLIL representation for module `\nexys_reset_ctrl'.
+Successfully finished Verilog frontend.
+
+8. Executing Verilog-2005 frontend: /agent/repos/taalas-sim/fpga/rtl/reset_sync.sv
+Parsing SystemVerilog input from `/agent/repos/taalas-sim/fpga/rtl/reset_sync.sv' to AST representation.
+Generating RTLIL representation for module `\reset_sync'.
+Successfully finished Verilog frontend.
+
+9. Executing Verilog-2005 frontend: /agent/repos/taalas-sim/fpga/rtl/uart_phy.sv
+Parsing SystemVerilog input from `/agent/repos/taalas-sim/fpga/rtl/uart_phy.sv' to AST representation.
+Generating RTLIL representation for module `\uart_phy'.
+Successfully finished Verilog frontend.
+
+10. Executing Verilog-2005 frontend: /agent/repos/taalas-sim/fpga/rtl/taalas_counters.sv
+Parsing SystemVerilog input from `/agent/repos/taalas-sim/fpga/rtl/taalas_counters.sv' to AST representation.
+Generating RTLIL representation for module `\taalas_counters'.
+Successfully finished Verilog frontend.
+
+11. Executing Verilog-2005 frontend: /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv
+Parsing SystemVerilog input from `/agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv' to AST representation.
+Generating RTLIL representation for module `\taalas_protocol_v2'.
+Warning: Replacing memory \vec_buf with list of registers. See /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:591
+Warning: Replacing memory \bench_update$func$/agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:590$3414.bs with list of registers. See /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:198, /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:193
+Warning: Replacing memory \tx_q with list of registers. See /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:237, /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:165
+Warning: Replacing memory \prompt with list of registers. See /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:516

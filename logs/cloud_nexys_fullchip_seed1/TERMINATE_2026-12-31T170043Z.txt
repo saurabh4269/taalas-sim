@@ -1,0 +1,12 @@
+Orchestrator terminate-at-cap (codex_orchestrate_1231 §C, table 2.2 row C).
+UTC: 2026-12-31T17:00:43Z
+IST: 2026-12-31T22:30:43+05:30 (before ADR-095 deadline 2026-12-31T23:59:00+05:30)
+
+Live stage at stop: Yosys synthesis (retry pass aborted; authoritative terminal evidence is attempt 1).
+
+Attempt 1 (memcap 29360128 KiB):
+  - 14:55:34Z yosys synth start after prepare + verify OK
+  - memcap kill: peak RSS+swap 29371076 KiB exceeded cap by 948 KiB
+  - chip.json: absent
+
+Actions: SIGTERM to cloud_nexys_fullchip / yosys; no new seed, host, or recovery.

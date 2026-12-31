@@ -11,12 +11,7 @@ CKPT="$OUT/checkpoints_seed1"
 PROGRESS="$LOG_REPO/progress"
 SEED=${NEXYS_IMPLEMENTATION_SEED:-1}
 THREADS=${NEXYS_PNR_THREADS:-$(nproc)}
-# Default cap = MemTotal+SwapTotal minus 512 MiB headroom (/proc/meminfo is KiB).
-if [ -z "${NEXYS_MEMCAP_KIB:-}" ]; then
-  MEMCAP_KIB=$(awk '/^MemTotal:/{mt=$2} /^SwapTotal:/{st=$2} END{print mt+st-524288}' /proc/meminfo)
-else
-  MEMCAP_KIB=$NEXYS_MEMCAP_KIB
-fi
+MEMCAP_KIB=${NEXYS_MEMCAP_KIB:-29360128}
 OPENXC7_REV=68a64b2137d6229599ae149f43c8dfa43235cd26
 FLOW_LOG="$LOG_REPO/fullchip_seed1_flow.log"
 RECEIPT="$ROOT/results/nexys_fullchip_cloudvm_seed1.json"

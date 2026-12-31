@@ -122,3 +122,67 @@ cloud_nexys_verify_weights: ok
 [2026-12-31T16:25:02Z] yosys synth
 /agent/repos/taalas-sim/fpga/box_queue/run_memcap.sh: line 50: -524288: command not found
 wrote /agent/repos/taalas-sim/results/nexys_fullchip_cloudvm_seed1.json
+[cursor/nexys-fullchip-cloudvm-a6dd f3d770c] nexys fullchip seed1: receipt (failed)
+ 5 files changed, 297 insertions(+)
+ create mode 100644 logs/cloud_nexys_fullchip_seed1/fullchip.nohup.log
+ create mode 100644 logs/cloud_nexys_fullchip_seed1/fullchip.time
+ create mode 100644 logs/cloud_nexys_fullchip_seed1/fullchip_seed1_flow.log
+ create mode 100644 logs/cloud_nexys_fullchip_seed1/fullchip_seed1_flow_attempt1_memcap.log
+ create mode 100644 results/nexys_fullchip_cloudvm_seed1.json
+branch 'cursor/nexys-fullchip-cloudvm-a6dd' set up to track 'origin/cursor/nexys-fullchip-cloudvm-a6dd'.
+[2026-12-31T16:26:10Z] === nexys fullchip cloudvm seed=1 threads=4 memcap_kib=32640260 ===
+{
+  "recorded_utc": "2026-12-31T16:26:10Z",
+  "nproc": 4,
+  "uname": {
+    "system": "Linux",
+    "node": "cursor",
+    "release": "6.12.120+",
+    "version": "#1 SMP PREEMPT_DYNAMIC Tue Dec 29 02:34:56 UTC 2026",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "mem_gib": "15",
+  "swap_gib": "15",
+  "mem_available_gib": "14",
+  "disk_root": "/dev/vdc        254G   39G  215G  16% /"
+}
+cloud_nexys_prepare: PYTHON=/agent/repos/taalas-sim/.venv/bin/python3
+ankhdjet 0.1.1 (pip pin b9e364327aff…)
+cloud_nexys_prepare: bundle present (/agent/repos/taalas-sim/runs/tiny/bundle/b0_q/r0_c0.wmat)
+ok representative_wmat sha256 83fe78f07fc4…
+cloud_nexys_prepare: ok
+lut /agent/repos/taalas-sim/fpga/gen/weight_rom_lut.sv macros 320
+macros 320  weights 655360  codes {0: 224962, 1: 214871, 2: 215527}  attn 11585 eps 42950
+ok weights.hex sha256 964fe29f262f…
+rom_integrity ok {'present': True, 'lut_cells': 20480, 'mismatch_inits': 0, 'zero_inits': 0, 'nonzero_trit_weights': 430398, 'zero_macro_boundaries': []} receipt /agent/repos/taalas-sim/results/stage_receipts/rom_integrity.json
+{
+  "source": "/agent/repos/taalas-sim/fpga/gen/weight_rom_lut.sv",
+  "lut_cells": 20480,
+  "decoded_weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+  "intended_weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+  "match": true
+}
+cloud_nexys_verify_weights: ok
+[2026-12-31T16:26:11Z] yosys synth
+Warning: Replacing memory \logits with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:620
+Warning: Replacing memory \exps_mem with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:557
+Warning: Replacing memory \scores with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:535
+Warning: Replacing memory \xd with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:514
+Warning: Replacing memory \xb with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:496
+Warning: Replacing memory \xc with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:495
+Warning: Replacing memory \acc_mem with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:475
+Warning: Replacing memory \qmem with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:432
+Warning: Replacing memory \hb with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:416
+Warning: Replacing memory \xa with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:384
+Warning: Replacing memory \prompt_mem with list of registers. See /agent/repos/taalas-sim/fpga/rtl/chip_core.sv:361
+/agent/repos/taalas-sim/fpga/rtl/nexys_clk_shell.sv:78: Warning: Replacing floating point parameter gen_mmcm_b25.u_mmcm.CLKFBOUT_MULT_F = 10.000000 with string.
+/agent/repos/taalas-sim/fpga/rtl/nexys_clk_shell.sv:78: Warning: Replacing floating point parameter gen_mmcm_b25.u_mmcm.CLKFBOUT_PHASE = 0.000000 with string.
+/agent/repos/taalas-sim/fpga/rtl/nexys_clk_shell.sv:78: Warning: Replacing floating point parameter gen_mmcm_b25.u_mmcm.CLKIN1_PERIOD = 10.000000 with string.
+/agent/repos/taalas-sim/fpga/rtl/nexys_clk_shell.sv:78: Warning: Replacing floating point parameter gen_mmcm_b25.u_mmcm.CLKOUT0_DIVIDE_F = 40.000000 with string.
+/agent/repos/taalas-sim/fpga/rtl/nexys_clk_shell.sv:78: Warning: Replacing floating point parameter gen_mmcm_b25.u_mmcm.CLKOUT0_PHASE = 0.000000 with string.
+/agent/repos/taalas-sim/fpga/rtl/nexys_clk_shell.sv:78: Warning: Replacing floating point parameter gen_mmcm_b25.u_mmcm.CLKOUT0_DUTY_CYCLE = 0.500000 with string.
+Warning: Replacing memory \vec_buf with list of registers. See /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:591
+Warning: Replacing memory \bench_update$func$/agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:590$3414.bs with list of registers. See /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:198, /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:193
+Warning: Replacing memory \tx_q with list of registers. See /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:237, /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:165
+Warning: Replacing memory \prompt with list of registers. See /agent/repos/taalas-sim/fpga/rtl/taalas_protocol_v2.sv:516
