@@ -10,7 +10,7 @@ Shadow runs ahead of the 2 Jan 18:00 IST gate. Receipts count toward the final m
 - Runner: `fda3e11eb86a0b6cc8ac6129f098693903f9b9a9`
 - Constraints: `fpga/constraints/p_storage_ooc.xdc` sha256 `d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877`
 - openXC7 rev: `68a64b2137d6229599ae149f43c8dfa43235cd26`
-- CHIPDB sha256: `None`
+- CHIPDB sha256: `3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224`
 - Device: xc7a200tsbg484-1, 10 ns OOC (100 MHz)
 
 **Aggregated measured EDA wall (yosys + nextpnr, 29 cells):** 3396 s.
