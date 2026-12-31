@@ -1,0 +1,1 @@
+# Deprecated name — canonical allowlist is tools/anon_mirror_manifest.txt

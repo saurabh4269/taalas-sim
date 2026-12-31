@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2026-12-31 (PR **#124** atop **`main`** post **#126**/**ADR-115**: hash-pinned export skip scrub; identity audit — **0** author/email/github/IIT hits in pinned bytes; **178** sealed-receipt lines with box host paths (`taalas-research` / `taalas-ws` / `/home/ubuntu/`); preregistered **0**; digest self-test in `eval/test_anon_tools.py`; temporary `TRACK_C_SKIP_TOTAL_PAGE_CAP` until **#115**; ADR-121 geometry, **#123** anon **10** pp, ADR-117/118).**
 **Last updated: 2026-12-31 (main incl. #121/#123/#129; T32 LOGIC v1 **#113** **6/15**, v2 **#125** **9/9**; ADR-116 replay 20/20; ADR-117 prospective_v1 score **88** receipts / **45** MAE rows; Track~C related-work cites (#123)).**
 **Last updated: 2026-12-31 (PR **#126** ADR-115 T16 P=64 replication + frozen production calibration pool `c3e7ef55…`; merge `main` **e12a311** post **#122**: ADR-118 INIT gate sensitivity + clustered bootstrap CIs; **#123** related-work; ADR-116/117).**
 **Last updated: 2026-12-31 (`main` **e12a311** **#123**/#**122**/#**121**: related-work + anon **10** pp; ADR-117 **88**/**45** prospective score; ADR-118 INIT sensitivity + clustered CIs; **PR #127** ADR-120 Codex 31b tournament tables on `cursor/codex-tournament-figures-030b`).**
