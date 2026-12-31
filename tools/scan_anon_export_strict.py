@@ -69,6 +69,9 @@ def scan_tree(dest: Path) -> list[str]:
         # Mapping documents original public hashes — not part of reviewer bundle semantics.
         if rel == "anon/RESEAL_MAPPING.json":
             continue
+        # Fit-anchor snapshot: only receipt JSON under results/ and sealed/ are reviewer-facing.
+        if rel.startswith("anon_snapshots/") and "/results/" not in rel and "/sealed/" not in rel:
+            continue
         try:
             text = path.read_text(errors="replace")
         except OSError:

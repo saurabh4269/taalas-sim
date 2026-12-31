@@ -37,6 +37,8 @@ SKIP_REL = frozenset(
         "tools/check_track_c_anon_pdf.sh",
         "tools/check_track_c_anon_pdf_body.py",
         "tools/track_c_anon_pdf_checks.py",
+        # Keep v2 schema aliases for maintainer parity / reseal until submission sanitize.
+        "eval/receipts.py",
     }
 )
 

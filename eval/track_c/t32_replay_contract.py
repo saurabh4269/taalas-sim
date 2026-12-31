@@ -88,21 +88,13 @@ def verify_committed_freeze_payload(committed: dict[str, Any]) -> None:
         )
 
 
-def classify_replay_pair(
-    model_digest: str,
-    bundle_sha256: str,
-    *,
-    extra_pairs: frozenset[tuple[str, str]] | None = None,
-) -> str:
+def classify_replay_pair(model_digest: str, bundle_sha256: str) -> str:
     pair = (model_digest, bundle_sha256)
-    allowed = ALLOWED_REPLAY_PAIRS | (extra_pairs or frozenset())
-    if pair not in allowed:
+    if pair not in ALLOWED_REPLAY_PAIRS:
         raise ValueError(f"replay digest pair not allowed: {model_digest} / {bundle_sha256}")
     if pair == (COMMITTED_MODEL_DIGEST_SHA256, COMMITTED_BUNDLE_SHA256):
         return "canonical"
-    if pair == (ALTERNATE_MODEL_DIGEST_SHA256, ALTERNATE_REPLAY_BUNDLE_SHA256):
-        return "alternate"
-    return "export_reseal"
+    return "alternate"
 
 
 def predictions_to_map(rows: list[dict[str, Any]]) -> dict[tuple[str, int, str], dict[str, Any]]:
@@ -128,12 +120,7 @@ def _prediction_row_key(row: dict[str, Any]) -> tuple[str, int, str]:
 def compare_predictions_to_committed(
     committed_rows: list[dict[str, Any]],
     replayed_rows: list[dict[str, Any]],
-    *,
-    numeric_atol: float | None = None,
-    numeric_rtol: float | None = None,
 ) -> None:
-    atol = PREDICTION_ATOL if numeric_atol is None else numeric_atol
-    rtol = PREDICTION_RTOL if numeric_rtol is None else numeric_rtol
     if len(committed_rows) != EXPECTED_PREDICTION_ROWS:
         raise ValueError(f"committed prediction row count {len(committed_rows)}")
     if len(replayed_rows) != EXPECTED_PREDICTION_ROWS:
@@ -158,7 +145,7 @@ def compare_predictions_to_committed(
             if not (math.isfinite(float(cv)) and math.isfinite(float(rv))):
                 raise ValueError(f"non-finite prediction {key} {field}")
             cvf, rvf = float(cv), float(rv)
-            if not math.isclose(cvf, rvf, rel_tol=rtol, abs_tol=atol):
+            if not math.isclose(cvf, rvf, rel_tol=PREDICTION_RTOL, abs_tol=PREDICTION_ATOL):
                 raise ValueError(
                     f"prediction numeric mismatch {key} {field}: {cvf} vs {rvf}"
                 )

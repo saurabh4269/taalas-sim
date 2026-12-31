@@ -8,7 +8,7 @@ import re
 from typing import Any, Literal
 
 from eval.experiment_integrity import fit_eligibility
-from eval.receipts import SCHEMA_V2
+from eval.receipts import SCHEMA_V2, SCHEMA_V2_ALIASES
 from eval.s0_matrix import WIDTHS_CALIBRATION
 
 BLIND_PARTITIONS = frozenset(
@@ -66,7 +66,7 @@ def ram_primitive_counts(receipt: dict[str, Any]) -> tuple[int, int, int]:
 
 def post_adr081_verified(receipt: dict[str, Any]) -> tuple[bool, str | None]:
     """Structural evidence required before any Track C model use (ADR-078–081)."""
-    if receipt.get("schema_version") != SCHEMA_V2:
+    if receipt.get("schema_version") not in SCHEMA_V2_ALIASES:
         return False, "schema_not_v2"
 
     syn = receipt.get("synthesis_manifest") or {}

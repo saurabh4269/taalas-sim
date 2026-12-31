@@ -60,17 +60,12 @@ fi
 
 TEXT="$(pdftotext "$PDF" -)"
 export LC_ALL=C
-for needle in saurabh gupta iitb taalas-sim /home/ /workspace/; do
+# Identity-neutral path hygiene only; maintainer tarball scan checks author needles.
+for needle in /home/ /workspace/ /agent/repos/; do
   if echo "$TEXT" | grep -qiF "$needle"; then
-    echo "forbidden string in anonymised PDF: $needle" >&2
+    echo "forbidden path string in anonymised PDF: $needle" >&2
     exit 1
   fi
 done
-
-# IEEE double-blind: no github.com author repo URLs in body text.
-if echo "$TEXT" | grep -qiE 'github\.com/[^/]+/taalas'; then
-  echo "forbidden github repo URL in anonymised PDF" >&2
-  exit 1
-fi
 
 echo "anon PDF ok: pages=${PAGES} (limit ${MAX_PAGES}); body=${BODY_PAGES} (limit ${MAX_BODY_PAGES}, lastbodypage label=${LAST_BODY_AUX}); references_page=${REF_PAGE}"

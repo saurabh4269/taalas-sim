@@ -1,0 +1,9 @@
+# Analysis-only deps for FCCM anonymised export (no VCS RTL toolchain).
+numpy==2.6.0
+safetensors
+huggingface-hub
+pyyaml
+torch
+datasets
+matplotlib
+pytest

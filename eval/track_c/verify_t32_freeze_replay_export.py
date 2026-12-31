@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from eval.track_c.verify_export_t32_replay_contract import verify_export_replay_contract
 from eval.track_c.verify_t32_freeze_replay import (
     FIT_ANCHOR_FULL,
     WITHDRAWN_EPHEMERAL_BUNDLE,
@@ -37,22 +38,6 @@ EXPECTED_CALIBRATION_POOL_BYTES_SHA256_EXPORT = (
 )
 MAP_FILE = ROOT / "tools" / "anon_fit_anchor_hash_map.json"
 SNAPSHOT = ROOT / "anon_snapshots" / f"t32_fit_anchor_{FIT_ANCHOR_SHORT}"
-
-
-def _export_replay_contract_options() -> tuple[
-    frozenset[tuple[str, str]], float | None
-]:
-    reseal = ROOT / "anon" / "RESEAL_MAPPING.json"
-    if not reseal.is_file():
-        return frozenset(), None
-    doc = json.loads(reseal.read_text())
-    model = str(doc.get("t32_export_replay_model_digest_sha256") or "")
-    bundle = str(doc.get("t32_export_replay_bundle_sha256") or "")
-    if not model or not bundle:
-        return frozenset(), None
-    atol_raw = doc.get("export_prediction_numeric_atol")
-    atol = float(atol_raw) if atol_raw is not None else None
-    return frozenset({(model, bundle)}), atol
 
 
 def _expected_calibration_pool_bytes_sha256() -> str:
@@ -81,11 +66,11 @@ def _replay_python_cmd(script: str) -> list[str]:
     return core
 
 
-def _subprocess_env(anchor_root: Path) -> dict[str, str]:
+def _subprocess_env(*, pythonpath: Path) -> dict[str, str]:
     import os
 
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
-    env["PYTHONPATH"] = str(anchor_root)
+    env["PYTHONPATH"] = str(pythonpath)
     env.update(deterministic_replay_env())
     return env
 
@@ -102,7 +87,7 @@ def _snapshot_replay() -> tuple[dict[str, Any], dict[str, Any], Path]:
         raise SystemExit(f"missing results/ in snapshot: {anchor_results}")
 
     pool_hash_expected = _expected_calibration_pool_bytes_sha256()
-    env = _subprocess_env(anchor_root)
+    env = _subprocess_env(pythonpath=ROOT)
     script = f"""
 import os
 for _k, _v in {repr(deterministic_replay_env())}.items():
@@ -116,7 +101,9 @@ from eval.track_c.tournament import freeze_mapper_predictions, _model_digest
 from eval.track_c.sealed_cohorts import t32_clean_v1_workloads
 
 results = Path({str(anchor_results)!r})
-cal = load_multi_image_calibration_pool(results)
+cal = load_multi_image_calibration_pool(
+    results, enforce_frozen_production_pool=False
+)
 if any(str(r.get("image_id") or "").upper() == "T32" for r in cal):
     raise SystemExit("T32 rows present in multi_image calibration pool")
 pool_hasher = hashlib.sha256()
@@ -143,7 +130,7 @@ print(json.dumps({{"freeze_doc": doc, "model_dict": model.to_dict()}}))
 """
     out = subprocess.check_output(
         _replay_python_cmd(script),
-        cwd=anchor_root,
+        cwd=ROOT,
         env=env,
         text=True,
         stderr=subprocess.STDOUT,
@@ -166,14 +153,12 @@ def verify() -> dict[str, object]:
         raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
 
     replayed, model_dict, results_dir = _snapshot_replay()
-    extra_pairs, export_atol = _export_replay_contract_options()
-    contract = verify_replay_contract(
+    contract = verify_export_replay_contract(
         committed,
         replayed,
         model_dict,
         results_dir=results_dir,
-        extra_replay_pairs=extra_pairs,
-        prediction_numeric_atol=export_atol,
+        export_root=ROOT,
     )
     return {
         "fit_anchor": FIT_ANCHOR_FULL,

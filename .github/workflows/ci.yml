@@ -137,11 +137,9 @@ jobs:
       - name: Python deps
         run: |
           python3 -m pip install -r requirements.txt
-      - name: Anonymised export + strict identity scan
+      - name: Anonymised export + external tarball identity scan
         run: |
-          bash tools/make_anon_export.sh "$RUNNER_TEMP/taalas-anon-export"
-          python3 tools/scan_anon_export_strict.py "$RUNNER_TEMP/taalas-anon-export"
-          python3 tools/verify_anon_reseal.py . "$RUNNER_TEMP/taalas-anon-export"
+          bash tools/make_anon_export.sh "$RUNNER_TEMP/fccm-anon-bundle" --tarball "$RUNNER_TEMP/fccm-anon-bundle.tar.gz"
       - name: Anon export regression tests
         run: python3 eval/test_anon_tools.py
       - name: Reproduce table scorers from export tree
@@ -154,10 +152,10 @@ jobs:
           OPENBLAS_CORETYPE: Zen3
           NPY_DISABLE_CPU_FEATURES: AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,AVX512_VPOPCNTDQ,AVX512_IFMA,AVX512_VP2INTERSECT
         run: |
-          bash tools/verify_anon_export_repro.sh "$RUNNER_TEMP/taalas-anon-export"
+          bash tools/verify_anon_export_repro.sh "$RUNNER_TEMP/fccm-anon-bundle"
       - name: Rebuild anonymised Track C PDF from export tree
         env:
           TRACK_C_ENFORCE_BODY_PAGES: "0"
           TRACK_C_SKIP_TOTAL_PAGE_CAP: "1"
         run: |
-          bash tools/verify_anon_paper_rebuild.sh "$RUNNER_TEMP/taalas-anon-export"
+          bash tools/verify_anon_paper_rebuild.sh "$RUNNER_TEMP/fccm-anon-bundle"

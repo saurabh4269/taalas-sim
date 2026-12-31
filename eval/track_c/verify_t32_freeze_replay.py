@@ -215,15 +215,11 @@ def verify_replay_contract(
     model_dict: dict[str, Any],
     *,
     results_dir: Path,
-    extra_replay_pairs: frozenset[tuple[str, str]] | None = None,
-    prediction_numeric_atol: float | None = None,
 ) -> dict[str, str]:
     verify_committed_freeze_payload(committed)
     model_digest = str(replayed.get("model_digest_sha256") or "")
     bundle_sha256 = str(replayed.get("bundle_sha256") or "")
-    variant = classify_replay_pair(
-        model_digest, bundle_sha256, extra_pairs=extra_replay_pairs
-    )
+    variant = classify_replay_pair(model_digest, bundle_sha256)
     rounded = rounded_model_digest_sha256_from_dict(model_dict)
     if rounded != ROUNDED_MODEL_DIGEST_SHA256:
         raise SystemExit(
@@ -232,7 +228,6 @@ def verify_replay_contract(
     compare_predictions_to_committed(
         committed.get("predictions") or [],
         replayed.get("predictions") or [],
-        numeric_atol=prediction_numeric_atol,
     )
     swing_by_p = seed_swing_table(load_t2_clean_replication(results_dir))
     compare_policy_selections(

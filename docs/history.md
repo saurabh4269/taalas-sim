@@ -893,6 +893,12 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 `verify_anon_export_repro.sh` and `verify_anon_paper_rebuild.sh` resolve checkout root from the script path before `cd` to the export tree so `verify_anon_reseal.py` compares against `main`, not the anonymised mirror.
 
+Re-seal prediction parity: `export_t32_reseal_prediction_max_abs_diff=0` and `export_t32_predictions_sha256` in `RESEAL_MAPPING.json`; skip scrub/reseal on `eval/receipts.py`; `SCHEMA_V2_ALIASES` gates; snapshot receipt-only reseal + `patch_fit_anchor_schema_aliases.py`.
+
+## 2026-12-31 — PR **#133** anon submission bundle (Codex findings **1**, **18**)
+
+`tools/anon_ship_manifest.txt` ships analysis reproduction only (neutral `tools/reproduce_export_analysis.sh`, `verify_export_bundle.py`, `requirements-analysis.txt`); maintainer scrub/reseal/scan drivers stay private. `tools/scan_submitted_export_tarball.py` scans the gzipped tarball using `tools/anon_identity_private.json` (never in the bundle). `tools/sanitize_export_submission.py` strips identity literals from `anon/RESEAL_MAPPING.json` before release. Default artefact: `../fccm-anon-bundle.tar.gz`. **Simulated:** `eval/test_anon_tools.py` (tarball extract + full repro).
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.

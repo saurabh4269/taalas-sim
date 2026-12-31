@@ -10,6 +10,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from eval.receipts import SCHEMA_V2_ALIASES
+
 ROOT = Path(__file__).resolve().parents[1]
 
 STYLE_TO_S0_STORAGE: dict[str, str] = {
@@ -241,7 +243,7 @@ def fit_eligibility(
     require_v2_fields: bool = True,
 ) -> tuple[bool, str | None]:
     """Return (fit_eligible, rejection_reason)."""
-    if receipt.get("schema_version") != "taalas-experiment-v2":
+    if receipt.get("schema_version") not in SCHEMA_V2_ALIASES:
         return False, "schema_not_v2"
 
     digest = receipt.get("config_digest") or receipt.get("configuration_sha256")
