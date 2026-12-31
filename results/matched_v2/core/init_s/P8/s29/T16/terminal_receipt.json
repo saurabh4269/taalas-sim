@@ -1,0 +1,73 @@
+{
+  "label": "pre-acceptance shadow",
+  "status": "qualified",
+  "classification": null,
+  "cell_id": "T16_OP_init_s_P8::seed29",
+  "implementation_closure": {
+    "label": "pre-acceptance shadow",
+    "rtl_commit": "a270789",
+    "generator_commit": "a270789",
+    "runner_commit": "fda3e11",
+    "wp04_manifest_commit": "a31a6d4",
+    "device": "xc7a200tsbg484-1",
+    "constraint": "OOC 10 ns",
+    "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+  },
+  "wall_s": {
+    "yosys": 6,
+    "nextpnr": 42,
+    "total": 48
+  },
+  "peak_rss_kib": 2251108,
+  "measured_eda": {
+    "cells_by_type": {
+      "INV": 370,
+      "LUT2": 20,
+      "LUT4": 270,
+      "CARRY4": 8,
+      "FDRE": 75,
+      "LUT5": 44,
+      "LUT6": 1034,
+      "LUT3": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "lut_cells_yosys": 1376,
+    "ff": 75,
+    "weight_init_leaves": 512,
+    "yosys_synth_cells": {
+      "cells_by_type": {
+        "INV": 370,
+        "LUT2": 20,
+        "LUT4": 270,
+        "CARRY4": 8,
+        "FDRE": 75,
+        "LUT5": 44,
+        "LUT6": 1034,
+        "LUT3": 8,
+        "BUFG": 1,
+        "IBUF": 3,
+        "OBUF": 8
+      },
+      "cells_by_type_label": "measured_eda",
+      "cells_parse": "text-0.62",
+      "lut_cells": 1376,
+      "ff": 75,
+      "ramb36e1": null,
+      "ramb18e1": null,
+      "dsp48e1": null,
+      "carry4": 8,
+      "muxf7": null,
+      "muxf8": null,
+      "note": "Pre-route Yosys synthesis cell inventory; not a placed BEL census."
+    }
+  },
+  "nextpnr_timed_fmax_mhz": 209.29,
+  "nextpnr_timed_label": "nextpnr_timed",
+  "legal_route": true,
+  "occupied_sites_bel_digest": "9368b782f09236bf108fd83e89b854e69213b612ebaeedbb8725e5f9c4cc056d"
+}

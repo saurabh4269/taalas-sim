@@ -1,0 +1,19 @@
+{
+  "package": "WP02",
+  "image": "PR16",
+  "p": 64,
+  "family": "init_s",
+  "n_trits": 16384,
+  "depth_words": 256,
+  "addr_w": 8,
+  "layout": "S0_OP",
+  "rowmajor_logical_digest": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+  "op_stream_digest": "03bcdc4324c1a23cfa3aa39e8cc271778ba80f62ad72f59408eeaf3f71bde57d",
+  "word_digest": "bb88dc94e419b562346ff4be8e1ee07d7a8915c6c8b29bc4baa8651989d8ee23",
+  "source_commit": "fda3e11",
+  "private_out_dir": "/agent/repos/taalas-sim/.shadow_staging_init_s/matched_v2_core/PR16_OP_init_s_P64__seed13/shadow::matched_v2_core::PR16_P64_s13/gen",
+  "init_p_leaves": 512,
+  "init_s_leaves": 512,
+  "manifest": "/agent/repos/taalas-sim/.shadow_staging_init_s/matched_v2_core/PR16_OP_init_s_P64__seed13/shadow::matched_v2_core::PR16_P64_s13/gen/synthesis_manifest.json",
+  "primitive_audit": "explicit LUT6 per plane (2 leaves per lane per 64-word group)"
+}
