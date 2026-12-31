@@ -689,6 +689,21 @@ Merged latest `origin/main` into `cursor/prospective-v1-phase1-81b1`; docs confl
 
 Cloud agent on `cursor/fccm-paper-results-figures-036d`: folded LOGIC O-01 / equiv tables (§ via `logic_exclusion_and_equiv.tex`), PILOT7 P=8 BRAM–LUTRAM paired stats (ADR-104), prospective_v1 phase-1 seal (ADR-106, scoring pending on measured receipts), and T16 P=16 paired replication (ADR-108 after PR **#111** on `main`) into `paper/track_c/main.tex`.
 
+## 2026-12-31 — PR #115: ADR-120 tournament tables + T16 P64 null replication
+
+Manuscript: `\input` generated `table_tournament_populations.tex` / `table_tournament_scenarios.tex`
+(PRI 9 / RET 12, strict W/T/L); prose for 100\,MHz reservation cases; dropped summary-only table.
+Pulled `eval/track_c/tournament.py` from PR **#127**; regenerated artifacts. T16 $P{=}64$ INIT-S
+ten-seed null replication prose (pending `results/t16_p64_init_s_bram_paired_seed10.md` from PR **#126**).
+**Simulated:** `lint_paper_numbers.py`, anon PDF 10 pp.
+
+## 2026-12-31 — PR #115: T16 $P{=}64$ INIT-S vs BRAM null replication prose
+
+Manuscript: replaced seed~7 $P{=}64$ INIT-S timing advantage with ten-seed paired null result
+(median $\Delta{=}$+2.55\,MHz, 5/10 wins, Wilcoxon $p{\approx}0.96$) from
+\texttt{results/t16\_p64\_init\_s\_bram\_paired\_seed10.md} (PR **#126** / ADR-115, pending \texttt{main}).
+**Simulated:** \texttt{lint\_paper\_numbers.py}.
+
 ## 2026-12-31 — PR #115: Codex referee prose fixes (Track C `main.tex`)
 
 Cloud agent on `cursor/fccm-paper-results-figures-036d`: Codex 31 Dec referee pass on `paper/track_c/main.tex` — softened off-chip-traffic claim; INIT-P 32-trit/64-bit INIT geometry; removed mapper-never-beats-BRAM wording; T32 frozen-before-scoring/replay-verified; protocol/tournament reconciliation + **16.48\%** two-workload retrospective anchor; T32 banked LOGIC **127.47** MHz; `\todo{}` on LOO/tournament/T16 diagnostic numbers pending ADR-119/120; tool cites (Yosys+nextpnr, SymbiFlow/X-Ray, ridge); AI acknowledgment in anon+named builds. **Simulated:** `lint_paper_numbers.py`, anon PDF p.8/p.9 check.

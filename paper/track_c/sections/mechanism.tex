@@ -27,7 +27,9 @@ Stack and margin charts are in generated artifacts \texttt{track\_c\_storage\_co
 % evidence-label: measured
 Per-image, per-$P$ fronts mark non-dominated LUT--$f_{\max}$ pairs (\texttt{measured\_eda}, seed~7;
 Fig.~\ref{fig:track-c-frontiers}).
-T16 at $P{=}64$ shows \texttt{init\_s} above \texttt{bram} on matched seed~7 while LUT counts are higher.
+T16 at $P{=}64$ shows a seed~7-only \texttt{init\_s} fmax lead over \texttt{bram} in
+Table~\ref{tab:t16-fmax}; ten-seed paired replication nulls that gap (\S\ref{sec:t16-blind}) while
+INIT-S uses more $\mathrm{SLICE\_LUTX}$ (\texttt{measured\_eda}).
 Tournament baseline accounting reports abstentions,
 infeasible picks, and missing measured rows separately from oracle regret (Table~\ref{tab:rec-failures}).
 
@@ -40,9 +42,5 @@ infeasible picks, and missing measured rows separately from oracle regret (Table
 \input{generated/table_matched_seed_fmax_deltas.tex}
 \end{table}
 
-\begin{table}[t]
-\centering
-\caption{Tournament recommendation failures on holdout workloads (baseline scenario, \texttt{measured\_eda}).}
-\label{tab:rec-failures}
-\input{generated/table_recommendation_failures.tex}
-\end{table}
+Tournament abstentions and infeasible picks are folded into bounded-loss accounting in
+Table~\ref{tab:tournament-scenarios} (artifact \texttt{table\_recommendation\_failures.tex}).

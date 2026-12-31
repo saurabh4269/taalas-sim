@@ -470,10 +470,14 @@ def figure_matched_datapath(dest: Path) -> None:
 
 def _pareto_points(
     receipts: Sequence[dict[str, Any]],
+    *,
+    image_id: str | None = None,
 ) -> dict[str, list[tuple[float, float, int]]]:
     label_map = {style: label for label, style in TRACK_C_STORAGE_ARMS if style != "free"}
     pts: dict[str, list[tuple[float, float, int]]] = {lab: [] for lab in label_map.values()}
     for rec in receipts:
+        if image_id is not None and str(rec.get("image_id") or "") != image_id:
+            continue
         style = str(rec.get("storage_style") or "").lower()
         if style == "free":
             continue
@@ -506,7 +510,10 @@ def figure_multi_image_frontiers(
 
     colors = plt.cm.tab10.colors  # type: ignore[attr-defined]
     for ax, (title, recs) in zip(axes, panels):
-        fam_pts = _pareto_points(recs)
+        panel_image = title.split()[0] if title else None
+        if panel_image not in ("T2", "T16", "T32"):
+            panel_image = None
+        fam_pts = _pareto_points(recs, image_id=panel_image)
         for i, (fam, triples) in enumerate(sorted(fam_pts.items())):
             xs = [t[0] for t in triples]
             ys = [t[1] for t in triples]
@@ -585,9 +592,14 @@ def figure_paired_seed_timing(
 
     ax2 = axes[1]
     if pilot7_rep:
-        from eval.track_c.seed_variance import aggregate_seed_fmax
+        from eval.track_c.seed_variance import REPLICATION_SEEDS, aggregate_seed_fmax
 
-        summary = aggregate_seed_fmax(pilot7_rep)
+        pilot7_three_seed = [
+            r
+            for r in pilot7_rep
+            if int((r.get("seed") or {}).get("implementation") or 0) in REPLICATION_SEEDS
+        ]
+        summary = aggregate_seed_fmax(pilot7_three_seed)
         rows = [r for r in summary.get("rows") or [] if r["read_parallelism_p"] == 8]
         rows = [r for r in rows if r["storage_style"] in ("bram", "dist")]
         labels = [r["storage_label"] for r in rows]
@@ -625,18 +637,40 @@ def figure_prediction_errors(
         return
 
     x_base = list(range(len(styles_order)))
+    plotted_vals: list[float] = []
+    missing_marks: list[tuple[float, str]] = []
     for j, (cohort_name, rep) in enumerate(cohort_reports):
         if not rep:
             continue
         fam = rep.get("by_storage_family") or {}
-        vals = []
-        for style in styles_order:
+        offset = (j - (len(cohorts) - 1) / 2) * width
+        for style_idx, style in enumerate(styles_order):
             entry = fam.get(style) or {}
             v = entry.get("routed_fmax_mhz_mae")
-            vals.append(float(v) if v is not None else 0.0)
-        offset = (j - (len(cohorts) - 1) / 2) * width
-        xs = [x + offset for x in x_base]
-        ax.bar(xs, vals, width=width * 0.9, label=cohort_name, alpha=0.85)
+            x = style_idx + offset
+            if v is None:
+                missing_marks.append((x, cohort_name if style_idx == 0 else ""))
+                continue
+            plotted_vals.append(float(v))
+            ax.bar(
+                x,
+                float(v),
+                width=width * 0.9,
+                label=cohort_name if style_idx == 0 else None,
+                alpha=0.85,
+            )
+    y_floor = min(plotted_vals) * 0.9 if plotted_vals else 0.0
+    for x, _label in missing_marks:
+        ax.bar(
+            x,
+            max(y_floor, 0.1),
+            width=width * 0.9,
+            color="#dee2e6",
+            edgecolor="#6c757d",
+            hatch="///",
+            alpha=0.95,
+        )
+        ax.text(x, max(y_floor, 0.1) * 1.05, "n/a", ha="center", va="bottom", fontsize=7, color="#6c757d")
 
     ax.set_xticks(x_base)
     ax.set_xticklabels([style_labels.get(s, s) for s in styles_order], rotation=30, ha="right", fontsize=8)
@@ -681,7 +715,8 @@ def render_consolidated_publication_bundle(
     ]
     figure_matched_datapath(paths[0])
 
-    t2_s7 = _seed7(policy_receipts or calibration_receipts)
+    pool = policy_receipts or calibration_receipts
+    t2_s7 = _seed7([r for r in pool if str(r.get("image_id")) == "T2"])
     panels: list[tuple[str, Sequence[dict[str, Any]]]] = []
     if t2_s7:
         panels.append(("T2 $b_0k$ (seed 7)", t2_s7))
@@ -713,6 +748,7 @@ def render_consolidated_publication_bundle(
             {
                 "layout": "codex_review_four_figure_bundle",
                 "figure_files": [p.name for p in paths],
+                "pending_calibration": not calibration_receipts,
                 "calibration_receipt_count": len(calibration_receipts),
                 "fmax_label": "nextpnr_timed",
                 "data_label": "measured_eda",

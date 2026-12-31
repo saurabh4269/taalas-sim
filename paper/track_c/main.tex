@@ -44,8 +44,8 @@ On T2 width holdout (\emph{measured\_eda} vs.\ \emph{projected}) pooled MAE is \
 $\mathrm{SLICE\_LUTX}$ and \textbf{13.53}\,MHz $f_{\max}$.
 Leave-one-image-size CV (\emph{projected}): T2$\rightarrow$T16 $f_{\max}$ MAE
 \todo{reconcile 39.42 vs 32.11 MHz}; T16$\rightarrow$T2 \todo{24.42 MHz under review}.
-Nine projected tournament scenarios include modeled BRAM preconsumption; regret summaries are
-\todo{tournament scenario membership refresh}.
+Holdout tournaments report PRIMARY (\textbf{9} fit-disjoint groups) and RETROSPECTIVE
+(\textbf{12} groups) populations with strict win/tie/loss accounting (projected policy).
 T32 is frozen-before-scoring with replay-verified payloads; on \textbf{59} routed
 \texttt{timing\_met} rows pooled MAE is \textbf{1305} LUT and \textbf{28.8}\,MHz $f_{\max}$
 (\emph{measured\_eda} vs.\ \emph{projected}).
@@ -399,38 +399,48 @@ on T2, T16, and T32 seed~7 snapshots (measured\_eda).
 \end{figure}
 
 \subsection{Holdout tournament vs.\ heuristics}
-% evidence-label: measured_eda
+% evidence-label: projected
 \label{sec:tournament}
-After freezing ridge predictions on the multi-image calibration pool, we score
-\textbf{twelve} holdout workload groups---T2 $P\in\{4,16\}$ plus T16
-$P\in\{4,8,16,32,64\}$ plus T32 $P\in\{4,8,16,32,64\}$ (five scored families each; T32 uses
-the frozen-before-scoring bundle with replay-verified payloads, not a refit)---under nine
-\textbf{projected} policy scenarios combining nextpnr-timed $f_{\max}$ floors
-$\{100,200,225\}$\,MHz (projected) with modeled BRAM preconsumption $\{0,25,50\}\%$
-(\texttt{eval/track\_c/tournament.py}).
-Nine groups are fit-disjoint; three T16 widths overlap calibration widths
-(Table~\ref{tab:protocol-deviations}).
-Bounded loss is $\min(1,\mathrm{regret})$ when the recommendation is measured-feasible; missing,
-abstaining, or infeasible recommendations count as loss~1.0 on workloads with a feasible oracle.
-Medians use identical evaluable-oracle denominators per scenario (T2/T32 seeds 7/13/29 only;
-Table~\ref{tab:tournament-summary}).
-
-At 100\,MHz / 0\% BRAM preconsume (projected policy) the calibrated mapper and
-\texttt{always\_bram} tie on median bounded loss with \textbf{0\%} median regret across twelve
-workloads (measured\_eda).
-An earlier \textbf{two}-workload T2-only retrospective tournament reported \textbf{16.48\%}
-median mapper regret at the same scenario before the twelve-group holdout expansion.
-Under 25\%/50\% modeled BRAM preconsumption (projected), \texttt{always\_bram} can achieve
-strictly lower median bounded loss than the calibrated mapper on subsets of scenarios
-(\todo{tournament table refresh}); we do not claim the mapper never beats fixed BRAM.
-At \textbf{225}\,MHz projected targets many policies are mostly infeasible
-(\todo{scenario detail}).
+After freezing ridge predictions we score holdout receipts under nine \textbf{projected}
+policy scenarios (projected nextpnr-timed $f_{\max}$ floors $\{100,200,225\}$\,MHz with modeled
+BRAM preconsumption $\{0,25,50\}\%$; \texttt{eval/track\_c/tournament.py}).
+Table~\ref{tab:tournament-populations} defines two reporting populations:
+\textbf{PRIMARY} (\textbf{9} fit-disjoint workload groups) and \textbf{RETROSPECTIVE}
+(\textbf{12} groups, including three T16 calibration widths; Table~\ref{tab:protocol-deviations}).
+Bounded loss is $\min(1,\mathrm{regret})$ on workloads with a feasible oracle; abstentions and
+infeasible picks count as loss~1.0 (measured\_eda holdout receipts, projected policy layer).
+Strict wins/ties/losses (W/T/L) compare per-workload mapper bounded loss to \texttt{always\_bram}
+and to the best fixed-family heuristic; ties are not wins.
 
 \begin{table}[t]
 \centering
-\caption{Baseline 100\,MHz / 0\% BRAM preconsume \emph{projected} scenario summary (measured holdout receipts).}
-\label{tab:tournament-summary}
-\input{generated/table_tournament_summary.tex}
+\caption{Tournament workload populations (measured\_eda holdout; projected policy).}
+\label{tab:tournament-populations}
+\scriptsize
+\input{generated/table_tournament_populations.tex}
+\end{table}
+
+At \textbf{100}\,MHz with \textbf{0\%} BRAM reservation (projected), mapper and \texttt{always\_bram}
+both have median bounded loss \textbf{0} on all \textbf{12} RETROSPECTIVE groups and \textbf{9}
+PRIMARY groups (projected W/T/L \textbf{0/12/0} and \textbf{0/9/0} vs.\ BRAM).
+An earlier \textbf{two}-workload T2-only retrospective run reported \textbf{16.48\%} median mapper
+regret at that scenario before this expansion (measured\_eda).
+With \textbf{25\%}/\textbf{50\%} reservation (projected), \texttt{always\_bram} median bounded loss
+rises to \textbf{0.01644}/\textbf{0.00822} on RETROSPECTIVE twelve groups while the mapper stays at
+\textbf{0}---projected strict W/T/L \textbf{12/0/0} vs.\ BRAM---and to \textbf{0.02192} at PRIMARY
+25\% only (\textbf{9/0/0} vs.\ BRAM); vs.\ best-fixed, projected W/T/L are mostly ties (e.g.\
+RET 25\%:
+\textbf{1/11/0}, with the single non-tie an INIT-P tie on bounded loss).
+Projected \textbf{225}\,MHz scenarios retain at most \textbf{two} oracle-eligible RET workloads and
+one PRIMARY workload (\emph{insufficient-$n$}); we do not interpret them as population means.
+
+\begin{table}[t]
+\centering
+\caption{Per-scenario median bounded loss and strict W/T/L (auto-generated; measured\_eda holdout, projected policy).}
+\label{tab:tournament-scenarios}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{generated/table_tournament_scenarios.tex}
 \end{table}
 
 \subsection{Holdout MAE}
@@ -451,14 +461,21 @@ Image \textbf{T16} (\texttt{t16\_clean\_v1}, implementation seed~7) repeats the 
 $P\in\{4,8,16,32,64\}$ with $N{=}16{,}384$ trits per macro.
 Every receipt is stamped \texttt{holdout\_size} and never enters the T2 ridge fit.
 Table~\ref{tab:t16-fmax} summarises nextpnr-timed $f_{\max}$ (100\,MHz OOC timing target).
-Measured\_eda on this cohort: BRAM reports the highest $f_{\max}$ at $P\in\{4,8,16,32\}$ and the
-fewest $\mathrm{SLICE\_LUTX}$ at every width; at $P{=}64$, reported nextpnr-timed \textbf{INIT-S}
-(\textbf{152.2}\,MHz, measured\_eda) exceeds BRAM (\textbf{116.1}\,MHz, measured\_eda) while
-LUTRAM matches BRAM within 0.1\,MHz (measured\_eda).
+Measured\_eda on this cohort at implementation seed~7 only: BRAM reports the highest nextpnr-timed
+$f_{\max}$ at $P\in\{4,8,16,32\}$ and the fewest $\mathrm{SLICE\_LUTX}$ at every width; LUTRAM
+matches BRAM within 0.1\,MHz at $P{=}64$ (reported measured\_eda; Table~\ref{tab:t16-fmax}).
+Reported measured\_eda seed~7 $P{=}64$: \textbf{INIT-S} \textbf{152.2}\,MHz vs.\ BRAM \textbf{116.1}\,MHz
+(reported $\Delta{=}+36.1$\,MHz) does \textbf{not} establish a family timing advantage.
+A matched ten-seed paired replication at $P{=}64$ (same weight inputs;
+\texttt{results/t16\_p64\_init\_s\_bram\_paired\_seed10.md}, measured\_eda, nextpnr-timed) yields
+reported median INIT-S$-$BRAM $\Delta{=}$\textbf{+2.55}\,MHz, INIT-S faster on \textbf{5/10} seeds,
+reported Wilcoxon two-sided $p{\approx}0.96$, bootstrap 95\% CI \textbf{[$-17.76$, $+16.34$]}\,MHz,
+with reported routed $\mathrm{SLICE\_LUTX}$ \textbf{9542} (INIT-S) vs.\ \textbf{7656} plus two RAMB36
+(BRAM)---a null replication showing large single-seed gaps can be placement noise (measured\_eda).
 
 \begin{table}[t]
 \centering
-\caption{T16 holdout-size routed nextpnr-timed fmax at seed 7 (measured EDA OOC).}
+\caption{T16 holdout-size routed nextpnr-timed fmax at implementation seed~7 only (measured\_eda OOC); $P{=}64$ INIT-S vs.\ BRAM is not replicated across ten seeds (\S\ref{sec:t16-blind}).}
 \label{tab:t16-fmax}
 {\footnotesize\input{generated/table_t16_routed_fmax.tex}}
 \end{table}
@@ -610,8 +627,8 @@ attention collectives, and UART shell---so full-chip congestion may still reorde
 \textbf{Internal.} nextpnr timing is tool-reported (\emph{measured\_eda}), not
 board-measured; FREE and early \texttt{pilot7\_c6} receipts are excluded from fits.
 Holdout scoring is retrospective except T32 replay-verified frozen payloads
-(\S\ref{sec:protocol}); the tournament spans twelve workload groups with partial calibration
-overlap (\S\ref{sec:tournament}).
+(\S\ref{sec:protocol}); tournaments report PRIMARY ($9$ fit-disjoint) and RETROSPECTIVE ($12$
+group) populations (\S\ref{sec:tournament}).
 T16 and T32 size holdouts use implementation seeds 7 (T16) and 7/13/29 (T32)
 (\S\ref{sec:t16-blind}, \S\ref{sec:t32-blind}).
 Monolithic T32 \texttt{logic\_inferred} arms often \texttt{datapath\_pruned} when Yosys infers block RAM;
