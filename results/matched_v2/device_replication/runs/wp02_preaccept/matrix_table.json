@@ -1,0 +1,3431 @@
+[
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 680,
+    "slice_lutx_routed": 1116,
+    "slice_ffx_routed": 1206,
+    "ramb36_equiv": 1.0,
+    "routed_fmax_mhz": 184.88,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "bram",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_bram_P8__seed7/wp11_device_t16_bram_s7/receipt_publish/p_storage_P8_bram_s7_wp11_device_t16_bram_s7.json",
+    "hist_200t_lut_yosys": 677,
+    "hist_200t_slice_lutx": 1114,
+    "hist_200t_fmax": 227.48
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 680,
+    "slice_lutx_routed": 1116,
+    "slice_ffx_routed": 1206,
+    "ramb36_equiv": 1.0,
+    "routed_fmax_mhz": 211.01,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "bram",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_bram_P8__seed13/wp11_device_t16_bram_s13/receipt_publish/p_storage_P8_bram_s13_wp11_device_t16_bram_s13.json",
+    "hist_200t_lut_yosys": 671,
+    "hist_200t_slice_lutx": 1101,
+    "hist_200t_fmax": 221.34
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 680,
+    "slice_lutx_routed": 1116,
+    "slice_ffx_routed": 1206,
+    "ramb36_equiv": 1.0,
+    "routed_fmax_mhz": 234.14,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "bram",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_t16_bram_s29.json",
+    "hist_200t_lut_yosys": 671,
+    "hist_200t_slice_lutx": 1101,
+    "hist_200t_fmax": 228.36
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 736,
+    "slice_lutx_routed": 1699,
+    "slice_ffx_routed": 1223,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 148.54,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "lutram",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed7/wp11_device_t16_lutram_s7/receipt_publish/p_storage_P8_dist_s7_wp11_device_t16_lutram_s7.json",
+    "hist_200t_lut_yosys": 851,
+    "hist_200t_slice_lutx": 2055,
+    "hist_200t_fmax": 155.06
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 736,
+    "slice_lutx_routed": 1699,
+    "slice_ffx_routed": 1223,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 138.66,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "lutram",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed13/wp11_device_t16_lutram_s13/receipt_publish/p_storage_P8_dist_s13_wp11_device_t16_lutram_s13.json",
+    "hist_200t_lut_yosys": 685,
+    "hist_200t_slice_lutx": 1210,
+    "hist_200t_fmax": 219.54
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 736,
+    "slice_lutx_routed": 1699,
+    "slice_ffx_routed": 1223,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 163.8,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "lutram",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/receipt_publish/p_storage_P8_dist_s29_wp11_device_t16_lutram_s29.json",
+    "hist_200t_lut_yosys": 685,
+    "hist_200t_slice_lutx": 1210,
+    "hist_200t_fmax": 244.44
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1614,
+    "slice_lutx_routed": 2561,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 172.53,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "init_p",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/receipt_publish/p_storage_P8_init_p_s7_wp11_device_t16_init_p_s7.json",
+    "hist_200t_lut_yosys": 2585,
+    "hist_200t_slice_lutx": 4062,
+    "hist_200t_fmax": 140.41
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1614,
+    "slice_lutx_routed": 2561,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 178.44,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "init_p",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/receipt_publish/p_storage_P8_init_p_s13_wp11_device_t16_init_p_s13.json",
+    "hist_200t_lut_yosys": 933,
+    "hist_200t_slice_lutx": 1499,
+    "hist_200t_fmax": 202.47
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1614,
+    "slice_lutx_routed": 2561,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 184.91,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "init_p",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed29/wp11_device_t16_init_p_s29/receipt_publish/p_storage_P8_init_p_s29_wp11_device_t16_init_p_s29.json",
+    "hist_200t_lut_yosys": 933,
+    "hist_200t_slice_lutx": 1499,
+    "hist_200t_fmax": 198.41
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1384,
+    "slice_lutx_routed": 1819,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 165.62,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "init_s",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed7/wp11_device_t16_init_s_s7/receipt_publish/p_storage_P8_init_s_s7_wp11_device_t16_init_s_s7.json",
+    "hist_200t_lut_yosys": 2125,
+    "hist_200t_slice_lutx": 2575,
+    "hist_200t_fmax": 166.53
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1384,
+    "slice_lutx_routed": 1819,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 174.34,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "init_s",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed13/wp11_device_t16_init_s_s13/receipt_publish/p_storage_P8_init_s_s13_wp11_device_t16_init_s_s13.json",
+    "hist_200t_lut_yosys": 869,
+    "hist_200t_slice_lutx": 1307,
+    "hist_200t_fmax": 202.68
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1384,
+    "slice_lutx_routed": 1819,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 178.86,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "init_s",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/receipt_publish/p_storage_P8_init_s_s29_wp11_device_t16_init_s_s29.json",
+    "hist_200t_lut_yosys": 869,
+    "hist_200t_slice_lutx": 1307,
+    "hist_200t_fmax": 220.41
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1620,
+    "slice_lutx_routed": 2055,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 179.95,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        12
+      ],
+      [
+        "LUT4",
+        292
+      ],
+      [
+        "LUT5",
+        167
+      ],
+      [
+        "LUT6",
+        1126
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        12
+      ],
+      [
+        "LUT4",
+        292
+      ],
+      [
+        "LUT5",
+        167
+      ],
+      [
+        "LUT6",
+        1126
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "logic",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/receipt_publish/p_storage_P8_logic_inferred_s7_wp11_device_t16_logic_s7.json",
+    "hist_200t_lut_yosys": 2797,
+    "hist_200t_slice_lutx": 3247,
+    "hist_200t_fmax": 137.85
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1620,
+    "slice_lutx_routed": 2055,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 181.55,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        12
+      ],
+      [
+        "LUT4",
+        292
+      ],
+      [
+        "LUT5",
+        167
+      ],
+      [
+        "LUT6",
+        1126
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        12
+      ],
+      [
+        "LUT4",
+        292
+      ],
+      [
+        "LUT5",
+        167
+      ],
+      [
+        "LUT6",
+        1126
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "logic",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed13/wp11_device_t16_logic_s13/receipt_publish/p_storage_P8_logic_inferred_s13_wp11_device_t16_logic_s13.json",
+    "hist_200t_lut_yosys": 891,
+    "hist_200t_slice_lutx": 1329,
+    "hist_200t_fmax": 213.72
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1620,
+    "slice_lutx_routed": 2055,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 178.57,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        12
+      ],
+      [
+        "LUT4",
+        292
+      ],
+      [
+        "LUT5",
+        167
+      ],
+      [
+        "LUT6",
+        1126
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        12
+      ],
+      [
+        "LUT4",
+        292
+      ],
+      [
+        "LUT5",
+        167
+      ],
+      [
+        "LUT6",
+        1126
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "T16",
+    "family": "logic",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed29/wp11_device_t16_logic_s29/receipt_publish/p_storage_P8_logic_inferred_s29_wp11_device_t16_logic_s29.json",
+    "hist_200t_lut_yosys": 891,
+    "hist_200t_slice_lutx": 1329,
+    "hist_200t_fmax": 203.87
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 680,
+    "slice_lutx_routed": 1116,
+    "slice_ffx_routed": 1206,
+    "ramb36_equiv": 1.0,
+    "routed_fmax_mhz": 184.88,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "bram",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_bram_P8__seed7/wp11_device_pr16_bram_s7/receipt_publish/p_storage_P8_bram_s7_wp11_device_pr16_bram_s7.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 680,
+    "slice_lutx_routed": 1116,
+    "slice_ffx_routed": 1206,
+    "ramb36_equiv": 1.0,
+    "routed_fmax_mhz": 211.01,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "bram",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_bram_P8__seed13/wp11_device_pr16_bram_s13/receipt_publish/p_storage_P8_bram_s13_wp11_device_pr16_bram_s13.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 680,
+    "slice_lutx_routed": 1116,
+    "slice_ffx_routed": 1206,
+    "ramb36_equiv": 1.0,
+    "routed_fmax_mhz": 234.14,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        379
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        269
+      ],
+      [
+        "LUT5",
+        29
+      ],
+      [
+        "LUT6",
+        354
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAMB36E1",
+        1
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "bram",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_bram_P8__seed29/wp11_device_pr16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_pr16_bram_s29.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 736,
+    "slice_lutx_routed": 1699,
+    "slice_ffx_routed": 1223,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 148.54,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "lutram",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_lutram_P8__seed7/wp11_device_pr16_lutram_s7/receipt_publish/p_storage_P8_dist_s7_wp11_device_pr16_lutram_s7.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 736,
+    "slice_lutx_routed": 1699,
+    "slice_ffx_routed": 1223,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 138.66,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "lutram",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_lutram_P8__seed13/wp11_device_pr16_lutram_s13/receipt_publish/p_storage_P8_dist_s13_wp11_device_pr16_lutram_s13.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 736,
+    "slice_lutx_routed": 1699,
+    "slice_ffx_routed": 1223,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 163.8,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        394
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        16
+      ],
+      [
+        "LUT4",
+        271
+      ],
+      [
+        "LUT5",
+        43
+      ],
+      [
+        "LUT6",
+        386
+      ],
+      [
+        "OBUF",
+        8
+      ],
+      [
+        "RAM256X1S",
+        128
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "lutram",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_lutram_P8__seed29/wp11_device_pr16_lutram_s29/receipt_publish/p_storage_P8_dist_s29_wp11_device_pr16_lutram_s29.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1614,
+    "slice_lutx_routed": 2561,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 172.53,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "init_p",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_init_p_P8__seed7/wp11_device_pr16_init_p_s7/receipt_publish/p_storage_P8_init_p_s7_wp11_device_pr16_init_p_s7.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1614,
+    "slice_lutx_routed": 2561,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 178.44,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "init_p",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_init_p_P8__seed13/wp11_device_pr16_init_p_s13/receipt_publish/p_storage_P8_init_p_s13_wp11_device_pr16_init_p_s13.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1614,
+    "slice_lutx_routed": 2561,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 184.91,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        23
+      ],
+      [
+        "LUT3",
+        27
+      ],
+      [
+        "LUT4",
+        288
+      ],
+      [
+        "LUT5",
+        80
+      ],
+      [
+        "LUT6",
+        684
+      ],
+      [
+        "LUT6_2",
+        512
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "init_p",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_init_p_P8__seed29/wp11_device_pr16_init_p_s29/receipt_publish/p_storage_P8_init_p_s29_wp11_device_pr16_init_p_s29.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1384,
+    "slice_lutx_routed": 1819,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 165.62,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "init_s",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_init_s_P8__seed7/wp11_device_pr16_init_s_s7/receipt_publish/p_storage_P8_init_s_s7_wp11_device_pr16_init_s_s7.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1384,
+    "slice_lutx_routed": 1819,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 174.34,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "init_s",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_init_s_P8__seed13/wp11_device_pr16_init_s_s13/receipt_publish/p_storage_P8_init_s_s13_wp11_device_pr16_init_s_s13.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1384,
+    "slice_lutx_routed": 1819,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 178.86,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        20
+      ],
+      [
+        "LUT3",
+        8
+      ],
+      [
+        "LUT4",
+        270
+      ],
+      [
+        "LUT5",
+        44
+      ],
+      [
+        "LUT6",
+        1042
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "init_s",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_init_s_P8__seed29/wp11_device_pr16_init_s_s29/receipt_publish/p_storage_P8_init_s_s29_wp11_device_pr16_init_s_s29.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1696,
+    "slice_lutx_routed": 2131,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 175.62,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        30
+      ],
+      [
+        "LUT3",
+        10
+      ],
+      [
+        "LUT4",
+        303
+      ],
+      [
+        "LUT5",
+        130
+      ],
+      [
+        "LUT6",
+        1223
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        30
+      ],
+      [
+        "LUT3",
+        10
+      ],
+      [
+        "LUT4",
+        303
+      ],
+      [
+        "LUT5",
+        130
+      ],
+      [
+        "LUT6",
+        1223
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "logic",
+    "seed": 7,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_logic_P8__seed7/wp11_device_pr16_logic_s7/receipt_publish/p_storage_P8_logic_inferred_s7_wp11_device_pr16_logic_s7.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1696,
+    "slice_lutx_routed": 2131,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 189.57,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        30
+      ],
+      [
+        "LUT3",
+        10
+      ],
+      [
+        "LUT4",
+        303
+      ],
+      [
+        "LUT5",
+        130
+      ],
+      [
+        "LUT6",
+        1223
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        30
+      ],
+      [
+        "LUT3",
+        10
+      ],
+      [
+        "LUT4",
+        303
+      ],
+      [
+        "LUT5",
+        130
+      ],
+      [
+        "LUT6",
+        1223
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "logic",
+    "seed": 13,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_logic_P8__seed13/wp11_device_pr16_logic_s13/receipt_publish/p_storage_P8_logic_inferred_s13_wp11_device_pr16_logic_s13.json"
+  },
+  {
+    "device": "xc7a100t-csg324-1",
+    "qualified": true,
+    "lut_cells_yosys": 1696,
+    "slice_lutx_routed": 2131,
+    "slice_ffx_routed": 1222,
+    "ramb36_equiv": null,
+    "routed_fmax_mhz": 183.02,
+    "timing_evidence": "nextpnr_timed",
+    "cells_by_type_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        30
+      ],
+      [
+        "LUT3",
+        10
+      ],
+      [
+        "LUT4",
+        303
+      ],
+      [
+        "LUT5",
+        130
+      ],
+      [
+        "LUT6",
+        1223
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "yosys_cells_key": [
+      [
+        "BUFG",
+        1
+      ],
+      [
+        "CARRY4",
+        8
+      ],
+      [
+        "FDRE",
+        75
+      ],
+      [
+        "IBUF",
+        3
+      ],
+      [
+        "INV",
+        378
+      ],
+      [
+        "LUT2",
+        30
+      ],
+      [
+        "LUT3",
+        10
+      ],
+      [
+        "LUT4",
+        303
+      ],
+      [
+        "LUT5",
+        130
+      ],
+      [
+        "LUT6",
+        1223
+      ],
+      [
+        "OBUF",
+        8
+      ]
+    ],
+    "candidate": "pre-acceptance candidate",
+    "image": "PR16",
+    "family": "logic",
+    "seed": 29,
+    "terminal_status": "qualified",
+    "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/PR16_OP_logic_P8__seed29/wp11_device_pr16_logic_s29/receipt_publish/p_storage_P8_logic_inferred_s29_wp11_device_pr16_logic_s29.json"
+  }
+]
