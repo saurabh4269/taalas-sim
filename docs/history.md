@@ -691,7 +691,11 @@ Merged `main` at **`4db18d9`** into PR **#113**; union docs with **ADR-110** v1 
 
 ## 2026-12-30 — T32 banked LOGIC receipts (`t32_logic_banked_v1`, ADR-110)
 
-Cloud agent on `cursor/t32-banked-logic-receipts-678b`: scoped post-hoc cohort to **15** LOGIC corners (banked emitter alters only `logic_inferred`); aborted mistaken six-family grid. **Measured_eda (openXC7, cloud VM):** **6/15** routed+`timing_met` at **P∈{4,8}** (all seeds); **9/15** honest `datapath_pruned` at **P∈{16,32,64}** (case-ROM path still infers **RAMB36**, L-151). Routed banked LOGIC $f_{\max}$ **106.71–127.47** MHz; LUT **743–5769** vs sealed monolithic LOGIC (**0/15** routed). Receipts `results/p_storage_P{4,8,16,32,64}_logic_inferred_s{7,13,29}_t32_logic_banked_v1.json`; `results/t32_logic_banked_v1_cohort_report.json`. Tool wall/RSS **unverified**.
+Cloud agent on `cursor/t32-banked-logic-receipts-678b`: scoped post-hoc cohort to **15** LOGIC corners (banked emitter alters only `logic_inferred`); aborted mistaken six-family grid. **Measured_eda (openXC7, cloud VM):** **6/15** routed+`timing_met` at **P∈{4,8}** (all seeds); **9/15** honest `datapath_pruned` at **P∈{16,32,64}** (case-ROM path still infers **RAMB36**, L-160). Routed banked LOGIC $f_{\max}$ **106.71–127.47** MHz; LUT **743–5769** vs sealed monolithic LOGIC (**0/15** routed). Receipts `results/p_storage_P{4,8,16,32,64}_logic_inferred_s{7,13,29}_t32_logic_banked_v1.json`; `results/t32_logic_banked_v1_cohort_report.json`. Tool wall/RSS **unverified**.
+
+## 2026-12-30 — T32 banked LOGIC v2 high-P cohort complete (ADR-111)
+
+Cloud agent on `cursor/t32-logic-banked-v2-678b`: readmemh-only LOGIC emitter for $N{>}2048$; **9/9** corners **routed** + **`timing_met`** (**nextpnr-timed**); synth **RAMB36E1=0** on all rows after sequential retries (parallel `PARALLEL_JOBS=4` first pass had emit races — L-159). $f_{\max}$ **107.04–132.29** MHz; `SLICE_LUTX` **6373** / **8415** / **12322** at P=16/32/64. Receipts `results/p_storage_P{16,32,64}_logic_inferred_s{7,13,29}_t32_logic_banked_v2.json`. Tool wall/RSS **unverified**.
 
 ## 2026-12-30 — T16 P=16 matched BRAM vs LUTRAM ten-seed replication (ADR-108)
 
@@ -737,6 +741,10 @@ Standalone `tools/make_anon_export.sh` on `main` (no merge of closed PR **#103**
 ## 2026-12-30 — prospective_v1 phase-2 EDA seed 29 partial (ADR-112)
 
 Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
+
+## 2026-12-31 — PR **#125** merge `main` **8cb89f0** (ADR-117 prospective_v1 score)
+
+Merged `origin/main` (**8cb89f0**, PR **#121**). Union `docs/decisions.md` (**ADR-111** + **ADR-117**); v2 **9/9** receipts unchanged.
 
 ## 2026-12-31 — Hash-pinned export bytes skip scrub (PR **#124**)
 
@@ -784,7 +792,14 @@ Merged `origin/main` (**41811b1**, PR **#117** T32 freeze replay container gate)
 ## 2026-12-31 — PR **#113** merge `main` **8cb89f0** (ADR-117 prospective_v1 score)
 
 Merged `origin/main` (**8cb89f0**, PR **#121**). Union `docs/decisions.md` (**ADR-110** + **ADR-117**); v1 receipts unchanged.
+
+## 2026-12-31 — PR **#125** merge `main` **29d24e5** (#113 ADR-110 on `main`)
+
+Merged `origin/main` (**29d24e5**, T32 banked LOGIC v1 receipts **#113** / **ADR-110**). Union `docs/status.md`, `docs/decisions.md`, `docs/history.md`, `docs/lessons-learned.md`; retain **ADR-111** v2 **9/9** receipts and readmemh-only emitter. **Simulated:** marker grep + CI on push.
+
 - 2026-12-31: `fpga/cloud_nexys_full_flow.sh` invoked bash scripts (`set -o pipefail`) with `sh`, which fails under dash on Ubuntu (Azure full-chip run, flow rc=2). Now invoked with `bash`.
+
+- 2026-12-31 (ADR-122): Azure fresh clone at `41811b1` failed before synth (`missing …/b0_q/r0_c0.wmat`; rc=1). Added `fpga/cloud_nexys_prepare.sh` (venv, `requirements.txt`, `compile/compile_tiny.py`, wmat digest) and `cloud_nexys_verify_weights.sh` (`weights.hex` `964fe29f…`); wired into full flow. Follow-up: `ensure_venv` auto-installs `python3-venv` via `sudo -n apt` when `python3 -m venv` fails (L-160).
 ## 2026-12-30 — Track C related-work additions (Codex full review)
 
 Cloud agent on `cursor/track-c-related-work-ac90`: addressed `docs/reviews/codex_fullreview_2026-12-30.md` missing related-work table — verified bibliographic records (publisher pages / DOI) for Tessier et al. (TCAD 2007 RAM mapping), Kroes et al. (GECCO 2020 bin packing), Petrica et al. (ICFPT 2020 FCMP / FINN packing), Rahimifar et al. (rule4ml, *Mach. Learn.: Sci. Technol.* 2025), and AMD manuals UG474, DS180, UG953; compact BibTeX in `paper/refs.bib`; Codex positioning prose in `paper/track_c/sections/related_work_additions.tex` included via `\input` at end of positioning in `paper/sections/fccm_related_work.tex` (no `main.tex` body change; local anon build **10/10** pages). **Simulated:** `eval/test_track_c.py` on PR CI. No EDA, no preregistered/sealed/gate edits.
@@ -800,6 +815,7 @@ Merged `origin/main` into `cursor/t16-p64-paired-replication-549b` after **#123*
 ## 2026-12-31 — Merge `main` **e12a311** (post **#122**) into T16 P64 replication **PR #126**
 
 Merged `origin/main` after **#122** / ADR-118 (INIT datapath `n_trits` emission fix, clustered bootstrap CIs); union `docs/status.md` / `docs/decisions.md` (ADR-117/118 + ADR-115 frozen-pool note). Frozen production calibration loader unchanged. **Simulated:** local tests before push.
+
 ## 2026-12-31 — Codex referee tournament populations + figure bundle (ADR-120)
 
 Cloud agent on `cursor/codex-tournament-figures-030b` from `main` **41811b1**: Codex 31 Dec referee fixes on **generated** Track C tournament tables and FCCM figures only (`eval/track_c/tournament.py`, `figures.py`, `tables.py`, `pipeline.py`). Tournament report now scores **PRIMARY** (**9** fit-disjoint groups) and **RETROSPECTIVE** (**12** groups, **3** T16 calibration-width overlaps) with per-scenario `$n_{\mathrm{oracle}}$`, mapper/`always_bram`/best-fixed median bounded loss, and strict win/tie/loss vs both comparators; **225 MHz** flagged insufficient-$n$. **Measured_eda** (`make track-c-pipeline` on committed `results/`): e.g. RETROSPECTIVE 100 MHz / 25% BRAM — mapper median **0** vs `always_bram` **0.01644**, **12/0/0** strict workload wins. Figure bundle: per-image Fig.2 panels, Fig.3 three-seed PILOT7 spread (not ten-seed), Fig.4 `n/a` hatch for missing MAE. **Simulated:** `eval/test_track_c.py` (**17** cases). No edits to `preregistered/`, sealed trees, or T32 replay gates.
