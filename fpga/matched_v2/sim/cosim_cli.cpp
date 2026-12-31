@@ -82,6 +82,42 @@ int main(int argc, char** argv) {
             sscanf(line, "TICK %d", &rr);
             tick(rr);
             printf("OK\n");
+        } else if (!strcmp(cmd, "SETREQ")) {
+            unsigned w = 0, tag = 0, act = 0, first = 0, last = 0;
+            sscanf(line, "SETREQ %u %u %d %u %u", &w, &tag, &act, &first, &last);
+            top->req_addr = w;
+            top->req_tag = tag;
+            top->req_act_op = (int8_t)act;
+            top->req_first = first;
+            top->req_last = last;
+            printf("OK\n");
+        } else if (!strcmp(cmd, "REQVAL")) {
+            int v = 0;
+            sscanf(line, "REQVAL %d", &v);
+            top->req_valid = v ? 1 : 0;
+            printf("OK\n");
+        } else if (!strcmp(cmd, "BEAT")) {
+            int rr = 1;
+            sscanf(line, "BEAT %d", &rr);
+            int accepted = (top->req_valid && top->req_ready) ? 1 : 0;
+            int rsp_fire = (top->rsp_valid && rr) ? 1 : 0;
+            int tag = 0, err = 0, fatal = 0, first = 0, last = 0;
+            std::string trhex;
+            uint32_t op0 = 0;
+            if (rsp_fire) {
+                tag = (int)top->rsp_tag;
+                err = (int)top->rsp_error;
+                fatal = (int)top->fatal_error;
+                first = (int)top->rsp_first;
+                last = (int)top->rsp_last;
+                rsp_fields(&trhex, &op0);
+            }
+            tick(rr);
+            if (rsp_fire) {
+                printf("RSP 1 %d %d %d %s %u %d %d\n", tag, err, fatal, trhex.c_str(), op0, first,
+                       last);
+            }
+            printf("BEAT %d %d %d\n", accepted, (int)top->req_ready, rsp_fire);
         } else if (!strcmp(cmd, "REQ")) {
             unsigned w = 0, tag = 0, act = 0, first = 0, last = 0;
             sscanf(line, "REQ %u %u %d %u %u", &w, &tag, &act, &first, &last);

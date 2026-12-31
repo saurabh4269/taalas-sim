@@ -47,8 +47,8 @@ module matched_weight_unit_p #(
     localparam int LAST_WORD = DEPTH_WORDS - 1;
 
     logic advance;
-    assign advance = rst_n && (!rsp_valid || rsp_ready);
-    assign req_ready = rst_n && advance && !fatal_error;
+    assign advance = rst_n && !fatal_error && (!rsp_valid || rsp_ready);
+    assign req_ready = advance;
 
     function automatic logic addr_legal(input logic [ADDR_W-1:0] word);
         addr_legal = (word <= LAST_WORD[ADDR_W-1:0]);
@@ -93,7 +93,7 @@ module matched_weight_unit_p #(
     store_meta_t cap_word;
     logic [2*P-1:0] trit_pack_raw;
     mac_meta_t dly_mac;
-    mac_meta_t rsp_meta;
+    mac_meta_t mac_line_in;
 
     wire [ADDR_W-1:0] store_addr = s1.v ? s1.word : '0;
     wire store_advance = advance && s1.v;
@@ -143,7 +143,6 @@ module matched_weight_unit_p #(
 
     wire mac_in_valid = dly_mac.v && !dly_mac.req_err && !fatal_error;
     wire mac_err_rsp  = dly_mac.v && dly_mac.req_err;
-
     ternary_mac_p #(
         .P(P), .ACT_W(ACT_W), .OUT_W(OUT_W), .SCHEDULE_IP(0)
     ) u_mac (
@@ -166,7 +165,6 @@ module matched_weight_unit_p #(
             s2.v <= 1'b0;
             cap_word.v <= 1'b0;
             dly_mac.v <= 1'b0;
-            rsp_meta.v <= 1'b0;
             diagnostic_error <= 1'b0;
             fatal_error <= 1'b0;
             rsp_valid <= 1'b0;
@@ -214,7 +212,7 @@ module matched_weight_unit_p #(
             dly_mac.trits <= cap_word.trits;
 
             if (mac_in_valid)
-                rsp_meta <= dly_mac;
+                mac_line_in <= dly_mac;
 
             if (dly_mac.v && !dly_mac.req_err && trit_fatal(dly_mac.trits))
                 fatal_error <= 1'b1;
@@ -230,10 +228,10 @@ module matched_weight_unit_p #(
                 rsp_partial_ip <= '0;
                 rsp_partial_op <= '0;
             end else if (mac_out_valid) begin
-                rsp_tag <= rsp_meta.tag;
-                rsp_first <= rsp_meta.first;
-                rsp_last <= rsp_meta.last;
-                rsp_trits <= rsp_meta.trits;
+                rsp_tag <= mac_line_in.tag;
+                rsp_first <= mac_line_in.first;
+                rsp_last <= mac_line_in.last;
+                rsp_trits <= mac_line_in.trits;
                 rsp_error <= 1'b0;
                 rsp_error_code <= '0;
                 rsp_partial_ip <= mac_partial_ip;

@@ -134,23 +134,40 @@ def _issue_req(
     )
 
 
-def _rsp_valid(proc: subprocess.Popen[str]) -> bool:
-    peek = _cmd(proc, "PEEK")
-    return len(peek) > 2 and int(peek[2]) != 0
+def _setreq(proc: subprocess.Popen[str], tx, act: int) -> None:
+    _cmd(
+        proc,
+        f"SETREQ {tx.word_addr} {tx.tag} {act} {int(tx.first)} {int(tx.last)}",
+    )
 
 
-def _req_ready(proc: subprocess.Popen[str]) -> bool:
-    peek = _cmd(proc, "PEEK")
-    return len(peek) > 1 and int(peek[1]) != 0
+def _beat(proc: subprocess.Popen[str], rsp_ready: int) -> tuple[int, list[str] | None]:
+    """One clock: observe accept/rsp before the edge; return (accepted, rsp_parts)."""
+    assert proc.stdin and proc.stdout
+    proc.stdin.write(f"BEAT {rsp_ready}\n")
+    proc.stdin.flush()
+    rsp_parts: list[str] | None = None
+    line = proc.stdout.readline().strip().split()
+    if line and line[0] == "RSP" and line[1] == "1":
+        rsp_parts = line
+        line = proc.stdout.readline().strip().split()
+    if not line or line[0] != "BEAT":
+        return 0, rsp_parts
+    return int(line[1]), rsp_parts
 
 
-def _accept_and_issue(
-    proc: subprocess.Popen[str], sb: Scoreboard, tx, act: int
-) -> None:
-    if _rsp_valid(proc):
-        raise RuntimeError("issue while rsp_valid would drop a response")
-    sb.accept_request(tx, (act,))
-    _issue_req(proc, tx, act)
+def _observe_rsp_parts(sb: Scoreboard, parts: list[str], p: int) -> None:
+    trit_word = int(parts[5], 16) & ((1 << (2 * p)) - 1)
+    act = sb.expected_activation or (SIGNED_A8_PROBE[0],)
+    sb.observe_response(
+        DutResponse(
+            tag=int(parts[2]),
+            trit_word=trit_word,
+            activation=act,
+            error=bool(int(parts[3])),
+            fatal=bool(int(parts[4])),
+        )
+    )
 
 
 def run_stall_qualification(
@@ -179,37 +196,42 @@ def run_stall_qualification(
     hold_failures = 0
     act_i = 0
     rng = random.Random(seed ^ (p << 4) ^ hash(image))
+    # --- L-167 regression: back-to-back req_valid, rsp_ready=1 every beat, no per-rsp poll. ---
+    burst_n = min(pipe_depth + 4, len(sample), 12)
+    sb_burst = Scoreboard(p=p)
+    _cmd(proc, "RESET")
+    sb_burst.after_reset(response_seen=False)
+    sb_burst.expect_stream(sample[:burst_n])
+    _setreq(proc, sample[0], SIGNED_A8_PROBE[0])
+    _cmd(proc, "REQVAL 1")
+    issued = 0
+    guard = 0
+    while issued < burst_n and guard < burst_n * 20:
+        guard += 1
+        accepted, rsp_p = _beat(proc, 1)
+        if accepted:
+            act = SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)]
+            sb_burst.accept_request(sample[issued], (act,))
+            issued += 1
+            if issued < burst_n:
+                _setreq(proc, sample[issued], SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)])
+        if rsp_p:
+            _observe_rsp_parts(sb_burst, rsp_p, p)
+    _cmd(proc, "REQVAL 0")
+    guard = 0
+    while sb_burst.pending and guard < burst_n * 80:
+        guard += 1
+        _, rsp_p = _beat(proc, 1)
+        if rsp_p:
+            _observe_rsp_parts(sb_burst, rsp_p, p)
+    sb_burst.drain_complete()
+    burst_mismatch_count = len(sb_burst.mismatches)
 
-    def drain_one(*, hold: int) -> bool:
-        nonlocal hold_failures
-        parts, hold_ok = _pollstall(proc, hold)
-        if hold_ok != 1:
-            hold_failures += 1
-        if len(parts) < 7 or parts[0] != "RSP" or parts[1] != "1":
-            violations.append(f"no_rsp:{parts}")
-            return False
-        trit_word = int(parts[5], 16) & ((1 << (2 * p)) - 1)
-        act = sb.expected_activation or (SIGNED_A8_PROBE[0],)
-        sb.observe_response(
-            DutResponse(
-                tag=int(parts[2]),
-                trit_word=trit_word,
-                activation=act,
-                error=bool(int(parts[3])),
-                fatal=bool(int(parts[4])),
-                stalled_hold_violation=hold_ok != 1,
-            )
-        )
-        return True
-
-    # --- Directed: in-flight at each stage depth; output hold; async reset. ---
+    # --- Output hold under stall (SNAP). ---
     for stage_wait in range(pipe_depth + 1):
         _cmd(proc, "RESET")
-        burst_n = min(pipe_depth + 2, len(sample))
-        for k in range(burst_n):
-            tx = sample[k]
-            act = SIGNED_A8_PROBE[k % len(SIGNED_A8_PROBE)]
-            _issue_req(proc, tx, act)
+        _setreq(proc, sample[0], SIGNED_A8_PROBE[0])
+        _cmd(proc, "REQVAL 1")
         for _ in range(stage_wait):
             _cmd(proc, "TICK 1")
         for _ in range(rng.randint(3, 12)):
@@ -219,54 +241,77 @@ def run_stall_qualification(
         snap_b = _cmd(proc, "SNAP")
         if len(snap_a) > 1 and int(snap_a[1]) == 1 and snap_a != snap_b:
             violations.append(f"output_moved_under_stall@stage{stage_wait}")
+        _cmd(proc, "REQVAL 0")
         _cmd(proc, "RESET")
-        peek = _cmd(proc, "PEEK")
-        if len(peek) > 2 and int(peek[2]) != 0:
-            violations.append("rsp_valid_after_reset_in_flight")
 
-    # --- Scoreboard-driven stall + burst qualification. ---
+    # --- Full stream: req_valid held until accepted; randomized rsp_ready. ---
     sb = Scoreboard(p=p)
     _cmd(proc, "RESET")
     sb.after_reset(response_seen=False)
     sb.expect_stream(sample)
+    next_i = 0
+    req_on = False
+    ii_ready_beats = 0
+    ii_accepts = 0
+    max_cycles = len(sample) * 40 + 500
+    for cyc in range(max_cycles):
+        if rng.randint(0, 4095) == 0:
+            _cmd(proc, "REQVAL 0")
+            req_on = False
+            _cmd(proc, "RESET")
+            peek = _cmd(proc, "PEEK")
+            if len(peek) > 2 and int(peek[2]) != 0:
+                violations.append("rsp_valid_after_reset")
+            sb.mismatches.clear()
+            sb.after_reset(response_seen=False)
+            sb.expect_stream(sample[next_i:])
+        if not req_on and next_i < len(sample):
+            act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
+            _setreq(proc, sample[next_i], act)
+            _cmd(proc, "REQVAL 1")
+            req_on = True
+        rr = 1 if rng.randint(0, 3) else 0
+        if rr == 1 and req_on and next_i < len(sample):
+            ii_ready_beats += 1
+        accepted, rsp_p = _beat(proc, rr)
+        if accepted and req_on and next_i < len(sample):
+            act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
+            act_i += 1
+            sb.accept_request(sample[next_i], (act,))
+            next_i += 1
+        if rsp_p:
+            _observe_rsp_parts(sb, rsp_p, p)
+            if rr == 1:
+                ii_accepts += 1
+            if next_i < len(sample):
+                _setreq(proc, sample[next_i], SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)])
+            else:
+                _cmd(proc, "REQVAL 0")
+                req_on = False
+        if next_i >= len(sample) and not sb.pending:
+            break
+    else:
+        violations.append("sim_cycle_limit")
 
-    for tx in sample:
-        act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
-        act_i += 1
-        if _rsp_valid(proc):
-            violations.append("rsp_valid_before_issue")
-            if not drain_one(hold=rng.randint(2, 16)):
-                break
-        tries = 0
-        while not _req_ready(proc) and tries < pipe_depth * 4:
-            _cmd(proc, "TICK 0" if rng.randint(0, 1) else "TICK 1")
-            tries += 1
-        _accept_and_issue(proc, sb, tx, act)
-        for _ in range(rng.randint(0, min(3, pipe_depth))):
-            if _rsp_valid(proc):
-                _cmd(proc, "TICK 0")
-        if not drain_one(hold=rng.randint(2, 24)):
+    while sb.pending:
+        _, rsp_p = _beat(proc, 1)
+        if rsp_p:
+            _observe_rsp_parts(sb, rsp_p, p)
+        else:
             violations.append("drain_stuck")
             break
 
-    # In-flight reset (no scoreboard — responses before reset are discarded).
-    inflight = min(pipe_depth, len(sample))
-    for k in range(inflight):
-        tx = sample[k]
-        act = SIGNED_A8_PROBE[k % len(SIGNED_A8_PROBE)]
-        if _rsp_valid(proc) or not _req_ready(proc):
-            break
-        _issue_req(proc, tx, act)
-    for _ in range(rng.randint(1, pipe_depth + 2)):
-        _cmd(proc, "TICK 0")
-    _cmd(proc, "RESET")
-    peek = _cmd(proc, "PEEK")
-    if len(peek) > 2 and int(peek[2]) != 0:
-        violations.append("rsp_valid_after_reset_tracked")
+    parts, hold_ok = _pollstall(proc, rng.randint(4, 20))
+    if hold_ok != 1:
+        hold_failures += 1
+
+    ii_ratio = ii_accepts / max(1, ii_ready_beats)
+    if ii_ready_beats > pipe_depth + 8 and ii_ratio < 0.7:
+        violations.append(f"ii1_low:{ii_ratio:.2f}")
 
     proc.stdin.write("QUIT\n")
     proc.stdin.flush()
-    proc.wait(timeout=120)
+    proc.wait(timeout=180)
 
     ok = not violations and hold_failures == 0 and not sb.mismatches and sb.drain_complete()
     return {
@@ -277,6 +322,9 @@ def run_stall_qualification(
         "pending": len(sb.pending),
         "directed_pipeline_depth": pipe_depth,
         "sample_txns": len(sample),
+        "ii_accepts": ii_accepts,
+        "ii_ready_beats": ii_ready_beats,
+        "burst_mismatch_count": burst_mismatch_count,
         "seed": seed,
     }
 

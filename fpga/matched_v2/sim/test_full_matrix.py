@@ -62,6 +62,7 @@ class TestFullMatrix(unittest.TestCase):
                 and row.get("p") == p
                 and row.get("family") == family
                 and row.get("stall_qualification") == "pass"
+                and row.get("rtl_rsp_handshake") == "v2"
             ):
                 return
         cell = _cell(image, p, family)
@@ -158,6 +159,7 @@ class TestFullMatrix(unittest.TestCase):
                     "exhaustive_words": "pass",
                     "scoreboard_exhaustive": "pass",
                     "stall_qualification": "pass",
+                    "rtl_rsp_handshake": "v2",
                     "latency_cycles": lats,
                     "label": "simulated",
                 }
