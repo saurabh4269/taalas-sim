@@ -101,23 +101,71 @@ def classify_critical_path(receipt: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _df_max_fraction(lutx: float, ramb_eq: float, ffx: float) -> float:
+def df_max_fraction(
+    lutx: float,
+    ramb_eq: float,
+    ffx: float,
+    *,
+    occupied_lut_positions: float | None = None,
+) -> float:
+    """Three-resource device fraction: max(LUTX/134600, RAMB36eq/365, FFX/269200).
+
+    Primary LUT numerator is packed ``SLICE_LUTX`` (nextpnr logical cells). When
+    ``occupied_lut_positions`` is supplied, an alternate LUT share uses physical
+    half-position occupancy (see receipt ``routed_physical_bels`` notes).
+    """
+    lut_num = float(lutx)
+    if occupied_lut_positions is not None and occupied_lut_positions > 0:
+        lut_share_packed = lut_num / DEVICE_LUT_POSITIONS
+        lut_share_occ = float(occupied_lut_positions) / DEVICE_LUT_POSITIONS
+        lut_num_eff = lut_num  # primary remains packed for policy tables
+        _ = lut_share_occ
+        return max(
+            lut_share_packed,
+            ramb_eq / DEVICE_RAMB36,
+            ffx / 269_200.0,
+        )
     return max(
-        lutx / DEVICE_LUT_POSITIONS,
+        lut_num / DEVICE_LUT_POSITIONS,
         ramb_eq / DEVICE_RAMB36,
         ffx / 269_200.0,
     )
 
 
-def df_max_breakdown(lutx: float, ramb_eq: float, ffx: float) -> dict[str, Any]:
+_df_max_fraction = df_max_fraction  # legacy alias
+
+
+def df_max_breakdown(
+    lutx: float,
+    ramb_eq: float,
+    ffx: float,
+    *,
+    occupied_lut_positions: float | None = None,
+) -> dict[str, Any]:
     """Per-coordinate device fraction and which axis binds DF_max."""
     lut_share = lutx / DEVICE_LUT_POSITIONS
+    occ_share = (
+        float(occupied_lut_positions) / DEVICE_LUT_POSITIONS
+        if occupied_lut_positions is not None
+        else None
+    )
     bram_share = ramb_eq / DEVICE_RAMB36 if ramb_eq else 0.0
     ff_share = ffx / 269_200.0
-    shares = {"lut": lut_share, "bram": bram_share, "ff": ff_share}
-    binding = max(shares, key=shares.get)  # type: ignore[arg-type]
+    shares = {"lut_packed": lut_share, "bram": bram_share, "ff": ff_share}
+    if occ_share is not None:
+        shares["lut_occupied_positions"] = occ_share
+    primary = {"lut_packed": lut_share, "bram": bram_share, "ff": ff_share}
+    binding = max(primary, key=primary.get)  # type: ignore[arg-type]
     return {
-        "df_max": _df_max_fraction(lutx, ramb_eq, ffx),
+        "df_max": df_max_fraction(lutx, ramb_eq, ffx, occupied_lut_positions=occupied_lut_positions),
+        "df_max_alt_lut_occupied": (
+            max(occ_share or 0.0, bram_share, ff_share) if occ_share is not None else None
+        ),
+        "denominators": {
+            "lut_positions": DEVICE_LUT_POSITIONS,
+            "ramb36_equiv": DEVICE_RAMB36,
+            "slice_ff": 269_200,
+        },
         "lut_fraction": round(lut_share, 6),
         "bram_fraction": round(bram_share, 6),
         "ff_fraction": round(ff_share, 6),
@@ -259,11 +307,13 @@ def mapper_policy_row(
         res = rec.get("resources") or {}
         bel = res.get("routed_physical_bels") or {}
         lutx = float(bel.get("slice_lutx") or res.get("slice_lutx") or math.inf)
+        occ_lut = bel.get("occupied_lut_positions")
         r18 = float(bel.get("ramb18e1") or 0)
         r36 = float(bel.get("ramb36e1") or 0)
         ramb_eq = r36 + 0.5 * r18
         ffx = float(bel.get("slice_ffx") or 0)
         fmax = float(res.get("routed_fmax_mhz") or 0)
+        occ = float(occ_lut) if occ_lut is not None else None
         feasible = True
         reasons: list[str] = []
         if lut_budget is not None and lutx > lut_budget:
@@ -275,15 +325,23 @@ def mapper_policy_row(
         if fmax_mhz is not None and fmax < fmax_mhz:
             feasible = False
             reasons.append("fmax_constraint")
+        occ_lut = bel.get("occupied_lut_positions")
         candidates.append(
             {
                 "storage_style": style,
-                "df_max": _df_max_fraction(lutx, ramb_eq, ffx),
+                "configuration_id": rec.get("configuration_id"),
+                "receipt_row_key": (
+                    f"{rec.get('configuration_id')}|s"
+                    f"{int((rec.get('seed') or {}).get('implementation') or 0)}"
+                ),
+                "df_max": df_max_fraction(lutx, ramb_eq, ffx, occupied_lut_positions=occ),
                 "slice_lutx": lutx,
+                "occupied_lut_positions": float(occ_lut) if occ_lut is not None else None,
                 "ramb36_equiv": ramb_eq,
                 "routed_fmax_mhz": fmax,
                 "feasible": feasible,
                 "excluded_reasons": reasons,
+                "receipt_path": rec.get("_path"),
             }
         )
 
@@ -297,9 +355,36 @@ def mapper_policy_row(
         "bram_budget": bram_budget,
         "fmax_mhz": fmax_mhz,
         "winner": winner["storage_style"] if winner else None,
+        "winning_configuration_id": winner.get("configuration_id") if winner else None,
+        "winning_receipt_row_key": winner.get("receipt_row_key") if winner else None,
         "candidates": candidates,
         "label": "measured_eda" if feasible_rows else "projected",
+        "df_max_denominator": {
+            "lut_positions": DEVICE_LUT_POSITIONS,
+            "ramb36_equiv": DEVICE_RAMB36,
+            "slice_ffx": 269_200.0,
+            "note": "three-coordinate routed DF_max (LUTX, RAMB36eq, FFX); S0 six-resource objective deferred",
+        },
     }
+
+
+def filter_receipts_for_image_seed(
+    receipts: Iterable[dict[str, Any]],
+    *,
+    image_id: str,
+    seed: int,
+) -> list[dict[str, Any]]:
+    iid = image_id.strip().upper()
+    out: list[dict[str, Any]] = []
+    for rec in receipts:
+        if str(rec.get("image_id") or "").upper() != iid:
+            continue
+        if int((rec.get("seed") or {}).get("implementation") or 0) != seed:
+            continue
+        if str(rec.get("storage_style") or "").lower() == "free":
+            continue
+        out.append(rec)
+    return out
 
 
 def mapper_policy_table(
@@ -308,9 +393,16 @@ def mapper_policy_table(
     lut_budget: int | None = None,
     bram_budget: float | None = None,
     fmax_mhz: float | None = 100.0,
+    image_id: str | None = None,
+    implementation_seed: int | None = None,
 ) -> list[dict[str, Any]]:
+    pool = list(receipts)
+    if image_id is not None and implementation_seed is not None:
+        pool = filter_receipts_for_image_seed(
+            pool, image_id=image_id, seed=implementation_seed
+        )
     by_p: dict[int, list[dict[str, Any]]] = {}
-    for rec in receipts:
+    for rec in pool:
         p = int(rec.get("read_parallelism_p") or 0)
         by_p.setdefault(p, []).append(rec)
     rows: list[dict[str, Any]] = []

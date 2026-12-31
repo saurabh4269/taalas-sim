@@ -288,6 +288,66 @@ def test_mechanism_and_crossover() -> None:
     assert regime["scenarios"]["baseline"]
 
 
+def test_evaluation_membership_manifest() -> None:
+    from eval.track_c.evaluation_membership import (
+        assert_membership_file,
+        build_evaluation_membership,
+        load_membership_docs,
+        write_evaluation_membership,
+    )
+
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "evaluation_membership.json"
+        write_evaluation_membership(results_dir=ROOT / "results", out_path=out)
+        assert_membership_file(out)
+        doc = build_evaluation_membership(ROOT / "results")
+        loo = doc["populations"]["loo_train_t2_test_t16"]["receipts"]
+        assert loo
+        assert all(r["seed"] == 7 for r in loo)
+        assert len(loo) == 25
+        loaded = load_membership_docs("loo_train_t2_test_t16", manifest_path=out)
+        assert len(loaded) == len(loo)
+
+    from eval.track_c.population_manifest import build_population_manifest, receipt_row_key
+
+    pop = build_population_manifest(ROOT / "results")
+    holdout_rows = pop["pools"]["t16_holdout_size"]["rows"]
+    holdout_s7 = {r["row_key"] for r in holdout_rows if int(r.get("implementation_seed") or 0) == 7}
+    loo_keys = {receipt_row_key(d) for d in loaded}
+    assert holdout_s7 == loo_keys
+
+
+def test_mapper_policy_t2_seed7_isolation() -> None:
+    from eval.track_c.attribution import mapper_policy_table
+
+    if not (ROOT / "results/p_storage_P16_bram_s7_t2_clean_v1.json").is_file():
+        return
+    import json
+
+    t2 = json.loads((ROOT / "results/p_storage_P16_bram_s7_t2_clean_v1.json").read_text())
+    t16 = json.loads((ROOT / "results/p_storage_P16_bram_s11_t16_clean_v1.json").read_text())
+    t2["_path"] = str(ROOT / "results/p_storage_P16_bram_s7_t2_clean_v1.json")
+    t16["_path"] = str(ROOT / "results/p_storage_P16_bram_s11_t16_clean_v1.json")
+    rows = mapper_policy_table(
+        [t2, t16], fmax_mhz=100.0, image_id="T2", implementation_seed=7
+    )
+    p16 = next(r for r in rows if r["read_parallelism_p"] == 16)
+    cand = next(c for c in p16["candidates"] if c["storage_style"] == "bram")
+    assert int(cand["slice_lutx"]) == 2037
+    assert abs(cand["routed_fmax_mhz"] - 210.0) < 0.01
+
+
+def test_pilot7_wilcoxon_exact() -> None:
+    from eval.track_c.paired_family_replication import build_paired_report
+
+    if not (ROOT / "results/pilot7_p8_bram_lutram_paired.json").is_file():
+        report = build_paired_report()
+    else:
+        report = json.loads((ROOT / "results/pilot7_p8_bram_lutram_paired.json").read_text())
+    p = report["summary"]["wilcoxon"]["p_value_two_sided"]
+    assert abs(p - 0.08398) < 0.0001
+
+
 def test_attribution_and_mapper_policy() -> None:
     from eval.track_c.attribution import (
         classify_critical_path,
@@ -493,6 +553,37 @@ def test_sealed_t32_freeze_manifest() -> None:
     assert frozen[("T32", 64, "bram")]["configuration_id"]
 
 
+def test_population_manifest_invariants() -> None:
+    from eval.track_c.analysis import (
+        load_calibration_pool,
+        load_t16_calibration_fit_rows,
+        load_t16_size_holdout_pool,
+    )
+    from eval.track_c.model import leave_one_image_size_cv
+    from eval.track_c.population_manifest import (
+        assert_loo_train_t2_test_t16_invariants,
+        assert_manifest_invariants,
+        build_population_manifest,
+    )
+
+    doc = build_population_manifest()
+    assert doc["pools"]["production_multi_image_calibration"]["count"] == 64
+    assert doc["pools"]["balanced_seed_calibration"]["count"] == 57
+    assert doc["pools"]["t2_seed7_mapper_census"]["count"] == 25
+    assert_manifest_invariants(doc)
+    t16_blind_loo = [
+        r
+        for r in load_t16_size_holdout_pool()
+        if int((r.get("seed") or {}).get("implementation") or 0) == 7
+    ]
+    loo_doc = leave_one_image_size_cv(
+        t2_calibration=load_calibration_pool(),
+        t16_calibration=load_t16_calibration_fit_rows(),
+        t16_blind=t16_blind_loo,
+    )
+    assert_loo_train_t2_test_t16_invariants(loo_doc)
+
+
 def test_pipeline_fit_with_synthetic_dir() -> None:
     from eval.track_c.pipeline import run_all
 
@@ -546,12 +637,16 @@ def main() -> None:
     test_pareto_and_matched_seed()
     test_cost_decomposition()
     test_mechanism_and_crossover()
+    test_evaluation_membership_manifest()
+    test_mapper_policy_t2_seed7_isolation()
+    test_pilot7_wilcoxon_exact()
     test_attribution_and_mapper_policy()
     test_tournament_freeze_and_regret()
     test_committed_t32_freeze_bundle()
     test_t32_freeze_replay_ce734aa()
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
+    test_population_manifest_invariants()
     test_pipeline_fit_with_synthetic_dir()
     print("track_c tests passed (15 cases)")
 

@@ -381,8 +381,8 @@
     "wilcoxon": {
       "n_nonzero": 10,
       "statistic_w_plus": 45.0,
-      "p_value_two_sided": 0.074462,
-      "method": "wilcoxon_signed_rank_normal_approx"
+      "p_value_two_sided": 0.083984,
+      "method": "wilcoxon_signed_rank_exact"
     },
     "bootstrap_median_delta": {
       "median_delta_mhz": 6.88,

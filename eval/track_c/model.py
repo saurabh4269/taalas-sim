@@ -416,6 +416,7 @@ def fit_predictive_model(
     *,
     pool: str = "multi_image",
     feature_names: Sequence[str] | None = None,
+    preprocessing: PreprocessingMode = "global",
 ) -> TrackCPredictiveModel:
     """Fit ridge residuals on calibration receipts only; raises on any leak."""
     names = tuple(feature_names or FEATURE_NAMES_V2)
@@ -439,7 +440,7 @@ def fit_predictive_model(
 
     groups = [workload_group_id(r) for r in pool_rows]
     unique_groups = sorted(set(groups))
-    best_lam = _pick_lambda_grouped_cv(xs, ys, groups, preprocessing="global")
+    best_lam = _pick_lambda_grouped_cv(xs, ys, groups, preprocessing=preprocessing)
 
     coefs: dict[str, np.ndarray] = {}
     for c, name in enumerate(RESOURCE_COORDS):
@@ -481,7 +482,9 @@ def fit_balanced_sensitivity_model(
     chosen, report = select_calibration_features(
         receipts, pool=pool, preprocessing="fold_local"
     )
-    model = fit_predictive_model(receipts, pool=pool, feature_names=chosen)
+    model = fit_predictive_model(
+        receipts, pool=pool, feature_names=chosen, preprocessing="fold_local"
+    )
     report["selected_feature_count"] = len(chosen)
     report["model_role"] = "balanced_sensitivity_foldlocal_cv"
     report["model_id"] = MODEL_ID_BALANCED_SENSITIVITY
@@ -553,6 +556,7 @@ def leave_one_image_size_cv(
     t2_calibration: Sequence[dict[str, Any]],
     t16_calibration: Sequence[dict[str, Any]],
     t16_blind: Sequence[dict[str, Any]],
+    t16_blind_all_seeds: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Honest size extrapolation: train one image cohort, evaluate on the other."""
     folds: dict[str, Any] = {}
@@ -560,11 +564,21 @@ def leave_one_image_size_cv(
 
     if t2_calibration and t16_blind and len(t2_calibration) >= min_rows:
         t2_train = list(t2_calibration)
+        for rec in t2_train:
+            iid = str(rec.get("image_id") or "").upper()
+            if iid != "T2":
+                raise ValueError(
+                    f"train_t2_test_t16: fit pool must be T2-only, got image_id={rec.get('image_id')!r}"
+                )
+        t16_in_fit = sum(1 for rec in t2_train if str(rec.get("image_id") or "").upper() == "T16")
+        if t16_in_fit != 0:
+            raise ValueError(f"train_t2_test_t16: expected zero T16 rows in fit, got {t16_in_fit}")
         m_t2, sel_t2 = fit_production_model(t2_train, pool="t2_only")
         rep_t16 = evaluate_blind(m_t2, t16_blind, blind_cohort="loo_train_t2_test_t16")
         folds["train_t2_test_t16"] = {
             "n_train": len(t2_train),
             "n_test": len(t16_blind),
+            "fit_t16_row_count": 0,
             "lambda": m_t2.lambda_,
             "selected_features": list(m_t2.feature_names),
             "feature_selection": sel_t2,
@@ -592,7 +606,24 @@ def leave_one_image_size_cv(
             "note": "T16 train rows are calibration-width holdout_size receipts only.",
         }
 
-    return {"label": "projected", "folds": folds}
+    diag: dict[str, Any] = {}
+    if t16_blind_all_seeds and t2_calibration and len(t2_calibration) >= min_rows:
+        m_prod, _sel = fit_production_model(t2_calibration, pool="t2_only")
+        mixed = evaluate_blind(m_prod, t16_blind_all_seeds, blind_cohort="t16_mixed_t2_train_diagnostic")
+        diag["t2_train_only_eval_on_all_t16_holdout_seeds"] = {
+            "n_test": len(t16_blind_all_seeds),
+            "note": "Includes replication seeds beyond 7/13/29; not the preregistered LOO test.",
+            "by_storage_family": mixed.get("by_storage_family"),
+            "overall": _aggregate_mae(mixed.get("evaluations") or []),
+        }
+    if folds:
+        folds["train_t2_test_t16"]["evidence"] = (
+            "projected LOO: T2-only ridge; T16 holdout_size implementation seed 7 (25 rows)."
+        )
+    out: dict[str, Any] = {"label": "projected", "folds": folds}
+    if diag:
+        out["diagnostics"] = diag
+    return out
 
 
 def _aggregate_mae(evaluations: Sequence[dict[str, Any]]) -> dict[str, float | None]:
