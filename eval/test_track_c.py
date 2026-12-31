@@ -553,6 +553,14 @@ def test_sealed_t32_freeze_manifest() -> None:
     assert frozen[("T32", 64, "bram")]["configuration_id"]
 
 
+def test_frozen_calibration_pool_hash() -> None:
+    from eval.track_c.analysis import load_multi_image_calibration_pool
+    from eval.track_c.calibration_pool import assert_frozen_calibration_pool
+
+    cal = load_multi_image_calibration_pool()
+    assert_frozen_calibration_pool(cal, label="pytest")
+
+
 def test_population_manifest_invariants() -> None:
     from eval.track_c.analysis import (
         load_calibration_pool,
@@ -646,9 +654,10 @@ def main() -> None:
     test_t32_freeze_replay_ce734aa()
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
+    test_frozen_calibration_pool_hash()
     test_population_manifest_invariants()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (15 cases)")
+    print("track_c tests passed (16 cases)")
 
 
 if __name__ == "__main__":

@@ -256,28 +256,36 @@
       "attempt": "t2_clean_v1",
       "read_parallelism_p": 16,
       "seeds_used": [
-        7
+        7,
+        13,
+        29
       ],
       "seeds_require_all_families": true,
       "winner_fraction": {
-        "BRAM": 1.0
+        "BRAM": 0.667,
+        "INIT-S": 0.333
       },
       "winner_count": {
-        "bram": 1
+        "bram": 2,
+        "init_s": 1
       }
     },
     {
       "attempt": "t2_clean_v1",
       "read_parallelism_p": 32,
       "seeds_used": [
-        7
+        7,
+        13,
+        29
       ],
       "seeds_require_all_families": true,
       "winner_fraction": {
-        "INIT-P": 1.0
+        "INIT-P": 0.333,
+        "INIT-S": 0.667
       },
       "winner_count": {
-        "init_p": 1
+        "init_p": 1,
+        "init_s": 2
       }
     }
   ],
@@ -306,9 +314,9 @@
         },
         "dist": {
           "storage_label": "LUTRAM",
-          "feasibility_mhz_conservative": 219.54,
-          "fmax_mhz_median": 222.12,
-          "n_seeds": 3
+          "feasibility_mhz_conservative": 218.25,
+          "fmax_mhz_median": 231.14,
+          "n_seeds": 10
         },
         "bram": {
           "storage_label": "BRAM",
@@ -319,7 +327,7 @@
       },
       "recommended_family": "dist",
       "recommended_label": "LUTRAM",
-      "conservative_lead_mhz": 15.67,
+      "conservative_lead_mhz": 14.38,
       "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
       "label": "measured_eda",
       "fmax_label": "nextpnr_timed"
@@ -414,38 +422,38 @@
       "families": {
         "init_p": {
           "storage_label": "INIT-P",
-          "feasibility_mhz_conservative": 203.79,
-          "fmax_mhz_median": 203.79,
-          "n_seeds": 1
+          "feasibility_mhz_conservative": 198.41,
+          "fmax_mhz_median": 202.47,
+          "n_seeds": 3
         },
         "init_s": {
           "storage_label": "INIT-S",
-          "feasibility_mhz_conservative": 208.42,
+          "feasibility_mhz_conservative": 202.68,
           "fmax_mhz_median": 208.42,
-          "n_seeds": 1
+          "n_seeds": 3
         },
         "logic_inferred": {
           "storage_label": "LOGIC",
-          "feasibility_mhz_conservative": 223.71,
-          "fmax_mhz_median": 223.71,
-          "n_seeds": 1
+          "feasibility_mhz_conservative": 196.39,
+          "fmax_mhz_median": 198.65,
+          "n_seeds": 3
         },
         "dist": {
           "storage_label": "LUTRAM",
-          "feasibility_mhz_conservative": 222.12,
+          "feasibility_mhz_conservative": 219.54,
           "fmax_mhz_median": 222.12,
-          "n_seeds": 1
+          "n_seeds": 3
         },
         "bram": {
           "storage_label": "BRAM",
           "feasibility_mhz_conservative": 173.4,
-          "fmax_mhz_median": 173.4,
-          "n_seeds": 1
+          "fmax_mhz_median": 221.34,
+          "n_seeds": 3
         }
       },
-      "recommended_family": "logic_inferred",
-      "recommended_label": "LOGIC",
-      "conservative_lead_mhz": 1.59,
+      "recommended_family": "dist",
+      "recommended_label": "LUTRAM",
+      "conservative_lead_mhz": 16.86,
       "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
       "label": "measured_eda",
       "fmax_label": "nextpnr_timed"
@@ -456,27 +464,27 @@
       "families": {
         "init_p": {
           "storage_label": "INIT-P",
-          "feasibility_mhz_conservative": 195.27,
+          "feasibility_mhz_conservative": 184.84,
           "fmax_mhz_median": 195.27,
-          "n_seeds": 1
+          "n_seeds": 3
         },
         "init_s": {
           "storage_label": "INIT-S",
-          "feasibility_mhz_conservative": 204.88,
+          "feasibility_mhz_conservative": 182.92,
           "fmax_mhz_median": 204.88,
-          "n_seeds": 1
+          "n_seeds": 3
         },
         "logic_inferred": {
           "storage_label": "LOGIC",
-          "feasibility_mhz_conservative": 203.67,
-          "fmax_mhz_median": 203.67,
-          "n_seeds": 1
+          "feasibility_mhz_conservative": 195.27,
+          "fmax_mhz_median": 200.04,
+          "n_seeds": 3
         },
         "dist": {
           "storage_label": "LUTRAM",
-          "feasibility_mhz_conservative": 199.72,
+          "feasibility_mhz_conservative": 184.95,
           "fmax_mhz_median": 199.72,
-          "n_seeds": 1
+          "n_seeds": 3
         },
         "bram": {
           "storage_label": "BRAM",
@@ -485,9 +493,9 @@
           "n_seeds": 10
         }
       },
-      "recommended_family": "init_s",
-      "recommended_label": "INIT-S",
-      "conservative_lead_mhz": 1.21,
+      "recommended_family": "logic_inferred",
+      "recommended_label": "LOGIC",
+      "conservative_lead_mhz": 6.91,
       "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
       "label": "measured_eda",
       "fmax_label": "nextpnr_timed"
@@ -498,27 +506,27 @@
       "families": {
         "init_p": {
           "storage_label": "INIT-P",
-          "feasibility_mhz_conservative": 184.98,
-          "fmax_mhz_median": 184.98,
-          "n_seeds": 1
+          "feasibility_mhz_conservative": 167.45,
+          "fmax_mhz_median": 176.87,
+          "n_seeds": 3
         },
         "init_s": {
           "storage_label": "INIT-S",
           "feasibility_mhz_conservative": 165.43,
-          "fmax_mhz_median": 165.43,
-          "n_seeds": 1
+          "fmax_mhz_median": 172.56,
+          "n_seeds": 3
         },
         "logic_inferred": {
           "storage_label": "LOGIC",
-          "feasibility_mhz_conservative": 177.75,
+          "feasibility_mhz_conservative": 167.2,
           "fmax_mhz_median": 177.75,
-          "n_seeds": 1
+          "n_seeds": 3
         },
         "dist": {
           "storage_label": "LUTRAM",
-          "feasibility_mhz_conservative": 178.89,
+          "feasibility_mhz_conservative": 164.53,
           "fmax_mhz_median": 178.89,
-          "n_seeds": 1
+          "n_seeds": 3
         },
         "bram": {
           "storage_label": "BRAM",
@@ -529,7 +537,7 @@
       },
       "recommended_family": "init_p",
       "recommended_label": "INIT-P",
-      "conservative_lead_mhz": 6.09,
+      "conservative_lead_mhz": 0.25,
       "note": "Conservative bound = per-family min fmax across seeds (nextpnr-timed, 100 MHz OOC).",
       "label": "measured_eda",
       "fmax_label": "nextpnr_timed"

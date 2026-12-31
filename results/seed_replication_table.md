@@ -8,8 +8,8 @@
 
 **Winner stability (fraction of seeds, measured_eda nextpnr-timed):**
 
-- `pilot7_clean_v1` P=8 (n=3 seeds with all five families): BRAM 33%, LUTRAM 67%
-- `pilot7_clean_v1` P=16 (n=3 seeds with all five families): BRAM 33%, INIT-S 33%, LOGIC 33%
-- `pilot7_clean_v1` P=32 (n=3 seeds with all five families): INIT-P 33%, INIT-S 33%, LOGIC 33%
-- `t2_clean_v1` P=16 (n=1 seeds with all five families): BRAM 100%
-- `t2_clean_v1` P=32 (n=1 seeds with all five families): INIT-P 100%
+- `pilot7_clean_v1` P=8 (3 seeds with all five families): BRAM 33%, LUTRAM 67%
+- `pilot7_clean_v1` P=16 (3 seeds with all five families): BRAM 33%, INIT-S 33%, LOGIC 33%
+- `pilot7_clean_v1` P=32 (3 seeds with all five families): INIT-P 33%, INIT-S 33%, LOGIC 33%
+- `t2_clean_v1` P=16 (3 baseline seeds 7/13/29): BRAM 67%, INIT-S 33%
+- `t2_clean_v1` P=32 (3 baseline seeds 7/13/29): INIT-P 33%, INIT-S 67%

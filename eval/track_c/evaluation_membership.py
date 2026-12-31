@@ -25,9 +25,12 @@ from eval.track_c.analysis import (
     load_t2_seed7_mapper_census_pool,
     load_t32_holdout_pool,
 )
+from eval.track_c.calibration_pool import (
+    EXPECTED_CALIBRATION_ROW_COUNT,
+    assert_frozen_calibration_pool,
+    calibration_pool_bytes_sha256,
+)
 from eval.track_c.seed_replication_report import ALL_SEEDS as REPLICATION_SEEDS
-from eval.track_c.tournament import load_tournament_holdout_pool
-
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = ROOT / "paper" / "track_c" / "generated" / "evaluation_membership.json"
 ADR_ID = "ADR-119"
@@ -98,10 +101,16 @@ def _filter_t2_seed7_policy(docs: Sequence[dict[str, Any]]) -> list[dict[str, An
     ]
 
 
-def _paired_paths(attempt: str, p: int, seeds: Sequence[int]) -> list[dict[str, Any]]:
+def _paired_paths(
+    attempt: str,
+    p: int,
+    seeds: Sequence[int],
+    *,
+    families: tuple[str, str] = ("bram", "dist"),
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for s in seeds:
-        for style in ("bram", "dist"):
+        for style in families:
             path = ROOT / "results" / f"p_storage_P{p}_{style}_s{s}_{attempt}.json"
             if not path.is_file():
                 continue
@@ -131,6 +140,10 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
     results_dir = results_dir or (ROOT / "results")
     t2_cal = load_calibration_pool(results_dir)
     multi_cal = load_multi_image_calibration_pool(results_dir)
+    if len(multi_cal) == EXPECTED_CALIBRATION_ROW_COUNT:
+        pool_hash = assert_frozen_calibration_pool(multi_cal, label="multi_image_calibration")
+    else:
+        pool_hash = calibration_pool_bytes_sha256(multi_cal) if multi_cal else None
     t16_cal = load_t16_calibration_fit_rows(results_dir)
     t2_blind = load_t2_preregistered_blind_pool(results_dir)
     t2_holdout_width = t2_blind
@@ -140,7 +153,9 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
         d for d in t16_hold_all if _seed(d) in T2_PREREGISTERED_BLIND_SEEDS
     ]
     t32_hold = load_t32_holdout_pool(results_dir)
-    tournament = load_tournament_holdout_pool(results_dir)
+    from eval.track_c.analysis import load_tournament_scorer_receipts
+
+    tournament = load_tournament_scorer_receipts(results_dir)
     policy = load_policy_receipts(results_dir)
     t2_mapper_s7 = load_t2_seed7_mapper_census_pool(results_dir)
 
@@ -180,8 +195,14 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
             "receipts": _rows_from_docs(t2_holdout_width),
         },
         "multi_image_calibration": {
-            "description": "Production fit pool: T2 calibration + T16 calibration widths P∈{8,32,64}.",
+            "description": (
+                "Production fit pool: 45 executed T2 grid −3 timing_miss +7 BRAM extras + "
+                "15 T16 cal-width @ seed 7 (=64 rows); bytes hash pinned for T32/prospective freeze."
+            ),
             "label": "measured_eda",
+            "receipt_count": len(multi_cal),
+            "calibration_pool_bytes_sha256": pool_hash,
+            "calibration_pool_frozen_asserted": len(multi_cal) == EXPECTED_CALIBRATION_ROW_COUNT,
             "receipts": _rows_from_docs(multi_cal),
         },
         "loo_train_t2_test_t16": {
@@ -235,8 +256,16 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
             "receipts": _rows_from_docs(t32_hold),
         },
         "tournament": {
-            "description": "Blind tournament holdout (T2/T16 preregistered seeds + sealed T32).",
+            "description": (
+                "Tournament scorer input: results holdout (T2/T16 blind seeds 7/13/29, includes "
+                "ADR-097 T2 P16 BRAM replication extras) + sealed T32 timing_met."
+            ),
             "label": "measured_eda",
+            "receipt_count": len(tournament),
+            "tournament_accounting": (
+                f"{len(tournament) - len(t32_hold)} results_holdout + {len(t32_hold)} t32_scored "
+                f"= {len(tournament)} scorer (manuscript authority; not 133)"
+            ),
             "receipts": _rows_from_docs(tournament),
         },
         "paired_replication_pilot7_p8": {
@@ -250,9 +279,14 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
             "receipts": _paired_paths("t16_clean_v1", 16, REPLICATION_SEEDS),
         },
         "paired_replication_t16_p64": {
-            "description": "T16 P=64 paired replication (membership lists available paired receipts only).",
+            "description": "T16 P=64 INIT-S vs BRAM ten-seed paired replication (ADR-115).",
             "label": "measured_eda",
-            "receipts": _paired_paths("t16_clean_v1", 64, REPLICATION_SEEDS),
+            "receipts": _paired_paths(
+                "t16_clean_v1",
+                64,
+                REPLICATION_SEEDS,
+                families=("init_s", "bram"),
+            ),
         },
         "t2_mapper_policy_seed7": {
             "description": "Descriptive T2 seed-7 mapper/crossover table (one receipt per P×family).",
@@ -383,7 +417,9 @@ def _fallback_loaders() -> dict[str, Callable[[Path | None], list[dict[str, Any]
         "t16_holdout_all_seeds": lambda rd: load_t16_size_holdout_pool(rd),
         "t16_mixed_model_diagnostic": lambda rd: load_t16_size_holdout_pool(rd),
         "t32_holdout": lambda rd: load_t32_holdout_pool(rd),
-        "tournament": load_tournament_holdout_pool,
+        "tournament": lambda rd: __import__(
+            "eval.track_c.analysis", fromlist=["load_tournament_scorer_receipts"]
+        ).load_tournament_scorer_receipts(rd),
         "paired_replication_pilot7_p8": lambda _: [],
         "paired_replication_t16_p16": lambda _: [],
         "paired_replication_t16_p64": lambda _: [],
@@ -401,8 +437,10 @@ def write_evaluation_membership(
 ) -> Path:
     out_path = out_path or DEFAULT_MANIFEST
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    from eval.track_c.repo_paths import write_generated_json
+
     doc = build_evaluation_membership(results_dir)
-    out_path.write_text(json.dumps(doc, indent=2) + "\n")
+    write_generated_json(out_path, doc)
     return out_path
 
 

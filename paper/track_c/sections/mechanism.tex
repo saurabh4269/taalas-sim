@@ -22,3 +22,23 @@ Tournament abstentions and infeasible picks enter bounded-loss accounting
 \footnotesize
 \input{generated/table_cost_decomposition_summary.tex}
 \end{table}
+
+\subsection{Post-hoc geometry vs.\ content (ADR-121)}
+\label{sec:geometry-posthoc}
+% evidence-label: measured_eda
+\emph{Post-hoc} (not preregistered): for each PR16 receipt we pair the routed T16
+\texttt{t16\_clean\_v1} corner at the same storage family and $P$ (implementation seed~7).
+Non-LOGIC families show exact coordinate matches across differing coefficient digests;
+LOGIC does not (Table~\ref{tab:geometry-invariance}).
+Post-hoc copy-from-T16 measurements beat frozen ridge on overlapping calibration-width PR16 rows
+(generated \texttt{table\_copy\_baseline.tex}; ADR-121).
+INIT-P versus INIT-S share explicit weight-leaf counts but differ in packed LUTX, occupied LUT
+positions, and routing share (generated \texttt{table\_init\_mechanism.tex}; measured\_eda).
+
+\begin{table}[t]
+\centering
+\caption{Post-hoc T16/PR16 coordinate equality (ADR-121). measured\_eda receipts.}
+\label{tab:geometry-invariance}
+\scriptsize
+\input{generated/table_geometry_invariance.tex}
+\end{table}

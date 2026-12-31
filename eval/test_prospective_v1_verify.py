@@ -49,11 +49,12 @@ def test_compare_accepts_exact_replay() -> None:
     compare_production_predictions_to_replay(committed, replay)
 
 
-def test_prediction_off_by_3e12_fails() -> None:
+def test_prediction_off_above_atol_fails() -> None:
     committed, replay = _load_production_predictions()
     bad = copy.deepcopy(committed)
     row = bad[0]
-    row["slice_lutx"] = float(row["slice_lutx"]) + 3e-12
-    assert 3e-12 > PREDICTION_NUMERIC_ATOL
+    delta = PREDICTION_NUMERIC_ATOL * 1.5
+    row["slice_lutx"] = float(row["slice_lutx"]) + delta
+    assert delta > PREDICTION_NUMERIC_ATOL
     with pytest.raises(ValueError, match="numeric mismatch"):
         compare_production_predictions_to_replay(bad, replay)

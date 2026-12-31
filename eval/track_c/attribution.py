@@ -27,6 +27,69 @@ def _lut_leaf_count(cells: dict[str, int]) -> int:
     return int(cells.get("LUT6_2", 0)) + int(cells.get("LUT6", 0))
 
 
+def explicit_init_attribution(receipt: dict[str, Any]) -> dict[str, Any]:
+    """INIT-family physical breakdown using explicit leaf math (not LUTX subtraction)."""
+    from fpga.p_storage.explicit_init import (
+        expected_init_p_leaves,
+        expected_init_s_leaves,
+        word_depth,
+    )
+
+    style = str(receipt.get("storage_style") or "").lower()
+    p = int(receipt.get("read_parallelism_p") or 0)
+    n_trits = int(receipt.get("macro_trits") or 2048)
+    dw = word_depth(n_trits, p)
+    res = receipt.get("resources") or {}
+    bel = res.get("routed_physical_bels") or {}
+    cells = _yosys_cells(receipt)
+
+    explicit_leaves: int | None = None
+    if style in ("init_p", "lut"):
+        explicit_leaves = expected_init_p_leaves(p, dw)
+    elif style == "init_s":
+        explicit_leaves = expected_init_s_leaves(p, dw)
+
+    weight_measured = res.get("weight_init_leaves")
+    measured_label = "measured_yosys_named_cells"
+    if weight_measured is None and style in ("init_p", "init_s", "lut"):
+        weight_measured = _lut_leaf_count(cells)
+        measured_label = "inferred_yosys_lut_inventory"
+
+    lut6_total = int(cells.get("LUT6_2", 0)) + int(cells.get("LUT6", 0))
+    selector_mux: int | None = None
+    if weight_measured is not None:
+        selector_mux = max(0, lut6_total - int(weight_measured))
+
+    cp = res.get("critical_path_breakdown") or {}
+    return {
+        "configuration_id": receipt.get("configuration_id"),
+        "read_parallelism_p": p,
+        "storage_style": style,
+        "explicit_weight_leaves_projected": explicit_leaves,
+        "explicit_weight_leaves_label": "projected"
+        if explicit_leaves is not None
+        else "not_applicable",
+        "weight_init_leaves_measured": weight_measured,
+        "weight_init_leaves_label": measured_label,
+        "packed_slice_lutx": bel.get("slice_lutx") or res.get("slice_lutx"),
+        "packed_slice_lutx_label": bel.get("slice_lutx_label", "measured_eda"),
+        "occupied_lut_positions": bel.get("occupied_lut_positions"),
+        "occupied_lut_positions_label": "measured_eda",
+        "yosys_lut_primitive_total": lut6_total,
+        "yosys_lut_primitive_label": "measured_eda_pre_route",
+        "selector_mux_overhead_lut_yosys": selector_mux,
+        "selector_mux_label": "inferred_lut_primitives_minus_weight_leaves",
+        "registers_fdre_yosys": int(cells.get("FDRE", 0)),
+        "registers_fdre_label": "measured_eda_pre_route",
+        "registers_slice_ffx_routed": bel.get("slice_ffx"),
+        "registers_slice_ffx_label": bel.get("slice_ffx_label", "measured_eda"),
+        "routing_share_pct": cp.get("routing_share_pct"),
+        "routing_share_label": cp.get("label", "unverified"),
+        "routed_fmax_mhz": res.get("routed_fmax_mhz"),
+        "fmax_label": res.get("routed_fmax_mhz_label", "nextpnr_timed"),
+    }
+
+
 def decompose_storage_overhead(receipt: dict[str, Any]) -> dict[str, Any]:
     """Storage vs datapath decomposition from synthesis + routed BEL fields."""
     style = str(receipt.get("storage_style") or "").lower()

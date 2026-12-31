@@ -8,10 +8,9 @@ import json
 from pathlib import Path
 from typing import Any, Iterable, Literal
 
-from eval.s0_matrix import WIDTHS_CALIBRATION
 from eval.track_c.analysis import (
     T2_PREREGISTERED_BLIND_SEEDS,
-    load_blind_pool,
+    count_t2_executed_calibration_timing_misses,
     load_calibration_pool,
     load_multi_image_calibration_pool,
     load_t16_calibration_fit_rows,
@@ -19,13 +18,17 @@ from eval.track_c.analysis import (
     load_t2_preregistered_blind_pool,
     load_t2_seed7_mapper_census_pool,
     load_t32_holdout_pool,
+    load_t32_sealed_nonfree_routed,
+    load_tournament_scorer_receipts,
 )
+from eval.track_c.calibration_pool import T16_CALIBRATION_WIDTHS
 from eval.track_c.tournament import load_tournament_holdout_pool, workload_key
 
 ROOT = Path(__file__).resolve().parents[2]
 
-CALIBRATION_WIDTHS = tuple(WIDTHS_CALIBRATION)
-T16_CALIB_WIDTHS = CALIBRATION_WIDTHS
+# Executed T2 calibration widths (excludes proposed-but-unrun S0 widths P1/P128).
+T2_EXECUTED_CALIBRATION_WIDTHS = T16_CALIBRATION_WIDTHS
+CALIBRATION_WIDTHS = T2_EXECUTED_CALIBRATION_WIDTHS
 T16_OVERLAP_BLIND_WIDTHS = (8, 32, 64)
 T2_WIDTH_BLIND = (4, 16)
 T16_WIDTH_BLIND = (4, 16)
@@ -75,8 +78,8 @@ def assert_disjoint(a: set[str], b: set[str], *, label: str) -> None:
 
 
 def _nominal_t2_grid_rows() -> int:
-    """S0 calibration grid: 3 widths × 5 families × 3 seeds (excludes timing misses)."""
-    return len(CALIBRATION_WIDTHS) * 5 * len(T2_PREREGISTERED_BLIND_SEEDS)
+    """Executed calibration grid: 3 widths × 5 families × 3 seeds (before timing_miss drops)."""
+    return len(T2_EXECUTED_CALIBRATION_WIDTHS) * 5 * len(T2_PREREGISTERED_BLIND_SEEDS)
 
 
 def _t2_extra_bram_replication_count(t2_all: list[dict[str, Any]]) -> int:
@@ -127,8 +130,10 @@ def build_population_manifest(results_dir: Path | None = None) -> dict[str, Any]
 
     t2_blind = load_t2_preregistered_blind_pool(results_dir)
     t16_blind = load_t16_size_holdout_pool(results_dir)
-    t32_blind = load_t32_holdout_pool(results_dir)
+    t32_blind_scored = load_t32_holdout_pool(results_dir)
+    t32_blind_all_routed = load_t32_sealed_nonfree_routed()
     holdout_tournament = load_tournament_holdout_pool(results_dir)
+    tournament_scorer = load_tournament_scorer_receipts(results_dir)
 
     mapper_census = load_t2_seed7_mapper_census_pool(results_dir)
 
@@ -141,7 +146,7 @@ def build_population_manifest(results_dir: Path | None = None) -> dict[str, Any]
     assert_unique_row_keys(mapper_rows, label="mapper_census")
     assert_disjoint(
         {r["row_key"] for r in mapper_rows},
-        {r["row_key"] for r in _rows_manifest(t32_blind, pool="t32")},
+        {r["row_key"] for r in _rows_manifest(t32_blind_scored, pool="t32")},
         label="mapper_census_vs_t32",
     )
 
@@ -150,18 +155,10 @@ def build_population_manifest(results_dir: Path | None = None) -> dict[str, Any]
     t16_fit_overlap_holdout = t16_cal_keys & t16_hold_keys
     t16_blind_disjoint_from_fit = t16_hold_keys - t16_cal_keys
 
-    timing_miss_excluded = [
-        r
-        for r in t2_all
-        if str(r.get("partition")) == "calibration"
-        and int(r.get("read_parallelism_p") or 0) in CALIBRATION_WIDTHS
-        and int((r.get("seed") or {}).get("implementation") or 0) in set(T2_PREREGISTERED_BLIND_SEEDS)
-        and r.get("route_completed")
-        and r.get("timing_met") is False
-    ]
+    timing_miss_excluded = count_t2_executed_calibration_timing_misses(results_dir)
 
     workloads: dict[str, dict[str, Any]] = {}
-    for rec in holdout_tournament + t32_blind:
+    for rec in tournament_scorer:
         wk = workload_key(rec)
         workloads.setdefault(
             wk,
@@ -184,11 +181,18 @@ def build_population_manifest(results_dir: Path | None = None) -> dict[str, Any]
         "production_multi_image_total": len(prod_cal),
         "balanced_multi_image_total": len(balanced_cal),
         "reconciled_formula": (
-            f"{_nominal_t2_grid_rows()} nominal T2 grid "
+            f"{_nominal_t2_grid_rows()} executed T2 grid "
             f"- {len(timing_miss_excluded)} timing_miss "
             f"+ {_t2_extra_bram_replication_count(t2_all)} extra T2 BRAM replication seeds "
             f"+ {len(t16_cal)} T16 calibration widths "
             f"= {len(prod_cal)} production rows"
+        ),
+        "tournament_scorer_receipt_count": len(tournament_scorer),
+        "tournament_results_only_count": len(holdout_tournament),
+        "t32_sealed_nonfree_routed_count": len(t32_blind_all_routed),
+        "t32_holdout_scored_count": len(t32_blind_scored),
+        "t32_timing_miss_excluded_from_mae": max(
+            0, len(t32_blind_all_routed) - len(t32_blind_scored)
         ),
         "init_row_policy": (
             "Counts use eval.track_c.receipt_gate on committed receipts (route complete, "
@@ -214,6 +218,21 @@ def build_population_manifest(results_dir: Path | None = None) -> dict[str, Any]
             },
             "t2_blind_width_holdout": {"count": len(t2_blind), "rows": _rows_manifest(t2_blind, pool="t2_blind")},
             "t16_holdout_size": {"count": len(t16_blind), "rows": _rows_manifest(t16_blind, pool="t16_holdout")},
+            "tournament_scorer_holdout": {
+                "count": len(tournament_scorer),
+                "note": "Receipts fed to run_tournament (results holdout + sealed T32 timing_met pool)",
+                "rows": _rows_manifest(tournament_scorer, pool="tournament_scorer"),
+            },
+            "t32_holdout_all_routed": {
+                "count": len(t32_blind_all_routed),
+                "note": "Sealed T32 non-FREE route_completed (includes 1 timing_miss row)",
+                "rows": _rows_manifest(t32_blind_all_routed, pool="t32_all_routed"),
+            },
+            "t32_holdout_scored": {
+                "count": len(t32_blind_scored),
+                "note": "T32 freeze MAE denominator (blind_validation_eligible; typically 59/60)",
+                "rows": _rows_manifest(t32_blind_scored, pool="t32_scored"),
+            },
             "t2_seed7_mapper_census": {
                 "count": len(mapper_census),
                 "rows": mapper_rows,
@@ -243,8 +262,9 @@ def write_population_manifest(
 ) -> Path:
     doc = build_population_manifest(results_dir)
     out = out_path or (ROOT / "paper" / "track_c" / "generated" / "population_manifest.json")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(out, doc)
     return out
 
 
@@ -271,6 +291,14 @@ def assert_manifest_invariants(manifest: dict[str, Any] | None = None) -> None:
     census_n = doc["pools"]["t2_seed7_mapper_census"]["count"]
     if census_n != 25:
         raise AssertionError(f"expected 25 T2 seed-7 mapper census rows (5 P × 5 families), got {census_n}")
+    tourn = doc["pools"].get("tournament_scorer_holdout", {}).get("count")
+    acct = doc.get("accounting") or {}
+    if tourn and acct.get("tournament_scorer_receipt_count") != tourn:
+        raise AssertionError("tournament_scorer receipt count mismatch")
+    if tourn is not None and tourn != 130:
+        raise AssertionError(
+            f"expected tournament_scorer holdout count 130 (70 results + 60 T32), got {tourn}"
+        )
 
 
 # LOO fold train_t2_test_t16 (T2-only fit 49 rows, score 25 T16 blind @ seed 7 per

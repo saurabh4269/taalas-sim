@@ -526,15 +526,21 @@ def write_cost_decomposition_bundle(
     *,
     out_dir: Path,
     cohort: str,
+    margin_receipts: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     decomp = cost_decomposition_rows(receipts, free_receipts)
-    margins = winner_margin_table(receipts)
+    margins = winner_margin_table(margin_receipts if margin_receipts is not None else receipts)
     margin_agg = median_winner_margins_by_image_p(margins)
     stack = stack_chart_series(decomp)
     doc = {
         "label": "measured_eda",
         "cohort": cohort,
+        "winner_margin_seed_cohort": (
+            "pilot7_clean_v1 seeds 7/13/29"
+            if margin_receipts is not None and margin_receipts is not receipts
+            else cohort
+        ),
         "decomposition_rows": decomp,
         "winner_margins": margins,
         "winner_margin_by_image_p": margin_agg,
@@ -545,7 +551,9 @@ def write_cost_decomposition_bundle(
         ),
     }
     path = out_dir / f"cost_decomposition_{cohort}.json"
-    path.write_text(json.dumps(doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(path, doc)
     return {"cost_decomposition_json": path}
 
 
@@ -562,8 +570,10 @@ def write_mechanism_bundle(
         "rows_json": out_dir / f"mechanism_rows_{cohort}.json",
         "regime_json": out_dir / f"crossover_regime_{cohort}.json",
     }
-    paths["rows_json"].write_text(json.dumps(rows, indent=2) + "\n")
-    paths["regime_json"].write_text(json.dumps(regime, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(paths["rows_json"], rows)
+    write_generated_json(paths["regime_json"], regime)
     return paths
 
 

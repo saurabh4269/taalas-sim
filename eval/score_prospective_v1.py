@@ -500,7 +500,9 @@ def evaluate_prospective_v1(
         fam: _mae_summary(rows) for fam, rows in sorted(by_family.items()) if rows
     }
 
-    dual_ci = dual_bootstrap_mae(scored, seed=0)
+    from eval.bootstrap_track_c import dual_bootstrap_mae_with_width_cluster
+
+    dual_ci = dual_bootstrap_mae_with_width_cluster(scored, seed=0)
     lut_ci = dual_ci["slice_lutx_mae"]["primary"]
     fmax_ci = dual_ci["routed_fmax_mhz_mae"]["primary"]
 
@@ -609,9 +611,18 @@ def evaluate_prospective_v1(
         "bootstrap_ci": {
             "slice_lutx_mae": lut_ci,
             "routed_fmax_mhz_mae": fmax_ci,
+            "estimand": dual_ci.get("estimand"),
+            "width_cluster_sensitivity": {
+                "slice_lutx_mae": (dual_ci.get("slice_lutx_mae") or {}).get(
+                    "width_cluster_sensitivity"
+                ),
+                "routed_fmax_mhz_mae": (dual_ci.get("routed_fmax_mhz_mae") or {}).get(
+                    "width_cluster_sensitivity"
+                ),
+            },
             "note": (
-                "Primary CIs resample workload clusters (read_parallelism_p, implementation_seed); "
-                "secondary row bootstrap in bootstrap_ci_secondary."
+                "Primary CIs resample workload clusters (read_parallelism_p, implementation_seed). "
+                "Width-cluster sensitivity pools all seeds per P. See estimand."
             ),
         },
         "bootstrap_ci_secondary": dual_ci,
@@ -681,12 +692,30 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"clusters **{lut_ci.get('n_clusters', '—')}** workloads)",
         f"- Routed fmax MAE (MHz): **{mae.get('routed_fmax_mhz_mae')}** "
         f"(95% clustered bootstrap CI [{fmax_ci.get('ci95_low')}, {fmax_ci.get('ci95_high')}])",
-        "",
-        "## Per-family MAE",
-        "",
-        "| Family | n | LUT MAE | fmax MAE |",
-        "|--------|---:|--------:|---------:|",
     ]
+    wci = (report.get("bootstrap_ci") or {}).get("width_cluster_sensitivity") or {}
+    wl = wci.get("slice_lutx_mae") or {}
+    wf = wci.get("routed_fmax_mhz_mae") or {}
+    estimand = (report.get("bootstrap_ci") or {}).get("estimand") or {}
+    lines.extend(
+        [
+            "",
+            "## Bootstrap estimand",
+            "",
+            f"- Workload clusters: {estimand.get('workload_cluster', '—')}",
+            f"- Width-cluster sensitivity: {estimand.get('width_cluster_sensitivity', '—')}",
+            "",
+            "## Width-cluster sensitivity (post-hoc)",
+            "",
+            f"- LUT MAE 95% CI: **[{wl.get('ci95_low')}, {wl.get('ci95_high')}]**",
+            f"- fmax MAE 95% CI: **[{wf.get('ci95_low')}, {wf.get('ci95_high')}]** MHz",
+            "",
+            "## Per-family MAE",
+            "",
+            "| Family | n | LUT MAE | fmax MAE |",
+            "|--------|---:|--------:|---------:|",
+        ]
+    )
     for fam, row in sorted((report.get("by_storage_family_mae") or {}).items()):
         lines.append(
             f"| {fam} | {row.get('n')} | {row.get('slice_lutx_mae')} | "
@@ -758,8 +787,10 @@ def run_score(
     jpath = out_json or DEFAULT_OUT_JSON
     mpath = out_md or DEFAULT_OUT_MD
     jpath.parent.mkdir(parents=True, exist_ok=True)
-    jpath.write_text(json.dumps(report, indent=2) + "\n")
-    mpath.write_text(render_markdown(report) + "\n")
+    from eval.track_c.repo_paths import strip_abs_paths_in_obj, write_generated_json
+
+    write_generated_json(jpath, report)
+    mpath.write_text(render_markdown(strip_abs_paths_in_obj(report)) + "\n")
     report["output_json"] = str(jpath)
     report["output_markdown"] = str(mpath)
     return report

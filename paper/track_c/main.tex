@@ -12,6 +12,7 @@
 \else
 \newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TODO: #1]}}}
 \fi
+\input{generated/tournament_accounting_macros.tex}
 
 \begin{document}
 
@@ -79,17 +80,17 @@ policies (\S\ref{sec:tournament}).
 
 \textbf{Contributions.}
 \begin{enumerate}
-\item \textbf{A controlled routed benchmark} of five immutable storage realizations with
-matched streaming computation, explicit primitive-validity gates, and routed BEL census
-(measured\_eda when receipts commit).
-\item \textbf{A physical account of resource and timing differences}, including memory
-fragmentation proxies, structural overhead, and implementation seed variability
-(\S\ref{sec:crossover}, \S\ref{sec:seedvar}).
-\item \textbf{An evaluation of prediction limits}: grouped ridge on calibration receipts
-only~\cite{hoerl1970ridge}; width holdout on the training image is \emph{retrospective};
-T32 uses a frozen-before-scoring bundle with replay-verified payloads; tournament accounting
-under modeled BRAM reservations is summarised without claiming uniform mapper dominance
-(\S\ref{sec:protocol}, \S\ref{sec:tournament}, \S\ref{sec:t32-blind}).
+\item \textbf{A controlled routed benchmark} of five immutable storage realizations under one
+streaming MAC contract, with explicit primitive-validity gates and routed BEL census
+(measured\_eda).
+\item \textbf{Geometry versus coefficient content}: post-hoc T16/PR16 coordinate matching and
+copy-from-T16 baselines show when routed resources are invariant to weight digests (non-LOGIC)
+versus when LOGIC inference and INIT packing drive gaps (\S\ref{sec:geometry-posthoc},
+ADR-121).
+\item \textbf{Variability and honest prediction limits}: implementation-seed replication,
+membership-bound ridge/LOO errors, replay-verified T32 scoring, and tournament policies that
+tie under modeled BRAM reservations (\S\ref{sec:seedvar}, \S\ref{sec:tournament},
+\S\ref{sec:protocol}).
 \end{enumerate}
 
 We report seed-variance on PILOT7 (\S\ref{sec:results}) and holdout scoring errors with
@@ -436,8 +437,11 @@ policy scenarios (projected nextpnr-timed $f_{\max}$ floors $\{100,200,225\}$\,M
 BRAM preconsumption $\{0,25,50\}\%$; \texttt{eval/track\_c/tournament.py}).
 \textbf{PRIMARY} (\textbf{9} fit-disjoint workload groups) and \textbf{RETROSPECTIVE}
 (\textbf{12} scored groups, including three T16 calibration widths; Table~\ref{tab:protocol-deviations})
-define the two reporting populations (membership \texttt{tournament} in
-Table~\ref{tab:evaluation-membership}).
+define the two reporting populations.
+The scorer evaluates \textbf{\TrackCTournamentScorerN} measured\_eda receipts
+(\textbf{\TrackCTournamentResultsHoldoutN} from \texttt{results/} holdout plus
+\textbf{\TrackCTournamentT32ScoredN} sealed T32 rows;
+\texttt{tournament\_holdout\_accounting.json}; membership Table~\ref{tab:evaluation-membership}).
 Bounded loss is $\min(1,\mathrm{regret})$ on workloads with a feasible oracle; abstentions and
 infeasible picks count as loss~1.0 (measured\_eda holdout receipts, projected policy layer).
 Strict wins/ties/losses (W/T/L) compare per-workload mapper bounded loss to \texttt{always\_bram}
