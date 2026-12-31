@@ -87,13 +87,15 @@ def render_geometry_seed_figure(doc: dict[str, Any], dest: Path) -> dict[str, An
 
     t16 = doc["t16_pr16_transfer"]["seeds_all_available"]["non_logic_inferred"]
     p7 = doc["pilot7_t2_transfer"]["transfer"]["non_logic_inferred"]
+    series = (doc.get("series") or {}).get("series_id", "linear_layout_historical")
     fig.text(
         0.02,
         0.01,
-        f"T16→PR16 non-LOGIC packed match {t16['all_packed_exact']}/{t16['n']}; "
-        f"PILOT7→T2 {p7['all_packed_exact']}/{p7['n']}. "
-        "Implementation observations only; family functional equivalence unverified.",
-        fontsize=6.5,
+        f"Series: {series} (linear coefficient packing; not S0 OP schedule). "
+        f"T16→PR16 non-LOGIC coord. match {t16['coordinates_exact']}/{t16['n']}; "
+        f"PILOT7→T2 {p7['coordinates_exact']}/{p7['n']}. "
+        "Discovery evidence; functional equivalence under separate verification.",
+        fontsize=6,
         color="#444444",
     )
     fig.tight_layout(rect=(0, 0.04, 1, 1))

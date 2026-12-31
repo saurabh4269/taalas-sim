@@ -11,8 +11,9 @@ def test_headline_counts_match_codex_meta() -> None:
     disc = codex_discrepancy_report(doc)
     mismatches = [d for d in disc if not d["agrees_with_codex"]]
     assert doc["pr16_seed_variability"]["comparison_count"] == 40
-    assert doc["t16_p16_bram_vs_lutram"]["bram_faster_seed_count"] == 10
-    assert doc["t16_p16_bram_vs_lutram"]["seed_count"] == 10
+    p16 = doc["t16_replication"]["t16_p16_bram_vs_lutram"]
+    assert p16["bram_faster_seed_count"] == 10
+    assert p16["seed_count"] == 10
     # Report mismatches explicitly for debugging (fail only on ratio mismatches, allow float tolerance handled in report)
     ratio_keys = {
         "t16_pr16_non_logic_seed7",
