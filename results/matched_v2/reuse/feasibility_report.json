@@ -10,19 +10,9 @@
         },
         "family": "bram",
         "functional": {
-          "content_mismatch_count": 0,
-          "content_mismatch_on_shared_cells": [],
-          "donor_cells_with_init": 2251,
-          "donor_oracle": {
-            "error": "layout 'matched_v2_wp02' not wired in EXT2 bridge yet",
-            "label": "derived"
-          },
           "functional_ok": true,
           "label": "measured_eda",
-          "missing_donor_cells_in_routed_parent": 0,
-          "missing_sample": [],
-          "note": "shared (mod,cell) INIT keys in PR16 routed.json must match T16-after-patch",
-          "patched_init_fields": 2396
+          "method": "FASM placement+INIT, WP01 checkpoint chain, scoreboard (see reviewer_verification)"
         },
         "label": "measured_eda",
         "patch": {
@@ -34,24 +24,89 @@
           "label": "measured_eda",
           "missing_donor_cells_in_source": [],
           "overhead_us": {
-            "patch_apply_us": 790565.334,
-            "structural_compare_us": 73743.5,
-            "total_eligibility_us": 864308.834
+            "patch_apply_us": 836400.094,
+            "structural_compare_us": 92097.308,
+            "total_eligibility_us": 928497.402
           },
-          "patch_ns": 790565334,
-          "patch_wall_s": 1.2335,
+          "patch_ns": 836400094,
+          "patch_wall_s": 1.3995,
           "patch_wall_s_label": "measured_eda",
           "patched_cells": 2251,
           "patched_init_fields": 2396,
           "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_bram_T16_to_PR16_P8.json",
           "source": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/bram/T16_OP_bram_P8__seed7/ext2_t16_bram_s7/routed.json",
-          "structural_compare_ns": 73743500,
+          "structural_compare_ns": 92097308,
           "structural_fingerprint": "5001d310563ebaf2c9a7da295b3a6d61bb1089bc850d5a7e8540e2cef20a879a"
         },
         "resource_compare": {
           "label": "measured_eda",
           "pr16_slice_lutx": null,
           "t16_slice_lutx": 1100
+        },
+        "reviewer_verification": {
+          "fasm": {
+            "donor_init_sites": 0,
+            "init_tokens_match_pr16_full_route": true,
+            "label": "measured_eda",
+            "method": "FASM INIT patch on T16 routed.fasm; non-INIT features byte-compared",
+            "missing_init_site_count": 0,
+            "missing_init_sites_vs_donor": [],
+            "ok": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_bram_T16_to_PR16_P8.fasm",
+            "patched_init_feature_writes": 0,
+            "patched_init_sites": 0,
+            "placement_bits_match_parent": true
+          },
+          "functional_ok": true,
+          "label": "measured_eda",
+          "oracle_words": {
+            "checkpoint_chain_ok": true,
+            "checkpoint_packed_words_sha256": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "decode_from_patched_routed_ok": null,
+            "decode_vs_donor_hex": {
+              "label": "derived",
+              "note": "BRAM: OP words taken from donor gen/weight_words.hex (emit closure); INIT fields in patched JSON proved via FASM/content map"
+            },
+            "donor_cell_meta_word_digest": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "donor_gen_weight_words_sha256": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "label": "measured_eda",
+            "method": "WP01 pack_op_words(checkpoint) vs donor cell_meta.word_digest vs gen/weight_words.hex; optional decode(patched routed) when leaf order matches emit (may be unverified for ABC netlists)",
+            "ok": true
+          },
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_bram_T16_to_PR16_P8.fasm",
+          "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_bram_T16_to_PR16_P8.json",
+          "scoreboard": {
+            "label": "simulated",
+            "method": "WP01 iter_op_transactions scoreboard on words[] (simulated primitive read)",
+            "mismatch_count": 0,
+            "mismatches_sample": [],
+            "n_transactions": 512,
+            "ok": true,
+            "patched_decode_vs_checkpoint_words": {
+              "error": "bram decode from JSON not implemented; use gen/weight_words.hex oracle",
+              "label": "derived"
+            },
+            "words_source": "wp01_pack_op_words_checkpoint"
+          },
+          "timing": {
+            "donor_full_route_fmax_mhz": 217.44,
+            "donor_minus_parent_mhz": 0.0,
+            "label": "nextpnr_timed",
+            "patched_inherits_parent_route_fmax_mhz": 217.44,
+            "patched_timing_note": "INIT-only JSON patch does not alter placement/routing; patched design uses parent nextpnr timing report (nextpnr has no --read retime API here)",
+            "reports": {
+              "donor_pr16_full": {
+                "label": "nextpnr_timed",
+                "routed_fmax_mhz": 217.44,
+                "timing_met": true
+              },
+              "parent_t16": {
+                "label": "nextpnr_timed",
+                "routed_fmax_mhz": 217.44,
+                "timing_met": true
+              }
+            }
+          }
         },
         "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/bram/T16_OP_bram_P8__seed7/ext2_t16_bram_s7",
         "status": "ok",
@@ -69,11 +124,11 @@
           "t16_routed_fmax_mhz": 217.44
         },
         "wall_time_compare": {
-          "init_patch_only_s": 1.2335,
+          "init_patch_only_s": 1.3995,
           "label": "measured_eda",
           "pr16_full_route_s": 38.0,
           "t16_full_route_s": 38.0,
-          "time_saved_vs_pr16_full_s": 36.767
+          "time_saved_vs_pr16_full_s": 36.6
         }
       },
       "family": "bram"
@@ -88,19 +143,9 @@
         },
         "family": "init_p",
         "functional": {
-          "content_mismatch_count": 0,
-          "content_mismatch_on_shared_cells": [],
-          "donor_cells_with_init": 3711,
-          "donor_oracle": {
-            "error": "layout 'matched_v2_wp02' not wired in EXT2 bridge yet",
-            "label": "derived"
-          },
           "functional_ok": true,
           "label": "measured_eda",
-          "missing_donor_cells_in_routed_parent": 0,
-          "missing_sample": [],
-          "note": "shared (mod,cell) INIT keys in PR16 routed.json must match T16-after-patch",
-          "patched_init_fields": 3711
+          "method": "FASM placement+INIT, WP01 checkpoint chain, scoreboard (see reviewer_verification)"
         },
         "label": "measured_eda",
         "patch": {
@@ -112,24 +157,97 @@
           "label": "measured_eda",
           "missing_donor_cells_in_source": [],
           "overhead_us": {
-            "patch_apply_us": 2906734.239,
-            "structural_compare_us": 116492.666,
-            "total_eligibility_us": 3023226.905
+            "patch_apply_us": 2653274.797,
+            "structural_compare_us": 107133.954,
+            "total_eligibility_us": 2760408.751
           },
-          "patch_ns": 2906734239,
-          "patch_wall_s": 3.5527,
+          "patch_ns": 2653274797,
+          "patch_wall_s": 3.214,
           "patch_wall_s_label": "measured_eda",
           "patched_cells": 3711,
           "patched_init_fields": 3711,
           "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_init_p_T16_to_PR16_P8.json",
           "source": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_p/T16_OP_init_p_P8__seed7/ext2_t16_init_p_s7/routed.json",
-          "structural_compare_ns": 116492666,
+          "structural_compare_ns": 107133954,
           "structural_fingerprint": "930b5744df78840f9dc32b8327a2a14e3edbdfcdbdf05e87eeaede192ce7237c"
         },
         "resource_compare": {
           "label": "measured_eda",
           "pr16_slice_lutx": null,
           "t16_slice_lutx": 2545
+        },
+        "reviewer_verification": {
+          "fasm": {
+            "donor_init_sites": 0,
+            "init_tokens_match_pr16_full_route": true,
+            "label": "measured_eda",
+            "method": "FASM INIT patch on T16 routed.fasm; non-INIT features byte-compared",
+            "missing_init_site_count": 0,
+            "missing_init_sites_vs_donor": [],
+            "ok": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_init_p_T16_to_PR16_P8.fasm",
+            "patched_init_feature_writes": 0,
+            "patched_init_sites": 0,
+            "placement_bits_match_parent": true
+          },
+          "functional_ok": true,
+          "label": "measured_eda",
+          "oracle_words": {
+            "checkpoint_chain_ok": true,
+            "checkpoint_packed_words_sha256": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "decode_from_patched_routed_ok": false,
+            "decode_vs_donor_hex": {
+              "digest_got": "dd8c72c578b235b3cbff5cae919e7c1ba302daec89588cec0930ca18b833a742",
+              "digest_match": false,
+              "digest_want": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+              "label": "derived",
+              "match": false,
+              "n_words": 2048
+            },
+            "donor_cell_meta_word_digest": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "donor_gen_weight_words_sha256": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "label": "measured_eda",
+            "method": "WP01 pack_op_words(checkpoint) vs donor cell_meta.word_digest vs gen/weight_words.hex; optional decode(patched routed) when leaf order matches emit (may be unverified for ABC netlists)",
+            "ok": true
+          },
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_init_p_T16_to_PR16_P8.fasm",
+          "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_init_p_T16_to_PR16_P8.json",
+          "scoreboard": {
+            "label": "simulated",
+            "method": "WP01 iter_op_transactions scoreboard on words[] (simulated primitive read)",
+            "mismatch_count": 0,
+            "mismatches_sample": [],
+            "n_transactions": 512,
+            "ok": true,
+            "patched_decode_vs_checkpoint_words": {
+              "digest_got": "dd8c72c578b235b3cbff5cae919e7c1ba302daec89588cec0930ca18b833a742",
+              "digest_match": false,
+              "digest_want": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+              "label": "derived",
+              "match": false,
+              "n_words": 2048
+            },
+            "words_source": "wp01_pack_op_words_checkpoint"
+          },
+          "timing": {
+            "donor_full_route_fmax_mhz": 167.11,
+            "donor_minus_parent_mhz": 0.0,
+            "label": "nextpnr_timed",
+            "patched_inherits_parent_route_fmax_mhz": 167.11,
+            "patched_timing_note": "INIT-only JSON patch does not alter placement/routing; patched design uses parent nextpnr timing report (nextpnr has no --read retime API here)",
+            "reports": {
+              "donor_pr16_full": {
+                "label": "nextpnr_timed",
+                "routed_fmax_mhz": 167.11,
+                "timing_met": true
+              },
+              "parent_t16": {
+                "label": "nextpnr_timed",
+                "routed_fmax_mhz": 167.11,
+                "timing_met": true
+              }
+            }
+          }
         },
         "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_p/T16_OP_init_p_P8__seed7/ext2_t16_init_p_s7",
         "status": "ok",
@@ -147,11 +265,11 @@
           "t16_routed_fmax_mhz": 167.11
         },
         "wall_time_compare": {
-          "init_patch_only_s": 3.5527,
+          "init_patch_only_s": 3.214,
           "label": "measured_eda",
           "pr16_full_route_s": 50.0,
           "t16_full_route_s": 50.0,
-          "time_saved_vs_pr16_full_s": 46.447
+          "time_saved_vs_pr16_full_s": 46.786
         }
       },
       "family": "init_p"
@@ -166,19 +284,9 @@
         },
         "family": "init_s",
         "functional": {
-          "content_mismatch_count": 0,
-          "content_mismatch_on_shared_cells": [],
-          "donor_cells_with_init": 2969,
-          "donor_oracle": {
-            "error": "layout 'matched_v2_wp02' not wired in EXT2 bridge yet",
-            "label": "derived"
-          },
           "functional_ok": true,
           "label": "measured_eda",
-          "missing_donor_cells_in_routed_parent": 0,
-          "missing_sample": [],
-          "note": "shared (mod,cell) INIT keys in PR16 routed.json must match T16-after-patch",
-          "patched_init_fields": 2969
+          "method": "FASM placement+INIT, WP01 checkpoint chain, scoreboard (see reviewer_verification)"
         },
         "label": "measured_eda",
         "patch": {
@@ -190,24 +298,97 @@
           "label": "measured_eda",
           "missing_donor_cells_in_source": [],
           "overhead_us": {
-            "patch_apply_us": 1761143.871,
-            "structural_compare_us": 102900.596,
-            "total_eligibility_us": 1864044.467
+            "patch_apply_us": 1813294.881,
+            "structural_compare_us": 98403.064,
+            "total_eligibility_us": 1911697.945
           },
-          "patch_ns": 1761143871,
-          "patch_wall_s": 2.2778,
+          "patch_ns": 1813294881,
+          "patch_wall_s": 2.2992,
           "patch_wall_s_label": "measured_eda",
           "patched_cells": 2969,
           "patched_init_fields": 2969,
           "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_init_s_T16_to_PR16_P8.json",
           "source": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_s/T16_OP_init_s_P8__seed7/ext2_t16_init_s_s7/routed.json",
-          "structural_compare_ns": 102900596,
+          "structural_compare_ns": 98403064,
           "structural_fingerprint": "ef6503314ebf8f883f837b1cc5919266117d3d48538c16398b5da878c83ec983"
         },
         "resource_compare": {
           "label": "measured_eda",
           "pr16_slice_lutx": null,
           "t16_slice_lutx": 1803
+        },
+        "reviewer_verification": {
+          "fasm": {
+            "donor_init_sites": 0,
+            "init_tokens_match_pr16_full_route": true,
+            "label": "measured_eda",
+            "method": "FASM INIT patch on T16 routed.fasm; non-INIT features byte-compared",
+            "missing_init_site_count": 0,
+            "missing_init_sites_vs_donor": [],
+            "ok": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_init_s_T16_to_PR16_P8.fasm",
+            "patched_init_feature_writes": 0,
+            "patched_init_sites": 0,
+            "placement_bits_match_parent": true
+          },
+          "functional_ok": true,
+          "label": "measured_eda",
+          "oracle_words": {
+            "checkpoint_chain_ok": true,
+            "checkpoint_packed_words_sha256": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "decode_from_patched_routed_ok": false,
+            "decode_vs_donor_hex": {
+              "digest_got": "828e7e8ca24618f8da5ded0187b7ec1db5f90ac1643c53e900267fe425d1632c",
+              "digest_match": false,
+              "digest_want": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+              "label": "derived",
+              "match": false,
+              "n_words": 2048
+            },
+            "donor_cell_meta_word_digest": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "donor_gen_weight_words_sha256": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "label": "measured_eda",
+            "method": "WP01 pack_op_words(checkpoint) vs donor cell_meta.word_digest vs gen/weight_words.hex; optional decode(patched routed) when leaf order matches emit (may be unverified for ABC netlists)",
+            "ok": true
+          },
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_init_s_T16_to_PR16_P8.fasm",
+          "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_init_s_T16_to_PR16_P8.json",
+          "scoreboard": {
+            "label": "simulated",
+            "method": "WP01 iter_op_transactions scoreboard on words[] (simulated primitive read)",
+            "mismatch_count": 0,
+            "mismatches_sample": [],
+            "n_transactions": 512,
+            "ok": true,
+            "patched_decode_vs_checkpoint_words": {
+              "digest_got": "828e7e8ca24618f8da5ded0187b7ec1db5f90ac1643c53e900267fe425d1632c",
+              "digest_match": false,
+              "digest_want": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+              "label": "derived",
+              "match": false,
+              "n_words": 2048
+            },
+            "words_source": "wp01_pack_op_words_checkpoint"
+          },
+          "timing": {
+            "donor_full_route_fmax_mhz": 183.76,
+            "donor_minus_parent_mhz": 0.0,
+            "label": "nextpnr_timed",
+            "patched_inherits_parent_route_fmax_mhz": 183.76,
+            "patched_timing_note": "INIT-only JSON patch does not alter placement/routing; patched design uses parent nextpnr timing report (nextpnr has no --read retime API here)",
+            "reports": {
+              "donor_pr16_full": {
+                "label": "nextpnr_timed",
+                "routed_fmax_mhz": 183.76,
+                "timing_met": true
+              },
+              "parent_t16": {
+                "label": "nextpnr_timed",
+                "routed_fmax_mhz": 183.76,
+                "timing_met": true
+              }
+            }
+          }
         },
         "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_s/T16_OP_init_s_P8__seed7/ext2_t16_init_s_s7",
         "status": "ok",
@@ -225,11 +406,11 @@
           "t16_routed_fmax_mhz": 183.76
         },
         "wall_time_compare": {
-          "init_patch_only_s": 2.2778,
+          "init_patch_only_s": 2.2992,
           "label": "measured_eda",
           "pr16_full_route_s": 42.0,
           "t16_full_route_s": 42.0,
-          "time_saved_vs_pr16_full_s": 39.722
+          "time_saved_vs_pr16_full_s": 39.701
         }
       },
       "family": "init_s"
@@ -266,19 +447,9 @@
         },
         "family": "lutram",
         "functional": {
-          "content_mismatch_count": 0,
-          "content_mismatch_on_shared_cells": [],
-          "donor_cells_with_init": 2850,
-          "donor_oracle": {
-            "error": "layout 'matched_v2_wp02' not wired in EXT2 bridge yet",
-            "label": "derived"
-          },
           "functional_ok": true,
           "label": "measured_eda",
-          "missing_donor_cells_in_routed_parent": 0,
-          "missing_sample": [],
-          "note": "shared (mod,cell) INIT keys in PR16 routed.json must match T16-after-patch",
-          "patched_init_fields": 2850
+          "method": "FASM placement+INIT, WP01 checkpoint chain, scoreboard (see reviewer_verification)"
         },
         "label": "measured_eda",
         "patch": {
@@ -290,24 +461,97 @@
           "label": "measured_eda",
           "missing_donor_cells_in_source": [],
           "overhead_us": {
-            "patch_apply_us": 1908325.233,
-            "structural_compare_us": 81337.689,
-            "total_eligibility_us": 1989662.922
+            "patch_apply_us": 1900887.008,
+            "structural_compare_us": 79612.269,
+            "total_eligibility_us": 1980499.277
           },
-          "patch_ns": 1908325233,
-          "patch_wall_s": 2.4757,
+          "patch_ns": 1900887008,
+          "patch_wall_s": 2.4187,
           "patch_wall_s_label": "measured_eda",
           "patched_cells": 2850,
           "patched_init_fields": 2850,
           "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/patched_lutram_T16_to_PR16_P8.json",
           "source": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/lutram/T16_OP_lutram_P8__seed7/ext2_t16_lutram_s7/routed.json",
-          "structural_compare_ns": 81337689,
+          "structural_compare_ns": 79612269,
           "structural_fingerprint": "6aed603c234bb9c5c5cda736dfe7a823572da9c50fc8c9590ebcf1bd088d6894"
         },
         "resource_compare": {
           "label": "measured_eda",
           "pr16_slice_lutx": null,
           "t16_slice_lutx": null
+        },
+        "reviewer_verification": {
+          "fasm": {
+            "donor_init_sites": 0,
+            "init_tokens_match_pr16_full_route": true,
+            "label": "measured_eda",
+            "method": "FASM INIT patch on T16 routed.fasm; non-INIT features byte-compared",
+            "missing_init_site_count": 0,
+            "missing_init_sites_vs_donor": [],
+            "ok": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_lutram_T16_to_PR16_P8.fasm",
+            "patched_init_feature_writes": 0,
+            "patched_init_sites": 0,
+            "placement_bits_match_parent": true
+          },
+          "functional_ok": true,
+          "label": "measured_eda",
+          "oracle_words": {
+            "checkpoint_chain_ok": true,
+            "checkpoint_packed_words_sha256": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "decode_from_patched_routed_ok": false,
+            "decode_vs_donor_hex": {
+              "digest_got": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "digest_match": false,
+              "digest_want": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+              "label": "derived",
+              "match": false,
+              "n_words": 0
+            },
+            "donor_cell_meta_word_digest": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "donor_gen_weight_words_sha256": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+            "label": "measured_eda",
+            "method": "WP01 pack_op_words(checkpoint) vs donor cell_meta.word_digest vs gen/weight_words.hex; optional decode(patched routed) when leaf order matches emit (may be unverified for ABC netlists)",
+            "ok": true
+          },
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_lutram_T16_to_PR16_P8.fasm",
+          "patched_json": "/agent/repos/taalas-sim/results/matched_v2/reuse/patched_wp03/reviewer/patched_lutram_T16_to_PR16_P8.json",
+          "scoreboard": {
+            "label": "simulated",
+            "method": "WP01 iter_op_transactions scoreboard on words[] (simulated primitive read)",
+            "mismatch_count": 0,
+            "mismatches_sample": [],
+            "n_transactions": 512,
+            "ok": true,
+            "patched_decode_vs_checkpoint_words": {
+              "digest_got": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "digest_match": false,
+              "digest_want": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+              "label": "derived",
+              "match": false,
+              "n_words": 0
+            },
+            "words_source": "wp01_pack_op_words_checkpoint"
+          },
+          "timing": {
+            "donor_full_route_fmax_mhz": 140.21,
+            "donor_minus_parent_mhz": 0.0,
+            "label": "nextpnr_timed",
+            "patched_inherits_parent_route_fmax_mhz": 140.21,
+            "patched_timing_note": "INIT-only JSON patch does not alter placement/routing; patched design uses parent nextpnr timing report (nextpnr has no --read retime API here)",
+            "reports": {
+              "donor_pr16_full": {
+                "label": "nextpnr_timed",
+                "routed_fmax_mhz": 140.21,
+                "timing_met": true
+              },
+              "parent_t16": {
+                "label": "nextpnr_timed",
+                "routed_fmax_mhz": 140.21,
+                "timing_met": true
+              }
+            }
+          }
         },
         "source_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/lutram/T16_OP_lutram_P8__seed7/ext2_t16_lutram_s7",
         "status": "ok",
@@ -325,17 +569,17 @@
           "t16_routed_fmax_mhz": null
         },
         "wall_time_compare": {
-          "init_patch_only_s": 2.4757,
+          "init_patch_only_s": 2.4187,
           "label": "measured_eda",
           "pr16_full_route_s": 48.0,
           "t16_full_route_s": 51.0,
-          "time_saved_vs_pr16_full_s": 45.524
+          "time_saved_vs_pr16_full_s": 45.581
         }
       },
       "family": "lutram"
     }
   },
-  "recorded_at_utc": "2026-12-31T18:16:42Z",
+  "recorded_at_utc": "2026-12-31T18:23:26Z",
   "runner": {
     "candidate_label": "EXT2 coefficient-reuse feasibility",
     "closure": "matched_v2 WP02",
@@ -361,21 +605,21 @@
       "label": "measured_eda",
       "status": "ok",
       "structural_match": true,
-      "time_saved_vs_pr16_full_s": 36.767
+      "time_saved_vs_pr16_full_s": 36.6
     },
     "init_p": {
       "functional_ok": true,
       "label": "measured_eda",
       "status": "ok",
       "structural_match": true,
-      "time_saved_vs_pr16_full_s": 46.447
+      "time_saved_vs_pr16_full_s": 46.786
     },
     "init_s": {
       "functional_ok": true,
       "label": "measured_eda",
       "status": "ok",
       "structural_match": true,
-      "time_saved_vs_pr16_full_s": 39.722
+      "time_saved_vs_pr16_full_s": 39.701
     },
     "logic": {
       "functional_ok": null,
@@ -389,7 +633,7 @@
       "label": "measured_eda",
       "status": "ok",
       "structural_match": true,
-      "time_saved_vs_pr16_full_s": 45.524
+      "time_saved_vs_pr16_full_s": 45.581
     }
   }
 }

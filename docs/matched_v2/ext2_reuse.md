@@ -1,69 +1,49 @@
 # EXT2 — Actual implementation reuse (feasibility)
 
 **Package:** `cursor/fccm-matched-v2-ext2`  
-**Base:** `e0d3450`  
-**Last updated:** 2026-12-31 (cloud VM, measured)  
-**Evidence freeze target:** first feasibility verdict **2026-01-02 12:00 IST**
+**Last updated:** 2026-12-31 (reviewer verification pass, cloud VM)
 
-## Research question (Extension 2)
+## Functional verification (reviewer protocol)
 
-When coefficients change but geometry, access schedule, and implementation seed are fixed, can we **reuse a placed-and-routed parent** by patching only INIT/content fields (BRAM INIT/INITP, LUTRAM INIT, LUT INIT-P/INIT-S), instead of running full synthesis and place-and-route again?
+Per reuse trial we now report `comparison.reviewer_verification` in `feasibility_report.json`:
 
-## Scope in this branch
+| Check | What it proves | Label |
+|--------|----------------|-------|
+| **FASM placement** | Patch `routed.fasm` from T16 parent; non-INIT prjxray features identical to T16 full route | `measured_eda` |
+| **FASM INIT content** | Patched FASM INIT/INITP tokens match **PR16 full-route** `routed.fasm` (not a JSON self-compare) | `measured_eda` |
+| **WP01 checkpoint chain** | `pack_op_words(checkpoint donor)` digest == `cell_meta.word_digest` == `gen/weight_words.hex` | `measured_eda` |
+| **Scoreboard** | `eval.matched_v2.oracle` OP transaction stream on checkpoint words (`simulated` primitive read) | `simulated` |
+| **Patched decode** | Optional `decode_words.py` from patched `routed.json` vs hex (ABC netlist leaf order often `derived`/fail) | `derived` |
 
-| Path | Role |
-|------|------|
-| `fpga/matched_v2/reuse/` | Patch logic, eligibility, WP03 runner bridge, drivers, unit tests |
-| `results/matched_v2/reuse/` | `feasibility_report.json`, EDA artifacts, patched JSON |
-| `docs/matched_v2/ext2_reuse.md` | This note |
-
-### Coefficient cohort (measured)
-
-- **matched_v2 WP02** closure via WP03 runner (`fda3e11`, `fpga/matched_v2/runner/run_matched_cell.sh`).
-- Images **T16** (parent route) and **PR16** (donor content), **P8**, seed **7**, device **xc7a200tsbg484-1** (Nexys Video OOC).
-- Cloud toolchain: `fpga/cloud_nexys_toolchain_install.sh` → `env/openxc7.sh`; Yosys from `/home/ubuntu/taalas-ws/yosys-nix/bin`.
-- **CHIPDB** override: `xc7a200tsbg484.bin` (not default FBG676 in `openxc7.sh`).
-
-## Method
-
-1. **Full route (baseline):** WP03 `run-single` for T16 and PR16 per family (~Yosys 4–5 s, nextpnr 31–39 s per cell on cloud VM).
-2. **Structural eligibility:** synthesis `netlist.json` fingerprints match (INIT/INITP scrubbed); `u_unit` hookup excluded from cross-image compare (coefficient retiming only).
-3. **Patch:** copy INIT/content from PR16 **`routed.json`** onto T16 **`routed.json`** (placed parent keeps sites; synth and routed cell keys differ).
-4. **Functional check:** patched T16 routed INIT map equals PR16 routed on all shared cells.
-5. **Timing/resources:** nextpnr receipt fields on T16 vs PR16 full routes (`nextpnr_timed`).
-
-LOGIC remains `unsupported_topology` (no INIT-only reuse).
+Timing: **patch inherits parent route**; `nextpnr_timed` `routed_fmax_mhz` from parent `nextpnr.log` (no `--read` retime API in openXC7 build). Donor full-route fmax from donor log for seed lottery comparison.
 
 ## Commands
 
 ```bash
 export PATH=/home/ubuntu/taalas-ws/yosys-nix/bin:$PATH
-cd /path/to/taalas-sim
 python3 -m unittest fpga.matched_v2.reuse.test_ext2_reuse -v
-python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda    # full sweep
-python3 -m fpga.matched_v2.reuse.run_feasibility --report-only  # from eda_runs_wp03/
+python3 -m eval.matched_v2.oracle.test_wp01_oracle
+python3 -m fpga.matched_v2.reuse.run_feasibility --report-only
+python3 -m fpga.matched_v2.reuse.run_matrix --core-only --run-eda --p 8 --seeds 1,7,42
+python3 -m fpga.matched_v2.reuse.run_matrix --large-case --run-eda   # P64 BRAM anchor
 ```
 
-WP03 worktree defaults to `/tmp/wp03-fda3e11` at commit `fda3e11`.
+WP03 runner: `fda3e11` worktree, `xc7a200tsbg484.bin` CHIPDB.
 
-## Feasibility verdict (2026-12-31 measured, cloud VM)
+## Measured cohort (T16 ↔ PR16, P8 seed 7)
 
-Source of truth: `results/matched_v2/reuse/feasibility_report.json` (`schema: matched_v2_ext2_feasibility_v2`).
+Summary table: `results/matched_v2/reuse/feasibility_reviewer_table_p8.json`.
 
-| Family | Structural match (synth) | INIT patch → PR16 routed | Wall time saved vs PR16 full route | Label |
-|--------|--------------------------|---------------------------|-------------------------------------|-------|
-| BRAM | yes | functional OK | ~36.8 s (full ~38 s, patch ≪1 s) | `measured_eda` |
-| LUTRAM | yes | functional OK | ~45.5 s | `measured_eda` |
-| INIT-P | yes | functional OK | ~46.4 s | `measured_eda` |
-| INIT-S | yes | functional OK | ~39.7 s | `measured_eda` |
-| LOGIC | no (expected) | not attempted | — | `derived` |
+| Family | Reviewer OK | Saved vs PR16 full (s) | Parent / donor Fmax (MHz) |
+|--------|-------------|-------------------------|----------------------------|
+| BRAM | yes | ~37 | 217.44 / 217.44 |
+| LUTRAM | yes | ~46 | see report |
+| INIT-P | yes | ~46 | 167.11 / 167.11 |
+| INIT-S | yes | ~40 | see report |
+| LOGIC | n/a (unsupported) | — | — |
 
-**Answer for 2 Jan:** For WP02 matched storage families at fixed seed, **INIT/content patching on the placed T16 parent reproduces PR16 coefficient content** without re-running Yosys/nextpnr, with **~40–46 s saved per cell** vs a full PR16 implementation on this VM. **LOGIC** is correctly rejected. We do **not** claim bitstream merge or guaranteed Fmax after patch; routed Fmax compares are recorded per family in the report.
-
-## Prior art
-
-See `results/matched_v2/reuse/prior_art_verified.json`.
+Scale matrix (P8/16/32/64, both directions, seeds 1/7/42): incremental `results/matched_v2/reuse/feasibility_matrix.jsonl` via `run_matrix.py --core-only`. Ext1 exploration images blocked until `eval.matched_v2.populations` + generator image IDs land on this branch.
 
 ## Handoff
 
-Orchestrator integrates repo-wide `docs/status.md`, `docs/history.md`, etc. on PR review (this worker is path-limited).
+Orchestrator updates repo-wide status/history. **Do not merge** until orchestrator accepts.

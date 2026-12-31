@@ -55,8 +55,16 @@ def toolchain_env() -> dict[str, str]:
     return env
 
 
-def attempt_dir_for(out_root: Path, image_id: str, family: str, attempt_id: str) -> Path:
-    cell_id = f"{image_id}_OP_{family}_P{FEASIBILITY_P}::seed{FEASIBILITY_SEED}"
+def attempt_dir_for(
+    out_root: Path,
+    image_id: str,
+    family: str,
+    attempt_id: str,
+    *,
+    p: int = FEASIBILITY_P,
+    seed: int = FEASIBILITY_SEED,
+) -> Path:
+    cell_id = f"{image_id}_OP_{family}_P{p}::seed{seed}"
     return out_root / cell_id.replace("::", "__") / attempt_id
 
 
@@ -67,6 +75,8 @@ def run_wp03_single(
     out_root: Path,
     attempt_id: str,
     candidate_label: str = "EXT2 coefficient-reuse feasibility",
+    p: int = FEASIBILITY_P,
+    seed: int = FEASIBILITY_SEED,
 ) -> dict[str, Any]:
     """Run one matched_v2 cell via WP03 CLI; return status_summary fields + paths."""
     wt = ensure_wp03_worktree()
@@ -85,9 +95,9 @@ def run_wp03_single(
         "--family",
         family,
         "--p",
-        str(FEASIBILITY_P),
+        str(p),
         "--seed",
-        str(FEASIBILITY_SEED),
+        str(seed),
         "--attempt-id",
         attempt_id,
         "--candidate-label",
@@ -96,7 +106,7 @@ def run_wp03_single(
         str(out_abs),
     ]
     proc = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True)
-    adir = attempt_dir_for(out_abs, image_id, family, attempt_id)
+    adir = attempt_dir_for(out_abs, image_id, family, attempt_id, p=p, seed=seed)
     summary_path = adir / "status_summary.json"
     summary: dict[str, Any] = {}
     if summary_path.is_file():

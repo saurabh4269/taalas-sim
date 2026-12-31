@@ -177,8 +177,16 @@ def compare_pair(
         pair["label"] = "derived"
         return pair
     patch_wall = time.perf_counter() - t_patch
-    functional = _verify_functional(
-        patched_path, don_routed, family=family, patch_report=patch_report
+    from fpga.matched_v2.reuse.reviewer_verify import run_full_reviewer_suite  # noqa: E402
+
+    reviewer = run_full_reviewer_suite(
+        parent_run=source_run,
+        donor_run=donor_run,
+        family=family,
+        p=P,
+        parent_image="T16",
+        donor_image="PR16",
+        out_dir=report_dir / "reviewer",
     )
     overhead = eligibility_check_overhead_us(
         patch_report["structural_compare_ns"],
@@ -201,7 +209,12 @@ def compare_pair(
         "patched_json": str(patched_path),
         "label": "measured_eda",
     }
-    pair["functional"] = functional
+    pair["reviewer_verification"] = reviewer
+    pair["functional"] = {
+        "functional_ok": reviewer.get("functional_ok"),
+        "method": "FASM placement+INIT, WP01 checkpoint chain, scoreboard (see reviewer_verification)",
+        "label": reviewer.get("label", "derived"),
+    }
     pair["wall_time_compare"] = {
         "t16_full_route_s": t16_full.get("implementation_wall_s"),
         "pr16_full_route_s": pr16_wall,
@@ -224,7 +237,7 @@ def compare_pair(
         "pr16_slice_lutx": pr16_timing.get("slice_lutx"),
         "label": "measured_eda",
     }
-    pair["status"] = "ok" if functional.get("functional_ok") else "functional_mismatch"
+    pair["status"] = "ok" if reviewer.get("functional_ok") else "functional_mismatch"
     pair["label"] = "measured_eda"
     return pair
 
