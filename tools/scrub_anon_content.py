@@ -15,16 +15,19 @@ def _lit(text: str) -> Callable[[re.Match[str]], str]:
     return lambda _m: text
 
 
+# Do not match ``}`` — BibTeX ``url = {https://…}`` breaks if the closing brace is consumed.
+_PATH_TAIL = r'[^"<> }\]]*'
+
 REPLACEMENTS: list[Rule] = [
-    (re.compile(r"/home/[^\"<> ]*"), _lit("[REDACTED_HOME]")),
-    (re.compile(r"/workspace/[^\"<> ]*"), _lit("[REDACTED_WORKSPACE]")),
-    (re.compile(r"/agent/repos/[^\"<> ]*"), _lit("[REDACTED_CHECKOUT]")),
+    (re.compile(rf"/home/{_PATH_TAIL}"), _lit("[REDACTED_HOME]")),
+    (re.compile(rf"/workspace/{_PATH_TAIL}"), _lit("[REDACTED_WORKSPACE]")),
+    (re.compile(rf"/agent/repos/{_PATH_TAIL}"), _lit("[REDACTED_CHECKOUT]")),
     (
-        re.compile(r"/agent/repos/taalas-sim/[^\"<> ]*"),
+        re.compile(rf"/agent/repos/taalas-sim/{_PATH_TAIL}"),
         _lit("[REDACTED_CHECKOUT]"),
     ),
-    (re.compile(r'https://github\.com/[^"<> ]*'), _lit("[REDACTED_REPO_URL]")),
-    (re.compile(r'https://cursor\.com/[^"<> ]*'), _lit("[REDACTED_AGENT_URL]")),
+    (re.compile(rf"https://github\.com/{_PATH_TAIL}"), _lit("[REDACTED_REPO_URL]")),
+    (re.compile(rf"https://cursor\.com/{_PATH_TAIL}"), _lit("[REDACTED_AGENT_URL]")),
     (
         re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"),
         _lit("[REDACTED_EMAIL]"),

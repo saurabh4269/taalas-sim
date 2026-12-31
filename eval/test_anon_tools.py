@@ -58,6 +58,20 @@ def test_make_anon_export_scrubs_and_scans() -> None:
         assert not (dest / "tools" / "anon_fit_anchor_hash_map.json").exists()
 
 
+def test_scrub_refs_bib_preserves_braces() -> None:
+    scrub = _load_tool_module("scrub_anon_content.py", "scrub_anon_content")
+    entry = (
+        "@misc{gategpt,\n"
+        "  url = {https://github.com/fguzman82/gateGPT},\n"
+        "  note = {ok}\n"
+        "}\n"
+    )
+    out = scrub.scrub_text(entry)
+    assert "url = {[REDACTED_REPO_URL]}," in out
+    assert "@misc{zybogpt" not in out  # structure intact
+    assert out.count("{") == out.count("}")
+
+
 def test_scrub_cloud_agent_paths() -> None:
     scrub = _load_tool_module("scrub_anon_content.py", "scrub_anon_content")
     raw = (
