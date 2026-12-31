@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI: regenerate Track C model, tables, and FCCM figures."""
+"""CLI: regenerate Track C model, tables, and FCCM figures (not prospective_v1_score)."""
 
 from __future__ import annotations
 
