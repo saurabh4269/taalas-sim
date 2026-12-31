@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#128** ADR-119; tournament scorer authority **130** = 70+60 — manuscript must **not** cite **133**; see `paper/track_c/generated/tournament_holdout_accounting.json`).**
+**Last updated: 2026-12-31 (PR **#128** ADR-119; tournament scorer **130** = 70+60; prospective CI replay **`atol=4e-12`** L-158).**
 
 ## Open issues
 
