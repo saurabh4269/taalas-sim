@@ -1,7 +1,7 @@
 {
   "label": "simulated",
   "phase": "intermediate",
-  "generated_at": "2026-12-31T17:06:08Z",
+  "generated_at": "2026-12-31T17:10:41Z",
   "rows_complete": 5,
   "rows": [
     {
@@ -288,11 +288,11 @@
       "metrics": {
         "exhaustive": {
           "pass": false,
-          "errors": 28640
+          "errors": 32678
         },
         "b2b": {
           "pass": false,
-          "errors": 231
+          "errors": 255
         },
         "stall": {
           "pass": false,
@@ -306,8 +306,8 @@
       "sim_exit_code": -6,
       "log_tail": [
         "EXACT_PATH first_fail base=1 exp_op=70000000700000007fffffff900000000fffffff9fffffff900000007 got_op=700000007fffffff900000000fffffff9fffffff900000007fffffff9 exp_trits=5629 got_trits=58a6 style=1",
-        "EXACT_PATH metric=exhaustive pass=0 errors=28640 bases=16377",
-        "EXACT_PATH metric=b2b pass=0 errors=231 txns=256",
+        "EXACT_PATH metric=exhaustive pass=0 errors=32678 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=255 txns=256",
         "EXACT_PATH metric=stall pass=0 errors=1 txns=256",
         "EXACT_PATH metric=latency cycles=6 samples=1",
         "EXACT_PATH metric=summary pass=0 style=1 P=8",
@@ -365,11 +365,11 @@
       "metrics": {
         "exhaustive": {
           "pass": false,
-          "errors": 28640
+          "errors": 32678
         },
         "b2b": {
           "pass": false,
-          "errors": 231
+          "errors": 255
         },
         "stall": {
           "pass": false,
@@ -383,8 +383,8 @@
       "sim_exit_code": -6,
       "log_tail": [
         "EXACT_PATH first_fail base=1 exp_op=70000000700000007fffffff900000000fffffff9fffffff900000007 got_op=700000007fffffff900000000fffffff9fffffff900000007fffffff9 exp_trits=5629 got_trits=58a6 style=2",
-        "EXACT_PATH metric=exhaustive pass=0 errors=28640 bases=16377",
-        "EXACT_PATH metric=b2b pass=0 errors=231 txns=256",
+        "EXACT_PATH metric=exhaustive pass=0 errors=32678 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=255 txns=256",
         "EXACT_PATH metric=stall pass=0 errors=1 txns=256",
         "EXACT_PATH metric=latency cycles=6 samples=1",
         "EXACT_PATH metric=summary pass=0 style=2 P=8",
@@ -401,6 +401,13 @@
     "emitter_packing": "pack_words on linear stream (layout.coeff_stream_linear identity)",
     "declared_schedule": "S0 \u00a74.1 OP w_OP(g,i)=gI+i, lane k = W_{i,gP+k}",
     "benchmark_interpretation": "Legitimate linear-storage microbenchmark if labeled; does not establish declared OP execution schedule without OP-ordered payloads.",
+    "historical_series_semantics": "linear_layout_storage_microbenchmark (row-major trit stream \u2192 pack_words); not S0 \u00a74.1 OP execution schedule on word payloads.",
+    "wp01_independent_confirmation": {
+      "label": "simulated",
+      "pr": 143,
+      "status": "reproduced",
+      "note": "eval/matched_v2/oracle (WP01) independently confirms word-index mismatch counts and T16 P8 word-1 hex pair; historical digests match frozen anchors."
+    },
     "t16_p8_word1_linear_vs_op": {
       "linear": "2865",
       "s0_op": "8596"

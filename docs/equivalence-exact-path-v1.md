@@ -10,25 +10,37 @@
 
 Are the five weight-bearing FPGA storage families compared in the matched benchmark **functionally and interface-matched** when simulated on the **same generated RTL closure** that Yosys OOC scripts elaborate (`ooc_verilator_defines` + `ooc_verilator_sources`, including `-DWEIGHT_STORAGE_YOSYS_OOC` and `WEIGHT_STORAGE_YOSYS_PRIM` where receipts do)?
 
-## Layout vs declared schedule (derived)
+## Finding categories (verdict structure)
 
-Orchestration §1: coefficients are extracted row-major (`memory._projection_slice_codes`) and packed linearly (`emit.py` / `layout.coeff_stream_linear`), not in S0 §4.1 OP word order. **T16 P8 word 1:** linear `2865` vs OP `8596`; **2,045 / 2,048** words differ at the same index (P=8). See JSON `layout_discrepancy`. The TB oracle uses `t16_trits.hex` (trit-linear row-major), not the emitter’s `weight_words_*.hex`, so word-layout bugs require the independent OP packing check (WP01).
+### A — Layout / schedule semantics (documented difference)
 
-## Verdict (T16, P∈{8,32,64})
+**Historical series = linear-layout storage microbenchmark**, not S0 §4.1 OP execution on word payloads.
 
-**No.** The published “matched streaming storage” comparison is **not** functionally matched on this exact-path regression (original implementation preserved; WP05 for corrected path).
+| Item | Value |
+|---|---|
+| T16 P8 words differing at same index | **2045 / 2048** |
+| T16 P8 word 1 (linear vs S0 OP) | **0x2865** vs **0x8596** |
+| Independent oracle | **WP01 PR [#143](https://github.com/saurabh4269/taalas-sim/pull/143)** reproduced; historical `digest_trits` anchors match |
+| Exact-path TB oracle | `t16_trits.hex` (row-major trits), not emitter `weight_words_*.hex` |
+
+This category is **separate** from arbitrary-base alignment, inter-family pipeline depth, and 11-bit OOC probe / INIT-P truncation (category B).
+
+### B — Access interface (simulated exact-path)
 
 | Check | Result |
 |---|---|
-| Exhaustive legal-base reads vs trit hex oracle | **Fail** all families (INIT/LOGIC/DIST/BRAM) |
+| Exhaustive legal-base reads vs trit hex oracle | **Fail** all families |
 | II=1 back-to-back tag scoreboard | **Fail** all families |
-| Random `rsp_ready` stalls (distinct reads in flight) | **Fail** all families |
-| First failing exhaustive base (trace) | **≥2048** for INIT families (truncation); lower for aligned paths |
-| Request→response cycle latency (single sample) | **6 cycles** all families (handshake depth matched) |
-| OOC probe address span (`emit.py` LFSR on `req_addr[9:0]`) | **≤2048** bases vs **16377+** legal bases at P=8 |
+| Random `rsp_ready` stalls | **Fail** all families |
+| First failing exhaustive base (trace) | INIT* **base=8**; BRAM/DIST **base=1** (typical) |
+| Handshake depth (latency sample) | **6 cycles** all families |
+| OOC probe address span | **≤2048** vs **16377+** legal bases (P=8) |
 | INIT-P `base_addr[10:0]` truncation | Bases **≥2048** not uniquely addressed |
+| Aligned RAM vs trit-linear wrappers | BRAM/LUTRAM `base/P` vs INIT/LOGIC two-word+shift |
 
-Structural confound (independent of sim pass/fail): **aligned word** BRAM/LUTRAM OOC readers (`base/P`) vs **trit-linear two-word+shift** INIT/LOGIC generated wrappers, plus extra pipeline registering on the INIT path.
+## Verdict (T16, P∈{8,32,64})
+
+**No** for a fair **matched** benchmark. Category A is a **documented semantic** gap (linear microbenchmark vs declared OP). Category B shows **access-path** failures on original OOC RTL (preserved; WP05 for corrected path). Deadline: first failing trace or credible pass by **1 Jan 06:00 IST** (trace on record; pass **not** credible on original path).
 
 Post-synthesis netlist sim: **not run** in v1 (pre-synth Verilator only; see JSON `postsynth_sim`).
 

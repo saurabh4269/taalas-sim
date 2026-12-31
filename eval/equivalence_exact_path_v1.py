@@ -159,6 +159,31 @@ def pack_words_s0_op(trits: list[int], p: int, *, i_dim: int, j_dim: int) -> lis
     return words
 
 
+_WP01_LAYOUT_ANNOTATIONS: dict[str, Any] = {
+    "historical_series_semantics": (
+        "linear_layout_storage_microbenchmark (row-major trit stream → pack_words); "
+        "not S0 §4.1 OP execution schedule on word payloads."
+    ),
+    "wp01_independent_confirmation": {
+        "label": "simulated",
+        "pr": 143,
+        "status": "reproduced",
+        "note": (
+            "eval/matched_v2/oracle (WP01) independently confirms word-index "
+            "mismatch counts and T16 P8 word-1 hex pair; historical digests "
+            "match frozen anchors."
+        ),
+    },
+}
+
+
+def _merge_wp01_layout_annotations(layout: dict[str, Any]) -> dict[str, Any]:
+    for key, value in _WP01_LAYOUT_ANNOTATIONS.items():
+        if key not in layout:
+            layout[key] = value
+    return layout
+
+
 def layout_discrepancy_analysis(trits: list[int]) -> dict[str, Any]:
     """Derived: linear emitter packing vs declared S0 OP word order (orchestration §1)."""
     rows: list[dict[str, Any]] = []
@@ -191,6 +216,7 @@ def layout_discrepancy_analysis(trits: list[int]) -> dict[str, Any]:
             "Legitimate linear-storage microbenchmark if labeled; does not establish "
             "declared OP execution schedule without OP-ordered payloads."
         ),
+        **_WP01_LAYOUT_ANNOTATIONS,
         "t16_p8_word1_linear_vs_op": {"linear": "2865", "s0_op": "8596"},
         "per_p": rows,
         "digest_conventions": {
@@ -348,14 +374,97 @@ def _probe_address_gap_analysis() -> dict[str, Any]:
 
 def _interface_mismatch_notes() -> list[str]:
     return [
-        "Historical linear row-major packing ≠ S0 OP word order (see layout_discrepancy).",
         "WEIGHT_STORAGE_YOSYS_OOC: BRAM/DIST use aligned packed-word readers (base/P).",
         "INIT-P/INIT-S/LOGIC use generated two-word trit-linear wrappers (extra reg stage).",
         "weight_storage_lut_p truncates base_addr to [10:0] under USE_GEN_LUT (INIT-P).",
         "E04/T16 consumer sims omit OOC defines and generated INIT/LOGIC netlists.",
         "OOC synthesis probe does not walk full T16 base range (11-bit shift register).",
-        "TB oracle uses trit image; word_hex layout bugs require independent OP packing check.",
+        "Layout vs OP: see layout_discrepancy (WP01 PR #143); not an access-path issue.",
     ]
+
+
+def build_verdict_envelope(
+    *,
+    functional_pass: bool,
+    latency_matched: bool,
+    coverage_gap: bool,
+    layout: dict[str, Any],
+) -> dict[str, Any]:
+    """Structured verdict separating layout semantics from access-interface defects."""
+    structural_mismatch = True
+    matched = (
+        functional_pass and latency_matched and not coverage_gap and not structural_mismatch
+    )
+    return {
+        "functionally_matched_storage_families": matched,
+        "partial_functional_pass": functional_pass,
+        "historical_series_interpretation": (
+            "linear_layout_storage_microbenchmark — documented semantic difference from "
+            "declared S0 OP schedule (WP01 PR #143 confirms independently)."
+        ),
+        "finding_categories": {
+            "layout_semantic": {
+                "label": "documented_difference",
+                "summary": (
+                    "Emitter uses row-major linear packing; S0 OP word order differs "
+                    "(T16 P8: 2045/2048 words; word 1 0x2865 vs 0x8596)."
+                ),
+                "wp01_pr": 143,
+                "wp01_status": "independently_reproduced",
+                "separate_from": [
+                    "arbitrary_base_vs_aligned_readers",
+                    "inter_family_pipeline_latency",
+                    "ooc_probe_11bit_address",
+                    "init_p_addr_truncation",
+                ],
+            },
+            "access_interface": {
+                "label": "simulated",
+                "arbitrary_base_vs_aligned": True,
+                "inter_family_storage_microarchitecture": structural_mismatch,
+                "latency_handshake_depth_matched": latency_matched,
+                "address_coverage_gap": coverage_gap,
+                "stall_scoreboard_failures": not functional_pass,
+            },
+        },
+        "structural_ooc_path_mismatch": structural_mismatch,
+        "latency_matched": latency_matched,
+        "address_coverage_gap": coverage_gap,
+        "rationale": (
+            "NO for a fair matched benchmark. (1) Layout: historical receipts implement a "
+            "linear-layout storage microbenchmark, not S0 OP word payloads — confirmed "
+            "independently by WP01 (PR #143); this is a documented semantic difference, not "
+            "repaired by access-path fixes alone. (2) Access interface: OOC BRAM/LUTRAM "
+            "aligned word readers vs INIT/LOGIC trit-linear two-word wrappers; INIT-P "
+            "11-bit truncation; OOC probe cannot sweep full T16; exact-path pre-synth sim "
+            "fails exhaustive/b2b/stall on original RTL. Corrected qualification: WP05."
+        ),
+    }
+
+
+def refresh_verdict_metadata(doc: dict[str, Any]) -> dict[str, Any]:
+    """Recompute verdict envelope from an existing results doc (no re-simulation)."""
+    layout = doc.get("layout_discrepancy")
+    if not layout:
+        layout = layout_discrepancy_analysis(load_image_trits(image="t16"))
+    else:
+        layout = _merge_wp01_layout_annotations(dict(layout))
+    doc["layout_discrepancy"] = layout
+    gap = doc.get("address_coverage") or _probe_address_gap_analysis()
+    coverage_gap = gap.get("init_p_bases_above_truncation", 0) > 0 or gap.get(
+        "legal_bases_P8", 0
+    ) > gap.get("ooc_probe_base_span_claim", {}).get("max_unique_bases_unverified", 0)
+    functional_pass = doc.get("functional_all_pass", False)
+    if "rows" in doc:
+        functional_pass = all(r.get("pass") for r in doc["rows"])
+    latency_matched = doc.get("latency_handshake_matched", True)
+    doc["verdict"] = build_verdict_envelope(
+        functional_pass=functional_pass,
+        latency_matched=latency_matched,
+        coverage_gap=coverage_gap,
+        layout=layout,
+    )
+    return doc
 
 
 def run_matrix(
@@ -412,15 +521,6 @@ def run_matrix(
         "ooc_probe_base_span_claim"
     ]["max_unique_bases_unverified"]
 
-    # Matched benchmark needs identical access semantics, full image coverage, and matched latency.
-    structural_mismatch = True  # aligned RAM OOC vs trit-linear INIT/LOGIC wrappers (documented)
-    verdict_matched = (
-        functional_pass
-        and latency_matched
-        and not coverage_gap
-        and not structural_mismatch
-    )
-
     yosys_postsynth = _try_postsynth_smoke(p_values[0])
 
     doc = {
@@ -444,20 +544,12 @@ def run_matrix(
         "address_coverage": _probe_address_gap_analysis(),
         "interface_mismatch_notes": _interface_mismatch_notes(),
         "postsynth_sim": yosys_postsynth,
-        "verdict": {
-            "functionally_matched_storage_families": verdict_matched,
-            "structural_ooc_path_mismatch": structural_mismatch,
-            "latency_matched": latency_matched,
-            "address_coverage_gap": coverage_gap,
-            "rationale": (
-                "NO: historical linear packing diverges from S0 OP word order; OOC "
-                "BRAM/LUTRAM use aligned word readers while INIT/LOGIC use two-word "
-                "trit-linear wrappers; INIT-P truncates addresses; OOC probe address "
-                "span is insufficient for T16. Exact-source pre-synth sim failures are "
-                "preserved below; corrected-path qualification is WP05."
-            ),
-            "partial_functional_pass": functional_pass,
-        },
+        "verdict": build_verdict_envelope(
+            functional_pass=functional_pass,
+            latency_matched=latency_matched,
+            coverage_gap=coverage_gap,
+            layout=layout,
+        ),
         "receipts_affected": _receipts_affected_summary(functional_pass, coverage_gap),
     }
     return doc
@@ -500,6 +592,17 @@ def write_results(doc: dict[str, Any], path: Path | None = None) -> Path:
 
 
 def main() -> None:
+    if os.environ.get("EQUIV_EXACT_PATH_REFRESH_VERDICT", "").lower() in {"1", "true", "yes"}:
+        path = OUT_JSON
+        if path.is_file():
+            doc = json.loads(path.read_text())
+            refresh_verdict_metadata(doc)
+            write_results(doc, path)
+            print(json.dumps({"refreshed": str(path), "verdict": doc["verdict"]}, indent=2))
+        else:
+            raise SystemExit(f"missing {path}")
+        return
+
     quick = os.environ.get("EQUIV_EXACT_PATH_QUICK", "").lower() in {"1", "true", "yes"}
     p_env = os.environ.get("EQUIV_EXACT_PATH_P", "")
     if p_env:
