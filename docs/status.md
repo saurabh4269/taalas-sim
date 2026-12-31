@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#128** merge `origin/main` post **#113**/**#127**: ADR-119 tournament scorer **130** + **41811b1** snapshot (no pipeline `git`); frozen calibration **`c3e7ef55…`**; **ADR-110** T32 LOGIC v1 **6/15** (**#113**); **ADR-120** PRIMARY/RETROSPECTIVE tournament tables; prospective verify **`atol=4e-12`**; anon **10** pp).**
+**Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 
 ## Open issues
 
@@ -63,7 +63,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (**ADR-110**; driver ADR-105): driver `fpga/p_storage/run_t32_logic_banked_v1_sweep.sh` → receipts under `results/` (not `sealed/`); inventory `results/t32_logic_banked_v1_inventory.json`. Synth+datapath probe at **P=8** (**0** RAMB36, `results/t32_logic_banked_v1_synth_probe.json`). **15** LOGIC-only post-hoc grid complete: **6/15** routed (`P=4,8`); **9/15** `datapath_pruned` at `P≥16` (case-ROM still RAMB36). Sealed LOGIC remains **0/15** routed. `results/t32_logic_banked_v1_cohort_report.json`. VM-hours **unverified**. Holdout metrics withheld.
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc v1** `t32_logic_banked_v1` (**ADR-110**, **#113** on `main`): **6/15** routed (`P=4,8`); **9/15** `datapath_pruned` at `P≥16`; `results/t32_logic_banked_v1_cohort_report.json`. **Post-hoc v2** `t32_logic_banked_v2` (**ADR-111**, **#125**): **9/9** routed+`timing_met` at P∈{16,32,64} (readmemh-only emitter); synth **RAMB36E1=0**; $f_{\max}$ **107–132** MHz (**nextpnr-timed**); `SLICE_LUTX` **6373/8415/12322**. Holdout metrics withheld.
 
 ## Nexys Video fallback board (Track B, ADR-092)
 

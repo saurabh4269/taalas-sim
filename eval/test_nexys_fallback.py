@@ -37,6 +37,21 @@ class NexysFallbackTests(unittest.TestCase):
         self.assertIn("68a64b2137d6229599ae149f43c8dfa43235cd26", sh)
         self.assertIn("restore_box_toolchain.sh", sh)
 
+    def test_cloud_nexys_prepare_and_flow(self) -> None:
+        prep = (ROOT / "fpga/cloud_nexys_prepare.sh").read_text()
+        flow = (ROOT / "fpga/cloud_nexys_full_flow.sh").read_text()
+        verify = (ROOT / "fpga/cloud_nexys_verify_weights.sh").read_text()
+        self.assertIn("compile/compile_tiny.py", prep)
+        self.assertIn("sudo -n apt-get update", prep)
+        self.assertIn("python3-venv", prep)
+        self.assertIn("ensure_venv", prep)
+        self.assertIn("964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b", verify)
+        self.assertIn("83fe78f07fc4f5a32d93094580d0002a8ccd17a4697bc48f770f925e1810beaa", prep)
+        self.assertIn("cloud_nexys_prepare.sh", flow)
+        self.assertIn("cloud_nexys_verify_weights.sh", flow)
+        self.assertNotRegex(flow, r'\bsh\s+"?\$ROOT/fpga/cloud_nexys_stop_check')
+        self.assertNotRegex(flow, r'\bsh\s+"?\$ROOT/fpga/nexys_synth')
+
     def test_golden_json(self) -> None:
         path = ROOT / "fpga/test_vectors/nexys_fallback_golden.json"
         if not path.is_file():

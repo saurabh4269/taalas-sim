@@ -1,0 +1,8 @@
+{
+  "fit_anchor": "ce734aab4c63e5a3ad3ce082165f3102014457c2",
+  "fit_anchor_short": "ce734aa",
+  "n_calibration": 64,
+  "calibration_pool_bytes_sha256_original": "c3e7ef55e2d15013fe92b2b78b5b60856d0349bcec6137eb841cfe68df23b3e4",
+  "calibration_pool_bytes_sha256_export": "c3e7ef55e2d15013fe92b2b78b5b60856d0349bcec6137eb841cfe68df23b3e4",
+  "note": "Maintainer-only: not copied into anonymised export. Export snapshot skips scrub on hash-pinned pool bytes (same as original ce734aa archive)."
+}

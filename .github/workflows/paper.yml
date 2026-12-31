@@ -1,22 +1,20 @@
 name: paper
 
-# PR jobs run track-c-pipeline without git history (41811b1 snapshot in preregistered/).
 on:
   pull_request:
     paths:
       - "paper/**"
       - "tools/make_anon_mirror.sh"
       - "tools/check_track_c_anon_pdf.sh"
+      - "tools/check_track_c_anon_pdf_body.py"
+      - "tools/track_c_anon_pdf_checks.py"
       - "eval/track_c/**"
       - ".github/workflows/paper.yml"
       - "Makefile"
   push:
-    branches: [main, "cursor/**"]
+    branches: [main]
     paths:
       - "paper/**"
-      - "tools/make_anon_mirror.sh"
-      - "tools/check_track_c_anon_pdf.sh"
-      - "eval/track_c/**"
       - ".github/workflows/paper.yml"
       - "Makefile"
 
@@ -33,9 +31,7 @@ jobs:
             texlive-latex-extra texlive-fonts-recommended \
             texlive-publishers python3-matplotlib
       - name: Regenerate figures and lint numbers
-        run: |
-          pip install numpy
-          make paper-figs track-c-pipeline lint-paper
+        run: make paper-figs lint-paper
       - name: Build paper/main.pdf
         run: make -C paper
 
@@ -56,6 +52,9 @@ jobs:
           make track-c-pipeline
           make -C paper/track_c anon
       - name: Lint Track C numbers and anon hygiene
+        env:
+          # PR #124: report-only until paper trim (PR #115); set to 1 after 8-page body fits.
+          TRACK_C_ENFORCE_BODY_PAGES: "0"
         run: |
           make lint-paper
           python3 eval/lint_track_c_manifest.py

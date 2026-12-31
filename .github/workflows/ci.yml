@@ -115,3 +115,49 @@ jobs:
           .venv/bin/python eval/test_proj_op_sim.py
       - name: Protocol v2 UART RTL (simulated)
         run: .venv/bin/python fpga/test_protocol_v2_uart.py
+
+  # FCCM double-blind export dry run (informational; does not gate merge).
+  anon-export:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rsync git poppler-utils
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            texlive-latex-base texlive-latex-recommended \
+            texlive-latex-extra texlive-fonts-recommended texlive-publishers
+      - name: Python deps
+        run: |
+          python3 -m pip install -r requirements.txt
+      - name: Anonymised export + leak scan
+        run: |
+          bash tools/make_anon_export.sh "$RUNNER_TEMP/taalas-anon-export"
+          python3 tools/scan_anon_leaks.py "$RUNNER_TEMP/taalas-anon-export" \
+            --allowlist tools/anon_scan_allowlist.txt
+      - name: Anon export regression tests
+        run: python3 eval/test_anon_tools.py
+      - name: Reproduce table scorers from export tree
+        env:
+          ANON_REPRO_PYTHON: python3
+          PYTHONHASHSEED: "0"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          OPENBLAS_CORETYPE: Zen3
+          NPY_DISABLE_CPU_FEATURES: AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR,AVX512_BF16,AVX512_VBMI,AVX512_VBMI2,AVX512_VNNI,AVX512_BITALG,AVX512_VPOPCNTDQ,AVX512_IFMA,AVX512_VP2INTERSECT
+        run: |
+          bash tools/verify_anon_export_repro.sh "$RUNNER_TEMP/taalas-anon-export"
+      - name: Rebuild anonymised Track C PDF from export tree
+        env:
+          TRACK_C_ENFORCE_BODY_PAGES: "0"
+          TRACK_C_SKIP_TOTAL_PAGE_CAP: "1"
+        run: |
+          bash tools/verify_anon_paper_rebuild.sh "$RUNNER_TEMP/taalas-anon-export"

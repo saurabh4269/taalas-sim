@@ -1,0 +1,107 @@
+{
+  "corners": [
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 16,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 118.78,
+      "seed": 13,
+      "slice_lutx": 6373,
+      "timing_met": true
+    },
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 16,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 132.29,
+      "seed": 29,
+      "slice_lutx": 6373,
+      "timing_met": true
+    },
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 16,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 112.59,
+      "seed": 7,
+      "slice_lutx": 6373,
+      "timing_met": true
+    },
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 32,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 126.02,
+      "seed": 13,
+      "slice_lutx": 8415,
+      "timing_met": true
+    },
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 32,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 117.3,
+      "seed": 29,
+      "slice_lutx": 8415,
+      "timing_met": true
+    },
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 32,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 107.04,
+      "seed": 7,
+      "slice_lutx": 8415,
+      "timing_met": true
+    },
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 64,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 131.34,
+      "seed": 13,
+      "slice_lutx": 12322,
+      "timing_met": true
+    },
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 64,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 120.79,
+      "seed": 29,
+      "slice_lutx": 12322,
+      "timing_met": true
+    },
+    {
+      "datapath_gate_ok": true,
+      "failure_class": null,
+      "p": 64,
+      "ramb36e1": 0,
+      "route_completed": true,
+      "routed_fmax_mhz": 113.39,
+      "seed": 7,
+      "slice_lutx": 12322,
+      "timing_met": true
+    }
+  ],
+  "datapath_pruned_count": 0,
+  "implementation_attempt": "t32_logic_banked_v2",
+  "routed_count": 9,
+  "timing_met_count": 9
+}

@@ -713,9 +713,12 @@ def main() -> None:
     test_mapper_policy_t2_seed7_isolation()
     test_pilot7_wilcoxon_exact()
     test_attribution_and_mapper_policy()
+    test_tournament_bounded_loss_counts_missing_as_one()
     test_tournament_freeze_and_regret()
     test_committed_t32_freeze_bundle()
     test_t32_freeze_replay_ce734aa()
+    test_prospective_v1_seal()
+    test_sealed_t32_freeze_manifest()
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
     test_tournament_holdout_accounting_snapshot()
@@ -724,7 +727,7 @@ def main() -> None:
     test_pipeline_fit_with_synthetic_dir()
     test_tournament_population_manifest()
     test_tournament_comparator_wtl()
-    print("track_c tests passed (19 cases)")
+    print("track_c tests passed (22 cases)")
 
 
 if __name__ == "__main__":
