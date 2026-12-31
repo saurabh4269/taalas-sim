@@ -897,7 +897,7 @@ Re-seal prediction parity: `export_t32_reseal_prediction_max_abs_diff=0` and `ex
 
 ## 2026-12-31 — PR **#133** anon submission bundle (Codex findings **1**, **18**)
 
-`tools/anon_ship_manifest.txt` ships analysis reproduction only (neutral `tools/reproduce_export_analysis.sh`, `verify_export_bundle.py`, `requirements-analysis.txt`); maintainer scrub/reseal/scan drivers stay private. `tools/scan_submitted_export_tarball.py` scans the gzipped tarball using `tools/anon_identity_private.json` (never in the bundle). `tools/sanitize_export_submission.py` strips identity literals from `anon/RESEAL_MAPPING.json` before release. Default artefact: `../fccm-anon-bundle.tar.gz`. **Simulated:** `eval/test_anon_tools.py` (tarball extract + full repro).
+`tools/anon_ship_manifest.txt` ships analysis reproduction only (neutral `tools/reproduce_export_analysis.sh`, `verify_export_bundle.py`, `requirements-analysis.txt`); maintainer scrub/reseal/scan drivers stay private. `tools/scan_submitted_export_tarball.py` scans the gzipped tarball using `tools/anon_identity_private.json` (never in the bundle). `tools/sanitize_export_submission.py` strips identity literals from `anon/RESEAL_MAPPING.json` before release. Default artefact: `../fccm-anon-bundle.tar.gz`. **Simulated:** `eval/test_anon_tools.py` (tarball extract + full repro). Export `track-c-pipeline` uses `calibration_pool_bytes_sha256_export` from `RESEAL_MAPPING.json` for frozen-pool gates.
 
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
