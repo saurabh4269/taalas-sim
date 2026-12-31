@@ -21,6 +21,7 @@ def main() -> None:
     src = MATRIX / "T16_OP_bram_P64__seed1/parent_bram"
     don = MATRIX / "PR16_OP_bram_P64__seed1/donor_bram"
     rep = ROOT / "results/matched_v2/reuse/patched_matrix/T16_to_PR16/P64_s1/bram"
+    timing_log = rep / "reviewer/patched_timing/patched_nextpnr.log"
     row = compare_pair(
         "bram",
         source_run=src,
@@ -28,6 +29,7 @@ def main() -> None:
         pr16_full={"attempt_dir": str(don)},
         t16_full={"attempt_dir": str(src)},
         report_dir=rep,
+        rerun_patched_timing=not timing_log.is_file(),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(row, indent=2) + "\n")

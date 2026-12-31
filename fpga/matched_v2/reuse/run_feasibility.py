@@ -25,7 +25,7 @@ from fpga.matched_v2.reuse.structural import (  # noqa: E402
     fingerprints_match,
     load_json,
 )
-from fpga.matched_v2.reuse.time_parse import read_receipt_timing  # noqa: E402
+from fpga.matched_v2.reuse.time_parse import parse_time_verbose, read_receipt_timing  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import (  # noqa: E402
     FEASIBILITY_P as P,
     run_wp03_single,
@@ -116,6 +116,7 @@ def compare_pair(
     pr16_full: dict[str, Any],
     t16_full: dict[str, Any],
     report_dir: Path,
+    rerun_patched_timing: bool = True,
 ) -> dict[str, Any]:
     elig = eligibility_for_family(family)
     pair: dict[str, Any] = {
@@ -160,7 +161,14 @@ def compare_pair(
         pair["label"] = "derived"
         return pair
 
-    patched_path = report_dir / f"patched_{family}_T16_to_PR16_P{FEASIBILITY_P}.json"
+    p_run = FEASIBILITY_P
+    meta_path = donor_run / "cell_meta.json"
+    if meta_path.is_file():
+        meta_doc = json.loads(meta_path.read_text())
+        p_run = int(meta_doc.get("p", p_run))
+    pair["p"] = p_run
+
+    patched_path = report_dir / f"patched_{family}_T16_to_PR16_P{p_run}.json"
     t_patch = time.perf_counter()
     try:
         patch_report = patch_file(
@@ -183,17 +191,29 @@ def compare_pair(
         parent_run=source_run,
         donor_run=donor_run,
         family=family,
-        p=P,
+        p=p_run,
         parent_image="T16",
         donor_image="PR16",
         out_dir=report_dir / "reviewer",
+        rerun_patched_timing=rerun_patched_timing,
     )
     overhead = eligibility_check_overhead_us(
         patch_report["structural_compare_ns"],
         patch_report["patch_ns"],
     )
 
-    pr16_wall = pr16_full.get("implementation_wall_s")
+    def _route_wall(run: Path, meta: dict[str, Any]) -> float | None:
+        w = meta.get("implementation_wall_s")
+        if w is not None:
+            return float(w)
+        y = parse_time_verbose(run / "yosys.time").get("wall_s")
+        n = parse_time_verbose(run / "nextpnr.time").get("wall_s")
+        if y is not None or n is not None:
+            return round((y or 0) + (n or 0), 3)
+        return None
+
+    pr16_wall = _route_wall(donor_run, pr16_full)
+    t16_wall = _route_wall(source_run, t16_full)
     saved = round(pr16_wall - patch_wall, 3) if pr16_wall is not None else None
 
     t16_rec = Path(t16_full["receipt_path"]) if t16_full.get("receipt_path") else None
@@ -216,7 +236,7 @@ def compare_pair(
         "label": reviewer.get("label", "derived"),
     }
     pair["wall_time_compare"] = {
-        "t16_full_route_s": t16_full.get("implementation_wall_s"),
+        "t16_full_route_s": t16_wall,
         "pr16_full_route_s": pr16_wall,
         "init_patch_only_s": round(patch_wall, 4),
         "time_saved_vs_pr16_full_s": saved,

@@ -31,7 +31,7 @@ Per reuse trial we now report `comparison.reviewer_verification` in `feasibility
 
 **Interpretation (Agent D adjudication, PR #141):** at a fixed placement seed, non-LOGIC storage families are **placement-equivalent** to re-running the donor image: only coefficient INIT/INITP values change. Early EXT2 token-strip counts (**1042** / **290**) were **inflated** (missed nextpnr lines like `CLUT.INIT[63:0] = …`). Reuse engineering value is **wall time saved** (patch vs full PR16 route) and **preserving the parent seed’s timing lottery**, not a different place/route graph.
 
-P64 large-case (BRAM, seed **1**): same pattern measured on matrix artifacts when both routes exist (`bel/pip` Jaccard **1.0**, non-INIT symdiff **0**).
+P64 large-case (BRAM, seed **1**, xc7a200t): `compare_pair` **ok** — BEL/PIP Jaccard **1.0**, non-INIT symdiff **0**, patched INIT reroute fmax **152.79 MHz** (Δ0 vs T16/PR16 parents). Patch wall **~61 s** vs PR16 full route **~197 s** (**~136 s** saved). Artifact: `results/matched_v2/reuse/p64_bram_large_case.json`.
 
 ## Commands
 
