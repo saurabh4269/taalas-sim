@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#115**: merge `origin/main` **#126**/#**127**/#**130**; ADR-115 P64 ten-seed null replication macros; ADR-119 tournament **130**=70+60; ADR-120/#**127** generated W/T/L tables; ADR-121 geometry; ADR-117/118 prospective **88**/**45**; anon PDF ≤**8** pp total / ≤**7** body).**
+**Last updated: 2026-12-31 (PR **#115**: anon `pdftotext` gate — no acknowledgment, no `taalas`/`github.com/`; `refs_anon.bib`; merge **#126**/#**127**/#**130**; anon PDF ≤**8** total / ≤**7** body).**
 
 ## Open issues
 
