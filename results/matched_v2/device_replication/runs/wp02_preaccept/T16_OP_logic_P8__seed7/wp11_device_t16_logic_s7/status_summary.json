@@ -36,11 +36,101 @@
       "sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00"
     }
   },
-  "stages": [],
-  "terminal_status": "in_progress",
+  "stages": [
+    {
+      "name": "yosys",
+      "exit_code": 0,
+      "wall_s": 7,
+      "peak_rss_kib": 263752,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/yosys.time"
+    },
+    {
+      "name": "nextpnr",
+      "exit_code": 0,
+      "wall_s": 27,
+      "peak_rss_kib": 1178560,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/nextpnr.time"
+    }
+  ],
+  "terminal_status": "qualified",
   "terminal_classification": null,
-  "integrity_checks": [],
-  "artifact_index": {},
-  "receipt_path": null,
-  "raw_archive": null
+  "integrity_checks": [
+    {
+      "check": "cell_meta_json",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/cell_meta.json"
+    },
+    {
+      "check": "wp02_synthesis_manifest",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/wp02_synthesis_manifest.json"
+    },
+    {
+      "check": "op_stream_digest",
+      "ok": true
+    },
+    {
+      "check": "word_digest",
+      "ok": true
+    },
+    {
+      "check": "netlist_json",
+      "ok": true
+    },
+    {
+      "check": "legal_routing",
+      "ok": true,
+      "detail": "overutilized=None"
+    },
+    {
+      "check": "nextpnr_log_present",
+      "ok": true
+    },
+    {
+      "check": "receipt_seed",
+      "ok": true,
+      "detail": "receipt=7"
+    }
+  ],
+  "artifact_index": {
+    "routed.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/routed.json",
+      "sha256": "50e6b533ee3099817489d789e31b54a7bc1d2152d1f0e85f97d38a5581a0ff6e",
+      "bytes": 8497277
+    },
+    "routed.fasm": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/routed.fasm",
+      "sha256": "5364701252bdd3919b9c8f2f45fcc75203bea5442ac902b64baeee293f4ccca4",
+      "bytes": 2155229
+    },
+    "netlist.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/netlist.json",
+      "sha256": "fbc96c6c8abff0204b2395027cb9249394b2b04cb398a326e382be947c83dc2e",
+      "bytes": 13131794
+    }
+  },
+  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/receipt_publish/p_storage_P8_logic_inferred_s7_wp11_device_t16_logic_s7.json",
+  "raw_archive": null,
+  "wp02_cell_meta": {
+    "package": "WP02",
+    "image": "T16",
+    "p": 8,
+    "family": "logic",
+    "n_trits": 16384,
+    "depth_words": 2048,
+    "addr_w": 11,
+    "layout": "S0_OP",
+    "rowmajor_logical_digest": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+    "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
+    "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
+    "source_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/gen",
+    "init_p_leaves": 512,
+    "init_s_leaves": 512,
+    "manifest": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/gen/synthesis_manifest.json",
+    "primitive_audit": "readmemh + (* rom_style = logic *) or case ROM (no coefficient LUT primitives)"
+  },
+  "candidate_label": "pre-acceptance candidate",
+  "receipt_sha256": "58bfe3e3c15cf49d555a1fc3fb780cf0e43c67632c7162afe74b6b031cbc374f",
+  "finished_at_utc": "2026-12-31T18:22:27Z"
 }
