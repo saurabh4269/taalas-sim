@@ -1,0 +1,337 @@
+{
+  "label": "simulated",
+  "generated_at": "2026-12-31T16:52:06Z",
+  "image_id": "T16",
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "method": "Verilator on ooc_verilator_defines/sources closure per family (same generated files as Yosys OOC scripts)",
+  "quick_mode": true,
+  "p_values": [
+    8
+  ],
+  "families": [
+    "init_p",
+    "init_s",
+    "logic_inferred",
+    "dist",
+    "bram"
+  ],
+  "rows": [
+    {
+      "family": "init_p",
+      "p": 8,
+      "style_index": 0,
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_USE_GEN_LUT",
+        "-DWEIGHT_STORAGE_YOSYS_PRIM",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=0",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "source_closure_hashes": "see receipt ooc_verilator_sources",
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 32734
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 256
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH metric=exhaustive pass=0 errors=32734 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=256 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=0 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:295: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:295: Verilog $stop",
+        "Aborting..."
+      ]
+    },
+    {
+      "family": "init_s",
+      "p": 8,
+      "style_index": 4,
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_YOSYS_PRIM",
+        "-DWEIGHT_STORAGE_USE_GEN_INIT_S",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=4",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "source_closure_hashes": "see receipt ooc_verilator_sources",
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 32734
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 256
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH metric=exhaustive pass=0 errors=32734 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=256 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=4 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:295: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:295: Verilog $stop",
+        "Aborting..."
+      ]
+    },
+    {
+      "family": "logic_inferred",
+      "p": 8,
+      "style_index": 5,
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_USE_GEN_LOGIC",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=5",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "source_closure_hashes": "see receipt ooc_verilator_sources",
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 32734
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 256
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH metric=exhaustive pass=0 errors=32734 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=256 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=5 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:295: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:295: Verilog $stop",
+        "Aborting..."
+      ]
+    },
+    {
+      "family": "dist",
+      "p": 8,
+      "style_index": 1,
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_USE_WORD_HEX",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=1",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "source_closure_hashes": "see receipt ooc_verilator_sources",
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 28640
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 231
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH metric=exhaustive pass=0 errors=28640 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=231 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=1 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:295: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:295: Verilog $stop",
+        "Aborting..."
+      ]
+    },
+    {
+      "family": "bram",
+      "p": 8,
+      "style_index": 2,
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_USE_WORD_HEX",
+        "-DWEIGHT_STORAGE_FORCE_BLOCK_RAM",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=2",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "source_closure_hashes": "see receipt ooc_verilator_sources",
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 28640
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 231
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH metric=exhaustive pass=0 errors=28640 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=231 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=2 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:295: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:295: Verilog $stop",
+        "Aborting..."
+      ]
+    }
+  ],
+  "latency_by_family_p": {
+    "init_p_P8": 6,
+    "init_s_P8": 6,
+    "logic_inferred_P8": 6,
+    "dist_P8": 6,
+    "bram_P8": 6
+  },
+  "latency_handshake_matched": true,
+  "functional_all_pass": false,
+  "address_coverage": {
+    "label": "derived_from_RTL",
+    "image": "T16",
+    "n_trits": 16384,
+    "legal_bases_P8": 16377,
+    "ooc_probe_base_span_claim": {
+      "max_unique_bases_unverified": 2048,
+      "note": "fpga/p_storage/emit.py req_addr<={req_addr[9:0],stim}"
+    },
+    "init_p_addr_trunc_bits": 11,
+    "init_p_bases_above_truncation": 14329,
+    "bram_lutram_word_align": "base_addr/P in WEIGHT_STORAGE_YOSYS_OOC aligned readers",
+    "init_logic_trit_linear": "two-word read + shift wrapper (generated)"
+  },
+  "interface_mismatch_notes": [
+    "WEIGHT_STORAGE_YOSYS_OOC: BRAM/DIST use aligned packed-word readers (base/P).",
+    "INIT-P/INIT-S/LOGIC use generated two-word trit-linear wrappers (extra reg stage).",
+    "weight_storage_lut_p truncates base_addr to [10:0] under USE_GEN_LUT (INIT-P).",
+    "E04/T16 consumer sims omit OOC defines and generated INIT/LOGIC netlists.",
+    "OOC synthesis probe does not walk full T16 base range (11-bit shift register)."
+  ],
+  "postsynth_sim": {
+    "label": "simulated",
+    "status": "skipped",
+    "reason": "post-synthesis Verilator sim not wired in v1 driver (RTL pre-synth only)"
+  },
+  "verdict": {
+    "functionally_matched_storage_families": false,
+    "structural_ooc_path_mismatch": true,
+    "latency_matched": true,
+    "address_coverage_gap": true,
+    "rationale": "NO: OOC BRAM/LUTRAM use aligned word readers while INIT/LOGIC use two-word trit-linear wrappers; INIT-P truncates addresses; the OOC probe cannot sweep full T16 depth. Sim results below are per-family exact-path correctness, not proof of a matched benchmark.",
+    "partial_functional_pass": false
+  },
+  "receipts_affected": {
+    "label": "simulated_diagnosis",
+    "cohorts": [
+      "t16_clean_v1",
+      "t32_clean_v1",
+      "pr16_prospective_v1",
+      "pilot7_clean_v1"
+    ],
+    "claim_at_risk": "matched_streaming_storage_benchmark",
+    "all_weight_bearing_families": [
+      "init_p",
+      "init_s",
+      "logic_inferred",
+      "dist",
+      "bram"
+    ],
+    "if_functional_fail": "invalid functional equivalence for listed cohort receipts using OOC paths",
+    "if_coverage_gap": "EDA receipts may not exercise full image depth / mis-compare aligned vs trit-linear",
+    "functional_pass_observed": false,
+    "coverage_gap_observed": true
+  }
+}
