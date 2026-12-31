@@ -32,6 +32,7 @@ def aggregate_seed_fmax_for_cohort(
     compare_family_gap: bool = True,
 ) -> dict[str, Any]:
     """Per (P, family): mean/min/max fmax across implementation seeds."""
+    allowed_seeds = set(REPLICATION_SEEDS) if cohort == "pilot7_clean_v1" else None
     buckets: dict[tuple[int, str], list[tuple[int, float]]] = defaultdict(list)
     for rec in receipts:
         p = int(rec.get("read_parallelism_p") or 0)
@@ -39,6 +40,8 @@ def aggregate_seed_fmax_for_cohort(
             continue
         style = str(rec.get("storage_style") or "").lower()
         seed = int((rec.get("seed") or {}).get("implementation") or 0)
+        if allowed_seeds is not None and seed not in allowed_seeds:
+            continue
         buckets[(p, style)].append((seed, _fmax_mhz(rec)))
 
     rows: list[dict[str, Any]] = []
@@ -193,19 +196,51 @@ def render_seed_variance_figure(
     plt.close(fig)
 
 
+def aggregate_seed_fmax_ten_seed(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """PILOT7 P8 BRAM etc. over full ADR-097 seed set (secondary to 7/13/29 panel)."""
+    from eval.track_c.seed_replication_report import ALL_SEEDS
+
+    return aggregate_seed_fmax_for_cohort(
+        receipts,
+        cohort="pilot7_clean_v1_ten_seed",
+        replication_ps=REPLICATION_PS,
+        compare_family_gap=False,
+    )
+
+
 def write_seed_variance_outputs(
     receipts: Sequence[dict[str, Any]],
     *,
     out_dir: Path,
 ) -> dict[str, Path]:
     summary = aggregate_seed_fmax(receipts)
+    summary["implementation_seeds_note"] = "Means/min/max/swing use seeds 7/13/29 only (Figure 3 panel)."
+    summary["pilot7_p8_bram_median_mhz_three_seed"] = None
+    for row in summary.get("rows") or []:
+        if row.get("read_parallelism_p") == 8 and row.get("storage_style") == "bram":
+            vals = [
+                _fmax_mhz(rec)
+                for rec in receipts
+                if int(rec.get("read_parallelism_p") or 0) == 8
+                and str(rec.get("storage_style") or "").lower() == "bram"
+                and int((rec.get("seed") or {}).get("implementation") or 0) in set(REPLICATION_SEEDS)
+            ]
+            summary["pilot7_p8_bram_median_mhz_three_seed"] = (
+                round(statistics.median(vals), 2) if vals else row.get("fmax_mhz_mean")
+            )
+    ten_seed = aggregate_seed_fmax_ten_seed(receipts)
+    for row in ten_seed.get("rows") or []:
+        if row.get("read_parallelism_p") == 8 and row.get("storage_style") == "bram":
+            summary["pilot7_p8_bram_mean_mhz_ten_seed"] = row.get("fmax_mhz_mean")
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = {
         "json": out_dir / "seed_variance_pilot7_clean_v1.json",
         "tex": out_dir / "table_seed_variance.tex",
         "figure": out_dir / "figures" / "track_c_seed_fmax_variance.png",
     }
-    paths["json"].write_text(json.dumps(summary, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(paths["json"], summary)
     paths["tex"].write_text(seed_variance_tex(summary))
     render_seed_variance_figure(summary, paths["figure"], panel_ps=REPLICATION_PS)
     return paths
@@ -223,7 +258,9 @@ def write_t2_seed_variance_outputs(
         "tex": out_dir / "table_seed_variance_t2.tex",
         "figure": out_dir / "figures" / "track_c_t2_seed_fmax_variance.png",
     }
-    paths["json"].write_text(json.dumps(summary, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(paths["json"], summary)
     paths["tex"].write_text(seed_variance_tex(summary))
     render_seed_variance_figure(summary, paths["figure"], panel_ps=T2_REPLICATION_PS)
     return paths

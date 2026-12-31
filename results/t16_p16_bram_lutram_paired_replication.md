@@ -15,6 +15,7 @@
 | 23 | 201.49 | 184.33 | +17.16 |
 | 29 | 224.11 | 187.16 | +36.95 |
 
+Median BRAM $f_{\max}$: **207.885** MHz; median LUTRAM: **181.0** MHz (measured_eda, nextpnr-timed).
 Median Δ (BRAM−LUTRAM): **31.22 MHz** (bootstrap 95% CI [15.46, 47.86] MHz).
-Wilcoxon signed-rank (two-sided): W=55.0, p=0.001953.
+Wilcoxon signed-rank (two-sided): W=55.0, p=0.001953 (wilcoxon_signed_rank_exact).
 

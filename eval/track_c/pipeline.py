@@ -20,7 +20,19 @@ from eval.track_c.analysis import (
     load_t16_calibration_fit_rows,
     load_t16_size_holdout_pool,
     load_t2_clean_replication,
+    load_t2_seed7_mapper_census_pool,
     load_t32_all_sealed_receipts,
+)
+from eval.track_c.evaluation_membership import load_membership_docs, write_evaluation_membership
+from eval.track_c.paired_family_replication import build_paired_report, markdown_report as pilot7_paired_md
+from eval.track_c.paired_family_replication_report import (
+    build_t16_p16_report,
+    markdown_summary as t16_paired_md,
+)
+from eval.track_c.population_manifest import (
+    assert_loo_train_t2_test_t16_invariants,
+    assert_manifest_invariants,
+    write_population_manifest,
 )
 from eval.track_c.sealed_cohorts import (
     COMMITTED_T32_FREEZE,
@@ -78,11 +90,17 @@ def run_all(
     results_dir = results_dir or (ROOT / "results")
     out_dir = out_dir or DEFAULT_OUT
     out_dir.mkdir(parents=True, exist_ok=True)
-    cal = load_multi_image_calibration_pool(results_dir)
+    membership_path = write_evaluation_membership(
+        results_dir=results_dir, out_path=out_dir / "evaluation_membership.json"
+    )
+    cal = load_membership_docs(
+        "multi_image_calibration", results_dir, manifest_path=membership_path
+    )
     cal_balanced = load_balanced_multi_image_calibration_pool(results_dir)
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
+    mapper_census = load_t2_seed7_mapper_census_pool(results_dir)
     free_diag = load_free_diagnostic_receipts(results_dir)
     pilot7_rep = load_pilot7_clean_replication(results_dir)
     t2_rep = load_t2_clean_replication(results_dir)
@@ -120,15 +138,44 @@ def run_all(
         else:
             model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
 
+    t16_hold_all = load_t16_size_holdout_pool(results_dir)
+    t16_loo_test = load_membership_docs(
+        "loo_train_t2_test_t16", results_dir, manifest_path=membership_path
+    )
+    t16_hold_s7 = load_membership_docs(
+        "t16_diagnostic_seed7", results_dir, manifest_path=membership_path
+    )
     loo_doc = leave_one_image_size_cv(
         t2_calibration=cal_t2_only,
         t16_calibration=load_t16_calibration_fit_rows(results_dir),
-        t16_blind=load_t16_size_holdout_pool(results_dir),
+        t16_blind=t16_loo_test,
+        t16_blind_all_seeds=t16_hold_all,
     )
-    (out_dir / "loo_image_size_cv.json").write_text(json.dumps(loo_doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
 
-    policy_pool = policy or cal
-    regime_doc = crossover_regime_table(policy_pool) if policy_pool else None
+    write_generated_json(out_dir / "loo_image_size_cv.json", loo_doc)
+    if (loo_doc.get("folds") or {}).get("train_t2_test_t16"):
+        assert_loo_train_t2_test_t16_invariants(loo_doc)
+
+    pop_manifest_path = write_population_manifest(results_dir, out_dir / "population_manifest.json")
+    if len(cal) >= 64:
+        assert_manifest_invariants(json.loads(pop_manifest_path.read_text()))
+
+    from eval.track_c.size_descriptor_sensitivity import write_size_descriptor_sensitivity
+    from eval.track_c.tournament_accounting import write_tournament_holdout_accounting
+
+    size_desc_path = write_size_descriptor_sensitivity(out_dir=out_dir)
+    write_tournament_holdout_accounting(out_dir=out_dir)
+
+    policy_mapper_s7 = mapper_census or load_membership_docs(
+        "t2_mapper_policy_seed7", results_dir, manifest_path=membership_path
+    )
+    policy_pool = policy_mapper_s7 or policy or cal
+    regime_doc = (
+        crossover_regime_table(policy_mapper_s7, image_id="T2", implementation_seed=7)
+        if policy_mapper_s7
+        else None
+    )
     mech_paths: dict[str, Path] = {}
     if cal:
         mech_paths.update(write_mechanism_bundle(cal, out_dir=out_dir, cohort="t2_clean_v1"))
@@ -139,19 +186,27 @@ def run_all(
 
     cost_decomp_doc: dict[str, Any] | None = None
     cost_paths: dict[str, Path] = {}
-    decomp_pool = policy_pool or cal
+    from eval.track_c.near_crossover import BASELINE_SEEDS as _BASELINE_SEEDS
+
+    decomp_pool = policy_mapper_s7 or policy_pool or cal
+    pilot7_three_seed = [
+        r
+        for r in (pilot7_rep or [])
+        if int((r.get("seed") or {}).get("implementation") or 0) in set(_BASELINE_SEEDS)
+    ]
     if decomp_pool and free_diag:
         cost_paths = write_cost_decomposition_bundle(
             decomp_pool,
             free_diag,
             out_dir=out_dir,
-            cohort="policy_pool",
+            cohort="t2_seed7_policy",
+            margin_receipts=pilot7_three_seed or None,
         )
         cost_decomp_doc = json.loads(cost_paths["cost_decomposition_json"].read_text())
 
     table_paths = write_tables(
         calibration_receipts=cal,
-        policy_receipts=policy_pool,
+        policy_receipts=policy_mapper_s7,
         blind_report=blind_report,
         blind_compare=blind_compare,
         feature_selection=feature_selection,
@@ -181,15 +236,30 @@ def run_all(
     )
     geometry_paths = write_geometry_bundle(out_dir)
 
-    t16_hold = load_t16_size_holdout_pool(results_dir)
-    t16_blind_report: dict[str, Any] | None = None
-    if fit_doc.get("model") and t16_hold:
+    t16_loo_blind_report: dict[str, Any] | None = None
+    t16_mixed_blind_report: dict[str, Any] | None = None
+    loo_fold = (loo_doc.get("folds") or {}).get("train_t2_test_t16")
+    if loo_fold and t16_loo_test:
+        t16_loo_blind_report = {
+            "label": "projected",
+            "blind_cohort": "loo_train_t2_test_t16",
+            "n_train": loo_fold.get("n_train"),
+            "n_test": loo_fold.get("n_test"),
+            "by_storage_family": loo_fold.get("by_storage_family"),
+            "pooled_holdout_mae": loo_fold.get("overall"),
+            "evidence_label": (
+                "observed=measured_eda nextpnr-timed; predicted=T2-only ridge LOO (projected)"
+            ),
+        }
+    if fit_doc.get("model") and t16_hold_all:
         model = TrackCPredictiveModel.from_dict(fit_doc["model"])
-        t16_blind_report = evaluate_blind(
-            model, t16_hold, blind_cohort="t16_clean_v1_holdout_size"
+        t16_mixed_blind_report = evaluate_blind(
+            model, t16_hold_all, blind_cohort="t16_mixed_model_diagnostic"
         )
-        t16_blind_report["evidence_label"] = (
-            "observed=measured_eda nextpnr-timed; predicted=T2 ridge (projected)"
+        t16_mixed_blind_report["evidence_label"] = (
+            "secondary diagnostic: all implementation seeds on t16 holdout_size (43 rows when "
+            "fully swept); observed=measured_eda; predicted=multi-image production ridge "
+            "(15 T16 cal-width rows overlapped training; not a T2-only transfer claim)"
         )
 
     balanced_sensitivity: dict[str, Any] | None = None
@@ -225,13 +295,9 @@ def run_all(
             "scored_count": bal_t32.get("scored_count"),
             "evidence_label": bal_t32.get("evidence_label"),
         }
-        (out_dir / "balanced_model_sensitivity.json").write_text(
-            json.dumps(balanced_sensitivity, indent=2) + "\n"
-        )
+        write_generated_json(out_dir / "balanced_model_sensitivity.json", balanced_sensitivity)
     elif balanced_sensitivity:
-        (out_dir / "balanced_model_sensitivity.json").write_text(
-            json.dumps(balanced_sensitivity, indent=2) + "\n"
-        )
+        write_generated_json(out_dir / "balanced_model_sensitivity.json", balanced_sensitivity)
 
     if t32_sealed_all:
         t32_freeze_doc, _frozen = load_committed_t32_freeze()
@@ -263,10 +329,18 @@ def run_all(
     except SystemExit:
         seed10_report = None
 
+    paired_t16 = build_t16_p16_report()
+    paired_t16_path = out_dir / "t16_p16_paired_replication.json"
+    write_generated_json(paired_t16_path, paired_t16)
+    (out_dir / "t16_p16_paired_replication.md").write_text(t16_paired_md(paired_t16))
+    pilot7_paired = build_paired_report()
+    write_generated_json(out_dir / "pilot7_p8_paired_replication.json", pilot7_paired)
+
     supplemental_paths = write_supplemental_tables(
         out_dir=out_dir,
-        t16_holdout_receipts=t16_hold or None,
-        t16_blind_report=t16_blind_report,
+        t16_holdout_receipts=t16_hold_s7 or None,
+        t16_blind_report=t16_loo_blind_report,
+        t16_mixed_blind_report=t16_mixed_blind_report,
         t32_blind_report=t32_blind_report,
         seed10_report=seed10_report,
     )
@@ -275,15 +349,9 @@ def run_all(
     matched_paths: dict[str, Path] = {}
     pareto_doc: dict[str, Any] | None = None
     matched_doc: dict[str, Any] | None = None
-    timing_pool: list[dict[str, Any]] = []
-    seen_paths: set[str] = set()
-    for batch in (policy_pool, t2_rep, t16_hold):
-        for rec in batch or []:
-            key = str(rec.get("_path") or rec.get("configuration_id"))
-            if key in seen_paths:
-                continue
-            seen_paths.add(key)
-            timing_pool.append(rec)
+    timing_pool = load_membership_docs(
+        "timing_pareto_seed7", results_dir, manifest_path=membership_path
+    )
     if timing_pool:
         pareto_paths = write_pareto_bundle(timing_pool, out_dir=out_dir)
         pareto_doc = json.loads(pareto_paths["pareto_json"].read_text())
@@ -308,11 +376,11 @@ def run_all(
         policy_pool,
         out_dir=fig_out,
         regime_doc=regime_doc,
-        t16_holdout=t16_hold,
+        t16_holdout=t16_hold_s7,
         t32_sealed=t32_sealed_all,
         pilot7_replication=pilot7_rep,
         blind_report=blind_report,
-        t16_blind_report=t16_blind_report,
+        t16_blind_report=t16_loo_blind_report,
         t32_blind_report=t32_blind_report,
     ) + fig_paths
 
@@ -329,7 +397,11 @@ def run_all(
         "model_id": MODEL_ID_SELECTED if blind_compare else MODEL_ID,
         "feature_selection": feature_selection,
         "blind_model_compare": blind_compare,
+        "evaluation_membership": _rel(membership_path),
         "loo_image_size_cv": loo_doc,
+        "t16_loo_blind": t16_loo_blind_report,
+        "t16_mixed_model_diagnostic": t16_mixed_blind_report,
+        "paired_replication_t16_p16": paired_t16.get("fmax_mhz_summary"),
         "balanced_calibration_count": len(cal_balanced),
         "balanced_model_sensitivity": balanced_sensitivity,
         "blind_holdout_count": len(blind),
@@ -340,9 +412,14 @@ def run_all(
         "seed_variance": json.loads(seed_paths["json"].read_text()),
         "t2_seed_variance": json.loads(t2_seed_paths["json"].read_text()),
         "crossover_regime": regime_doc,
+        "population_manifest": _rel(pop_manifest_path),
         "tournament": {
             "status": tournament_report.get("status"),
-            "independent_workload_count": tournament_report.get("independent_workload_count"),
+            "workload_group_count": tournament_report.get("workload_group_count"),
+            "fit_disjoint_workload_group_count": tournament_report.get(
+                "fit_disjoint_workload_group_count"
+            ),
+            "independent_workload_count": tournament_report.get("workload_group_count"),
             "scenario_ids": tournament_report.get("scenario_ids"),
             "mapper_beats_strongest_heuristic": tournament_report.get(
                 "mapper_beats_strongest_heuristic"
@@ -350,8 +427,10 @@ def run_all(
             "policy_summary": tournament_report.get("policy_summary"),
             "scenarios": tournament_report.get("scenarios"),
         },
-        "t16_holdout_size_count": len(t16_hold),
-        "t16_blind_by_family": (t16_blind_report or {}).get("by_storage_family"),
+        "t16_holdout_loo_count": len(t16_loo_test),
+        "t16_holdout_all_seeds_count": len(t16_hold_all),
+        "t16_blind_loo_by_family": (t16_loo_blind_report or {}).get("by_storage_family"),
+        "t16_mixed_model_by_family": (t16_mixed_blind_report or {}).get("by_storage_family"),
         "t32_holdout_size_count": len(t32_sealed_all),
         "t32_blind": {
             "scored_count": (t32_blind_report or {}).get("scored_count"),
@@ -375,7 +454,7 @@ def run_all(
     write_func_equiv_bundle(out_dir)
 
     manifest_path = out_dir / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    write_generated_json(manifest_path, manifest)
     return manifest
 
 

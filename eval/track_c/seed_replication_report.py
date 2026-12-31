@@ -181,6 +181,18 @@ def build_report(corners: Sequence[Corner], seeds: Sequence[int] = ALL_SEEDS) ->
             if any(c.attempt == attempt and c.read_parallelism_p == p for c in corners):
                 stability.append(winner_stability(attempt, p, seeds))
             feasibility.append(conservative_feasibility_bound(attempt, p, seeds))
+    seen_stab = {(s["attempt"], s["read_parallelism_p"]) for s in stability}
+    for p in (16, 32):
+        key = ("t2_clean_v1", p)
+        if key in seen_stab:
+            stability = [
+                winner_stability("t2_clean_v1", p, BASELINE_SEEDS)
+                if (s["attempt"], s["read_parallelism_p"]) == key
+                else s
+                for s in stability
+            ]
+        else:
+            stability.append(winner_stability("t2_clean_v1", p, BASELINE_SEEDS))
     return {
         "schema": "seed_replication_report/1",
         "label": "measured_eda",
@@ -211,9 +223,14 @@ def markdown_table(report: dict[str, Any]) -> str:
     for stab in report.get("winner_stability") or []:
         fr = ", ".join(f"{k} {v:.0%}" for k, v in stab["winner_fraction"].items())
         n_seed = len(stab.get("seeds_used") or [])
+        seed_note = (
+            "3 baseline seeds 7/13/29"
+            if stab.get("attempt") == "t2_clean_v1" and stab.get("read_parallelism_p") in (16, 32)
+            else f"{n_seed} seeds with all five families"
+        )
         lines.append(
             f"- `{stab['attempt']}` P={stab['read_parallelism_p']} "
-            f"(n={n_seed} seeds with all five families): {fr}"
+            f"({seed_note}): {fr}"
         )
     return "\n".join(lines) + "\n"
 

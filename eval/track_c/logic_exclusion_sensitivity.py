@@ -69,10 +69,15 @@ def _fmax_ranking_sensitivity(
     changes: list[dict[str, Any]] = []
     summary: dict[str, Any] = {"T2": {}, "T16": {}}
     for image_id, pool in (("T2", t2), ("T16", t16)):
-        full_m = aggregate_measured_by_family(pool, matched_seeds_only=image_id == "T2")
+        full_m = aggregate_measured_by_family(
+            pool,
+            matched_seeds_sensitivity=(image_id == "T2"),
+            primary_implementation_seed=7 if image_id != "T2" else None,
+        )
         nl_m = aggregate_measured_by_family(
             [r for r in pool if not _is_logic(r)],
-            matched_seeds_only=image_id == "T2",
+            matched_seeds_sensitivity=(image_id == "T2"),
+            primary_implementation_seed=7 if image_id != "T2" else None,
         )
         ps = sorted({int(r.get("read_parallelism_p") or 0) for r in pool})
         bram_wins_all = 0
@@ -278,10 +283,12 @@ def write_logic_exclusion_bundle(out_dir: Path | None = None) -> Path:
     out_dir = out_dir or (ROOT / "paper" / "track_c" / "generated")
     out_dir.mkdir(parents=True, exist_ok=True)
     report = build_logic_exclusion_report()
+    from eval.track_c.repo_paths import write_generated_json
+
     path = out_dir / "logic_exclusion_sensitivity.json"
-    path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    write_generated_json(path, report)
     results_copy = ROOT / "results" / "logic_exclusion_sensitivity.json"
-    results_copy.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    write_generated_json(results_copy, report)
     _write_tex_table(report, out_dir / "table_logic_exclusion_sensitivity.tex")
     return path
 

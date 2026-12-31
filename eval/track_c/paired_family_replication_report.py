@@ -63,62 +63,15 @@ def _input_fingerprint(doc: dict[str, Any]) -> str:
 
 
 def _wilcoxon_signed_rank(diffs: Sequence[float]) -> dict[str, float | int | None]:
-    """Exact two-sided Wilcoxon for n<=20 without scipy."""
-    n = len(diffs)
-    nonzero = [(i, d) for i, d in enumerate(diffs) if d != 0.0]
-    if not nonzero:
-        return {"n_nonzero": 0, "w_statistic": 0.0, "p_value_two_sided": 1.0}
-    ranked: list[tuple[float, int]] = []
-    abs_vals = sorted({abs(d) for _, d in nonzero})
-    # average ranks for ties
-    tie_rank: dict[float, float] = {}
-    r = 1.0
-    i = 0
-    while i < len(abs_vals):
-        j = i
-        while j < len(abs_vals) and abs_vals[j] == abs_vals[i]:
-            j += 1
-        avg = sum(range(int(r), int(r) + (j - i))) / (j - i)
-        for k in range(i, j):
-            tie_rank[abs_vals[k]] = avg
-        r += j - i
-        i = j
-    w_pos = 0.0
-    for _, d in nonzero:
-        rank = tie_rank[abs(d)]
-        if d > 0:
-            w_pos += rank
-    w = w_pos
-    nnz = len(nonzero)
-    # enumerate distribution for small n (max 10 pairs -> 20 is still ok with DP)
-    from itertools import product
+    from eval.track_c.wilcoxon_exact import wilcoxon_signed_rank_two_sided
 
-    if nnz > 15:
-        # normal approximation
-        mu = nnz * (nnz + 1) / 4
-        sigma2 = nnz * (nnz + 1) * (2 * nnz + 1) / 24
-        z = (w - mu) / (sigma2**0.5 or 1.0)
-        # two-sided normal
-        import math
-
-        p = 2 * (1 - 0.5 * (1 + math.erf(abs(z) / 2**0.5)))
-        return {"n_nonzero": nnz, "w_statistic": round(w, 4), "p_value_two_sided": round(p, 6)}
-
-    counts: dict[float, float] = {}
-    for signs in product((-1, 1), repeat=nnz):
-        wp = 0.0
-        for sign, (_, d) in zip(signs, nonzero, strict=True):
-            rank = tie_rank[abs(d)]
-            if d > 0:
-                wp += rank if sign > 0 else 0.0
-            else:
-                wp += rank if sign < 0 else 0.0
-        counts[wp] = counts.get(wp, 0.0) + 1.0 / (2**nnz)
-    total = sum(counts.values()) or 1.0
-    tail = sum(p for wp, p in counts.items() if wp <= w) / total
-    upper = sum(p for wp, p in counts.items() if wp >= w) / total
-    p_two = min(1.0, 2.0 * min(tail, upper))
-    return {"n_nonzero": nnz, "w_statistic": round(w, 4), "p_value_two_sided": round(p_two, 6)}
+    w = wilcoxon_signed_rank_two_sided(diffs)
+    return {
+        "n_nonzero": w["n_nonzero"],
+        "w_statistic": w["statistic_w_plus"],
+        "p_value_two_sided": w["p_value_two_sided"],
+        "method": w["method"],
+    }
 
 
 def _bootstrap_median_ci(
@@ -173,6 +126,8 @@ def build_t16_p16_report(seeds: Sequence[int] = ALL_SEEDS) -> dict[str, Any]:
             }
         )
     diffs = [row["delta_bram_minus_lutram_mhz"] for row in per_seed]
+    bram_fmax = [row["bram_fmax_mhz"] for row in per_seed]
+    lut_fmax = [row["lutram_fmax_mhz"] for row in per_seed]
     wilcox = _wilcoxon_signed_rank(diffs)
     boot = _bootstrap_median_ci(diffs)
     resource_deltas: list[dict[str, Any]] = []
@@ -209,6 +164,11 @@ def build_t16_p16_report(seeds: Sequence[int] = ALL_SEEDS) -> dict[str, Any]:
         "seeds_missing": missing,
         "per_seed": per_seed,
         "n_paired": len(per_seed),
+        "fmax_mhz_summary": {
+            "bram_median": round(statistics.median(bram_fmax), 3) if bram_fmax else None,
+            "lutram_median": round(statistics.median(lut_fmax), 3) if lut_fmax else None,
+            "label": "nextpnr_timed",
+        },
         "delta_bram_minus_lutram_mhz": {
             "per_seed": diffs,
             "median": boot["median_mhz"],
@@ -261,12 +221,16 @@ def markdown_summary(report: dict[str, Any]) -> str:
     d = report["delta_bram_minus_lutram_mhz"]
     w = report["wilcoxon_signed_rank"]
     b = report["bootstrap_median_ci"]
+    fs = report.get("fmax_mhz_summary") or {}
     lines.extend(
         [
             "",
+            f"Median BRAM $f_{{\\max}}$: **{fs.get('bram_median', '—')}** MHz; "
+            f"median LUTRAM: **{fs.get('lutram_median', '—')}** MHz (measured_eda, nextpnr-timed).",
             f"Median Δ (BRAM−LUTRAM): **{d['median']:.2f} MHz** "
             f"(bootstrap 95% CI [{b['ci_low_mhz']:.2f}, {b['ci_high_mhz']:.2f}] MHz).",
-            f"Wilcoxon signed-rank (two-sided): W={w['w_statistic']}, p={w['p_value_two_sided']}.",
+            f"Wilcoxon signed-rank (two-sided): W={w['w_statistic']}, p={w['p_value_two_sided']} "
+            f"({w.get('method', 'wilcoxon')}).",
             "",
         ]
     )

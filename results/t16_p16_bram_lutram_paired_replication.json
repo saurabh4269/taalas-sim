@@ -249,6 +249,11 @@
     }
   ],
   "n_paired": 10,
+  "fmax_mhz_summary": {
+    "bram_median": 207.885,
+    "lutram_median": 181.0,
+    "label": "nextpnr_timed"
+  },
   "delta_bram_minus_lutram_mhz": {
     "per_seed": [
       8.95,
@@ -270,7 +275,8 @@
   "wilcoxon_signed_rank": {
     "n_nonzero": 10,
     "w_statistic": 55.0,
-    "p_value_two_sided": 0.001953
+    "p_value_two_sided": 0.001953,
+    "method": "wilcoxon_signed_rank_exact"
   },
   "bootstrap_median_ci": {
     "median_mhz": 31.22,
@@ -409,27 +415,5 @@
         "distributed_ram_cells": 176
       }
     }
-  ],
-  "seed7_main_verification": {
-    "seed": 7,
-    "styles": {
-      "bram": {
-        "present": true,
-        "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
-        "configuration_sha256": "40bdd7bb60b566bff5c7c5c74fac374f370aea1740d26d3fc504352adfcc6b24",
-        "image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
-        "input_fingerprint": "d45854e2ca8d807caa4e36475fb47db92d8ba39c65f5a267aef50e4dcd93a705",
-        "routed_fmax_mhz": 198.29
-      },
-      "dist": {
-        "present": true,
-        "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
-        "configuration_sha256": "d9e20645e47519b72204db3601424de1cf6700fe26287c68323cd222d83a5a5f",
-        "image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
-        "input_fingerprint": "e50be387b8de5306fdff52101ae58acfbe79be9af7b2efcd42b41de991b67046",
-        "routed_fmax_mhz": 192.72
-      }
-    },
-    "logical_trits_consistent": true
-  }
+  ]
 }

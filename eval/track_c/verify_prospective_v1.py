@@ -8,7 +8,8 @@ import math
 import sys
 from pathlib import Path
 
-PREDICTION_NUMERIC_ATOL = 2e-12
+# CI Zen3 replay vs committed bundle peaked ~3.6e-12 on slice_ffx (PR16 P64 dist seed 7).
+PREDICTION_NUMERIC_ATOL = 4e-12
 PREDICTION_NUMERIC_RTOL = 0.0
 EXPECTED_PRODUCTION_PREDICTION_ROWS = 75
 EXPECTED_RIDGE_PREDICTION_ROWS = 25

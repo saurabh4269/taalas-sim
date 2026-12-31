@@ -131,42 +131,9 @@ def paired_rows(
 
 
 def _wilcoxon_signed_rank(diffs: Sequence[float]) -> dict[str, Any]:
-    nonzero = [(i, d) for i, d in enumerate(diffs) if d != 0]
-    n = len(nonzero)
-    if n < 1:
-        return {"n": 0, "statistic_w_plus": 0.0, "p_value_two_sided": 1.0, "method": "wilcoxon_signed_rank"}
-    ranked: list[tuple[float, int]] = []
-    abs_vals = sorted({abs(d) for _, d in nonzero})
-    tie_groups: dict[float, list[int]] = {}
-    for idx, d in nonzero:
-        tie_groups.setdefault(abs(d), []).append(idx)
-    rank_map: dict[int, float] = {}
-    r = 1.0
-    for av in abs_vals:
-        idxs = tie_groups[av]
-        avg_rank = r + (len(idxs) - 1) / 2.0
-        for idx in idxs:
-            rank_map[idx] = avg_rank
-        r += len(idxs)
-    w_plus = 0.0
-    for idx, d in nonzero:
-        rk = rank_map[idx]
-        if d > 0:
-            w_plus += rk
-    # Normal approximation for n >= 10
-    mu = n * (n + 1) / 4.0
-    sigma = math.sqrt(n * (n + 1) * (2 * n + 1) / 24.0)
-    if sigma == 0:
-        p_two = 1.0
-    else:
-        z = (w_plus - mu) / sigma
-        p_two = 2.0 * (1.0 - 0.5 * (1.0 + math.erf(abs(z) / math.sqrt(2.0))))
-    return {
-        "n_nonzero": n,
-        "statistic_w_plus": round(w_plus, 4),
-        "p_value_two_sided": round(min(1.0, max(0.0, p_two)), 6),
-        "method": "wilcoxon_signed_rank_normal_approx",
-    }
+    from eval.track_c.wilcoxon_exact import wilcoxon_signed_rank_two_sided
+
+    return wilcoxon_signed_rank_two_sided(diffs)
 
 
 def _bootstrap_median_ci(diffs: Sequence[float], *, reps: int = 20000, alpha: float = 0.05) -> dict[str, Any]:

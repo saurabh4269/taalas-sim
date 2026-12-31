@@ -253,10 +253,23 @@ def crossover_winners_at_p(
     winner_style = policy.get("winner")
     mech = None
     if winner_style:
-        rec = next(
-            (r for r in receipts_at_p if str(r.get("storage_style")).lower() == winner_style),
-            None,
-        )
+        cands = [
+            c
+            for c in (policy.get("candidates") or [])
+            if c.get("storage_style") == winner_style
+        ]
+        winner_path = cands[0].get("receipt_path") if cands else None
+        rec = None
+        if winner_path:
+            rec = next(
+                (r for r in receipts_at_p if str(r.get("_path")) == str(winner_path)),
+                None,
+            )
+        if rec is None:
+            rec = next(
+                (r for r in receipts_at_p if str(r.get("storage_style")).lower() == winner_style),
+                None,
+            )
         if rec:
             mech = mechanism_row(rec)
     return {
@@ -274,9 +287,18 @@ def crossover_regime_table(
     receipts: Sequence[dict[str, Any]],
     *,
     fmax_mhz: float = 100.0,
+    image_id: str | None = None,
+    implementation_seed: int | None = None,
 ) -> dict[str, Any]:
+    pool = list(receipts)
+    if image_id is not None and implementation_seed is not None:
+        from eval.track_c.attribution import filter_receipts_for_image_seed
+
+        pool = filter_receipts_for_image_seed(
+            pool, image_id=image_id, seed=implementation_seed
+        )
     by_p: dict[int, list[dict[str, Any]]] = defaultdict(list)
-    for rec in receipts:
+    for rec in pool:
         by_p[int(rec.get("read_parallelism_p") or 0)].append(rec)
 
     scenarios: dict[str, list[dict[str, Any]]] = {}
@@ -504,15 +526,21 @@ def write_cost_decomposition_bundle(
     *,
     out_dir: Path,
     cohort: str,
+    margin_receipts: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     decomp = cost_decomposition_rows(receipts, free_receipts)
-    margins = winner_margin_table(receipts)
+    margins = winner_margin_table(margin_receipts if margin_receipts is not None else receipts)
     margin_agg = median_winner_margins_by_image_p(margins)
     stack = stack_chart_series(decomp)
     doc = {
         "label": "measured_eda",
         "cohort": cohort,
+        "winner_margin_seed_cohort": (
+            "pilot7_clean_v1 seeds 7/13/29"
+            if margin_receipts is not None and margin_receipts is not receipts
+            else cohort
+        ),
         "decomposition_rows": decomp,
         "winner_margins": margins,
         "winner_margin_by_image_p": margin_agg,
@@ -523,7 +551,9 @@ def write_cost_decomposition_bundle(
         ),
     }
     path = out_dir / f"cost_decomposition_{cohort}.json"
-    path.write_text(json.dumps(doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(path, doc)
     return {"cost_decomposition_json": path}
 
 
@@ -540,8 +570,10 @@ def write_mechanism_bundle(
         "rows_json": out_dir / f"mechanism_rows_{cohort}.json",
         "regime_json": out_dir / f"crossover_regime_{cohort}.json",
     }
-    paths["rows_json"].write_text(json.dumps(rows, indent=2) + "\n")
-    paths["regime_json"].write_text(json.dumps(regime, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(paths["rows_json"], rows)
+    write_generated_json(paths["regime_json"], regime)
     return paths
 
 

@@ -6,8 +6,8 @@
       "t16_glob": "results/p_storage_P{P}_{family}_s{seed}_t16_clean_v1.json",
       "pr16_glob": "sealed/prospective_v1/seed{seed}/p_storage_P{P}_{family}_s{seed}_pr16_prospective_v1.json"
     },
-    "pair_count": 29,
-    "missing_pair_count": 46,
+    "pair_count": 33,
+    "missing_pair_count": 42,
     "missing_pairs": [
       {
         "p": 4,
@@ -144,13 +144,6 @@
       },
       {
         "p": 64,
-        "storage_style": "init_s",
-        "seed": 13,
-        "t16_present": false,
-        "pr16_present": true
-      },
-      {
-        "p": 64,
         "storage_style": "logic_inferred",
         "seed": 13,
         "t16_present": false,
@@ -159,13 +152,6 @@
       {
         "p": 64,
         "storage_style": "dist",
-        "seed": 13,
-        "t16_present": false,
-        "pr16_present": true
-      },
-      {
-        "p": 64,
-        "storage_style": "bram",
         "seed": 13,
         "t16_present": false,
         "pr16_present": true
@@ -305,13 +291,6 @@
       },
       {
         "p": 64,
-        "storage_style": "init_s",
-        "seed": 29,
-        "t16_present": false,
-        "pr16_present": true
-      },
-      {
-        "p": 64,
         "storage_style": "logic_inferred",
         "seed": 29,
         "t16_present": false,
@@ -320,13 +299,6 @@
       {
         "p": 64,
         "storage_style": "dist",
-        "seed": 29,
-        "t16_present": false,
-        "pr16_present": true
-      },
-      {
-        "p": 64,
-        "storage_style": "bram",
         "seed": 29,
         "t16_present": false,
         "pr16_present": true
@@ -2258,6 +2230,148 @@
         "evidence_label": "measured_eda"
       },
       {
+        "read_parallelism_p": 64,
+        "storage_style": "init_s",
+        "implementation_seed": 13,
+        "coordinates_match_exactly": true,
+        "per_coordinate_match": {
+          "slice_lutx": true,
+          "slice_ffx": true,
+          "ramb36e1": true,
+          "ramb18e1": true,
+          "occupied_lut_positions": true,
+          "routed_fmax_mhz": true,
+          "routing_share_pct": true
+        },
+        "t16": {
+          "slice_lutx": 9542.0,
+          "slice_ffx": 8260.0,
+          "ramb36e1": 0.0,
+          "ramb18e1": 0.0,
+          "occupied_lut_positions": 8724,
+          "routed_fmax_mhz": 128.57,
+          "routing_share_pct": 80.72,
+          "label": "measured_eda"
+        },
+        "pr16": {
+          "slice_lutx": 9542.0,
+          "slice_ffx": 8260.0,
+          "ramb36e1": 0.0,
+          "ramb18e1": 0.0,
+          "occupied_lut_positions": 8724,
+          "routed_fmax_mhz": 128.57,
+          "routing_share_pct": 80.72,
+          "label": "measured_eda"
+        },
+        "t16_configuration_sha256": "87a7be6e319f79db0cf36a613aead6c9e353f5cb76a7a86893c92e98c8af8be2",
+        "pr16_configuration_sha256": "dd88198d34751d165caef82c675c4d7f50b0423cd292195370871ac048d62808",
+        "configuration_sha256_match": false,
+        "t16_logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+        "pr16_logical_trits_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+        "yosys_cells_match": true,
+        "yosys_cells_t16": {
+          "BUFG": 1,
+          "CARRY4": 2,
+          "FDRE": 523,
+          "IBUF": 3,
+          "INV": 2722,
+          "LUT2": 49,
+          "LUT3": 40,
+          "LUT4": 2201,
+          "LUT5": 133,
+          "LUT6": 4325,
+          "OBUF": 8
+        },
+        "yosys_cells_pr16": {
+          "BUFG": 1,
+          "CARRY4": 2,
+          "FDRE": 523,
+          "IBUF": 3,
+          "INV": 2722,
+          "LUT2": 49,
+          "LUT3": 40,
+          "LUT4": 2201,
+          "LUT5": 133,
+          "LUT6": 4325,
+          "OBUF": 8
+        },
+        "t16_synth_script_sha256": "c694872a9464ed2ea47ef50814564066ec6e18b2afb3cedf3dd04cd4c637d54c",
+        "pr16_synth_script_sha256": "cc6053a80f0d66f91fff2fd1a2d6a13eb113598866f7b7f74f9e40457619bd86",
+        "evidence_label": "measured_eda"
+      },
+      {
+        "read_parallelism_p": 64,
+        "storage_style": "bram",
+        "implementation_seed": 13,
+        "coordinates_match_exactly": true,
+        "per_coordinate_match": {
+          "slice_lutx": true,
+          "slice_ffx": true,
+          "ramb36e1": true,
+          "ramb18e1": true,
+          "occupied_lut_positions": true,
+          "routed_fmax_mhz": true,
+          "routing_share_pct": true
+        },
+        "t16": {
+          "slice_lutx": 7656.0,
+          "slice_ffx": 7876.0,
+          "ramb36e1": 2.0,
+          "ramb18e1": 0.0,
+          "occupied_lut_positions": 6946,
+          "routed_fmax_mhz": 131.89,
+          "routing_share_pct": 88.41,
+          "label": "measured_eda"
+        },
+        "pr16": {
+          "slice_lutx": 7656.0,
+          "slice_ffx": 7876.0,
+          "ramb36e1": 2.0,
+          "ramb18e1": 0.0,
+          "occupied_lut_positions": 6946,
+          "routed_fmax_mhz": 131.89,
+          "routing_share_pct": 88.41,
+          "label": "measured_eda"
+        },
+        "t16_configuration_sha256": "5df77b227e0e2305ce1a3ba9b1901b0baa67bd181e1c9b84b74c5a497eaadc53",
+        "pr16_configuration_sha256": "fcbb2b869588cc2250098e595c6449bd21eeafe137c15d149fa86e4453be1dde",
+        "configuration_sha256_match": false,
+        "t16_logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+        "pr16_logical_trits_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+        "yosys_cells_match": true,
+        "yosys_cells_t16": {
+          "BUFG": 1,
+          "CARRY4": 1,
+          "FDRE": 523,
+          "IBUF": 3,
+          "INV": 2722,
+          "LUT2": 51,
+          "LUT3": 40,
+          "LUT4": 2201,
+          "LUT5": 133,
+          "LUT6": 2445,
+          "OBUF": 8,
+          "RAMB36E1": 2
+        },
+        "yosys_cells_pr16": {
+          "BUFG": 1,
+          "CARRY4": 1,
+          "FDRE": 523,
+          "IBUF": 3,
+          "INV": 2722,
+          "LUT2": 51,
+          "LUT3": 40,
+          "LUT4": 2201,
+          "LUT5": 133,
+          "LUT6": 2445,
+          "OBUF": 8,
+          "RAMB36E1": 2
+        },
+        "t16_synth_script_sha256": "ef879f0a80b8c2ab6f3dd3cf49ab043d9549a47a88cecad78ed3ba267d5f31a8",
+        "pr16_synth_script_sha256": "b437e64fe869d0205516d4ad37700390e4334bd82004393959ddacb21c2afad1",
+        "evidence_label": "measured_eda"
+      },
+      {
         "read_parallelism_p": 16,
         "storage_style": "dist",
         "implementation_seed": 29,
@@ -2400,6 +2514,148 @@
         "t16_synth_script_sha256": "9b6dce6d6811e3cd6608b004c77b1ddf8112959eb3383d0bcca9c52b3f38ddd4",
         "pr16_synth_script_sha256": "a6693d70aeffa60a304adb15b8bd7ad0a49bba78a27534c845c301c4de867901",
         "evidence_label": "measured_eda"
+      },
+      {
+        "read_parallelism_p": 64,
+        "storage_style": "init_s",
+        "implementation_seed": 29,
+        "coordinates_match_exactly": true,
+        "per_coordinate_match": {
+          "slice_lutx": true,
+          "slice_ffx": true,
+          "ramb36e1": true,
+          "ramb18e1": true,
+          "occupied_lut_positions": true,
+          "routed_fmax_mhz": true,
+          "routing_share_pct": true
+        },
+        "t16": {
+          "slice_lutx": 9542.0,
+          "slice_ffx": 8260.0,
+          "ramb36e1": 0.0,
+          "ramb18e1": 0.0,
+          "occupied_lut_positions": 8859,
+          "routed_fmax_mhz": 144.09,
+          "routing_share_pct": 74.21,
+          "label": "measured_eda"
+        },
+        "pr16": {
+          "slice_lutx": 9542.0,
+          "slice_ffx": 8260.0,
+          "ramb36e1": 0.0,
+          "ramb18e1": 0.0,
+          "occupied_lut_positions": 8859,
+          "routed_fmax_mhz": 144.09,
+          "routing_share_pct": 74.21,
+          "label": "measured_eda"
+        },
+        "t16_configuration_sha256": "87a7be6e319f79db0cf36a613aead6c9e353f5cb76a7a86893c92e98c8af8be2",
+        "pr16_configuration_sha256": "dd88198d34751d165caef82c675c4d7f50b0423cd292195370871ac048d62808",
+        "configuration_sha256_match": false,
+        "t16_logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+        "pr16_logical_trits_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+        "yosys_cells_match": true,
+        "yosys_cells_t16": {
+          "BUFG": 1,
+          "CARRY4": 2,
+          "FDRE": 523,
+          "IBUF": 3,
+          "INV": 2722,
+          "LUT2": 49,
+          "LUT3": 40,
+          "LUT4": 2201,
+          "LUT5": 133,
+          "LUT6": 4325,
+          "OBUF": 8
+        },
+        "yosys_cells_pr16": {
+          "BUFG": 1,
+          "CARRY4": 2,
+          "FDRE": 523,
+          "IBUF": 3,
+          "INV": 2722,
+          "LUT2": 49,
+          "LUT3": 40,
+          "LUT4": 2201,
+          "LUT5": 133,
+          "LUT6": 4325,
+          "OBUF": 8
+        },
+        "t16_synth_script_sha256": "82bf138bec829d1f98c6149f37befcbf5a0b75a2ca297dd9c31b0058a52c5ea5",
+        "pr16_synth_script_sha256": "7e396e9639a2fde6c0f4741cc4c8660d29746d5dd02eef356d15a772f7c33886",
+        "evidence_label": "measured_eda"
+      },
+      {
+        "read_parallelism_p": 64,
+        "storage_style": "bram",
+        "implementation_seed": 29,
+        "coordinates_match_exactly": true,
+        "per_coordinate_match": {
+          "slice_lutx": true,
+          "slice_ffx": true,
+          "ramb36e1": true,
+          "ramb18e1": true,
+          "occupied_lut_positions": true,
+          "routed_fmax_mhz": true,
+          "routing_share_pct": true
+        },
+        "t16": {
+          "slice_lutx": 7656.0,
+          "slice_ffx": 7876.0,
+          "ramb36e1": 2.0,
+          "ramb18e1": 0.0,
+          "occupied_lut_positions": 7085,
+          "routed_fmax_mhz": 147.69,
+          "routing_share_pct": 87.44,
+          "label": "measured_eda"
+        },
+        "pr16": {
+          "slice_lutx": 7656.0,
+          "slice_ffx": 7876.0,
+          "ramb36e1": 2.0,
+          "ramb18e1": 0.0,
+          "occupied_lut_positions": 7085,
+          "routed_fmax_mhz": 147.69,
+          "routing_share_pct": 87.44,
+          "label": "measured_eda"
+        },
+        "t16_configuration_sha256": "5df77b227e0e2305ce1a3ba9b1901b0baa67bd181e1c9b84b74c5a497eaadc53",
+        "pr16_configuration_sha256": "fcbb2b869588cc2250098e595c6449bd21eeafe137c15d149fa86e4453be1dde",
+        "configuration_sha256_match": false,
+        "t16_logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+        "pr16_logical_trits_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+        "yosys_cells_match": true,
+        "yosys_cells_t16": {
+          "BUFG": 1,
+          "CARRY4": 1,
+          "FDRE": 523,
+          "IBUF": 3,
+          "INV": 2722,
+          "LUT2": 51,
+          "LUT3": 40,
+          "LUT4": 2201,
+          "LUT5": 133,
+          "LUT6": 2445,
+          "OBUF": 8,
+          "RAMB36E1": 2
+        },
+        "yosys_cells_pr16": {
+          "BUFG": 1,
+          "CARRY4": 1,
+          "FDRE": 523,
+          "IBUF": 3,
+          "INV": 2722,
+          "LUT2": 51,
+          "LUT3": 40,
+          "LUT4": 2201,
+          "LUT5": 133,
+          "LUT6": 2445,
+          "OBUF": 8,
+          "RAMB36E1": 2
+        },
+        "t16_synth_script_sha256": "840c0b22ea15e0b14961693e3016da3b530eae58612fee29b00336ee3811658c",
+        "pr16_synth_script_sha256": "173f2c5f63a71450c0c20a644a02422867f68332451257c82959ac5f2fcb2c2f",
+        "evidence_label": "measured_eda"
       }
     ],
     "per_family_summary": {
@@ -2409,8 +2665,8 @@
         "non_exact": 0
       },
       "init_s": {
-        "matched": 5,
-        "exact": 5,
+        "matched": 7,
+        "exact": 7,
         "non_exact": 0
       },
       "logic_inferred": {
@@ -2424,15 +2680,15 @@
         "non_exact": 0
       },
       "bram": {
-        "matched": 7,
-        "exact": 7,
+        "matched": 9,
+        "exact": 9,
         "non_exact": 0
       }
     },
     "non_logic_inferred": {
-      "n": 24,
-      "exact_coordinate_matches": 24,
-      "yosys_cell_inventory_matches": 24,
+      "n": 28,
+      "exact_coordinate_matches": 28,
+      "yosys_cell_inventory_matches": 28,
       "configuration_sha256_matches": 0
     },
     "logic_inferred": {
@@ -2870,6 +3126,62 @@
         "routing_share_pct": 85.11,
         "routing_share_label": "measured_eda",
         "routed_fmax_mhz": 152.18,
+        "fmax_label": "nextpnr_timed"
+      },
+      {
+        "image_id": "T16",
+        "attempt": "t16_clean_v1",
+        "implementation_seed": 13,
+        "configuration_id": "T16_OP_init_s_P64",
+        "read_parallelism_p": 64,
+        "storage_style": "init_s",
+        "explicit_weight_leaves_projected": 512,
+        "explicit_weight_leaves_label": "projected",
+        "weight_init_leaves_measured": 512,
+        "weight_init_leaves_label": "measured_yosys_named_cells",
+        "packed_slice_lutx": 9542,
+        "packed_slice_lutx_label": "measured_eda",
+        "occupied_lut_positions": 8724,
+        "occupied_lut_positions_label": "measured_eda",
+        "yosys_lut_primitive_total": 4325,
+        "yosys_lut_primitive_label": "measured_eda_pre_route",
+        "selector_mux_overhead_lut_yosys": 3813,
+        "selector_mux_label": "inferred_lut_primitives_minus_weight_leaves",
+        "registers_fdre_yosys": 523,
+        "registers_fdre_label": "measured_eda_pre_route",
+        "registers_slice_ffx_routed": 8260,
+        "registers_slice_ffx_label": "measured_eda",
+        "routing_share_pct": 80.72,
+        "routing_share_label": "measured_eda",
+        "routed_fmax_mhz": 128.57,
+        "fmax_label": "nextpnr_timed"
+      },
+      {
+        "image_id": "T16",
+        "attempt": "t16_clean_v1",
+        "implementation_seed": 29,
+        "configuration_id": "T16_OP_init_s_P64",
+        "read_parallelism_p": 64,
+        "storage_style": "init_s",
+        "explicit_weight_leaves_projected": 512,
+        "explicit_weight_leaves_label": "projected",
+        "weight_init_leaves_measured": 512,
+        "weight_init_leaves_label": "measured_yosys_named_cells",
+        "packed_slice_lutx": 9542,
+        "packed_slice_lutx_label": "measured_eda",
+        "occupied_lut_positions": 8859,
+        "occupied_lut_positions_label": "measured_eda",
+        "yosys_lut_primitive_total": 4325,
+        "yosys_lut_primitive_label": "measured_eda_pre_route",
+        "selector_mux_overhead_lut_yosys": 3813,
+        "selector_mux_label": "inferred_lut_primitives_minus_weight_leaves",
+        "registers_fdre_yosys": 523,
+        "registers_fdre_label": "measured_eda_pre_route",
+        "registers_slice_ffx_routed": 8260,
+        "registers_slice_ffx_label": "measured_eda",
+        "routing_share_pct": 74.21,
+        "routing_share_label": "measured_eda",
+        "routed_fmax_mhz": 144.09,
         "fmax_label": "nextpnr_timed"
       }
     ],

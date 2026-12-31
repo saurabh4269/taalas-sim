@@ -66,9 +66,10 @@ def mapper_policy_tex(rows: list[dict[str, Any]]) -> str:
         )
     lines = [
         "% auto-generated; evidence: measured_eda when receipts present else projected",
-        "\\begin{tabular}{@{}r l r r r@{}}",
+        "\\begin{tabular}{@{}r l r r r r@{}}",
+        "% T2 t2_clean_v1 implementation seed 7; one receipt per (P,family); see population_manifest.json",
         "\\toprule",
-        "$P$ & Winner & SLICE\\_LUTX & RAMB36 eq. & Fmax (MHz) \\\\",
+        "$P$ & Winner & Packed LUTX & Occ.\\ LUT pos. & RAMB36 eq. & Fmax (MHz) \\\\",
         "\\midrule",
     ]
     for row in rows:
@@ -76,8 +77,10 @@ def mapper_policy_tex(rows: list[dict[str, Any]]) -> str:
         winner = row.get("winner") or "---"
         cand = next((c for c in row.get("candidates") or [] if c.get("storage_style") == winner), None)
         if cand:
+            occ = cand.get("occupied_lut_positions")
+            occ_s = f"{int(occ)}" if occ is not None else "---"
             lines.append(
-                f"{p} & {_tex_escape(str(winner))} & {int(cand['slice_lutx'])} & "
+                f"{p} & {_tex_escape(str(winner))} & {int(cand['slice_lutx'])} & {occ_s} & "
                 f"{cand['ramb36_equiv']:.2f} & {cand['routed_fmax_mhz']:.2f} \\\\"
             )
         else:
@@ -264,6 +267,8 @@ def t16_routed_fmax_tex(receipts: list[dict[str, Any]]) -> str:
     """Nextpnr-timed fmax grid for t16_clean_v1 holdout_size cohort (seed 7)."""
     by_p: dict[int, dict[str, float]] = {}
     for doc in receipts:
+        if int((doc.get("seed") or {}).get("implementation") or -1) != 7:
+            continue
         if doc.get("storage_style") == "free":
             continue
         p = int(doc["read_parallelism_p"])
@@ -453,6 +458,8 @@ def write_tables(
     mechanism_aggregates: list[dict[str, Any]] | None = None,
     cost_decomposition_doc: dict[str, Any] | None = None,
 ) -> dict[str, Path]:
+    from eval.track_c.repo_paths import write_generated_json
+
     out = out_dir or OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
     status = try_fit_or_pending(calibration_receipts)
@@ -483,21 +490,21 @@ def write_tables(
             "Scenario & $P$ & Winner \\\\\n\\midrule\n"
             "--- & --- & pending \\\\\n\\bottomrule\n\\end{tabular}\n"
         )
-    paths["fit_status_json"].write_text(json.dumps(status, indent=2) + "\n")
+    write_generated_json(paths["fit_status_json"], status)
     paths.update(write_cost_decomposition_tables(cost_decomposition_doc, out_dir=out))
     if blind_report:
         paths["blind_eval_json"] = out / "blind_eval_t2_clean_v1.json"
-        paths["blind_eval_json"].write_text(json.dumps(blind_report, indent=2) + "\n")
+        write_generated_json(paths["blind_eval_json"], blind_report)
     if blind_compare:
         paths["blind_compare"] = out / "table_blind_holdout_mae_compare.tex"
         paths["blind_compare"].write_text(blind_compare_tex(blind_compare))
         paths["blind_mae_by_seed"] = out / "table_blind_holdout_mae_by_seed.tex"
         paths["blind_mae_by_seed"].write_text(blind_mae_by_seed_tex(blind_compare))
         paths["blind_compare_json"] = out / "blind_eval_full_vs_trimmed.json"
-        paths["blind_compare_json"].write_text(json.dumps(blind_compare, indent=2) + "\n")
+        write_generated_json(paths["blind_compare_json"], blind_compare)
     if feature_selection:
         paths["feature_selection_json"] = out / "feature_selection.json"
-        paths["feature_selection_json"].write_text(json.dumps(feature_selection, indent=2) + "\n")
+        write_generated_json(paths["feature_selection_json"], feature_selection)
     return paths
 
 
@@ -506,9 +513,12 @@ def write_supplemental_tables(
     out_dir: Path,
     t16_holdout_receipts: list[dict[str, Any]] | None = None,
     t16_blind_report: dict[str, Any] | None = None,
+    t16_mixed_blind_report: dict[str, Any] | None = None,
     t32_blind_report: dict[str, Any] | None = None,
     seed10_report: dict[str, Any] | None = None,
 ) -> dict[str, Path]:
+    from eval.track_c.repo_paths import write_generated_json
+
     out = out_dir
     out.mkdir(parents=True, exist_ok=True)
     paths: dict[str, Path] = {}
@@ -520,21 +530,28 @@ def write_supplemental_tables(
         p = out / "table_t16_blind_extrapolation.tex"
         p.write_text(blind_error_tex(t16_blind_report))
         paths["t16_blind_extrapolation"] = p
-        j = out / "t16_holdout_size_blind.json"
-        j.write_text(json.dumps(t16_blind_report, indent=2) + "\n")
+        j = out / "t16_holdout_size_blind_loo_t2.json"
+        write_generated_json(j, t16_blind_report)
         paths["t16_blind_json"] = j
+    if t16_mixed_blind_report:
+        p = out / "table_t16_mixed_model_diagnostic.tex"
+        p.write_text(blind_error_tex(t16_mixed_blind_report))
+        paths["t16_mixed_diagnostic"] = p
+        j = out / "t16_holdout_size_blind_mixed_model.json"
+        write_generated_json(j, t16_mixed_blind_report)
+        paths["t16_mixed_json"] = j
     if t32_blind_report:
         p = out / "table_t32_blind_extrapolation.tex"
         p.write_text(blind_error_tex(t32_blind_report))
         paths["t32_blind_extrapolation"] = p
         j = out / "t32_holdout_size_blind.json"
-        j.write_text(json.dumps(t32_blind_report, indent=2) + "\n")
+        write_generated_json(j, t32_blind_report)
         paths["t32_blind_json"] = j
     if seed10_report:
         p = out / "table_seed10_replication.tex"
         p.write_text(seed10_replication_tex(seed10_report))
         paths["seed10_replication"] = p
         j = out / "seed10_replication_report.json"
-        j.write_text(json.dumps(seed10_report, indent=2) + "\n")
+        write_generated_json(j, seed10_report)
         paths["seed10_json"] = j
     return paths

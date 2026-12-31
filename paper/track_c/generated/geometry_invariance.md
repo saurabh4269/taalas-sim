@@ -3,7 +3,7 @@
 ## Non-LOGIC coordinate identity
 
 - Seed 7 only: **20** / **20** exact (logic differs on all 5 pairs)
-- Seeds 7/13/29 (pairs where both receipts exist): **24** / **24** exact; missing T16 beyond seed 7 except T16 P16 bram/dist replications
+- Seeds 7/13/29 (pairs where both receipts exist): **28** / **28** exact; missing T16 beyond seed 7 except T16 P16 bram/dist replications
 
 ## Copy baseline MAE (post-hoc)
 
