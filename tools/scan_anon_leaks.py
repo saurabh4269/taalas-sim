@@ -31,6 +31,8 @@ SKIP_REL_PATHS = frozenset(
     {
         "tools/scan_anon_leaks.py",
         "tools/scrub_anon_mirror.sh",
+        "tools/scrub_anon_mirror.py",
+        "tools/scrub_anon_content.py",
         "tools/anon_scan_allowlist.txt",
         "eval/test_anon_tools.py",
     }

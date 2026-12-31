@@ -697,6 +697,10 @@ Standalone `tools/make_anon_export.sh` on `main` (no merge of closed PR **#103**
 
 Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
 
+## 2026-12-31 — Codex anonymity/compliance follow-ups on PR **#124**
+
+Scrub moved to `tools/scrub_anon_content.py` / `scrub_anon_mirror.py` (fixes `re.sub` `bad escape \\I` on IIT/institution strings; adds IIT Bombay / IITB). `tools/check_track_c_anon_pdf.sh` enforces **8** manuscript pages before the **References** heading while keeping **10** total pages. **Simulated:** `eval/test_anon_tools.py`.
+
 ## 2026-12-30 — PR **#124** merge **#117** (ADR-116) into anonymised export
 
 Merged `origin/main` at **`41811b1`** (**#117**, ADR-116 T32 replay contract: two allowed digest pairs, predictions `atol=2e-12`, rounded-model digest **`7da22608…`**). `eval/track_c/verify_t32_freeze_replay_export.py` now calls `verify_replay_contract()` from `verify_t32_freeze_replay` (export-only scrubbed pool hash `e8fa965d…`). CI `anon-export` keeps main’s `t32-freeze-replay` job; repro step uses same BLAS/NumPy pin env. **Dry run (cloud VM, simulated):** leak scan **0** hits; **19** MB / **3.4** MB `.tgz`; **45** scored LUT MAE **434.65**; T32 export replay **canonical** variant bundle **`ad7e0db…`**, rounded digest **`7da22608…`**. **Simulated:** `eval/test_anon_tools.py`, `eval/test_t32_replay_contract.py`.

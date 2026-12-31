@@ -3,11 +3,24 @@
 
 from __future__ import annotations
 
+import importlib.util
+import re
 import subprocess
+
+import pytest
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_tool_module(filename: str, modname: str):
+    path = ROOT / "tools" / filename
+    spec = importlib.util.spec_from_file_location(modname, path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 MANIFEST = ROOT / "tools" / "anon_export_manifest.txt"
 MAKE_EXPORT = ROOT / "tools" / "make_anon_export.sh"
 SCAN = ROOT / "tools" / "scan_anon_leaks.py"
@@ -39,6 +52,28 @@ def test_make_anon_export_scrubs_and_scans() -> None:
         snap = dest / "anon_snapshots" / "t32_fit_anchor_ce734aa"
         assert snap.is_dir(), "fit-anchor snapshot missing (git anchor unavailable?)"
         assert not (dest / "tools" / "anon_fit_anchor_hash_map.json").exists()
+
+
+def test_scrub_institution_without_re_backslash_escape() -> None:
+    scrub = _load_tool_module("scrub_anon_content.py", "scrub_anon_content")
+    raw = (
+        "Indian Institute of Technology Bombay campus\n"
+        "also IIT Bombay and IITB mailbox\n"
+    )
+    out = scrub.scrub_text(raw)
+    assert "Indian Institute" not in out
+    assert "IIT Bombay" not in out
+    assert "IITB" not in out
+    assert "[REDACTED INSTITUTION]" in out
+    with pytest.raises(re.error, match=r"bad escape"):
+        re.sub(r"IIT", r"\Institute", "IIT")
+
+
+def test_references_page_detection() -> None:
+    checks = _load_tool_module("track_c_anon_pdf_checks.py", "track_c_anon_pdf_checks")
+    texts = ["Abstract\n", "Section body\n", "Conclusion\n", "REFERENCES\n[1] x\n"]
+    assert checks.references_page_from_page_texts(texts) == 4
+    assert checks.body_page_count(4) == 3
 
 
 def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:

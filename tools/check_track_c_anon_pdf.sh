@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PDF="${1:-${ROOT}/paper/track_c/main_anon.pdf}"
 # FCCM long papers: 8 pages excluding references; allow two pages for bibliography in CI.
 MAX_PAGES="${TRACK_C_MAX_PAGES:-10}"
+MAX_BODY_PAGES="${TRACK_C_MAX_BODY_PAGES:-8}"
 
 if [[ ! -f "$PDF" ]]; then
   echo "missing PDF: $PDF" >&2
@@ -25,6 +26,14 @@ if [[ -z "$PAGES" ]] || [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
   exit 1
 fi
 
+BODY_RESULT="$(python3 "${ROOT}/tools/check_track_c_anon_pdf_body.py" "$PDF" "$PAGES" "$MAX_BODY_PAGES")"
+BODY_PAGES="$(printf '%s' "$BODY_RESULT" | awk -F= '/^body_pages=/ {print $2}')"
+REF_PAGE="$(printf '%s' "$BODY_RESULT" | awk -F= '/^references_page=/ {print $2}')"
+if [[ -z "$BODY_PAGES" ]] || [[ "$BODY_PAGES" -gt "$MAX_BODY_PAGES" ]]; then
+  echo "body page count ${BODY_PAGES:-?} (before References on page ${REF_PAGE:-?}) exceeds limit ${MAX_BODY_PAGES}" >&2
+  exit 1
+fi
+
 TEXT="$(pdftotext "$PDF" -)"
 LC_ALL=C
 for needle in saurabh gupta iitb taalas-sim /home/ /workspace/; do
@@ -40,4 +49,4 @@ if echo "$TEXT" | grep -qiE 'github\.com/[^/]+/taalas'; then
   exit 1
 fi
 
-echo "anon PDF ok: pages=${PAGES} (limit ${MAX_PAGES})"
+echo "anon PDF ok: pages=${PAGES} (limit ${MAX_PAGES}); body=${BODY_PAGES} (limit ${MAX_BODY_PAGES}); references_page=${REF_PAGE}"

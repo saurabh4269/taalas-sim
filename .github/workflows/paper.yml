@@ -6,6 +6,8 @@ on:
       - "paper/**"
       - "tools/make_anon_mirror.sh"
       - "tools/check_track_c_anon_pdf.sh"
+      - "tools/check_track_c_anon_pdf_body.py"
+      - "tools/track_c_anon_pdf_checks.py"
       - "eval/track_c/**"
       - ".github/workflows/paper.yml"
       - "Makefile"

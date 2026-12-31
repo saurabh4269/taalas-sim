@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (merge **#117** ADR-116 T32 replay contract; PR **#124** anonymised export uses same contract on scrubbed fit-anchor snapshot).**
+**Last updated: 2026-12-31 (PR **#124**: Python scrub rules + anon PDF 8-page body gate before References; **#117** ADR-116 replay on export).**
 
 ## Open issues
 
