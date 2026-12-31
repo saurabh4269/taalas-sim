@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (`main` **8cb89f0** ADR-117 merged; ADR-118 on #122: T16/T32 INIT sensitivity + clustered bootstrap CIs).**
+**Last updated: 2026-12-31 (`main` **c974295** **#123** Codex related-work cites + anon **10** pp; ADR-117 **88**/**45** prospective score; ADR-118 **#122** T16/T32 INIT sensitivity + clustered bootstrap CIs).**
 
 ## Open issues
 
