@@ -697,6 +697,10 @@ Standalone `tools/make_anon_export.sh` on `main` (no merge of closed PR **#103**
 
 Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
 
+## 2026-12-31 — Codex review **2026-12-31b** §6 anon mirror (PR **#124**)
+
+`tools/anon_mirror_manifest.txt` adds paper rebuild closure (`paper/track_c/`, `paper/refs.bib`, `paper/sections/`, lint tools); `verify_anon_paper_rebuild.sh` runs in GHA **anon-export** (pipeline + `make -C paper/track_c anon`, re-scrub, PDF check). Scrub/scan cover `/agent/repos/`, `/workspace/`, `/home/…`. **Simulated:** `eval/test_anon_tools.py`.
+
 ## 2026-12-31 — `TRACK_C_ENFORCE_BODY_PAGES` report-only default (PR **#124**)
 
 Body over **8** pages from `\\label{lastbodypage}` logs **WARNING** when `TRACK_C_ENFORCE_BODY_PAGES=0` (CI default on **#124**); total **10**-page cap stays fatal. PR **#115** will trim and set enforcement to **1**.

@@ -23,6 +23,7 @@ RULES: list[tuple[str, re.Pattern[str]]] = [
     ("cursor.com", re.compile(r"cursor\.com", re.I)),
     ("home_path", re.compile(r"/home/")),
     ("workspace_path", re.compile(r"/workspace/")),
+    ("agent_repos", re.compile(r"/agent/repos/")),
     ("email", re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")),
 ]
 
@@ -34,6 +35,9 @@ SKIP_REL_PATHS = frozenset(
         "tools/scrub_anon_mirror.py",
         "tools/scrub_anon_content.py",
         "tools/anon_scan_allowlist.txt",
+        "tools/check_track_c_anon_pdf.sh",
+        "tools/check_track_c_anon_pdf_body.py",
+        "tools/verify_anon_paper_rebuild.sh",
         "eval/test_anon_tools.py",
     }
 )

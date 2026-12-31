@@ -22,7 +22,7 @@ def _load_tool_module(filename: str, modname: str):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-MANIFEST = ROOT / "tools" / "anon_export_manifest.txt"
+MANIFEST = ROOT / "tools" / "anon_mirror_manifest.txt"
 MAKE_EXPORT = ROOT / "tools" / "make_anon_export.sh"
 SCAN = ROOT / "tools" / "scan_anon_leaks.py"
 
@@ -35,7 +35,10 @@ def test_anon_manifest_includes_repro_paths() -> None:
     ]
     joined = "\n".join(lines)
     assert "sealed/" in joined
-    assert "paper/track_c/preregistered/" in joined
+    assert "paper/track_c/" in joined
+    assert "paper/refs.bib" in joined
+    assert "paper/sections/" in joined
+    assert "tools/verify_anon_paper_rebuild.sh" in joined
     assert "eval/" in joined
     assert ".git" not in joined
 
@@ -53,6 +56,20 @@ def test_make_anon_export_scrubs_and_scans() -> None:
         snap = dest / "anon_snapshots" / "t32_fit_anchor_ce734aa"
         assert snap.is_dir(), "fit-anchor snapshot missing (git anchor unavailable?)"
         assert not (dest / "tools" / "anon_fit_anchor_hash_map.json").exists()
+
+
+def test_scrub_cloud_agent_paths() -> None:
+    scrub = _load_tool_module("scrub_anon_content.py", "scrub_anon_content")
+    raw = (
+        "log: /agent/repos/taalas-sim/paper/track_c/generated/x.json\n"
+        "box: /workspace/taalas-research/logs/foo.log\n"
+        "home: /home/ubuntu/foo\n"
+    )
+    out = scrub.scrub_text(raw)
+    assert "/agent/repos/taalas-sim" not in out
+    assert "/workspace/" not in out
+    assert "/home/ubuntu" not in out
+    assert "[REDACTED_CHECKOUT]" in out
 
 
 def test_scrub_institution_without_re_backslash_escape() -> None:

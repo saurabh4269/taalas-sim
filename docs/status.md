@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#124**: anon PDF body gate report-only by default; enforce via `TRACK_C_ENFORCE_BODY_PAGES=1` after PR **#115** trim).**
+**Last updated: 2026-12-31 (PR **#124**: `anon_mirror_manifest` + export paper rebuild in CI; path scrub `/agent/repos` et al.).**
 
 ## Open issues
 

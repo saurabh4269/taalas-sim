@@ -16,9 +16,13 @@ def _lit(text: str) -> Callable[[re.Match[str]], str]:
 
 
 REPLACEMENTS: list[Rule] = [
-    (re.compile(r'/home/[^"<> ]*'), _lit("[REDACTED_HOME]")),
-    (re.compile(r'/workspace/[^"<> ]*'), _lit("[REDACTED_WORKSPACE]")),
-    (re.compile(r'/agent/repos/[^"<> ]*'), _lit("[REDACTED_CHECKOUT]")),
+    (re.compile(r"/home/[^\"<> ]*"), _lit("[REDACTED_HOME]")),
+    (re.compile(r"/workspace/[^\"<> ]*"), _lit("[REDACTED_WORKSPACE]")),
+    (re.compile(r"/agent/repos/[^\"<> ]*"), _lit("[REDACTED_CHECKOUT]")),
+    (
+        re.compile(r"/agent/repos/taalas-sim/[^\"<> ]*"),
+        _lit("[REDACTED_CHECKOUT]"),
+    ),
     (re.compile(r'https://github\.com/[^"<> ]*'), _lit("[REDACTED_REPO_URL]")),
     (re.compile(r'https://cursor\.com/[^"<> ]*'), _lit("[REDACTED_AGENT_URL]")),
     (

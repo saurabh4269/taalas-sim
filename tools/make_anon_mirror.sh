@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Copy allowlisted tree from tools/anon_export_manifest.txt (no .git).
+# Copy allowlisted tree from tools/anon_mirror_manifest.txt (no .git).
 # Prefer tools/make_anon_export.sh for scrub, fit-anchor snapshot, and tarball.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${1:?usage: make_anon_mirror.sh DEST_DIR}"
-MANIFEST="${ROOT}/tools/anon_export_manifest.txt"
+MANIFEST="${ROOT}/tools/anon_mirror_manifest.txt"
 
 if [[ -e "$DEST" ]]; then
   echo "refusing to overwrite existing destination: $DEST" >&2
@@ -60,7 +60,7 @@ done < "$MANIFEST"
 
 find "$DEST" -name '.git' -prune -exec rm -rf {} + 2>/dev/null || true
 
-# Receipt JSON only (skip aggregate reports / box logs with host paths).
+# Receipt JSON for eval/pipeline (scrubbed later by tools/scrub_anon_mirror.sh).
 mkdir -p "$DEST/results"
 if [[ -d "$ROOT/results" ]]; then
   find "$ROOT/results" -maxdepth 1 \( -name 'p_storage_P*.json' -o -name '*_OP_*_P*.json' \) -print0 |
@@ -75,4 +75,10 @@ if [[ -d "$DEST/sealed/prospective_v1" ]]; then
     done
 fi
 
-echo "mirror tree staged (not scrubbed): $DEST"
+if [[ "${ANON_SCRUB_AFTER_MIRROR:-0}" == "1" ]]; then
+  bash "${ROOT}/tools/scrub_anon_mirror.sh" "$DEST"
+  echo "mirror tree scrubbed: $DEST"
+else
+  echo "mirror tree staged (not scrubbed): $DEST"
+  echo "hint: tools/make_anon_export.sh scrubs; or ANON_SCRUB_AFTER_MIRROR=1" >&2
+fi

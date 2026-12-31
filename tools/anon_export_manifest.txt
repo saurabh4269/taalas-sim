@@ -1,17 +1,1 @@
-# Positive allowlist for FCCM double-blind export (one repo-relative path per line).
-# Directories copy recursively (no .git). Files copy as-is; tools/scrub_anon_mirror.sh runs after.
-eval/
-fpga/
-sealed/
-paper/track_c/preregistered/
-requirements.txt
-Makefile
-tools/make_anon_export.sh
-tools/make_anon_mirror.sh
-tools/scrub_anon_mirror.sh
-tools/scrub_anon_mirror.py
-tools/scrub_anon_content.py
-tools/scan_anon_leaks.py
-tools/anon_scan_allowlist.txt
-tools/anon_export_manifest.txt
-tools/verify_anon_export_repro.sh
+# Deprecated name — canonical allowlist is tools/anon_mirror_manifest.txt
