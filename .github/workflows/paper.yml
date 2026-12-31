@@ -1,4 +1,5 @@
 name: paper
+# PR path filter: paper/**, eval/track_c/**, tools/check_track_c_anon_pdf.sh, Makefile
 
 on:
   pull_request:
