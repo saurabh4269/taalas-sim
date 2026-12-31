@@ -8,6 +8,11 @@ import sys
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
+_ROOT = _HERE.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from tools.anon_hash_pinned_paths import collect_hash_pinned_relpaths, should_skip_scrub  # noqa: E402
 _spec = importlib.util.spec_from_file_location(
     "scrub_anon_content", _HERE / "scrub_anon_content.py"
 )
@@ -45,8 +50,10 @@ TEXT_SUFFIXES = {
 }
 
 
-def should_scrub(rel: str, path: Path) -> bool:
+def _should_scrub_file(rel: str, path: Path, export_root: Path, pinned: frozenset[str]) -> bool:
     if rel in SKIP_REL:
+        return False
+    if should_skip_scrub(rel, export_root, pinned):
         return False
     if path.name == "Makefile":
         return True
@@ -55,12 +62,13 @@ def should_scrub(rel: str, path: Path) -> bool:
 
 def scrub_tree(dest: Path) -> int:
     dest = dest.resolve()
+    pinned = collect_hash_pinned_relpaths(dest)
     changed = 0
     for path in dest.rglob("*"):
         if not path.is_file():
             continue
         rel = path.relative_to(dest).as_posix()
-        if not should_scrub(rel, path):
+        if not _should_scrub_file(rel, path, dest, pinned):
             continue
         raw = path.read_bytes()
         new = scrub_file_bytes(raw)

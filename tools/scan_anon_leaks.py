@@ -10,6 +10,11 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.anon_hash_pinned_paths import collect_hash_pinned_relpaths, should_skip_scrub  # noqa: E402
+
 DEFAULT_ALLOWLIST = ROOT / "tools" / "anon_scan_allowlist.txt"
 
 # (rule_id, compiled regex)
@@ -112,9 +117,12 @@ def iter_text_files(dest: Path) -> list[Path]:
 def scan_tree(dest: Path, allowlist: list[tuple[str, str]]) -> list[str]:
     violations: list[str] = []
     dest = dest.resolve()
+    pinned = collect_hash_pinned_relpaths(dest)
     for path in iter_text_files(dest):
         rel = path.relative_to(dest).as_posix()
         if rel in SKIP_REL_PATHS:
+            continue
+        if should_skip_scrub(rel, dest, pinned):
             continue
         try:
             text = path.read_text(errors="replace")

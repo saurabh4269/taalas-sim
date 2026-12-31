@@ -3,8 +3,8 @@
 
 Uses anon_snapshots/t32_fit_anchor_<ce734aa>/ from tools/make_anon_export.sh.
 Replay validation follows ADR-116 via verify_replay_contract (two digest pairs,
-atol 2e-12, rounded-model digest). Export calibration pool bytes use scrubbed
-hash from tools/anon_fit_anchor_hash_map.json (maintainer tree) or baked constant.
+atol 2e-12, rounded-model digest). Export calibration pool bytes are hash-pinned
+(not scrubbed); expected digest from tools/anon_fit_anchor_hash_map.json or baked constant.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ COMMITTED_FREEZE = (
 FIT_ANCHOR_SHORT = "ce734aa"
 EXPECTED_CALIBRATION_ROW_COUNT = 64
 EXPECTED_CALIBRATION_POOL_BYTES_SHA256_EXPORT = (
-    "e8fa965dd876922b0011b0b2292d726828e1010d2b3e3dd7dddfc388b2bb2597"
+    "c3e7ef55e2d15013fe92b2b78b5b60856d0349bcec6137eb841cfe68df23b3e4"
 )
 MAP_FILE = ROOT / "tools" / "anon_fit_anchor_hash_map.json"
 SNAPSHOT = ROOT / "anon_snapshots" / f"t32_fit_anchor_{FIT_ANCHOR_SHORT}"

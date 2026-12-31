@@ -126,6 +126,33 @@ def test_heuristic_cross_check_warns(capfd) -> None:
     assert "disagrees" in captured.err
 
 
+def test_export_hash_pinned_files_match_manifest_after_scrub() -> None:
+    pins_mod = _load_tool_module("anon_hash_pinned_paths.py", "anon_hash_pinned_paths")
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "export"
+        subprocess.check_call([str(MAKE_EXPORT), str(dest)], cwd=ROOT)
+        errors = pins_mod.verify_manifest_pinned_digests(dest)
+        assert errors == [], "\n".join(errors)
+
+
+def test_scrub_skips_sealed_receipt_bytes() -> None:
+    scrub_py = ROOT / "tools" / "scrub_anon_mirror.py"
+    pins_mod = _load_tool_module("anon_hash_pinned_paths.py", "anon_hash_pinned_paths")
+    sample = ROOT / "sealed/prospective_v1/seed7/p_storage_P16_bram_s7_pr16_prospective_v1.json"
+    if not sample.is_file():
+        pytest.skip("sealed prospective receipt missing")
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp)
+        rel = "sealed/prospective_v1/seed7/p_storage_P16_bram_s7_pr16_prospective_v1.json"
+        out = dest / rel
+        out.parent.mkdir(parents=True)
+        out.write_bytes(sample.read_bytes())
+        before = out.read_bytes()
+        subprocess.check_call([sys.executable, str(scrub_py), str(dest)])
+        assert out.read_bytes() == before
+        assert pins_mod.should_skip_scrub(rel, dest)
+
+
 def test_scrub_leaves_pdf_check_script_valid_bash() -> None:
     scrub_py = ROOT / "tools" / "scrub_anon_mirror.py"
     gate = ROOT / "tools" / "check_track_c_anon_pdf.sh"

@@ -12,6 +12,7 @@ tools/make_anon_export.sh
 tools/make_anon_mirror.sh
 tools/scrub_anon_mirror.sh
 tools/scrub_anon_mirror.py
+tools/anon_hash_pinned_paths.py
 tools/scrub_anon_content.py
 tools/scan_anon_leaks.py
 tools/anon_scan_allowlist.txt
