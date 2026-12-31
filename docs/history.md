@@ -885,6 +885,10 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-12-31 — WP03 matched runner + WP02 fileset wiring (PR **#146**)
+
+`fpga/matched_v2/runner/run_matched_cell.sh` consumes WP02 `synthesis_manifest.json` / `cell_meta.json`; default `run-single` closure is `matched_v2`, `--legacy` keeps `run_legacy_cell.sh`. Generator runs on coordinator root (`requirements.txt`); Yosys `readmemh` uses absolute hex paths in `word_hex.svh` (L-167). **Measured_eda** pre-acceptance: T16 P8 seed **7**, all five families **qualified**, `nextpnr_timed` receipts, label `pre-acceptance candidate` (`preacceptance_summary.json`). Manifest `--seeds-wp08` → **300** cells; **43 s/cell** planning estimates (~**3.58 h** on 1 VM, ~**0.72 h** on 5 VMs). **Simulated:** `test_runner_acceptance.py`. No 90-cell sweep launched.
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.

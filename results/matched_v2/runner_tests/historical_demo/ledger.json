@@ -1,0 +1,101 @@
+{
+  "schema_version": "matched-v2-ledger-v1",
+  "campaign": "matched_v2_core",
+  "updated_at_utc": "2026-12-31T17:03:27Z",
+  "counts_by_state": {
+    "planned": 0,
+    "dispatched": 0,
+    "qualified": 4,
+    "failed": 0,
+    "invalid": 0,
+    "pending": 0
+  },
+  "by_family_width": {
+    "bram_P8": {
+      "planned": 0,
+      "dispatched": 0,
+      "qualified": 2,
+      "failed": 0,
+      "invalid": 0,
+      "pending": 0
+    },
+    "lutram_P8": {
+      "planned": 0,
+      "dispatched": 0,
+      "qualified": 1,
+      "failed": 0,
+      "invalid": 0,
+      "pending": 0
+    },
+    "init_p_P8": {
+      "planned": 0,
+      "dispatched": 0,
+      "qualified": 1,
+      "failed": 0,
+      "invalid": 0,
+      "pending": 0
+    }
+  },
+  "cells": {
+    "T16_OP_bram_P8::seed7": {
+      "series": "historical_replay",
+      "cell_id": "T16_OP_bram_P8::seed7",
+      "image_id": "T16",
+      "storage_family": "bram",
+      "read_parallelism_p": 8,
+      "implementation_seed": 7,
+      "legacy_style": "bram",
+      "attempt_label": "T16_OP_bram_P8::seed7::052f0839a7ee",
+      "emit_image": "t16",
+      "state": "qualified",
+      "last_attempt_id": "T16_OP_bram_P8::seed7::052f0839a7ee",
+      "evidence_path": "results/p_storage_P8_bram_s7_t16_clean_v1.json",
+      "updated_at_utc": "2026-12-31T17:03:27Z"
+    },
+    "T16_OP_lutram_P8::seed7": {
+      "series": "historical_replay",
+      "cell_id": "T16_OP_lutram_P8::seed7",
+      "image_id": "T16",
+      "storage_family": "lutram",
+      "read_parallelism_p": 8,
+      "implementation_seed": 7,
+      "legacy_style": "dist",
+      "attempt_label": "T16_OP_lutram_P8::seed7::48377767c1ba",
+      "emit_image": "t16",
+      "state": "qualified",
+      "last_attempt_id": "T16_OP_lutram_P8::seed7::48377767c1ba",
+      "evidence_path": "results/p_storage_P8_dist_s7_t16_clean_v1.json",
+      "updated_at_utc": "2026-12-31T17:03:27Z"
+    },
+    "T16_OP_init_p_P8::seed7": {
+      "series": "historical_replay",
+      "cell_id": "T16_OP_init_p_P8::seed7",
+      "image_id": "T16",
+      "storage_family": "init_p",
+      "read_parallelism_p": 8,
+      "implementation_seed": 7,
+      "legacy_style": "init_p",
+      "attempt_label": "T16_OP_init_p_P8::seed7::b49748696ff9",
+      "emit_image": "t16",
+      "state": "qualified",
+      "last_attempt_id": "T16_OP_init_p_P8::seed7::b49748696ff9",
+      "evidence_path": "results/p_storage_P8_init_p_s7_t16_clean_v1.json",
+      "updated_at_utc": "2026-12-31T17:03:27Z"
+    },
+    "PILOT7_OP_bram_P8::seed7": {
+      "series": "historical_replay",
+      "cell_id": "PILOT7_OP_bram_P8::seed7",
+      "image_id": "PILOT7",
+      "storage_family": "bram",
+      "read_parallelism_p": 8,
+      "implementation_seed": 7,
+      "legacy_style": "bram",
+      "attempt_label": "p_sweep_ooc_P8_bram::seed7::f1bbf21ec2bf",
+      "emit_image": "pilot7",
+      "state": "qualified",
+      "last_attempt_id": "p_sweep_ooc_P8_bram::seed7::f1bbf21ec2bf",
+      "evidence_path": "results/p_storage_P8_bram_s7_pilot7_clean_v1.json",
+      "updated_at_utc": "2026-12-31T17:03:27Z"
+    }
+  }
+}
