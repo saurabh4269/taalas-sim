@@ -88,10 +88,16 @@ esac
 
 RUN_FPGA="$CELL_ATTEMPT_DIR/sim_weight"
 mkdir -p "$RUN_FPGA"
-cp -f "$TRITS_SRC" "$RUN_FPGA/weight_slice${MACRO_TRITS}.hex"
+if [ ! -f "$TRITS_SRC" ]; then
+  echo "missing trit hex $TRITS_SRC after emit" >&2
+  exit 2
+fi
+WEIGHT_HEX="$RUN_FPGA/weight_slice${MACRO_TRITS}.hex"
+cp -f "$TRITS_SRC" "$WEIGHT_HEX"
+WEIGHT_ABS=$(cd "$(dirname "$WEIGHT_HEX")" && pwd)/$(basename "$WEIGHT_HEX")
 mkdir -p "$ROOT/fpga/sim"
-ln -sfn "$RUN_FPGA/weight_slice${MACRO_TRITS}.hex" "$ROOT/fpga/sim/weight_slice${MACRO_TRITS}.hex"
-ln -sfn "$RUN_FPGA/weight_slice${MACRO_TRITS}.hex" "$ROOT/fpga/sim/weight_slice2048.hex"
+ln -sfn "$WEIGHT_ABS" "$ROOT/fpga/sim/weight_slice${MACRO_TRITS}.hex"
+ln -sfn "$WEIGHT_ABS" "$ROOT/fpga/sim/weight_slice2048.hex"
 
 PARTITION=${S0_PARTITION:-development}
 if [ -z "${S0_PARTITION:-}" ]; then

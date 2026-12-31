@@ -92,9 +92,15 @@ def run_cell(
             "S0_PARTITION": "development" if cell.series.endswith("dev_fixture") else "",
         }
     )
+    # Forward toolchain PATH from coordinator (openXC7 is not in the worktree).
+    for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM"):
+        if var in os.environ:
+            env[var] = os.environ[var]
+
     proc = subprocess.run(
         ["bash", str(RUN_SCRIPT)],
         env=env,
+        cwd=str(worktree),
         capture_output=True,
         text=True,
         check=False,
