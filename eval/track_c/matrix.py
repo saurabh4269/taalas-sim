@@ -9,8 +9,11 @@ TRACK_C_TITLE = (
     "Where Should Immutable Ternary Weights Live? A Matched FPGA Storage Study"
 )
 
-# Paper-facing width × storage arms (calibration cohort); FREE is diagnostic-only.
+# Legacy S0 nominal width grid (includes unexecuted P1/P128); do not use for paper figures.
 TRACK_C_WIDTHS = (1, 8, 32, 64, 128)
+
+# Executed calibration/holdout widths reported in the paper and population manifest.
+TRACK_C_EXECUTED_WIDTHS = (4, 8, 16, 32, 64)
 TRACK_C_STORAGE_ARMS = (
     ("INIT-P", "init_p"),
     ("INIT-S", "init_s"),

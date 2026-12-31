@@ -100,6 +100,7 @@ test:
 	$(PYTHON) eval/test_experiment_receipt_integrity.py
 	$(PYTHON) eval/test_track_c.py
 	$(PYTHON) eval/test_geometry_invariance.py
+	$(PYTHON) eval/test_figure_populations.py
 	$(PYTHON) eval/test_seed_replication.py
 	$(PYTHON) eval/test_t16_p64_paired_replication.py
 	$(PYTHON) eval/test_frozen_calibration_pool.py

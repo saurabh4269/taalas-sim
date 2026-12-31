@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Sequence
 
+from eval.track_c.analysis import T2_PREREGISTERED_BLIND_SEEDS
 from eval.track_c.matrix import TRACK_C_STORAGE_ARMS
 
 REPLICATION_PS = (8, 16, 32)
@@ -32,7 +33,12 @@ def aggregate_seed_fmax_for_cohort(
     compare_family_gap: bool = True,
 ) -> dict[str, Any]:
     """Per (P, family): mean/min/max fmax across implementation seeds."""
-    allowed_seeds = set(REPLICATION_SEEDS) if cohort == "pilot7_clean_v1" else None
+    if cohort == "pilot7_clean_v1":
+        allowed_seeds = set(T2_PREREGISTERED_BLIND_SEEDS)
+    elif cohort == "t2_clean_v1":
+        allowed_seeds = set(T2_PREREGISTERED_BLIND_SEEDS)
+    else:
+        allowed_seeds = None
     buckets: dict[tuple[int, str], list[tuple[int, float]]] = defaultdict(list)
     for rec in receipts:
         p = int(rec.get("read_parallelism_p") or 0)
@@ -121,12 +127,17 @@ T2_REPLICATION_PS = (4, 8, 16, 32, 64)
 
 
 def aggregate_t2_seed_fmax(receipts: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    return aggregate_seed_fmax_for_cohort(
+    doc = aggregate_seed_fmax_for_cohort(
         receipts,
         cohort="t2_clean_v1",
         replication_ps=T2_REPLICATION_PS,
         compare_family_gap=False,
     )
+    doc["implementation_seeds_note"] = (
+        "Means/min/max/swing use implementation seeds 7/13/29 only (evaluation_membership "
+        "seed_replication_t2_diagnostic)."
+    )
+    return doc
 
 
 def seed_variance_tex(summary: dict[str, Any]) -> str:

@@ -9,7 +9,7 @@ from typing import Any, Sequence
 
 import matplotlib.pyplot as plt
 
-from eval.track_c.matrix import TRACK_C_STORAGE_ARMS, TRACK_C_WIDTHS
+from eval.track_c.matrix import TRACK_C_EXECUTED_WIDTHS, TRACK_C_STORAGE_ARMS, TRACK_C_WIDTHS
 from eval.track_c.model import FAMILY_ORDER
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,20 +55,35 @@ def _stamp(ax: plt.Axes, title: str, *, pending: bool, measured: bool = False) -
     )
 
 
-def _series_from_receipts(receipts: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+def _series_from_receipts(
+    receipts: Sequence[dict[str, Any]],
+    *,
+    image_id: str | None = None,
+    implementation_seed: int | None = None,
+    widths: Sequence[int] | None = None,
+) -> dict[str, Any] | None:
     if not receipts:
         return None
     label_map = {style: label for label, style in TRACK_C_STORAGE_ARMS}
     series: dict[str, dict[str, list[float]]] = {
         label_map.get(s, s): {"lut_sites": [], "fmax_mhz": []} for s in FAMILY_ORDER
     }
-    p_vals = list(TRACK_C_WIDTHS)
+    p_vals = list(widths or TRACK_C_EXECUTED_WIDTHS)
+    pool = list(receipts)
+    if image_id:
+        pool = [r for r in pool if str(r.get("image_id") or "").upper() == image_id.upper()]
+    if implementation_seed is not None:
+        pool = [
+            r
+            for r in pool
+            if int((r.get("seed") or {}).get("implementation") or 0) == implementation_seed
+        ]
     for label, style in TRACK_C_STORAGE_ARMS:
         for p in p_vals:
             match = next(
                 (
                     r
-                    for r in receipts
+                    for r in pool
                     if int(r.get("read_parallelism_p") or 0) == p
                     and str(r.get("storage_style") or "").lower() == style
                 ),
@@ -228,6 +243,7 @@ def figure_winner_margin(
     dest: Path,
     *,
     image_id: str = "T2",
+    population_note: str | None = None,
 ) -> None:
     """Median DF_max margin (pp) of runner-up over winner at each P."""
     rows = [r for r in margin_agg if str(r.get("image_id")) == image_id]
@@ -257,7 +273,10 @@ def figure_winner_margin(
         )
     ax.set_ylabel("DF_max runner-up margin (pp, measured_eda)")
     ax.set_xlabel("Read parallelism P")
-    _stamp(ax, f"Winning margin — {image_id}", pending=False, measured=True)
+    title = f"Winning margin — {image_id}"
+    if population_note:
+        title += f" ({population_note})"
+    _stamp(ax, title, pending=False, measured=True)
     fig.tight_layout()
     fig.savefig(dest, dpi=150)
     plt.close(fig)
@@ -795,10 +814,14 @@ def render_publication_bundle(
             **kwargs,
         )
     )
-    plot_receipts = calibration_receipts or policy_receipts
-    series = _series_from_receipts(plot_receipts)
-    pending = not calibration_receipts
-    measured = bool(calibration_receipts and series)
+    plot_receipts = policy_receipts or calibration_receipts
+    series = _series_from_receipts(
+        plot_receipts,
+        image_id="T2",
+        implementation_seed=7,
+    )
+    pending = not plot_receipts
+    measured = bool(plot_receipts and series)
     data = series if measured else _load_fixture()
     legacy_paths = [
         out / "track_c_lut_vs_p.png",

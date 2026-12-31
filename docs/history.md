@@ -866,6 +866,10 @@ Cloud agent on `cursor/evaluation-membership-freeze-8b6c`: **N10** width-cluster
 
 `eval/track_c/tournament_accounting.py`: **133** was **`41811b1`** results holdout **73** + T32 **60** (mislabeled `holdout_receipt_count`); authority **130** = **70**+**60** after matched-seed policy (net **−3** = **14** T16 P16 ten-seed rows excluded, **11** added — bytes still in `results/`). HF `taalas-sim-runs` private (not restored). `write_generated_json` strips VM prefixes on Track C generated JSON; manifest CI requires tournament scorer **130**.
 
+## 2026-12-31 — Codex `codex_review_1231c` findings 10/11/12/16 generators (ADR-123)
+
+Cloud agent on `cursor/fccm-codex-review-evidence-7dba`: physical attribution evidence table at T16 **P8** seed **7** (explicit INIT **512** leaves, INIT-P **4062** vs INIT-S **2575** LUTX, routing **83.15%** vs **66.50%**); subtractive MAC proxy marked **weakened**; figure populations frozen to `evaluation_membership.json` with caption macros; T2 winner-margin and seed-variance figures fixed to **T2** seeds **7/13/29** and executed width grid; `fig_geometry_vs_content.pdf`; T32 stage macros **90/15/75/74/59**. **Simulated:** `eval/test_figure_populations.py`, `eval/test_track_c.py`.
+
 ## 2026-12-31 — PR **#128** prospective verify atol (L-166)
 
 CI `verify_prospective_v1` replay vs committed production JSON: `('PR16', 64, 'dist', 7)` `slice_ffx` differed by **~3.55×10⁻¹²** on `ubuntu-latest` (above **2×10⁻¹²** gate). **`PREDICTION_NUMERIC_ATOL=4e-12`** in `verify_prospective_v1.py` only; preregistered bytes unchanged. **Simulated:** `eval/test_prospective_v1_verify.py`.

@@ -186,13 +186,13 @@ def run_all(
 
     cost_decomp_doc: dict[str, Any] | None = None
     cost_paths: dict[str, Path] = {}
-    from eval.track_c.near_crossover import BASELINE_SEEDS as _BASELINE_SEEDS
+    from eval.track_c.analysis import T2_PREREGISTERED_BLIND_SEEDS
 
     decomp_pool = policy_mapper_s7 or policy_pool or cal
-    pilot7_three_seed = [
+    t2_three_seed_margin = [
         r
-        for r in (pilot7_rep or [])
-        if int((r.get("seed") or {}).get("implementation") or 0) in set(_BASELINE_SEEDS)
+        for r in (t2_rep or [])
+        if int((r.get("seed") or {}).get("implementation") or 0) in set(T2_PREREGISTERED_BLIND_SEEDS)
     ]
     if decomp_pool and free_diag:
         cost_paths = write_cost_decomposition_bundle(
@@ -200,7 +200,7 @@ def run_all(
             free_diag,
             out_dir=out_dir,
             cohort="t2_seed7_policy",
-            margin_receipts=pilot7_three_seed or None,
+            margin_receipts=t2_three_seed_margin or None,
         )
         cost_decomp_doc = json.loads(cost_paths["cost_decomposition_json"].read_text())
 
@@ -225,6 +225,7 @@ def run_all(
             cost_decomp_doc.get("winner_margin_by_image_p") or [],
             margin_path,
             image_id="T2",
+            population_note=f"n={len(t2_three_seed_margin)} receipts, seeds 7/13/29",
         )
         fig_paths.extend([stack_path, margin_path])
     seed_paths = write_seed_variance_outputs(pilot7_rep, out_dir=out_dir)
@@ -235,6 +236,19 @@ def run_all(
         replication_receipts=pilot7_rep,
     )
     geometry_paths = write_geometry_bundle(out_dir)
+    from eval.track_c.figure_geometry_content import write_geometry_content_figure
+    from eval.track_c.physical_attribution_evidence import write_physical_attribution_bundle
+    from eval.track_c.t32_stage_accounting import write_t32_stage_accounting_bundle
+    from eval.track_c.figure_population import (
+        FIGURE_POPULATION_SPECS,
+        filter_receipts_for_spec,
+        load_receipts_for_spec,
+        write_figure_population_bundle,
+    )
+
+    phys_paths = write_physical_attribution_bundle(out_dir=out_dir)
+    t32_stage_paths = write_t32_stage_accounting_bundle(out_dir=out_dir)
+    geom_fig_meta = write_geometry_content_figure(out_dir=out_dir / "figures")
 
     t16_loo_blind_report: dict[str, Any] | None = None
     t16_mixed_blind_report: dict[str, Any] | None = None
@@ -373,7 +387,7 @@ def run_all(
 
     fig_paths = render_publication_bundle(
         cal,
-        policy_pool,
+        policy_mapper_s7 or policy_pool,
         out_dir=fig_out,
         regime_doc=regime_doc,
         t16_holdout=t16_hold_s7,
@@ -383,6 +397,35 @@ def run_all(
         t16_blind_report=t16_loo_blind_report,
         t32_blind_report=t32_blind_report,
     ) + fig_paths
+
+    figure_runs: dict[str, list[dict[str, Any]]] = {
+        "track_c_winner_margin": filter_receipts_for_spec(
+            t2_rep or [],
+            FIGURE_POPULATION_SPECS["track_c_winner_margin"],
+        ),
+    }
+    try:
+        figure_runs["track_c_lut_vs_p"] = load_receipts_for_spec(
+            FIGURE_POPULATION_SPECS["track_c_lut_vs_p"],
+            manifest_path=membership_path,
+        )
+        figure_runs["track_c_fmax_vs_p"] = figure_runs["track_c_lut_vs_p"]
+        figure_runs["track_c_pareto"] = figure_runs["track_c_lut_vs_p"]
+        figure_runs["track_c_t2_seed_fmax_variance"] = load_receipts_for_spec(
+            FIGURE_POPULATION_SPECS["track_c_t2_seed_fmax_variance"],
+            manifest_path=membership_path,
+        )
+        figure_runs["track_c_seed_fmax_variance"] = load_receipts_for_spec(
+            FIGURE_POPULATION_SPECS["track_c_seed_fmax_variance"],
+            manifest_path=membership_path,
+        )
+    except (FileNotFoundError, KeyError):
+        pass
+    pop_paths = write_figure_population_bundle(
+        out_dir=out_dir,
+        manifest_path=membership_path,
+        figure_runs=figure_runs,
+    )
 
     def _rel(p: Path) -> str:
         try:
@@ -448,6 +491,10 @@ def run_all(
             + [_rel(seed_paths["figure"]), _rel(t2_seed_paths["figure"])],
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
             "geometry_invariance": {k: _rel(Path(v)) for k, v in geometry_paths.items()},
+            "physical_attribution": {k: _rel(v) for k, v in phys_paths.items()},
+            "t32_stage_accounting": {k: _rel(v) for k, v in t32_stage_paths.items()},
+            "fig_geometry_content": geom_fig_meta.get("pdf"),
+            "figure_populations": {k: _rel(v) for k, v in pop_paths.items()},
         },
     }
     write_logic_exclusion_bundle(out_dir)

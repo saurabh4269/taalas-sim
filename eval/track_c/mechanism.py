@@ -537,7 +537,7 @@ def write_cost_decomposition_bundle(
         "label": "measured_eda",
         "cohort": cohort,
         "winner_margin_seed_cohort": (
-            "pilot7_clean_v1 seeds 7/13/29"
+            "t2_clean_v1 seeds 7/13/29 (DF_max margin figure)"
             if margin_receipts is not None and margin_receipts is not receipts
             else cohort
         ),
