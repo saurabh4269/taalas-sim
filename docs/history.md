@@ -903,6 +903,8 @@ Branch `cursor/post-route-scoreboard-p64-c7fa` off EXT2 (PR **#158**): **LUTRAM*
 
 **Measured_eda** P64 dry-run @ **`1266d14…`**, seed **7**, T16 parent only (cloud openXC7, **nextpnr_timed**): all four families **qualified** — impl wall **172–179 s** each (yosys+nextpnr); peak RSS dry-run **~2.45 GiB**. JSONL `results/matched_v2/reuse/p64_core_matrix.jsonl` (local). Full 4×3 matrix awaits WP02 acceptance SHA.
 
+**Simulated** P8 patched-hardware scoreboard all four families **pass** (`run_wp03_p8_scoreboard.py`, T16→PR16 @ seed **7**); reviewer requires `scoreboard.ok` (no `simulate_blocked` waiver). RTL fingerprint `matched_weight_unit.sv` @ **`1266d14…`**: **`9797ed8f7c40ef6874540e296a330114cc01c106f8fbc2ee9f05c54f10707547`**. **Measured_eda** full P64 4×3 matrix **`fix_candidate`** @ **`1266d14…`** launched on cloud (resume dry-run parents).
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.

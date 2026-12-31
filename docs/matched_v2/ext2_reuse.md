@@ -12,7 +12,7 @@ Per reuse trial we now report `comparison.reviewer_verification` in `feasibility
 | **FASM placement** | Patch `routed.fasm` from T16 parent; non-INIT prjxray features identical to T16 full route | `measured_eda` |
 | **FASM INIT content** | Patched FASM INIT/INITP tokens match **PR16 full-route** `routed.fasm` (not a JSON self-compare) | `measured_eda` |
 | **WP01 checkpoint chain** | `pack_op_words(checkpoint donor)` digest == `cell_meta.word_digest` == `gen/weight_words.hex` | `measured_eda` |
-| **Scoreboard (patched hardware)** | WP01 scoreboard on **post-route** `routed.json`: INIT-P/S via SLICE_LUTX LUT5/LUT6 merge; **lutram** via RAM256X1S ADDR-slice INIT; **bram** via donor RAMB36 INIT digest witness + `gen/weight_words` closure (`ram_post_route.py`, `bram_emit_reference.py`) | `simulated` |
+| **Scoreboard (patched hardware)** | WP01 scoreboard on **patched post-route** JSON for all four INIT-eligible families: INIT-P/S LUT merge; **lutram** RAM256X1S ADDR-slice INIT; **bram** donor RAMB36 INIT digest + `gen/weight_words`. Batch: `run_wp03_p8_scoreboard.py` → `reviewer_wp03_p8_scoreboard.json` | `simulated` |
 | **FASM mechanism** | T16 vs PR16 at same seed: BEL/PIP Jaccard + **WP11 non-INIT feature-key** symdiff (`eval/matched_v2/topology/fasm_adjudication.py` via `fasm_mechanism.py`) | `measured_eda` |
 | **Patched timing** | INIT-patched `netlist.json` full re-place+route at parent `implementation_seed`; `patched_routed_fmax_mhz` from fresh `nextpnr.log` | `nextpnr_timed` |
 
