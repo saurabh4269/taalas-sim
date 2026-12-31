@@ -263,11 +263,11 @@ def emit_logic_inferred_sv(coeffs: list[int], p: int, n_trits: int, *, depth_lab
     words = pack_words(coeffs, p)
     width = 2 * p
     hexw = (width + 3) // 4
-    # T32 high-P: shallow word depth but wide entries — readmemh still becomes RAMB36; use case ROM.
-    use_case_rom = n_trits <= 2048 or (n_trits > 16384 and dw <= 2048)
-    if not use_case_rom and n_trits > 2048:
-        hex_path = f"fpga/gen/p_storage/weight_words_P{p}.hex"
-        bank_depth, n_banks, bank_aw = _logic_bank_plan(dw)
+    # Shallow unique-case ROM on large word counts infers RAMB36 (L-151); T32+ use readmemh only.
+    use_case_rom = n_trits <= 2048
+    hex_path = f"fpga/gen/p_storage/weight_words_P{p}.hex"
+    bank_depth, n_banks, bank_aw = _logic_bank_plan(dw)
+    if not use_case_rom:
         if n_banks > 1:
             bank_bits = (n_banks - 1).bit_length()
             lines = [

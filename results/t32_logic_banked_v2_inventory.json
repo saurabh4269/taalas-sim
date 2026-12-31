@@ -1,0 +1,19 @@
+{
+  "datapath_pruned_count": 0,
+  "implementation_attempt": "t32_logic_banked_v2",
+  "receipt_count": 9,
+  "receipt_paths": [
+    "results/p_storage_P16_logic_inferred_s13_t32_logic_banked_v2.json",
+    "results/p_storage_P16_logic_inferred_s29_t32_logic_banked_v2.json",
+    "results/p_storage_P16_logic_inferred_s7_t32_logic_banked_v2.json",
+    "results/p_storage_P32_logic_inferred_s13_t32_logic_banked_v2.json",
+    "results/p_storage_P32_logic_inferred_s29_t32_logic_banked_v2.json",
+    "results/p_storage_P32_logic_inferred_s7_t32_logic_banked_v2.json",
+    "results/p_storage_P64_logic_inferred_s13_t32_logic_banked_v2.json",
+    "results/p_storage_P64_logic_inferred_s29_t32_logic_banked_v2.json",
+    "results/p_storage_P64_logic_inferred_s7_t32_logic_banked_v2.json"
+  ],
+  "routed_count": 9,
+  "target_corners": 9,
+  "timing_met_count": 9
+}

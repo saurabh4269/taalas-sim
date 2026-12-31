@@ -27,10 +27,16 @@ class LogicBankEmitTest(unittest.TestCase):
         self.assertEqual(bank_depth, LOGIC_BANK_MAX_DEPTH)
         self.assertGreater(n_banks, 1)
 
-    def test_t32_p64_uses_case_rom(self) -> None:
+    def test_t32_p64_uses_readmemh_not_case_rom(self) -> None:
         text = emit_logic_inferred_sv([0] * 32768, 64, 32768)
-        self.assertIn("unique case", text)
-        self.assertNotIn("readmemh", text)
+        self.assertIn("readmemh", text)
+        self.assertIn('rom_style = "logic"', text)
+        self.assertNotIn("unique case (word_addr)", text)
+
+    def test_t32_p16_banked_two_banks(self) -> None:
+        text = emit_logic_inferred_sv([0] * 32768, 16, 32768)
+        self.assertIn("BANKS = 2", text)
+        self.assertIn("readmemh", text)
 
     def test_bank_hex_files(self) -> None:
         words = list(range(3000))
