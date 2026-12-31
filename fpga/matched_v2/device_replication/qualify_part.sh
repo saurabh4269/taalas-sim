@@ -34,6 +34,7 @@ nextpnr-xilinx \
   --router router2 \
   --seed "$SEED" \
   --write "$TRIV_OUT/routed.json" \
+  --fasm "$TRIV_OUT/routed.fasm" \
   > "$TRIV_OUT/nextpnr.log" 2>&1
 grep -E 'Max delay|Fmax' "$TRIV_OUT/nextpnr.log" | tail -5 || true
 

@@ -41,10 +41,16 @@ mkdir -p "$OUT"
 "$PYTHON" fpga/box_queue/clock_manifest.py --template "$XDC_TEMPLATE" --period-ns "$CLK_NS" --out "$OUT/ooc.xdc"
 TOP="p_storage_${STYLE}_P${P}"
 printf '`define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%s.hex"\n' "$P" > "$OUT/word_hex.svh"
+WORD_HEX_INC=""
+case "$STYLE" in
+  bram|dist|logic_inferred) WORD_HEX_INC="$OUT" ;;
+esac
+WH_INC_ARGS=()
+if [ -n "$WORD_HEX_INC" ]; then WH_INC_ARGS=(--word-hex-inc "$WORD_HEX_INC"); fi
 SLANG_TOP=""
 if [ "$READ_CMD" = read_slang ]; then SLANG_TOP="--top ${TOP}"; fi
 "$PYTHON" fpga/p_storage/write_synth_ys.py --style "$STYLE" --p "$P" --out "$OUT/synth.ys" \
-  --read-cmd "$READ_CMD" --slang-top "$SLANG_TOP" --top "$TOP"
+  --read-cmd "$READ_CMD" --slang-top "$SLANG_TOP" --top "$TOP" "${WH_INC_ARGS[@]}"
 yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
 "$PYTHON" fpga/p_storage/verify_ooc_datapath.py --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json" --n-trits "$MACRO_TRITS"
 PART_FOR_P=$("$PYTHON" -c "from eval.s0_matrix import resolve_partition; print(resolve_partition(image_id='$IMAGE', p=int('$P')))")

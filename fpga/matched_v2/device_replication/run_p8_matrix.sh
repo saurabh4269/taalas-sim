@@ -19,7 +19,7 @@ export CLK_NS
 
 for IMG in T16 PR16; do
   export S0_IMAGE_ID=$IMG
-  for STYLE in bram lutram init_p init_s logic; do
+  for STYLE in bram dist init_p init_s logic_inferred; do
     for P in 8; do
       for SEED in $SEEDS; do
         export IMPLEMENTATION_SEED=$SEED

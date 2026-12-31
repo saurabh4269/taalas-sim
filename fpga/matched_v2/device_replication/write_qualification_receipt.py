@@ -39,7 +39,9 @@ def tool_versions() -> dict[str, str]:
             out[key] = "unverified"
     pins = ROOT / "toolchain" / "pins.json"
     if pins.is_file():
-        out["openxc7_rev"] = json.loads(pins.read_text()).get("openxc7_flake", {}).get("rev", "unverified")
+        out["openxc7_rev"] = json.loads(pins.read_text()).get("openxc7_toolchain_nix", {}).get(
+            "rev", "unverified"
+        )
     return out
 
 
@@ -61,6 +63,7 @@ def main() -> None:
         "step": "qualification",
         "recorded_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "part_stem": args.part_stem,
+        "qualified_device": "xc7a100t-csg324-1",
         "chipdb": str(args.chipdb),
         "package_pins_csv": str(args.package_csv),
         "tool_versions": tool_versions(),
@@ -68,7 +71,7 @@ def main() -> None:
             "label": "nextpnr_timed",
             "nextpnr_log": str(args.trivial_log),
             "fmax_mhz": fmax_from_log(tlog),
-            "success": "error" not in tlog.lower() and "failed" not in tlog.lower().split("placement", 1)[0],
+            "success": "ERROR:" not in tlog and "Max frequency" in tlog,
         },
         "historical_p8_bram": {
             "label": "measured_eda",

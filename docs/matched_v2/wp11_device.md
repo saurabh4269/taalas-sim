@@ -40,4 +40,16 @@ Labels: `measured_eda` (synthesis/routed resources), `nextpnr_timed` (nextpnr de
 - One PR into `main`; agent does not merge.
 - Orchestrator integrates shared `docs/status.md` / `history.md` at review.
 
-_Last updated: 2026-12-31 (qualification scripts landed; toolchain install in progress on cloud VM)._
+## Step 1 result (2026-12-31 UTC)
+
+| Check | Outcome |
+|---|---|
+| Toolchain | openXC7 nix flake `68a64b2137d6229599ae149f43c8dfa43235cd26` via `fpga/cloud_nexys_toolchain_install.sh` (`.venv` completed after `python3.12-venv`) |
+| Chipdb | `xc7a100tcsg324.bin` + `package_pins.csv` under prjxray `artix7/xc7a100tcsg324-1/` |
+| Trivial counter | **nextpnr_timed** routed Fmax ≈ 563 MHz @ 100 MHz target (`runs/fpga/wp11_qual/trivial/`) |
+| Historical T16 P8 BRAM s7 | **measured_eda** route completed on 100T CSG324 (`qualification/historical_probe/p_storage_P8_bram_s7_wp11_device_qual.json`) |
+
+Receipt: `results/matched_v2/device_replication/qualification/qualification.json`.  
+`bash fpga/matched_v2/device_replication/test_qualification.sh` passes.
+
+_Last updated: 2026-12-31 (Step 1 qualification complete on cloud VM)._
