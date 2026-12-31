@@ -247,11 +247,14 @@ def reservation_policy_tex(regime_doc: dict[str, Any]) -> str:
         "\\midrule",
     ]
     for name in names:
-        for row in scenarios.get(name, []):
+        block = scenarios.get(name) or []
+        for idx, row in enumerate(block):
             p = row.get("read_parallelism_p")
             w = _tex_escape(str(row.get("winner") or "---"))
-            scen = _tex_escape(name.replace("_", "\\_"))
-            lines.append(f"{scen} & {p} & {w} \\\\")
+            scen_cell = _tex_escape(name.replace("_", "\\_"))
+            if idx > 0:
+                scen_cell = ""
+            lines.append(f"{scen_cell} & {p} & {w} \\\\")
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
     return "\n".join(lines) + "\n"
