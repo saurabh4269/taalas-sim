@@ -31,3 +31,6 @@
 {"cell_id": "T16_OP_bram_P64::seed3", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s3/T16", "yosys_s": 12, "nextpnr_s": 138}
 {"cell_id": "T16_OP_bram_P64::seed5", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s5/T16", "yosys_s": 12, "nextpnr_s": 147}
 {"cell_id": "T16_OP_bram_P64::seed11", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s11/T16", "yosys_s": 12, "nextpnr_s": 138}
+{"cell_id": "T16_OP_bram_P64::seed17", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s17/T16", "yosys_s": 12, "nextpnr_s": 139}
+{"cell_id": "T16_OP_bram_P64::seed23", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s23/T16", "yosys_s": 12, "nextpnr_s": 154}
+{"cell_id": "T16_OP_bram_P8::seed7::intervention_rearranged_synthetic", "terminal_status": "qualified", "published": "results/matched_v2/intervention_runs/bram/T16_P8_s7_rearranged_synthetic", "yosys_s": 4, "nextpnr_s": 29}
