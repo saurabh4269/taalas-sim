@@ -13,9 +13,14 @@ on:
       - ".github/workflows/paper.yml"
       - "Makefile"
   push:
-    branches: [main]
+    branches:
+      - main
+      - "cursor/fccm-*"
     paths:
       - "paper/**"
+      - "tools/check_track_c_anon_pdf.sh"
+      - "tools/build_refs_anon_bib.py"
+      - "eval/track_c/**"
       - ".github/workflows/paper.yml"
       - "Makefile"
 
