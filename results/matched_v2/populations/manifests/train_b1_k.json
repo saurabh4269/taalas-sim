@@ -17,7 +17,7 @@
     "source": "primary_checkpoint_projection",
     "projection": "b1_k",
     "role": "exploration",
-    "hypothesis_mechanism": "Trained K projection layer 1 (distinct from used b1_q)."
+    "hypothesis_mechanism": "Layer-1 K projection."
   },
   "widths": {
     "P8": {

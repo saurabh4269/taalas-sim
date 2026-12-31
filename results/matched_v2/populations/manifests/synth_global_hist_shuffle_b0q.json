@@ -18,7 +18,7 @@
     "base_projection": "b0_q",
     "transform": "global_histogram_preserving_shuffle",
     "role": "exploration",
-    "hypothesis_mechanism": "Preserves full-image trit histogram and OP geometry but destroys spatial arrangement (differs from WP04 block-local lane sort)."
+    "hypothesis_mechanism": "Global histogram-preserving shuffle (\u2260 WP04)."
   },
   "widths": {
     "P8": {

@@ -18,7 +18,7 @@
     "base_projection": "b0_q",
     "transform": "zero_dominant_resample",
     "role": "exploration",
-    "hypothesis_mechanism": "Elevated zero fraction (~75%) with matched positive/negative balance among nonzeros (sparsity axis, not histogram-matched to trained T16)."
+    "hypothesis_mechanism": "Elevated zero fraction sparsity axis."
   },
   "widths": {
     "P8": {

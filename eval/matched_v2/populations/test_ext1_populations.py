@@ -36,16 +36,17 @@ def test_confirmatory_holdout_split():
     doc = assert_prereg_frozen()
     by_id = {r["image_id"]: r["role"] for r in doc["planned_images"]}
     assert by_id["train_b3_q"] == "confirmatory_holdout"
-    assert by_id["indep_ckpt_seed_202_b0_q"] == "confirmatory_holdout"
-    assert by_id["indep_ckpt_seed_101_b0_q"] == "exploration"
+    assert by_id["indep_ts_seed_202_b0_q"] == "confirmatory_holdout"
+    assert by_id["indep_ts_seed_101_b0_q"] == "exploration"
     hold = set(doc["confirmatory_holdout_selection"]["image_ids"])
-    assert hold == {"train_b3_q", "indep_ckpt_seed_202_b0_q"}
+    assert hold == {"train_b3_q", "indep_ts_seed_202_b0_q"}
+    assert doc.get("version", 0) >= 3
     assert Path(ROOT / doc["supersedes"]).is_file()
 
 
 def test_trained_projections_are_128x128():
     prereg = assert_prereg_frozen()
-    specs = build_specs(prereg, train_indep=False)
+    specs = build_specs(prereg)
     assert len(specs) >= 7
     for spec in specs:
         assert spec.pw.n_trits == 16384
@@ -64,7 +65,7 @@ def test_global_shuffle_preserves_histogram_not_wp04_lane_sort():
 
 def test_manifests_have_wp01_digest_fields():
     prereg = assert_prereg_frozen()
-    spec = build_specs(prereg, train_indep=False)[0]
+    spec = build_specs(prereg)[0]
     m = manifest_for(spec)
     for p in (8, 16, 32, 64):
         row = m["widths"][f"P{p}"]

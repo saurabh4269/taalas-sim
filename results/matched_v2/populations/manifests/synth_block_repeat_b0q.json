@@ -18,7 +18,7 @@
     "base_projection": "b0_q",
     "transform": "op_block_word_repeat",
     "role": "exploration",
-    "hypothesis_mechanism": "High repetition: each 16-word OP segment repeats a 4-word motif (tests INIT payload collapse from repetition)."
+    "hypothesis_mechanism": "OP motif repetition / INIT collapse."
   },
   "widths": {
     "P8": {

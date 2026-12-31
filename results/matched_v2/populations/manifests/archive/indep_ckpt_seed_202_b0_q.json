@@ -14,11 +14,8 @@
   },
   "preregistration_row": {
     "image_id": "indep_ckpt_seed_202_b0_q",
-    "source": "independent_training",
-    "projection": "b0_q",
-    "training_seed": 202,
-    "role": "confirmatory_holdout",
-    "hypothesis_mechanism": "Independent training replicate (seed 202); confirmatory retrain axis at b0_q geometry.",
+    "role": "archived_exploration_only",
+    "reason": "Short-corpus overfit; superseded by indep_ts_seed_202_b0_q for confirmatory intent.",
     "checkpoint_dir": "results/matched_v2/populations/checkpoints/seed_202"
   },
   "widths": {
@@ -91,5 +88,5 @@
       }
     }
   },
-  "role": "confirmatory_holdout"
+  "role": "archived_exploration_only"
 }

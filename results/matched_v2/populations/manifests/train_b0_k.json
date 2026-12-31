@@ -17,7 +17,7 @@
     "source": "primary_checkpoint_projection",
     "projection": "b0_k",
     "role": "exploration",
-    "hypothesis_mechanism": "Independent trained attention K projection (layer 0); tests cross-projection reuse within same checkpoint."
+    "hypothesis_mechanism": "Alternate trained K projection (layer 0)."
   },
   "widths": {
     "P8": {

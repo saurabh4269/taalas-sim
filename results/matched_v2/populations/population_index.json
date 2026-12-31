@@ -1,9 +1,9 @@
 {
-  "schema": "taalas-matched-v2-ext1-population-index-v2",
-  "preregistration_sha256": "f4a24c94d47aa2e3e0010acff38ef7920f0360dd420b8d84af0ce72a92d4c253",
-  "preregistration_version": 2,
+  "schema": "taalas-matched-v2-ext1-population-index-v3",
+  "preregistration_sha256": "4377af172d28990a8a35dfb5b08633e16cc30b2624f9acde183cab185fbecfe2",
+  "preregistration_version": 3,
   "role_counts": {
-    "exploration": 7,
+    "exploration": 8,
     "confirmatory_holdout": 2
   },
   "images": [
@@ -32,16 +32,22 @@
       "canonical_logical_trits_sha256": "647192b689524c68475417239ffc825190a82857470f3c5a2242ce1059c3608e"
     },
     {
-      "image_id": "indep_ckpt_seed_101_b0_q",
+      "image_id": "indep_ts_seed_101_b0_q",
       "role": "exploration",
-      "manifest": "results/matched_v2/populations/manifests/indep_ckpt_seed_101_b0_q.json",
-      "canonical_logical_trits_sha256": "6c10e69590bdcb512461e649f8676eb2b59b6811048c76988369f3cd746f4eb3"
+      "manifest": "results/matched_v2/populations/manifests/indep_ts_seed_101_b0_q.json",
+      "canonical_logical_trits_sha256": "3ad6380d04eab76ef6ab05bd4f0167c0da581706e3fbf3952e3b77a57e3145e8"
     },
     {
-      "image_id": "indep_ckpt_seed_202_b0_q",
+      "image_id": "indep_ts_seed_202_b0_q",
       "role": "confirmatory_holdout",
-      "manifest": "results/matched_v2/populations/manifests/indep_ckpt_seed_202_b0_q.json",
-      "canonical_logical_trits_sha256": "96f62b6dee482fc90bcbc6c438d2b137563efa5df33a5286a74788aaaea64bec"
+      "manifest": "results/matched_v2/populations/manifests/indep_ts_seed_202_b0_q.json",
+      "canonical_logical_trits_sha256": "72634079568140e6b0f6e52bd4b31832c626eabf6f4de257afedbf9d8ea138ae"
+    },
+    {
+      "image_id": "indep_ts_seed_303_b0_q",
+      "role": "exploration",
+      "manifest": "results/matched_v2/populations/manifests/indep_ts_seed_303_b0_q.json",
+      "canonical_logical_trits_sha256": "831057874e4b1d3476d2bf1624eb204ed7cd130011b3ed09a4a9ff6e1fb43a10"
     },
     {
       "image_id": "synth_global_hist_shuffle_b0q",
@@ -60,6 +66,18 @@
       "role": "exploration",
       "manifest": "results/matched_v2/populations/manifests/synth_zero_dominant_b0q.json",
       "canonical_logical_trits_sha256": "6c45c61875022a7ee13cc6ef9793e5758bb1c4f91476c98a21553789eb98cca2"
+    }
+  ],
+  "archived_images": [
+    {
+      "image_id": "indep_ckpt_seed_101_b0_q",
+      "role": "archived_exploration_only",
+      "manifest": "results/matched_v2/populations/manifests/archive/indep_ckpt_seed_101_b0_q.json"
+    },
+    {
+      "image_id": "indep_ckpt_seed_202_b0_q",
+      "role": "archived_exploration_only",
+      "manifest": "results/matched_v2/populations/manifests/archive/indep_ckpt_seed_202_b0_q.json"
     }
   ]
 }

@@ -17,7 +17,7 @@
     "source": "primary_checkpoint_projection",
     "projection": "b3_q",
     "role": "confirmatory_holdout",
-    "hypothesis_mechanism": "Deep-layer Q projection; confirmatory depth-separated trained content."
+    "hypothesis_mechanism": "Deep-layer Q; confirmatory depth axis."
   },
   "widths": {
     "P8": {

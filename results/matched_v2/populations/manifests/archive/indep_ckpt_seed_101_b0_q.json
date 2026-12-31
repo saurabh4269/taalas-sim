@@ -14,11 +14,8 @@
   },
   "preregistration_row": {
     "image_id": "indep_ckpt_seed_101_b0_q",
-    "source": "independent_training",
-    "projection": "b0_q",
-    "training_seed": 101,
-    "role": "exploration",
-    "hypothesis_mechanism": "Same architecture and geometry, independently trained coefficients (seed 101); exploration calibration replicate.",
+    "role": "archived_exploration_only",
+    "reason": "Short-corpus overfit (model/corpus.txt); superseded by indep_ts_seed_101_b0_q.",
     "checkpoint_dir": "results/matched_v2/populations/checkpoints/seed_101"
   },
   "widths": {
@@ -91,5 +88,5 @@
       }
     }
   },
-  "role": "exploration"
+  "role": "archived_exploration_only"
 }

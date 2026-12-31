@@ -17,7 +17,7 @@
     "source": "primary_checkpoint_projection",
     "projection": "b0_v",
     "role": "exploration",
-    "hypothesis_mechanism": "Independent trained V projection (layer 0)."
+    "hypothesis_mechanism": "Alternate trained V projection (layer 0)."
   },
   "widths": {
     "P8": {

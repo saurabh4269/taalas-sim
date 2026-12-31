@@ -1,0 +1,215 @@
+{
+  "schema": "taalas-matched-v2-ext1-tinystories-validation-v1",
+  "evidence_label": "derived",
+  "eval_sets": {
+    "training_run_val_bpc": {
+      "source": "train_meta.final_loss from train_real validation tail during training",
+      "primary_reference_bpc": 1.5070717587425808,
+      "note": "Matches ~1.51 BPC cited from primary train_meta (not HF official holdout)."
+    },
+    "official_validation_exported_bpc": {
+      "description": "Random windows on HF official validation split, exported torch CE",
+      "primary_bpc": 1.485827161519166,
+      "primary_cross_entropy_nats": 1.0298969078063964
+    }
+  },
+  "primary_checkpoint": {
+    "path": "model/checkpoint",
+    "train_meta": {
+      "steps": 2500,
+      "final_loss": 1.044622540473938,
+      "best_loss": 0.9759008288383484,
+      "seconds": 380.52,
+      "vocab_size": 32,
+      "corpus_chars": 6000000,
+      "val_chars": 126007,
+      "seed": 42,
+      "seq": 127,
+      "batch": 32,
+      "lr": 0.003,
+      "dataset": "TinyStories",
+      "ternary_weights": 655360,
+      "ternary_nonzero": 430398,
+      "expected_ternary_weights": 655360,
+      "export_parity": {
+        "tokens": 96,
+        "max_abs_logit": 8.085930887579856,
+        "argmax_agree": 0.8125
+      }
+    },
+    "training_run_val_bpc": 1.5070717587425808,
+    "official_validation_exported": {
+      "cross_entropy_nats": 1.0298969078063964,
+      "bpc": 1.485827161519166,
+      "next_character_predictions": 101600,
+      "sampling": "uniform_random_windows batch=32 seed=42",
+      "batch_iterations": 25,
+      "val_provenance": {
+        "dataset": "roneneldan/TinyStories",
+        "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+        "split_mode": "official_hf_validation_only",
+        "val_chars": 400000,
+        "val_char_budget": 400000,
+        "validation_folded_text_sha256": "cc4343fbae8a723aeb8eae66826a565c8dc699194bcf81ca192d7b2035dd977d",
+        "story_count": 493,
+        "held_out_claim_valid": true
+      },
+      "evidence_label": "derived",
+      "comparable_to_primary": "results/model_accuracy.json primary.official_validation_mass_eval.exported_torch_bpc"
+    },
+    "b0_q_trit_histogram": {
+      "0": 5756,
+      "1": 5283,
+      "2": 5345
+    }
+  },
+  "tinystories_independent_checkpoints": [
+    {
+      "seed": 101,
+      "path": "results/matched_v2/populations/checkpoints/tinystories_seed_101",
+      "train_meta": {
+        "steps": 2500,
+        "final_loss": 1.0219522714614868,
+        "best_loss": 1.040015697479248,
+        "seconds": 885.35,
+        "vocab_size": 32,
+        "corpus_chars": 6000000,
+        "val_chars": 300000,
+        "seed": 101,
+        "seq": 127,
+        "batch": 32,
+        "lr": 0.003,
+        "dataset": "TinyStories",
+        "training_regime": "matched_primary_train_real_ternary_only",
+        "eval_every": 100,
+        "wall_seconds_including_export": 890.02,
+        "export_parity": {
+          "skipped": "No module named 'ankhdjet'"
+        }
+      },
+      "training_run_val_bpc": 1.4743654740626988,
+      "official_validation_exported": {
+        "cross_entropy_nats": 1.0511981344223023,
+        "bpc": 1.5165583355227854,
+        "next_character_predictions": 101600,
+        "sampling": "uniform_random_windows batch=32 seed=42",
+        "batch_iterations": 25,
+        "val_provenance": {
+          "dataset": "roneneldan/TinyStories",
+          "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+          "split_mode": "official_hf_validation_only",
+          "val_chars": 400000,
+          "val_char_budget": 400000,
+          "validation_folded_text_sha256": "cc4343fbae8a723aeb8eae66826a565c8dc699194bcf81ca192d7b2035dd977d",
+          "story_count": 493,
+          "held_out_claim_valid": true
+        },
+        "evidence_label": "derived",
+        "comparable_to_primary": "results/model_accuracy.json primary.official_validation_mass_eval.exported_torch_bpc"
+      },
+      "b0_q_trit_histogram": {
+        "0": 5904,
+        "1": 5158,
+        "2": 5322
+      }
+    },
+    {
+      "seed": 202,
+      "path": "results/matched_v2/populations/checkpoints/tinystories_seed_202",
+      "train_meta": {
+        "steps": 2500,
+        "final_loss": 0.9856398105621338,
+        "best_loss": 0.9780692458152771,
+        "seconds": 900.1,
+        "vocab_size": 32,
+        "corpus_chars": 6000000,
+        "val_chars": 300000,
+        "seed": 202,
+        "seq": 127,
+        "batch": 32,
+        "lr": 0.003,
+        "dataset": "TinyStories",
+        "training_regime": "matched_primary_train_real_ternary_only",
+        "eval_every": 100,
+        "wall_seconds_including_export": 904.07,
+        "export_parity": {
+          "skipped": "No module named 'ankhdjet'"
+        }
+      },
+      "training_run_val_bpc": 1.4219776668007278,
+      "official_validation_exported": {
+        "cross_entropy_nats": 1.0341795420646667,
+        "bpc": 1.4920056967255138,
+        "next_character_predictions": 101600,
+        "sampling": "uniform_random_windows batch=32 seed=42",
+        "batch_iterations": 25,
+        "val_provenance": {
+          "dataset": "roneneldan/TinyStories",
+          "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+          "split_mode": "official_hf_validation_only",
+          "val_chars": 400000,
+          "val_char_budget": 400000,
+          "validation_folded_text_sha256": "cc4343fbae8a723aeb8eae66826a565c8dc699194bcf81ca192d7b2035dd977d",
+          "story_count": 493,
+          "held_out_claim_valid": true
+        },
+        "evidence_label": "derived",
+        "comparable_to_primary": "results/model_accuracy.json primary.official_validation_mass_eval.exported_torch_bpc"
+      },
+      "b0_q_trit_histogram": {
+        "0": 5957,
+        "1": 5209,
+        "2": 5218
+      }
+    },
+    {
+      "seed": 303,
+      "path": "results/matched_v2/populations/checkpoints/tinystories_seed_303",
+      "train_meta": {
+        "steps": 2500,
+        "final_loss": 1.0226659774780273,
+        "best_loss": 0.9772716760635376,
+        "seconds": 910.94,
+        "vocab_size": 32,
+        "corpus_chars": 6000000,
+        "val_chars": 300000,
+        "seed": 303,
+        "seq": 127,
+        "batch": 32,
+        "lr": 0.003,
+        "dataset": "TinyStories",
+        "training_regime": "matched_primary_train_real_ternary_only",
+        "eval_every": 100,
+        "wall_seconds_including_export": 914.91,
+        "export_parity": {
+          "skipped": "No module named 'ankhdjet'"
+        }
+      },
+      "training_run_val_bpc": 1.4753951341934144,
+      "official_validation_exported": {
+        "cross_entropy_nats": 1.0229312348365784,
+        "bpc": 1.4757778196691553,
+        "next_character_predictions": 101600,
+        "sampling": "uniform_random_windows batch=32 seed=42",
+        "batch_iterations": 25,
+        "val_provenance": {
+          "dataset": "roneneldan/TinyStories",
+          "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+          "split_mode": "official_hf_validation_only",
+          "val_chars": 400000,
+          "val_char_budget": 400000,
+          "validation_folded_text_sha256": "cc4343fbae8a723aeb8eae66826a565c8dc699194bcf81ca192d7b2035dd977d",
+          "story_count": 493,
+          "held_out_claim_valid": true
+        },
+        "evidence_label": "derived",
+        "comparable_to_primary": "results/model_accuracy.json primary.official_validation_mass_eval.exported_torch_bpc"
+      },
+      "b0_q_trit_histogram": {
+        "0": 6342,
+        "1": 5035,
+        "2": 5007
+      }
+    }
+  ]
+}

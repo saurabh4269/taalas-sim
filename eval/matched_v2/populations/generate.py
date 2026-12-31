@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,6 +39,7 @@ PRIMARY_CKPT = ROOT / "model" / "checkpoint"
 PREG = ROOT / "results" / "matched_v2" / "populations" / "preregistration" / "ext1_populations_prereg.json"
 PREG_SHA = PREG.with_suffix(".json.sha256")
 MANIFEST_DIR = ROOT / "results" / "matched_v2" / "populations" / "manifests"
+ARCHIVE_DIR = MANIFEST_DIR / "archive"
 INDEX_PATH = ROOT / "results" / "matched_v2" / "populations" / "population_index.json"
 INDEP_CKPT_ROOT = ROOT / "results" / "matched_v2" / "populations" / "checkpoints"
 WIDTHS = (8, 16, 32, 64)
@@ -78,26 +78,16 @@ def _find_projection(bundle: CheckpointBundle, layer: int, suffix: str) -> Proje
     raise LookupError(f"layer {layer} suffix {suffix}")
 
 
-def _train_indep_checkpoint(seed: int, steps: int = 400) -> Path:
-    out = INDEP_CKPT_ROOT / f"seed_{seed}"
-    if (out / "model.safetensors").is_file():
-        return out
-    out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        sys.executable,
-        str(ROOT / "model" / "train.py"),
-        "--seed",
-        str(seed),
-        "--steps",
-        str(steps),
-        "--out",
-        str(out),
-    ]
-    subprocess.run(cmd, cwd=str(ROOT), check=True)
+def _tinystories_checkpoint(seed: int) -> Path:
+    out = INDEP_CKPT_ROOT / f"tinystories_seed_{seed}"
+    if not (out / "model.safetensors").is_file():
+        raise FileNotFoundError(
+            f"missing TinyStories checkpoint {out}; run train_tinystories_indep.py --seed {seed}"
+        )
     return out
 
 
-def build_specs(prereg: dict[str, Any], *, train_indep: bool) -> list[ImageSpec]:
+def build_specs(prereg: dict[str, Any]) -> list[ImageSpec]:
     bundle = CheckpointBundle.load(PRIMARY_CKPT)
     b0_q = _find_projection(bundle, 0, "q")
     specs: list[ImageSpec] = []
@@ -109,11 +99,9 @@ def build_specs(prereg: dict[str, Any], *, train_indep: bool) -> list[ImageSpec]
             suffix = proj.split("_", 1)[1]
             pw = _find_projection(bundle, layer, suffix)
             specs.append(ImageSpec(image_id, pw, row))
-        elif row["source"] == "independent_training":
-            if not train_indep:
-                continue
+        elif row["source"] == "independent_training_tinystories":
             seed = int(row["training_seed"])
-            ckpt = _train_indep_checkpoint(seed)
+            ckpt = _tinystories_checkpoint(seed)
             indep = CheckpointBundle.load(ckpt)
             pw = _find_projection(indep, 0, "q")
             meta = dict(row)
@@ -161,16 +149,36 @@ def manifest_for(spec: ImageSpec) -> dict[str, Any]:
     }
 
 
-def write_all(*, train_indep: bool = True) -> Path:
+def _archive_cor_corpus_specs(prereg: dict[str, Any]) -> list[ImageSpec]:
+    """Rebuild archived short-corpus checkpoints for manifests/archive only."""
+    specs: list[ImageSpec] = []
+    for row in prereg.get("archived_images", []):
+        image_id = row["image_id"]
+        if not image_id.startswith("indep_ckpt_seed_"):
+            continue
+        seed = int(image_id.removeprefix("indep_ckpt_seed_").split("_", 1)[0])
+        ckpt = INDEP_CKPT_ROOT / f"seed_{seed}"
+        if not (ckpt / "model.safetensors").is_file():
+            continue
+        pw = _find_projection(CheckpointBundle.load(ckpt), 0, "q")
+        meta = dict(row)
+        meta["checkpoint_dir"] = str(ckpt.relative_to(ROOT))
+        specs.append(ImageSpec(image_id, pw, meta))
+    return specs
+
+
+def write_all(*, include_archive: bool = True) -> Path:
     prereg = assert_prereg_frozen()
-    specs = build_specs(prereg, train_indep=train_indep)
+    specs = build_specs(prereg)
     MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
+    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     index: dict[str, Any] = {
-        "schema": "taalas-matched-v2-ext1-population-index-v2",
+        "schema": "taalas-matched-v2-ext1-population-index-v3",
         "preregistration_sha256": _sha256_file(PREG),
         "preregistration_version": prereg.get("version"),
-        "role_counts": {"exploration": 0, "confirmatory_holdout": 0},
+        "role_counts": {},
         "images": [],
+        "archived_images": [],
     }
     for spec in specs:
         doc = manifest_for(spec)
@@ -187,17 +195,26 @@ def write_all(*, train_indep: bool = True) -> Path:
                 "canonical_logical_trits_sha256": doc["widths"]["P8"]["canonical_logical_trits_sha256"],
             }
         )
+    if include_archive:
+        for spec in _archive_cor_corpus_specs(prereg):
+            doc = manifest_for(spec)
+            role = str(spec.meta.get("role", "archived_exploration_only"))
+            doc["role"] = role
+            out = ARCHIVE_DIR / f"{spec.image_id}.json"
+            out.write_text(json.dumps(doc, indent=2) + "\n")
+            index["archived_images"].append(
+                {
+                    "image_id": spec.image_id,
+                    "role": role,
+                    "manifest": str(out.relative_to(ROOT)),
+                }
+            )
     INDEX_PATH.write_text(json.dumps(index, indent=2) + "\n")
     return INDEX_PATH
 
 
 def main() -> None:
-    import argparse
-
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--skip-independent-training", action="store_true")
-    args = ap.parse_args()
-    path = write_all(train_indep=not args.skip_independent_training)
+    path = write_all()
     print(path)
 
 
