@@ -36,11 +36,101 @@
       "sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00"
     }
   },
-  "stages": [],
-  "terminal_status": "in_progress",
+  "stages": [
+    {
+      "name": "yosys",
+      "exit_code": 0,
+      "wall_s": 5,
+      "peak_rss_kib": 150212,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/yosys.time"
+    },
+    {
+      "name": "nextpnr",
+      "exit_code": 0,
+      "wall_s": 28,
+      "peak_rss_kib": 1159240,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/nextpnr.time"
+    }
+  ],
+  "terminal_status": "qualified",
   "terminal_classification": null,
-  "integrity_checks": [],
-  "artifact_index": {},
-  "receipt_path": null,
-  "raw_archive": null
+  "integrity_checks": [
+    {
+      "check": "cell_meta_json",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/cell_meta.json"
+    },
+    {
+      "check": "wp02_synthesis_manifest",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/wp02_synthesis_manifest.json"
+    },
+    {
+      "check": "op_stream_digest",
+      "ok": true
+    },
+    {
+      "check": "word_digest",
+      "ok": true
+    },
+    {
+      "check": "netlist_json",
+      "ok": true
+    },
+    {
+      "check": "legal_routing",
+      "ok": true,
+      "detail": "overutilized=None"
+    },
+    {
+      "check": "nextpnr_log_present",
+      "ok": true
+    },
+    {
+      "check": "receipt_seed",
+      "ok": true,
+      "detail": "receipt=29"
+    }
+  ],
+  "artifact_index": {
+    "routed.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/routed.json",
+      "sha256": "301fe1c2dab736e3ec4a4a8319fab6516e321cdc2c1f2043768c67dc00e879ef",
+      "bytes": 7845737
+    },
+    "routed.fasm": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/routed.fasm",
+      "sha256": "20482b3cb91c9fa7b66fcf3399fbcaa83040bb78541fc83fa62c5c03cc6b8210",
+      "bytes": 1943100
+    },
+    "netlist.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/netlist.json",
+      "sha256": "95bef111586d9616ca5041f3948173fd71a3e0abdd3e0274047b3f4033be2ddb",
+      "bytes": 13079824
+    }
+  },
+  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/receipt_publish/p_storage_P8_init_s_s29_wp11_device_t16_init_s_s29.json",
+  "raw_archive": null,
+  "wp02_cell_meta": {
+    "package": "WP02",
+    "image": "T16",
+    "p": 8,
+    "family": "init_s",
+    "n_trits": 16384,
+    "depth_words": 2048,
+    "addr_w": 11,
+    "layout": "S0_OP",
+    "rowmajor_logical_digest": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+    "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
+    "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
+    "source_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/gen",
+    "init_p_leaves": 512,
+    "init_s_leaves": 512,
+    "manifest": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/gen/synthesis_manifest.json",
+    "primitive_audit": "explicit LUT6 per plane (2 leaves per lane per 64-word group)"
+  },
+  "candidate_label": "pre-acceptance candidate",
+  "receipt_sha256": "876cb2d6a2df928c3d9d4403511ae4bf56166dd950e7e28d420f451628dbedd9",
+  "finished_at_utc": "2026-12-31T18:21:48Z"
 }
