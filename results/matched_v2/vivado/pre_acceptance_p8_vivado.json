@@ -103,7 +103,20 @@
       "op_stream_digest": "88441d59170bb61b3b86dd77ca7a119d370210ed3be33158fc31302e6b96e97d",
       "word_digest": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
       "source_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-      "vivado": null
+      "vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_p8_retry_1798751301",
+        "slice_lutx": 812,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 154.54,
+        "wns_ns": 3.529,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      }
     },
     {
       "image": "T16",
@@ -200,17 +213,21 @@
       "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
       "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
       "source_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-      "vivado": null
+      "vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_p8_retry_1798750853",
+        "slice_lutx": 809,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 166.53,
+        "wns_ns": 3.995,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      }
     }
   ],
-  "failures": [
-    {
-      "cell": "pr16_P8_lutram",
-      "kind": "incomplete_reports"
-    },
-    {
-      "cell": "t16_P8_lutram",
-      "kind": "incomplete_reports"
-    }
-  ]
+  "failures": []
 }
