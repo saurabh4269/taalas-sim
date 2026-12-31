@@ -28,7 +28,13 @@ def _lut_leaf_count(cells: dict[str, int]) -> int:
 
 
 def explicit_init_attribution(receipt: dict[str, Any]) -> dict[str, Any]:
-    """INIT-family physical breakdown using explicit leaf math (not LUTX subtraction)."""
+    """INIT-family physical breakdown using explicit leaf math (not LUTX subtraction).
+
+    Weight leaves: projected from ``explicit_init.py`` and/or counted on named Yosys
+    cells. Selector/mux overhead is ``yosys`` LUT primitive inventory minus measured
+    weight leaves (inferred, not a routed BEL census). Registers and routing share are
+    reported separately; this does not establish causal MAC vs storage attribution.
+    """
     from fpga.p_storage.explicit_init import (
         expected_init_p_leaves,
         expected_init_s_leaves,
