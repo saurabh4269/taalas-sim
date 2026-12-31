@@ -899,7 +899,7 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 ## 2026-12-31 — EXT2 post-route scoreboard all four families + P64 matrix (PR follow-on to #148)
 
-Branch `cursor/post-route-scoreboard-p64-c7fa` off EXT2: **LUTRAM** post-route decode from SLICE `ADDR3..0` → RAM256X1S (`ram_post_route.py`, **2048/2048** match on WP03 P8 lutram fixture, **simulated**). **BRAM** scoreboard: RAMB36 INIT digest witness vs qualified donor `routed.json` + `gen/weight_words` closure (`bram_emit_reference.py`); raw INIT unpack remains partial (**simulated**). **P64 core matrix** driver `run_p64_core_matrix.py` (families × seeds 7/13/29, `WP03_SOURCE_SHA` pin); dry-run **`1266d14…`** (codex/wp02-init-rom-replay) one T16 cell/family. `wp03_runner.py` worktree per SHA.
+Branch `cursor/post-route-scoreboard-p64-c7fa` off EXT2 (PR **#158**): **LUTRAM** post-route decode from SLICE `ADDR3..0` → RAM256X1S (`ram_post_route.py`, **2048/2048** match on WP03 P8 lutram fixture, **simulated**). **BRAM** scoreboard: RAMB36 INIT digest witness vs qualified donor `routed.json` + `gen/weight_words` closure (`bram_emit_reference.py`); raw INIT unpack remains partial (**simulated**). **P64 core matrix** driver `run_p64_core_matrix.py` (families × seeds 7/13/29, `WP03_SOURCE_SHA` pin); dry-run **`1266d14…`** (codex/wp02-init-rom-replay) one T16 cell/family; WP03 CLI on **fda3e11**, RTL per-cell at pin (L-170). `test_ext2_reuse.py` **9/9**.
 
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
