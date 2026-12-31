@@ -20,7 +20,7 @@ Preregistration: [part_preregistration.md](../../fpga/matched_v2/device_replicat
 
 ## Step 2 — P8 matrix (deadline 3 Jan 2026 20:00 IST)
 
-WP02 RC **`a270789`** on `cursor/fccm-matched-v2-wp02` (PR #147) via WP03 `run_matched_cell.sh` / `run-single` (merged on this branch). Device routing uses `run_matched_cell_device.sh` (Nexys A7 XDC + `xc7a100tcsg324` chipdb forwarded from the coordinator).
+WP02 RC **`a270789`** on `cursor/fccm-matched-v2-wp02` (PR #147) via WP03 `run_matched_cell.sh` / `run-single` (merged on this branch). **Pre-acceptance only:** confirmed **backpressure defect** tracked in WP05 ([PR #151](https://github.com/saurabh4269/taalas-sim/pull/151)); **rerun the matrix on the fixed WP02 commit when relayed.** Device routing uses `run_matched_cell_device.sh` (Nexys A7 XDC + `xc7a100tcsg324` chipdb forwarded from the coordinator).
 
 ```bash
 export PYTHON=$PWD/.venv/bin/python3
@@ -60,6 +60,12 @@ Receipt: `results/matched_v2/device_replication/qualification/qualification.json
 
 T16 P8 BRAM seed 7 at `a270789` → `qualified` on `xc7a100tcsg324.bin` (`runs/wp02_preaccept/.../smoke_t16_p8_bram_s7`).
 
-Full ten-cell × seed matrix: `bash fpga/matched_v2/device_replication/run_p8_matrix.sh` (dispatch in progress on cloud VM when launched).
+Full matrix **30/30 qualified** on cloud VM (`runs/wp02_preaccept/`): T16 + PR16 × five families × seeds 7/13/29. Placement analysis: `matrix_analysis.md` + `placement_metrics.json` (BEL-site Jaccard from `routed.json`, non-INIT FASM symdiff T16 vs PR16). **Do not** read stable `slice_lutx` counts as seed-invariant placement.
 
-_Last updated: 2026-12-31 (WP02 RC integrated; Step 1 qualification + smoke cell)._
+**Placement findings (pre-acceptance @ a270789):** packing census (`lut_cells_yosys`, `slice_lutx`) seed-invariant per (image, family); **BEL occupancy sets vary strongly with seed** (e.g. bram Jaccard ≈0.01–0.23 across seeds). **Non-LOGIC T16 vs PR16 at the same seed:** BEL Jaccard **1.0**, non-INIT FASM symdiff **0**, identical **nextpnr_timed** fmax — routes match apart from INIT/content. **LOGIC** differs in placement and timing between images.
+
+```bash
+.venv/bin/python fpga/matched_v2/device_replication/compute_placement_metrics.py
+```
+
+_Last updated: 2026-12-31 (30/30 matrix + BEL/FASM placement metrics; WP05 backpressure caveat)._

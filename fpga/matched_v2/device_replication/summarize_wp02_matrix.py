@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 MATRIX = ROOT / "results/matched_v2/device_replication/runs/wp02_preaccept/matrix_summary.json"
 HIST_DIR = ROOT / "results"
-OUT_MD = ROOT / "results/matched_v2/device_replication/runs/wp02_preaccept/matrix_analysis.md"
 OUT_JSON = ROOT / "results/matched_v2/device_replication/runs/wp02_preaccept/matrix_table.json"
+PLACEMENT_SCRIPT = ROOT / "fpga/matched_v2/device_replication/compute_placement_metrics.py"
 
 FAMILY_TO_STYLE = {
     "bram": "bram",
@@ -105,13 +105,14 @@ def main() -> int:
         sites = {x["seed"]: x["slice_lutx_routed"] for x in g}
         inv_lut = len(set(luts.values())) == 1
         inv_pack = len(set(ckeys.values())) == 1
-        inv_site = len(set(sites.values())) == 1
+        inv_lutx_count = len(set(sites.values())) == 1
         inv_fmax = len(set(fmax.values())) == 1
         inv_notes.append(
             f"**{img} {fam}** (100T WP02): "
             f"Yosys LUT cells seed-invariant={inv_lut} ({luts}); "
             f"cells_by_type invariant={inv_pack}; "
-            f"routed slice_lutx invariant={inv_site} ({sites}); "
+            f"slice_lutx **packing census** count invariant={inv_lutx_count} ({sites}) "
+            f"(does not imply BEL-site invariance); "
             f"routed_fmax invariant={inv_fmax} ({fmax})"
         )
 
@@ -129,45 +130,16 @@ def main() -> int:
                 f"(LUT {t16['lut_cells_yosys']} vs {pr['lut_cells_yosys']})"
             )
 
-    lines = [
-        "# WP11 device matrix — xc7a100tcsg324 (pre-acceptance candidate)",
-        "",
-        f"Source: `{MATRIX.relative_to(ROOT)}` ({len(rows)} cells).",
-        "Labels: **measured_eda** (resources), **nextpnr_timed** (routed_fmax_mhz).",
-        "",
-        "## Per-cell table",
-        "",
-        "| image | family | seed | status | lut_yosys | slice_lutx | ramb36 | fmax MHz | 200T lut | 200T lutx | 200T fmax |",
-        "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for r in sorted(table, key=lambda x: (x.get("image", ""), x.get("family", ""), x.get("seed", 0))):
-        if "error" in r:
-            lines.append(f"| {r.get('image')} | {r.get('family')} | {r.get('seed')} | ERROR | | | | | | | |")
-            continue
-        lines.append(
-            f"| {r['image']} | {r['family']} | {r['seed']} | {r.get('terminal_status')} | "
-            f"{r.get('lut_cells_yosys')} | {r.get('slice_lutx_routed')} | {r.get('ramb36_equiv')} | "
-            f"{r.get('routed_fmax_mhz')} | {r.get('hist_200t_lut_yosys', '—')} | "
-            f"{r.get('hist_200t_slice_lutx', '—')} | {r.get('hist_200t_fmax', '—')} |"
-        )
-    lines.extend(["", "## 100T seed sensitivity (packed vs placed vs timed)", ""] + inv_notes)
-    lines.extend(["", "## T16 vs PR16 synthesis topology (non-LOGIC)", ""] + topo)
-    lines.extend(
-        [
-            "",
-            "## Comparison to historical 200T narrative",
-            "",
-            "- Historical discovery (200T SBG484, *legacy* emitter): **packed LUT inventory** stable across "
-            "placement seeds; **routed occupancy and nextpnr fmax** seed-variant; **T16 vs PR16** matched "
-            "for non-LOGIC families on equal geometry.",
-            "- This matrix uses **WP02 matched_v2 @ a270789** on **100T CSG324** — not bit-comparable to "
-            "legacy 200T receipts; qualitative pattern check only.",
-            "- Where `hist_200t_*` columns are populated (T16 clean_v1 seed 7 only in this checkout), "
-            "absolute counts differ as expected across device and RTL generation.",
-        ]
+    notes_path = OUT_JSON.parent / "matrix_packed_notes.txt"
+    notes_path.write_text(
+        "\n".join(["## 100T seed sensitivity (Yosys pack vs slice_lutx census vs timed)", ""] + inv_notes
+                  + ["", "## T16 vs PR16 synthesis topology (non-LOGIC)", ""] + topo)
+        + "\n"
     )
-    OUT_MD.write_text("\n".join(lines) + "\n")
-    print(OUT_MD.read_text())
+
+    import subprocess
+
+    subprocess.run([sys.executable, str(PLACEMENT_SCRIPT)], check=True, cwd=ROOT)
     return 0
 
 

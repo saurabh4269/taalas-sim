@@ -4,6 +4,7 @@ wp02_preaccept/**/*
 !wp02_preaccept/matrix_summary.json
 !wp02_preaccept/matrix_table.json
 !wp02_preaccept/matrix_analysis.md
+!wp02_preaccept/placement_metrics.json
 !wp02_preaccept/**/candidate_label.txt
 !wp02_preaccept/**/cell_meta.json
 !wp02_preaccept/**/wp02_synthesis_manifest.json
