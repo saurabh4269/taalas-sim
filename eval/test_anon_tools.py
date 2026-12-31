@@ -74,6 +74,24 @@ def test_references_page_detection() -> None:
     texts = ["Abstract\n", "Section body\n", "Conclusion\n", "REFERENCES\n[1] x\n"]
     assert checks.references_page_from_page_texts(texts) == 4
     assert checks.body_page_count(4) == 3
+    ieee_bib = [
+        "Intro\n",
+        "Middle\n",
+        "More\n",
+        "Conclusion fig\nsee inline cite [8] in text\n",
+        "[1] A. Author, ``Title,'' journal, 2024.\n[2] B. Author, ``Other,'' 2023.\n",
+        "[3] C. Author, ``More,'' 2022.\n",
+    ]
+    assert checks.references_page_from_page_texts(ieee_bib) == 5
+
+
+def test_references_page_ieeetran_without_heading() -> None:
+    checks = _load_tool_module("track_c_anon_pdf_checks.py", "track_c_anon_pdf_checks")
+    texts = [f"Body page {i}\n" for i in range(1, 8)]
+    texts.append("[1] Taalas, ``Blog,'' 2024.\n[2] Next platform, 2026.\n")
+    texts.append("Conference Paper boilerplate\n")
+    assert checks.references_page_from_page_texts(texts) == 8
+    assert checks.body_page_count(8) == 7
 
 
 def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:

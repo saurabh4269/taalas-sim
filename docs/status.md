@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#124**: Python scrub rules + anon PDF 8-page body gate before References; **#117** ADR-116 replay on export).**
+**Last updated: 2026-12-31 (PR **#124**: anon PDF body gate uses REFERENCES heading or IEEE `[n]` bib pages; export scrub Python).**
 
 ## Open issues
 
