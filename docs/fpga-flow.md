@@ -28,6 +28,7 @@ fpga/run_xc7_box.sh slice                 # 1 layer (80 macros); LAYERS=2 for 16
 fpga/run_box_builds.sh                    # driver: install, then pack (not place)
 make fpga-test                            # Verilator of chip_top_fpga, needs make compile
 fpga/cloud_nexys_toolchain_install.sh     # cloud VM: openXC7/Yosys restore (wraps restore_box_toolchain.sh)
+WP02_ROOT=/path/to/a270789 DEVICE=xc7a200tsbg484 bash tools/run_fasm_adjudication_cells.sh   # matched_v2 T16/PR16 FASM adjudication (P16, seed 7); 100T uses `p_storage_ooc_a100.xdc`
 fpga/cloud_nexys_prepare.sh               # fresh clone: venv + requirements.txt, make compile path, wmat digest gate
 fpga/cloud_nexys_full_flow.sh             # full Nexys chip (calls prepare + verify_weights; needs openXC7 env)
 fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PILOT7); RAMB audit on box only

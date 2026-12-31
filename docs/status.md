@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2026-12-31 (FASM adjudication `a270789` T16/PR16 P16 seed **7**: `fasm_adjudication_*_P16_s7.json` — non-LOGIC BEL/PIP Jaccard **1.0**, placement+routing identical except coefficient INIT; EXT2/WP11 headline symdiff reconcile **ADR-124**).**
 **Last updated: 2026-12-31 (ADR-123 netlist topology: `results/netlist_topology_v1.json` receipt rollup + `tools/netlist_topology_compare.py`; post-synthesis pair hashes **unverified** until `bash tools/run_netlist_topology_synth.sh` on openXC7 `68a64b21…`).**
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**

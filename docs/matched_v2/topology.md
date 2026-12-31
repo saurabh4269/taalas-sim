@@ -52,3 +52,16 @@ When `results/matched_v2/core/…` netlists or runner archives are available, po
 
 **Deadline (historical):** 2 Jan 2026 12:00 IST — findings in committed JSON above.  
 **Corrected mechanism:** 3 Jan 2026 22:00 IST (orchestration).
+
+## FASM adjudication (T16 vs PR16, seed 7, `a270789` WP02)
+
+Independent comparator (not EXT2/WP11 scripts): `eval/matched_v2/topology/fasm_adjudication.py`. Routes with `routed.fasm` via `tools/run_fasm_adjudication_cells.sh` (`WP02_ROOT` → checkout with `fpga/matched_v2`, append `write_json netlist.json` after `write_synth_ys.py`).
+
+| Device | Receipt |
+|--------|---------|
+| `xc7a200tsbg484` | `results/matched_v2/topology/fasm_adjudication_xc7a200tsbg484_P16_s7.json` |
+| `xc7a100tcsg324` | `results/matched_v2/topology/fasm_adjudication_xc7a100tcsg324_P16_s7.json` (Nexys A7 pinout: `fpga/constraints/p_storage_ooc_a100.xdc`) |
+
+**Verdict (non-LOGIC families, placement seed 7, measured on cloud VM 2026-12-31):** BEL-binding Jaccard **1.0**, PIP-set Jaccard **1.0**, zero symmetric diff in `routing_pip`, `site_bel_config`, and `other`; differences are **only** `lut_init` / `bram_init_initp` **values** on identical feature keys (512 LUT INIT words typical; 144 BRAM INIT/INITP on `bram`). Identical **nextpnr-timed** fmax per pair. **LOGIC** differs in placement and routing (BEL Jaccard ≈0.18–0.24).
+
+**Agent disagreement explained:** EXT2 `fasm_mechanism.py` strips INIT only when the token *before* `=` equals `INIT` or starts with `INIT[` — nextpnr-himbaechel emits `…CLUT.INIT[63:0] = …` as one path, so INIT lines stay in the “non-INIT” multiset (~1032 lines ≈ differing INIT literals). WP11 `non_init_fasm_symdiff_count` compares **feature key sets** only (not values), so **0** even when coefficient INIT values differ — both agree on BEL Jaccard **1.0** from `routed.json`.
