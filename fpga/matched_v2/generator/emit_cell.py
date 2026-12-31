@@ -77,11 +77,15 @@ def emit_one_cell(
     family: str,
     out_dir: Path,
     source_commit: str,
+    ooc_rsp_mode: str = "tied_high",
 ) -> dict:
     if family not in ALL_FAMILIES:
         raise SystemExit(f"unknown family {family!r}")
     if p not in (8, 16, 32, 64):
         raise SystemExit("matched_v2 WP02 supports P in 8,16,32,64")
+    dynamic_rsp = ooc_rsp_mode == "dynamic_ready"
+    if ooc_rsp_mode not in ("tied_high", "dynamic_ready"):
+        raise SystemExit(f"unknown ooc_rsp_mode {ooc_rsp_mode!r}")
 
     image_id, codes, i_ext, j_ext = load_image_codes(image)
     layout = build_op_layout(image_id, codes, i_extent=i_ext, j_extent=j_ext, p=p)
@@ -111,6 +115,7 @@ def emit_one_cell(
         "op_stream_digest": digest_scheduled_op_stream_canonical(op_stream),
         "word_digest": digest_words_canonical(words, p),
         "source_commit": source_commit,
+        "ooc_rsp_mode": ooc_rsp_mode,
         "private_out_dir": str(out_dir),
     }
 
@@ -141,7 +146,7 @@ def emit_one_cell(
         out_dir=out_dir,
         layout=layout,
         verilator_defs=verilator_defines(family),
-        synth_defs=synth_defines(family),
+        synth_defs=synth_defines(family, dynamic_rsp_ready=dynamic_rsp),
     )
     manifest_path = out_dir / "synthesis_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")

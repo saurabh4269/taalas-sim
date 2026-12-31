@@ -38,5 +38,9 @@ clockInfo.txt
 logs/vivado_crosscheck/
 logs/vivado_matched_v2_p8/
 results/matched_v2/vivado/pre_acceptance_p8/gen/
+results/matched_v2/vivado/fix_candidate_p8/gen_tied/
+results/matched_v2/vivado/fix_candidate_p8/gen_dynamic_ready/
+logs/vivado_matched_v2_fix_p8/
 runs/matched_v2_vivado/
 runs/vivado_crosscheck/
+.Xil/
