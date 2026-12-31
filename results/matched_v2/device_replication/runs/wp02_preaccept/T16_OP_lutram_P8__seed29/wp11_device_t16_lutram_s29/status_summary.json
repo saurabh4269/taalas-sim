@@ -36,11 +36,101 @@
       "sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00"
     }
   },
-  "stages": [],
-  "terminal_status": "in_progress",
+  "stages": [
+    {
+      "name": "yosys",
+      "exit_code": 0,
+      "wall_s": 5,
+      "peak_rss_kib": 142460,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/yosys.time"
+    },
+    {
+      "name": "nextpnr",
+      "exit_code": 0,
+      "wall_s": 32,
+      "peak_rss_kib": 1192124,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/nextpnr.time"
+    }
+  ],
+  "terminal_status": "qualified",
   "terminal_classification": null,
-  "integrity_checks": [],
-  "artifact_index": {},
-  "receipt_path": null,
-  "raw_archive": null
+  "integrity_checks": [
+    {
+      "check": "cell_meta_json",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/cell_meta.json"
+    },
+    {
+      "check": "wp02_synthesis_manifest",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/wp02_synthesis_manifest.json"
+    },
+    {
+      "check": "op_stream_digest",
+      "ok": true
+    },
+    {
+      "check": "word_digest",
+      "ok": true
+    },
+    {
+      "check": "netlist_json",
+      "ok": true
+    },
+    {
+      "check": "legal_routing",
+      "ok": true,
+      "detail": "overutilized=None"
+    },
+    {
+      "check": "nextpnr_log_present",
+      "ok": true
+    },
+    {
+      "check": "receipt_seed",
+      "ok": true,
+      "detail": "receipt=29"
+    }
+  ],
+  "artifact_index": {
+    "routed.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/routed.json",
+      "sha256": "f07e02e970368c8997d63db4599e93cc50ea82704130714b42650e24b762ad8b",
+      "bytes": 8668773
+    },
+    "routed.fasm": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/routed.fasm",
+      "sha256": "6f31d2e1160175d4c8b51bf95e404d3c50397950d395b5a16cf5a19b28166470",
+      "bytes": 2165711
+    },
+    "netlist.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/netlist.json",
+      "sha256": "7a5bf73f9279fff6e28c5a353cbb7fff9d2c93e2fe03bca16b13c0f2d8ca8332",
+      "bytes": 12693702
+    }
+  },
+  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/receipt_publish/p_storage_P8_dist_s29_wp11_device_t16_lutram_s29.json",
+  "raw_archive": null,
+  "wp02_cell_meta": {
+    "package": "WP02",
+    "image": "T16",
+    "p": 8,
+    "family": "lutram",
+    "n_trits": 16384,
+    "depth_words": 2048,
+    "addr_w": 11,
+    "layout": "S0_OP",
+    "rowmajor_logical_digest": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+    "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
+    "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
+    "source_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/gen",
+    "init_p_leaves": 512,
+    "init_s_leaves": 512,
+    "manifest": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/gen/synthesis_manifest.json",
+    "primitive_audit": "distributed RAM via (* ram_style = distributed *) \u2014 registered read only (matched_v2)"
+  },
+  "candidate_label": "pre-acceptance candidate",
+  "receipt_sha256": "f098cdbfa3e0f82447cf3ef6864c6fdb6b7dcac8d59e59f839d7497fcc4fb90f",
+  "finished_at_utc": "2026-12-31T18:17:49Z"
 }
