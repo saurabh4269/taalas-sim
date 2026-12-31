@@ -133,8 +133,9 @@ def write_bundle(
         cell = "pass" if row.get("verilator_golden") else st
         tex_lines.append(
             f"{row['image_id']} / \\texttt{{{_tex_escape(row['cohort'])}}} & "
-            f"{cell} ({_tex_escape(row['pytest_nodeid'].split('/')[-1])}) & "
-            f"{row['postsynth_sim']} & {row['formal_equivalence']} \\\\"
+            f"{_tex_escape(str(cell))} ({_tex_escape(row['pytest_nodeid'].split('/')[-1])}) & "
+            f"{_tex_escape(str(row['postsynth_sim']))} & "
+            f"{_tex_escape(str(row['formal_equivalence']))} \\\\"
         )
     tex_lines += ["\\bottomrule", "\\end{tabular}", ""]
     tex_path.write_text("\n".join(tex_lines))
