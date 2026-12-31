@@ -7,6 +7,9 @@
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**
+**Last updated: 2026-12-31 (PR **#124** atop **`main`** post **#126**/**ADR-115**: hash-pinned export skip scrub; identity audit — **0** author/email/github/IIT hits in pinned bytes; **178** sealed-receipt lines with box host paths (`taalas-research` / `taalas-ws` / `/home/ubuntu/`); preregistered **0**; digest self-test in `eval/test_anon_tools.py`; temporary `TRACK_C_SKIP_TOTAL_PAGE_CAP` until **#115**; ADR-121 geometry, **#123** anon **10** pp, ADR-117/118).**
+**Last updated: 2026-12-31 (main incl. #121/#123/#129; T32 LOGIC v1 **#113** **6/15**, v2 **#125** **9/9**; ADR-116 replay 20/20; ADR-117 prospective_v1 score **88** receipts / **45** MAE rows; Track~C related-work cites (#123)).**
+**Last updated: 2026-12-31 (PR **#126** ADR-115 T16 P=64 replication + frozen production calibration pool `c3e7ef55…`; merge `main` **e12a311** post **#122**: ADR-118 INIT gate sensitivity + clustered bootstrap CIs; **#123** related-work; ADR-116/117).**
 **Last updated: 2026-12-31 (`main` **e12a311** **#123**/#**122**/#**121**: related-work + anon **10** pp; ADR-117 **88**/**45** prospective score; ADR-118 INIT sensitivity + clustered CIs; **PR #127** ADR-120 Codex 31b tournament tables on `cursor/codex-tournament-figures-030b`).**
 **Last updated: 2026-12-31 (PR **#130** merges `main` through **#129**: **ADR-121** geometry invariance — T16 vs PR16 **24/24** non-logic exact coords where paired; post-hoc copy baseline **19.11** / **10.20** vs ridge **503.46** / **22.06** on **27** cal-width rows; `paper/track_c/generated/geometry_invariance.*` + three TeX tables; **ADR-117** prospective_v1 **88** receipts / **45** MAE rows; **#123** related-work cites; **#129** Nexys `bash` helper fix; anon PDF **10-page** budget per **#123**).**
 **Last updated: 2026-12-31 (`main` **c974295** **#123** Codex related-work cites + anon **10** pp; ADR-117 **88**/**45** prospective score; ADR-118 **#122** T16/T32 INIT sensitivity + clustered bootstrap CIs).**
@@ -66,7 +69,7 @@ Per-seed P=8 rollups: `results/pilot7_p8_ooc_summary_s{13,29}_pilot7_clean_v1.js
 
 ## T32 sealed holdout (`t32_clean_v1`, partition `holdout_size`)
 
-Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (ADR-105): driver `fpga/p_storage/run_t32_logic_banked_v1_sweep.sh` → receipts under `results/` (not `sealed/`); inventory `results/t32_logic_banked_v1_inventory.json`. Synth+datapath probe at **P=8** (**0** RAMB36, `results/t32_logic_banked_v1_synth_probe.json`). Full **90**-corner nextpnr grid: see inventory receipt count (openXC7 on cloud VM). VM-hours **unverified**. Holdout metrics withheld.
+Emitter: `fpga/p_storage/memory.py` / `emit.py --image t32` (**T32** `b1_gate` 128×256, N=32 768, `logical_trits_sha256` `a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa`, controller ROM bind `964fe29f…`). Per-seed dirs `sealed/t32_clean_v1/seed{7,13,29}/`; combined manifest at cohort root via `write_sealed_manifest.py --combine`. No Track C scoring on sealed cohort. **Historical sealed sweep:** **15** total LOGIC **`datapath_pruned`** (**5** $P$ widths $\times$ **3** seeds; monolithic readmemh, **L-111** / **L-122**). **Post-hoc cohort** `t32_logic_banked_v1` (**ADR-110**; driver ADR-105): driver `fpga/p_storage/run_t32_logic_banked_v1_sweep.sh` → receipts under `results/` (not `sealed/`); inventory `results/t32_logic_banked_v1_inventory.json`. Synth+datapath probe at **P=8** (**0** RAMB36, `results/t32_logic_banked_v1_synth_probe.json`). **15** LOGIC-only post-hoc grid complete: **6/15** routed (`P=4,8`); **9/15** `datapath_pruned` at `P≥16` (case-ROM still RAMB36). Sealed LOGIC remains **0/15** routed. `results/t32_logic_banked_v1_cohort_report.json`. VM-hours **unverified**. Holdout metrics withheld.
 
 ## Nexys Video fallback board (Track B, ADR-092)
 
@@ -116,6 +119,21 @@ Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b2137d6
 | 16 | 123.4 | 140.6 | 146.3 | 192.7 | 198.3 | 207.9 |
 | 32 | 123.0 | 128.9 | 126.3 | 174.7 | 185.8 | 168.6 |
 | 64 | 147.6 | 152.2 | 122.5 | 116.2 | 116.1 | 129.8 |
+
+## T16 P=64 INIT-S vs BRAM — ten-seed paired replication (ADR-115)
+
+Cloud VM (`fpga/cloud_nexys_toolchain_install.sh`, openXC7 Nix pin `68a64b21…`, Yosys **0.72**, `xc7a200tsbg484`, 16 GiB swap). Driver: `fpga/p_storage/run_t16_p64_init_s_bram_seed10.sh` (`PARALLEL_JOBS=2`, pre-emit `t16` P=64, seeds **1–29** set matching ADR-097). Matched cohort `t16_clean_v1`, `partition=holdout_size`, `logical_trits_sha256` `858d7fd5…cc2b8`. Receipts: `results/p_storage_P64_{init_s,bram}_s{seed}_t16_clean_v1.json` (**20** paired rows; **18** new + seed **7** unchanged). Summary: [t16_p64_init_s_bram_paired_seed10.md](../results/t16_p64_init_s_bram_paired_seed10.md). All routes `wire_overuse=0`; fmax **nextpnr-timed** (100 MHz OOC).
+
+| Metric | Value (INIT-S − BRAM MHz) |
+|---|---:|
+| Median paired Δ | **+2.55** |
+| Mean paired Δ | **+1.97** |
+| INIT-S wins (of 10) | **5** |
+| Wilcoxon two-sided *p* | **0.959** |
+| Bootstrap 95% CI on median Δ | **[−17.76, +16.34]** MHz |
+| Seed **7** single-seed Δ (paper row) | **+36.1** (INIT-S **152.2** vs BRAM **116.1**) |
+
+Routed resources stable across implementation seeds per family: INIT-S `SLICE_LUTX` **9542**, `SLICE_FFX` **8260**, no block RAM; BRAM `SLICE_LUTX` **7656**, `SLICE_FFX` **7876**, `RAMB36E1` **2**. Tool wall **unverified**: ~**4.96 h** first pass (INIT-S only after L-155 joblist bug) + ~**1.87 h** BRAM top-up; peak RSS ~**2.4 GiB** per nextpnr from `/usr/bin/time` on cloud VM. **Conclusion (measured_eda):** the seed-**7** INIT-S timing lead **does not** survive ten-seed replication; paired median near zero with wide seed dispersion.
 
 ## T16 P=16 paired BRAM vs LUTRAM replication (ten seeds, ADR-108)
 
