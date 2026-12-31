@@ -885,6 +885,10 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-12-31 — EXT2 P64 BRAM large-case (PR #148)
+
+`run_p64_large_compare.py`: T16→PR16 P64 BRAM seed **1** on matrix artifacts — status **ok**, non-INIT FASM symdiff **0**, patch **~61 s** vs PR16 full **~197 s** (**~136 s** saved), fmax **152.79 MHz** unchanged. Fixed `compare_pair` to read **P** from `cell_meta.json` (was hard-coded P8 for oracle).
+
 ## 2026-12-31 — EXT2 FASM adjudication fix (PR #148 + Agent D #141)
 
 `fasm_mechanism.py` now uses `eval/matched_v2/topology/fasm_adjudication.py` (WP11 non-INIT keys). Prior token-strip symdiff **1042/290** was INIT inflation on nextpnr `*.INIT[63:0] =` lines. Corrected P8: BEL/PIP Jaccard **1.0**, non-INIT symdiff **0**; coefficient-only INIT diffs. P64 BRAM large-case pair adjudicated on matrix artifacts.
