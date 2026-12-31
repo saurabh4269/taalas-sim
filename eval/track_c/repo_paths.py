@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,3 +33,17 @@ def strip_abs_paths_in_obj(obj: object) -> object:
     if isinstance(obj, str) and (obj.startswith(str(ROOT)) or "/agent/repos/" in obj):
         return as_repo_relative(obj)
     return obj
+
+
+def write_generated_json(
+    path: Path,
+    doc: object,
+    *,
+    strip_paths: bool = True,
+    indent: int = 2,
+) -> None:
+    """Write Track C generated JSON; strip VM absolute prefixes from string fields."""
+    if strip_paths:
+        doc = strip_abs_paths_in_obj(doc)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=indent) + "\n")

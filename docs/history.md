@@ -736,3 +736,7 @@ Merged ADR-115 T16 P64 paired replication into **#128**; fixed `load_t16_calibra
 ## 2026-12-31 — PR **#128** Codex N6/N9/N10 + tournament accounting (ADR-119)
 
 Cloud agent on `cursor/evaluation-membership-freeze-8b6c`: **N10** width-cluster bootstrap in `eval/bootstrap_track_c.py` surfaced in `score_prospective_v1.py` md/json + estimand text; **N6** `size_descriptor_sensitivity.py` wired in `pipeline.py` and constant-feature drop in `select_calibration_features`; **N9** PILOT7 cost margins use seeds **7/13/29** (`write_cost_decomposition_bundle`), `seed_variance` three-seed median for P8 BRAM, `seed_replication_table.md` T2 P=16/P=32 winners on three seeds (BRAM **2/3** at P16, INIT-S **2/3** at P32). Tournament primary seed **7** + matched-seed sensitivity in `tournament.py`; membership documents scorer **130** (**70**+**60**). **Simulated:** `eval/test_track_c.py` (**16** cases). Frozen prediction bytes untouched.
+
+## 2026-12-31 — PR **#128** tournament **130** authority + generated path stripping (ADR-119)
+
+`eval/track_c/tournament_accounting.py`: **133** was **`41811b1`** results holdout **73** + T32 **60** (mislabeled `holdout_receipt_count`); authority **130** = **70**+**60** after matched-seed policy (net **−3** = **14** T16 P16 ten-seed rows excluded, **11** added — bytes still in `results/`). HF `taalas-sim-runs` private (not restored). `write_generated_json` strips VM prefixes on Track C generated JSON; manifest CI requires tournament scorer **130**.

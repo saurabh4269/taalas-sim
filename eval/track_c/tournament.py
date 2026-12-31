@@ -859,15 +859,20 @@ def run_tournament(
     t2_cal_n = sum(1 for r in calibration if str(r.get("image_id")) == "T2")
     t16_cal_n = len(calibration) - t2_cal_n
 
+    results_holdout_count = len(holdout)
+
     if len(calibration) < 2:
         pending = {
             "status": "pending_calibration",
             "eligible_calibration_count": len(calibration),
-            "holdout_receipt_count": len(holdout),
+            "results_holdout_receipt_count": results_holdout_count,
+            "holdout_receipt_count": results_holdout_count,
             "independent_workload_count": 0,
         }
+        from eval.track_c.repo_paths import write_generated_json
+
         path = out_dir / "tournament_report.json"
-        path.write_text(json.dumps(pending, indent=2) + "\n")
+        write_generated_json(path, pending)
         return pending
 
     from eval.track_c.model import fit_production_model
@@ -882,7 +887,9 @@ def run_tournament(
     ).hexdigest()
     t32_freeze_doc["receipts_present"] = bool(t32_receipts)
     t32_freeze_path = out_dir / "tournament_predictions_t32_sealed.json"
-    t32_freeze_path.write_text(json.dumps(t32_freeze_doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json as _wgj
+
+    _wgj(t32_freeze_path, t32_freeze_doc)
 
     workloads: dict[str, dict[str, Any]] = {}
     for rec in holdout:
@@ -919,12 +926,15 @@ def run_tournament(
         for key, row in t32_frozen_map.items():
             frozen_map[key] = row
         holdout = holdout + t32_receipts
+        scorer_receipt_count = len(holdout)
         measured = aggregate_measured_by_family(
             holdout, primary_implementation_seed=7, matched_seeds_sensitivity=False
         )
         measured_matched = aggregate_measured_by_family(
             holdout, matched_seeds_sensitivity=True, primary_implementation_seed=None
         )
+    else:
+        scorer_receipt_count = results_holdout_count
 
     scenario_results: dict[str, Any] = {}
     for scenario in tournament_scenarios():
@@ -952,8 +962,13 @@ def run_tournament(
         "calibration_receipt_count": len(calibration),
         "calibration_t2_count": t2_cal_n,
         "calibration_t16_count": t16_cal_n,
-        "holdout_receipt_count": len(holdout),
+        "results_holdout_receipt_count": results_holdout_count,
+        "scorer_receipt_count": scorer_receipt_count,
+        "holdout_receipt_count": scorer_receipt_count,
         "t32_receipt_count": len(t32_receipts),
+        "scorer_accounting": (
+            f"{results_holdout_count} results_holdout + {len(t32_receipts)} t32_scored"
+        ),
         "t32_sealed_frozen_before_scoring": True,
         "workload_group_count": len(workloads),
         "fit_disjoint_workload_group_count": _fit_disjoint_workload_count(workloads),
@@ -1001,10 +1016,12 @@ def run_tournament(
         },
     }
 
+    from eval.track_c.repo_paths import write_generated_json
+
     freeze_path = out_dir / "tournament_predictions_frozen.json"
-    freeze_path.write_text(json.dumps(freeze_doc, indent=2) + "\n")
+    write_generated_json(freeze_path, freeze_doc)
     report_path = out_dir / "tournament_report.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\n")
+    write_generated_json(report_path, report)
 
     _write_tournament_tables(report, out_dir)
     _write_tournament_scenarios_table(report, out_dir)

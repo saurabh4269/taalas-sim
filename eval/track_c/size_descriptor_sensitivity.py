@@ -125,13 +125,12 @@ def build_size_descriptor_sensitivity_report() -> dict[str, Any]:
 
 
 def write_size_descriptor_sensitivity(out_dir: Path | None = None) -> Path:
-    from eval.track_c.repo_paths import strip_abs_paths_in_obj
+    from eval.track_c.repo_paths import write_generated_json
 
     doc = build_size_descriptor_sensitivity_report()
     out_dir = out_dir or (ROOT / "paper" / "track_c" / "generated")
-    out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "size_descriptor_sensitivity.json"
-    path.write_text(json.dumps(strip_abs_paths_in_obj(doc), indent=2) + "\n")
+    write_generated_json(path, doc)
     md_lines = [
         "# Size descriptor sensitivity (post-hoc)",
         "",

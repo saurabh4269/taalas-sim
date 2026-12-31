@@ -150,7 +150,9 @@ def run_all(
         t16_blind=t16_loo_test,
         t16_blind_all_seeds=t16_hold_all,
     )
-    (out_dir / "loo_image_size_cv.json").write_text(json.dumps(loo_doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(out_dir / "loo_image_size_cv.json", loo_doc)
     if (loo_doc.get("folds") or {}).get("train_t2_test_t16"):
         assert_loo_train_t2_test_t16_invariants(loo_doc)
 
@@ -159,8 +161,10 @@ def run_all(
         assert_manifest_invariants(json.loads(pop_manifest_path.read_text()))
 
     from eval.track_c.size_descriptor_sensitivity import write_size_descriptor_sensitivity
+    from eval.track_c.tournament_accounting import write_tournament_holdout_accounting
 
     size_desc_path = write_size_descriptor_sensitivity(out_dir=out_dir)
+    write_tournament_holdout_accounting(out_dir=out_dir)
 
     policy_mapper_s7 = mapper_census or load_membership_docs(
         "t2_mapper_policy_seed7", results_dir, manifest_path=membership_path
@@ -293,13 +297,9 @@ def run_all(
             "scored_count": bal_t32.get("scored_count"),
             "evidence_label": bal_t32.get("evidence_label"),
         }
-        (out_dir / "balanced_model_sensitivity.json").write_text(
-            json.dumps(balanced_sensitivity, indent=2) + "\n"
-        )
+        write_generated_json(out_dir / "balanced_model_sensitivity.json", balanced_sensitivity)
     elif balanced_sensitivity:
-        (out_dir / "balanced_model_sensitivity.json").write_text(
-            json.dumps(balanced_sensitivity, indent=2) + "\n"
-        )
+        write_generated_json(out_dir / "balanced_model_sensitivity.json", balanced_sensitivity)
 
     if t32_sealed_all:
         t32_freeze_doc, _frozen = load_committed_t32_freeze()
@@ -333,12 +333,10 @@ def run_all(
 
     paired_t16 = build_t16_p16_report()
     paired_t16_path = out_dir / "t16_p16_paired_replication.json"
-    paired_t16_path.write_text(json.dumps(paired_t16, indent=2) + "\n")
+    write_generated_json(paired_t16_path, paired_t16)
     (out_dir / "t16_p16_paired_replication.md").write_text(t16_paired_md(paired_t16))
     pilot7_paired = build_paired_report()
-    (out_dir / "pilot7_p8_paired_replication.json").write_text(
-        json.dumps(pilot7_paired, indent=2) + "\n"
-    )
+    write_generated_json(out_dir / "pilot7_p8_paired_replication.json", pilot7_paired)
 
     supplemental_paths = write_supplemental_tables(
         out_dir=out_dir,
@@ -444,7 +442,7 @@ def run_all(
     write_func_equiv_bundle(out_dir)
 
     manifest_path = out_dir / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    write_generated_json(manifest_path, manifest)
     return manifest
 
 

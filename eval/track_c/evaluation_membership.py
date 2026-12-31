@@ -257,7 +257,8 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
             "label": "measured_eda",
             "receipt_count": len(tournament),
             "tournament_accounting": (
-                f"{len(tournament) - len(t32_hold)} results_holdout + {len(t32_hold)} t32_scored"
+                f"{len(tournament) - len(t32_hold)} results_holdout + {len(t32_hold)} t32_scored "
+                f"= {len(tournament)} scorer (manuscript authority; not 133)"
             ),
             "receipts": _rows_from_docs(tournament),
         },
@@ -430,10 +431,10 @@ def write_evaluation_membership(
 ) -> Path:
     out_path = out_path or DEFAULT_MANIFEST
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    from eval.track_c.repo_paths import strip_abs_paths_in_obj
+    from eval.track_c.repo_paths import write_generated_json
 
     doc = build_evaluation_membership(results_dir)
-    out_path.write_text(json.dumps(strip_abs_paths_in_obj(doc), indent=2) + "\n")
+    write_generated_json(out_path, doc)
     return out_path
 
 

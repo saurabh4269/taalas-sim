@@ -283,10 +283,12 @@ def write_logic_exclusion_bundle(out_dir: Path | None = None) -> Path:
     out_dir = out_dir or (ROOT / "paper" / "track_c" / "generated")
     out_dir.mkdir(parents=True, exist_ok=True)
     report = build_logic_exclusion_report()
+    from eval.track_c.repo_paths import write_generated_json
+
     path = out_dir / "logic_exclusion_sensitivity.json"
-    path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    write_generated_json(path, report)
     results_copy = ROOT / "results" / "logic_exclusion_sensitivity.json"
-    results_copy.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    write_generated_json(results_copy, report)
     _write_tex_table(report, out_dir / "table_logic_exclusion_sensitivity.tex")
     return path
 

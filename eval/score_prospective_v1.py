@@ -787,9 +787,9 @@ def run_score(
     jpath = out_json or DEFAULT_OUT_JSON
     mpath = out_md or DEFAULT_OUT_MD
     jpath.parent.mkdir(parents=True, exist_ok=True)
-    from eval.track_c.repo_paths import strip_abs_paths_in_obj
+    from eval.track_c.repo_paths import strip_abs_paths_in_obj, write_generated_json
 
-    jpath.write_text(json.dumps(strip_abs_paths_in_obj(report), indent=2) + "\n")
+    write_generated_json(jpath, report)
     mpath.write_text(render_markdown(strip_abs_paths_in_obj(report)) + "\n")
     report["output_json"] = str(jpath)
     report["output_markdown"] = str(mpath)

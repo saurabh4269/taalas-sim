@@ -238,7 +238,9 @@ def write_seed_variance_outputs(
         "tex": out_dir / "table_seed_variance.tex",
         "figure": out_dir / "figures" / "track_c_seed_fmax_variance.png",
     }
-    paths["json"].write_text(json.dumps(summary, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(paths["json"], summary)
     paths["tex"].write_text(seed_variance_tex(summary))
     render_seed_variance_figure(summary, paths["figure"], panel_ps=REPLICATION_PS)
     return paths
@@ -256,7 +258,9 @@ def write_t2_seed_variance_outputs(
         "tex": out_dir / "table_seed_variance_t2.tex",
         "figure": out_dir / "figures" / "track_c_t2_seed_fmax_variance.png",
     }
-    paths["json"].write_text(json.dumps(summary, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(paths["json"], summary)
     paths["tex"].write_text(seed_variance_tex(summary))
     render_seed_variance_figure(summary, paths["figure"], panel_ps=T2_REPLICATION_PS)
     return paths

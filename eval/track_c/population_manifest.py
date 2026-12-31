@@ -262,8 +262,9 @@ def write_population_manifest(
 ) -> Path:
     doc = build_population_manifest(results_dir)
     out = out_path or (ROOT / "paper" / "track_c" / "generated" / "population_manifest.json")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(out, doc)
     return out
 
 
@@ -294,9 +295,10 @@ def assert_manifest_invariants(manifest: dict[str, Any] | None = None) -> None:
     acct = doc.get("accounting") or {}
     if tourn and acct.get("tournament_scorer_receipt_count") != tourn:
         raise AssertionError("tournament_scorer receipt count mismatch")
-    if tourn and tourn not in (133, 130, 123, 151):
-        if tourn < 100:
-            raise AssertionError(f"unexpected tournament_scorer holdout count {tourn}")
+    if tourn is not None and tourn != 130:
+        raise AssertionError(
+            f"expected tournament_scorer holdout count 130 (70 results + 60 T32), got {tourn}"
+        )
 
 
 # LOO fold train_t2_test_t16 (T2-only fit 49 rows, score 25 T16 blind @ seed 7 per

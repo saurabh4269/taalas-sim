@@ -551,7 +551,9 @@ def write_cost_decomposition_bundle(
         ),
     }
     path = out_dir / f"cost_decomposition_{cohort}.json"
-    path.write_text(json.dumps(doc, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(path, doc)
     return {"cost_decomposition_json": path}
 
 
@@ -568,8 +570,10 @@ def write_mechanism_bundle(
         "rows_json": out_dir / f"mechanism_rows_{cohort}.json",
         "regime_json": out_dir / f"crossover_regime_{cohort}.json",
     }
-    paths["rows_json"].write_text(json.dumps(rows, indent=2) + "\n")
-    paths["regime_json"].write_text(json.dumps(regime, indent=2) + "\n")
+    from eval.track_c.repo_paths import write_generated_json
+
+    write_generated_json(paths["rows_json"], rows)
+    write_generated_json(paths["regime_json"], regime)
     return paths
 
 
