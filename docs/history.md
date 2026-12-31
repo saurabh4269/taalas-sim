@@ -612,6 +612,14 @@ After PR **#91** merged T32 receipts to `main` **`d26ba41`**: committed freeze J
 
 Cloud agent merged `origin/main` **`90bc9c7`** (ADR-101 T32 unseal/replay) into `cursor/nexys-fallback-board-evidence-99fd`; union `docs/status.md` last-updated line. BRAM checker nextpnr left running on VM. **Simulated:** `eval/test_nexys_fallback.py`.
 
+## 2026-12-30 — T16 P=64 INIT-S vs BRAM ten-seed paired replication (ADR-115)
+
+Cloud agent on `cursor/t16-p64-paired-replication-549b`: Codex review §4 experiment **#2** — matched **INIT-S** vs **BRAM** at T16 `b0_q` 128×128, **P=64**, `t16_clean_v1`, ten implementation seeds (ADR-097 set). `fpga/cloud_nexys_toolchain_install.sh` + `run_t16_p64_init_s_bram_seed10.sh` (`PARALLEL_JOBS=2`); **18** new receipts + seed **7** pair unchanged (`858d7fd5…` digest). **Measured_eda:** paired nextpnr-timed $f_{\max}$ median Δ **+2.55** MHz; INIT-S wins **5/10**; Wilcoxon **p≈0.96**; bootstrap 95% CI **[−17.76, +16.34]** MHz — seed-**7** **+36.1** MHz advantage **not** replicated. **Simulated:** `eval/test_t16_p64_paired_replication.py`. L-155 (joblist `sort -u -k3` dropped BRAM jobs on first pass).
+
+## 2026-12-31 — PR #126 merge `main` **8cb89f0** + prospective seal audit (L-156)
+
+Merged `origin/main` **`8cb89f0`** into `cursor/t16-p64-paired-replication-549b` for **#126** (docs conflict union; CI adds `eval/test_t16_p64_paired_replication.py` to `ci/test` storage step). **Prospective v1 seal gate** (`verify_prospective_v1.py`) still fails locally: `slice_lutx` on `('PR16', 4, 'bram', 7)` **1272.24** vs frozen **1152.03** — not stale branch (`41811b1`); **cause:** ADR-115 adds **18** `p_storage_P64_{init_s,bram}_s{seed}_t16_clean_v1.json` files picked up by `load_t16_calibration_fit_rows` → `load_multi_image_calibration_pool` (**82** rows vs freeze-era **64**), refitting ridge before comparing to frozen `predictions_production.json`. No overwrite of PR16 receipts; no gate edit. **Follow-up:** frozen production loader (T16 seed **7** only + **64**-row/`c3e7ef55…` assert in `analysis.py`; `eval/test_frozen_calibration_pool.py`; prospective seal **ok** locally.
+
 ## 2026-12-30 — Codex review tournament + balanced model (ADR-102, `main` **13a2097** / PR **#104**)
 
 Cloud agent on `cursor/codex-review-actions-5-6-09de`: implemented codex_fullreview actions **#5–#6** — tournament matched seeds **7/13/29**, bounded-loss denominator repair (missing/infeasible/abstain → loss **1.0**), expanded policy accounting in TeX tables; ridge equation text matches implementation; **57**-row balanced-seed fit with fold-local inner-CV (`balanced_model_sensitivity.json`) beside unchanged historical **64**-row production model and **ad7e0db** T32 freeze. **Measured_eda** tournament baseline: mapper/`always_bram` median bounded loss and regret **0.0** (was **7.4%** finite regret at 225 MHz under all-seed min-fmax). Balanced T2 blind MAE **333.8** / **13.07** MHz vs historical **324.9** / **13.53**; T32 post-hoc diagnostic **1109.4** / **26.34** MHz vs freeze replay **1304.6** / **28.85**. **Simulated:** `eval/test_track_c.py` (14 cases), `make track-c-pipeline`, `lint_paper_numbers.py`, `lint_track_c_manifest.py`.
@@ -742,6 +750,13 @@ Cloud agent on `cursor/track-c-related-work-ac90`: addressed `docs/reviews/codex
 
 Merged `origin/main` (prospective_v1 phase-2 scorer **#121** / ADR-117) into `cursor/track-c-related-work-ac90`; resolved `docs/status.md` conflict (union **Last updated**). Dropped duplicate `\input{sections/related_work_additions}` from `paper/track_c/main.tex` after merge (**#121** had re-added it; prose already included via `fccm_related_work.tex`). Local anon PDF **10/10** pages re-checked. **Simulated:** CI on push.
 
+## 2026-12-31 — Merge `main` **c974295** (post **#123**) into T16 P64 replication **PR #126**
+
+Merged `origin/main` into `cursor/t16-p64-paired-replication-549b` after **#123** landed; union `docs/status.md` / `docs/history.md`. Retained frozen production calibration loader (T16 seed **7** only; **64**-row + **`c3e7ef55…`** assert on committed `results/`). **Simulated:** `eval/test_frozen_calibration_pool.py`, `verify_prospective_v1.py` locally before push.
+
+## 2026-12-31 — Merge `main` **e12a311** (post **#122**) into T16 P64 replication **PR #126**
+
+Merged `origin/main` after **#122** / ADR-118 (INIT datapath `n_trits` emission fix, clustered bootstrap CIs); union `docs/status.md` / `docs/decisions.md` (ADR-117/118 + ADR-115 frozen-pool note). Frozen production calibration loader unchanged. **Simulated:** local tests before push.
 ## 2026-12-31 — Codex referee tournament populations + figure bundle (ADR-120)
 
 Cloud agent on `cursor/codex-tournament-figures-030b` from `main` **41811b1**: Codex 31 Dec referee fixes on **generated** Track C tournament tables and FCCM figures only (`eval/track_c/tournament.py`, `figures.py`, `tables.py`, `pipeline.py`). Tournament report now scores **PRIMARY** (**9** fit-disjoint groups) and **RETROSPECTIVE** (**12** groups, **3** T16 calibration-width overlaps) with per-scenario `$n_{\mathrm{oracle}}$`, mapper/`always_bram`/best-fixed median bounded loss, and strict win/tie/loss vs both comparators; **225 MHz** flagged insufficient-$n$. **Measured_eda** (`make track-c-pipeline` on committed `results/`): e.g. RETROSPECTIVE 100 MHz / 25% BRAM — mapper median **0** vs `always_bram` **0.01644**, **12/0/0** strict workload wins. Figure bundle: per-image Fig.2 panels, Fig.3 three-seed PILOT7 spread (not ten-seed), Fig.4 `n/a` hatch for missing MAE. **Simulated:** `eval/test_track_c.py` (**17** cases). No edits to `preregistered/`, sealed trees, or T32 replay gates.
