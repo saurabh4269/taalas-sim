@@ -758,6 +758,6 @@ Merged latest `origin/main` (INIT datapath gate fix, clustered prospective boots
 
 **2026-12-31 (Codex 31b, PR #127):** merged `origin/main`; tournament generator pass 2 (`table_tournament_populations.tex`, `table_tournament_wtl_bram.tex`, W/T/L vs LUTRAM/INIT-S, physical-clamp sensitivity table); Fig.4 cohort colours. **Measured_eda** W/T/L vs `always_bram` matches Codex §4.4 (e.g. PRI 200 MHz / 25% BRAM **1/0/4**; POST clamp **0/0/5**). Restored committed `prospective_v1_score.{json,md}` byte-identical to `main` (**ADR-117**). Fixed `table_tournament_scenarios.tex` `\resizebox` brace pairing for CI `track-c-anon` (**10** pages at limit).
 
-## 2026-12-31 — Nexys T16 P=16 BRAM checker hard cap `route_incomplete` (ADR-092, L-159)
+## 2026-12-31 — Nexys T16 P=16 BRAM checker hard cap `route_incomplete` (ADR-092, L-161)
 
 Cloud VM: `nexys_fallback_core` router2 seed **7** killed at **2026-12-31T06:30Z** (31 Dec 12:00 IST) with no legal route (iter **8**, `overuse=13183`, no `chip.fasm`). Receipt `results/nexys_fallback_t16_p16_bram_checker.json`. Parallel **T16 P=8** BRAM checker nextpnr **continues**. Storage OOC receipts unchanged. **No measured_board** UART capture.
