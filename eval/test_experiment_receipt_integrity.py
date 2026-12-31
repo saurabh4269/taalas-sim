@@ -138,7 +138,7 @@ def test_init_s_top_module_distinct_from_init_p() -> None:
     init_p = p_storage_ooc_sources("INIT-P", 8)
     init_s = p_storage_ooc_sources("INIT-S", 8)
     validate_fileset(init_s)
-    assert init_p["top"] == "p_storage_lut_P8"
+    assert init_p["top"] == "p_storage_init_p_P8"
     assert init_s["top"] == "p_storage_init_s_P8"
     assert Path(init_s["sources_verilog"][-1]).name == "top_init_s_P8.sv"
 

@@ -159,7 +159,7 @@ def p_storage_ooc_sources(
             "read_parallelism_p": p,
         }
 
-    if style_key not in ("lut", "dist", "bram", "const", "init_s", "logic_inferred"):
+    if style_key not in ("lut", "init_p", "dist", "bram", "const", "init_s", "logic_inferred"):
         raise ValueError(f"unknown storage or emit style {storage_or_style!r}")
 
     storage_realization = key if key in STORAGE_TO_EMIT_STYLE else None
@@ -187,7 +187,7 @@ def p_storage_ooc_sources(
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     elif style_key == "init_p":
         defines.append("WEIGHT_STORAGE_USE_GEN_LUT")
-        vlist.append(P_GEN / f"weight_init_p_read_P{p}.sv")
+        vlist.append(P_GEN / f"weight_init_p_P{p}.sv")
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     elif style_key == "init_s":
         defines.append("WEIGHT_STORAGE_USE_GEN_INIT_S")
