@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (ADR-115 T16 P=64 replication + frozen production calibration pool loader on PR **#126**; `main` **8cb89f0** ADR-116/117).**
+**Last updated: 2026-12-31 (PR **#126** ADR-115 T16 P=64 replication + frozen production calibration pool `c3e7ef55…`; merge `main` **c974295** post **#123** Track~C related-work cites + ADR-116/117).**
 
 ## Open issues
 
