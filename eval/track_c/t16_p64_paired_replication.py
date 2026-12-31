@@ -243,7 +243,10 @@ def write_p64_paired_replication_macros(
     json_path: Path | None = None,
 ) -> Path:
     json_path = json_path or (ROOT / "results" / "t16_p64_init_s_bram_paired_seed10.json")
-    report = json.loads(json_path.read_text())
+    if json_path.is_file():
+        report = json.loads(json_path.read_text())
+    else:
+        report = build_report()
     if report.get("missing_pairs"):
         raise SystemExit(f"incomplete paired replication: {report['missing_pairs']}")
     out = out_dir or (ROOT / "paper" / "track_c" / "generated")

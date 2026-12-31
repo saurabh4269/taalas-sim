@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#115** post-**#128** reconcile: merged `origin/main` **e0d3450**; `eval`/`tools`/`results` aligned to **#128**/**#124**; anon PDF **7** total / **6** body; `pdftotext` clean; `TRACK_C_SKIP_TOTAL_PAGE_CAP` removed from `verify_anon_paper_rebuild.sh`; ADR-123 anon gates; lessons L-ids deduped).**
+**Last updated: 2026-12-31 (PR **#115** post-**#128** reconcile: merged `origin/main` **e0d3450**; `eval`/`tools`/`results` aligned to **#128**/**#124**; anon PDF **7** total / **6** body; `pdftotext` clean; `TRACK_C_SKIP_TOTAL_PAGE_CAP` removed from `verify_anon_paper_rebuild.sh`; ADR-124 anon PDF gates (reserve **ADR-123** for PR **#133** re-seal); lessons L-ids deduped vs main/#133).**
 
 ## Open issues
 
