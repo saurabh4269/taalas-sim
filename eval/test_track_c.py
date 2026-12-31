@@ -557,6 +557,23 @@ def test_sealed_t32_freeze_manifest() -> None:
     assert frozen[("T32", 64, "bram")]["configuration_id"]
 
 
+def test_tournament_holdout_accounting_snapshot() -> None:
+    from eval.track_c.tournament_accounting import (
+        EXPECTED_SNAPSHOT_HOLDOUT_COUNT,
+        build_tournament_holdout_accounting,
+    )
+
+    doc = build_tournament_holdout_accounting()
+    auth = doc["authority"]
+    assert auth["manuscript_must_use"] == 130
+    assert auth["scorer_receipt_count"] == 130
+    gap = doc["gap_vs_commit_41811b1"]
+    assert gap["old_results_holdout_count"] == EXPECTED_SNAPSHOT_HOLDOUT_COUNT
+    assert "snapshot_path" in gap
+    assert gap["excluded_row_count"] == 14
+    assert gap["added_row_count"] == 11
+
+
 def test_frozen_calibration_pool_hash() -> None:
     from eval.track_c.analysis import load_multi_image_calibration_pool
     from eval.track_c.calibration_pool import assert_frozen_calibration_pool
@@ -658,10 +675,11 @@ def main() -> None:
     test_t32_freeze_replay_ce734aa()
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
+    test_tournament_holdout_accounting_snapshot()
     test_frozen_calibration_pool_hash()
     test_population_manifest_invariants()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (16 cases)")
+    print("track_c tests passed (17 cases)")
 
 
 if __name__ == "__main__":

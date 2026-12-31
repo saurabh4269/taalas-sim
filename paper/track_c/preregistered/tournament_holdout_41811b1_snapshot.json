@@ -1,0 +1,666 @@
+{
+  "schema": "tournament_holdout_at_commit_snapshot/1",
+  "git_commit": "41811b1c6ae56d1486fa785552e7a0892d4f1a2e",
+  "git_commit_short": "41811b1",
+  "provenance": "One-time export of results/ holdout rows using the loader policy at 41811b1 (clean_v1 cohort, blind_validation_eligible, T2/T32 matched seeds only, exclude FREE). Receipt bytes and sha256 taken from git object at that commit; runtime pipeline must not call git.",
+  "holdout_row_count": 73,
+  "holdout_rows": [
+    {
+      "row_key": "T16_OP_bram_P16|s11",
+      "path": "results/p_storage_P16_bram_s11_t16_clean_v1.json",
+      "sha256": "c321279db237f40b0753739fbc252022a809f7d241357ab89e6f5434336906a1",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 11
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s13",
+      "path": "results/p_storage_P16_bram_s13_t16_clean_v1.json",
+      "sha256": "e27452de50810d87c145f8679994ed6a454750a3249bd037b65199855a77ed80",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_bram_P16|s13",
+      "path": "results/p_storage_P16_bram_s13_t2_clean_v1.json",
+      "sha256": "6c58df0a2e0910b9748646fdb40386f47ce192cb9d4e80e3c369bbef16858267",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s17",
+      "path": "results/p_storage_P16_bram_s17_t16_clean_v1.json",
+      "sha256": "97aff0981b53e4fc9c593aac7fd4878af98ded880585d6c39f51a1a6231066eb",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 17
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s1",
+      "path": "results/p_storage_P16_bram_s1_t16_clean_v1.json",
+      "sha256": "409bf478873a24502ed9a3ff1cf99619d0195e1053be47811538f6c456f45186",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 1
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s23",
+      "path": "results/p_storage_P16_bram_s23_t16_clean_v1.json",
+      "sha256": "35caea204c3dfaa85628ae221193cae2bcf8820d0e49af813d8fff6424fd8154",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 23
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s29",
+      "path": "results/p_storage_P16_bram_s29_t16_clean_v1.json",
+      "sha256": "3a4a04157be31ee7b6a1cfe173f13a0c414e58844a81855f54e99746cb4c0d2f",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T2_OP_bram_P16|s29",
+      "path": "results/p_storage_P16_bram_s29_t2_clean_v1.json",
+      "sha256": "d8a8c6569df83c393bac9d280df938aecf94b01d9d003dd9b5b2c220f18cdf4a",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s2",
+      "path": "results/p_storage_P16_bram_s2_t16_clean_v1.json",
+      "sha256": "7468745739cac034032070c3e1dd111f0c1997bf45054795d0fb310c12939aad",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 2
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s3",
+      "path": "results/p_storage_P16_bram_s3_t16_clean_v1.json",
+      "sha256": "cd8b2675e328feceb3151269c6a001eef76d288dc4ac88f29b438399eb945a48",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 3
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s5",
+      "path": "results/p_storage_P16_bram_s5_t16_clean_v1.json",
+      "sha256": "c9857f2918ce24f2a1d083d7caecc75c77e109e9c40871aac37088e26001af50",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 5
+    },
+    {
+      "row_key": "T16_OP_bram_P16|s7",
+      "path": "results/p_storage_P16_bram_s7_t16_clean_v1.json",
+      "sha256": "b04580e4753ed05fddb52bbdf2cc477669cee97cb0544faf85e7b636e4c449ce",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_bram_P16|s7",
+      "path": "results/p_storage_P16_bram_s7_t2_clean_v1.json",
+      "sha256": "e7998072b6932cbea3714e723a0970b702703ad5d2f349f508ce82b7c06e6f79",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "bram",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s11",
+      "path": "results/p_storage_P16_dist_s11_t16_clean_v1.json",
+      "sha256": "960ea5d76a0c6b1160933ca50392e624479c9a5d9c54ff281ae65d53d3b36374",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 11
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s13",
+      "path": "results/p_storage_P16_dist_s13_t16_clean_v1.json",
+      "sha256": "51aee74a4ef18e8e74a386bbf348d175bcda190681185ae78940f7b1332960f1",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_lutram_P16|s13",
+      "path": "results/p_storage_P16_dist_s13_t2_clean_v1.json",
+      "sha256": "0deb1570943d6303d238d60a4eb005a0200e740eae3c13e4307cb2ce0d347ca6",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s17",
+      "path": "results/p_storage_P16_dist_s17_t16_clean_v1.json",
+      "sha256": "fb4cd5eed36e2866544b22b4ab9c26022a93068e1874eddb4323340c78aed3ba",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 17
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s1",
+      "path": "results/p_storage_P16_dist_s1_t16_clean_v1.json",
+      "sha256": "b8defa7a1caad4fe7ebb39f8fc365774b41082d8d5e98a7aa4514499fa1cc703",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 1
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s23",
+      "path": "results/p_storage_P16_dist_s23_t16_clean_v1.json",
+      "sha256": "9d94442e506d67b01d1094cd0083e72acae47f767e7ec4795df65400ddef4fea",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 23
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s29",
+      "path": "results/p_storage_P16_dist_s29_t16_clean_v1.json",
+      "sha256": "1da53f11a0f10a987810d20c01c5228cde65140c357ff9b53adcf7b7a2641ca2",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T2_OP_lutram_P16|s29",
+      "path": "results/p_storage_P16_dist_s29_t2_clean_v1.json",
+      "sha256": "3ad995d6751a1d962a79b90424ab607029efc083e66e546262ea693703c2dc78",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s2",
+      "path": "results/p_storage_P16_dist_s2_t16_clean_v1.json",
+      "sha256": "2c86959b505711c38b76e78fe185f2c78bfe27da475e233159e2e8aee7ef0ed3",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 2
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s3",
+      "path": "results/p_storage_P16_dist_s3_t16_clean_v1.json",
+      "sha256": "8ae4f15172cc3528513c950a72a91d01075b97f51dc9d12d92bd7034a2aed3c4",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 3
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s5",
+      "path": "results/p_storage_P16_dist_s5_t16_clean_v1.json",
+      "sha256": "f52e44ba1d67774d328c8bdbffe1fe87d9ee6cefab14e19cfd3bcff9078943c0",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 5
+    },
+    {
+      "row_key": "T16_OP_lutram_P16|s7",
+      "path": "results/p_storage_P16_dist_s7_t16_clean_v1.json",
+      "sha256": "485df1a7f8d15b28fe344e804bcc52a528a3f608bf9e00587d0468212913eb07",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_lutram_P16|s7",
+      "path": "results/p_storage_P16_dist_s7_t2_clean_v1.json",
+      "sha256": "5b4a5eede96063b9fd2f346ed1ba0bc6d28066d505f92532eb5c1d96ad96256b",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "dist",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_init_p_P16|s13",
+      "path": "results/p_storage_P16_init_p_s13_t2_clean_v1.json",
+      "sha256": "a9eb0d89063156769b603db82da0020188f85be0b1100fafcc86e03c2dc15de1",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "init_p",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_init_p_P16|s29",
+      "path": "results/p_storage_P16_init_p_s29_t2_clean_v1.json",
+      "sha256": "42cc4127d6ef4cb8836e974b50b61b5d2aef8aab646fc1aff736b8839919eb65",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "init_p",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_init_p_P16|s7",
+      "path": "results/p_storage_P16_init_p_s7_t16_clean_v1.json",
+      "sha256": "f57ed7f7aec72afa50b3b743738865a7ec36f16042270b624c761e18beb7d85d",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "init_p",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_init_p_P16|s7",
+      "path": "results/p_storage_P16_init_p_s7_t2_clean_v1.json",
+      "sha256": "850754932f91d83f5317d00f1f8f88cfa178b428a3dc2bb243da9e627ee88499",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "init_p",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_init_s_P16|s13",
+      "path": "results/p_storage_P16_init_s_s13_t2_clean_v1.json",
+      "sha256": "3e70417b3ab42e48918e3208124bc204228ed04aeab1fc2aac1db9753e3ce4c2",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "init_s",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_init_s_P16|s29",
+      "path": "results/p_storage_P16_init_s_s29_t2_clean_v1.json",
+      "sha256": "1112c62f72bfcbf1bf3affc2097e717fa1078c5898a2df8196ff4c4cb901a7da",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "init_s",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_init_s_P16|s7",
+      "path": "results/p_storage_P16_init_s_s7_t16_clean_v1.json",
+      "sha256": "6ee89be651fd67b7b70136c2e1223076f39b1ad68df2f193f4e6c1a925ba703d",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "init_s",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_init_s_P16|s7",
+      "path": "results/p_storage_P16_init_s_s7_t2_clean_v1.json",
+      "sha256": "736de0d8bd4f310694f33447690dde9daf8152cbddcd2e600fec0bf2af236d7f",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "init_s",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_logic_P16|s13",
+      "path": "results/p_storage_P16_logic_inferred_s13_t2_clean_v1.json",
+      "sha256": "074ce9e82c037a9373c93e29f7ec703259287e01d386039fe69ce7373bc10866",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_logic_P16|s29",
+      "path": "results/p_storage_P16_logic_inferred_s29_t2_clean_v1.json",
+      "sha256": "85c4b353de5274c1f9d7d4778ad366b1077f0809b3a7c992610e966b2c3f1691",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_logic_P16|s7",
+      "path": "results/p_storage_P16_logic_inferred_s7_t16_clean_v1.json",
+      "sha256": "2f004e025383e32e7b453a27eba29d393fdbd7910ecff10d5664f832163e5741",
+      "image_id": "T16",
+      "read_parallelism_p": 16,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_logic_P16|s7",
+      "path": "results/p_storage_P16_logic_inferred_s7_t2_clean_v1.json",
+      "sha256": "d0c5dd1b37ae91ea2997d46e6fabfd87795ab8c2782b11a51bc9379d1acd5329",
+      "image_id": "T2",
+      "read_parallelism_p": 16,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_bram_P32|s7",
+      "path": "results/p_storage_P32_bram_s7_t16_clean_v1.json",
+      "sha256": "4bca99d9abb94855355310b4620048163fff1defbca85c891d156a86bce6d5cd",
+      "image_id": "T16",
+      "read_parallelism_p": 32,
+      "storage_style": "bram",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_lutram_P32|s7",
+      "path": "results/p_storage_P32_dist_s7_t16_clean_v1.json",
+      "sha256": "ca5eea68d043c39cdfbec6b70c8031e617f8114323649bb761bf8807db25baa4",
+      "image_id": "T16",
+      "read_parallelism_p": 32,
+      "storage_style": "dist",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_init_p_P32|s7",
+      "path": "results/p_storage_P32_init_p_s7_t16_clean_v1.json",
+      "sha256": "80a19e9fd6ad1efe1112121b33768cf5bed2ffc7350b016bb40eaab31f986913",
+      "image_id": "T16",
+      "read_parallelism_p": 32,
+      "storage_style": "init_p",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_init_s_P32|s7",
+      "path": "results/p_storage_P32_init_s_s7_t16_clean_v1.json",
+      "sha256": "25dd6f2cb68e4f433aa1e1b74af82b8c55f93d1619faf1aae55140fb82be8070",
+      "image_id": "T16",
+      "read_parallelism_p": 32,
+      "storage_style": "init_s",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_logic_P32|s7",
+      "path": "results/p_storage_P32_logic_inferred_s7_t16_clean_v1.json",
+      "sha256": "9db6578e935f3c7325ed40a8912232c360ddf3511574328239d3a849ff3fe7da",
+      "image_id": "T16",
+      "read_parallelism_p": 32,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_bram_P4|s13",
+      "path": "results/p_storage_P4_bram_s13_t2_clean_v1.json",
+      "sha256": "bdac16cc42956dfcd7acc43e2c70577032a7ff097cd93b522d329b6c142a47e2",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "bram",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_bram_P4|s29",
+      "path": "results/p_storage_P4_bram_s29_t2_clean_v1.json",
+      "sha256": "86d140fa187c1a9cb1bbf5efd644e75d500b348cd2854ac891c7c7ffabf96863",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "bram",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_bram_P4|s7",
+      "path": "results/p_storage_P4_bram_s7_t16_clean_v1.json",
+      "sha256": "24da507041a2377b5ec9eed6e03e1f8bb5f785854200a9ef72b6726c2a2422ca",
+      "image_id": "T16",
+      "read_parallelism_p": 4,
+      "storage_style": "bram",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_bram_P4|s7",
+      "path": "results/p_storage_P4_bram_s7_t2_clean_v1.json",
+      "sha256": "62dc37c41aeba573ffdb8765a23263c2f6ce8ac073e7c7f4983f0a0a506b6dbf",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "bram",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_lutram_P4|s13",
+      "path": "results/p_storage_P4_dist_s13_t2_clean_v1.json",
+      "sha256": "0f7d8d8efbf9cbc221125d1354afa065a7c3e7c730e8d51f59b15e5271ef1b3a",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "dist",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_lutram_P4|s29",
+      "path": "results/p_storage_P4_dist_s29_t2_clean_v1.json",
+      "sha256": "1fe10248be67b9133f050063b4feb8f6a23968b633d99f43e92a8c295cd0fcf1",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "dist",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_lutram_P4|s7",
+      "path": "results/p_storage_P4_dist_s7_t16_clean_v1.json",
+      "sha256": "36f77750813a5eb8abaa35f172a77dfdb7289a5511970c28f698a84b59a1b37a",
+      "image_id": "T16",
+      "read_parallelism_p": 4,
+      "storage_style": "dist",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_lutram_P4|s7",
+      "path": "results/p_storage_P4_dist_s7_t2_clean_v1.json",
+      "sha256": "1e93ed4bd49b27699051c96b3373af4ccc3472f981ffcca5472e03ff15a1dcaf",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "dist",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_init_p_P4|s13",
+      "path": "results/p_storage_P4_init_p_s13_t2_clean_v1.json",
+      "sha256": "c8e5fc0b3596f3656c2315d08f65bdabd649ca5af45ef319bd295a7201c3fc54",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "init_p",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_init_p_P4|s29",
+      "path": "results/p_storage_P4_init_p_s29_t2_clean_v1.json",
+      "sha256": "50f537caa21d73422386c44a9f14700b643a0cbf19de865f6299e61a2e36ae19",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "init_p",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_init_p_P4|s7",
+      "path": "results/p_storage_P4_init_p_s7_t16_clean_v1.json",
+      "sha256": "577f2ed5acc9df9f6fd336992749d10c4fded6c4f2514228cc750e0994c5202b",
+      "image_id": "T16",
+      "read_parallelism_p": 4,
+      "storage_style": "init_p",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_init_p_P4|s7",
+      "path": "results/p_storage_P4_init_p_s7_t2_clean_v1.json",
+      "sha256": "cd7ce5a48a302ad6b96fe237fca5b7cb31bcdcbc1fe4c72ee2efab0ef7eaa055",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "init_p",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_init_s_P4|s13",
+      "path": "results/p_storage_P4_init_s_s13_t2_clean_v1.json",
+      "sha256": "3ccd8b07235782a686694524a4c3887d1f7fc9d059702b1f429ae653b576cdad",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "init_s",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_init_s_P4|s29",
+      "path": "results/p_storage_P4_init_s_s29_t2_clean_v1.json",
+      "sha256": "1297322a52b47ee52d074b3e0379e4d36007d5d65692096426b550b9dd8103cf",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "init_s",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_init_s_P4|s7",
+      "path": "results/p_storage_P4_init_s_s7_t16_clean_v1.json",
+      "sha256": "5d58fab82d3d6afc1a064908f78e55b062ea6965646b1747cc8ab2d2de93b663",
+      "image_id": "T16",
+      "read_parallelism_p": 4,
+      "storage_style": "init_s",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_init_s_P4|s7",
+      "path": "results/p_storage_P4_init_s_s7_t2_clean_v1.json",
+      "sha256": "ba1f7d0de156c8d8ee32059f7ebd535e8a2b6047b363346ab299bf0e13cefad9",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "init_s",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_logic_P4|s13",
+      "path": "results/p_storage_P4_logic_inferred_s13_t2_clean_v1.json",
+      "sha256": "e54d1ea88a82696b3c3b3750cae4d2eea0ef6b62412deee3f750601de12fbd1b",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 13
+    },
+    {
+      "row_key": "T2_OP_logic_P4|s29",
+      "path": "results/p_storage_P4_logic_inferred_s29_t2_clean_v1.json",
+      "sha256": "5a21acae3d0e2791e30fedb59f1be022cb19158a43c43875898bcecb7a3bea2c",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 29
+    },
+    {
+      "row_key": "T16_OP_logic_P4|s7",
+      "path": "results/p_storage_P4_logic_inferred_s7_t16_clean_v1.json",
+      "sha256": "09cc9a06e1fbfc0430622854bee111db2668a82da0b98a7bb4b80f56e9cc0e7b",
+      "image_id": "T16",
+      "read_parallelism_p": 4,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T2_OP_logic_P4|s7",
+      "path": "results/p_storage_P4_logic_inferred_s7_t2_clean_v1.json",
+      "sha256": "18eac77be9df05e26cdd3c8c42cde7cb2d6633d877aff5bc4d84af60a61989c2",
+      "image_id": "T2",
+      "read_parallelism_p": 4,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_bram_P64|s7",
+      "path": "results/p_storage_P64_bram_s7_t16_clean_v1.json",
+      "sha256": "08871d313de295bfbbd5857c86a11e920365aea179fd3d4e7f2830e8b82d3ce0",
+      "image_id": "T16",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_lutram_P64|s7",
+      "path": "results/p_storage_P64_dist_s7_t16_clean_v1.json",
+      "sha256": "ef1f9bb3e2f947f04dfdec790a88a8eb39bbc4d19112ff755b9cbc24122d7f69",
+      "image_id": "T16",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_init_p_P64|s7",
+      "path": "results/p_storage_P64_init_p_s7_t16_clean_v1.json",
+      "sha256": "897d1e0ac221f69cc1dab141b5fad2a740edeab5c4182be293dce5586a9b7275",
+      "image_id": "T16",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_init_s_P64|s7",
+      "path": "results/p_storage_P64_init_s_s7_t16_clean_v1.json",
+      "sha256": "12d0ccae571e1e8ca14a743bf15037f00d2f3b39b2b22c4a21e0a6fa77085a83",
+      "image_id": "T16",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_logic_P64|s7",
+      "path": "results/p_storage_P64_logic_inferred_s7_t16_clean_v1.json",
+      "sha256": "03fb8dec803484d17b96a95c9ec9e1a8821fe4967ecff39b843c7b21fcbb3547",
+      "image_id": "T16",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_bram_P8|s7",
+      "path": "results/p_storage_P8_bram_s7_t16_clean_v1.json",
+      "sha256": "5a28002d5cdaae5d8e56d1ea7240346e6ea53cc8e1ad477470aad130cee18a0c",
+      "image_id": "T16",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_lutram_P8|s7",
+      "path": "results/p_storage_P8_dist_s7_t16_clean_v1.json",
+      "sha256": "54be132fb3f656dd0bb6fc319edb83da6cee0d1f002b2e317ce6d5092301f57c",
+      "image_id": "T16",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_init_p_P8|s7",
+      "path": "results/p_storage_P8_init_p_s7_t16_clean_v1.json",
+      "sha256": "2bb5c5c53ea635fd845b620171a33acc8a0bf69eda3879c4e78dba2056dd0b4c",
+      "image_id": "T16",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_init_s_P8|s7",
+      "path": "results/p_storage_P8_init_s_s7_t16_clean_v1.json",
+      "sha256": "79bfab3e74525c0bad6e88179e9d50b3630cc22b062f8d5477a58b8ac250e73f",
+      "image_id": "T16",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 7
+    },
+    {
+      "row_key": "T16_OP_logic_P8|s7",
+      "path": "results/p_storage_P8_logic_inferred_s7_t16_clean_v1.json",
+      "sha256": "858b07dfa0fd1061850fd67cc60e4a098e839ea1d0846c2582cf59fd6ce611b1",
+      "image_id": "T16",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7
+    }
+  ]
+}
