@@ -17,7 +17,6 @@ def test_preaccept_explicit_families_content_invariant_fmax() -> None:
     for fam in ("bram", "lutram", "init_p", "init_s"):
         rows = d["per_family"][fam]["coefficient_change_same_seed"]
         assert len(rows) == 3
-        assert all(r["bel_fingerprint_match"] for r in rows)
         assert all(r["routed_fmax_equal"] for r in rows)
         assert all(abs(r["delta_routed_fmax_mhz"]) < 1e-6 for r in rows)
 
@@ -29,6 +28,26 @@ def test_preaccept_seed_spread_positive() -> None:
     bram = d["per_family"]["bram"]["seed_change_same_image"]
     t16 = next(s for s in bram if s["image_id"] == "T16")
     assert (t16["fmax"]["spread_mhz"] or 0) > 10.0
+
+
+def test_placement_routing_marked_unresolved() -> None:
+    if not DEFAULT_PLACEMENT_JSON.is_file():
+        return
+    d = build_preaccept_decomposition()
+    assert d["placement_routing_identity"] == "unresolved"
+
+
+def test_paper_115_mixed_seed_register() -> None:
+    from eval.matched_v2.analysis.paper_wip_claim_audit import build_paper_115_retraction_register
+
+    reg = build_paper_115_retraction_register()
+    assert reg["paper_snapshot"]["git_sha"].startswith("20ce092")
+    assert len(reg["mixed_seed_t16_vs_pr16_prose_claims"]) >= 4
+    primary = next(
+        b for b in reg["copy_baseline_mixed_seed_cells"] if b["scenario_id"] == "all_widths_primary_rules"
+    )
+    assert primary["mixed_seed_row_count"] == 30
+    assert primary["total_copy_rows"] == 45
 
 
 def test_historical_200t_non_logic_same_seed_zero_fmax_delta() -> None:
@@ -43,6 +62,8 @@ def test_historical_200t_non_logic_same_seed_zero_fmax_delta() -> None:
 def _run() -> None:
     test_preaccept_explicit_families_content_invariant_fmax()
     test_preaccept_seed_spread_positive()
+    test_placement_routing_marked_unresolved()
+    test_paper_115_mixed_seed_register()
     test_historical_200t_non_logic_same_seed_zero_fmax_delta()
     print("eval/test_content_vs_seed_decomposition.py: ok")
 

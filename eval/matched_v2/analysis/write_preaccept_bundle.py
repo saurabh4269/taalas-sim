@@ -9,6 +9,7 @@ from pathlib import Path
 from eval.matched_v2.analysis.content_vs_seed import build_preaccept_decomposition
 from eval.matched_v2.analysis.figure_content_vs_seed import render_content_vs_seed_figure
 from eval.matched_v2.analysis.historical_confound import historical_timing_confound_audit
+from eval.matched_v2.analysis.paper_wip_claim_audit import write_paper_115_retraction_bundle
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "paper" / "matched_v2" / "generated" / "preaccept_wp02_100t"
@@ -19,6 +20,8 @@ def write_preaccept_content_vs_seed_bundle(*, out_dir: Path | None = None) -> di
     out_dir.mkdir(parents=True, exist_ok=True)
     decomp = build_preaccept_decomposition()
     confound = historical_timing_confound_audit()
+    hist_dir = ROOT / "paper" / "matched_v2" / "generated" / "historical_linear_layout"
+    retraction_paths = write_paper_115_retraction_bundle(hist_dir)
     json_path = out_dir / "content_vs_seed_decomposition.json"
     conf_path = out_dir / "historical_200t_confound_audit.json"
     json_path.write_text(json.dumps(decomp, indent=2) + "\n")
@@ -36,17 +39,25 @@ def write_preaccept_content_vs_seed_bundle(*, out_dir: Path | None = None) -> di
                 "",
                 decomp["rtl_note"],
                 "",
-                "## Corrected-series pattern (explicit families)",
+                "## Corrected-series pattern (timing at matched seed)",
                 "",
-                decomp["headline_pattern"]["explicit_families_content"],
+                decomp["headline_pattern"]["explicit_families_timing_same_seed"],
                 "",
                 decomp["headline_pattern"]["seed_effect"],
+                "",
+                f"**Placement/routing identity:** `{decomp['placement_routing_identity']}` — "
+                f"{decomp['placement_adjudication']['until_resolved']}",
                 "",
                 "## Historical 200T linear-layout audit",
                 "",
                 confound["summary"]["interpretation"],
                 "",
-                f"Figure: `figures/fig_content_vs_seed.pdf` ({fig['evidence_label']}).",
+                "## Paper #115 mixed-seed retraction register",
+                "",
+                f"Writer checklist: `{retraction_paths['markdown'].relative_to(ROOT)}`",
+                "",
+                f"Figure: `figures/fig_content_vs_seed.pdf` ({fig['evidence_label']}). "
+                "Panels use |Δfmax| only (MHz).",
                 "",
             ]
         )
@@ -55,6 +66,8 @@ def write_preaccept_content_vs_seed_bundle(*, out_dir: Path | None = None) -> di
     return {
         "decomposition_json": json_path,
         "confound_json": conf_path,
+        "retraction_json": retraction_paths["json"],
+        "retraction_md": retraction_paths["markdown"],
         "summary_md": md,
         "figure_pdf": Path(fig["pdf"]),
     }

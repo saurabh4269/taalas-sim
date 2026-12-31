@@ -4,6 +4,18 @@
   "device": "xc7a100tcsg324",
   "read_parallelism_p": 8,
   "rtl_note": "WP02 commit a270789; known backpressure defect \u2014 rerun pending (not acceptance RTL).",
+  "placement_routing_identity": "unresolved",
+  "placement_adjudication": {
+    "status": "pending_agent_d",
+    "ext2": {
+      "pr": 148,
+      "finding": "non-INIT FASM symdiff 1042/290 on 200T for matched comparison"
+    },
+    "wp11b": {
+      "finding": "0 FASM symdiff on 100T pre-accept matched-seed matrix"
+    },
+    "until_resolved": "Phrase same-seed T16 vs PR16 identity in terms of nextpnr-timed timing only (\u0394fmax=0 where observed). Do not assert placement/routing identity."
+  },
   "per_family": {
     "bram": {
       "coefficient_change_same_seed": [
@@ -75,7 +87,7 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Content change (T16\u2192PR16) at fixed seed does not move placement fingerprint or nextpnr-timed fmax; seed sweep spread up to 49.26 MHz dominates."
+      "interpretation": "Same-seed T16\u2192PR16 timing identity: \u0394fmax=0 on 100T pre-accept; placement/routing identity unresolved. Seed sweep spread up to 49.26 MHz dominates |\u0394fmax|."
     },
     "init_p": {
       "coefficient_change_same_seed": [
@@ -147,7 +159,7 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Content change (T16\u2192PR16) at fixed seed does not move placement fingerprint or nextpnr-timed fmax; seed sweep spread up to 12.38 MHz dominates."
+      "interpretation": "Same-seed T16\u2192PR16 timing identity: \u0394fmax=0 on 100T pre-accept; placement/routing identity unresolved. Seed sweep spread up to 12.38 MHz dominates |\u0394fmax|."
     },
     "init_s": {
       "coefficient_change_same_seed": [
@@ -219,7 +231,7 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Content change (T16\u2192PR16) at fixed seed does not move placement fingerprint or nextpnr-timed fmax; seed sweep spread up to 13.24 MHz dominates."
+      "interpretation": "Same-seed T16\u2192PR16 timing identity: \u0394fmax=0 on 100T pre-accept; placement/routing identity unresolved. Seed sweep spread up to 13.24 MHz dominates |\u0394fmax|."
     },
     "logic": {
       "coefficient_change_same_seed": [
@@ -291,7 +303,7 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Coefficient change alters inferred LOGIC placement/timing (expected content-sensitive)."
+      "interpretation": "Same-seed T16\u2194PR16 LOGIC: non-zero \u0394fmax and differing placement fingerprints (content-sensitive); placement routing not claimed invariant."
     },
     "lutram": {
       "coefficient_change_same_seed": [
@@ -363,12 +375,12 @@
           "evidence_label": "nextpnr_timed"
         }
       ],
-      "interpretation": "Content change (T16\u2192PR16) at fixed seed does not move placement fingerprint or nextpnr-timed fmax; seed sweep spread up to 25.14 MHz dominates."
+      "interpretation": "Same-seed T16\u2192PR16 timing identity: \u0394fmax=0 on 100T pre-accept; placement/routing identity unresolved. Seed sweep spread up to 25.14 MHz dominates |\u0394fmax|."
     }
   },
   "headline_pattern": {
-    "explicit_families_content": "Same-seed T16 vs PR16: BEL fingerprint match and identical nextpnr_timed fmax for bram/lutram/init_p/init_s (coefficient payload differs; topology unchanged).",
-    "seed_effect": "Across seeds 7/13/29: BEL fingerprints diverge (low Jaccard on 100T) with large fmax spread while Yosys/packed census often constant.",
-    "logic": "T16 vs PR16 LOGIC: placement fingerprints differ (content-sensitive inferred logic)."
+    "explicit_families_timing_same_seed": "Same-seed T16 vs PR16 (explicit families): nextpnr-timed \u0394fmax=0 on 100T pre-accept matrix; robust with historical 200T matched-seed receipts. Placement/routing identity is unresolved (EXT2 PR #148 vs WP11b; Agent D adjudicating) \u2014 do not assert FASM/BEL sameness as settled cross-image identity.",
+    "seed_effect": "Across seeds 7/13/29: large fmax spread (12\u201349 MHz on 100T) while packed LUT census often constant; seed dominates |\u0394fmax| vs same-seed T16\u2194PR16 timing deltas.",
+    "logic": "LOGIC: same-seed T16\u2194PR16 shows non-zero \u0394fmax and differing placement fingerprints (content-sensitive inferred logic)."
   }
 }

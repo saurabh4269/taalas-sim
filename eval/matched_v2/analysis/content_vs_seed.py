@@ -11,6 +11,10 @@ import statistics
 from pathlib import Path
 from typing import Any
 
+from eval.matched_v2.analysis.paper_wip_claim_audit import (
+    PLACEMENT_ADJUDICATION,
+    PLACEMENT_ROUTING_IDENTITY,
+)
 from eval.matched_v2.analysis.placement_metrics import DEFAULT_PLACEMENT_JSON, iter_cells, load_placement_metrics
 
 EXPLICIT_FAMILIES = ("bram", "lutram", "init_p", "init_s")
@@ -102,17 +106,24 @@ def decomposition_from_cells(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "device": "xc7a100tcsg324",
         "read_parallelism_p": 8,
         "rtl_note": "WP02 commit a270789; known backpressure defect — rerun pending (not acceptance RTL).",
+        "placement_routing_identity": PLACEMENT_ROUTING_IDENTITY,
+        "placement_adjudication": PLACEMENT_ADJUDICATION,
         "per_family": per_family,
         "headline_pattern": {
-            "explicit_families_content": (
-                "Same-seed T16 vs PR16: BEL fingerprint match and identical nextpnr_timed fmax "
-                "for bram/lutram/init_p/init_s (coefficient payload differs; topology unchanged)."
+            "explicit_families_timing_same_seed": (
+                "Same-seed T16 vs PR16 (explicit families): nextpnr-timed Δfmax=0 on 100T pre-accept "
+                "matrix; robust with historical 200T matched-seed receipts. Placement/routing identity "
+                "is unresolved (EXT2 PR #148 vs WP11b; Agent D adjudicating) — do not assert FASM/BEL "
+                "sameness as settled cross-image identity."
             ),
             "seed_effect": (
-                "Across seeds 7/13/29: BEL fingerprints diverge (low Jaccard on 100T) with large "
-                "fmax spread while Yosys/packed census often constant."
+                "Across seeds 7/13/29: large fmax spread (12–49 MHz on 100T) while packed LUT census "
+                "often constant; seed dominates |Δfmax| vs same-seed T16↔PR16 timing deltas."
             ),
-            "logic": "T16 vs PR16 LOGIC: placement fingerprints differ (content-sensitive inferred logic).",
+            "logic": (
+                "LOGIC: same-seed T16↔PR16 shows non-zero Δfmax and differing placement fingerprints "
+                "(content-sensitive inferred logic)."
+            ),
         },
     }
 
@@ -124,18 +135,20 @@ def _family_interpretation(
 ) -> str:
     if not content:
         return "incomplete_pairs"
-    all_fp = all(r["bel_fingerprint_match"] for r in content)
     all_fmax = all(r["routed_fmax_equal"] for r in content)
     max_seed_spread = max(
         (s["fmax"]["spread_mhz"] or 0.0) for s in seed if s.get("fmax", {}).get("spread_mhz") is not None
     ) if seed else 0.0
-    if fam in EXPLICIT_FAMILIES and all_fp and all_fmax:
+    if fam in EXPLICIT_FAMILIES and all_fmax:
         return (
-            f"Content change (T16→PR16) at fixed seed does not move placement fingerprint or "
-            f"nextpnr-timed fmax; seed sweep spread up to {max_seed_spread:.2f} MHz dominates."
+            f"Same-seed T16→PR16 timing identity: Δfmax=0 on 100T pre-accept; placement/routing "
+            f"identity unresolved. Seed sweep spread up to {max_seed_spread:.2f} MHz dominates |Δfmax|."
         )
     if fam in ("logic", "logic_inferred"):
-        return "Coefficient change alters inferred LOGIC placement/timing (expected content-sensitive)."
+        return (
+            "Same-seed T16↔PR16 LOGIC: non-zero Δfmax and differing placement fingerprints "
+            "(content-sensitive); placement routing not claimed invariant."
+        )
     return "mixed_or_incomplete"
 
 

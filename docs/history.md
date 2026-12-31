@@ -712,6 +712,10 @@ Cloud agent on `cursor/t16-p16-bram-lutram-seed10-d332`: codex_fullreview §4 pa
 
 Cloud agent on `cursor/geometry-vs-seed-analysis-7dba`: Codex meta 1231 scope **(b)** only — `eval/track_c/geometry_seed_analysis.py` + `figure_geometry_seed.py` recompute T16/PR16, PILOT7/T2, PR16 seed sweep, and T16 ten-seed replication corners from committed receipts. **Measured_eda:** headline ratios agree Codex meta (**28/28**, **40/40** packed stable / **0/40** fmax equal, mean |Δfmax| **12.0083** MHz); PILOT7→T2 LOGIC **0/11** on full routed coordinates (**4/11** packed LUTX/FFX match only). **Simulated:** `eval/test_geometry_seed_analysis.py`, `make track-c-pipeline`. No `main.tex` edit.
 
+## 2026-12-31 — Placement identity caveat + paper #115 mixed-seed retraction register (**PR #139**)
+
+Same branch: WP02 pre-accept **100T** `content_vs_seed` decomposition and `fig_content_vs_seed.pdf` (**Δfmax** bars only). Same-seed T16↔PR16 **timing identity** (Δfmax=0 on explicit families + 200T historical audit); **placement/routing identity** marked **unresolved** (EXT2 **PR #148** non-INIT FASM symdiff **1042/290** on **200T** vs WP11b **0** on **100T**; Agent D adjudicating). `eval/matched_v2/analysis/paper_wip_claim_audit.py` inventories paper **#115** WIP snapshot **`20ce092`** prose + **30/45** copy-baseline cells that score T16 seed **7** against PR16 at seeds **13/29**. **Simulated:** `eval/test_content_vs_seed_decomposition.py`. No `main.tex` edit.
+
 ## 2026-12-31 — Merge `origin/main` (**#129**, **#123**) into geometry audit **PR #130**
 
 Merged `origin/main` at **`3427c1c`** into `cursor/geometry-invariance-analysis-5162`; resolved `docs/status.md` (union **Last updated**), kept **ADR-121** geometry work with **ADR-117** / **#123** related-work / **#129** Nexys bash fix from `main`. **Simulated:** CI on push.

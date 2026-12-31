@@ -1,0 +1,2849 @@
+{
+  "schema": "paper_wip_mixed_seed_retraction_register/1",
+  "paper_snapshot": {
+    "pr_number": 115,
+    "git_sha": "20ce09271d51ad59fc3bfebc847e70cd8b03a5cb",
+    "branch": "cursor/fccm-paper-results-figures-036d",
+    "main_tex": "paper/track_c/main.tex"
+  },
+  "placement_routing_identity": "unresolved",
+  "placement_adjudication": {
+    "status": "pending_agent_d",
+    "ext2": {
+      "pr": 148,
+      "finding": "non-INIT FASM symdiff 1042/290 on 200T for matched comparison"
+    },
+    "wp11b": {
+      "finding": "0 FASM symdiff on 100T pre-accept matched-seed matrix"
+    },
+    "until_resolved": "Phrase same-seed T16 vs PR16 identity in terms of nextpnr-timed timing only (\u0394fmax=0 where observed). Do not assert placement/routing identity."
+  },
+  "same_seed_identity_wording": {
+    "allowed": "nextpnr-timed timing identity: \u0394fmax=0 at matched (P, family, implementation_seed)",
+    "forbidden_until_adjudicated": "placement/routing FASM identity, BEL fingerprint identity as proof of unchanged placement"
+  },
+  "mixed_seed_t16_vs_pr16_prose_claims": [
+    {
+      "claim_id": "contrib_geometry_bullet",
+      "source": "paper/track_c/main.tex",
+      "lines": [
+        90,
+        92
+      ],
+      "comparison": "T16_s7_copy_baseline vs PR16_all_seeds plus matched-seed geometry framing",
+      "excerpt": "Geometry versus coefficient content: matched T16/PR16 coordinate comparison and copy-from-T16 baselines show when routed resources are invariant to weight digests (non-LOGIC) versus when LOGIC inference and INIT packing drive gaps.",
+      "retraction_guidance": "Split claims: (1) matched-seed timing \u2014 non-LOGIC \u0394fmax=0 is supported on 200T historical and 100T WP02 pre-accept receipts; (2) placement/routing identity \u2014 mark unresolved (EXT2 PR #148 vs WP11b; Agent D adjudicating). Retract or qualify 'routed resources are invariant to weight digests' as timing/placement-colocation without proving cross-image FASM identity. Copy baseline is not a matched-seed T16\u2194PR16 geometry test."
+    },
+    {
+      "claim_id": "geometry_posthoc_copy_baseline_prose",
+      "source": "paper/track_c/main.tex",
+      "lines": [
+        387,
+        388
+      ],
+      "comparison": "copy_from_T16_seed_7 vs PR16_holdout_at_seeds_7_13_29",
+      "excerpt": "Post-hoc copy-from-T16-seed-7 baselines versus frozen ridge on PR16 (explicitly not preregistered) appear in the tables below.",
+      "retraction_guidance": "Keep as post-hoc, but add footnote: copy predictor always uses T16 measured_eda at implementation seed 7 while PR16 rows include seeds 13 and 29 \u2014 timing and LUTX MAE aggregate mixed-seed T16\u2194PR16 contrasts. Do not attribute copy-vs-ridge fmax MAE gaps to coefficient content without controlling implementation seed."
+    },
+    {
+      "claim_id": "generated_table_copy_baseline",
+      "source": "paper/track_c/generated/table_copy_baseline.tex",
+      "lines": [
+        1,
+        14
+      ],
+      "comparison": "copy_T16_s7_predictor_scored_on_PR16_mixed_seeds",
+      "excerpt": "Copy T16 s7 rows with n\u2208{27,45,75} vs Ridge on same PR16 populations.",
+      "retraction_guidance": "Table is valid as reported MAE; caption must state copy arm is anchored to T16 seed 7 for all PR16 implementation seeds. For n=45 primary rules, 30/45 scored cells are T16_s7 prediction vs PR16 at seed 13 or 29 (see programmatic register)."
+    },
+    {
+      "claim_id": "generated_geometry_invariance_md_copy_mae",
+      "source": "paper/track_c/generated/geometry_invariance.md",
+      "lines": [
+        12,
+        17
+      ],
+      "comparison": "copy_T16_s7_vs_PR16_mixed_seeds",
+      "excerpt": "Copy baseline MAE bullets (ridge vs copy LUTX/fmax) for n=27/45/75.",
+      "retraction_guidance": "Regenerate or annotate: copy fmax MAE (~8\u201310 MHz) blends matched-seed (s7) and mixed-seed (s13/29) errors. Not evidence that coefficient change moves fmax at fixed seed."
+    }
+  ],
+  "matched_seed_claims_needing_placement_caveat": [
+    {
+      "claim_id": "geometry_posthoc_matched_corners",
+      "source": "paper/track_c/main.tex",
+      "lines": [
+        382,
+        386
+      ],
+      "comparison": "matched_(P,family,seed)_T16_vs_PR16",
+      "excerpt": "Across matched T16 versus sealed PR16 corners at identical (P,family,seed), non-logic_inferred resource and timing coordinates agree; logic_inferred pairs differ.",
+      "retraction_guidance": "Not a mixed-seed claim. Retain timing identity (\u0394fmax=0 non-LOGIC on historical 200T). Soften 'resource and timing coordinates agree' to timing + packed-resource census where receipts support it; mark placement/routing FASM identity unresolved pending Agent D."
+    },
+    {
+      "claim_id": "generated_geometry_invariance_md_nonlogic",
+      "source": "paper/track_c/generated/geometry_invariance.md",
+      "lines": [
+        5,
+        8
+      ],
+      "comparison": "matched_seed_coordinate_exact",
+      "excerpt": "28/28 exact on seeds 7/13/29 where both receipts exist (non-LOGIC).",
+      "retraction_guidance": "Coordinate-exact on 200T linear-layout receipts; placement FASM symdiff contested (EXT2 vs WP11b). Prefer \u0394fmax=0 wording for cross-image same-seed identity."
+    }
+  ],
+  "copy_baseline_mixed_seed_cells": [
+    {
+      "scenario_id": "calibration_widths_primary_rules",
+      "width_filter": [
+        8,
+        32,
+        64
+      ],
+      "init_inclusive": false,
+      "total_copy_rows": 27,
+      "mixed_seed_row_count": 18,
+      "matched_seed_row_count": 9,
+      "mixed_seed_cells": [
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 172.35
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 185.84
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.490000000000009
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 155.3
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 174.67
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 19.369999999999976
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 6263.0,
+            "routed_fmax_mhz": 130.48
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 6185.0,
+            "routed_fmax_mhz": 126.29
+          },
+          "abs_error": {
+            "slice_lutx": 78.0,
+            "routed_fmax_mhz": 4.1899999999999835
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 131.89
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 116.1
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 15.789999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 125.96
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 116.2
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 9.759999999999991
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 10328.0,
+            "routed_fmax_mhz": 143.51
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 10256.0,
+            "routed_fmax_mhz": 122.47
+          },
+          "abs_error": {
+            "slice_lutx": 72.0,
+            "routed_fmax_mhz": 21.039999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 226.3
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 227.48
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.1799999999999784
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 153.09
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 155.06
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.9699999999999989
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3225.0,
+            "routed_fmax_mhz": 152.6
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3247.0,
+            "routed_fmax_mhz": 137.85
+          },
+          "abs_error": {
+            "slice_lutx": 22.0,
+            "routed_fmax_mhz": 14.75
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 181.39
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 185.84
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 4.450000000000017
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 173.52
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 174.67
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.1499999999999773
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 6263.0,
+            "routed_fmax_mhz": 146.22
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 6185.0,
+            "routed_fmax_mhz": 126.29
+          },
+          "abs_error": {
+            "slice_lutx": 78.0,
+            "routed_fmax_mhz": 19.929999999999993
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 147.69
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 116.1
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 31.590000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 135.26
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 116.2
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 19.059999999999988
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 10328.0,
+            "routed_fmax_mhz": 127.84
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 10256.0,
+            "routed_fmax_mhz": 122.47
+          },
+          "abs_error": {
+            "slice_lutx": 72.0,
+            "routed_fmax_mhz": 5.3700000000000045
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 254.0
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 227.48
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 26.52000000000001
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 168.55
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 155.06
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.490000000000009
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3225.0,
+            "routed_fmax_mhz": 132.01
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3247.0,
+            "routed_fmax_mhz": 137.85
+          },
+          "abs_error": {
+            "slice_lutx": 22.0,
+            "routed_fmax_mhz": 5.840000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        }
+      ]
+    },
+    {
+      "scenario_id": "calibration_widths_init_inclusive",
+      "width_filter": [
+        8,
+        32,
+        64
+      ],
+      "init_inclusive": true,
+      "total_copy_rows": 45,
+      "mixed_seed_row_count": 30,
+      "matched_seed_row_count": 15,
+      "mixed_seed_cells": [
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 172.35
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 185.84
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.490000000000009
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 155.3
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 174.67
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 19.369999999999976
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7024.0,
+            "routed_fmax_mhz": 124.92
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7024.0,
+            "routed_fmax_mhz": 122.99
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.9300000000000068
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 5621.0,
+            "routed_fmax_mhz": 145.03
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 5621.0,
+            "routed_fmax_mhz": 128.88
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 16.150000000000006
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 6263.0,
+            "routed_fmax_mhz": 130.48
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 6185.0,
+            "routed_fmax_mhz": 126.29
+          },
+          "abs_error": {
+            "slice_lutx": 78.0,
+            "routed_fmax_mhz": 4.1899999999999835
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 131.89
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 116.1
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 15.789999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 125.96
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 116.2
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 9.759999999999991
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 11085.0,
+            "routed_fmax_mhz": 144.05
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 11085.0,
+            "routed_fmax_mhz": 147.56
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 3.509999999999991
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 9542.0,
+            "routed_fmax_mhz": 128.57
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 9542.0,
+            "routed_fmax_mhz": 152.18
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 23.610000000000014
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 10328.0,
+            "routed_fmax_mhz": 143.51
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 10256.0,
+            "routed_fmax_mhz": 122.47
+          },
+          "abs_error": {
+            "slice_lutx": 72.0,
+            "routed_fmax_mhz": 21.039999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 226.3
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 227.48
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.1799999999999784
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 153.09
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 155.06
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.9699999999999989
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4062.0,
+            "routed_fmax_mhz": 119.63
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4062.0,
+            "routed_fmax_mhz": 140.41
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 20.78
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2575.0,
+            "routed_fmax_mhz": 142.78
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2575.0,
+            "routed_fmax_mhz": 166.53
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 23.75
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3225.0,
+            "routed_fmax_mhz": 152.6
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3247.0,
+            "routed_fmax_mhz": 137.85
+          },
+          "abs_error": {
+            "slice_lutx": 22.0,
+            "routed_fmax_mhz": 14.75
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 181.39
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 185.84
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 4.450000000000017
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 173.52
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 174.67
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.1499999999999773
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7024.0,
+            "routed_fmax_mhz": 133.94
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7024.0,
+            "routed_fmax_mhz": 122.99
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 10.950000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 5621.0,
+            "routed_fmax_mhz": 142.03
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 5621.0,
+            "routed_fmax_mhz": 128.88
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.150000000000006
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 6263.0,
+            "routed_fmax_mhz": 146.22
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 6185.0,
+            "routed_fmax_mhz": 126.29
+          },
+          "abs_error": {
+            "slice_lutx": 78.0,
+            "routed_fmax_mhz": 19.929999999999993
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 147.69
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 116.1
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 31.590000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 135.26
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 116.2
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 19.059999999999988
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 11085.0,
+            "routed_fmax_mhz": 134.72
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 11085.0,
+            "routed_fmax_mhz": 147.56
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 12.840000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 9542.0,
+            "routed_fmax_mhz": 144.09
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 9542.0,
+            "routed_fmax_mhz": 152.18
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 8.090000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 10328.0,
+            "routed_fmax_mhz": 127.84
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 10256.0,
+            "routed_fmax_mhz": 122.47
+          },
+          "abs_error": {
+            "slice_lutx": 72.0,
+            "routed_fmax_mhz": 5.3700000000000045
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 254.0
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 227.48
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 26.52000000000001
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 168.55
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 155.06
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.490000000000009
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4062.0,
+            "routed_fmax_mhz": 125.28
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4062.0,
+            "routed_fmax_mhz": 140.41
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 15.129999999999995
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2575.0,
+            "routed_fmax_mhz": 162.0
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2575.0,
+            "routed_fmax_mhz": 166.53
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 4.530000000000001
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3225.0,
+            "routed_fmax_mhz": 132.01
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3247.0,
+            "routed_fmax_mhz": 137.85
+          },
+          "abs_error": {
+            "slice_lutx": 22.0,
+            "routed_fmax_mhz": 5.840000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        }
+      ]
+    },
+    {
+      "scenario_id": "all_widths_primary_rules",
+      "width_filter": [
+        4,
+        8,
+        16,
+        32,
+        64
+      ],
+      "init_inclusive": false,
+      "total_copy_rows": 45,
+      "mixed_seed_row_count": 30,
+      "matched_seed_row_count": 15,
+      "mixed_seed_cells": [
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2049.0,
+            "routed_fmax_mhz": 206.87
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2049.0,
+            "routed_fmax_mhz": 198.29
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 8.580000000000013
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2910.0,
+            "routed_fmax_mhz": 184.91
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2910.0,
+            "routed_fmax_mhz": 192.72
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 7.810000000000002
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4189.0,
+            "routed_fmax_mhz": 146.16
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4187.0,
+            "routed_fmax_mhz": 146.33
+          },
+          "abs_error": {
+            "slice_lutx": 2.0,
+            "routed_fmax_mhz": 0.17000000000001592
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 172.35
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 185.84
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.490000000000009
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 155.3
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 174.67
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 19.369999999999976
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 6263.0,
+            "routed_fmax_mhz": 130.48
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 6185.0,
+            "routed_fmax_mhz": 126.29
+          },
+          "abs_error": {
+            "slice_lutx": 78.0,
+            "routed_fmax_mhz": 4.1899999999999835
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 805.0,
+            "routed_fmax_mhz": 245.94
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 805.0,
+            "routed_fmax_mhz": 213.77
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 32.16999999999999
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1745.0,
+            "routed_fmax_mhz": 158.65
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1745.0,
+            "routed_fmax_mhz": 162.52
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 3.8700000000000045
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2943.0,
+            "routed_fmax_mhz": 144.45
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3035.0,
+            "routed_fmax_mhz": 143.29
+          },
+          "abs_error": {
+            "slice_lutx": 92.0,
+            "routed_fmax_mhz": 1.1599999999999966
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 131.89
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 116.1
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 15.789999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 125.96
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 116.2
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 9.759999999999991
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 10328.0,
+            "routed_fmax_mhz": 143.51
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 10256.0,
+            "routed_fmax_mhz": 122.47
+          },
+          "abs_error": {
+            "slice_lutx": 72.0,
+            "routed_fmax_mhz": 21.039999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 226.3
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 227.48
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.1799999999999784
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 153.09
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 155.06
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.9699999999999989
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3225.0,
+            "routed_fmax_mhz": 152.6
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3247.0,
+            "routed_fmax_mhz": 137.85
+          },
+          "abs_error": {
+            "slice_lutx": 22.0,
+            "routed_fmax_mhz": 14.75
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2049.0,
+            "routed_fmax_mhz": 224.11
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2049.0,
+            "routed_fmax_mhz": 198.29
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 25.82000000000002
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2910.0,
+            "routed_fmax_mhz": 187.16
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2910.0,
+            "routed_fmax_mhz": 192.72
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 5.560000000000002
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4189.0,
+            "routed_fmax_mhz": 137.67
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4187.0,
+            "routed_fmax_mhz": 146.33
+          },
+          "abs_error": {
+            "slice_lutx": 2.0,
+            "routed_fmax_mhz": 8.660000000000025
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 181.39
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 185.84
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 4.450000000000017
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 173.52
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 174.67
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.1499999999999773
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 6263.0,
+            "routed_fmax_mhz": 146.22
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 6185.0,
+            "routed_fmax_mhz": 126.29
+          },
+          "abs_error": {
+            "slice_lutx": 78.0,
+            "routed_fmax_mhz": 19.929999999999993
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 805.0,
+            "routed_fmax_mhz": 241.31
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 805.0,
+            "routed_fmax_mhz": 213.77
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 27.539999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1745.0,
+            "routed_fmax_mhz": 151.54
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1745.0,
+            "routed_fmax_mhz": 162.52
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 10.980000000000018
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2943.0,
+            "routed_fmax_mhz": 157.16
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3035.0,
+            "routed_fmax_mhz": 143.29
+          },
+          "abs_error": {
+            "slice_lutx": 92.0,
+            "routed_fmax_mhz": 13.870000000000005
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 147.69
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 116.1
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 31.590000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 135.26
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 116.2
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 19.059999999999988
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 10328.0,
+            "routed_fmax_mhz": 127.84
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 10256.0,
+            "routed_fmax_mhz": 122.47
+          },
+          "abs_error": {
+            "slice_lutx": 72.0,
+            "routed_fmax_mhz": 5.3700000000000045
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 254.0
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 227.48
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 26.52000000000001
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 168.55
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 155.06
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.490000000000009
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3225.0,
+            "routed_fmax_mhz": 132.01
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3247.0,
+            "routed_fmax_mhz": 137.85
+          },
+          "abs_error": {
+            "slice_lutx": 22.0,
+            "routed_fmax_mhz": 5.840000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        }
+      ]
+    },
+    {
+      "scenario_id": "all_widths_init_inclusive",
+      "width_filter": [
+        4,
+        8,
+        16,
+        32,
+        64
+      ],
+      "init_inclusive": true,
+      "total_copy_rows": 75,
+      "mixed_seed_row_count": 50,
+      "matched_seed_row_count": 25,
+      "mixed_seed_cells": [
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2049.0,
+            "routed_fmax_mhz": 206.87
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2049.0,
+            "routed_fmax_mhz": 198.29
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 8.580000000000013
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2910.0,
+            "routed_fmax_mhz": 184.91
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2910.0,
+            "routed_fmax_mhz": 192.72
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 7.810000000000002
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 5038.0,
+            "routed_fmax_mhz": 135.59
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 5038.0,
+            "routed_fmax_mhz": 123.41
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 12.180000000000007
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3587.0,
+            "routed_fmax_mhz": 138.66
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3587.0,
+            "routed_fmax_mhz": 140.61
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.950000000000017
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4189.0,
+            "routed_fmax_mhz": 146.16
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4187.0,
+            "routed_fmax_mhz": 146.33
+          },
+          "abs_error": {
+            "slice_lutx": 2.0,
+            "routed_fmax_mhz": 0.17000000000001592
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 172.35
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 185.84
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.490000000000009
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 155.3
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 174.67
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 19.369999999999976
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7024.0,
+            "routed_fmax_mhz": 124.92
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7024.0,
+            "routed_fmax_mhz": 122.99
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.9300000000000068
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 5621.0,
+            "routed_fmax_mhz": 145.03
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 5621.0,
+            "routed_fmax_mhz": 128.88
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 16.150000000000006
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 6263.0,
+            "routed_fmax_mhz": 130.48
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 6185.0,
+            "routed_fmax_mhz": 126.29
+          },
+          "abs_error": {
+            "slice_lutx": 78.0,
+            "routed_fmax_mhz": 4.1899999999999835
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 805.0,
+            "routed_fmax_mhz": 245.94
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 805.0,
+            "routed_fmax_mhz": 213.77
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 32.16999999999999
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1745.0,
+            "routed_fmax_mhz": 158.65
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1745.0,
+            "routed_fmax_mhz": 162.52
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 3.8700000000000045
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3662.0,
+            "routed_fmax_mhz": 125.08
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3662.0,
+            "routed_fmax_mhz": 130.19
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 5.109999999999999
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2265.0,
+            "routed_fmax_mhz": 150.94
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2265.0,
+            "routed_fmax_mhz": 154.37
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 3.430000000000007
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2943.0,
+            "routed_fmax_mhz": 144.45
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3035.0,
+            "routed_fmax_mhz": 143.29
+          },
+          "abs_error": {
+            "slice_lutx": 92.0,
+            "routed_fmax_mhz": 1.1599999999999966
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 131.89
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 116.1
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 15.789999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 125.96
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 116.2
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 9.759999999999991
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 11085.0,
+            "routed_fmax_mhz": 144.05
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 11085.0,
+            "routed_fmax_mhz": 147.56
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 3.509999999999991
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 9542.0,
+            "routed_fmax_mhz": 128.57
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 9542.0,
+            "routed_fmax_mhz": 152.18
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 23.610000000000014
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 10328.0,
+            "routed_fmax_mhz": 143.51
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 10256.0,
+            "routed_fmax_mhz": 122.47
+          },
+          "abs_error": {
+            "slice_lutx": 72.0,
+            "routed_fmax_mhz": 21.039999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 226.3
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 227.48
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.1799999999999784
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 153.09
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 155.06
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.9699999999999989
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4062.0,
+            "routed_fmax_mhz": 119.63
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4062.0,
+            "routed_fmax_mhz": 140.41
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 20.78
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2575.0,
+            "routed_fmax_mhz": 142.78
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2575.0,
+            "routed_fmax_mhz": 166.53
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 23.75
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 13,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3225.0,
+            "routed_fmax_mhz": 152.6
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3247.0,
+            "routed_fmax_mhz": 137.85
+          },
+          "abs_error": {
+            "slice_lutx": 22.0,
+            "routed_fmax_mhz": 14.75
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s13"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2049.0,
+            "routed_fmax_mhz": 224.11
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2049.0,
+            "routed_fmax_mhz": 198.29
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 25.82000000000002
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2910.0,
+            "routed_fmax_mhz": 187.16
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2910.0,
+            "routed_fmax_mhz": 192.72
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 5.560000000000002
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 5038.0,
+            "routed_fmax_mhz": 133.98
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 5038.0,
+            "routed_fmax_mhz": 123.41
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 10.569999999999993
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3587.0,
+            "routed_fmax_mhz": 138.89
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3587.0,
+            "routed_fmax_mhz": 140.61
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.7200000000000273
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 16,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4189.0,
+            "routed_fmax_mhz": 137.67
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4187.0,
+            "routed_fmax_mhz": 146.33
+          },
+          "abs_error": {
+            "slice_lutx": 2.0,
+            "routed_fmax_mhz": 8.660000000000025
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 181.39
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3920.0,
+            "routed_fmax_mhz": 185.84
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 4.450000000000017
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 173.52
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4813.0,
+            "routed_fmax_mhz": 174.67
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 1.1499999999999773
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7024.0,
+            "routed_fmax_mhz": 133.94
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7024.0,
+            "routed_fmax_mhz": 122.99
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 10.950000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 5621.0,
+            "routed_fmax_mhz": 142.03
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 5621.0,
+            "routed_fmax_mhz": 128.88
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.150000000000006
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 32,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 6263.0,
+            "routed_fmax_mhz": 146.22
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 6185.0,
+            "routed_fmax_mhz": 126.29
+          },
+          "abs_error": {
+            "slice_lutx": 78.0,
+            "routed_fmax_mhz": 19.929999999999993
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 805.0,
+            "routed_fmax_mhz": 241.31
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 805.0,
+            "routed_fmax_mhz": 213.77
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 27.539999999999992
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1745.0,
+            "routed_fmax_mhz": 151.54
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1745.0,
+            "routed_fmax_mhz": 162.52
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 10.980000000000018
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3662.0,
+            "routed_fmax_mhz": 135.74
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3662.0,
+            "routed_fmax_mhz": 130.19
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 5.550000000000011
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2265.0,
+            "routed_fmax_mhz": 159.62
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2265.0,
+            "routed_fmax_mhz": 154.37
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 5.25
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 4,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2943.0,
+            "routed_fmax_mhz": 157.16
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3035.0,
+            "routed_fmax_mhz": 143.29
+          },
+          "abs_error": {
+            "slice_lutx": 92.0,
+            "routed_fmax_mhz": 13.870000000000005
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 147.69
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 7656.0,
+            "routed_fmax_mhz": 116.1
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 31.590000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 135.26
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 8469.0,
+            "routed_fmax_mhz": 116.2
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 19.059999999999988
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 11085.0,
+            "routed_fmax_mhz": 134.72
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 11085.0,
+            "routed_fmax_mhz": 147.56
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 12.840000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 9542.0,
+            "routed_fmax_mhz": 144.09
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 9542.0,
+            "routed_fmax_mhz": 152.18
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 8.090000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 64,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 10328.0,
+            "routed_fmax_mhz": 127.84
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 10256.0,
+            "routed_fmax_mhz": 122.47
+          },
+          "abs_error": {
+            "slice_lutx": 72.0,
+            "routed_fmax_mhz": 5.3700000000000045
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "bram",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 254.0
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 1114.0,
+            "routed_fmax_mhz": 227.48
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 26.52000000000001
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "dist",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 168.55
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2055.0,
+            "routed_fmax_mhz": 155.06
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 13.490000000000009
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "init_p",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 4062.0,
+            "routed_fmax_mhz": 125.28
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 4062.0,
+            "routed_fmax_mhz": 140.41
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 15.129999999999995
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "init_s",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 2575.0,
+            "routed_fmax_mhz": 162.0
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 2575.0,
+            "routed_fmax_mhz": 166.53
+          },
+          "abs_error": {
+            "slice_lutx": 0.0,
+            "routed_fmax_mhz": 4.530000000000001
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        },
+        {
+          "read_parallelism_p": 8,
+          "storage_style": "logic_inferred",
+          "t16_anchor_seed": 7,
+          "pr16_implementation_seed": 29,
+          "mixed_seed": true,
+          "predictor": "copy_t16_seed7",
+          "observed_pr16": {
+            "slice_lutx": 3225.0,
+            "routed_fmax_mhz": 132.01
+          },
+          "predicted_from_t16_s7": {
+            "slice_lutx": 3247.0,
+            "routed_fmax_mhz": 137.85
+          },
+          "abs_error": {
+            "slice_lutx": 22.0,
+            "routed_fmax_mhz": 5.840000000000003
+          },
+          "comparison_label": "T16_s7_copy_vs_PR16_s29"
+        }
+      ]
+    }
+  ],
+  "analyst_notes": [
+    "Historical 200T linear-layout audit (not prose in 20ce092 main.tex): comparing T16 seed 7 to PR16 at seeds 13/29 yields |\u0394fmax| up to ~32 MHz on non-LOGIC \u2014 confounds coefficient narratives if seeds are not matched."
+  ],
+  "figure_guidance": "Keep geometry vs seed figures on \u0394fmax (MHz); do not add BEL/FASM panels until D reports."
+}
