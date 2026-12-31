@@ -73,6 +73,7 @@ FORBIDDEN=(
   saurabh
   gupta
   iitb
+  taalas
   taalas-sim
   '/home/'
   '/workspace/'
@@ -88,7 +89,11 @@ for needle in "${FORBIDDEN[@]}"; do
   fi
 done
 
-# IEEE double-blind: no author repo URLs in body text.
+# IEEE double-blind: no GitHub URLs in body text.
+if echo "$TEXT" | grep -qiF 'github.com/'; then
+  echo "forbidden github.com URL in anonymised PDF" >&2
+  exit 1
+fi
 if echo "$TEXT" | grep -qiE 'github\.com/[^/]+/taalas'; then
   echo "forbidden github repo URL in anonymised PDF" >&2
   exit 1

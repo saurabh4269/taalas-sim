@@ -15,6 +15,7 @@ generated:
 all: generated main.pdf
 
 anon: generated
+	PYTHONPATH=$(ROOT) $(PY) $(ROOT)/tools/build_refs_anon_bib.py
 	printf '%s\n' '\def\ANON{}\input{main.tex}' > anon_driver.tex
 	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
 	bibtex main_anon
@@ -22,6 +23,7 @@ anon: generated
 	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
 
 main.pdf: main.tex generated
+	PYTHONPATH=$(ROOT) $(PY) $(ROOT)/tools/build_refs_anon_bib.py
 	pdflatex -interaction=nonstopmode main.tex
 	bibtex main
 	pdflatex -interaction=nonstopmode main.tex

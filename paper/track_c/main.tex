@@ -517,7 +517,11 @@ Banked T32 LOGIC at $P{=}8$ routes at nextpnr-timed \textbf{127.47}\,MHz (measur
 \textbf{External:} single Artix-7 package (SBG484).
 \textbf{Generalisation:} $\mathrm{DF}_{\max}$ minima and tournament regret attach to this checkpoint and device.
 
+\ifdefined\ANON
+\input{../sections/fccm_related_work_anon}
+\else
 \input{../sections/fccm_related_work}
+\fi
 
 \section{Conclusion}
 % evidence-label: projected
@@ -525,10 +529,16 @@ Immutable ternary weights under one streaming MAC contract trade BRAM headroom f
 seed-sensitive LUT/INIT timing on Artix-7; membership-bound receipts and tournament W/T/L tables
 bound mapper and ridge claims without throughput claims (\S\ref{sec:tournament}).
 
+\ifdefined\ANON
 \label{lastbodypage}% FCCM anon PDF body-page gate (tools/check_track_c_anon_pdf.sh)
-{\small\bibliographystyle{IEEEtran}\bibliography{../refs}}
-
+{\small\bibliographystyle{IEEEtran}\bibliography{../refs_anon}}
+\else
 \section*{Acknowledgment}
-Generative AI tools assisted drafting; authors retain responsibility for methodology and results.
+\textcolor{red!70!black}{\textbf{[PROPOSAL---owner confirmation pending:]}}
+Generative AI tools assisted with software and manuscript drafting; authors reviewed outputs and
+retain responsibility for methodology, results, and conclusions.
+\label{lastbodypage}
+{\small\bibliographystyle{IEEEtran}\bibliography{../refs}}
+\fi
 
 \end{document}
