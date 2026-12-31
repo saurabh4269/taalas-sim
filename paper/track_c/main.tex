@@ -14,6 +14,9 @@
 \fi
 \input{generated/tournament_accounting_macros.tex}
 \input{generated/p64_paired_replication_macros.tex}
+\input{generated/prospective_v1_paper_macros.tex}
+\input{generated/stats_rigor_macros.tex}
+\input{generated/physical_anchor_macros.tex}
 
 \begin{document}
 
@@ -84,10 +87,9 @@ policies (\S\ref{sec:tournament}).
 \item \textbf{A controlled routed benchmark} of five immutable storage realizations under one
 streaming MAC contract, with explicit primitive-validity gates and routed BEL census
 (measured\_eda).
-\item \textbf{Geometry versus coefficient content}: post-hoc T16/PR16 coordinate matching and
+\item \textbf{Geometry versus coefficient content}: matched T16/PR16 coordinate comparison and
 copy-from-T16 baselines show when routed resources are invariant to weight digests (non-LOGIC)
-versus when LOGIC inference and INIT packing drive gaps (\S\ref{sec:geometry-posthoc},
-ADR-121).
+versus when LOGIC inference and INIT packing drive gaps (\S\ref{sec:geometry-posthoc}).
 \item \textbf{Variability and honest prediction limits}: implementation-seed replication,
 membership-bound ridge/LOO errors, replay-verified T32 scoring, and tournament policies that
 tie under modeled BRAM reservations (\S\ref{sec:seedvar}, \S\ref{sec:tournament},
@@ -266,6 +268,15 @@ Project-X-Ray device models used by openXC7~\cite{symbiflow_micro2020}
 (100\,MHz OOC timing target, measured\_eda receipts).
 Datapath gates (\texttt{verify\_ooc\_datapath.py}) and INIT digest gates run before
 route (simulated regressions plus measured\_eda receipts).
+Table~\ref{tab:evidence-legend} defines evidence labels used throughout.
+
+\begin{table}[t]
+\centering
+\caption{Evidence-class legend (finding 21).}
+\label{tab:evidence-legend}
+\scriptsize
+\input{generated/integration_evidence_legend.tex}
+\end{table}
 
 \subsection{OOC macro scope (storage + MAC)}
 % evidence-label: measured
@@ -305,6 +316,15 @@ Table~\ref{tab:evaluation-membership} is the fit/score partition (ADR-119).
 T2 width holdout is \textbf{retrospective}; \textbf{PR16} is \textbf{prospective}
 (\S\ref{sec:prospective-v1}); T32 is \textbf{frozen-before-scoring} (\S\ref{sec:t32-blind}).
 Twelve RETROSPECTIVE tournament groups include three T16 calibration widths (\S\ref{sec:tournament}).
+Table~\ref{tab:evaluation-chronology} classifies each evaluation's temporal status.
+
+\begin{table}[t]
+\centering
+\caption{Evaluation chronology and protocol class (\S\ref{sec:protocol}; integration slot for agent bc-7c5f03aa).}
+\label{tab:evaluation-chronology}
+\scriptsize
+\input{generated/table_evaluation_chronology.tex}
+\end{table}
 
 \begin{table}[t]
 \centering
@@ -334,7 +354,9 @@ receipts): all corners use the \texttt{holdout\_size} stamp; $P{\in}\{8,32,64\}$
 \texttt{sealed/t32\_clean\_v1.json} fixes widths/families; \emph{projected} tournament outcomes
 are sealed in \texttt{paper/track\_c/preregistered/tournament\_predictions\_t32\_sealed.json}.
 Fit uses the Table~\ref{tab:evaluation-membership} pool (no T32 rows); holdout scoring reloads
-the committed freeze and checks replay-verified equivalence in CI (\textbf{90/90} corners built;
+the committed freeze and checks replay-verified equivalence in CI
+(\textbf{\TrackCThirtyTwoAttemptedCorners} corners attempted;
+\textbf{\TrackCThirtyTwoPrimaryPredRows} primary prediction-error rows after exclusions;
 Table~\ref{tab:evaluation-membership}).
 T2 width holdout uses S0 \texttt{holdout\_width} stamps but is scored \textbf{retrospectively}
 (no committed prediction file predated measured receipts).
@@ -354,35 +376,53 @@ synthetic random trits.
 % evidence-label: measured
 \label{sec:results}
 
+\subsection{Geometry versus coefficient content}
+\label{sec:geometry-posthoc}
+% evidence-label: measured_eda / post-hoc
+Coefficient \emph{content} can change routed coordinates even when macro geometry is fixed.
+Across matched T16 versus sealed PR16 corners at identical $(P,\mathrm{family},\mathrm{seed})$,
+\textbf{\TrackCGeometryNonLogicMatch}/\textbf{\TrackCGeometryNonLogicTotal} non-\texttt{logic\_inferred}
+resource and timing coordinates agree; \textbf{\TrackCGeometryLogicMatch}/\textbf{\TrackCGeometryLogicTotal}
+\texttt{logic\_inferred} pairs differ (measured\_eda).
+Post-hoc copy-from-T16-seed-7 baselines versus frozen ridge on PR16 (explicitly not preregistered)
+appear in the tables below.
+\input{generated/integration_geometry_anchor.tex}
+
+\subsection{Explicit INIT packing (physical mechanism)}
+\input{generated/integration_physical_mechanism.tex}
+
 \subsection{Calibration and model status}
 Calibration LOO errors and ridge fit status are in generated \texttt{table\_calibration\_status.tex}.
 
 \subsection{Descriptive occupancy and crossover}
 \label{sec:crossover}
 On T2 seed~7 receipts (measured\_eda), BRAM minimises descriptive $\mathrm{DF}_{\max}$ at
-every $P$ with no baseline crossover (generated \texttt{table\_mapper\_policy.tex},
-\texttt{track\_c\_fig2\_resource\_frontiers.png}).
+every $P$ with no baseline crossover (generated \texttt{table\_mapper\_policy.tex}).
+\input{generated/integration_physical_figures.tex}
 
 \subsection{Holdout tournament vs.\ heuristics}
 % evidence-label: projected
 \label{sec:tournament}
-After freezing ridge predictions we score holdout receipts under nine \textbf{projected}
-policy scenarios (projected nextpnr-timed $f_{\max}$ floors $\{100,200,225\}$\,MHz with modeled
-BRAM preconsumption $\{0,25,50\}\%$; \texttt{eval/track\_c/tournament.py}).
-\textbf{PRIMARY} (\textbf{9} fit-disjoint workload groups) and \textbf{RETROSPECTIVE}
-(\textbf{12} scored groups, including three T16 calibration widths)
-define the two reporting populations.
-The scorer evaluates \textbf{\TrackCTournamentScorerN} measured\_eda receipts
+After freezing ridge predictions we score holdout receipts under nine \textbf{correlated}
+\textbf{projected} policy sensitivities (nextpnr-timed $f_{\max}$ floors $\{100,200,225\}$\,MHz
+with modeled BRAM preconsumption $\{0,25,50\}\%$); they are not independent experiments.
+\textbf{PRIMARY} scoring uses implementation \textbf{seed~7} only: \textbf{55} family-level
+observations on \textbf{40} fit-disjoint families grouped into \textbf{9} workload keys.
+\textbf{RETROSPECTIVE} reporting adds three T16 calibration-width groups (\textbf{12} workload
+keys total).
+The scorer \emph{loads} \textbf{\TrackCTournamentScorerN} measured\_eda receipts
 (\textbf{\TrackCTournamentResultsHoldoutN} from \texttt{results/} holdout plus
-\textbf{\TrackCTournamentThirtyTwoScoredN} sealed T32 rows;
-\texttt{tournament\_holdout\_accounting.json}; membership Table~\ref{tab:evaluation-membership}).
+\textbf{\TrackCTournamentThirtyTwoScoredN} sealed T32 rows) but the primary tournament layer
+scores seed~7 only (membership Table~\ref{tab:evaluation-membership}).
 Bounded loss is $\min(1,\mathrm{regret})$ on workloads with a feasible oracle; abstentions and
 infeasible picks count as loss~1.0 (measured\_eda holdout receipts, projected policy layer).
 Strict wins/ties/losses (W/T/L) compare per-workload mapper bounded loss to fixed policies;
-ties are not wins (Table~\ref{tab:tournament-scenarios}; strict mapper-vs-BRAM W/T/L in generated \texttt{table\_tournament\_wtl\_bram.tex}).
-Under modeled BRAM preconsumption, zero-BRAM families often tie on projected feasibility; the
-mapper frequently matches fixed LUTRAM/INIT-S median loss rather than strictly beating BRAM
-(generated \texttt{table\_tournament\_populations.tex}).
+ties are not wins (Table~\ref{tab:tournament-scenarios}; Table~\ref{tab:tournament-wtl-bram}).
+At 100\,MHz with BRAM preconsumption, the mapper \textbf{ties} fixed LUTRAM and INIT-S on all
+nine PRIMARY groups (median loss~0); at \textbf{200\,MHz} with 25--50\% reservation the PRIMARY
+mapper-vs-BRAM record is \textbf{1/0/5} (five losses on feasibility).
+We do \textbf{not} claim BRAM is universally optimal---only that the calibrated mapper fails to
+beat the strongest fixed heuristic on this workload set.
 
 \begin{table}[t]
 \centering
@@ -391,6 +431,14 @@ mapper frequently matches fixed LUTRAM/INIT-S median loss rather than strictly b
 \scriptsize
 \setlength{\tabcolsep}{2pt}
 \input{generated/table_tournament_scenarios.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{PRIMARY seed-7 mapper vs.\ fixed BRAM strict W/T/L by scenario (\texttt{table\_tournament\_wtl\_bram.tex}).}
+\label{tab:tournament-wtl-bram}
+\scriptsize
+\input{generated/table_tournament_wtl_bram.tex}
 \end{table}
 
 \subsection{Holdout MAE}
@@ -452,11 +500,14 @@ $P\in\{4,8,16,32,64\}$ with implementation seeds $\{7,13,29\}$.
 Receipts live under \texttt{sealed/t32\_clean\_v1/}; scoring reloads the committed immutable
 freeze in preregistered tournament artifacts only (\S\ref{sec:protocol}), without refitting on
 measured rows.
-\textbf{90} corners were built; \textbf{15} \texttt{logic\_inferred} rows stop at
-\texttt{datapath\_pruned} (Yosys infers block RAM), \textbf{1} \texttt{init\_p} row reports
-\texttt{timing\_miss} (seed~29, $P{=}64$), and \textbf{15} \texttt{free} arms are diagnostic-only.
+\textbf{\TrackCThirtyTwoAttemptedCorners} corners were attempted; \textbf{\TrackCThirtyTwoLogicPruned}
+\texttt{logic\_inferred} rows stop at \texttt{datapath\_pruned} (Yosys infers block RAM),
+\textbf{1} \texttt{init\_p} row reports \texttt{timing\_miss} (seed~29, $P{=}64$), and
+\textbf{15} \texttt{free} arms are diagnostic-only.
+\textbf{\TrackCThirtyTwoRoutedTimingMet} routes meet the OOC timing target on non-diagnostic arms;
+banked LOGIC at $P{=}8$, seed~7 reaches \textbf{\TrackCBankedLogicEightFmaxMHz}\,MHz (post-hoc).
 Pooled holdout MAE (\emph{measured\_eda} observations vs.\ \emph{projected} freeze) on the
-remaining \textbf{59} routed \texttt{timing\_met} rows (Table~\ref{tab:t32-blind-mae}, measured\_eda
+remaining \textbf{\TrackCThirtyTwoPrimaryPredRows} routed \texttt{timing\_met} rows (Table~\ref{tab:t32-blind-mae}, measured\_eda
 vs.\ projected) is \textbf{1305} $\mathrm{SLICE\_LUTX}$ and \textbf{28.8}\,MHz $f_{\max}$ MAE---
 honestly poor size extrapolation from T2/T16 training (INIT-P LUT MAE exceeds \textbf{3000} sites,
 measured\_eda).
@@ -488,13 +539,42 @@ Matched PILOT7 $P{=}8$ BRAM vs LUTRAM (\texttt{dist}) and T16 $P{=}16$ BRAM vs L
 ten implementation seeds (measured\_eda, nextpnr-timed; generated
 \texttt{pilot7\_p8\_paired\_replication.md}, \texttt{t16\_p16\_bram\_lutram\_paired\_replication.md},
 \texttt{track\_c\_fig3\_paired\_seed\_timing.png}).
-PILOT7 median paired $\Delta$ (LUTRAM$-$BRAM) is positive but not significant at $\alpha{=}0.05$;
-T16 $P{=}16$ favors BRAM on all ten seeds (Wilcoxon $p{<}0.002$).
+PILOT7 median paired $\Delta$ (LUTRAM$-$BRAM) is positive (exact Wilcoxon
+$p{\approx}\mathbf{\TrackCStatsWilcoxonPilotSevenP}$; integration slot bc-7c5f03aa).
+T16 $P{=}16$ favors BRAM on all ten seeds ($p{\approx}\mathbf{\TrackCStatsWilcoxonTSixteenP}$).
+T16 $P{=}64$ INIT-S vs.\ BRAM remains inconclusive ($p{\approx}\mathbf{\TrackCStatsWilcoxonTSixtyFourP}$;
+\S\ref{sec:t16-blind}).
 
+\subsection{PR16 prospective content holdout}
 \label{sec:prospective-v1}
-\textbf{PR16} prospective content holdout (\texttt{prospective\_v1}; \S\ref{sec:threats}) scores
-\textbf{45} primary MAE rows from frozen predictions (generated
-\texttt{prospective\_v1\_score.json}; measured\_eda vs.\ projected).
+% evidence-label: measured_eda vs projected seal
+Predictions for image \textbf{PR16} were frozen before routing receipts
+(chronology Table~\ref{tab:evaluation-chronology}).
+The sealed cohort has \textbf{\TrackCProspectiveReceiptN} receipts:
+\textbf{\TrackCProspectivePlannedN} planned weight-bearing cells plus
+\textbf{\TrackCProspectiveFreeExcluded} diagnostic \texttt{FREE} cells (missing \texttt{FREE} at
+$P{=}64$ for seeds~7 and~29).
+The \textbf{preregistered primary} endpoint scores \textbf{\TrackCProspectivePrimaryScoredN} rows
+after excluding \textbf{\TrackCProspectiveInitExcluded} INIT-family receipts whose stored
+\texttt{datapath\_gate\_ok} flags used an incorrect expected leaf count in the receipt writer
+(measured\_eda observations vs.\ frozen ridge; \emph{projected}).
+Workload-clustered 95\% intervals treat the 45 rows as \textbf{15} $(P,\mathrm{seed})$ clusters
+on one coefficient image---descriptive uncertainty only (Table~\ref{tab:prospective-pr16};
+\S\ref{sec:threats}).
+A \textbf{post-hoc} sensitivity recomputes INIT gates from census sidecars and scores
+\textbf{\TrackCProspectiveCorrectedScoredN} rows (not the preregistered endpoint).
+
+\begin{table}[t]
+\centering
+\caption{PR16 prospective MAE: preregistered primary (45 rows) vs.\ post-hoc corrected-gate (75 rows).}
+\label{tab:prospective-pr16}
+\scriptsize
+\input{generated/table_prospective_v1_pr16.tex}
+\end{table}
+
+Winner agreement (mapper vs.\ measured $\mathrm{DF}_{\max}$ oracle) is
+\textbf{\TrackCProspectiveWinnerAgree}/\textbf{\TrackCProspectiveWinnerDenom} on the primary grid;
+both mapper and fixed-BRAM policies select BRAM on every evaluable workload (limited information).
 
 \subsection{PILOT7 implementation seed variance}
 % evidence-label: measured
@@ -517,11 +597,7 @@ Banked T32 LOGIC at $P{=}8$ routes at nextpnr-timed \textbf{127.47}\,MHz (measur
 \textbf{External:} single Artix-7 package (SBG484).
 \textbf{Generalisation:} $\mathrm{DF}_{\max}$ minima and tournament regret attach to this checkpoint and device.
 
-\ifdefined\ANON
-\input{../sections/fccm_related_work_anon}
-\else
-\input{../sections/fccm_related_work}
-\fi
+\input{sections/related_work.tex}
 
 \section{Conclusion}
 % evidence-label: projected
@@ -529,16 +605,18 @@ Immutable ternary weights under one streaming MAC contract trade BRAM headroom f
 seed-sensitive LUT/INIT timing on Artix-7; membership-bound receipts and tournament W/T/L tables
 bound mapper and ridge claims without throughput claims (\S\ref{sec:tournament}).
 
+\section*{Acknowledgment}
+\textcolor{red!70!black}{\textbf{[Owner sign-off required before submission.]}}
+Generative AI tools (commercial coding assistants) assisted RTL scaffolding, FPGA experiment
+driver scripts, Python analysis code, figure generation, and LaTeX manuscript drafting; human
+authors designed experiments, verified receipts, and take responsibility for all claims, per IEEE
+and FCCM 2027 generated-content policy.
 \ifdefined\ANON
-\label{lastbodypage}% FCCM anon PDF body-page gate (tools/check_track_c_anon_pdf.sh)
+\label{lastbodypage}
 {\small\bibliographystyle{IEEEtran}\bibliography{../refs_anon}}
 \else
-\section*{Acknowledgment}
-\textcolor{red!70!black}{\textbf{[PROPOSAL---owner confirmation pending:]}}
-Generative AI tools assisted with software and manuscript drafting; authors reviewed outputs and
-retain responsibility for methodology, results, and conclusions.
 \label{lastbodypage}
-{\small\bibliographystyle{IEEEtran}\bibliography{../refs}}
+{\small\bibliographystyle{IEEEtran}\bibliography{../refs,refs_related}}
 \fi
 
 \end{document}

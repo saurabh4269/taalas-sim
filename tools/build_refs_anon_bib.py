@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "paper" / "refs.bib"
+RELATED = ROOT / "paper" / "track_c" / "refs_related.bib"
 DST = ROOT / "paper" / "refs_anon.bib"
 
 DROP_KEYS = frozenset({"taalas-blog", "taalas-eetimes", "taalas-nextplatform"})
@@ -81,6 +82,8 @@ def _scrub_entry(key: str, body: str) -> str | None:
 
 def main() -> None:
     text = SRC.read_text(encoding="utf-8")
+    if RELATED.is_file():
+        text = text.rstrip() + "\n\n" + RELATED.read_text(encoding="utf-8")
     blocks: list[str] = []
     for key, block in _split_entries(text):
         scrubbed = _scrub_entry(key, block)

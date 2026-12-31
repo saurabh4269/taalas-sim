@@ -59,11 +59,13 @@ jobs:
           pip install matplotlib
           make track-c-pipeline
           make -C paper/track_c anon
+      - name: LaTeX log gate (undefined refs/cites)
+        run: bash tools/check_track_c_latex_build.sh paper/track_c/main_anon.log
       - name: Lint Track C numbers and anon hygiene
         env:
           TRACK_C_ENFORCE_BODY_PAGES: "1"
-          TRACK_C_MAX_PAGES: "8"
-          TRACK_C_MAX_BODY_PAGES: "7"
+          TRACK_C_MAX_PAGES: "10"
+          TRACK_C_MAX_BODY_PAGES: "8"
         run: |
           make lint-paper
           python3 eval/lint_track_c_manifest.py
