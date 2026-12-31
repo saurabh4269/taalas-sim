@@ -235,6 +235,17 @@ def run_all(
         replication_receipts=pilot7_rep,
     )
     geometry_paths = write_geometry_bundle(out_dir)
+    netlist_topo_dir = ROOT / "runs" / "fpga" / "netlist_topology_v1"
+    try:
+        from tools.netlist_topology_compare import emit_topology_artifacts
+    except ImportError:
+        pass
+    else:
+        has_replay_netlists = netlist_topo_dir.is_dir() and any(
+            netlist_topo_dir.glob("*/netlist.json")
+        )
+        if has_replay_netlists:
+            emit_topology_artifacts(netlist_dir=netlist_topo_dir)
 
     t16_loo_blind_report: dict[str, Any] | None = None
     t16_mixed_blind_report: dict[str, Any] | None = None

@@ -28,6 +28,7 @@ fpga/run_xc7_box.sh slice                 # 1 layer (80 macros); LAYERS=2 for 16
 fpga/run_box_builds.sh                    # driver: install, then pack (not place)
 make fpga-test                            # Verilator of chip_top_fpga, needs make compile
 fpga/cloud_nexys_toolchain_install.sh     # cloud VM: openXC7/Yosys restore (wraps restore_box_toolchain.sh)
+WP02_ROOT=/path/to/a270789 DEVICE=xc7a200tsbg484 bash tools/run_fasm_adjudication_cells.sh   # matched_v2 T16/PR16 FASM adjudication (P16, seed 7); 100T uses `p_storage_ooc_a100.xdc`
 fpga/cloud_nexys_prepare.sh               # fresh clone: venv + requirements.txt, make compile path, wmat digest gate
 fpga/cloud_nexys_full_flow.sh             # full Nexys chip (calls prepare + verify_weights; needs openXC7 env)
 fpga/p_storage/pilot7_preflight.sh        # staged P=8 BRAM Yosys preflight (PILOT7); RAMB audit on box only
@@ -179,6 +180,8 @@ IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/run_ooc_stora
 # Full checker top (MMCM + golden MAC + UART); omit OOC probe tops from Yosys closure
 STORAGE=bram IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/run_build.sh
 ```
+
+**2026-12-31 post_synthesis / post_place** (ADR-125): Netlist topology replay on cloud VM (Yosys **0.72** Nix, openXC7 `68a64b21…`, `CHIPDB=xc7a200tsbg484`, `unset FASM` before nextpnr): `bash tools/run_netlist_topology_synth.sh` → 10× `netlist.json` + 15× `routed.json` (PR16 × five families × seeds 7/13/29). Summaries `results/netlist_topology_v1.json` and `results/matched_v2/topology/historical_p16_s7_v1.json`. Measured_eda post_place BEL Jaccard **0.15–0.57** (family min across seed pairs). Tool wall **~20 min** for full nextpnr batch (2 parallel), peak RSS **unverified**.
 
 **2026-12-30 measured_eda** (ADR-115): T16 `t16_clean_v1` **P=64** paired **INIT-S** vs **BRAM**, implementation seeds **1, 2, 3, 5, 7, 11, 13, 17, 23, 29** on `xc7a200tsbg484`, `CLK_NS=10`. Driver `fpga/p_storage/run_t16_p64_init_s_bram_seed10.sh` + report `eval/track_c/t16_p64_paired_replication.py`. Receipts `results/p_storage_P64_{init_s,bram}_s{seed}_t16_clean_v1.json`; paired summary `results/t16_p64_init_s_bram_paired_seed10.json`. Cloud VM wall **unverified** ~**4.96 h** (INIT-S sweep) + ~**1.87 h** (BRAM top-up after L-155); `/usr/bin/time` peak RSS **~2.41 GiB** per route. All **20** corners `wire_overuse=0`.
 
