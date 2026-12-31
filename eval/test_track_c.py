@@ -372,6 +372,49 @@ def test_tournament_bounded_loss_counts_missing_as_one() -> None:
     assert stats["median_bounded_loss"] == 1.0
 
 
+def test_tournament_population_manifest() -> None:
+    from eval.track_c.tournament import (
+        POPULATION_PRIMARY,
+        POPULATION_RETROSPECTIVE,
+        classify_tournament_workload,
+        workloads_for_population,
+    )
+
+    workloads = {
+        "T2|P4": {"image_id": "T2", "read_parallelism_p": 4, "partition": "holdout_width"},
+        "T16|P8": {"image_id": "T16", "read_parallelism_p": 8, "partition": "holdout_size"},
+        "T32|P64": {"image_id": "T32", "read_parallelism_p": 64, "partition": "holdout_size"},
+    }
+    pri = workloads_for_population(workloads, POPULATION_PRIMARY)
+    assert len(pri) == 2
+    assert classify_tournament_workload("T16|P8", workloads["T16|P8"])["overlaps_production_fit"]
+    retro = workloads_for_population(workloads, POPULATION_RETROSPECTIVE)
+    assert len(retro) == 3
+
+
+def test_tournament_comparator_wtl() -> None:
+    from eval.track_c.tournament import _mapper_vs_comparator
+
+    rows = [
+        {
+            "oracle_family": "bram",
+            "policies": {
+                "mapper_calibrated": {"bounded_loss": 0.0},
+                "always_bram": {"bounded_loss": 0.0},
+            },
+        },
+        {
+            "oracle_family": "bram",
+            "policies": {
+                "mapper_calibrated": {"bounded_loss": 0.5},
+                "always_bram": {"bounded_loss": 0.0},
+            },
+        },
+    ]
+    counts = _mapper_vs_comparator(rows, "always_bram")
+    assert counts == {"strict_wins": 0, "ties": 1, "strict_losses": 1, "skipped": 0}
+
+
 def test_tournament_freeze_and_regret() -> None:
     from eval.track_c.model import fit_predictive_model
     from eval.track_c.tournament import (
@@ -552,7 +595,9 @@ def main() -> None:
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
     test_pipeline_fit_with_synthetic_dir()
-    print("track_c tests passed (15 cases)")
+    test_tournament_population_manifest()
+    test_tournament_comparator_wtl()
+    print("track_c tests passed (17 cases)")
 
 
 if __name__ == "__main__":
