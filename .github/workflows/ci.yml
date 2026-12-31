@@ -53,7 +53,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: System deps
-        run: sudo apt-get update && sudo apt-get install -y verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator yosys
       - name: Python deps
         run: |
           python3 -m venv .venv
@@ -115,6 +115,12 @@ jobs:
           .venv/bin/python eval/test_proj_op_sim.py
       - name: Protocol v2 UART RTL (simulated)
         run: .venv/bin/python fpga/test_protocol_v2_uart.py
+      - name: Exact-path storage equivalence (simulated, quick)
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          EQUIV_EXACT_PATH_QUICK: "1"
+          EQUIV_EXACT_PATH_P: "8"
+        run: .venv/bin/python -m pytest eval/test_equivalence_exact_path_v1.py -q
 
   # FCCM double-blind export dry run (informational; does not gate merge).
   anon-export:

@@ -885,6 +885,22 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-12-31 — Exact-path CI: yosys for LOGIC cells_sim; full T16 matrix JSON
+
+GHA **ci/test** failed without `yosys` (L-168); apt adds `yosys`. **Simulated** full matrix **P8/32/64** × five families committed in `equivalence_exact_path_v1.json` (verdict unchanged **NO**).
+
+## 2026-12-31 — Agent A: WP01 PR #143 cross-check in exact-path verdict
+
+Structured verdict: **layout semantic** (linear-layout historical series; WP01 independently reproduced 2045/2048 T16 P8 words, word 1 0x2865 vs 0x8596) **separate from** **access-interface** findings (arbitrary-base, stalls, 11-bit probe). **Simulated:** `EQUIV_EXACT_PATH_REFRESH_VERDICT=1` on committed JSON.
+
+## 2026-12-31 — Agent A orchestration amend (geometry OP layout + stalls)
+
+Codex `codex_orchestrate_1231.md` §1/§5: exact-path driver records **linear vs S0 OP** word mismatch (T16 P8 word 1 **2865** vs **8596**), per-generated-file SHA-256, `first_fail` trace, **stall** scoreboard, intermediate `results/equivalence_exact_path_v1_intermediate.json`. Original-path failure preserved; WP01/WP02 untouched.
+
+## 2026-12-31 — Exact-path storage equivalence diagnosis v1 (ADR-123, simulated)
+
+Cloud VM Verilator + Yosys `cells_sim.v`: `eval/equivalence_exact_path_v1.py` on T16 **P∈{8,32,64}** × five OOC families with `-DWEIGHT_STORAGE_YOSYS_OOC` / generated netlists. **All** families fail exhaustive legal-base and b2b scoreboards; **6-cycle** latency matched across families. **Verdict:** published matched benchmark **NO** (`results/equivalence_exact_path_v1.json`, `docs/equivalence-exact-path-v1.md`). No RTL/EDA changes.
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
