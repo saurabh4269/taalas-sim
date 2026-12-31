@@ -1,0 +1,29 @@
+# LOGIC family — pre-acceptance shadow matrix (WP06+WP07+WP09)
+
+**Label:** `pre-acceptance shadow` (owner-authorized run ahead of 2 Jan 2026 18:00 IST gate).
+
+## Pinned implementation closure
+
+| Component | Commit / value |
+|---|---|
+| RTL + generator (scientific pin) | `a2707890601b85bfd9ed3d2ec113faa1e48fdaf1` (`cursor/fccm-matched-v2-wp02`) |
+| Runner (executable pin) | `fda3e11eb86a0b6cc8ac6129f098693903f9b9a9` (`cursor/fccm-matched-v2-wp03`) |
+| WP04 intervention manifest | branch `cursor/fccm-matched-v2-wp04` |
+| Device | `xc7a200tsbg484-1` |
+| Constraint | 10 ns OOC (100 MHz target) |
+| openXC7 flake rev | `68a64b2137d6229599ae149f43c8dfa43235cd26` |
+| Matrix base | `e0d34505ea9853bd16bb12bd456c32ce278e00d8` |
+
+Shadow receipts count toward the accepted matrix only if this closure is byte-identical at gate acceptance; otherwise cells are rerun.
+
+Executable runs use worktree `fda3e11` (includes absolute `readmemh` path fix required for BRAM/LUTRAM). Generator metadata records `source_commit` from runner dispatch.
+
+## Cells
+
+- **Core (18):** images T16, PR16 × P8, P32, P64 × seeds 7, 13, 29 → `results/matched_v2/core/logic/`.
+- **WP08 replication:** none for LOGIC.
+- **WP09 intervention (1):** T16 P8 seed 7, histogram-preserving rearranged synthetic stream → `results/matched_v2/intervention_runs/logic/`.
+
+## Progress
+
+Updated as cells complete (see per-attempt `status_summary.json` and `implementation_closure.json`).
