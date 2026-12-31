@@ -53,7 +53,7 @@
     "swap_gib": "15",
     "disk_root": "/dev/vdc        254G   39G  215G  16% /"
   },
-  "git_commit": "e2b9ac3",
+  "git_commit": "9956af2",
   "runtime": {
     "yosys": {"wall_seconds": null, "peak_rss_kib": null, "note": "memcap kill before time -v completion on authoritative attempt"},
     "nextpnr_place": {},
