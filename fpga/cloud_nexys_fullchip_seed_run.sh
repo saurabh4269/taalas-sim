@@ -94,7 +94,9 @@ trap on_exit EXIT
 init_seed_budget
 
 if [ ! -f "$WS/openxc7-cloud.sh" ]; then
-  if ! bash "$ROOT/fpga/cloud_nexys_restore_hf_toolchain.sh" >>"$LOG_MAIN" 2>&1; then
+  if [ -f "$ROOT/env/openxc7.sh" ] && command -v nextpnr-xilinx >/dev/null 2>&1; then
+    bash "$ROOT/fpga/cloud_nexys_toolchain_install.sh" "$WS/toolchain-install-seed${SEED}-resume.log" || true
+  elif ! bash "$ROOT/fpga/cloud_nexys_restore_hf_toolchain.sh" >>"$LOG_MAIN" 2>&1; then
     echo "HF restore failed; falling back to nix install" | tee -a "$LOG_MAIN"
     bash "$ROOT/fpga/cloud_nexys_toolchain_install.sh" "$WS/toolchain-install-seed${SEED}.log"
   fi
