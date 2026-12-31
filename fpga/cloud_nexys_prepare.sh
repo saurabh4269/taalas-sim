@@ -11,6 +11,26 @@ CKPT="$ROOT/model/checkpoint/model.safetensors"
 
 fail() { echo "cloud_nexys_prepare: $*" >&2; exit 1; }
 
+ensure_venv() {
+  rm -rf "$ROOT/.venv"
+  if python3 -m venv "$ROOT/.venv"; then
+    return 0
+  fi
+  echo "cloud_nexys_prepare: python3 -m venv failed; installing python3-venv (sudo -n apt)" >&2
+  py_mm=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+  if ! sudo -n apt-get update -qq; then
+    fail "sudo -n apt-get update failed (install python3-venv or grant passwordless apt on the VM)"
+  fi
+  if ! sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+    "python${py_mm}-venv" python3-venv; then
+    fail "apt install python3-venv failed after venv error"
+  fi
+  rm -rf "$ROOT/.venv"
+  if ! python3 -m venv "$ROOT/.venv"; then
+    fail "python3 -m venv still failed after apt install python3-venv"
+  fi
+}
+
 if [ ! -f "$CKPT" ]; then
   fail "missing $CKPT (checkpoint must be in git; never train a substitute)"
 fi
@@ -31,10 +51,7 @@ pick_python() {
 
 if ! pick_python; then
   echo "cloud_nexys_prepare: creating .venv and installing requirements.txt"
-  rm -rf "$ROOT/.venv"
-  if ! python3 -m venv "$ROOT/.venv"; then
-    fail "python3 -m venv failed; on Ubuntu install python3-venv (e.g. apt install python3.12-venv)"
-  fi
+  ensure_venv
   "$ROOT/.venv/bin/pip" install -q -U pip
   "$ROOT/.venv/bin/pip" install -q -r "$ROOT/requirements.txt"
   PYTHON=$ROOT/.venv/bin/python
