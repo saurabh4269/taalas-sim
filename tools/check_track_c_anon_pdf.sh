@@ -22,9 +22,17 @@ for bin in pdftotext pdfinfo; do
 done
 
 PAGES="$(pdfinfo "$PDF" | awk '/^Pages:/ {print $2}')"
-if [[ -z "$PAGES" ]] || [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
-  echo "page count ${PAGES:-?} exceeds limit ${MAX_PAGES}" >&2
+SKIP_TOTAL="${TRACK_C_SKIP_TOTAL_PAGE_CAP:-0}"
+if [[ "$SKIP_TOTAL" != "1" ]]; then
+  if [[ -z "$PAGES" ]] || [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
+    echo "page count ${PAGES:-?} exceeds limit ${MAX_PAGES}" >&2
+    exit 1
+  fi
+elif [[ -z "$PAGES" ]]; then
+  echo "could not read PDF page count" >&2
   exit 1
+elif [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
+  echo "WARNING: page count ${PAGES} exceeds limit ${MAX_PAGES} (TRACK_C_SKIP_TOTAL_PAGE_CAP=1; paper.yml still enforces cap)" >&2
 fi
 
 AUX="${PDF%.pdf}.aux"

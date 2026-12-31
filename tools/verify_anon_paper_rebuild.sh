@@ -55,6 +55,7 @@ make lint-paper
 python3 eval/lint_track_c_manifest.py
 
 echo "=== anon PDF hygiene ==="
-bash tools/check_track_c_anon_pdf.sh paper/track_c/main_anon.pdf
+# Leaks + body (report-only via caller env); total page cap enforced on paper.yml, not here.
+TRACK_C_SKIP_TOTAL_PAGE_CAP=1 bash tools/check_track_c_anon_pdf.sh paper/track_c/main_anon.pdf
 
 echo "anon paper rebuild ok: $DEST/paper/track_c/main_anon.pdf"
