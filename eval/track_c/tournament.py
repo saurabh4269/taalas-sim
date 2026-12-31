@@ -1377,7 +1377,7 @@ def _write_tournament_scenarios_table(report: dict[str, Any], out_dir: Path) -> 
         [
             "\\bottomrule",
             "\\end{tabular}",
-            "}}",
+            "}",
             "}",
         ]
     )
