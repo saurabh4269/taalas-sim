@@ -13,7 +13,7 @@ fi
 should_scrub_file() {
   local rel="$1"
   case "$rel" in
-    tools/scrub_anon_mirror.sh|tools/scrub_anon_mirror.py|tools/scrub_anon_content.py|tools/scan_anon_leaks.py|tools/anon_scan_allowlist.txt)
+    tools/scrub_anon_mirror.sh|tools/scrub_anon_mirror.py|tools/scrub_anon_content.py|tools/scan_anon_leaks.py|tools/anon_scan_allowlist.txt|tools/check_track_c_anon_pdf.sh|tools/check_track_c_anon_pdf_body.py|tools/track_c_anon_pdf_checks.py)
       return 1 ;;
   esac
   return 0

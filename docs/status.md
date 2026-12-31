@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#124**: export paper-rebuild page check — **#115** head `eb852e9` export rebuild **8** total / **7** body, matches `paper.yml` anon; pre-#115 `#124` export rebuild **11** / **8** vs `paper.yml` **10** / **9** — pipeline re-run on export `results/` closure, not a bib-only delta; `TRACK_C_SKIP_TOTAL_PAGE_CAP=1` in `verify_anon_paper_rebuild.sh` is **temporary** until PR **#115** merges).**
+**Last updated: 2026-12-31 (PR **#124**: do not scrub PDF gate scripts — re-scrub had broken `check_track_c_anon_pdf.sh`; export paper-rebuild page check — **#115** head `eb852e9` export rebuild **8** total / **7** body, matches `paper.yml` anon; pre-#115 `#124` export rebuild **11** / **8** vs `paper.yml` **10** / **9** — pipeline re-run on export `results/` closure, not a bib-only delta; `TRACK_C_SKIP_TOTAL_PAGE_CAP=1` in `verify_anon_paper_rebuild.sh` is **temporary** until PR **#115** merges).**
 
 ## Open issues
 

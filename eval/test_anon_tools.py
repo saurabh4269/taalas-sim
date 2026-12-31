@@ -126,6 +126,19 @@ def test_heuristic_cross_check_warns(capfd) -> None:
     assert "disagrees" in captured.err
 
 
+def test_scrub_leaves_pdf_check_script_valid_bash() -> None:
+    scrub_py = ROOT / "tools" / "scrub_anon_mirror.py"
+    gate = ROOT / "tools" / "check_track_c_anon_pdf.sh"
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp)
+        (dest / "tools").mkdir(parents=True)
+        (dest / "tools" / "check_track_c_anon_pdf.sh").write_bytes(gate.read_bytes())
+        subprocess.check_call([sys.executable, str(scrub_py), str(dest)])
+        copied = dest / "tools" / "check_track_c_anon_pdf.sh"
+        assert copied.read_text() == gate.read_text()
+        subprocess.check_call(["bash", "-n", str(copied)])
+
+
 def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:
     leak = tmp_path / "leak.txt"
     leak.write_text("contact saurabh4269@example.com\n")

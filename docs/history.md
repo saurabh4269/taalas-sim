@@ -697,6 +697,10 @@ Standalone `tools/make_anon_export.sh` on `main` (no merge of closed PR **#103**
 
 Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
 
+## 2026-12-31 — anon-export re-scrub broke PDF gate script (PR **#124**)
+
+Post-rebuild `scrub_anon_mirror` mangled `tools/check_track_c_anon_pdf.sh` (`/workspace/;` → redaction, **`;` lost**). Exclude PDF gate scripts from scrub (**L-161**). **Simulated:** `eval/test_anon_tools.py`.
+
 ## 2026-12-31 — anon-export page-count root cause (PR **#124**)
 
 **Measured (cloud VM, TeX live):** PR **#115** head `eb852e9` — in-repo and export-rebuild anon PDF both **8** total / **7** body (same as **#115** `track-c-anon`). Branch `#124` pre-#115 paper — `paper.yml` path **10** / **9**; export rebuild **11** / **8** (extra page from re-running `track-c-pipeline` on export `results/` mirror, not from `refs.bib` scrub alone). **Decision:** keep `TRACK_C_SKIP_TOTAL_PAGE_CAP=1` only in `verify_anon_paper_rebuild.sh` with TODO until **#115** merges; **paper.yml** keeps fatal **10**-page cap. Scrub adds `.bbl` text suffix. **Simulated:** `eval/test_anon_tools.py`.
