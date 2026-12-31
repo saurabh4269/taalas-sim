@@ -66,9 +66,10 @@ def mapper_policy_tex(rows: list[dict[str, Any]]) -> str:
         )
     lines = [
         "% auto-generated; evidence: measured_eda when receipts present else projected",
-        "\\begin{tabular}{@{}r l r r r@{}}",
+        "\\begin{tabular}{@{}r l r r r r@{}}",
+        "% T2 t2_clean_v1 implementation seed 7; one receipt per (P,family); see population_manifest.json",
         "\\toprule",
-        "$P$ & Winner & SLICE\\_LUTX & RAMB36 eq. & Fmax (MHz) \\\\",
+        "$P$ & Winner & Packed LUTX & Occ.\\ LUT pos. & RAMB36 eq. & Fmax (MHz) \\\\",
         "\\midrule",
     ]
     for row in rows:
@@ -76,8 +77,10 @@ def mapper_policy_tex(rows: list[dict[str, Any]]) -> str:
         winner = row.get("winner") or "---"
         cand = next((c for c in row.get("candidates") or [] if c.get("storage_style") == winner), None)
         if cand:
+            occ = cand.get("occupied_lut_positions")
+            occ_s = f"{int(occ)}" if occ is not None else "---"
             lines.append(
-                f"{p} & {_tex_escape(str(winner))} & {int(cand['slice_lutx'])} & "
+                f"{p} & {_tex_escape(str(winner))} & {int(cand['slice_lutx'])} & {occ_s} & "
                 f"{cand['ramb36_equiv']:.2f} & {cand['routed_fmax_mhz']:.2f} \\\\"
             )
         else:

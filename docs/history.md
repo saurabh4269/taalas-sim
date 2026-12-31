@@ -679,7 +679,15 @@ Strict **#118** gate restored (no **#114** relaxation). **Measured_ci (parallel 
 
 ## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
 
-Merged `main` at **`ef4f6d2`**; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
+Merged `main` at **`4db18d9`**; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
+
+## 2026-12-31 — #106 merge `main` **41811b1** (ADR-116 replay contract)
+
+Cloud agent on `cursor/codex-integrity-a1-a5-28e1`: merged **`origin/main`** after **#117** (T32 replay **ADR-116**, dual allowed digest pairs + prospective_v1 **`atol=2e-12`**); docs union with **ADR-109** population corrections; replay gate from `main` only (no local edits).
+
+## 2026-12-31 — Track C population corrections merge `main` **4db18d9** (ADR-109, PR **#106**)
+
+Cloud agent on `cursor/codex-integrity-a1-a5-28e1`: merged **`origin/main`** (**4db18d9**, prospective_v1 receipts union + ADR-112/113); preserved `population_manifest.py`, LOO `train_t2_test_t16` asserts (**n_train=49**, **n_test=25**, zero T16 in fit; BRAM fmax MAE **10.98** MHz, **n=5**), mapper census T2 seed **7**, $\mathrm{DF}_{\max}$ BRAM **365**, tournament **9+3**. Documented that **64**/**57** denominators use `receipt_gate` on committed rows (INIT-P/S included when routed/`timing_met` per pool; no MAE-time re-gate); aligns with **ADR-118** synth INIT **N** fix (#122) without contradicting on-disk receipt status. LOO `train_t2_test_t16` holds **n_test=25** by scoring T16 seed **7** holdout only (excludes ADR-108 P16 paired extra seeds in `holdout_size`). **Simulated:** `eval/test_track_c.py`. T32 freeze untouched (**ad7e0db…**).
 
 ## 2026-12-30 — T16 P=16 matched BRAM vs LUTRAM ten-seed replication (ADR-108)
 
@@ -696,3 +704,11 @@ Merged `origin/main` (**5db1ce0**, **#119** seed **7** receipts) into `cursor/pr
 ## 2026-12-30 — prospective_v1 phase-2 EDA seed 29 partial (ADR-112)
 
 Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
+
+## 2026-12-31 — #106 merge `main` **8cb89f0** (ADR-117 #121 prospective sealed score)
+
+Cloud agent on `cursor/codex-integrity-a1-a5-28e1`: merged **`origin/main`** after **#121** (**ADR-117** sealed `prospective_v1` scorer + generated score artifacts from `main`); docs union kept **ADR-109** (#106) with **ADR-113**/**ADR-117**; no edits to replay gate, preregistered bundle, or `sealed/` receipt bytes.
+
+## 2026-12-31 — #106 anon page gate + ADR-109 LOO protocol cite
+
+Reverted `tools/check_track_c_anon_pdf.sh` **`TRACK_C_MAX_PAGES` default to 10** (copy trim on **#115**; **#124** owns further script edits). **ADR-109** documents LOO `t16_blind` seed-7 filter against frozen `paper/track_c/main.tex` **§`sec:t16-blind`** (T16 blind grid at implementation seed **7**, **25**-row `train_t2_test_t16` fold).

@@ -20,7 +20,13 @@ from eval.track_c.analysis import (
     load_t16_calibration_fit_rows,
     load_t16_size_holdout_pool,
     load_t2_clean_replication,
+    load_t2_seed7_mapper_census_pool,
     load_t32_all_sealed_receipts,
+)
+from eval.track_c.population_manifest import (
+    assert_loo_train_t2_test_t16_invariants,
+    assert_manifest_invariants,
+    write_population_manifest,
 )
 from eval.track_c.sealed_cohorts import (
     COMMITTED_T32_FREEZE,
@@ -82,6 +88,7 @@ def run_all(
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
+    mapper_census = load_t2_seed7_mapper_census_pool(results_dir)
     free_diag = load_free_diagnostic_receipts(results_dir)
     pilot7_rep = load_pilot7_clean_replication(results_dir)
     t2_rep = load_t2_clean_replication(results_dir)
@@ -119,14 +126,28 @@ def run_all(
         else:
             model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
 
+    t16_hold = load_t16_size_holdout_pool(results_dir)
+    # ADR-109: paper/track_c/main.tex sec:t16-blind — T16 blind = t16_clean_v1 seed 7
+    # (5 P × 5 families = 25 rows). Exclude ADR-108 P=16 paired replication seeds.
+    t16_hold_loo = [
+        r
+        for r in t16_hold
+        if int((r.get("seed") or {}).get("implementation") or 0) == 7
+    ]
     loo_doc = leave_one_image_size_cv(
         t2_calibration=cal_t2_only,
         t16_calibration=load_t16_calibration_fit_rows(results_dir),
-        t16_blind=load_t16_size_holdout_pool(results_dir),
+        t16_blind=t16_hold_loo,
     )
     (out_dir / "loo_image_size_cv.json").write_text(json.dumps(loo_doc, indent=2) + "\n")
+    if (loo_doc.get("folds") or {}).get("train_t2_test_t16"):
+        assert_loo_train_t2_test_t16_invariants(loo_doc)
 
-    policy_pool = policy or cal
+    pop_manifest_path = write_population_manifest(results_dir, out_dir / "population_manifest.json")
+    if len(cal) >= 64:
+        assert_manifest_invariants(json.loads(pop_manifest_path.read_text()))
+
+    policy_pool = mapper_census or policy or cal
     regime_doc = crossover_regime_table(policy_pool) if policy_pool else None
     mech_paths: dict[str, Path] = {}
     if cal:
@@ -150,7 +171,7 @@ def run_all(
 
     table_paths = write_tables(
         calibration_receipts=cal,
-        policy_receipts=policy_pool,
+        policy_receipts=mapper_census or policy_pool,
         blind_report=blind_report,
         blind_compare=blind_compare,
         feature_selection=feature_selection,
@@ -183,16 +204,20 @@ def run_all(
         replication_receipts=pilot7_rep,
     )
 
-    t16_hold = load_t16_size_holdout_pool(results_dir)
     t16_blind_report: dict[str, Any] | None = None
-    if fit_doc.get("model") and t16_hold:
-        model = TrackCPredictiveModel.from_dict(fit_doc["model"])
-        t16_blind_report = evaluate_blind(
-            model, t16_hold, blind_cohort="t16_clean_v1_holdout_size"
-        )
-        t16_blind_report["evidence_label"] = (
-            "observed=measured_eda nextpnr-timed; predicted=T2 ridge (projected)"
-        )
+    loo_t16 = (loo_doc.get("folds") or {}).get("train_t2_test_t16")
+    if loo_t16 and t16_hold:
+        t16_blind_report = {
+            "label": "projected",
+            "blind_cohort": "loo_train_t2_test_t16",
+            "by_storage_family": loo_t16.get("by_storage_family"),
+            "overall": loo_t16.get("overall"),
+            "n_train": loo_t16.get("n_train"),
+            "n_test": loo_t16.get("n_test"),
+            "evidence_label": (
+                "observed=measured_eda nextpnr-timed; predicted=T2-only ridge LOO (projected)"
+            ),
+        }
 
     balanced_sensitivity: dict[str, Any] | None = None
     bal_model: TrackCPredictiveModel | None = None
@@ -329,9 +354,14 @@ def run_all(
         "seed_variance": json.loads(seed_paths["json"].read_text()),
         "t2_seed_variance": json.loads(t2_seed_paths["json"].read_text()),
         "crossover_regime": regime_doc,
+        "population_manifest": _rel(pop_manifest_path),
         "tournament": {
             "status": tournament_report.get("status"),
-            "independent_workload_count": tournament_report.get("independent_workload_count"),
+            "workload_group_count": tournament_report.get("workload_group_count"),
+            "fit_disjoint_workload_group_count": tournament_report.get(
+                "fit_disjoint_workload_group_count"
+            ),
+            "independent_workload_count": tournament_report.get("workload_group_count"),
             "scenario_ids": tournament_report.get("scenario_ids"),
             "mapper_beats_strongest_heuristic": tournament_report.get(
                 "mapper_beats_strongest_heuristic"

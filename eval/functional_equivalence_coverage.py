@@ -62,6 +62,11 @@ def build_matrix() -> dict[str, Any]:
     }
 
 
+def _tex_escape_path(s: str) -> str:
+    """Escape characters that break LaTeX tabular cells."""
+    return s.replace("\\", "\\textbackslash{}").replace("_", r"\_").replace("&", r"\&")
+
+
 def write_bundle(out_dir: Path | None = None) -> Path:
     out_dir = out_dir or (ROOT / "paper" / "track_c" / "generated")
     out_dir.mkdir(parents=True, exist_ok=True)

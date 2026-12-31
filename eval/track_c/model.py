@@ -560,11 +560,21 @@ def leave_one_image_size_cv(
 
     if t2_calibration and t16_blind and len(t2_calibration) >= min_rows:
         t2_train = list(t2_calibration)
+        for rec in t2_train:
+            iid = str(rec.get("image_id") or "").upper()
+            if iid != "T2":
+                raise ValueError(
+                    f"train_t2_test_t16: fit pool must be T2-only, got image_id={rec.get('image_id')!r}"
+                )
+        t16_in_fit = sum(1 for rec in t2_train if str(rec.get("image_id") or "").upper() == "T16")
+        if t16_in_fit != 0:
+            raise ValueError(f"train_t2_test_t16: expected zero T16 rows in fit, got {t16_in_fit}")
         m_t2, sel_t2 = fit_production_model(t2_train, pool="t2_only")
         rep_t16 = evaluate_blind(m_t2, t16_blind, blind_cohort="loo_train_t2_test_t16")
         folds["train_t2_test_t16"] = {
             "n_train": len(t2_train),
             "n_test": len(t16_blind),
+            "fit_t16_row_count": 0,
             "lambda": m_t2.lambda_,
             "selected_features": list(m_t2.feature_names),
             "feature_selection": sel_t2,

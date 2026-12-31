@@ -492,6 +492,37 @@ def test_sealed_t32_freeze_manifest() -> None:
     assert frozen[("T32", 64, "bram")]["configuration_id"]
 
 
+def test_population_manifest_invariants() -> None:
+    from eval.track_c.analysis import (
+        load_calibration_pool,
+        load_t16_calibration_fit_rows,
+        load_t16_size_holdout_pool,
+    )
+    from eval.track_c.model import leave_one_image_size_cv
+    from eval.track_c.population_manifest import (
+        assert_loo_train_t2_test_t16_invariants,
+        assert_manifest_invariants,
+        build_population_manifest,
+    )
+
+    doc = build_population_manifest()
+    assert doc["pools"]["production_multi_image_calibration"]["count"] == 64
+    assert doc["pools"]["balanced_seed_calibration"]["count"] == 57
+    assert doc["pools"]["t2_seed7_mapper_census"]["count"] == 25
+    assert_manifest_invariants(doc)
+    t16_blind_loo = [
+        r
+        for r in load_t16_size_holdout_pool()
+        if int((r.get("seed") or {}).get("implementation") or 0) == 7
+    ]
+    loo_doc = leave_one_image_size_cv(
+        t2_calibration=load_calibration_pool(),
+        t16_calibration=load_t16_calibration_fit_rows(),
+        t16_blind=t16_blind_loo,
+    )
+    assert_loo_train_t2_test_t16_invariants(loo_doc)
+
+
 def test_pipeline_fit_with_synthetic_dir() -> None:
     from eval.track_c.pipeline import run_all
 
@@ -551,6 +582,7 @@ def main() -> None:
     test_t32_freeze_replay_ce734aa()
     test_t32_frozen_holdout_exclusions()
     test_pipeline_pending_and_tables()
+    test_population_manifest_invariants()
     test_pipeline_fit_with_synthetic_dir()
     print("track_c tests passed (15 cases)")
 
