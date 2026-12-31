@@ -24,6 +24,13 @@ Executable runs use worktree `fda3e11` (includes absolute `readmemh` path fix re
 - **WP08 replication:** none for LOGIC.
 - **WP09 intervention (1):** T16 P8 seed 7, histogram-preserving rearranged synthetic stream → `results/matched_v2/intervention_runs/logic/`.
 
-## Progress
+## Progress (2026-12-31 UTC)
 
-Updated as cells complete (see per-attempt `status_summary.json` and `implementation_closure.json`).
+| Scope | Cells | Terminal | Failures |
+|---|---:|---|---|
+| Core WP06+WP07 | 18 | 18 **qualified** | 0 |
+| WP09 intervention | 1 | **qualified** | 0 |
+
+Aggregate attempt wall time (yosys + nextpnr sums per cell): **1638 s** (~27.3 min of stage time; parallel dispatch ~15 min wall on 3 workers). Rolled-up table: [`shadow_matrix_summary.json`](../results/matched_v2/core/logic/shadow_matrix_summary.json).
+
+Each attempt directory holds `status_summary.json`, `implementation_closure.json`, and `receipt_publish/*.json` (`pre-acceptance shadow`).
