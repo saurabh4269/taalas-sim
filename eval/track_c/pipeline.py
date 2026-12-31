@@ -241,9 +241,11 @@ def run_all(
     except ImportError:
         pass
     else:
-        emit_topology_artifacts(
-            netlist_dir=netlist_topo_dir if netlist_topo_dir.is_dir() else None,
+        has_replay_netlists = netlist_topo_dir.is_dir() and any(
+            netlist_topo_dir.glob("*/netlist.json")
         )
+        if has_replay_netlists:
+            emit_topology_artifacts(netlist_dir=netlist_topo_dir)
 
     t16_loo_blind_report: dict[str, Any] | None = None
     t16_mixed_blind_report: dict[str, Any] | None = None

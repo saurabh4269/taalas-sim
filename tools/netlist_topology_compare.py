@@ -41,8 +41,25 @@ CONTENT_PARAM_RE = re.compile(r"^(INIT|INIT_|SRVAL|DORE|WRITE_MODE|RAM_MODE|PORT
 CONST_BITS = frozenset("01xz")
 
 
-def coefficient_image_stats() -> dict[str, Any]:
-    a, b = t16_trits(), pr16_trits()
+def coefficient_image_stats(*, allow_committed_fallback: bool = True) -> dict[str, Any]:
+    try:
+        a, b = t16_trits(), pr16_trits()
+    except (ImportError, ModuleNotFoundError, OSError):
+        if not allow_committed_fallback:
+            raise
+        committed = ROOT / "results" / "netlist_topology_v1.json"
+        if committed.is_file():
+            blob = json.loads(committed.read_text(encoding="utf-8"))
+            stats = blob.get("coefficient_images")
+            if isinstance(stats, dict):
+                out = dict(stats)
+                out["label"] = stats.get("label", "derived")
+                out["note"] = (
+                    (stats.get("note") or "")
+                    + " (from committed results/netlist_topology_v1.json; checkpoint decode unavailable)."
+                ).strip()
+                return out
+        raise
     if len(a) != len(b):
         raise SystemExit(f"T16/PR16 length mismatch {len(a)} vs {len(b)}")
     n = len(a)
