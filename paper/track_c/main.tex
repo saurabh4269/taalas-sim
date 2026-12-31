@@ -35,10 +35,10 @@ BitNet-style frozen weights chiefly remove repeated weight traffic from off-chip
 state, and I/O still move.
 They force an FPGA choice among block RAM, distributed RAM, INIT LUT styles, inferred logic, and
 combinatorial reads.
-We characterize matched openXC7/nextpnr~\cite{yosysnextpnr_fccm2019,symbiflow_micro2020}
-out-of-context Artix-7 cohorts that hold a streaming MAC contract fixed while varying only weight
-storage (\emph{measured\_eda}, nextpnr-timed; not board-measured).
-Grouped ridge~\cite{hoerl1970ridge} models fit on calibration only; holdout cohorts use frozen
+We characterize matched openXC7/nextpnr out-of-context Artix-7 cohorts that hold a streaming MAC
+contract fixed while varying only weight storage (\emph{measured\_eda}, nextpnr-timed; not
+board-measured).
+Grouped ridge models fit on calibration only; holdout cohorts use frozen
 \emph{projected} predictions without refit.
 On T2 width holdout (\emph{measured\_eda} vs.\ \emph{projected}) pooled MAE is \textbf{324.9}
 $\mathrm{SLICE\_LUTX}$ and \textbf{13.53}\,MHz $f_{\max}$.
@@ -673,7 +673,6 @@ The authors reviewed the generated material and take responsibility for the expe
 methodology, results, and conclusions.
 Collaborators on the open-tool FPGA flow provided toolchain guidance.
 
-\clearpage
 \bibliographystyle{IEEEtran}
 \bibliography{../refs}
 

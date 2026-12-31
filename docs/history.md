@@ -746,3 +746,7 @@ Cloud agent on `cursor/codex-review-actions-d273`: merged `origin/main` (**ADR-1
 ## 2026-12-31 — PR **#115** referee prose checklist (a–j)
 
 Cloud agent on `cursor/fccm-paper-results-figures-036d`: finished Codex referee items on `paper/track_c/main.tex` (nextpnr-timed vs measured wording, tournament **projected** scenarios, T32 frozen-before-scoring title, protocol/tournament tie reconciliation, INIT-P geometry, tool citations, AI ack in anon build, `\todo{}` for ADR-119 LOO/T16 diagnostics/PILOT7 exact *p*, stripped ADR/hash fragments from prose). PILOT7 paired Δ lines tagged for `lint_paper_numbers.py`. **Simulated:** `eval/lint_paper_numbers.py`, `make -C paper/track_c anon` → **10** pages, REFERENCES on page **9**, anon abstract **169** words.
+
+## 2026-12-31 — Track C abstract cites + bibliography layout
+
+Removed `\cite{}` from the abstract (tool-flow § keeps Yosys/nextpnr, openXC7, ridge cites). Dropped `\clearpage` before `\bibliography`; anon PDF still **10** pages with body through page **8** and REFERENCES on page **9**. LOO/T16 `\todo{}` placeholders unchanged pending ADR-119 merge from parallel work.
