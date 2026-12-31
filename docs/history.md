@@ -896,3 +896,7 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 ## 2026-12-31 — PR **#138** headline-claim artifacts for paper CI
 
 Committed `paper/track_c/generated/headline_claims.json` and `macros_headline_claims.tex` (gitignore whitelists) so `make lint-paper` passes without a full `track-c-pipeline` on the paper workflow runner.
+
+## 2026-12-31 — PR **#138** functional-equiv TeX `not_run` escapes
+
+`eval/functional_equivalence_coverage.py` escapes `postsynth_sim` / `formal_equivalence` cells (`not_run` underscores broke anon `pdflatex`; **L-152**).
