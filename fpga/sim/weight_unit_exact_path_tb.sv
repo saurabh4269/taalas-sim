@@ -12,6 +12,8 @@ module weight_unit_exact_path_tb #(
     parameter int SEED = 7,
     parameter int RUN_EXHAUSTIVE = 1,
     parameter int RUN_B2B = 1,
+    parameter int RUN_STALL = 1,
+    parameter int N_STALL = 2048,
     parameter int RUN_LATENCY = 1,
     parameter string WEIGHT_HEX = "fpga/gen/p_storage/t16_trits.hex"
 ) (
@@ -93,7 +95,10 @@ module weight_unit_exact_path_tb #(
     integer bad_exh;
     integer bad_b2b;
     integer bad_lat;
+    integer bad_stall;
     integer lat_cycles;
+    integer first_fail_base;
+    bit first_fail_reported;
     integer lat_samples;
     integer lat_sum;
     integer exh_count;
@@ -138,12 +143,22 @@ module weight_unit_exact_path_tb #(
                 while (guard < 64) begin
                     @(posedge clk);
                     if (rsp_valid && rsp_ready) begin
-                        if (rsp_error)
-                            bad_exh = bad_exh + 1;
-                        else if (rsp_partial_op !== exp_op)
-                            bad_exh = bad_exh + 1;
-                        if (rsp_trits !== exp_t)
-                            bad_exh = bad_exh + 1;
+                        if (rsp_error || rsp_partial_op !== exp_op || rsp_trits !== exp_t) begin
+                            if (!first_fail_reported) begin
+                                first_fail_reported = 1'b1;
+                                first_fail_base = base;
+                                $display(
+                                    "EXACT_PATH first_fail base=%0d exp_op=%0h got_op=%0h exp_trits=%0h got_trits=%0h style=%0d",
+                                    base, exp_op, rsp_partial_op, exp_t, rsp_trits, STYLE
+                                );
+                            end
+                            if (rsp_error)
+                                bad_exh = bad_exh + 1;
+                            else if (rsp_partial_op !== exp_op)
+                                bad_exh = bad_exh + 1;
+                            if (rsp_trits !== exp_t)
+                                bad_exh = bad_exh + 1;
+                        end
                         guard = 64;
                     end else
                         guard = guard + 1;
@@ -235,6 +250,61 @@ module weight_unit_exact_path_tb #(
         end
     endtask
 
+    task automatic run_stall_stream;
+        int accepted;
+        int guard;
+        logic [31:0] rng;
+        begin
+            bad_stall = 0;
+            bq_head = 0;
+            bq_tail = 0;
+            bq_count = 0;
+            pulse_reset;
+            rng = SEED ^ 32'h9E3779B9;
+            accepted = 0;
+            req_valid = 1'b0;
+            guard = 0;
+            while (accepted < N_STALL && guard < N_STALL * 48) begin
+                guard = guard + 1;
+                if (!req_valid) begin
+                    rng = lcg(rng);
+                    req_addr = rng[ADDR_W+3:0] % (LAST_ADDR + 1);
+                    req_tag = rng[15:8] ^ 8'(accepted);
+                    req_act_op = $signed(rng[23:16]);
+                    req_act_ip = '0;
+                    req_first = (accepted == 0);
+                    req_last = (accepted == N_STALL - 1);
+                    req_valid = 1'b1;
+                end
+                rsp_ready = (rng[0] | rng[1]);
+                @(posedge clk);
+                if (req_ready) begin
+                    if (bq_count >= QCAP)
+                        bad_stall = bad_stall + 1;
+                    else
+                        push_bq();
+                    accepted = accepted + 1;
+                    req_valid = 1'b0;
+                end
+                drain_bq();
+            end
+            if (accepted != N_STALL)
+                bad_stall = bad_stall + 1;
+            req_valid = 1'b0;
+            rsp_ready = 1'b1;
+            guard = 0;
+            while ((bq_count > 0 || rsp_valid) && guard < N_STALL * 4) begin
+                @(posedge clk);
+                drain_bq();
+                guard = guard + 1;
+            end
+            if (bq_count != 0)
+                bad_stall = bad_stall + bq_count;
+            $display("EXACT_PATH metric=stall pass=%0d errors=%0d txns=%0d",
+                (bad_stall == 0), bad_stall, N_STALL);
+        end
+    endtask
+
     task automatic run_latency;
         integer c;
         integer guard;
@@ -282,15 +352,20 @@ module weight_unit_exact_path_tb #(
     initial begin
         bad_exh = 0;
         bad_b2b = 0;
+        bad_stall = 0;
         bad_lat = 0;
         lat_cycles = -1;
+        first_fail_base = -1;
+        first_fail_reported = 1'b0;
         if (RUN_EXHAUSTIVE)
             run_exhaustive();
         if (RUN_B2B)
             run_b2b_scoreboard();
+        if (RUN_STALL)
+            run_stall_stream();
         if (RUN_LATENCY)
             run_latency();
-        if (bad_exh != 0 || bad_b2b != 0 || bad_lat != 0) begin
+        if (bad_exh != 0 || bad_b2b != 0 || bad_stall != 0 || bad_lat != 0) begin
             $display("EXACT_PATH metric=summary pass=0 style=%0d P=%0d", STYLE, P);
             $fatal(1);
         end

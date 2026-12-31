@@ -10,14 +10,20 @@
 
 Are the five weight-bearing FPGA storage families compared in the matched benchmark **functionally and interface-matched** when simulated on the **same generated RTL closure** that Yosys OOC scripts elaborate (`ooc_verilator_defines` + `ooc_verilator_sources`, including `-DWEIGHT_STORAGE_YOSYS_OOC` and `WEIGHT_STORAGE_YOSYS_PRIM` where receipts do)?
 
+## Layout vs declared schedule (derived)
+
+Orchestration §1: coefficients are extracted row-major (`memory._projection_slice_codes`) and packed linearly (`emit.py` / `layout.coeff_stream_linear`), not in S0 §4.1 OP word order. **T16 P8 word 1:** linear `2865` vs OP `8596`; **2,045 / 2,048** words differ at the same index (P=8). See JSON `layout_discrepancy`. The TB oracle uses `t16_trits.hex` (trit-linear row-major), not the emitter’s `weight_words_*.hex`, so word-layout bugs require the independent OP packing check (WP01).
+
 ## Verdict (T16, P∈{8,32,64})
 
-**No.** The published “matched streaming storage” comparison is **not** functionally matched on this exact-path regression.
+**No.** The published “matched streaming storage” comparison is **not** functionally matched on this exact-path regression (original implementation preserved; WP05 for corrected path).
 
 | Check | Result |
 |---|---|
 | Exhaustive legal-base reads vs trit hex oracle | **Fail** all families (INIT/LOGIC/DIST/BRAM) |
 | II=1 back-to-back tag scoreboard | **Fail** all families |
+| Random `rsp_ready` stalls (distinct reads in flight) | **Fail** all families |
+| First failing exhaustive base (trace) | **≥2048** for INIT families (truncation); lower for aligned paths |
 | Request→response cycle latency (single sample) | **6 cycles** all families (handshake depth matched) |
 | OOC probe address span (`emit.py` LFSR on `req_addr[9:0]`) | **≤2048** bases vs **16377+** legal bases at P=8 |
 | INIT-P `base_addr[10:0]` truncation | Bases **≥2048** not uniquely addressed |

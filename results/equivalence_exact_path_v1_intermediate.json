@@ -1,0 +1,444 @@
+{
+  "label": "simulated",
+  "phase": "intermediate",
+  "generated_at": "2026-12-31T17:06:08Z",
+  "rows_complete": 5,
+  "rows": [
+    {
+      "family": "init_p",
+      "p": 8,
+      "style_index": 0,
+      "simulation": "exact_source_pre_synth",
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_USE_GEN_LUT",
+        "-DWEIGHT_STORAGE_YOSYS_PRIM",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=0",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GN_STALL=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_STALL=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "generated_source_sha256": {
+        "fpga/rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "fpga/rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
+        "fpga/rtl/weight_free_read_p.sv": "f0196136c6073e6b08e28d16d9822ab8cc1f9c0cdba1e1a83c753cf6af056a8c",
+        "fpga/rtl/weight_unit_p.sv": "625331b7682b1ed97861be1660cc5feddcadb638ce008788d427492bccb321e0",
+        "fpga/rtl/weight_storage_mem_p.sv": "e2be7ef76db64648fd1944a2f110627f8509f77ab388f4fa865ff45bca69dc86",
+        "fpga/gen/p_storage/weight_init_p_P8.sv": "0b85d66684b3767e38d4301c13cce2f3b25e465531af76e0e68c923e0ab2deff",
+        "fpga/gen/p_storage/weight_lut_read_P8.sv": "51cc9a064f427b68e2c426c49964001f71d8941dfaad1b2032d4d6f6da5d075d",
+        "fpga/gen/p_storage/weight_const_fold_P8.sv": "cddc78fbcf7563e8d9001dfb0ab040c8ed840a5953b98ee667cc326c33610731"
+      },
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "n_stall": 256,
+      "first_failing_trace": {
+        "base_addr": 8,
+        "oracle": "t16_trits.hex trit-linear (row-major); not emitter word_hex"
+      },
+      "issue_response_alignment": {
+        "label": "derived_from_RTL",
+        "req_metadata_stages": "rom_s0\u2192rom_s1\u2192rom_s2; MAC uses cap_after_rom\u2190rom_s2 trits",
+        "stall_risk": "ungated registered readers + distinct memory depth per family"
+      },
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 32734
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 256
+        },
+        "stall": {
+          "pass": false,
+          "errors": 1
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH first_fail base=8 exp_op=fffffff9fffffff90000000000000007fffffff90000000700000007 got_op=700000007fffffff900000000fffffff9fffffff900000007fffffff9 exp_trits=2865 got_trits=58a6 style=0",
+        "EXACT_PATH metric=exhaustive pass=0 errors=32734 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=256 txns=256",
+        "EXACT_PATH metric=stall pass=0 errors=1 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=0 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:370: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:370: Verilog $stop",
+        "Aborting..."
+      ]
+    },
+    {
+      "family": "init_s",
+      "p": 8,
+      "style_index": 4,
+      "simulation": "exact_source_pre_synth",
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_YOSYS_PRIM",
+        "-DWEIGHT_STORAGE_USE_GEN_INIT_S",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=4",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GN_STALL=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_STALL=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "generated_source_sha256": {
+        "fpga/rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "fpga/rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
+        "fpga/rtl/weight_free_read_p.sv": "f0196136c6073e6b08e28d16d9822ab8cc1f9c0cdba1e1a83c753cf6af056a8c",
+        "fpga/rtl/weight_unit_p.sv": "625331b7682b1ed97861be1660cc5feddcadb638ce008788d427492bccb321e0",
+        "fpga/rtl/weight_storage_mem_p.sv": "e2be7ef76db64648fd1944a2f110627f8509f77ab388f4fa865ff45bca69dc86",
+        "fpga/gen/p_storage/weight_init_s_P8.sv": "944e58f6a3c8db3859a5581eabcb607d450b85b9cfb1d2de10eb2f3677632b3c",
+        "fpga/gen/p_storage/weight_init_s_read_P8.sv": "db95dd65fc057f6cd4dbe229928e6b06198d3f798b966805eff4f2138d1d7dc0",
+        "fpga/gen/p_storage/weight_const_fold_P8.sv": "cddc78fbcf7563e8d9001dfb0ab040c8ed840a5953b98ee667cc326c33610731"
+      },
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "n_stall": 256,
+      "first_failing_trace": {
+        "base_addr": 8,
+        "oracle": "t16_trits.hex trit-linear (row-major); not emitter word_hex"
+      },
+      "issue_response_alignment": {
+        "label": "derived_from_RTL",
+        "req_metadata_stages": "rom_s0\u2192rom_s1\u2192rom_s2; MAC uses cap_after_rom\u2190rom_s2 trits",
+        "stall_risk": "ungated registered readers + distinct memory depth per family"
+      },
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 32734
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 256
+        },
+        "stall": {
+          "pass": false,
+          "errors": 1
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH first_fail base=8 exp_op=fffffff9fffffff90000000000000007fffffff90000000700000007 got_op=700000007fffffff900000000fffffff9fffffff900000007fffffff9 exp_trits=2865 got_trits=58a6 style=4",
+        "EXACT_PATH metric=exhaustive pass=0 errors=32734 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=256 txns=256",
+        "EXACT_PATH metric=stall pass=0 errors=1 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=4 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:370: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:370: Verilog $stop",
+        "Aborting..."
+      ]
+    },
+    {
+      "family": "logic_inferred",
+      "p": 8,
+      "style_index": 5,
+      "simulation": "exact_source_pre_synth",
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_USE_GEN_LOGIC",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=5",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GN_STALL=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_STALL=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "generated_source_sha256": {
+        "fpga/rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "fpga/rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
+        "fpga/rtl/weight_free_read_p.sv": "f0196136c6073e6b08e28d16d9822ab8cc1f9c0cdba1e1a83c753cf6af056a8c",
+        "fpga/rtl/weight_unit_p.sv": "625331b7682b1ed97861be1660cc5feddcadb638ce008788d427492bccb321e0",
+        "fpga/rtl/weight_storage_mem_p.sv": "e2be7ef76db64648fd1944a2f110627f8509f77ab388f4fa865ff45bca69dc86",
+        "fpga/gen/p_storage/weight_logic_inferred_P8.sv": "ad738020f9e6308185a1a637f9feafb10bef1ccb581fdaa89224fb425eb2e25b",
+        "fpga/gen/p_storage/weight_logic_trit_read_P8.sv": "e308ab2c34435e671cca62d6d1ca5bc6c4995af39032e14fdd1a8a3640122bb1",
+        "fpga/gen/p_storage/weight_const_fold_P8.sv": "cddc78fbcf7563e8d9001dfb0ab040c8ed840a5953b98ee667cc326c33610731"
+      },
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "n_stall": 256,
+      "first_failing_trace": {
+        "base_addr": 8,
+        "oracle": "t16_trits.hex trit-linear (row-major); not emitter word_hex"
+      },
+      "issue_response_alignment": {
+        "label": "derived_from_RTL",
+        "req_metadata_stages": "rom_s0\u2192rom_s1\u2192rom_s2; MAC uses cap_after_rom\u2190rom_s2 trits",
+        "stall_risk": "ungated registered readers + distinct memory depth per family"
+      },
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 32734
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 256
+        },
+        "stall": {
+          "pass": false,
+          "errors": 1
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH first_fail base=8 exp_op=fffffff9fffffff90000000000000007fffffff90000000700000007 got_op=700000007fffffff900000000fffffff9fffffff900000007fffffff9 exp_trits=2865 got_trits=58a6 style=5",
+        "EXACT_PATH metric=exhaustive pass=0 errors=32734 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=256 txns=256",
+        "EXACT_PATH metric=stall pass=0 errors=1 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=5 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:370: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:370: Verilog $stop",
+        "Aborting..."
+      ]
+    },
+    {
+      "family": "dist",
+      "p": 8,
+      "style_index": 1,
+      "simulation": "exact_source_pre_synth",
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_USE_WORD_HEX",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=1",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GN_STALL=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_STALL=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "generated_source_sha256": {
+        "fpga/rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "fpga/rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
+        "fpga/rtl/weight_free_read_p.sv": "f0196136c6073e6b08e28d16d9822ab8cc1f9c0cdba1e1a83c753cf6af056a8c",
+        "fpga/rtl/weight_unit_p.sv": "625331b7682b1ed97861be1660cc5feddcadb638ce008788d427492bccb321e0",
+        "fpga/rtl/weight_storage_mem_p.sv": "e2be7ef76db64648fd1944a2f110627f8509f77ab388f4fa865ff45bca69dc86",
+        "fpga/gen/p_storage/weight_const_fold_P8.sv": "cddc78fbcf7563e8d9001dfb0ab040c8ed840a5953b98ee667cc326c33610731"
+      },
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "n_stall": 256,
+      "first_failing_trace": {
+        "base_addr": 1,
+        "oracle": "t16_trits.hex trit-linear (row-major); not emitter word_hex"
+      },
+      "issue_response_alignment": {
+        "label": "derived_from_RTL",
+        "req_metadata_stages": "rom_s0\u2192rom_s1\u2192rom_s2; MAC uses cap_after_rom\u2190rom_s2 trits",
+        "stall_risk": "ungated registered readers + distinct memory depth per family"
+      },
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 28640
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 231
+        },
+        "stall": {
+          "pass": false,
+          "errors": 1
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH first_fail base=1 exp_op=70000000700000007fffffff900000000fffffff9fffffff900000007 got_op=700000007fffffff900000000fffffff9fffffff900000007fffffff9 exp_trits=5629 got_trits=58a6 style=1",
+        "EXACT_PATH metric=exhaustive pass=0 errors=28640 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=231 txns=256",
+        "EXACT_PATH metric=stall pass=0 errors=1 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=1 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:370: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:370: Verilog $stop",
+        "Aborting..."
+      ]
+    },
+    {
+      "family": "bram",
+      "p": 8,
+      "style_index": 2,
+      "simulation": "exact_source_pre_synth",
+      "defines": [
+        "-DWEIGHT_STORAGE_SLICE",
+        "-DWEIGHT_STORAGE_USE_WORD_HEX",
+        "-DWEIGHT_STORAGE_FORCE_BLOCK_RAM",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-GP=8",
+        "-GDEPTH=16384",
+        "-GADDR_W=14",
+        "-GSTYLE=2",
+        "-GSCHEDULE_IP=0",
+        "-GN_B2B=256",
+        "-GN_STALL=256",
+        "-GSEED=7",
+        "-GRUN_EXHAUSTIVE=1",
+        "-GRUN_B2B=1",
+        "-GRUN_STALL=1",
+        "-GRUN_LATENCY=1",
+        "-GWEIGHT_HEX=\"fpga/gen/p_storage/t16_trits.hex\"",
+        "-DWEIGHT_STORAGE_SLICE"
+      ],
+      "generated_source_sha256": {
+        "fpga/rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "fpga/rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
+        "fpga/rtl/weight_free_read_p.sv": "f0196136c6073e6b08e28d16d9822ab8cc1f9c0cdba1e1a83c753cf6af056a8c",
+        "fpga/rtl/weight_unit_p.sv": "625331b7682b1ed97861be1660cc5feddcadb638ce008788d427492bccb321e0",
+        "fpga/rtl/weight_storage_mem_p.sv": "e2be7ef76db64648fd1944a2f110627f8509f77ab388f4fa865ff45bca69dc86",
+        "fpga/gen/p_storage/weight_const_fold_P8.sv": "cddc78fbcf7563e8d9001dfb0ab040c8ed840a5953b98ee667cc326c33610731"
+      },
+      "simulated": true,
+      "exhaustive_enabled": true,
+      "n_b2b": 256,
+      "n_stall": 256,
+      "first_failing_trace": {
+        "base_addr": 1,
+        "oracle": "t16_trits.hex trit-linear (row-major); not emitter word_hex"
+      },
+      "issue_response_alignment": {
+        "label": "derived_from_RTL",
+        "req_metadata_stages": "rom_s0\u2192rom_s1\u2192rom_s2; MAC uses cap_after_rom\u2190rom_s2 trits",
+        "stall_risk": "ungated registered readers + distinct memory depth per family"
+      },
+      "metrics": {
+        "exhaustive": {
+          "pass": false,
+          "errors": 28640
+        },
+        "b2b": {
+          "pass": false,
+          "errors": 231
+        },
+        "stall": {
+          "pass": false,
+          "errors": 1
+        },
+        "latency_cycles": 6,
+        "summary_pass": false
+      },
+      "pass": false,
+      "latency_cycles": 6,
+      "sim_exit_code": -6,
+      "log_tail": [
+        "EXACT_PATH first_fail base=1 exp_op=70000000700000007fffffff900000000fffffff9fffffff900000007 got_op=700000007fffffff900000000fffffff9fffffff900000007fffffff9 exp_trits=5629 got_trits=58a6 style=2",
+        "EXACT_PATH metric=exhaustive pass=0 errors=28640 bases=16377",
+        "EXACT_PATH metric=b2b pass=0 errors=231 txns=256",
+        "EXACT_PATH metric=stall pass=0 errors=1 txns=256",
+        "EXACT_PATH metric=latency cycles=6 samples=1",
+        "EXACT_PATH metric=summary pass=0 style=2 P=8",
+        "[0] %Fatal: weight_unit_exact_path_tb.sv:370: Assertion failed in TOP.weight_unit_exact_path_tb",
+        "%Error: /agent/repos/taalas-sim/fpga/sim/weight_unit_exact_path_tb.sv:370: Verilog $stop",
+        "Aborting..."
+      ]
+    }
+  ],
+  "layout_discrepancy": {
+    "label": "derived_from_checkpoint",
+    "image_id": "T16",
+    "coefficient_extraction": "row-major for i in I, j in J (memory._projection_slice_codes)",
+    "emitter_packing": "pack_words on linear stream (layout.coeff_stream_linear identity)",
+    "declared_schedule": "S0 \u00a74.1 OP w_OP(g,i)=gI+i, lane k = W_{i,gP+k}",
+    "benchmark_interpretation": "Legitimate linear-storage microbenchmark if labeled; does not establish declared OP execution schedule without OP-ordered payloads.",
+    "t16_p8_word1_linear_vs_op": {
+      "linear": "2865",
+      "s0_op": "8596"
+    },
+    "per_p": [
+      {
+        "p": 8,
+        "total_words": 2048,
+        "words_different_at_same_index": 2045,
+        "t16_p8_word1": {
+          "word_index": 1,
+          "linear_hex": "2865",
+          "s0_op_hex": "8596"
+        }
+      },
+      {
+        "p": 32,
+        "total_words": 512,
+        "words_different_at_same_index": 510,
+        "t16_p8_word1": null
+      },
+      {
+        "p": 64,
+        "total_words": 256,
+        "words_different_at_same_index": 254,
+        "t16_p8_word1": null
+      }
+    ],
+    "digest_conventions": {
+      "historical_logical": {
+        "method": "digest_trits hex-text newlines",
+        "t16_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8"
+      },
+      "s0_canonical_byte_stream": "not yet committed; preserve historical digest ids"
+    }
+  },
+  "verdict_preview": {
+    "functionally_matched_storage_families": false,
+    "partial_functional_pass": false
+  }
+}

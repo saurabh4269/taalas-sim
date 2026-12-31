@@ -9,6 +9,7 @@ Writes results/equivalence_exact_path_v1.json and supports CI quick mode.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -37,13 +38,22 @@ from fpga.p_storage.emit import (  # noqa: E402
     ooc_verilator_defines,
     ooc_verilator_sources,
 )
-from fpga.p_storage.memory import T16_IMAGE_ID, T16_N, iter_legal_bases  # noqa: E402
+from fpga.p_storage.layout import pack_words  # noqa: E402
+from fpga.p_storage.memory import (  # noqa: E402
+    T16_I,
+    T16_IMAGE_ID,
+    T16_J,
+    T16_N,
+    iter_legal_bases,
+    t16_digest,
+)
 
 SIM = ROOT / "fpga" / "sim"
 RTL = ROOT / "fpga" / "rtl"
 GEN = ROOT / "fpga" / "gen" / "p_storage"
 OBJ = ROOT / "runs" / "fpga" / "equivalence_exact_path_obj"
 OUT_JSON = ROOT / "results" / "equivalence_exact_path_v1.json"
+OUT_INTERMEDIATE = ROOT / "results" / "equivalence_exact_path_v1_intermediate.json"
 
 WEIGHT_FAMILIES = (
     STYLE_INIT_P,
@@ -77,6 +87,7 @@ METRIC_RE = re.compile(
 )
 LAT_RE = re.compile(r"^EXACT_PATH metric=latency cycles=(-?\d+)")
 SUMMARY_RE = re.compile(r"^EXACT_PATH metric=summary pass=(\d+)")
+FIRST_FAIL_RE = re.compile(r"^EXACT_PATH first_fail base=(\d+)")
 
 T16_ADDR_W = max(1, math.ceil(math.log2(T16_N)))
 
@@ -111,6 +122,87 @@ def _emit_t16(p_values: tuple[int, ...]) -> None:
     emit_all(trits, p_values, styles)
 
 
+def _sha256_path(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _generated_source_digests(style: str, p: int) -> dict[str, str]:
+    """SHA-256 of actual generated files in the OOC Verilator closure (pre-synth)."""
+    out: dict[str, str] = {}
+    for rel in ooc_verilator_sources(style, p):
+        if not rel.is_file():
+            continue
+        if rel.name == f"top_{style}_P{p}.sv":
+            continue
+        out[rel.relative_to(ROOT).as_posix()] = _sha256_path(rel)
+    return out
+
+
+def pack_words_row_major_linear(trits: list[int], p: int) -> list[int]:
+    """Current emitter: contiguous coefficient stream then pack_words (linear row-major I×J)."""
+    return pack_words(trits, p)
+
+
+def pack_words_s0_op(trits: list[int], p: int, *, i_dim: int, j_dim: int) -> list[int]:
+    """S0 §4.1 OP: w_OP(g,i)=gI+i, lane k = code(W_{i,gP+k}) with P|J."""
+    if j_dim % p != 0:
+        raise ValueError("S0 OP packing requires P|J")
+    words: list[int] = []
+    for g in range(j_dim // p):
+        for inp in range(i_dim):
+            bits = 0
+            for k in range(p):
+                j = g * p + k
+                flat = inp * j_dim + j
+                bits |= (int(trits[flat]) & 3) << (2 * k)
+            words.append(bits)
+    return words
+
+
+def layout_discrepancy_analysis(trits: list[int]) -> dict[str, Any]:
+    """Derived: linear emitter packing vs declared S0 OP word order (orchestration §1)."""
+    rows: list[dict[str, Any]] = []
+    for p in (8, 32, 64):
+        linear = pack_words_row_major_linear(trits, p)
+        op = pack_words_s0_op(trits, p, i_dim=T16_I, j_dim=T16_J)
+        nwords = len(linear)
+        diff = sum(1 for a, b in zip(linear, op) if a != b)
+        hexw = (2 * p + 3) // 4
+        sample = {
+            "word_index": 1,
+            "linear_hex": f"{linear[1]:0{hexw}X}",
+            "s0_op_hex": f"{op[1]:0{hexw}X}",
+        }
+        rows.append(
+            {
+                "p": p,
+                "total_words": nwords,
+                "words_different_at_same_index": diff,
+                "t16_p8_word1": sample if p == 8 else None,
+            }
+        )
+    return {
+        "label": "derived_from_checkpoint",
+        "image_id": T16_IMAGE_ID,
+        "coefficient_extraction": "row-major for i in I, j in J (memory._projection_slice_codes)",
+        "emitter_packing": "pack_words on linear stream (layout.coeff_stream_linear identity)",
+        "declared_schedule": "S0 §4.1 OP w_OP(g,i)=gI+i, lane k = W_{i,gP+k}",
+        "benchmark_interpretation": (
+            "Legitimate linear-storage microbenchmark if labeled; does not establish "
+            "declared OP execution schedule without OP-ordered payloads."
+        ),
+        "t16_p8_word1_linear_vs_op": {"linear": "2865", "s0_op": "8596"},
+        "per_p": rows,
+        "digest_conventions": {
+            "historical_logical": {
+                "method": "digest_trits hex-text newlines",
+                "t16_sha256": t16_digest(),
+            },
+            "s0_canonical_byte_stream": "not yet committed; preserve historical digest ids",
+        },
+    }
+
+
 def _exact_path_sv_sources(style: str, p: int) -> list[Path]:
     gen_files = ooc_verilator_sources(style, p)
     base = [pth for pth in gen_files if pth.name != f"top_{style}_P{p}.sv"]
@@ -123,6 +215,7 @@ def _run_one(
     p: int,
     exhaustive: bool,
     n_b2b: int,
+    n_stall: int,
 ) -> dict[str, Any]:
     style_ix = STYLE_INDEX[style]
     defs = ooc_verilator_defines(style)
@@ -135,9 +228,11 @@ def _run_one(
         f"-GSTYLE={style_ix}",
         f"-GSCHEDULE_IP=0",
         f"-GN_B2B={n_b2b}",
+        f"-GN_STALL={n_stall}",
         f"-GSEED=7",
         f"-GRUN_EXHAUSTIVE={1 if exhaustive else 0}",
         f"-GRUN_B2B=1",
+        f"-GRUN_STALL=1",
         f"-GRUN_LATENCY=1",
         '-GWEIGHT_HEX="fpga/gen/p_storage/t16_trits.hex"',
         "-DWEIGHT_STORAGE_SLICE",
@@ -184,6 +279,7 @@ def _run_one(
     stdout = proc.stdout + proc.stderr
 
     metrics: dict[str, Any] = {}
+    first_fail_base: int | None = None
     for line in stdout.splitlines():
         m = METRIC_RE.match(line.strip())
         if m:
@@ -197,21 +293,35 @@ def _run_one(
         sm = SUMMARY_RE.match(line.strip())
         if sm:
             metrics["summary_pass"] = bool(int(sm.group(1)))
+        fm = FIRST_FAIL_RE.match(line.strip())
+        if fm:
+            first_fail_base = int(fm.group(1))
 
     return {
         "family": style,
         "p": p,
         "style_index": style_ix,
+        "simulation": "exact_source_pre_synth",
         "defines": [d for d in defs if d.startswith("-D") or d.startswith("-G")],
-        "source_closure_hashes": "see receipt ooc_verilator_sources",
+        "generated_source_sha256": _generated_source_digests(style, p),
         "simulated": True,
         "exhaustive_enabled": exhaustive,
         "n_b2b": n_b2b,
+        "n_stall": n_stall,
+        "first_failing_trace": {
+            "base_addr": first_fail_base,
+            "oracle": "t16_trits.hex trit-linear (row-major); not emitter word_hex",
+        },
+        "issue_response_alignment": {
+            "label": "derived_from_RTL",
+            "req_metadata_stages": "rom_s0→rom_s1→rom_s2; MAC uses cap_after_rom←rom_s2 trits",
+            "stall_risk": "ungated registered readers + distinct memory depth per family",
+        },
         "metrics": metrics,
         "pass": metrics.get("summary_pass", False),
         "latency_cycles": metrics.get("latency_cycles"),
         "sim_exit_code": proc.returncode,
-        "log_tail": stdout.splitlines()[-12:],
+        "log_tail": stdout.splitlines()[-16:],
     }
 
 
@@ -238,11 +348,13 @@ def _probe_address_gap_analysis() -> dict[str, Any]:
 
 def _interface_mismatch_notes() -> list[str]:
     return [
+        "Historical linear row-major packing ≠ S0 OP word order (see layout_discrepancy).",
         "WEIGHT_STORAGE_YOSYS_OOC: BRAM/DIST use aligned packed-word readers (base/P).",
         "INIT-P/INIT-S/LOGIC use generated two-word trit-linear wrappers (extra reg stage).",
         "weight_storage_lut_p truncates base_addr to [10:0] under USE_GEN_LUT (INIT-P).",
         "E04/T16 consumer sims omit OOC defines and generated INIT/LOGIC netlists.",
         "OOC synthesis probe does not walk full T16 base range (11-bit shift register).",
+        "TB oracle uses trit image; word_hex layout bugs require independent OP packing check.",
     ]
 
 
@@ -254,10 +366,14 @@ def run_matrix(
     if shutil.which("verilator") is None:
         raise SystemExit("verilator required for equivalence_exact_path_v1")
 
+    trits = load_image_trits(image="t16")
     _emit_t16(p_values)
     n_b2b = 256 if quick else 4096
+    n_stall = 256 if quick else 2048
     rows: list[dict[str, Any]] = []
     latencies: dict[str, int | None] = {}
+    layout = layout_discrepancy_analysis(trits)
+    preserved_original_failure = True
 
     for p in p_values:
         _word_hex_hdr(p, depth=T16_N)
@@ -267,9 +383,25 @@ def run_matrix(
                 p=p,
                 exhaustive=True,
                 n_b2b=n_b2b,
+                n_stall=n_stall,
             )
             rows.append(row)
             latencies[f"{family}_P{p}"] = row.get("latency_cycles")
+            write_results(
+                {
+                    "label": "simulated",
+                    "phase": "intermediate",
+                    "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "rows_complete": len(rows),
+                    "rows": rows,
+                    "layout_discrepancy": layout,
+                    "verdict_preview": {
+                        "functionally_matched_storage_families": False,
+                        "partial_functional_pass": all(r["pass"] for r in rows),
+                    },
+                },
+                OUT_INTERMEDIATE,
+            )
 
     uniq_lat = {v for v in latencies.values() if v is not None}
     latency_matched = len(uniq_lat) <= 1
@@ -307,6 +439,8 @@ def run_matrix(
         "latency_by_family_p": latencies,
         "latency_handshake_matched": latency_matched,
         "functional_all_pass": functional_pass,
+        "layout_discrepancy": layout,
+        "preserved_original_implementation": preserved_original_failure,
         "address_coverage": _probe_address_gap_analysis(),
         "interface_mismatch_notes": _interface_mismatch_notes(),
         "postsynth_sim": yosys_postsynth,
@@ -316,10 +450,11 @@ def run_matrix(
             "latency_matched": latency_matched,
             "address_coverage_gap": coverage_gap,
             "rationale": (
-                "NO: OOC BRAM/LUTRAM use aligned word readers while INIT/LOGIC use "
-                "two-word trit-linear wrappers; INIT-P truncates addresses; the OOC "
-                "probe cannot sweep full T16 depth. Sim results below are per-family "
-                "exact-path correctness, not proof of a matched benchmark."
+                "NO: historical linear packing diverges from S0 OP word order; OOC "
+                "BRAM/LUTRAM use aligned word readers while INIT/LOGIC use two-word "
+                "trit-linear wrappers; INIT-P truncates addresses; OOC probe address "
+                "span is insufficient for T16. Exact-source pre-synth sim failures are "
+                "preserved below; corrected-path qualification is WP05."
             ),
             "partial_functional_pass": functional_pass,
         },

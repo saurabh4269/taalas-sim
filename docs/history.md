@@ -885,6 +885,10 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-12-31 — Agent A orchestration amend (geometry OP layout + stalls)
+
+Codex `codex_orchestrate_1231.md` §1/§5: exact-path driver records **linear vs S0 OP** word mismatch (T16 P8 word 1 **2865** vs **8596**), per-generated-file SHA-256, `first_fail` trace, **stall** scoreboard, intermediate `results/equivalence_exact_path_v1_intermediate.json`. Original-path failure preserved; WP01/WP02 untouched.
+
 ## 2026-12-31 — Exact-path storage equivalence diagnosis v1 (ADR-123, simulated)
 
 Cloud VM Verilator + Yosys `cells_sim.v`: `eval/equivalence_exact_path_v1.py` on T16 **P∈{8,32,64}** × five OOC families with `-DWEIGHT_STORAGE_YOSYS_OOC` / generated netlists. **All** families fail exhaustive legal-base and b2b scoreboards; **6-cycle** latency matched across families. **Verdict:** published matched benchmark **NO** (`results/equivalence_exact_path_v1.json`, `docs/equivalence-exact-path-v1.md`). No RTL/EDA changes.
