@@ -885,6 +885,10 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2027-01-01 — WP02 Codex INIT/LOGIC ROM replay + checklist (PR **#147**)
+
+Merged `codex/wp02-init-rom-replay` (`1266d14`): `matched_weight_unit.sv` replays `s2` on frozen edges, 2-entry output skid, latency **7→6** (**simulated**; see `docs/matched_v2/codex_wp02_skid_review.md`). Closed Codex harness items: **L-171** `oracle_cosim.py` `accepted_fifo` (scoreboard unchanged); **L-172** legal packed words in `test_addr_domain.py`; `test_full_matrix.py` gates continuous stress for all families + latency **6**; OOC **dynamic-ready** top + `run_synth_matrix.py` rollup. Repro driver: `eval/matched_v2/qualification/wp02_stress_sweep_240.py`. Acceptance SHA when CI green.
+
 ## 2026-12-31 — WP02 matched_v2 RC (PR **#147**, cloud)
 
 **Simulated:** `fpga/matched_v2/sim/test_full_matrix.py` — **40/40** (5 families × P8/16/32/64 × T16/PR16), exhaustive legal words + WP01 `eval/matched_v2/oracle` scoreboard (stalls, reset, bubbles, -128/127 activations); latency **6** cycles all probe addresses per config (`runs/matched_v2/matrix/sim_matrix_results.json`). **Measured EDA:** openXC7 Nix **68a64b21…** on Cursor VM (`fpga/cloud_nexys_toolchain_install.sh`); `fpga/matched_v2/sim/run_synth_matrix.py` — **20/20** OOC synth cells (`results/matched_v2/synth/synth_matrix_results.json`); LUTRAM **RAM256X1S** at P8; BRAM **RAMB36E1**; INIT-P **512× LUT6_2**; LOGIC LUT counts image-dependent (readmemh content). Docs: `docs/matched_v2/wp02.md`.

@@ -5,14 +5,14 @@
     "family": "lutram",
     "cell_dir": "results/matched_v2/synth/cells/t16_P8_lutram",
     "cells": {
-      "INV": 394,
-      "LUT2": 20,
-      "LUT3": 16,
-      "LUT4": 271,
-      "LUT5": 43,
-      "LUT6": 386,
+      "INV": 683,
+      "LUT2": 21,
+      "LUT3": 33,
+      "LUT4": 578,
+      "LUT5": 44,
+      "LUT6": 368,
       "RAM256X1S": 128,
-      "FDRE": 1223,
+      "FDRE": 1549,
       "CARRY4": 8,
       "BUFG": 1,
       "IBUF": 3,
@@ -24,40 +24,58 @@
       "ramb_total": 0,
       "distributed_ram": 128,
       "LUT6_2": 0,
-      "LUT6": 386,
-      "lut_related": 744
+      "LUT6": 368,
+      "lut_related": 1052
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 128,
+      "LUT6_2": 0,
+      "LUT6": 368,
+      "lut_related": 1052
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
-        "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "distributed_ram": 128,
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 324,
-        "lut6_2": 0,
-        "lut6_unattributed": 62
+        "lut6": 368,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 386,
+        "lut6": 368,
         "lut6_2": 0
       },
       "per_module": {
+        "matched_storage_lutram_p": {
+          "LUT6": 32,
+          "dist_ram": 128
+        },
         "matched_weight_unit_p": {
-          "LUT6": 324,
-          "LUT6_2": 0
+          "LUT6": 306
+        },
+        "matched_v2_lutram_P8": {
+          "LUT6": 30
         }
       },
-      "topology_fingerprint": {},
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {
+        "matched_storage_lutram": {
+          "LUT6": 32,
+          "dist_ram": 128
+        }
+      },
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -65,15 +83,15 @@
     "family": "bram",
     "cell_dir": "results/matched_v2/synth/cells/t16_P8_bram",
     "cells": {
-      "INV": 379,
-      "LUT2": 20,
+      "INV": 668,
+      "LUT2": 21,
       "RAMB36E1": 1,
-      "LUT4": 269,
+      "LUT4": 576,
       "CARRY4": 8,
-      "FDRE": 1206,
-      "LUT3": 8,
-      "LUT5": 29,
-      "LUT6": 354,
+      "FDRE": 1532,
+      "LUT3": 25,
+      "LUT5": 30,
+      "LUT6": 336,
       "BUFG": 1,
       "IBUF": 3,
       "OBUF": 8
@@ -84,40 +102,56 @@
       "ramb_total": 1,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 354,
-      "lut_related": 688
+      "LUT6": 336,
+      "lut_related": 996
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 1,
+      "ramb_total": 1,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 336,
+      "lut_related": 996
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
-        "ramb36": 0,
+        "ramb36": 1,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 324,
-        "lut6_2": 0,
-        "lut6_unattributed": 30
+        "lut6": 336,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 354,
+        "lut6": 336,
         "lut6_2": 0
       },
       "per_module": {
+        "matched_storage_bram_p": {
+          "RAMB36E1": 1
+        },
         "matched_weight_unit_p": {
-          "LUT6": 324,
-          "LUT6_2": 0
+          "LUT6": 306
+        },
+        "matched_v2_bram_P8": {
+          "LUT6": 30
         }
       },
-      "topology_fingerprint": {},
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {
+        "matched_storage_bram": {
+          "RAMB36E1": 1
+        }
+      },
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -125,14 +159,14 @@
     "family": "init_p",
     "cell_dir": "results/matched_v2/synth/cells/t16_P8_init_p",
     "cells": {
-      "INV": 378,
-      "LUT2": 23,
-      "LUT4": 288,
+      "INV": 667,
+      "LUT2": 13,
+      "LUT4": 595,
       "CARRY4": 8,
-      "FDRE": 1222,
-      "LUT3": 27,
-      "LUT5": 80,
-      "LUT6": 684,
+      "FDRE": 1559,
+      "LUT3": 44,
+      "LUT5": 92,
+      "LUT6": 666,
       "LUT6_2": 512,
       "BUFG": 1,
       "IBUF": 3,
@@ -144,49 +178,58 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 512,
-      "LUT6": 684,
-      "lut_related": 1622
+      "LUT6": 666,
+      "lut_related": 1930
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 512,
+      "LUT6": 666,
+      "lut_related": 1930
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 512,
         "named_init_leaves": 512,
         "expected_init_leaves": 512,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 324,
-        "lut6_2": 0,
-        "lut6_unattributed": 360
+        "lut6": 336,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 684,
+        "lut6": 666,
         "lut6_2": 512
       },
       "per_module": {
         "weight_init_p_read_p": {
-          "LUT6_2": 512,
-          "named_init_cells": 512
+          "LUT6": 330,
+          "LUT6_2": 512
         },
         "matched_weight_unit_p": {
-          "LUT6": 324,
-          "LUT6_2": 0
+          "LUT6": 306
+        },
+        "matched_v2_init_p_P8": {
+          "LUT6": 30
         }
       },
       "topology_fingerprint": {
         "weight_init_p_read_p": {
-          "LUT6_2": 512,
-          "named_init_cells": 512
+          "LUT6": 330,
+          "LUT6_2": 512
         }
       },
-      "netlist_source": "synth.v"
-    }
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -194,14 +237,14 @@
     "family": "init_s",
     "cell_dir": "results/matched_v2/synth/cells/t16_P8_init_s",
     "cells": {
-      "INV": 378,
-      "LUT2": 20,
-      "LUT4": 270,
+      "INV": 667,
+      "LUT2": 10,
+      "LUT4": 577,
       "CARRY4": 8,
-      "FDRE": 1222,
-      "LUT5": 44,
-      "LUT6": 1042,
-      "LUT3": 8,
+      "FDRE": 1559,
+      "LUT5": 56,
+      "LUT6": 1024,
+      "LUT3": 25,
       "BUFG": 1,
       "IBUF": 3,
       "OBUF": 8
@@ -212,49 +255,56 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 1042,
-      "lut_related": 1392
+      "LUT6": 1024,
+      "lut_related": 1700
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 1024,
+      "lut_related": 1700
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 688,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 512,
         "expected_init_leaves": 512,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 324,
-        "lut6_2": 0,
-        "lut6_unattributed": 30
+        "lut6": 336,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 1042,
+        "lut6": 1024,
         "lut6_2": 0
       },
       "per_module": {
         "weight_init_s_read_p": {
-          "LUT6": 688,
-          "named_init_cells": 512
+          "LUT6": 688
         },
         "matched_weight_unit_p": {
-          "LUT6": 324,
-          "LUT6_2": 0
+          "LUT6": 306
+        },
+        "matched_v2_init_s_P8": {
+          "LUT6": 30
         }
       },
       "topology_fingerprint": {
         "weight_init_s_read_p": {
-          "LUT6": 688,
-          "named_init_cells": 512
+          "LUT6": 688
         }
       },
-      "netlist_source": "synth.v"
-    }
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -262,18 +312,17 @@
     "family": "logic",
     "cell_dir": "results/matched_v2/synth/cells/t16_P8_logic",
     "cells": {
-      "FDRE": 1222,
+      "FDRE": 1559,
       "CARRY4": 3,
       "IBUF": 3,
       "OBUF": 8,
       "INV": 10,
-      "LUT2": 42,
-      "LUT4": 224,
-      "LUT6": 1044,
-      "LUT3": 48,
-      "LUT5": 382,
-      "MUXF7": 244,
-      "MUXF8": 20,
+      "LUT2": 624,
+      "LUT4": 405,
+      "LUT6": 827,
+      "LUT3": 172,
+      "LUT5": 819,
+      "MUXF7": 12,
       "BUFG": 1
     },
     "rollup": {
@@ -282,49 +331,52 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 1044,
-      "lut_related": 2007
+      "LUT6": 827,
+      "lut_related": 2862
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 827,
+      "lut_related": 2862
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 1019,
-        "lut6_2": 0,
-        "lut6_unattributed": 25
+        "lut6": 827,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 1044,
+        "lut6": 827,
         "lut6_2": 0
       },
       "per_module": {
         "ternary_mac_p": {
-          "LUT6": 8,
-          "LUT6_2": 0
+          "LUT6": 8
         },
         "matched_weight_unit_p": {
-          "LUT6": 1011,
-          "LUT6_2": 0
+          "LUT6": 794
         },
-        "weight_logic_inferred_rom_lut6": {
-          "LUT6": 0
+        "matched_v2_logic_P8": {
+          "LUT6": 25
         }
       },
-      "topology_fingerprint": {
-        "logic_inferred_lut6": 0
-      },
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {},
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -332,13 +384,13 @@
     "family": "lutram",
     "cell_dir": "results/matched_v2/synth/cells/t16_P64_lutram",
     "cells": {
-      "INV": 2857,
-      "LUT2": 48,
-      "LUT3": 31,
-      "LUT4": 2190,
+      "INV": 4938,
+      "LUT2": 2254,
+      "LUT3": 32,
+      "LUT4": 2209,
       "LUT5": 132,
-      "LUT6": 2461,
-      "FDRE": 8049,
+      "LUT6": 2451,
+      "FDRE": 10279,
       "RAM256X1S": 128,
       "CARRY4": 8,
       "BUFG": 1,
@@ -351,40 +403,56 @@
       "ramb_total": 0,
       "distributed_ram": 128,
       "LUT6_2": 0,
-      "LUT6": 2461,
-      "lut_related": 4870
+      "LUT6": 2451,
+      "lut_related": 7086
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 128,
+      "LUT6_2": 0,
+      "LUT6": 2451,
+      "lut_related": 7086
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
-        "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "distributed_ram": 128,
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 2246,
-        "lut6_2": 0,
-        "lut6_unattributed": 215
+        "lut6": 2451,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 2461,
+        "lut6": 2451,
         "lut6_2": 0
       },
       "per_module": {
         "matched_weight_unit_p": {
-          "LUT6": 2246,
-          "LUT6_2": 0
+          "LUT6": 2236
+        },
+        "matched_storage_lutram_p": {
+          "dist_ram": 128
+        },
+        "matched_v2_lutram_P64": {
+          "LUT6": 215
         }
       },
-      "topology_fingerprint": {},
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {
+        "matched_storage_lutram": {
+          "dist_ram": 128
+        }
+      },
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -392,15 +460,15 @@
     "family": "bram",
     "cell_dir": "results/matched_v2/synth/cells/t16_P64_bram",
     "cells": {
-      "INV": 2730,
-      "LUT2": 48,
+      "INV": 4811,
+      "LUT2": 2254,
       "RAMB36E1": 2,
-      "LUT4": 2190,
+      "LUT4": 2209,
       "CARRY4": 8,
-      "FDRE": 7920,
-      "LUT3": 31,
+      "FDRE": 10150,
+      "LUT3": 32,
       "LUT5": 132,
-      "LUT6": 2461,
+      "LUT6": 2451,
       "BUFG": 1,
       "IBUF": 3,
       "OBUF": 8
@@ -411,40 +479,56 @@
       "ramb_total": 2,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 2461,
-      "lut_related": 4870
+      "LUT6": 2451,
+      "lut_related": 7086
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 2,
+      "ramb_total": 2,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 2451,
+      "lut_related": 7086
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
-        "ramb36": 0,
+        "ramb36": 2,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 2246,
-        "lut6_2": 0,
-        "lut6_unattributed": 215
+        "lut6": 2451,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 2461,
+        "lut6": 2451,
         "lut6_2": 0
       },
       "per_module": {
+        "matched_storage_bram_p": {
+          "RAMB36E1": 2
+        },
         "matched_weight_unit_p": {
-          "LUT6": 2246,
-          "LUT6_2": 0
+          "LUT6": 2236
+        },
+        "matched_v2_bram_P64": {
+          "LUT6": 215
         }
       },
-      "topology_fingerprint": {},
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {
+        "matched_storage_bram": {
+          "RAMB36E1": 2
+        }
+      },
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -452,13 +536,13 @@
     "family": "init_p",
     "cell_dir": "results/matched_v2/synth/cells/t16_P64_init_p",
     "cells": {
-      "INV": 2729,
-      "LUT2": 49,
-      "LUT3": 113,
-      "LUT4": 2190,
-      "LUT5": 154,
-      "LUT6": 2741,
-      "FDRE": 8048,
+      "INV": 4810,
+      "LUT2": 2247,
+      "LUT3": 114,
+      "LUT4": 2209,
+      "LUT5": 162,
+      "LUT6": 2731,
+      "FDRE": 10286,
       "CARRY4": 8,
       "LUT6_2": 512,
       "BUFG": 1,
@@ -471,49 +555,58 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 512,
-      "LUT6": 2741,
-      "lut_related": 5767
+      "LUT6": 2731,
+      "lut_related": 7983
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 512,
+      "LUT6": 2731,
+      "lut_related": 7983
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 512,
         "named_init_leaves": 512,
         "expected_init_leaves": 512,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 2246,
-        "lut6_2": 0,
-        "lut6_unattributed": 495
+        "lut6": 2451,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 2741,
+        "lut6": 2731,
         "lut6_2": 512
       },
       "per_module": {
         "matched_weight_unit_p": {
-          "LUT6": 2246,
-          "LUT6_2": 0
+          "LUT6": 2236
         },
         "weight_init_p_read_p": {
-          "LUT6_2": 512,
-          "named_init_cells": 512
+          "LUT6": 280,
+          "LUT6_2": 512
+        },
+        "matched_v2_init_p_P64": {
+          "LUT6": 215
         }
       },
       "topology_fingerprint": {
         "weight_init_p_read_p": {
-          "LUT6_2": 512,
-          "named_init_cells": 512
+          "LUT6": 280,
+          "LUT6_2": 512
         }
       },
-      "netlist_source": "synth.v"
-    }
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -521,13 +614,13 @@
     "family": "init_s",
     "cell_dir": "results/matched_v2/synth/cells/t16_P64_init_s",
     "cells": {
-      "INV": 2729,
-      "LUT2": 47,
-      "LUT3": 31,
-      "LUT4": 2190,
-      "LUT5": 132,
-      "LUT6": 3101,
-      "FDRE": 8048,
+      "INV": 4810,
+      "LUT2": 2245,
+      "LUT3": 32,
+      "LUT4": 2209,
+      "LUT5": 140,
+      "LUT6": 3091,
+      "FDRE": 10286,
       "CARRY4": 8,
       "BUFG": 1,
       "IBUF": 3,
@@ -539,49 +632,56 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 3101,
-      "lut_related": 5509
+      "LUT6": 3091,
+      "lut_related": 7725
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 3091,
+      "lut_related": 7725
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 640,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 512,
         "expected_init_leaves": 512,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 2246,
-        "lut6_2": 0,
-        "lut6_unattributed": 215
+        "lut6": 2451,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 3101,
+        "lut6": 3091,
         "lut6_2": 0
       },
       "per_module": {
         "matched_weight_unit_p": {
-          "LUT6": 2246,
-          "LUT6_2": 0
+          "LUT6": 2236
         },
         "weight_init_s_read_p": {
-          "LUT6": 640,
-          "named_init_cells": 512
+          "LUT6": 640
+        },
+        "matched_v2_init_s_P64": {
+          "LUT6": 215
         }
       },
       "topology_fingerprint": {
         "weight_init_s_read_p": {
-          "LUT6": 640,
-          "named_init_cells": 512
+          "LUT6": 640
         }
       },
-      "netlist_source": "synth.v"
-    }
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "t16",
@@ -589,18 +689,17 @@
     "family": "logic",
     "cell_dir": "results/matched_v2/synth/cells/t16_P64_logic",
     "cells": {
-      "FDRE": 8048,
+      "FDRE": 10286,
       "CARRY4": 3,
       "IBUF": 3,
       "OBUF": 8,
       "INV": 10,
-      "LUT2": 92,
-      "LUT3": 98,
-      "LUT4": 775,
-      "LUT5": 298,
-      "LUT6": 3345,
-      "MUXF7": 384,
-      "MUXF8": 123,
+      "LUT2": 2485,
+      "LUT3": 214,
+      "LUT4": 1055,
+      "LUT5": 861,
+      "LUT6": 2956,
+      "MUXF7": 21,
       "BUFG": 1
     },
     "rollup": {
@@ -609,49 +708,52 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 3345,
-      "lut_related": 5118
+      "LUT6": 2956,
+      "lut_related": 7595
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 2956,
+      "lut_related": 7595
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 3171,
-        "lut6_2": 0,
-        "lut6_unattributed": 174
+        "lut6": 2956,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 3345,
+        "lut6": 2956,
         "lut6_2": 0
       },
       "per_module": {
         "matched_weight_unit_p": {
-          "LUT6": 3107,
-          "LUT6_2": 0
+          "LUT6": 2718
         },
         "ternary_mac_p": {
-          "LUT6": 64,
-          "LUT6_2": 0
+          "LUT6": 64
         },
-        "weight_logic_inferred_rom_lut6": {
-          "LUT6": 0
+        "matched_v2_logic_P64": {
+          "LUT6": 174
         }
       },
-      "topology_fingerprint": {
-        "logic_inferred_lut6": 0
-      },
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {},
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -659,14 +761,14 @@
     "family": "lutram",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P8_lutram",
     "cells": {
-      "INV": 394,
-      "LUT2": 20,
-      "LUT3": 16,
-      "LUT4": 271,
-      "LUT5": 43,
-      "LUT6": 386,
+      "INV": 683,
+      "LUT2": 21,
+      "LUT3": 33,
+      "LUT4": 578,
+      "LUT5": 44,
+      "LUT6": 368,
       "RAM256X1S": 128,
-      "FDRE": 1223,
+      "FDRE": 1549,
       "CARRY4": 8,
       "BUFG": 1,
       "IBUF": 3,
@@ -678,40 +780,58 @@
       "ramb_total": 0,
       "distributed_ram": 128,
       "LUT6_2": 0,
-      "LUT6": 386,
-      "lut_related": 744
+      "LUT6": 368,
+      "lut_related": 1052
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 128,
+      "LUT6_2": 0,
+      "LUT6": 368,
+      "lut_related": 1052
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
-        "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "distributed_ram": 128,
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 324,
-        "lut6_2": 0,
-        "lut6_unattributed": 62
+        "lut6": 368,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 386,
+        "lut6": 368,
         "lut6_2": 0
       },
       "per_module": {
+        "matched_storage_lutram_p": {
+          "LUT6": 32,
+          "dist_ram": 128
+        },
         "matched_weight_unit_p": {
-          "LUT6": 324,
-          "LUT6_2": 0
+          "LUT6": 306
+        },
+        "matched_v2_lutram_P8": {
+          "LUT6": 30
         }
       },
-      "topology_fingerprint": {},
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {
+        "matched_storage_lutram": {
+          "LUT6": 32,
+          "dist_ram": 128
+        }
+      },
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -719,15 +839,15 @@
     "family": "bram",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P8_bram",
     "cells": {
-      "INV": 379,
-      "LUT2": 20,
+      "INV": 668,
+      "LUT2": 21,
       "RAMB36E1": 1,
-      "LUT4": 269,
+      "LUT4": 576,
       "CARRY4": 8,
-      "FDRE": 1206,
-      "LUT3": 8,
-      "LUT5": 29,
-      "LUT6": 354,
+      "FDRE": 1532,
+      "LUT3": 25,
+      "LUT5": 30,
+      "LUT6": 336,
       "BUFG": 1,
       "IBUF": 3,
       "OBUF": 8
@@ -738,40 +858,56 @@
       "ramb_total": 1,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 354,
-      "lut_related": 688
+      "LUT6": 336,
+      "lut_related": 996
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 1,
+      "ramb_total": 1,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 336,
+      "lut_related": 996
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
-        "ramb36": 0,
+        "ramb36": 1,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 324,
-        "lut6_2": 0,
-        "lut6_unattributed": 30
+        "lut6": 336,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 354,
+        "lut6": 336,
         "lut6_2": 0
       },
       "per_module": {
+        "matched_storage_bram_p": {
+          "RAMB36E1": 1
+        },
         "matched_weight_unit_p": {
-          "LUT6": 324,
-          "LUT6_2": 0
+          "LUT6": 306
+        },
+        "matched_v2_bram_P8": {
+          "LUT6": 30
         }
       },
-      "topology_fingerprint": {},
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {
+        "matched_storage_bram": {
+          "RAMB36E1": 1
+        }
+      },
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -779,14 +915,14 @@
     "family": "init_p",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P8_init_p",
     "cells": {
-      "INV": 378,
-      "LUT2": 23,
-      "LUT4": 288,
+      "INV": 667,
+      "LUT2": 13,
+      "LUT4": 595,
       "CARRY4": 8,
-      "FDRE": 1222,
-      "LUT3": 27,
-      "LUT5": 80,
-      "LUT6": 684,
+      "FDRE": 1559,
+      "LUT3": 44,
+      "LUT5": 92,
+      "LUT6": 666,
       "LUT6_2": 512,
       "BUFG": 1,
       "IBUF": 3,
@@ -798,49 +934,58 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 512,
-      "LUT6": 684,
-      "lut_related": 1622
+      "LUT6": 666,
+      "lut_related": 1930
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 512,
+      "LUT6": 666,
+      "lut_related": 1930
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 512,
         "named_init_leaves": 512,
         "expected_init_leaves": 512,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 324,
-        "lut6_2": 0,
-        "lut6_unattributed": 360
+        "lut6": 336,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 684,
+        "lut6": 666,
         "lut6_2": 512
       },
       "per_module": {
         "weight_init_p_read_p": {
-          "LUT6_2": 512,
-          "named_init_cells": 512
+          "LUT6": 330,
+          "LUT6_2": 512
         },
         "matched_weight_unit_p": {
-          "LUT6": 324,
-          "LUT6_2": 0
+          "LUT6": 306
+        },
+        "matched_v2_init_p_P8": {
+          "LUT6": 30
         }
       },
       "topology_fingerprint": {
         "weight_init_p_read_p": {
-          "LUT6_2": 512,
-          "named_init_cells": 512
+          "LUT6": 330,
+          "LUT6_2": 512
         }
       },
-      "netlist_source": "synth.v"
-    }
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -848,14 +993,14 @@
     "family": "init_s",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P8_init_s",
     "cells": {
-      "INV": 378,
-      "LUT2": 20,
-      "LUT4": 270,
+      "INV": 667,
+      "LUT2": 10,
+      "LUT4": 577,
       "CARRY4": 8,
-      "FDRE": 1222,
-      "LUT5": 44,
-      "LUT6": 1042,
-      "LUT3": 8,
+      "FDRE": 1559,
+      "LUT5": 56,
+      "LUT6": 1024,
+      "LUT3": 25,
       "BUFG": 1,
       "IBUF": 3,
       "OBUF": 8
@@ -866,49 +1011,56 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 1042,
-      "lut_related": 1392
+      "LUT6": 1024,
+      "lut_related": 1700
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 1024,
+      "lut_related": 1700
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 688,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 512,
         "expected_init_leaves": 512,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 324,
-        "lut6_2": 0,
-        "lut6_unattributed": 30
+        "lut6": 336,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 1042,
+        "lut6": 1024,
         "lut6_2": 0
       },
       "per_module": {
         "weight_init_s_read_p": {
-          "LUT6": 688,
-          "named_init_cells": 512
+          "LUT6": 688
         },
         "matched_weight_unit_p": {
-          "LUT6": 324,
-          "LUT6_2": 0
+          "LUT6": 306
+        },
+        "matched_v2_init_s_P8": {
+          "LUT6": 30
         }
       },
       "topology_fingerprint": {
         "weight_init_s_read_p": {
-          "LUT6": 688,
-          "named_init_cells": 512
+          "LUT6": 688
         }
       },
-      "netlist_source": "synth.v"
-    }
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -916,18 +1068,18 @@
     "family": "logic",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P8_logic",
     "cells": {
-      "FDRE": 1222,
+      "FDRE": 1559,
       "CARRY4": 3,
       "IBUF": 3,
       "OBUF": 8,
       "INV": 10,
-      "LUT2": 51,
-      "LUT4": 196,
-      "LUT6": 1057,
-      "LUT3": 49,
-      "LUT5": 364,
-      "MUXF7": 260,
-      "MUXF8": 17,
+      "LUT2": 647,
+      "LUT4": 479,
+      "LUT6": 825,
+      "LUT1": 1,
+      "LUT3": 238,
+      "LUT5": 867,
+      "MUXF7": 5,
       "BUFG": 1
     },
     "rollup": {
@@ -936,49 +1088,52 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 1057,
-      "lut_related": 1997
+      "LUT6": 825,
+      "lut_related": 3065
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 825,
+      "lut_related": 3065
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 1032,
-        "lut6_2": 0,
-        "lut6_unattributed": 25
+        "lut6": 825,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 1057,
+        "lut6": 825,
         "lut6_2": 0
       },
       "per_module": {
         "ternary_mac_p": {
-          "LUT6": 8,
-          "LUT6_2": 0
+          "LUT6": 8
         },
         "matched_weight_unit_p": {
-          "LUT6": 1024,
-          "LUT6_2": 0
+          "LUT6": 792
         },
-        "weight_logic_inferred_rom_lut6": {
-          "LUT6": 0
+        "matched_v2_logic_P8": {
+          "LUT6": 25
         }
       },
-      "topology_fingerprint": {
-        "logic_inferred_lut6": 0
-      },
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {},
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -986,13 +1141,13 @@
     "family": "lutram",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P64_lutram",
     "cells": {
-      "INV": 2857,
-      "LUT2": 48,
-      "LUT3": 31,
-      "LUT4": 2190,
+      "INV": 4938,
+      "LUT2": 2254,
+      "LUT3": 32,
+      "LUT4": 2209,
       "LUT5": 132,
-      "LUT6": 2461,
-      "FDRE": 8049,
+      "LUT6": 2451,
+      "FDRE": 10279,
       "RAM256X1S": 128,
       "CARRY4": 8,
       "BUFG": 1,
@@ -1005,40 +1160,56 @@
       "ramb_total": 0,
       "distributed_ram": 128,
       "LUT6_2": 0,
-      "LUT6": 2461,
-      "lut_related": 4870
+      "LUT6": 2451,
+      "lut_related": 7086
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 128,
+      "LUT6_2": 0,
+      "LUT6": 2451,
+      "lut_related": 7086
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
-        "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "distributed_ram": 128,
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 2246,
-        "lut6_2": 0,
-        "lut6_unattributed": 215
+        "lut6": 2451,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 2461,
+        "lut6": 2451,
         "lut6_2": 0
       },
       "per_module": {
         "matched_weight_unit_p": {
-          "LUT6": 2246,
-          "LUT6_2": 0
+          "LUT6": 2236
+        },
+        "matched_storage_lutram_p": {
+          "dist_ram": 128
+        },
+        "matched_v2_lutram_P64": {
+          "LUT6": 215
         }
       },
-      "topology_fingerprint": {},
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {
+        "matched_storage_lutram": {
+          "dist_ram": 128
+        }
+      },
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -1046,15 +1217,15 @@
     "family": "bram",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P64_bram",
     "cells": {
-      "INV": 2730,
-      "LUT2": 48,
+      "INV": 4811,
+      "LUT2": 2254,
       "RAMB36E1": 2,
-      "LUT4": 2190,
+      "LUT4": 2209,
       "CARRY4": 8,
-      "FDRE": 7920,
-      "LUT3": 31,
+      "FDRE": 10150,
+      "LUT3": 32,
       "LUT5": 132,
-      "LUT6": 2461,
+      "LUT6": 2451,
       "BUFG": 1,
       "IBUF": 3,
       "OBUF": 8
@@ -1065,40 +1236,56 @@
       "ramb_total": 2,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 2461,
-      "lut_related": 4870
+      "LUT6": 2451,
+      "lut_related": 7086
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 2,
+      "ramb_total": 2,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 2451,
+      "lut_related": 7086
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
-        "ramb36": 0,
+        "ramb36": 2,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 2246,
-        "lut6_2": 0,
-        "lut6_unattributed": 215
+        "lut6": 2451,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 2461,
+        "lut6": 2451,
         "lut6_2": 0
       },
       "per_module": {
+        "matched_storage_bram_p": {
+          "RAMB36E1": 2
+        },
         "matched_weight_unit_p": {
-          "LUT6": 2246,
-          "LUT6_2": 0
+          "LUT6": 2236
+        },
+        "matched_v2_bram_P64": {
+          "LUT6": 215
         }
       },
-      "topology_fingerprint": {},
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {
+        "matched_storage_bram": {
+          "RAMB36E1": 2
+        }
+      },
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -1106,13 +1293,13 @@
     "family": "init_p",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P64_init_p",
     "cells": {
-      "INV": 2729,
-      "LUT2": 49,
-      "LUT3": 113,
-      "LUT4": 2190,
-      "LUT5": 154,
-      "LUT6": 2741,
-      "FDRE": 8048,
+      "INV": 4810,
+      "LUT2": 2247,
+      "LUT3": 114,
+      "LUT4": 2209,
+      "LUT5": 162,
+      "LUT6": 2731,
+      "FDRE": 10286,
       "CARRY4": 8,
       "LUT6_2": 512,
       "BUFG": 1,
@@ -1125,49 +1312,58 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 512,
-      "LUT6": 2741,
-      "lut_related": 5767
+      "LUT6": 2731,
+      "lut_related": 7983
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 512,
+      "LUT6": 2731,
+      "lut_related": 7983
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 512,
         "named_init_leaves": 512,
         "expected_init_leaves": 512,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 2246,
-        "lut6_2": 0,
-        "lut6_unattributed": 495
+        "lut6": 2451,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 2741,
+        "lut6": 2731,
         "lut6_2": 512
       },
       "per_module": {
         "matched_weight_unit_p": {
-          "LUT6": 2246,
-          "LUT6_2": 0
+          "LUT6": 2236
         },
         "weight_init_p_read_p": {
-          "LUT6_2": 512,
-          "named_init_cells": 512
+          "LUT6": 280,
+          "LUT6_2": 512
+        },
+        "matched_v2_init_p_P64": {
+          "LUT6": 215
         }
       },
       "topology_fingerprint": {
         "weight_init_p_read_p": {
-          "LUT6_2": 512,
-          "named_init_cells": 512
+          "LUT6": 280,
+          "LUT6_2": 512
         }
       },
-      "netlist_source": "synth.v"
-    }
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -1175,13 +1371,13 @@
     "family": "init_s",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P64_init_s",
     "cells": {
-      "INV": 2729,
-      "LUT2": 47,
-      "LUT3": 31,
-      "LUT4": 2190,
-      "LUT5": 132,
-      "LUT6": 3101,
-      "FDRE": 8048,
+      "INV": 4810,
+      "LUT2": 2245,
+      "LUT3": 32,
+      "LUT4": 2209,
+      "LUT5": 140,
+      "LUT6": 3091,
+      "FDRE": 10286,
       "CARRY4": 8,
       "BUFG": 1,
       "IBUF": 3,
@@ -1193,49 +1389,56 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 3101,
-      "lut_related": 5509
+      "LUT6": 3091,
+      "lut_related": 7725
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 3091,
+      "lut_related": 7725
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 640,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 512,
         "expected_init_leaves": 512,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 2246,
-        "lut6_2": 0,
-        "lut6_unattributed": 215
+        "lut6": 2451,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 3101,
+        "lut6": 3091,
         "lut6_2": 0
       },
       "per_module": {
         "matched_weight_unit_p": {
-          "LUT6": 2246,
-          "LUT6_2": 0
+          "LUT6": 2236
         },
         "weight_init_s_read_p": {
-          "LUT6": 640,
-          "named_init_cells": 512
+          "LUT6": 640
+        },
+        "matched_v2_init_s_P64": {
+          "LUT6": 215
         }
       },
       "topology_fingerprint": {
         "weight_init_s_read_p": {
-          "LUT6": 640,
-          "named_init_cells": 512
+          "LUT6": 640
         }
       },
-      "netlist_source": "synth.v"
-    }
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   },
   {
     "image": "pr16",
@@ -1243,18 +1446,17 @@
     "family": "logic",
     "cell_dir": "results/matched_v2/synth/cells/pr16_P64_logic",
     "cells": {
-      "FDRE": 8048,
+      "FDRE": 10286,
       "CARRY4": 3,
       "IBUF": 3,
       "OBUF": 8,
       "INV": 10,
-      "LUT2": 91,
-      "LUT3": 97,
-      "LUT4": 874,
-      "LUT5": 453,
-      "LUT6": 3276,
-      "MUXF7": 331,
-      "MUXF8": 108,
+      "LUT2": 2517,
+      "LUT3": 169,
+      "LUT4": 1029,
+      "LUT5": 869,
+      "LUT6": 2952,
+      "MUXF7": 21,
       "BUFG": 1
     },
     "rollup": {
@@ -1263,48 +1465,51 @@
       "ramb_total": 0,
       "distributed_ram": 0,
       "LUT6_2": 0,
-      "LUT6": 3276,
-      "lut_related": 5233
+      "LUT6": 2952,
+      "lut_related": 7560
     },
-    "label": "measured_eda",
+    "dynamic_ready_rollup": {
+      "RAMB18E1": 0,
+      "RAMB36E1": 0,
+      "ramb_total": 0,
+      "distributed_ram": 0,
+      "LUT6_2": 0,
+      "LUT6": 2952,
+      "lut_related": 7560
+    },
     "lut_breakdown": {
       "coefficient_storage": {
         "lut6_explicit_planes": 0,
         "lut6_2_explicit_planes": 0,
         "named_init_leaves": 0,
         "expected_init_leaves": null,
-        "leaf_mismatch": false,
         "ramb18": 0,
         "ramb36": 0,
         "distributed_ram": 0,
-        "source": "synth.v_parse"
+        "leaf_mismatch": false
       },
       "datapath": {
-        "lut6": 3102,
-        "lut6_2": 0,
-        "lut6_unattributed": 174
+        "lut6": 2952,
+        "lut6_2": 0
       },
       "totals": {
-        "lut6": 3276,
+        "lut6": 2952,
         "lut6_2": 0
       },
       "per_module": {
         "matched_weight_unit_p": {
-          "LUT6": 3038,
-          "LUT6_2": 0
+          "LUT6": 2714
         },
         "ternary_mac_p": {
-          "LUT6": 64,
-          "LUT6_2": 0
+          "LUT6": 64
         },
-        "weight_logic_inferred_rom_lut6": {
-          "LUT6": 0
+        "matched_v2_logic_P64": {
+          "LUT6": 174
         }
       },
-      "topology_fingerprint": {
-        "logic_inferred_lut6": 0
-      },
-      "netlist_source": "synth.v"
-    }
+      "topology_fingerprint": {},
+      "netlist_source": "netlist.json"
+    },
+    "label": "measured_eda"
   }
 ]

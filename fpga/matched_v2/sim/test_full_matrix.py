@@ -57,17 +57,22 @@ class TestFullMatrix(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.results_path.write_text(json.dumps(cls.rows, indent=2) + "\n")
 
+    def _row_fresh(self, row: dict) -> bool:
+        lats = row.get("latency_cycles") or {}
+        lat_vals = {int(v) for v in lats.values()} if isinstance(lats, dict) else set()
+        return (
+            row.get("stall_qualification") == "pass"
+            and row.get("rtl_rsp_handshake") == "v2"
+            and row.get("continuous_req_stress") == "pass"
+            and lat_vals == {6}
+        )
+
     def _run_one(self, image: str, p: int, family: str) -> None:
         for row in self.__class__.rows:
-            if (
-                row.get("image") == image
-                and row.get("p") == p
-                and row.get("family") == family
-                and row.get("stall_qualification") == "pass"
-                and row.get("rtl_rsp_handshake") == "v2"
-                and row.get("continuous_req_stress") == "pass"
-            ):
-                return
+            if row.get("image") == image and row.get("p") == p and row.get("family") == family:
+                if self._row_fresh(row):
+                    return
+                break
         cell = _cell(image, p, family)
         ex = subprocess.run(
             [
@@ -155,16 +160,21 @@ class TestFullMatrix(unittest.TestCase):
             msg=f"unequal latency across probe words: {lats}",
         )
 
-        if family in ("lutram", "bram"):
-            for seed in STRESS_SEEDS:
-                st = run_continuous_stress(image=image, p=p, family=family, seed=seed)
-                self.assertTrue(
-                    st.passed,
-                    msg=(
-                        f"continuous_req_stress seed={seed} "
-                        f"errors={st.errors} lost={st.lost_rsp_pulse}"
-                    ),
-                )
+        for seed in STRESS_SEEDS:
+            st = run_continuous_stress(image=image, p=p, family=family, seed=seed)
+            self.assertTrue(
+                st.passed,
+                msg=(
+                    f"continuous_req_stress seed={seed} "
+                    f"errors={st.errors} lost={st.lost_rsp_pulse}"
+                ),
+            )
+
+        self.assertEqual(
+            latency_set,
+            {6},
+            msg=f"expected latency 6 cycles, got {lats}",
+        )
 
         for i, row in enumerate(self.__class__.rows):
             if row.get("image") == image and row.get("p") == p and row.get("family") == family:
@@ -174,7 +184,7 @@ class TestFullMatrix(unittest.TestCase):
                     "scoreboard_exhaustive": "pass",
                     "stall_qualification": "pass",
                     "rtl_rsp_handshake": "v2",
-                    "continuous_req_stress": "pass" if family in ("lutram", "bram") else "open_init",
+                    "continuous_req_stress": "pass",
                     "latency_cycles": lats,
                     "label": "simulated",
                 }
@@ -188,7 +198,7 @@ class TestFullMatrix(unittest.TestCase):
                 "scoreboard_exhaustive": "pass",
                 "stall_qualification": "pass",
                 "rtl_rsp_handshake": "v2",
-                "continuous_req_stress": "pass" if family in ("lutram", "bram") else "open_init",
+                "continuous_req_stress": "pass",
                 "latency_cycles": lats,
                 "label": "simulated",
             }

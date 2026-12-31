@@ -134,6 +134,15 @@ def emit_one_cell(
         n_trits=layout.n_trits,
     )
     (out_dir / f"top_{family}_P{p}.sv").write_text(top_sv)
+    dyn_sv = emit_ooc_top_sv(
+        family=family,
+        p=p,
+        depth_words=layout.depth_words,
+        addr_w=layout.addr_w,
+        n_trits=layout.n_trits,
+        dynamic_rsp_ready=True,
+    )
+    (out_dir / f"top_{family}_P{p}_dynready.sv").write_text(dyn_sv)
 
     manifest = build_manifest(
         family=family,
@@ -143,6 +152,7 @@ def emit_one_cell(
         verilator_defs=verilator_defines(family),
         synth_defs=synth_defines(family),
     )
+    manifest["generated"].append(str(out_dir / f"top_{family}_P{p}_dynready.sv"))
     manifest_path = out_dir / "synthesis_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 

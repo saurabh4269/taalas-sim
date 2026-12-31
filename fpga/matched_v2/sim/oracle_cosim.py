@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
 from eval.matched_v2.oracle.accumulate import SIGNED_A8_PROBE, contribution_op  # noqa: E402
 from eval.matched_v2.oracle.checkpoint import load_pr16_b1_q, load_t16_b0_q  # noqa: E402
 from eval.matched_v2.oracle.codec import trits_from_word  # noqa: E402
-from eval.matched_v2.oracle.scoreboard import DutResponse, Scoreboard  # noqa: E402
+from eval.matched_v2.oracle.scoreboard import DutResponse, Mismatch, Scoreboard  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
 
 
@@ -156,9 +156,11 @@ def _beat(proc: subprocess.Popen[str], rsp_ready: int) -> tuple[int, list[str] |
     return int(line[1]), rsp_parts
 
 
-def _observe_rsp_parts(sb: Scoreboard, parts: list[str], p: int) -> None:
+def _observe_rsp_parts(
+    sb: Scoreboard, parts: list[str], p: int, *, activation: tuple[int, ...] | None = None
+) -> None:
     trit_word = int(parts[5], 16) & ((1 << (2 * p)) - 1)
-    act = sb.expected_activation or (SIGNED_A8_PROBE[0],)
+    act = activation or sb.expected_activation or (SIGNED_A8_PROBE[0],)
     sb.observe_response(
         DutResponse(
             tag=int(parts[2]),
@@ -168,6 +170,22 @@ def _observe_rsp_parts(sb: Scoreboard, parts: list[str], p: int) -> None:
             fatal=bool(int(parts[4])),
         )
     )
+
+
+def _retire_accepted_response(
+    sb: Scoreboard,
+    accepted_fifo: list[tuple],
+    parts: list[str],
+    p: int,
+) -> None:
+    if not accepted_fifo:
+        sb.mismatches.append(
+            Mismatch("ordering", "response without prior accept", int(parts[2]))
+        )
+        return
+    tx, act = accepted_fifo.pop(0)
+    sb.accept_request(tx, act)
+    _observe_rsp_parts(sb, parts, p, activation=act)
 
 
 def run_stall_qualification(
@@ -204,6 +222,7 @@ def run_stall_qualification(
     sb_burst.expect_stream(sample[:burst_n])
     _setreq(proc, sample[0], SIGNED_A8_PROBE[0])
     _cmd(proc, "REQVAL 1")
+    burst_accepted: list[tuple] = []
     issued = 0
     guard = 0
     while issued < burst_n and guard < burst_n * 20:
@@ -211,19 +230,19 @@ def run_stall_qualification(
         accepted, rsp_p = _beat(proc, 1)
         if accepted:
             act = SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)]
-            sb_burst.accept_request(sample[issued], (act,))
+            burst_accepted.append((sample[issued], (act,)))
             issued += 1
             if issued < burst_n:
                 _setreq(proc, sample[issued], SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)])
         if rsp_p:
-            _observe_rsp_parts(sb_burst, rsp_p, p)
+            _retire_accepted_response(sb_burst, burst_accepted, rsp_p, p)
     _cmd(proc, "REQVAL 0")
     guard = 0
     while sb_burst.pending and guard < burst_n * 80:
         guard += 1
         _, rsp_p = _beat(proc, 1)
         if rsp_p:
-            _observe_rsp_parts(sb_burst, rsp_p, p)
+            _retire_accepted_response(sb_burst, burst_accepted, rsp_p, p)
     sb_burst.drain_complete()
     burst_mismatch_count = len(sb_burst.mismatches)
 
@@ -251,6 +270,7 @@ def run_stall_qualification(
     sb.expect_stream(sample)
     next_i = 0
     req_on = False
+    stream_accepted: list[tuple] = []
     ii_ready_beats = 0
     ii_accepts = 0
     max_cycles = len(sample) * 40 + 500
@@ -263,6 +283,7 @@ def run_stall_qualification(
             if len(peek) > 2 and int(peek[2]) != 0:
                 violations.append("rsp_valid_after_reset")
             sb.mismatches.clear()
+            stream_accepted.clear()
             sb.after_reset(response_seen=False)
             sb.expect_stream(sample[next_i:])
         if not req_on and next_i < len(sample):
@@ -277,26 +298,30 @@ def run_stall_qualification(
         if accepted and req_on and next_i < len(sample):
             act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
             act_i += 1
-            sb.accept_request(sample[next_i], (act,))
+            stream_accepted.append((sample[next_i], (act,)))
             next_i += 1
-        if rsp_p:
-            _observe_rsp_parts(sb, rsp_p, p)
-            if rr == 1:
-                ii_accepts += 1
             if next_i < len(sample):
-                _setreq(proc, sample[next_i], SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)])
+                _setreq(
+                    proc,
+                    sample[next_i],
+                    SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)],
+                )
             else:
                 _cmd(proc, "REQVAL 0")
                 req_on = False
-        if next_i >= len(sample) and not sb.pending:
+        if rsp_p:
+            _retire_accepted_response(sb, stream_accepted, rsp_p, p)
+            if rr == 1:
+                ii_accepts += 1
+        if next_i >= len(sample) and not sb.pending and not stream_accepted:
             break
     else:
         violations.append("sim_cycle_limit")
 
-    while sb.pending:
+    while sb.pending or stream_accepted:
         _, rsp_p = _beat(proc, 1)
         if rsp_p:
-            _observe_rsp_parts(sb, rsp_p, p)
+            _retire_accepted_response(sb, stream_accepted, rsp_p, p)
         else:
             violations.append("drain_stuck")
             break

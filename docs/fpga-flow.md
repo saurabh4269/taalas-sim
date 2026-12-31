@@ -224,10 +224,10 @@ Local RTL on `8095c4c`, ADR-126. **Simulated** with Verilator 5.032 and Icarus 1
 | baseline | Original T16 P8 seed 41, 128 accepted and drained per family. LUTRAM and BRAM had 0 errors, each generated reader had 119. INIT-P LAT 7. | 15.59 | 270668 |
 | control | Patched T16 P8 seed 41 with replay alone removed in a temporary copy. INIT-P, INIT-S and LOGIC each returned to 119 errors. | 4.69 | 236952 |
 | stress | Direct `continuous_req_stress.run_one`, 40 cells × SEED 41/7/99. Each binary also reran with matching `+verilator+seed+`. All 240 runs had 128 accepted, 128 drained, 0 errors and no lost pulse. | 158.85 | 302744 |
-| cosims | WP01 exhaustive legal words and LAT probes on all 40 cells passed, 6 cycles throughout. Separate T16 P8 INIT-P stall suite failed on both revisions with `PYTHONHASHSEED=0` (699 original, 269 patched scoreboard mismatches, 0 hold failures each). See L-171. | 46.59 | 291052 |
+| cosims | WP01 exhaustive legal words and LAT probes on all 40 cells passed, 6 cycles throughout. `--stall-suite` on all 40 cells after L-171 harness fix (`accepted_fifo`; scoreboard unchanged). **Simulated** wall/peak on this VM recorded on acceptance commit. | unverified | unverified |
 | extra | Local Icarus pre-edge monitor, 5,000 cycles per T16 P8 family plus LUTRAM depth 1500. All six passed full response, bubble, stall, II and reset checks. Each accepted 2,311, drained 2,295 and flushed 16 on reset. The last case included 959 illegal requests. | 2.50 | 21604 |
 | acceptance | `test_matched_acceptance.py` passed 4/4. | 33.31 | 301976 |
-| addr | `test_addr_domain.py` passed 2/3 on each revision. Word 999 contains 0x0bb5 and triggers fatal. See L-172. | 2.25 | 151080 |
+| addr | `test_addr_domain.py` **3/3** after L-172 legal packed words (no `11` trits in last-word OK case). | unverified | unverified |
 | check | Derived source check, 20/20 T16 and PR16 generated fileset pairs match after normalizing INIT literals and cell directory paths. Distinct hex payloads confirmed. | 0.15 | 34448 |
 
-The Python full-matrix runner gates continuous stress only for LUTRAM and BRAM. Invoke the stress function directly for the other families. The full runner is unqualified. Post-synthesis topology, area and timing are **unverified**. The OOC generator ties ready high, so the stall logic also needs a dynamic-ready top for implementation checks.
+`test_full_matrix.py` gates continuous stress (seeds 41/7/99) for all five families plus `stall_qualification` and latency **6**. OOC synth includes a **dynamic-ready** top (`emit_ooc.py` `rsp_ready = req_ready & ~fatal_error`; `dynamic_ready_rollup` in synth JSON). Post-P&R timing **unverified**.

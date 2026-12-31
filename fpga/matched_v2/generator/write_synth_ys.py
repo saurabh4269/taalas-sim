@@ -25,6 +25,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--top-module",
+        default=None,
+        help="Override manifest ooc_top_module (e.g. matched_v2_*_dynready)",
+    )
     args = ap.parse_args()
     man = json.loads(args.manifest.read_text())
     family = man["family"]
@@ -44,7 +49,7 @@ def main() -> int:
     inc_flags = " ".join(inc)
     files = man["rtl"] + man["generated"]
     read_files = "\n".join(f"{read_cmd} {define_flags} {inc_flags} {p}" for p in files)
-    top = man["ooc_top_module"]
+    top = args.top_module or man["ooc_top_module"]
     if family in ("init_p", "init_s"):
         abc = _abc_lut6_body()
         synth_body = f"""synth_xilinx -top {top} -family xc7 -run begin:map_luts
