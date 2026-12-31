@@ -28,3 +28,6 @@
 {"cell_id": "T16_OP_bram_P16::seed29", "terminal_status": "qualified", "published": "results/matched_v2/replication/P16/bram/s29/T16", "yosys_s": 5, "nextpnr_s": 37}
 {"cell_id": "T16_OP_bram_P64::seed1", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s1/T16", "yosys_s": 12, "nextpnr_s": 153}
 {"cell_id": "T16_OP_bram_P64::seed2", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s2/T16", "yosys_s": 12, "nextpnr_s": 142}
+{"cell_id": "T16_OP_bram_P64::seed3", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s3/T16", "yosys_s": 12, "nextpnr_s": 138}
+{"cell_id": "T16_OP_bram_P64::seed5", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s5/T16", "yosys_s": 12, "nextpnr_s": 147}
+{"cell_id": "T16_OP_bram_P64::seed11", "terminal_status": "qualified", "published": "results/matched_v2/replication/P64/bram/s11/T16", "yosys_s": 12, "nextpnr_s": 138}
