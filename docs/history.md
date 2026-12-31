@@ -701,7 +701,6 @@ Merged `origin/main` (**5db1ce0**, **#119** seed **7** receipts) into `cursor/pr
 
 Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via `fpga/cloud_nexys_toolchain_install.sh` (Nix `68a64b21…`, `taalas-ws/yosys-nix`, `xc7a200tsbg484.bin`); added **PR16** emitter (`memory.py`/`emit.py --image pr16`, partition `holdout_content`). Ran `PARALLEL_JOBS=2` sweep for implementation seed **29**; stopped before **P=64** (parallel agent owns five SELECT families at P=64). **Measured_eda:** **24/24** committed receipts `sealed/prospective_v1/seed29/p_storage_P{4,8,16,32}_*_s29_pr16_prospective_v1.json` — `logical_trits_sha256` matches frozen manifest, all `route_completed` with `wire_overuse=0`, `timing_met=true` (**nextpnr-timed**); receipt manifest `09963942b11eb87d…`; preregistered manifest pin `79187e16…`. **No scoring.** **Simulated:** `eval/test_s0_images.py`, `eval/track_c/verify_prospective_v1.py`. Box **unverified**.
 
-<<<<<<< HEAD
 ## 2026-12-31 — PR **#113** merge `main` **41811b1** (ADR-116 replay contract)
 
 Merged `origin/main` (**41811b1**, PR **#117** T32 freeze replay container gate). Union `docs/status.md`; no change to v1 **6/15** LOGIC receipts (**ADR-110**).
@@ -709,7 +708,6 @@ Merged `origin/main` (**41811b1**, PR **#117** T32 freeze replay container gate)
 ## 2026-12-31 — PR **#113** merge `main` **8cb89f0** (ADR-117 prospective_v1 score)
 
 Merged `origin/main` (**8cb89f0**, PR **#121**). Union `docs/decisions.md` (**ADR-110** + **ADR-117**); v1 receipts unchanged.
-=======
 - 2026-12-31: `fpga/cloud_nexys_full_flow.sh` invoked bash scripts (`set -o pipefail`) with `sh`, which fails under dash on Ubuntu (Azure full-chip run, flow rc=2). Now invoked with `bash`.
 ## 2026-12-30 — Track C related-work additions (Codex full review)
 
@@ -718,4 +716,3 @@ Cloud agent on `cursor/track-c-related-work-ac90`: addressed `docs/reviews/codex
 ## 2026-12-31 — Merge `main` **8cb89f0** (**#121**) into Track~C related-work **PR #123**
 
 Merged `origin/main` (prospective_v1 phase-2 scorer **#121** / ADR-117) into `cursor/track-c-related-work-ac90`; resolved `docs/status.md` conflict (union **Last updated**). Dropped duplicate `\input{sections/related_work_additions}` from `paper/track_c/main.tex` after merge (**#121** had re-added it; prose already included via `fccm_related_work.tex`). Local anon PDF **10/10** pages re-checked. **Simulated:** CI on push.
->>>>>>> origin/main
