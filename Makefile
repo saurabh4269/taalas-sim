@@ -40,6 +40,12 @@ prospective-v1-verify:
 prospective-v1-score:
 	PYTHONPATH=. python3 eval/score_prospective_v1.py
 
+geometry-reuse-v1-prereg:
+	PYTHONPATH=. python3 eval/score_geometry_reuse_v1.py --write-preregistration
+
+geometry-reuse-v1-score:
+	PYTHONPATH=. python3 eval/score_geometry_reuse_v1.py
+
 # FCCM double-blind export (local artifact only; see tools/make_anon_export.sh).
 anon-export:
 	bash tools/make_anon_export.sh

@@ -133,6 +133,7 @@ def main() -> int:
     is_subseed = cohort.name.startswith("seed") and cohort.parent.name in (
         "t32_clean_v1",
         "prospective_v1",
+        "geometry_reuse_v1",
     )
     prereg_sha: str | None = None
     if args.preregistered_manifest is not None:
