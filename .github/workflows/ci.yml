@@ -53,7 +53,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: System deps
-        run: sudo apt-get update && sudo apt-get install -y verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator yosys
       - name: Python deps
         run: |
           python3 -m venv .venv

@@ -58,4 +58,4 @@ PYTHONPATH=. python3 eval/equivalence_exact_path_v1.py
 EQUIV_EXACT_PATH_QUICK=1 EQUIV_EXACT_PATH_P=8 PYTHONPATH=. python3 -m pytest eval/test_equivalence_exact_path_v1.py -q
 ```
 
-Requires **Verilator** and **Yosys** `cells_sim.v` (for `LUT6_2` under `WEIGHT_STORAGE_YOSYS_PRIM`).
+Requires **Verilator** and **Yosys** (`/usr/share/yosys/xilinx/cells_sim.v` for `LUT6_2` under `WEIGHT_STORAGE_YOSYS_PRIM`; CI installs `yosys` apt package).
