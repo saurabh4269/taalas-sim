@@ -1,0 +1,17 @@
+{
+  "acceptance": "dev_fixture_two_directories",
+  "reproducibility_checks": [
+    {
+      "check": "private_gen_present",
+      "ok": false,
+      "detail": "missing private_gen/p_storage"
+    },
+    {
+      "check": "private_gen_present",
+      "ok": false,
+      "detail": "missing private_gen/p_storage"
+    }
+  ],
+  "run_a_status": "skipped",
+  "run_b_status": "skipped"
+}

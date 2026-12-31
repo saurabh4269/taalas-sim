@@ -1,0 +1,46 @@
+{
+  "schema_version": "matched-v2-evidence-v1",
+  "created_at_utc": "2026-12-31T17:03:37Z",
+  "series": "matched_v2_dev_fixture",
+  "cell_id": "PILOT7_OP_bram_P8::seed7",
+  "attempt_id": "failed_attempt",
+  "source_git_sha": "e0d34505ea9853bd16bb12bd456c32ce278e00d8",
+  "scientific_inputs": {
+    "series": "matched_v2_dev_fixture",
+    "cell_id": "PILOT7_OP_bram_P8::seed7",
+    "image_id": "PILOT7",
+    "storage_family": "bram",
+    "read_parallelism_p": 8,
+    "implementation_seed": 7,
+    "legacy_style": "bram",
+    "attempt_label": "dev_fixture",
+    "emit_image": "pilot7"
+  },
+  "paths": {
+    "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/acceptance/failure_retry/PILOT7_OP_bram_P8__seed7/failed_attempt",
+    "worktree_root": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/acceptance/failure_retry/PILOT7_OP_bram_P8__seed7/failed_attempt/worktree"
+  },
+  "device": {
+    "part": "xc7a200tsbg484-1",
+    "clock_ns": 10.0,
+    "constraint_label": "OOC_100MHz"
+  },
+  "toolchain": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "yosys": null,
+    "nextpnr_xilinx": null
+  },
+  "stages": [],
+  "terminal_status": "skipped",
+  "terminal_classification": "synth_skipped_no_toolchain",
+  "integrity_checks": [
+    {
+      "check": "skip_eda",
+      "ok": true
+    }
+  ],
+  "artifact_index": {},
+  "receipt_path": null,
+  "raw_archive": null,
+  "finished_at_utc": "2026-12-31T17:03:37Z"
+}

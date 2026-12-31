@@ -1,0 +1,9 @@
+# Git worktrees created per attempt (local only).
+**/worktree/
+**/private_gen/
+**/netlist.json
+**/routed.json
+**/routed.fasm
+**/yosys.log
+**/nextpnr.log
+**/*.time
