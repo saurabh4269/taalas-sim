@@ -1,0 +1,8 @@
+# Lines matched against "relative_path::matched_line" from scan_anon_leaks.py (substring).
+# Use for committed false positives only; prefer scrubbing over allowlisting.
+tools/anon_scan_allowlist.txt::anon_scan_allowlist
+tools/scan_anon_leaks.py::github.com/
+tools/scan_anon_leaks.py::cursor.com
+tools/scan_anon_leaks.py::/home/
+tools/scrub_anon_mirror.sh::github.com
+README_ANON_EXPORT.txt::github.com
