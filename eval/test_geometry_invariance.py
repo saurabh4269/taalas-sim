@@ -29,11 +29,11 @@ def test_non_logic_invariance_seed7() -> None:
     assert nl["exact_coordinate_matches"] == 20
 
 
-def test_codex_non_logic_24_across_available_seeds() -> None:
+def test_codex_non_logic_28_across_available_seeds() -> None:
     doc = exhaustive_geometry_comparison()
     nl = doc["non_logic_inferred"]
-    assert nl["n"] == 24
-    assert nl["exact_coordinate_matches"] == 24
+    assert nl["n"] == 28
+    assert nl["exact_coordinate_matches"] == 28
 
 
 def test_copy_baseline_mae_matches_codex_audit() -> None:
@@ -61,7 +61,7 @@ def test_t16_calibration_widths_tuple() -> None:
 def _run() -> None:
     test_p8_init_s_seed7_identical_coordinates()
     test_non_logic_invariance_seed7()
-    test_codex_non_logic_24_across_available_seeds()
+    test_codex_non_logic_28_across_available_seeds()
     test_copy_baseline_mae_matches_codex_audit()
     test_t16_calibration_widths_tuple()
     print("eval/test_geometry_invariance.py: ok")

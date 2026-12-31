@@ -75,6 +75,7 @@ from eval.track_c.seed_replication_report import build_report, default_seed10_co
 from eval.track_c.tables import write_matched_seed_tables, write_supplemental_tables, write_tables
 from eval.track_c.logic_exclusion_sensitivity import write_logic_exclusion_bundle
 from eval.track_c.geometry_invariance import write_geometry_bundle
+from eval.track_c.geometry_seed_analysis import write_geometry_seed_bundle
 from eval.track_c.tournament import run_tournament
 from eval.functional_equivalence_coverage import write_bundle as write_func_equiv_bundle
 
@@ -235,6 +236,7 @@ def run_all(
         replication_receipts=pilot7_rep,
     )
     geometry_paths = write_geometry_bundle(out_dir)
+    geometry_seed_paths = write_geometry_seed_bundle(out_dir=out_dir)
 
     t16_loo_blind_report: dict[str, Any] | None = None
     t16_mixed_blind_report: dict[str, Any] | None = None
@@ -448,6 +450,7 @@ def run_all(
             + [_rel(seed_paths["figure"]), _rel(t2_seed_paths["figure"])],
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
             "geometry_invariance": {k: _rel(Path(v)) for k, v in geometry_paths.items()},
+            "geometry_vs_seed": {k: _rel(Path(v)) for k, v in geometry_seed_paths.items()},
         },
     }
     write_logic_exclusion_bundle(out_dir)

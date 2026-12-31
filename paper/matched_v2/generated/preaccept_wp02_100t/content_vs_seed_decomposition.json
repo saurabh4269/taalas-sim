@@ -1,0 +1,506 @@
+{
+  "schema": "matched_v2_content_vs_seed/1",
+  "series": "matched_v2_corrected_preacceptance",
+  "device": "xc7a100tcsg324",
+  "read_parallelism_p": 8,
+  "rtl_note": "WP02 commit a270789; known backpressure defect \u2014 rerun pending (not acceptance RTL).",
+  "placement_routing_identity": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
+  "placement_adjudication": {
+    "status": "resolved_agent_d_pr_141",
+    "non_logic": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
+    "logic": "content_sensitive_placement_routing",
+    "summary": "Non-LOGIC T16 vs PR16 at matched seed: BEL and PIP Jaccard 1.0 on 100T and 200T (PR #141); FASM diffs are coefficient INIT/INITP values only (512 LUT INITs; 144 BRAM INIT/INITP). LOGIC: BEL ~0.24 and PIP ~0.06 (P16 seed 7). Scope: pre-acceptance RTL `a270789`; fixed RTL shadow matrices rerun (P8 full FASM cross-seed)",
+    "dispute_resolution": "EXT2 multiset symdiff inflated because INIT tokens are suffix paths in himbaechel FASM; WP11 compared non-INIT keys only. Independent comparator: BEL Jaccard 1.0, PIP Jaccard 1.0 on 100T/200T; coefficient INIT/INITP value diffs only (512 LUT INITs; 144 BRAM INIT/INITP).",
+    "mixed_seed_copy_baseline": "Copy T16 seed-7 vs PR16 seeds 13/29 remains a mixed-seed confound for timing MAE \u2014 unchanged by placement identity."
+  },
+  "jaccard_panel": {
+    "schema": "matched_v2_jaccard_panel/1",
+    "placement_routing_identity": {
+      "non_logic": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
+      "logic": "content_sensitive_placement_routing",
+      "adjudication_pr": 141,
+      "rtl_commit": "a270789",
+      "extend_when": "fixed RTL shadow matrices rerun (P8 full FASM cross-seed)"
+    },
+    "sources": {
+      "fasm_adjudication_100t": "/agent/repos/taalas-sim/results/matched_v2/topology/fasm_adjudication_xc7a100tcsg324_P16_s7.json",
+      "fasm_adjudication_200t": "/agent/repos/taalas-sim/results/matched_v2/topology/fasm_adjudication_xc7a200tsbg484_P16_s7.json",
+      "placement_metrics": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/placement_metrics.json",
+      "historical_topology": "/agent/repos/taalas-sim/results/matched_v2/topology/historical_p16_s7_v1.json"
+    },
+    "per_family": {
+      "bram": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "coefficient_fasm_only_differences": true,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3019,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0
+        }
+      },
+      "lutram": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "coefficient_fasm_only_differences": true,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.1456,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0
+        }
+      },
+      "init_p": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "coefficient_fasm_only_differences": true,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3776,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0
+        }
+      },
+      "init_s": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "coefficient_fasm_only_differences": true,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3642,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 1.0,
+          "pip_set_jaccard": 1.0
+        }
+      },
+      "logic": {
+        "cross_image_same_seed": {
+          "bel_binding_jaccard": 0.180967,
+          "pip_set_jaccard": 0.049346,
+          "device_adjudication": "xc7a100tcsg324",
+          "read_parallelism_p": 16,
+          "implementation_seed": 7,
+          "placement_routing_identical_non_coefficient_fasm": false,
+          "coefficient_fasm_only_differences": false,
+          "evidence_label": "measured_eda fasm_adjudication_agent_d"
+        },
+        "cross_seed_same_image": {
+          "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+          "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.5734,
+          "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+        },
+        "adjudication_200t": {
+          "bel_binding_jaccard": 0.238134,
+          "pip_set_jaccard": 0.059085
+        }
+      }
+    }
+  },
+  "per_family": {
+    "bram": {
+      "coefficient_change_same_seed": [
+        {
+          "contrast": "delta_C",
+          "storage_family": "bram",
+          "implementation_seed": 7,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "bram",
+          "implementation_seed": 13,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "bram",
+          "implementation_seed": 29,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        }
+      ],
+      "seed_change_same_image": [
+        {
+          "contrast": "delta_S",
+          "image_id": "T16",
+          "storage_family": "bram",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 184.88,
+            "max_mhz": 234.14,
+            "spread_mhz": 49.26,
+            "median_mhz": 211.01,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        },
+        {
+          "contrast": "delta_S",
+          "image_id": "PR16",
+          "storage_family": "bram",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 184.88,
+            "max_mhz": 234.14,
+            "spread_mhz": 49.26,
+            "median_mhz": 211.01,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        }
+      ],
+      "interpretation": "Same-seed T16\u2192PR16: \u0394fmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). Seed sweep spread up to 49.26 MHz dominates |\u0394fmax|."
+    },
+    "init_p": {
+      "coefficient_change_same_seed": [
+        {
+          "contrast": "delta_C",
+          "storage_family": "init_p",
+          "implementation_seed": 7,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "init_p",
+          "implementation_seed": 13,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "init_p",
+          "implementation_seed": 29,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        }
+      ],
+      "seed_change_same_image": [
+        {
+          "contrast": "delta_S",
+          "image_id": "T16",
+          "storage_family": "init_p",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 172.53,
+            "max_mhz": 184.91,
+            "spread_mhz": 12.38,
+            "median_mhz": 178.44,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        },
+        {
+          "contrast": "delta_S",
+          "image_id": "PR16",
+          "storage_family": "init_p",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 172.53,
+            "max_mhz": 184.91,
+            "spread_mhz": 12.38,
+            "median_mhz": 178.44,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        }
+      ],
+      "interpretation": "Same-seed T16\u2192PR16: \u0394fmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). Seed sweep spread up to 12.38 MHz dominates |\u0394fmax|."
+    },
+    "init_s": {
+      "coefficient_change_same_seed": [
+        {
+          "contrast": "delta_C",
+          "storage_family": "init_s",
+          "implementation_seed": 7,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "init_s",
+          "implementation_seed": 13,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "init_s",
+          "implementation_seed": 29,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        }
+      ],
+      "seed_change_same_image": [
+        {
+          "contrast": "delta_S",
+          "image_id": "T16",
+          "storage_family": "init_s",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 165.62,
+            "max_mhz": 178.86,
+            "spread_mhz": 13.24,
+            "median_mhz": 174.34,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        },
+        {
+          "contrast": "delta_S",
+          "image_id": "PR16",
+          "storage_family": "init_s",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 165.62,
+            "max_mhz": 178.86,
+            "spread_mhz": 13.24,
+            "median_mhz": 174.34,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        }
+      ],
+      "interpretation": "Same-seed T16\u2192PR16: \u0394fmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). Seed sweep spread up to 13.24 MHz dominates |\u0394fmax|."
+    },
+    "logic": {
+      "coefficient_change_same_seed": [
+        {
+          "contrast": "delta_C",
+          "storage_family": "logic",
+          "implementation_seed": 7,
+          "bel_fingerprint_match": false,
+          "bel_jaccard_proxy": null,
+          "routed_fmax_equal": false,
+          "delta_routed_fmax_mhz": -4.33,
+          "slice_lutx_equal": false,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "logic",
+          "implementation_seed": 13,
+          "bel_fingerprint_match": false,
+          "bel_jaccard_proxy": null,
+          "routed_fmax_equal": false,
+          "delta_routed_fmax_mhz": 8.02,
+          "slice_lutx_equal": false,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "logic",
+          "implementation_seed": 29,
+          "bel_fingerprint_match": false,
+          "bel_jaccard_proxy": null,
+          "routed_fmax_equal": false,
+          "delta_routed_fmax_mhz": 4.45,
+          "slice_lutx_equal": false,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        }
+      ],
+      "seed_change_same_image": [
+        {
+          "contrast": "delta_S",
+          "image_id": "T16",
+          "storage_family": "logic",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 178.57,
+            "max_mhz": 181.55,
+            "spread_mhz": 2.98,
+            "median_mhz": 179.95,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        },
+        {
+          "contrast": "delta_S",
+          "image_id": "PR16",
+          "storage_family": "logic",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 175.62,
+            "max_mhz": 189.57,
+            "spread_mhz": 13.95,
+            "median_mhz": 183.02,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        }
+      ],
+      "interpretation": "Same-seed T16\u2194PR16 LOGIC: non-zero \u0394fmax and differing placement fingerprints (content-sensitive); placement routing not claimed invariant."
+    },
+    "lutram": {
+      "coefficient_change_same_seed": [
+        {
+          "contrast": "delta_C",
+          "storage_family": "lutram",
+          "implementation_seed": 7,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "lutram",
+          "implementation_seed": 13,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        },
+        {
+          "contrast": "delta_C",
+          "storage_family": "lutram",
+          "implementation_seed": 29,
+          "bel_fingerprint_match": true,
+          "bel_jaccard_proxy": 1.0,
+          "routed_fmax_equal": true,
+          "delta_routed_fmax_mhz": 0.0,
+          "slice_lutx_equal": true,
+          "evidence_label": "nextpnr_timed measured_eda placement_fp"
+        }
+      ],
+      "seed_change_same_image": [
+        {
+          "contrast": "delta_S",
+          "image_id": "T16",
+          "storage_family": "lutram",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 138.66,
+            "max_mhz": 163.8,
+            "spread_mhz": 25.14,
+            "median_mhz": 148.54,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        },
+        {
+          "contrast": "delta_S",
+          "image_id": "PR16",
+          "storage_family": "lutram",
+          "bel_fingerprint_unique_count": 3,
+          "packed_lutx_constant": true,
+          "fmax": {
+            "n": 3,
+            "min_mhz": 138.66,
+            "max_mhz": 163.8,
+            "spread_mhz": 25.14,
+            "median_mhz": 148.54,
+            "evidence_label": "nextpnr_timed"
+          },
+          "evidence_label": "nextpnr_timed"
+        }
+      ],
+      "interpretation": "Same-seed T16\u2192PR16: \u0394fmax=0; BEL/PIP Jaccard 1.0 (PR #141 FASM adjudication, P16 s7). Seed sweep spread up to 25.14 MHz dominates |\u0394fmax|."
+    }
+  },
+  "headline_pattern": {
+    "explicit_families_timing_same_seed": "Non-LOGIC T16 vs PR16 at matched seed: BEL and PIP Jaccard 1.0 on 100T and 200T (PR #141); FASM diffs are coefficient INIT/INITP values only (512 LUT INITs; 144 BRAM INIT/INITP). LOGIC: BEL ~0.24 and PIP ~0.06 (P16 seed 7). Scope: pre-acceptance RTL `a270789`; fixed RTL shadow matrices rerun (P8 full FASM cross-seed)",
+    "seed_effect": "Across seeds 7/13/29: large fmax spread (12\u201349 MHz on 100T) while packed LUT census often constant; seed dominates |\u0394fmax| vs same-seed T16\u2194PR16 timing deltas.",
+    "logic": "LOGIC: same-seed T16\u2194PR16 shows non-zero \u0394fmax and differing placement fingerprints (content-sensitive inferred logic)."
+  }
+}

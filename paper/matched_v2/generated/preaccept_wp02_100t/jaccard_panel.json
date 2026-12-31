@@ -1,0 +1,123 @@
+{
+  "schema": "matched_v2_jaccard_panel/1",
+  "placement_routing_identity": {
+    "non_logic": "resolved_identical_placement_routing_preaccept_rtl_p16_s7",
+    "logic": "content_sensitive_placement_routing",
+    "adjudication_pr": 141,
+    "rtl_commit": "a270789",
+    "extend_when": "fixed RTL shadow matrices rerun (P8 full FASM cross-seed)"
+  },
+  "sources": {
+    "fasm_adjudication_100t": "/agent/repos/taalas-sim/results/matched_v2/topology/fasm_adjudication_xc7a100tcsg324_P16_s7.json",
+    "fasm_adjudication_200t": "/agent/repos/taalas-sim/results/matched_v2/topology/fasm_adjudication_xc7a200tsbg484_P16_s7.json",
+    "placement_metrics": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/placement_metrics.json",
+    "historical_topology": "/agent/repos/taalas-sim/results/matched_v2/topology/historical_p16_s7_v1.json"
+  },
+  "per_family": {
+    "bram": {
+      "cross_image_same_seed": {
+        "bel_binding_jaccard": 1.0,
+        "pip_set_jaccard": 1.0,
+        "device_adjudication": "xc7a100tcsg324",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "placement_routing_identical_non_coefficient_fasm": true,
+        "coefficient_fasm_only_differences": true,
+        "evidence_label": "measured_eda fasm_adjudication_agent_d"
+      },
+      "cross_seed_same_image": {
+        "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+        "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3019,
+        "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+      },
+      "adjudication_200t": {
+        "bel_binding_jaccard": 1.0,
+        "pip_set_jaccard": 1.0
+      }
+    },
+    "lutram": {
+      "cross_image_same_seed": {
+        "bel_binding_jaccard": 1.0,
+        "pip_set_jaccard": 1.0,
+        "device_adjudication": "xc7a100tcsg324",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "placement_routing_identical_non_coefficient_fasm": true,
+        "coefficient_fasm_only_differences": true,
+        "evidence_label": "measured_eda fasm_adjudication_agent_d"
+      },
+      "cross_seed_same_image": {
+        "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+        "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.1456,
+        "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+      },
+      "adjudication_200t": {
+        "bel_binding_jaccard": 1.0,
+        "pip_set_jaccard": 1.0
+      }
+    },
+    "init_p": {
+      "cross_image_same_seed": {
+        "bel_binding_jaccard": 1.0,
+        "pip_set_jaccard": 1.0,
+        "device_adjudication": "xc7a100tcsg324",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "placement_routing_identical_non_coefficient_fasm": true,
+        "coefficient_fasm_only_differences": true,
+        "evidence_label": "measured_eda fasm_adjudication_agent_d"
+      },
+      "cross_seed_same_image": {
+        "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+        "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3776,
+        "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+      },
+      "adjudication_200t": {
+        "bel_binding_jaccard": 1.0,
+        "pip_set_jaccard": 1.0
+      }
+    },
+    "init_s": {
+      "cross_image_same_seed": {
+        "bel_binding_jaccard": 1.0,
+        "pip_set_jaccard": 1.0,
+        "device_adjudication": "xc7a100tcsg324",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "placement_routing_identical_non_coefficient_fasm": true,
+        "coefficient_fasm_only_differences": true,
+        "evidence_label": "measured_eda fasm_adjudication_agent_d"
+      },
+      "cross_seed_same_image": {
+        "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+        "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.3642,
+        "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+      },
+      "adjudication_200t": {
+        "bel_binding_jaccard": 1.0,
+        "pip_set_jaccard": 1.0
+      }
+    },
+    "logic": {
+      "cross_image_same_seed": {
+        "bel_binding_jaccard": 0.180967,
+        "pip_set_jaccard": 0.049346,
+        "device_adjudication": "xc7a100tcsg324",
+        "read_parallelism_p": 16,
+        "implementation_seed": 7,
+        "placement_routing_identical_non_coefficient_fasm": false,
+        "coefficient_fasm_only_differences": false,
+        "evidence_label": "measured_eda fasm_adjudication_agent_d"
+      },
+      "cross_seed_same_image": {
+        "bel_fingerprint_min_pairwise_jaccard_p8": 0.0,
+        "pip_or_lut_occupancy_jaccard_min_pr16_p16_200t": 0.5734,
+        "evidence_label": "cross_seed_bel: wp02_preaccept bel_fp P8 100T; cross_seed_pip_proxy: historical PR16 P16 LUT-half occupancy (pending fixed-RTL FASM shadow)"
+      },
+      "adjudication_200t": {
+        "bel_binding_jaccard": 0.238134,
+        "pip_set_jaccard": 0.059085
+      }
+    }
+  }
+}
