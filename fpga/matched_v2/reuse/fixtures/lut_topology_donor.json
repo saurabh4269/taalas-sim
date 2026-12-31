@@ -1,0 +1,22 @@
+{
+  "modules": {
+    "top": {
+      "cells": {
+        "u_p0_g0": {
+          "type": "LUT6_2",
+          "parameters": {
+            "INIT": "64'hffff0000ffff0000"
+          },
+          "connections": {
+            "I0": [2],
+            "I1": [4],
+            "O": [10]
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "SLICE_X9Y9/Z6LUT"
+          }
+        }
+      }
+    }
+  }
+}

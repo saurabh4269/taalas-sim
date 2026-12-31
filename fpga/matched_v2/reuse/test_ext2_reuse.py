@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Unit tests for EXT2 INIT patching (no EDA required)."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from fpga.matched_v2.reuse.content_patch import patch_routed_json
+from fpga.matched_v2.reuse.eligibility import eligibility_for_family
+from fpga.matched_v2.reuse.fasm_patch import patch_fasm_lines
+from fpga.matched_v2.reuse.structural import structural_fingerprint
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def _load(name: str) -> dict:
+    return json.loads((FIXTURES / name).read_text())
+
+
+class Ext2ReuseTests(unittest.TestCase):
+    def test_structural_match_ignores_init(self) -> None:
+        a = _load("lut_pair_source.json")
+        b = _load("lut_pair_donor.json")
+        self.assertEqual(structural_fingerprint(a), structural_fingerprint(b))
+
+    def test_init_patch_updates_content_only(self) -> None:
+        src = _load("lut_pair_source.json")
+        don = _load("lut_pair_donor.json")
+        patched, rep = patch_routed_json(src, don, family="init_p")
+        self.assertEqual(rep["patched_cells"], 1)
+        init_a = src["modules"]["top"]["cells"]["u_p0_g0"]["parameters"]["INIT"]
+        init_b = don["modules"]["top"]["cells"]["u_p0_g0"]["parameters"]["INIT"]
+        init_p = patched["modules"]["top"]["cells"]["u_p0_g0"]["parameters"]["INIT"]
+        self.assertNotEqual(init_a, init_b)
+        self.assertEqual(init_p, init_b)
+        self.assertEqual(structural_fingerprint(src), structural_fingerprint(patched))
+
+    def test_logic_family_not_eligible(self) -> None:
+        elig = eligibility_for_family("logic")
+        self.assertFalse(elig.eligible_for_init_patch())
+
+    def test_topology_mismatch_rejects_patch(self) -> None:
+        src = _load("lut_pair_source.json")
+        don = _load("lut_topology_donor.json")
+        with self.assertRaises(ValueError):
+            patch_routed_json(src, don, family="init_p")
+
+    def test_fasm_line_patch(self) -> None:
+        lines = [
+            "SLICE_X0Y0.SLICEL.SLICE_LUTA CELLTYPE=LUT6 INIT[63:0]=64'h0000000000000001",
+        ]
+        site_map = {
+            "SLICE_X0Y0.SLICEL.SLICE_LUTA": {"INIT[63:0]": "64'h00000000000000ff"},
+        }
+        out, n = patch_fasm_lines(lines, site_map)
+        self.assertGreaterEqual(n, 1)
+        self.assertIn("000000ff", out[0].lower())
+
+
+if __name__ == "__main__":
+    unittest.main()

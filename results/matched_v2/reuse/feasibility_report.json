@@ -1,0 +1,188 @@
+{
+  "families": {
+    "bram": {
+      "cells": [
+        {
+          "cell_id": "T16_linear_bram_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "T16",
+          "implementation_attempt": "t16_clean_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "bram",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "bram"
+        },
+        {
+          "cell_id": "PR16_linear_bram_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "PR16",
+          "implementation_attempt": "pr16_prospective_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "bram",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "bram"
+        }
+      ],
+      "comparison": {
+        "label": "unverified",
+        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families bram",
+        "status": "pending_artifacts"
+      }
+    },
+    "init_p": {
+      "cells": [
+        {
+          "cell_id": "T16_linear_init_p_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "T16",
+          "implementation_attempt": "t16_clean_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "init_p",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "init_p"
+        },
+        {
+          "cell_id": "PR16_linear_init_p_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "PR16",
+          "implementation_attempt": "pr16_prospective_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "init_p",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "init_p"
+        }
+      ],
+      "comparison": {
+        "label": "unverified",
+        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families init_p",
+        "status": "pending_artifacts"
+      }
+    },
+    "init_s": {
+      "cells": [
+        {
+          "cell_id": "T16_linear_init_s_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "T16",
+          "implementation_attempt": "t16_clean_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "init_s",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "init_s"
+        },
+        {
+          "cell_id": "PR16_linear_init_s_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "PR16",
+          "implementation_attempt": "pr16_prospective_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "init_s",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "init_s"
+        }
+      ],
+      "comparison": {
+        "label": "unverified",
+        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families init_s",
+        "status": "pending_artifacts"
+      }
+    },
+    "logic": {
+      "cells": [
+        {
+          "cell_id": "T16_linear_logic_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "T16",
+          "implementation_attempt": "t16_clean_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "logic_inferred",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "logic"
+        },
+        {
+          "cell_id": "PR16_linear_logic_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "PR16",
+          "implementation_attempt": "pr16_prospective_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "logic_inferred",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "logic"
+        }
+      ],
+      "comparison": {
+        "label": "unverified",
+        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families logic",
+        "status": "pending_artifacts"
+      }
+    },
+    "lutram": {
+      "cells": [
+        {
+          "cell_id": "T16_linear_lutram_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "T16",
+          "implementation_attempt": "t16_clean_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "dist",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "lutram"
+        },
+        {
+          "cell_id": "PR16_linear_lutram_P8::seed7",
+          "coefficient_layout": "historical_linear",
+          "image_id": "PR16",
+          "implementation_attempt": "pr16_prospective_v1",
+          "implementation_seed": 7,
+          "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+          "legacy_style": "dist",
+          "read_parallelism_p": 8,
+          "series": "ext2_historical_linear",
+          "storage_family": "lutram"
+        }
+      ],
+      "comparison": {
+        "label": "unverified",
+        "repro": "python3 -m fpga.matched_v2.reuse.run_feasibility --run-eda --families lutram",
+        "status": "pending_artifacts"
+      }
+    }
+  },
+  "notes": [
+    "Historical linear coefficient layout; not corrected WP02 OP schedule.",
+    "Never claim board measurements from this report."
+  ],
+  "schema": "matched_v2_ext2_feasibility_v1",
+  "toolchain": {
+    "nextpnr-xilinx": {
+      "available": false,
+      "path": null
+    },
+    "openxc7_env": {
+      "available": false,
+      "path": "/agent/repos/taalas-sim/env/openxc7.sh"
+    },
+    "yosys": {
+      "available": false,
+      "path": null
+    }
+  }
+}
