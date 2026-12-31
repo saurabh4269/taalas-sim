@@ -11,6 +11,7 @@ from pathlib import Path
 from fpga.matched_v2.reuse.content_patch import patch_routed_json
 from fpga.matched_v2.reuse.eligibility import eligibility_for_family
 from fpga.matched_v2.reuse.fasm_patch import patch_fasm_lines
+from fpga.matched_v2.reuse.patched_hardware import read_op_words_init_p
 from fpga.matched_v2.reuse.structural import structural_fingerprint
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -47,6 +48,32 @@ class Ext2ReuseTests(unittest.TestCase):
         don = _load("lut_topology_donor.json")
         with self.assertRaises(ValueError):
             patch_routed_json(src, don, family="init_p")
+
+    def test_patched_hardware_lut6_split_init(self) -> None:
+        doc = {
+            "modules": {
+                "top": {
+                    "cells": {
+                        "u_unit.u_p0_g0$LUT6": {
+                            "type": "SLICE_LUTX",
+                            "parameters": {"INIT": "0" * 32},
+                        },
+                        "u_unit.u_p0_g0$LUT5": {
+                            "type": "SLICE_LUTX",
+                            "parameters": {"INIT": "1" * 32},
+                        },
+                    }
+                }
+            }
+        }
+        lo = int("0" * 32, 2)
+        hi = int("1" * 32, 2)
+        merged = (lo << 32) | hi
+        words = read_op_words_init_p(doc, p=1, depth_words=1)
+        self.assertEqual(len(words), 1)
+        from fpga.init_decode import decode_lut_init
+
+        self.assertEqual(words[0] & 3, decode_lut_init(merged)[0] & 3)
 
     def test_fasm_line_patch(self) -> None:
         lines = [

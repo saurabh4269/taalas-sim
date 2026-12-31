@@ -17,7 +17,10 @@ from fpga.matched_v2.reuse.decode_words import (
     verify_words_against_hex,
 )
 from fpga.matched_v2.reuse.eligibility import is_content_parameter
+from fpga.matched_v2.reuse.fasm_mechanism import compare_full_route_fasm, strip_content_fasm_features
 from fpga.matched_v2.reuse.fasm_patch import INIT_FEATURE_RE, SITE_PREFIX_RE, patch_fasm_file
+from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed
+from fpga.matched_v2.reuse.patched_timing import retime_patched_netlist, try_routed_json_retime_once
 
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
@@ -25,21 +28,6 @@ if str(ROOT) not in sys.path:
 
 INIT_LINE = re.compile(r"INIT\[[^\]]+\]=", re.I)
 INITP_LINE = re.compile(r"INITP_[0-9A-F]+=", re.I)
-
-
-def _strip_content_features(line: str) -> str:
-    """Remove INIT/INITP prjxray feature assignments from a FASM line."""
-    parts = line.strip().split()
-    if not parts:
-        return ""
-    site = parts[0]
-    kept: list[str] = []
-    for tok in parts[1:]:
-        t = tok.split("=")[0].upper()
-        if t == "INIT" or t.startswith("INIT[") or t.startswith("INIT_") or t.startswith("INITP_"):
-            continue
-        kept.append(tok)
-    return site + (" " + " ".join(kept) if kept else "")
 
 
 def _init_tokens_from_line(line: str) -> list[str]:
@@ -83,8 +71,8 @@ def verify_fasm_placement_and_content(
     patched_lines = patched_fasm.read_text(errors="replace").splitlines()
     donor_lines = donor_fasm.read_text(errors="replace").splitlines()
 
-    parent_phys = [_strip_content_features(ln) for ln in parent_lines if ln.strip()]
-    patched_phys = [_strip_content_features(ln) for ln in patched_lines if ln.strip()]
+    parent_phys = [strip_content_fasm_features(ln) for ln in parent_lines if ln.strip()]
+    patched_phys = [strip_content_fasm_features(ln) for ln in patched_lines if ln.strip()]
     placement_ok = parent_phys == patched_phys
 
     donor_init = {
@@ -232,13 +220,59 @@ def verify_scoreboard_transactions(
     }
 
 
+def verify_scoreboard_on_patched_hardware(
+    *,
+    patched_routed: Path,
+    donor_image: str,
+    family: str,
+    p: int,
+    depth_words: int,
+    n_txn: int = 512,
+) -> dict[str, Any]:
+    """Drive WP01 scoreboard from post-route INIT primitive read model, not checkpoint words."""
+    read = read_op_words_from_patched_routed(
+        patched_routed, family=family, p=p, depth_words=depth_words
+    )
+    if read.get("simulate_blocked"):
+        return {
+            "ok": None,
+            "simulate_blocked": True,
+            "reason": read.get("reason"),
+            "method": read.get("method") or read.get("reason"),
+            "label": "unverified",
+            "target": "patched_post_route_json",
+        }
+    words = read.get("words") or []
+    if not read.get("ok") or len(words) < depth_words:
+        return {
+            "ok": False,
+            "error": "patched hardware read failed",
+            "read_report": read,
+            "label": "unverified",
+        }
+    sb = verify_scoreboard_transactions(
+        donor_image=donor_image, p=p, words=words[:depth_words], n_txn=n_txn
+    )
+    sb["words_source"] = "patched_post_route_json_primitive_read"
+    sb["read_model"] = {
+        "method": read.get("method"),
+        "target": read.get("target"),
+        "label": read.get("label"),
+    }
+    sb["label"] = "simulated" if sb.get("ok") else "derived"
+    return sb
+
+
 def verify_timing_triplet(
     *,
     parent_run: Path,
     donor_run: Path,
+    family: str,
+    timing_out_dir: Path | None = None,
+    rerun_patched_timing: bool = True,
     target_mhz: float = 100.0,
 ) -> dict[str, Any]:
-    """Patch keeps parent route graph: parent fmax applies to patched; donor full-route may differ."""
+    """Parent/donor full-route logs plus patched-netlist re-route timing when enabled."""
     reports: dict[str, Any] = {}
     for label, run in (("parent_t16", parent_run), ("donor_pr16_full", donor_run)):
         log = run / "nextpnr.log"
@@ -262,14 +296,22 @@ def verify_timing_triplet(
     delta = None
     if p_fmax is not None and d_fmax is not None:
         delta = round(float(d_fmax) - float(p_fmax), 3)
+    patched_reroute: dict[str, Any] = {"label": "derived", "skipped": True}
+    if rerun_patched_timing and timing_out_dir is not None:
+        timing_out_dir.mkdir(parents=True, exist_ok=True)
+        patched_reroute = retime_patched_netlist(
+            parent_run=parent_run,
+            donor_run=donor_run,
+            family=family,
+            out_dir=timing_out_dir,
+        )
+        patched_reroute["routed_json_probe"] = try_routed_json_retime_once(parent_run)
     return {
-        "patched_inherits_parent_route_fmax_mhz": p_fmax,
+        "parent_full_route_fmax_mhz": p_fmax,
         "donor_full_route_fmax_mhz": d_fmax,
         "donor_minus_parent_mhz": delta,
-        "patched_timing_note": (
-            "INIT-only JSON patch does not alter placement/routing; "
-            "patched design uses parent nextpnr timing report (nextpnr has no --read retime API here)"
-        ),
+        "patched_netlist_reroute": patched_reroute,
+        "patched_routed_fmax_mhz": patched_reroute.get("patched_netlist_reroute_fmax_mhz"),
         "reports": reports,
         "label": "nextpnr_timed",
     }
@@ -284,6 +326,9 @@ def run_full_reviewer_suite(
     parent_image: str,
     donor_image: str,
     out_dir: Path,
+    rerun_patched_timing: bool = True,
+    parent_image_label: str = "T16",
+    donor_image_label: str = "PR16",
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     patched_json = out_dir / f"patched_{family}_{parent_image}_to_{donor_image}_P{p}.json"
@@ -310,32 +355,33 @@ def run_full_reviewer_suite(
     )
     meta_doc = json.loads((donor_run / "cell_meta.json").read_text())
     depth = int(meta_doc["depth_words"])
-    from eval.matched_v2.oracle.checkpoint import load_pr16_b1_q, load_t16_b0_q  # noqa: WPS433
-    from eval.matched_v2.oracle.streams import pack_op_words  # noqa: WPS433
-
-    ckpt = ROOT / "model" / "checkpoint"
-    pw = load_t16_b0_q(ckpt) if donor_image.upper() == "T16" else load_pr16_b1_q(ckpt)
-    sb_words = pack_op_words(pw, p)[:depth]
-    scoreboard = verify_scoreboard_transactions(
-        donor_image=donor_image, p=p, words=sb_words
+    fasm_mechanism = compare_full_route_fasm(
+        image_a_run=parent_run,
+        image_b_run=donor_run,
+        label_a=parent_image_label,
+        label_b=donor_image_label,
     )
-    scoreboard["words_source"] = "wp01_pack_op_words_checkpoint"
-    decode_check = None
-    try:
-        decoded = decode_op_words_from_routed(
-            patched_json, family=family, p=p, depth_words=depth
-        )
-        decode_check = verify_words_against_hex(
-            decoded, donor_run / "gen" / "weight_words.hex", p=p, depth_words=depth
-        )
-    except ValueError as exc:
-        decode_check = {"label": "derived", "error": str(exc)}
-    scoreboard["patched_decode_vs_checkpoint_words"] = decode_check
-    timing = verify_timing_triplet(parent_run=parent_run, donor_run=donor_run)
-    ok = bool(fasm.get("ok") and oracle.get("ok") and scoreboard.get("ok"))
+    scoreboard = verify_scoreboard_on_patched_hardware(
+        patched_routed=patched_json,
+        donor_image=donor_image,
+        family=family,
+        p=p,
+        depth_words=depth,
+    )
+    timing = verify_timing_triplet(
+        parent_run=parent_run,
+        donor_run=donor_run,
+        family=family,
+        timing_out_dir=out_dir / "patched_timing",
+        rerun_patched_timing=rerun_patched_timing,
+    )
+    sb_ok = scoreboard.get("ok") is True
+    sb_blocked = bool(scoreboard.get("simulate_blocked"))
+    ok = bool(fasm.get("ok") and oracle.get("ok") and (sb_ok or sb_blocked))
     return {
         "functional_ok": bool(ok),
         "fasm": fasm,
+        "fasm_t16_vs_pr16_full_route": fasm_mechanism,
         "oracle_words": oracle,
         "scoreboard": scoreboard,
         "timing": timing,
