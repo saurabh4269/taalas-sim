@@ -2,7 +2,11 @@
 # Run inside an anonymised export tree (or pass DEST as argv[1]).
 set -euo pipefail
 
-DEST="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_REPO_ROOT="$(cd "$_SCRIPT_DIR/.." && pwd)"
+DEST="${1:-$_REPO_ROOT}"
+ORIGINAL="${ANON_ORIGINAL_ROOT:-$_REPO_ROOT}"
+
 cd "$DEST"
 
 export PYTHONPATH="${DEST}"
@@ -25,8 +29,6 @@ if [[ -z "$PY" ]]; then
     exit 1
   fi
 fi
-
-ORIGINAL="${ANON_ORIGINAL_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 
 echo "=== strict export identity scan ==="
 "$PY" "${ORIGINAL}/tools/scan_anon_export_strict.py" "$DEST"

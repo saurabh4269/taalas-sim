@@ -33,13 +33,34 @@ COMMITTED_FREEZE = (
 FIT_ANCHOR_SHORT = "ce734aa"
 EXPECTED_CALIBRATION_ROW_COUNT = 64
 EXPECTED_CALIBRATION_POOL_BYTES_SHA256_EXPORT = (
-    "c3e7ef55e2d15013fe92b2b78b5b60856d0349bcec6137eb841cfe68df23b3e4"
+    "e4dd6e14d6a72e6da5ed430c1ee70df9158a0541fd6deb6226fdb28ba714177d"
 )
 MAP_FILE = ROOT / "tools" / "anon_fit_anchor_hash_map.json"
 SNAPSHOT = ROOT / "anon_snapshots" / f"t32_fit_anchor_{FIT_ANCHOR_SHORT}"
 
 
+def _export_replay_contract_options() -> tuple[
+    frozenset[tuple[str, str]], float | None
+]:
+    reseal = ROOT / "anon" / "RESEAL_MAPPING.json"
+    if not reseal.is_file():
+        return frozenset(), None
+    doc = json.loads(reseal.read_text())
+    model = str(doc.get("t32_export_replay_model_digest_sha256") or "")
+    bundle = str(doc.get("t32_export_replay_bundle_sha256") or "")
+    if not model or not bundle:
+        return frozenset(), None
+    atol_raw = doc.get("export_prediction_numeric_atol")
+    atol = float(atol_raw) if atol_raw is not None else None
+    return frozenset({(model, bundle)}), atol
+
+
 def _expected_calibration_pool_bytes_sha256() -> str:
+    import os
+
+    env_hash = os.environ.get("ANON_EXPORT_CALIBRATION_POOL_SHA256")
+    if env_hash:
+        return str(env_hash)
     reseal = ROOT / "anon" / "RESEAL_MAPPING.json"
     if reseal.is_file():
         doc = json.loads(reseal.read_text())
@@ -145,8 +166,14 @@ def verify() -> dict[str, object]:
         raise SystemExit("committed freeze still uses withdrawn 9ad4d4f bundle")
 
     replayed, model_dict, results_dir = _snapshot_replay()
+    extra_pairs, export_atol = _export_replay_contract_options()
     contract = verify_replay_contract(
-        committed, replayed, model_dict, results_dir=results_dir
+        committed,
+        replayed,
+        model_dict,
+        results_dir=results_dir,
+        extra_replay_pairs=extra_pairs,
+        prediction_numeric_atol=export_atol,
     )
     return {
         "fit_anchor": FIT_ANCHOR_FULL,

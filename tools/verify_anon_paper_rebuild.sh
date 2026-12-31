@@ -2,7 +2,10 @@
 # Rebuild anonymised Track C PDF from an exported tree only (fail-closed on missing deps).
 set -euo pipefail
 
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_REPO_ROOT="$(cd "$_SCRIPT_DIR/.." && pwd)"
 DEST="${1:?usage: verify_anon_paper_rebuild.sh EXPORT_ROOT}"
+ORIGINAL="${ANON_ORIGINAL_ROOT:-$_REPO_ROOT}"
 
 cd "$DEST"
 export PYTHONPATH="${DEST}"
@@ -48,7 +51,6 @@ echo "=== make -C paper/track_c anon ==="
 make -C paper/track_c anon
 
 echo "=== re-scrub + re-seal after pipeline (host paths in generated/) ==="
-ORIGINAL="${ANON_ORIGINAL_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 ANON_SKIP_LEAK_SCAN=1 bash tools/scrub_anon_mirror.sh "$DEST"
 python3 "${ORIGINAL}/tools/anon_reseal_hash_pinned.py" "$DEST"
 python3 "${ORIGINAL}/tools/scan_anon_export_strict.py" "$DEST"

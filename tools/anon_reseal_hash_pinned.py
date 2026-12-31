@@ -207,6 +207,26 @@ def reseal_export(export_root: Path) -> dict[str, object]:
             _, pool_hash_export = pool_bytes_sha256(snap, pythonpath=export_root)
             break
 
+    t32_pins: dict[str, object] = {}
+    if snap_glob and pool_hash_export:
+        import subprocess
+
+        pins_script = ROOT / "tools" / "compute_export_t32_replay_pins.py"
+        try:
+            env = {
+                **dict(__import__("os").environ),
+                "ANON_EXPORT_CALIBRATION_POOL_SHA256": pool_hash_export,
+            }
+            out = subprocess.check_output(
+                [sys.executable, str(pins_script), str(export_root)],
+                text=True,
+                env=env,
+            )
+            t32_pins = json.loads(out)
+        except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+            print(f"warning: export T32 replay pins unavailable: {exc}", file=sys.stderr)
+            t32_pins = {}
+
     mapping = {
         "schema_version": "anon-reseal-mapping-v1",
         "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -219,6 +239,7 @@ def reseal_export(export_root: Path) -> dict[str, object]:
             "c3e7ef55e2d15013fe92b2b78b5b60856d0349bcec6137eb841cfe68df23b3e4"
         ),
         "calibration_pool_bytes_sha256_export": pool_hash_export,
+        **t32_pins,
         "files_resealed": changed_count,
         "files": file_entries,
     }

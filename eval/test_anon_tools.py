@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -183,6 +184,16 @@ def test_scrub_leaves_pdf_check_script_valid_bash() -> None:
         copied = dest / "tools" / "check_track_c_anon_pdf.sh"
         assert copied.read_text() == gate.read_text()
         subprocess.check_call(["bash", "-n", str(copied)])
+
+
+def test_verify_export_repro_resolves_repo_before_cd_dest() -> None:
+    """CI passes DEST outside checkout; script must not resolve ORIGINAL after cd DEST."""
+    repro = ROOT / "tools" / "verify_anon_export_repro.sh"
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "export"
+        subprocess.check_call([str(MAKE_EXPORT), str(dest)], cwd=ROOT)
+        env = {**os.environ, "ANON_REPRO_PYTHON": sys.executable}
+        subprocess.check_call(["bash", str(repro), str(dest)], cwd=ROOT, env=env)
 
 
 def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:
