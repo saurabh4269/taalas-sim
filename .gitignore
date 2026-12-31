@@ -31,3 +31,12 @@ receipts/**
 !receipts/.keep
 results/archive_manifest.json
 .eda-workspace/
+
+vivado*.log
+vivado*.jou
+clockInfo.txt
+logs/vivado_crosscheck/
+logs/vivado_matched_v2_p8/
+results/matched_v2/vivado/pre_acceptance_p8/gen/
+runs/matched_v2_vivado/
+runs/vivado_crosscheck/

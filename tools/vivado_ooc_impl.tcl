@@ -53,7 +53,7 @@ vivado_assert_part $M_PART
 
 set synth_dir [file join $run_root synth]
 file mkdir $synth_dir
-launch_runs synth_1 -jobs 4
+launch_runs synth_1 -jobs 2
 wait_on_run synth_1
 if {![vivado_run_success synth_1]} {
   puts "ERROR: synth_1 failed"

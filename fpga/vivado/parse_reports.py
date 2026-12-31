@@ -59,16 +59,27 @@ def parse_timing_fmax_mhz(path: Path, *, default_period_ns: float = 10.0) -> dic
     period_ns = default_period_ns
     wns_ns: float | None = None
     for line in text.splitlines():
-        if "u_unit.clk" in line or "clk" in line.lower():
+        # Post-route summary table row: clk  WNS  TNS  ...
+        if re.match(r"^clk\s+-?\d", line):
+            parts = line.split()
+            try:
+                wns_ns = float(parts[1])
+                break
+            except (IndexError, ValueError):
+                continue
+    for line in text.splitlines():
+        if "u_unit.clk" in line:
             parts = line.split()
             nums = [p for p in parts if re.match(r"^-?\d+\.?\d*$", p)]
-            if len(nums) >= 2:
+            if len(nums) >= 1:
                 try:
                     period_ns = float(nums[0])
-                    wns_ns = float(nums[1])
                     break
                 except ValueError:
                     continue
+    m_period = re.search(r"period=([\d.]+)ns", text)
+    if m_period:
+        period_ns = float(m_period.group(1))
     if wns_ns is None:
         m = re.search(r"WNS\(ns\)\s+(-?\d+\.?\d*)", text)
         if m:

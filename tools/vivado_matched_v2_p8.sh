@@ -42,8 +42,8 @@ for image in "${IMAGES[@]}"; do
         --source-commit "$WP02_SOURCE_COMMIT"
     fi
     log=$RUN_LOG/${image}_P8_${family}.log
-    if find "$ROOT/runs/matched_v2_vivado" -maxdepth 1 -type d -name "${image}_P8_${family}_*" -print -quit 2>/dev/null | grep -q .; then
-      echo "skip vivado (existing run dir) $image P8 $family"
+    if find "$ROOT/runs/matched_v2_vivado" -maxdepth 1 -type d -name "${image}_P8_${family}_*" -exec test -f '{}/reports/util.rpt' \; -print -quit 2>/dev/null | grep -q .; then
+      echo "skip vivado (util.rpt present) $image P8 $family"
       continue
     fi
     echo "=== vivado $image P8 $family ==="

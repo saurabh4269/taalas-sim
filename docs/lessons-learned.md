@@ -4,6 +4,10 @@ Format: symptom, cause, fix. Add new items at the bottom.
 
 | ID | Symptom | Cause | Fix |
 |---|---|---|---|
+| L-165 | Vivado legacy `p_storage` BRAM OOC reports **3 LUT / 0 RAMB36** while nextpnr shows **2049 LUTX / 1 RAMB36** | OOC probe + opt_design can strip unobserved storage; util not comparable to nextpnr census without matching hierarchy/keep | Historical cross-check **in flight**; WP02 **matched_v2** cells report credible BRAM/LUT (`results/matched_v2/vivado/pre_acceptance_p8_vivado.json`) |
+| L-166 | `vivado` synthesis **Killed** on matched_v2 **LUTRAM P8** | ~15 GiB VM RAM under concurrent synth | Serialize impl jobs; lower `synth_1` parallelism; retry records failure if OOM persists |
+| L-167 | Digilent `board_part` missing on trimmed Vivado Standard | Board files not in Artix-7-only install | OOC qualification uses **part-only** `xc7a200tsbg484-1` + `p_storage_ooc.xdc` |
+| L-168 | `vivado_receipt_p8.py` `ModuleNotFoundError: fpga` | Missing `sys.path` bootstrap | Add `ROOT` to `sys.path` in `eval/matched_v2/vivado_receipt_p8.py` |
 | L-01 | PDK download failed (HTTP 500 / rate limit on the box IP) | ciel's default fossi mirror was down or the box IP was rate-limited | Pull the PDK from GitHub releases with the `gh` token already on the box (token never stored in docs). PDK at `/home/box/.ciel`. The owner approved using that login (t21u) and said routine steps need no confirmation |
 | L-02 | First `proj_ctrl` Yosys run was `Killed`; later OpenROAD jobs also hit memory limits | The box has about 15 GB RAM. The first attempt had only about 2 GB free because other jobs were running. `proj_ctrl` Yosys/OpenROAD peak near 12 GB | One job at a time, `free -g` first, then a temporary 16 GB swapfile at `/workspace/taalas-research/swapfile`. Remove it when FPGA work is done |
 | L-03 | `proj2` OOM-killed in post-GPL `repair_design` after 25 min | 40% slew/cap margins with all corners | `proj3`: 20% post-GPL margins, 30% post-GRT, fanout 10 |

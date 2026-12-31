@@ -28,7 +28,7 @@ WRONG_PART_FBG676 = "xc7a200tfbg676-1"
 
 # S0 storage_realization → emit/style key for OOC tops under fpga/gen/p_storage/.
 STORAGE_TO_EMIT_STYLE: dict[str, str] = {
-    "INIT-P": "lut",
+    "INIT-P": "init_p",
     "INIT-S": "init_s",
     "LOGIC": "logic_inferred",
     "LUTRAM": "dist",
@@ -173,7 +173,7 @@ def p_storage_ooc_sources(
     defines = ["WEIGHT_STORAGE_SLICE", "WEIGHT_STORAGE_YOSYS_OOC"]
     if style_key == "bram":
         defines.append("WEIGHT_STORAGE_FORCE_BLOCK_RAM")
-    if style_key in ("lut", "init_s"):
+    if style_key in ("lut", "init_p", "init_s"):
         defines.append("WEIGHT_STORAGE_YOSYS_PRIM")
     vlist: list[Path] = [
         RTL / "lut6_trit_cell.sv",
@@ -184,6 +184,10 @@ def p_storage_ooc_sources(
     if style_key == "lut":
         defines.append("WEIGHT_STORAGE_USE_GEN_LUT")
         vlist.append(P_GEN / f"weight_lut_read_P{p}.sv")
+        vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
+    elif style_key == "init_p":
+        defines.append("WEIGHT_STORAGE_USE_GEN_LUT")
+        vlist.append(P_GEN / f"weight_init_p_read_P{p}.sv")
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     elif style_key == "init_s":
         defines.append("WEIGHT_STORAGE_USE_GEN_INIT_S")

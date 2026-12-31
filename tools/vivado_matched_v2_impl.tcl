@@ -46,7 +46,7 @@ update_compile_order -fileset sources_1
 source [file join $repo fpga vivado lib vivado_common.tcl]
 vivado_assert_part $M_PART
 
-launch_runs synth_1 -jobs 4
+launch_runs synth_1 -jobs 2
 wait_on_run synth_1
 if {![vivado_run_success synth_1]} {
   puts "ERROR: synth_1 failed"
