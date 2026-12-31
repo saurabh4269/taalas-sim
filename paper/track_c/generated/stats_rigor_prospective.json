@@ -1,0 +1,81 @@
+{
+  "schema": "track_c_stats_rigor_prospective/1",
+  "evidence_label": "measured_eda nextpnr-timed rows; projected frozen predictions; post-hoc cluster analysis",
+  "cohort": "prospective_v1",
+  "image_id": "PR16",
+  "distinct_coefficient_images": 1,
+  "scored_rows": 45,
+  "n_storage_families_scored": 3,
+  "n_implementation_seeds": 3,
+  "n_widths_p": 5,
+  "pooled_mae": {
+    "slice_lutx": 434.65,
+    "routed_fmax_mhz": 23.46,
+    "label": "measured software on nextpnr-timed receipts"
+  },
+  "cluster_bootstrap": {
+    "workload_unit": "(read_parallelism_p, implementation_seed)",
+    "width_sensitivity_unit": "read_parallelism_p",
+    "slice_lutx_mae": {
+      "workload_clustered_ci95": {
+        "low": 360.15,
+        "high": 516.42
+      },
+      "width_clustered_ci95_post_hoc": {
+        "low": 313.43,
+        "high": 587.47
+      },
+      "row_iid_ci95_secondary": {
+        "low": 356.65,
+        "high": 514.92
+      }
+    },
+    "routed_fmax_mhz_mae": {
+      "workload_clustered_ci95": {
+        "low": 18.57,
+        "high": 28.41
+      },
+      "width_clustered_ci95_post_hoc": {
+        "low": 15.77,
+        "high": 31.24
+      },
+      "row_iid_ci95_secondary": {
+        "low": 19.22,
+        "high": 27.87
+      }
+    },
+    "bootstrap_reps": 10000
+  },
+  "design_effect": {
+    "slice_lutx": {
+      "design_effect_approx": 1.026,
+      "n_rows": 45,
+      "n_clusters": 15,
+      "effective_n_approx": 43.88,
+      "method": "ci_width_ratio_post_hoc",
+      "note": "Conditional descriptive uncertainty; not independent replication across images."
+    },
+    "routed_fmax_mhz": {
+      "design_effect_approx": 1.0,
+      "n_rows": 45,
+      "n_clusters": 15,
+      "effective_n_approx": 45.0,
+      "method": "ci_width_ratio_post_hoc",
+      "note": "Conditional descriptive uncertainty; not independent replication across images."
+    }
+  },
+  "winner_agreement_rigor": {
+    "ridge_vs_measured_rate": 1.0,
+    "n_evaluable_workloads": 15,
+    "always_bram_measured_count": 15,
+    "fixed_bram_baseline_agreement": 1.0,
+    "note": "Mapper frozen to BRAM on all evaluable workloads; when measured oracle is also BRAM, agreement duplicates a fixed-BRAM policy (limited independent evidence).",
+    "bounded_regret_mean": 0.0,
+    "bounded_regret_bootstrap_ci95": {
+      "low": 0.0,
+      "high": 0.0
+    },
+    "bounded_loss_all_zero": true
+  },
+  "interpretation": "Intervals are conditional descriptive uncertainty for one holdout coefficient image (PR16); do not assert population generalization across unseen content."
+}
