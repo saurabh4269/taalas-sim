@@ -1,0 +1,76 @@
+{
+  "schema": "nexys-fullchip-cloudvm-v1",
+  "status": "failed",
+  "routed": false,
+  "route_completed": false,
+  "design": "chip_top_nexys_video",
+  "part": "xc7a200tsbg484-1",
+  "board": "Digilent Nexys Video (XC7A200T-1SBG484C)",
+  "implementation_seed": 1,
+  "nextpnr_threads": 4,
+  "core_clock_target_mhz": 25.0,
+  "stage_at_stop": "yosys_synth",
+  "stop_reason": "ADR-095 memcap kill during Yosys (RSS+swap exceeded NEXYS_MEMCAP_KIB); orchestrator terminate-at-cap (codex_orchestrate_1231 section C) — no recovery campaign",
+  "adr095": {
+    "memcap_kib": 29360128,
+    "memcap_kib_label": "28 GiB RSS+swap (15 GiB RAM + 16 GiB swapfile)",
+    "peak_rss_swap_kib_at_kill": 29371076,
+    "vm_hours_limit": 36,
+    "deadline_ist": "2026-12-31T23:59:00+05:30",
+    "deadline_utc": "2026-12-31T18:29:00Z",
+    "terminated_before_deadline": true
+  },
+  "router2_iteration": null,
+  "wire_overuse": null,
+  "fmax_mhz": null,
+  "fmax_label": null,
+  "progress_timeline_utc": [
+    {"t": "2026-12-31T14:55:33Z", "event": "vm_spec_recorded", "detail": "4 vCPU, 15 GiB RAM, 16 GiB swap"},
+    {"t": "2026-12-31T14:55:33Z", "event": "cloud_nexys_prepare_ok", "detail": "bundle + representative wmat digest gate"},
+    {"t": "2026-12-31T14:55:34Z", "event": "cloud_nexys_verify_weights_ok", "detail": "weights.hex 964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b"},
+    {"t": "2026-12-31T14:55:34Z", "event": "yosys_synth_start", "detail": "memcap 29360128 KiB"},
+    {"t": "unverified", "event": "yosys_memcap_kill", "detail": "peak 29371076 KiB; chip.json not written"},
+    {"t": "2026-12-31T17:00:43Z", "event": "orchestrator_stop", "detail": "no further seed, host, or synthesis restart"}
+  ],
+  "artifacts_present": {
+    "chip.json": false,
+    "chip_placed.json": false,
+    "chip_routed.json": false,
+    "chip.bit": false,
+    "nextpnr_place_log": false,
+    "nextpnr_route_log": false
+  },
+  "toolchain": {
+    "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "install": "fpga/cloud_nexys_toolchain_install.sh (Nix pin; HF tarball not used — no HF_TOKEN)",
+    "yosys": "Yosys 0.72+post (nixpkgs)",
+    "nextpnr": "nextpnr-himbaechel / nextpnr-xilinx 1.0.0"
+  },
+  "vm_spec": {
+    "recorded_utc": "2026-12-31T14:55:33Z",
+    "nproc": 4,
+    "mem_gib": "15",
+    "swap_gib": "15",
+    "disk_root": "/dev/vdc        254G   39G  215G  16% /"
+  },
+  "git_commit": "9956af2",
+  "runtime": {
+    "yosys": {"wall_seconds": null, "peak_rss_kib": null, "note": "memcap kill before time -v completion on authoritative attempt"},
+    "nextpnr_place": {},
+    "nextpnr_route": {}
+  },
+  "evidence_paths": {
+    "flow_log_attempt1": "logs/cloud_nexys_fullchip_seed1/fullchip_seed1_flow_attempt1_memcap.log",
+    "terminate_note": "logs/cloud_nexys_fullchip_seed1/TERMINATE_2026-12-31T170043Z.txt",
+    "prepare_log": "logs/cloud_nexys_fullchip_seed1/prepare.log",
+    "yosys_log_partial": "runs/cloud_nexys_video/yosys.log"
+  },
+  "external_baseline_not_this_run": {
+    "note": "Prior Azure spot summary only; not this VM receipt",
+    "router2_iteration": 5,
+    "wire_overuse": 22495,
+    "fmax_mhz": 32.09,
+    "fmax_label": "nextpnr-timed post-place pre-route estimate"
+  },
+  "note": "Not routed. No nextpnr-timed fmax on this VM (place/route never ran). Never board-measured."
+}
