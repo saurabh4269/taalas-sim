@@ -13,6 +13,8 @@ RESULTS = ROOT / "results"
 
 SCHEMA_VERSION = 1  # legacy int
 SCHEMA_V2 = "taalas-experiment-v2"
+SCHEMA_V2_ANON = "mask-experiment-v2"
+SCHEMA_V2_ALIASES = frozenset({SCHEMA_V2, SCHEMA_V2_ANON})
 
 PARTITIONS = (
     "development",
@@ -94,7 +96,7 @@ def normalize_style(raw: str) -> str:
 
 
 def is_v2(doc: dict[str, Any]) -> bool:
-    return doc.get("schema_version") == SCHEMA_V2
+    return doc.get("schema_version") in SCHEMA_V2_ALIASES
 
 
 def is_v1(doc: dict[str, Any]) -> bool:
@@ -127,7 +129,9 @@ def validate_receipt_v1(doc: dict[str, Any], *, path: Path | None = None) -> dic
 
 def validate_receipt_v2(doc: dict[str, Any], *, path: Path | None = None) -> dict[str, Any]:
     if not is_v2(doc):
-        raise ValueError(f"schema_version must be {SCHEMA_V2!r} in {path}")
+        raise ValueError(
+            f"schema_version must be one of {sorted(SCHEMA_V2_ALIASES)!r} in {path}"
+        )
     required = (
         "series_id",
         "experiment_id",

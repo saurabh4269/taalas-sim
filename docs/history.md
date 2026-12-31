@@ -756,6 +756,10 @@ Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via
 
 Merged `origin/main` (**8cb89f0**, PR **#121**). Union `docs/decisions.md` (**ADR-111** + **ADR-117**); v2 **9/9** receipts unchanged.
 
+## 2026-12-31 — Anon export re-seal hash-pinned receipts (ADR-123)
+
+Owner Codex review: export-only `tools/anon_reseal_hash_pinned.py` scrubs host paths and identity tokens inside pinned `sealed/`/`results/`/preregistered JSON, regenerates manifest and `SHA256SUMS` pins, writes `anon/RESEAL_MAPPING.json` and `tools/verify_anon_reseal.py`. `tools/scan_anon_export_strict.py` gates the full tree. **`main` sealed bytes unchanged.** **Simulated (cloud VM):** **648** files re-sealed; strict scan **0** reviewer hits; prospective **88** + T32 export replay **ok**; export pool **`e4dd6e14…`**.
+
 ## 2026-12-31 — Hash-pinned export bytes skip scrub (PR **#124**)
 
 After **#124** merged `main` (**#117**), **anon-export** failed `make prospective-v1-score` (seed7 receipt digest mismatch) because scrub rewrote `/home/…` inside sealed receipts. `tools/anon_hash_pinned_paths.py` excludes `sealed/`, `paper/track_c/preregistered/`, `anon_snapshots/`, manifest-listed `results/` receipts, and the calibration pool from scrub; leak scan skips the same paths; identity audit (`tools/audit_anon_hash_pinned_identity.py`) reported **0** author/email/IIT hits in export (**measured**). Fit-anchor export pool hash reverted to archive bytes `c3e7ef55…`. **Simulated:** `eval/test_anon_tools.py` (12 tests).

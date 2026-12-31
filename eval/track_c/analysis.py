@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from eval.experiment_integrity import apply_integrity_fields, fit_eligibility
-from eval.receipts import SCHEMA_V2, load_receipt
+from eval.receipts import SCHEMA_V2, SCHEMA_V2_ALIASES, load_receipt
 from eval.track_c.matrix import frozen_matrix
 from eval.track_c.calibration_pool import (
     T16_CALIBRATION_IMPLEMENTATION_SEED,
@@ -70,8 +70,8 @@ def _iter_receipt_paths(directory: Path) -> list[Path]:
 
 def load_receipt_strict(path: Path, *, pool: str = "calibration_fit") -> dict[str, Any]:
     doc = load_receipt(path)
-    if doc.get("schema_version") != SCHEMA_V2:
-        raise ValueError(f"{path}: expected {SCHEMA_V2!r}")
+    if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
+        raise ValueError(f"{path}: expected schema in {sorted(SCHEMA_V2_ALIASES)!r}")
     doc = apply_integrity_fields(doc)
     from eval.track_c.receipt_gate import assert_pool_receipt
 
@@ -126,7 +126,7 @@ def discover_track_c_receipts(directory: Path | None = None) -> list[dict[str, A
             doc = load_receipt(path)
         except (json.JSONDecodeError, ValueError):
             continue
-        if doc.get("schema_version") != SCHEMA_V2:
+        if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
             continue
         cid = doc.get("configuration_id")
         if cid not in allowed:
@@ -153,7 +153,7 @@ def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[st
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError):
             continue
-        if doc.get("schema_version") != SCHEMA_V2:
+        if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
             continue
         if not is_t16_clean_v1(doc):
             continue
@@ -220,7 +220,7 @@ def load_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError):
             continue
-        if doc.get("schema_version") != SCHEMA_V2:
+        if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
             continue
         if not is_t2_clean_v1(doc):
             continue
@@ -240,7 +240,7 @@ def load_blind_pool(directory: Path | None = None) -> list[dict[str, Any]]:
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError):
             continue
-        if doc.get("schema_version") != SCHEMA_V2:
+        if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
             continue
         if not is_t2_clean_v1(doc):
             continue
@@ -295,7 +295,7 @@ def load_t16_size_holdout_pool(directory: Path | None = None) -> list[dict[str, 
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError):
             continue
-        if doc.get("schema_version") != SCHEMA_V2:
+        if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
             continue
         if not is_t16_clean_v1(doc):
             continue
@@ -329,7 +329,7 @@ def load_t32_all_sealed_receipts() -> list[dict[str, Any]]:
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError):
             continue
-        if doc.get("schema_version") != SCHEMA_V2:
+        if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
             continue
         if not is_t32_clean_v1(doc):
             continue
@@ -408,7 +408,7 @@ def load_t32_holdout_pool(directory: Path | None = None) -> list[dict[str, Any]]
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError):
             continue
-        if doc.get("schema_version") != SCHEMA_V2:
+        if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
             continue
         if not is_t32_clean_v1(doc):
             continue
@@ -510,7 +510,7 @@ def load_policy_receipts(directory: Path | None = None) -> list[dict[str, Any]]:
             doc = apply_integrity_fields(load_receipt(path))
         except (json.JSONDecodeError, ValueError):
             continue
-        if doc.get("schema_version") != SCHEMA_V2:
+        if doc.get("schema_version") not in SCHEMA_V2_ALIASES:
             continue
         cal_ok, _ = calibration_fit_eligible(doc)
         blind_ok, _ = blind_validation_eligible(doc)

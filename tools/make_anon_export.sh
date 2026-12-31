@@ -10,7 +10,7 @@ if [[ "${2:-}" == "--tarball" ]]; then
   TARBALL="${3:?missing tarball path}"
 fi
 
-FIT_ANCHOR="${TAALAS_T32_FIT_ANCHOR:-ce734aa}"
+FIT_ANCHOR="${MASK_T32_FIT_ANCHOR:-${TAALAS_T32_FIT_ANCHOR:-ce734aa}}"
 SNAPSHOT_SUBDIR="anon_snapshots/t32_fit_anchor_${FIT_ANCHOR}"
 HASH_MAP="${ROOT}/tools/anon_fit_anchor_hash_map.json"
 
@@ -33,12 +33,20 @@ else
   echo "warning: git anchor ${FIT_ANCHOR} missing; T32 export replay will not run" >&2
 fi
 
-# One scrub + fail-closed scan over the entire export (including anon_snapshots/).
-bash "${ROOT}/tools/scrub_anon_mirror.sh" "$DEST"
+# One scrub over non-hash-pinned text, then re-seal pinned receipts + manifest pins.
+ANON_SKIP_LEAK_SCAN=1 bash "${ROOT}/tools/scrub_anon_mirror.sh" "$DEST"
+python3 "${ROOT}/tools/anon_reseal_hash_pinned.py" "$DEST"
+
+python3 "${ROOT}/tools/scan_anon_export_strict.py" "$DEST"
 
 if [[ -d "${DEST}/${SNAPSHOT_SUBDIR}/results" ]] && [[ -f "$HASH_MAP" ]]; then
-  pool_json="$(python3 "${ROOT}/tools/compute_fit_anchor_pool_hash.py" "${DEST}/${SNAPSHOT_SUBDIR}")"
-  export_hash="$(echo "$pool_json" | python3 -c "import json,sys; print(json.load(sys.stdin)['calibration_pool_bytes_sha256'])")"
+  reseal_map="${DEST}/anon/RESEAL_MAPPING.json"
+  if [[ -f "$reseal_map" ]]; then
+    export_hash="$(python3 -c "import json; print(json.load(open('$reseal_map'))['calibration_pool_bytes_sha256_export'])")"
+  else
+    pool_json="$(python3 "${ROOT}/tools/compute_fit_anchor_pool_hash.py" "${DEST}/${SNAPSHOT_SUBDIR}")"
+    export_hash="$(echo "$pool_json" | python3 -c "import json,sys; print(json.load(sys.stdin)['calibration_pool_bytes_sha256'])")"
+  fi
   expected="$(python3 -c "import json; print(json.load(open('$HASH_MAP'))['calibration_pool_bytes_sha256_export'])")"
   if [[ "$export_hash" != "$expected" ]]; then
     echo "fit-anchor export pool hash mismatch: got ${export_hash:0:16}… expected ${expected:0:16}…" >&2

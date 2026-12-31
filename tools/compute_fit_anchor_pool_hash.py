@@ -14,14 +14,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def pool_bytes_sha256(snapshot_root: Path) -> tuple[int, str]:
+def pool_bytes_sha256(snapshot_root: Path, *, pythonpath: Path | None = None) -> tuple[int, str]:
     results_dir = snapshot_root / "results"
     script = f"""
 import hashlib, json
 from pathlib import Path
 from eval.track_c.analysis import load_multi_image_calibration_pool
 results = Path({str(results_dir)!r})
-cal = load_multi_image_calibration_pool(results)
+cal = load_multi_image_calibration_pool(
+    results, enforce_frozen_production_pool=False
+)
 pool_hasher = hashlib.sha256()
 for row in sorted(cal, key=lambda r: str(r.get('_path') or '')):
     p = Path(row['_path'])
@@ -29,8 +31,9 @@ for row in sorted(cal, key=lambda r: str(r.get('_path') or '')):
     pool_hasher.update(p.read_bytes())
 print(json.dumps({{'n_calibration': len(cal), 'calibration_pool_bytes_sha256': pool_hasher.hexdigest()}}))
 """
-    env = {**os.environ, "PYTHONPATH": str(snapshot_root)}
-    out = subprocess.check_output([sys.executable, "-c", script], cwd=snapshot_root, env=env, text=True)
+    env = {**os.environ, "PYTHONPATH": str(pythonpath or snapshot_root)}
+    run_cwd = pythonpath or snapshot_root
+    out = subprocess.check_output([sys.executable, "-c", script], cwd=run_cwd, env=env, text=True)
     doc = json.loads(out.strip())
     return int(doc["n_calibration"]), str(doc["calibration_pool_bytes_sha256"])
 

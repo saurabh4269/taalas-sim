@@ -28,7 +28,11 @@ SKIP_REL = frozenset(
         "tools/scrub_anon_mirror.py",
         "tools/scrub_anon_content.py",
         "tools/scan_anon_leaks.py",
+        "tools/scan_anon_export_strict.py",
         "tools/anon_scan_allowlist.txt",
+        "tools/anon_reseal_substitutions.py",
+        "tools/anon_reseal_hash_pinned.py",
+        "tools/verify_anon_reseal.py",
         # PDF gate scripts embed literal /home/, /workspace/, iitb needles; scrub eats `;` before `do`.
         "tools/check_track_c_anon_pdf.sh",
         "tools/check_track_c_anon_pdf_body.py",

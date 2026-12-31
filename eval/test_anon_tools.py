@@ -44,10 +44,13 @@ def test_anon_manifest_includes_repro_paths() -> None:
 
 
 def test_make_anon_export_scrubs_and_scans() -> None:
+    STRICT = ROOT / "tools" / "scan_anon_export_strict.py"
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "export"
         subprocess.check_call([str(MAKE_EXPORT), str(dest)], cwd=ROOT)
         assert not any(dest.rglob(".git"))
+        assert (dest / "anon" / "RESEAL_MAPPING.json").is_file()
+        subprocess.check_call([sys.executable, str(STRICT), str(dest)])
         subprocess.check_call(
             [str(SCAN), str(dest), "--allowlist", str(ROOT / "tools" / "anon_scan_allowlist.txt")]
         )
@@ -126,13 +129,29 @@ def test_heuristic_cross_check_warns(capfd) -> None:
     assert "disagrees" in captured.err
 
 
-def test_export_hash_pinned_files_match_manifest_after_scrub() -> None:
+def test_export_hash_pinned_files_match_manifest_after_reseal() -> None:
     pins_mod = _load_tool_module("anon_hash_pinned_paths.py", "anon_hash_pinned_paths")
+    verify_reseal = ROOT / "tools" / "verify_anon_reseal.py"
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "export"
         subprocess.check_call([str(MAKE_EXPORT), str(dest)], cwd=ROOT)
         errors = pins_mod.verify_manifest_pinned_digests(dest)
         assert errors == [], "\n".join(errors)
+        subprocess.check_call([sys.executable, str(verify_reseal), str(ROOT), str(dest)])
+
+
+def test_reseal_substitution_replay_roundtrip() -> None:
+    subs = _load_tool_module("anon_reseal_substitutions.py", "anon_reseal_substitutions")
+    raw = (
+        '{"schema_version":"taalas-experiment-v2",'
+        '"tools":{"yosys":{"path":"/home/ubuntu/taalas-research/bin/yosys"}},'
+        '"_path":"/agent/repos/taalas-sim/results/x.json"}'
+    )
+    out, recs = subs.apply_text(raw)
+    assert "taalas" not in out.lower()
+    assert "/home/ubuntu" not in out
+    assert "/agent/repos" not in out
+    assert recs
 
 
 def test_scrub_skips_sealed_receipt_bytes() -> None:

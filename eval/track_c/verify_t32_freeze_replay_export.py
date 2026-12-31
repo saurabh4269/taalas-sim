@@ -40,6 +40,12 @@ SNAPSHOT = ROOT / "anon_snapshots" / f"t32_fit_anchor_{FIT_ANCHOR_SHORT}"
 
 
 def _expected_calibration_pool_bytes_sha256() -> str:
+    reseal = ROOT / "anon" / "RESEAL_MAPPING.json"
+    if reseal.is_file():
+        doc = json.loads(reseal.read_text())
+        export_hash = doc.get("calibration_pool_bytes_sha256_export")
+        if export_hash:
+            return str(export_hash)
     if MAP_FILE.is_file():
         doc = json.loads(MAP_FILE.read_text())
         return str(doc["calibration_pool_bytes_sha256_export"])

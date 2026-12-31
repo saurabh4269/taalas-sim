@@ -137,11 +137,11 @@ jobs:
       - name: Python deps
         run: |
           python3 -m pip install -r requirements.txt
-      - name: Anonymised export + leak scan
+      - name: Anonymised export + strict identity scan
         run: |
           bash tools/make_anon_export.sh "$RUNNER_TEMP/taalas-anon-export"
-          python3 tools/scan_anon_leaks.py "$RUNNER_TEMP/taalas-anon-export" \
-            --allowlist tools/anon_scan_allowlist.txt
+          python3 tools/scan_anon_export_strict.py "$RUNNER_TEMP/taalas-anon-export"
+          python3 tools/verify_anon_reseal.py . "$RUNNER_TEMP/taalas-anon-export"
       - name: Anon export regression tests
         run: python3 eval/test_anon_tools.py
       - name: Reproduce table scorers from export tree

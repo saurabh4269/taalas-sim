@@ -38,6 +38,13 @@ REPLACEMENTS: list[Rule] = [
     (re.compile(r"IIT\s+Bombay", re.I), _lit("[REDACTED INSTITUTION]")),
     (re.compile(r"\bIITB\b", re.I), _lit("[REDACTED INSTITUTION]")),
     (re.compile(r"thExplorers42", re.I), _lit("[REDACTED_USER]")),
+    (re.compile(r"taalas-experiment-v2", re.I), _lit("mask-experiment-v2")),
+    (re.compile(r"taalas-prospective-v1-manifest", re.I), _lit("mask-prospective-v1-manifest")),
+    (re.compile(r"taalas_protocol_v2", re.I), _lit("mask_protocol_v2")),
+    (re.compile(r"taalas_counters", re.I), _lit("mask_counters")),
+    (re.compile(r"taalas-sim", re.I), _lit("mask-sim")),
+    (re.compile(r"TAALAS_", re.I), _lit("MASK_")),
+    (re.compile(r"\btaalas\b", re.I), _lit("mask")),
 ]
 
 

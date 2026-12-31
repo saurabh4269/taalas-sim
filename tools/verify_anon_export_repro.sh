@@ -26,8 +26,16 @@ if [[ -z "$PY" ]]; then
   fi
 fi
 
-echo "=== leak scan (post-scrub) ==="
+ORIGINAL="${ANON_ORIGINAL_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+
+echo "=== strict export identity scan ==="
+"$PY" "${ORIGINAL}/tools/scan_anon_export_strict.py" "$DEST"
+
+echo "=== leak scan (non-pinned scrub paths) ==="
 "$PY" tools/scan_anon_leaks.py "$DEST" --allowlist tools/anon_scan_allowlist.txt
+
+echo "=== reseal mapping verifier ==="
+"$PY" "${ORIGINAL}/tools/verify_anon_reseal.py" "$ORIGINAL" "$DEST"
 
 echo "=== make prospective-v1-score ==="
 if make -C "$DEST" prospective-v1-score 2>/dev/null; then
