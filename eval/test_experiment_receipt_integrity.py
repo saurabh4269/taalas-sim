@@ -255,7 +255,8 @@ def test_distinct_vivado_filesets_init_p_init_s_free() -> None:
     p_sources = {Path(p).name for p in init_p["sources_verilog"]}
     s_sources = {Path(p).name for p in init_s["sources_verilog"]}
     f_sources = {Path(p).name for p in free["sources_verilog"]}
-    assert "weight_lut_read_P8.sv" in p_sources
+    assert "weight_init_p_P8.sv" in p_sources
+    assert "weight_lut_read_P8.sv" not in p_sources
     assert "weight_init_s_read_P8.sv" in s_sources
     assert "weight_lut_read_P8.sv" not in s_sources
     assert "weight_free_read_p.sv" in f_sources
