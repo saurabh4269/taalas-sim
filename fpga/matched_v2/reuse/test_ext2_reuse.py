@@ -12,9 +12,10 @@ from fpga.matched_v2.reuse.content_patch import patch_routed_json
 from fpga.matched_v2.reuse.eligibility import eligibility_for_family
 from fpga.matched_v2.reuse.fasm_patch import patch_fasm_lines
 from fpga.matched_v2.reuse.fasm_mechanism import strip_content_fasm_features
-from fpga.matched_v2.reuse.patched_hardware import read_op_words_init_p
+from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed, read_op_words_init_p
 from fpga.matched_v2.reuse.structural import structural_fingerprint
 
+ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
@@ -95,6 +96,40 @@ class Ext2ReuseTests(unittest.TestCase):
         out, n = patch_fasm_lines(lines, site_map)
         self.assertGreaterEqual(n, 1)
         self.assertIn("000000ff", out[0].lower())
+
+
+    def test_lutram_post_route_fixture_p8(self) -> None:
+        base = ROOT / "results/matched_v2/reuse/eda_runs_wp03/lutram/PR16_OP_lutram_P8__seed7/ext2_pr16_lutram_s7"
+        if not (base / "routed.json").is_file():
+            self.skipTest("P8 lutram EDA fixture not in checkout")
+        routed = base / "routed.json"
+        hex_path = base / "gen/weight_words_P8.hex"
+        want = [int(l, 16) for l in hex_path.read_text().splitlines() if l.strip()]
+        rep = read_op_words_from_patched_routed(
+            routed, family="lutram", p=8, depth_words=2048
+        )
+        self.assertTrue(rep.get("ok"))
+        got = rep.get("words") or []
+        self.assertEqual(len(got), 2048)
+        self.assertEqual(got, want)
+
+    def test_bram_donor_init_witness_p8(self) -> None:
+        base = ROOT / "results/matched_v2/reuse/eda_runs_wp03/bram/PR16_OP_bram_P8__seed7/ext2_pr16_bram_s7"
+        if not (base / "routed.json").is_file():
+            self.skipTest("P8 bram EDA fixture not in checkout")
+        routed = base / "routed.json"
+        gen = base / "gen"
+        rep = read_op_words_from_patched_routed(
+            routed,
+            family="bram",
+            p=8,
+            depth_words=2048,
+            gen_dir=gen,
+            donor_routed=routed,
+        )
+        self.assertTrue(rep.get("ok"), rep)
+        want = [int(l, 16) for l in (gen / "weight_words_P8.hex").read_text().splitlines() if l.strip()]
+        self.assertEqual((rep.get("words") or [])[:2048], want)
 
 
 if __name__ == "__main__":

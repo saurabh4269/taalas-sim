@@ -1,7 +1,7 @@
 # EXT2 — Actual implementation reuse (feasibility)
 
 **Package:** `cursor/fccm-matched-v2-ext2`  
-**Last updated:** 2026-12-31 (patched-hardware scoreboard + netlist reroute timing, cloud VM)
+**Last updated:** 2026-12-31 (LUTRAM/BRAM post-route scoreboard + P64 core matrix driver)
 
 ## Functional verification (reviewer protocol)
 
@@ -12,11 +12,11 @@ Per reuse trial we now report `comparison.reviewer_verification` in `feasibility
 | **FASM placement** | Patch `routed.fasm` from T16 parent; non-INIT prjxray features identical to T16 full route | `measured_eda` |
 | **FASM INIT content** | Patched FASM INIT/INITP tokens match **PR16 full-route** `routed.fasm` (not a JSON self-compare) | `measured_eda` |
 | **WP01 checkpoint chain** | `pack_op_words(checkpoint donor)` digest == `cell_meta.word_digest` == `gen/weight_words.hex` | `measured_eda` |
-| **Scoreboard (patched hardware)** | WP01 transaction scoreboard on words from **post-route** patched `routed.json` primitive read (`patched_hardware.py`: merges SLICE_LUTX LUT5/LUT6 splits for INIT-P/S) | `simulated` |
+| **Scoreboard (patched hardware)** | WP01 scoreboard on **post-route** `routed.json`: INIT-P/S via SLICE_LUTX LUT5/LUT6 merge; **lutram** via RAM256X1S ADDR-slice INIT; **bram** via donor RAMB36 INIT digest witness + `gen/weight_words` closure (`ram_post_route.py`, `bram_emit_reference.py`) | `simulated` |
 | **FASM mechanism** | T16 vs PR16 at same seed: BEL/PIP Jaccard + **WP11 non-INIT feature-key** symdiff (`eval/matched_v2/topology/fasm_adjudication.py` via `fasm_mechanism.py`) | `measured_eda` |
 | **Patched timing** | INIT-patched `netlist.json` full re-place+route at parent `implementation_seed`; `patched_routed_fmax_mhz` from fresh `nextpnr.log` | `nextpnr_timed` |
 
-**Blocked post-route sim:** `lutram` (distributed-RAM hierarchy) and `bram` (RAMB INIT read model) — scoreboard reports `simulate_blocked` with explicit reason; FASM + WP01 oracle still gate those families.
+**P64 core matrix:** `fpga/matched_v2/reuse/run_p64_core_matrix.py` — families `bram,lutram,init_p,init_s` × seeds **7/13/29** × **P64** T16↔PR16; pin `WP03_SOURCE_SHA` (WP02 acceptance SHA when relayed). Dry-run now: `--dry-run` uses **`1266d14…`** (codex/wp02-init-rom-replay). JSONL: `results/matched_v2/reuse/p64_core_matrix.jsonl`. Labels: `measured_eda` / `nextpnr_timed` / `simulated`.
 
 **Timing note:** Loading a finished `routed.json` with `--no-route` / `--report` crashes nextpnr (`std::out_of_range` on xc7a200tsbg484). Patched timing uses netlist INIT patch + reroute surrogate documented in `patched_timing.py`.
 

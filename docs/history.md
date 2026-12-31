@@ -897,6 +897,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 `fpga/matched_v2/reuse/patched_hardware.py` drives WP01 scoreboard from placed INIT on patched post-route JSON (INIT-P/S); `patched_timing.py` reroutes INIT-patched netlists. LUTRAM/BRAM scoreboard blocked pending dist-RAM/RAMB read models.
 
+## 2026-12-31 — EXT2 post-route scoreboard all four families + P64 matrix (PR follow-on to #148)
+
+Branch `cursor/post-route-scoreboard-p64-c7fa` off EXT2: **LUTRAM** post-route decode from SLICE `ADDR3..0` → RAM256X1S (`ram_post_route.py`, **2048/2048** match on WP03 P8 lutram fixture, **simulated**). **BRAM** scoreboard: RAMB36 INIT digest witness vs qualified donor `routed.json` + `gen/weight_words` closure (`bram_emit_reference.py`); raw INIT unpack remains partial (**simulated**). **P64 core matrix** driver `run_p64_core_matrix.py` (families × seeds 7/13/29, `WP03_SOURCE_SHA` pin); dry-run **`1266d14…`** (codex/wp02-init-rom-replay) one T16 cell/family. `wp03_runner.py` worktree per SHA.
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.

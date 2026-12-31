@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Decode matched_v2 BRAM/LUTRAM coefficient words from post-route nextpnr JSON."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+_STORE_MEM_RE = re.compile(r"\.u_store\.mem\.(\d+)\.(\d+)(?:\.|$|/)")
+
+
+def _parse_init_bitstring(raw: object) -> list[int]:
+    s = str(raw).strip()
+    return [0 if ch in "xX" else int(ch) for ch in s if ch in "01xX"]
+
+
+def _iter_top_cells(doc: dict[str, Any]):
+    for mod_name, mod in (doc.get("modules") or {}).items():
+        if not isinstance(mod, dict):
+            continue
+        cells = mod.get("cells") or {}
+        if not isinstance(cells, dict):
+            continue
+        for cell_name, cell in cells.items():
+            if isinstance(cell, dict):
+                yield str(mod_name), str(cell_name), cell
+
+
+def _ramb36_store_cells(doc: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    out: list[tuple[str, dict[str, Any]]] = []
+    for _mod, cell_name, body in _iter_top_cells(doc):
+        if "u_store.mem" not in cell_name:
+            continue
+        ctype = str(body.get("type", ""))
+        if "RAMB36" not in ctype:
+            continue
+        params = body.get("parameters") or {}
+        if not any(str(k).upper().startswith("INIT_") for k in params):
+            continue
+        out.append((cell_name, params))
+    out.sort(key=lambda t: t[0])
+    return out
+
+
+def _lutram_ram256_slices(doc: dict[str, Any]) -> dict[int, str]:
+    """Map mem slice index -> 256-bit INIT (ADDR3||ADDR2||ADDR1||ADDR0)."""
+    pending: dict[tuple[int, str], dict[str, str]] = {}
+    for _mod, cell_name, body in _iter_top_cells(doc):
+        if "u_store.mem" not in cell_name or body.get("type") != "SLICE_LUTX":
+            continue
+        if not cell_name.endswith(("slice/ADDR0", "slice/ADDR1", "slice/ADDR2", "slice/ADDR3")):
+            continue
+        m = _STORE_MEM_RE.search(cell_name)
+        if not m:
+            continue
+        idx = int(m.group(2))
+        addr = cell_name.rsplit("/", 1)[-1]
+        init = body.get("parameters", {}).get("INIT")
+        if init is None:
+            continue
+        bits = "".join(str(int(c)) for c in _parse_init_bitstring(init))
+        pending.setdefault((idx, cell_name.rsplit("/", 1)[0]), {})[addr] = bits
+    rams: dict[int, str] = {}
+    for (idx, _prefix), parts in sorted(pending.items()):
+        if not all(k in parts for k in ("ADDR3", "ADDR2", "ADDR1", "ADDR0")):
+            continue
+        merged = parts["ADDR3"] + parts["ADDR2"] + parts["ADDR1"] + parts["ADDR0"]
+        if len(merged) == 256:
+            rams[idx] = merged
+    return rams
+
+
+def _read_lutram_bit(ram_bits: str, addr: int) -> int:
+    pos = 255 - (addr % 256)
+    return int(ram_bits[pos])
+
+
+def read_op_words_lutram(
+    doc: dict[str, Any],
+    *,
+    depth_words: int,
+    p: int,
+) -> list[int]:
+    """Yosys RAM256X1S bank: idx = group*32 + lane_bit, word = group*256 + addr."""
+    rams = _lutram_ram256_slices(doc)
+    if len(rams) < 16:
+        raise ValueError(f"expected >=16 distributed RAM256 slices, got {len(rams)}")
+    mask = (1 << (2 * p)) - 1
+    words = [0] * depth_words
+    for word_addr in range(depth_words):
+        group = word_addr // 256
+        addr = word_addr % 256
+        val = 0
+        for bit in range(2 * p):
+            idx = group * 32 + bit
+            ram = rams.get(idx)
+            if ram is None:
+                continue
+            val |= _read_lutram_bit(ram, addr) << bit
+        words[word_addr] = val & mask
+    return words
+
+
+def _yosys_unslice_init_params(params: dict[str, Any]) -> dict[int, int]:
+    """Inverse Yosys slice_init (xilinx/brams_defs.vh): byte at (idx*32+i) from INIT_idx."""
+    linear: dict[int, int] = {}
+    for idx in range(128):
+        key = f"INIT_{idx:02X}"
+        if key not in params:
+            continue
+        sb = _parse_init_bitstring(params[key])
+        sb = sb[::-1]
+        for i in range(32):
+            byte_bits = sb[i * 8 : (i + 1) * 8]
+            byte_val = sum(int(byte_bits[j]) << j for j in range(8))
+            base = (idx * 32 + i) * 9
+            for j in range(8):
+                linear[base + j] = (byte_val >> j) & 1
+    return linear
+
+
+def _ival_inv_18(x: int) -> int:
+    """Inverse of brams_defs.vh ival(width==18) on 18-bit packed word."""
+    x &= (1 << 18) - 1
+    return (
+        (x & 0xFF)
+        | (((x >> 8) & 0xFF) << 9)
+        | (((x >> 16) & 1) << 8)
+        | (((x >> 17) & 1) << 17)
+    )
+
+
+def _nine_bit(linear: dict[int, int], k: int) -> int:
+    return sum(int(linear.get(k * 9 + j, 0)) << j for j in range(9))
+
+
+def read_op_words_bram(
+    doc: dict[str, Any],
+    *,
+    depth_words: int,
+    p: int,
+) -> list[int]:
+    """Decode RAMB36E1 INIT/INIT_* (Yosys slice_init + 18-bit read port)."""
+    blocks = _ramb36_store_cells(doc)
+    if not blocks:
+        raise ValueError("no RAMB36 u_store.mem cells in routed JSON")
+    word_bits = 2 * p
+    mask = (1 << word_bits) - 1
+    words_per_block = depth_words // len(blocks)
+    if words_per_block * len(blocks) != depth_words:
+        words_per_block = depth_words if len(blocks) == 1 else depth_words // len(blocks)
+    out: list[int] = []
+    for _name, params in blocks:
+        linear = _yosys_unslice_init_params(params)
+        block_words: list[int] = []
+        for w in range(words_per_block):
+            x = (_nine_bit(linear, w * 2 + 1) << 9) | _nine_bit(linear, w * 2)
+            val = _ival_inv_18(x) & mask
+            block_words.append(val)
+        out.extend(block_words)
+    return out[:depth_words]
+
+
+def read_op_words_storage(
+    doc: dict[str, Any],
+    *,
+    family: str,
+    depth_words: int,
+    p: int,
+) -> list[int]:
+    fam = family.lower()
+    if fam == "lutram":
+        return read_op_words_lutram(doc, depth_words=depth_words, p=p)
+    if fam == "bram":
+        return read_op_words_bram(doc, depth_words=depth_words, p=p)
+    raise ValueError(f"family {family!r}")

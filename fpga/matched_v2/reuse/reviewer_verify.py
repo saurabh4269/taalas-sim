@@ -230,10 +230,17 @@ def verify_scoreboard_on_patched_hardware(
     p: int,
     depth_words: int,
     n_txn: int = 512,
+    gen_dir: Path | None = None,
+    donor_routed: Path | None = None,
 ) -> dict[str, Any]:
     """Drive WP01 scoreboard from post-route INIT primitive read model, not checkpoint words."""
     read = read_op_words_from_patched_routed(
-        patched_routed, family=family, p=p, depth_words=depth_words
+        patched_routed,
+        family=family,
+        p=p,
+        depth_words=depth_words,
+        gen_dir=gen_dir,
+        donor_routed=donor_routed,
     )
     if read.get("simulate_blocked"):
         return {
@@ -370,6 +377,8 @@ def run_full_reviewer_suite(
         family=family,
         p=p,
         depth_words=depth,
+        gen_dir=donor_run / "gen",
+        donor_routed=donor_run / "routed.json",
     )
     timing = verify_timing_triplet(
         parent_run=parent_run,
