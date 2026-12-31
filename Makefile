@@ -63,6 +63,9 @@ t16-t32-datapath-sensitivity-initfix:
 track-c-pipeline:
 	PYTHONPATH=. python3 -m eval.track_c.pipeline
 
+track-c-stats-rigor:
+	PYTHONPATH=. python3 -m eval.track_c.stats_rigor
+
 # IEEEtran preprint. Needs pdflatex, bibtex, and python3-matplotlib.
 paper: paper-figs lint-paper
 	$(MAKE) -C paper
@@ -99,6 +102,7 @@ test:
 	$(PYTHON) eval/test_physical_census.py
 	$(PYTHON) eval/test_experiment_receipt_integrity.py
 	$(PYTHON) eval/test_track_c.py
+	$(PYTHON) eval/test_stats_rigor.py
 	$(PYTHON) eval/test_geometry_invariance.py
 	$(PYTHON) eval/test_seed_replication.py
 	$(PYTHON) eval/test_t16_p64_paired_replication.py

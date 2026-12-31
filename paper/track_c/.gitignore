@@ -1,6 +1,13 @@
 generated/*
 !generated/prospective_v1_score.json
 !generated/prospective_v1_score.md
+!generated/stats_rigor_prospective.json
+!generated/stats_rigor_paired_null.json
+!generated/prospective_seal_chronology.json
+!generated/macros_stats_rigor.tex
+!generated/table_prospective_cluster_inference.tex
+!generated/table_paired_null_rigor.tex
+!generated/table_prospective_seal_chronology.tex
 main.aux
 main.bbl
 main.blg

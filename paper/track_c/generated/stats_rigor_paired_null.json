@@ -1,0 +1,209 @@
+{
+  "schema": "track_c_stats_rigor_paired_null/1",
+  "evidence_label": "measured_eda nextpnr-timed paired fmax deltas",
+  "multiple_comparison": {
+    "method": "holm_bonferroni_post_hoc",
+    "family": "three_ten_seed_paired_comparisons",
+    "adjusted": [
+      {
+        "comparison_id": "t16_p16_bram_minus_lutram",
+        "p_raw": 0.001953,
+        "p_holm": 0.005859,
+        "rejected_at_005": true
+      },
+      {
+        "comparison_id": "pilot7_p8_lutram_minus_bram",
+        "p_raw": 0.083984,
+        "p_holm": 0.167968,
+        "rejected_at_005": false
+      },
+      {
+        "comparison_id": "t16_p64_init_s_minus_bram",
+        "p_raw": 1.0,
+        "p_holm": 1.0,
+        "rejected_at_005": false
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "comparison_id": "pilot7_p8_lutram_minus_bram",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed",
+      "n_pairs": 10,
+      "median_diff_mhz": 6.88,
+      "wins_positive": 7,
+      "wins_negative": 3,
+      "wilcoxon_exact": {
+        "n_nonzero": 10,
+        "statistic_w_plus": 45.0,
+        "p_value_two_sided": 0.083984,
+        "method": "wilcoxon_signed_rank_exact_tie_ranks"
+      },
+      "hodges_lehmann_median_mhz": 10.13,
+      "cohens_d_paired": {
+        "cohens_d": 0.6981,
+        "ci95_low": 0.2655,
+        "ci95_high": 1.3281,
+        "bootstrap_reps": 10000,
+        "label": "post-hoc bootstrap percentile"
+      },
+      "tost_equivalence": {
+        "n": 10,
+        "margin": 10.0,
+        "mean_diff": 12.481,
+        "equivalent_at_alpha": false,
+        "p_lower": 0.3304,
+        "p_upper": 0.999965,
+        "alpha": 0.05,
+        "method": "paired_t_tost_post_hoc",
+        "evidence_label": "post-hoc equivalence test (margin not preregistered)"
+      },
+      "paired_mde": {
+        "n_pairs": 10,
+        "paired_sd_mhz": 17.8794,
+        "mde_mhz": 15.84,
+        "alpha_two_sided": 0.05,
+        "target_power": 0.8,
+        "method": "paired_t_approx_post_hoc",
+        "evidence_label": "projected (analytic; not simulated)"
+      },
+      "equivalence_margin_mhz": 10.0,
+      "positive_direction": "LUTRAM faster than BRAM",
+      "exploratory_note": "Exploratory pairing; multiplicity adjusted across three tests (post-hoc).",
+      "bootstrap_median_ci_mhz": {
+        "median_mhz": 6.88,
+        "ci95_low_mhz": -1.8,
+        "ci95_high_mhz": 24.93,
+        "bootstrap_reps": 10000
+      }
+    },
+    {
+      "comparison_id": "t16_p16_bram_minus_lutram",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed",
+      "n_pairs": 10,
+      "median_diff_mhz": 31.22,
+      "wins_positive": 10,
+      "wins_negative": 0,
+      "wilcoxon_exact": {
+        "n_nonzero": 10,
+        "statistic_w_plus": 55.0,
+        "p_value_two_sided": 0.001953,
+        "method": "wilcoxon_signed_rank_exact_tie_ranks"
+      },
+      "hodges_lehmann_median_mhz": 29.85,
+      "cohens_d_paired": {
+        "cohens_d": 1.8138,
+        "ci95_low": 1.2606,
+        "ci95_high": 3.4421,
+        "bootstrap_reps": 10000,
+        "label": "post-hoc bootstrap percentile"
+      },
+      "tost_equivalence": {
+        "n": 10,
+        "margin": 10.0,
+        "mean_diff": 30.177,
+        "equivalent_at_alpha": false,
+        "p_lower": 6.3e-05,
+        "p_upper": 1.0,
+        "alpha": 0.05,
+        "method": "paired_t_tost_post_hoc",
+        "evidence_label": "post-hoc equivalence test (margin not preregistered)"
+      },
+      "paired_mde": {
+        "n_pairs": 10,
+        "paired_sd_mhz": 16.637,
+        "mde_mhz": 14.74,
+        "alpha_two_sided": 0.05,
+        "target_power": 0.8,
+        "method": "paired_t_approx_post_hoc",
+        "evidence_label": "projected (analytic; not simulated)"
+      },
+      "equivalence_margin_mhz": 10.0,
+      "positive_direction": "BRAM faster than LUTRAM",
+      "exploratory_note": null,
+      "bootstrap_median_ci_mhz": {
+        "median_mhz": 31.22,
+        "ci95_low_mhz": 15.46,
+        "ci95_high_mhz": 47.86,
+        "bootstrap_reps": 10000
+      }
+    },
+    {
+      "comparison_id": "t16_p64_init_s_minus_bram",
+      "label": "measured_eda",
+      "fmax_label": "nextpnr_timed",
+      "n_pairs": 10,
+      "median_diff_mhz": 2.55,
+      "wins_positive": 5,
+      "wins_negative": 5,
+      "wilcoxon_exact": {
+        "n_nonzero": 10,
+        "statistic_w_plus": 28.0,
+        "p_value_two_sided": 1.0,
+        "method": "wilcoxon_signed_rank_exact_tie_ranks"
+      },
+      "hodges_lehmann_median_mhz": 2.42,
+      "cohens_d_paired": {
+        "cohens_d": 0.0978,
+        "ci95_low": -0.576,
+        "ci95_high": 0.8459,
+        "bootstrap_reps": 10000,
+        "label": "post-hoc bootstrap percentile"
+      },
+      "tost_equivalence": {
+        "n": 10,
+        "margin": 15.0,
+        "mean_diff": 1.973,
+        "equivalent_at_alpha": false,
+        "p_lower": 0.979445,
+        "p_upper": 0.996106,
+        "alpha": 0.05,
+        "method": "paired_t_tost_post_hoc",
+        "evidence_label": "post-hoc equivalence test (margin not preregistered)"
+      },
+      "paired_mde": {
+        "n_pairs": 10,
+        "paired_sd_mhz": 20.1697,
+        "mde_mhz": 17.87,
+        "alpha_two_sided": 0.05,
+        "target_power": 0.8,
+        "method": "paired_t_approx_post_hoc",
+        "evidence_label": "projected (analytic; not simulated)"
+      },
+      "equivalence_margin_mhz": 15.0,
+      "positive_direction": "INIT-S faster than BRAM",
+      "exploratory_note": "Post-hoc replication motivated by seed-7 observation; discovery-seed exclusion reported separately (post-hoc).",
+      "bootstrap_median_ci_mhz": {
+        "median_mhz": 2.55,
+        "ci95_low_mhz": -17.76,
+        "ci95_high_mhz": 16.34,
+        "bootstrap_reps": 10000
+      },
+      "seed7_reference_measured": {
+        "status": "ok",
+        "seed": 7,
+        "style_a_mhz": 152.18,
+        "style_b_mhz": 116.1,
+        "diff_a_minus_b_mhz": 36.08,
+        "label": "measured_eda nextpnr-timed"
+      },
+      "discovery_seed_excluded": {
+        "excluded_seed": 7,
+        "n_pairs": 9,
+        "median_diff_mhz": -3.32,
+        "wins_positive": 4,
+        "wilcoxon_exact": {
+          "n_nonzero": 9,
+          "statistic_w_plus": 18.0,
+          "p_value_two_sided": 0.652344,
+          "method": "wilcoxon_signed_rank_exact_tie_ranks"
+        },
+        "hodges_lehmann_median_mhz": -3.32,
+        "label": "post-hoc sensitivity"
+      }
+    }
+  ],
+  "distinction": "Wilcoxon failure to reject does not prove equivalence; TOST uses stated post-hoc margins."
+}
