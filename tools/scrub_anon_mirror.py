@@ -28,6 +28,7 @@ SKIP_REL = frozenset(
 )
 
 TEXT_SUFFIXES = {
+    ".bbl",
     ".json",
     ".md",
     ".tex",

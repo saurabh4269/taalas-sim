@@ -22,6 +22,7 @@ for bin in pdftotext pdfinfo; do
 done
 
 PAGES="$(pdfinfo "$PDF" | awk '/^Pages:/ {print $2}')"
+# Temporary: verify_anon_paper_rebuild.sh sets SKIP=1 until PR #115 lands (see comment there).
 SKIP_TOTAL="${TRACK_C_SKIP_TOTAL_PAGE_CAP:-0}"
 if [[ "$SKIP_TOTAL" != "1" ]]; then
   if [[ -z "$PAGES" ]] || [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
@@ -58,7 +59,7 @@ if [[ "$BODY_PAGES" -gt "$MAX_BODY_PAGES" ]]; then
 fi
 
 TEXT="$(pdftotext "$PDF" -)"
-LC_ALL=C
+export LC_ALL=C
 for needle in saurabh gupta iitb taalas-sim /home/ /workspace/; do
   if echo "$TEXT" | grep -qiF "$needle"; then
     echo "forbidden string in anonymised PDF: $needle" >&2
