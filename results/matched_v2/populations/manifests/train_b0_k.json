@@ -88,5 +88,6 @@
         "nominal_init_s_leaves": 512
       }
     }
-  }
+  },
+  "role": "exploration"
 }

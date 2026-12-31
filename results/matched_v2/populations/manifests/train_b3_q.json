@@ -16,8 +16,8 @@
     "image_id": "train_b3_q",
     "source": "primary_checkpoint_projection",
     "projection": "b3_q",
-    "role": "exploration",
-    "hypothesis_mechanism": "Deep-layer Q projection; far from layer-0/1 anchors."
+    "role": "confirmatory_holdout",
+    "hypothesis_mechanism": "Deep-layer Q projection; confirmatory depth-separated trained content."
   },
   "widths": {
     "P8": {
@@ -88,5 +88,6 @@
         "nominal_init_s_leaves": 512
       }
     }
-  }
+  },
+  "role": "confirmatory_holdout"
 }

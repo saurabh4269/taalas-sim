@@ -1,49 +1,51 @@
 {
-  "schema": "taalas-matched-v2-ext1-population-index-v1",
-  "preregistration_sha256": "f4ccd16dc6ee13663a4baee0308b70b56bd07bdc4c43d7a0b4c347e655263472",
+  "schema": "taalas-matched-v2-ext1-population-index-v2",
+  "preregistration_sha256": "f4a24c94d47aa2e3e0010acff38ef7920f0360dd420b8d84af0ce72a92d4c253",
+  "preregistration_version": 2,
+  "role_counts": {
+    "exploration": 6,
+    "confirmatory_holdout": 1
+  },
   "images": [
     {
       "image_id": "train_b0_k",
+      "role": "exploration",
       "manifest": "results/matched_v2/populations/manifests/train_b0_k.json",
       "canonical_logical_trits_sha256": "d3ffcfe2d9a958fb34b1fc2cbc954fa6902bd3672f4c9e404edadae7a84bd108"
     },
     {
       "image_id": "train_b0_v",
+      "role": "exploration",
       "manifest": "results/matched_v2/populations/manifests/train_b0_v.json",
       "canonical_logical_trits_sha256": "3853f6af015618c3759ae7acbbac7e9dd19cd24272e7e570f324b69b40e91226"
     },
     {
       "image_id": "train_b1_k",
+      "role": "exploration",
       "manifest": "results/matched_v2/populations/manifests/train_b1_k.json",
       "canonical_logical_trits_sha256": "7f378fc022eeb6d2ff5fa9197f68af5ea83019d48ff83dab6a26b2318a005d9e"
     },
     {
       "image_id": "train_b3_q",
+      "role": "confirmatory_holdout",
       "manifest": "results/matched_v2/populations/manifests/train_b3_q.json",
       "canonical_logical_trits_sha256": "647192b689524c68475417239ffc825190a82857470f3c5a2242ce1059c3608e"
     },
     {
-      "image_id": "indep_ckpt_seed_101_b0_q",
-      "manifest": "results/matched_v2/populations/manifests/indep_ckpt_seed_101_b0_q.json",
-      "canonical_logical_trits_sha256": "6c10e69590bdcb512461e649f8676eb2b59b6811048c76988369f3cd746f4eb3"
-    },
-    {
-      "image_id": "indep_ckpt_seed_202_b0_q",
-      "manifest": "results/matched_v2/populations/manifests/indep_ckpt_seed_202_b0_q.json",
-      "canonical_logical_trits_sha256": "96f62b6dee482fc90bcbc6c438d2b137563efa5df33a5286a74788aaaea64bec"
-    },
-    {
       "image_id": "synth_global_hist_shuffle_b0q",
+      "role": "exploration",
       "manifest": "results/matched_v2/populations/manifests/synth_global_hist_shuffle_b0q.json",
       "canonical_logical_trits_sha256": "6bee04f2d7fe18c280fb764d43fbe812c08966ed8505e17694c8d7d9edabd4a1"
     },
     {
       "image_id": "synth_block_repeat_b0q",
+      "role": "exploration",
       "manifest": "results/matched_v2/populations/manifests/synth_block_repeat_b0q.json",
       "canonical_logical_trits_sha256": "e6d55c305b1dad2b478fcc29d1e7ef879202d4f90c59cc3d73a3ce2215ed1259"
     },
     {
       "image_id": "synth_zero_dominant_b0q",
+      "role": "exploration",
       "manifest": "results/matched_v2/populations/manifests/synth_zero_dominant_b0q.json",
       "canonical_logical_trits_sha256": "6c45c61875022a7ee13cc6ef9793e5758bb1c4f91476c98a21553789eb98cca2"
     }

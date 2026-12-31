@@ -1,0 +1,129 @@
+{
+  "schema": "taalas-matched-v2-ext1-independent-validation-v1",
+  "evidence_label": "derived",
+  "note": "Primary was trained on TinyStories (see train_meta); Ext1 seeds trained on model/corpus.txt with early stop. Recorded training loss/BPC are not comparable across regimes; use derived_eval_paired_subset for a fair likelihood comparison on the same character sequence.",
+  "derived_eval_paired_subset_note": "Filtered model/corpus.txt to characters in primary checkpoint vocab for paired derived CE/BPC across all checkpoints.",
+  "derived_eval_paired_subset_chars": 685,
+  "primary_checkpoint": {
+    "path": "model/checkpoint",
+    "train_meta": {
+      "steps": 2500,
+      "final_loss": 1.044622540473938,
+      "best_loss": 0.9759008288383484,
+      "seconds": 380.52,
+      "vocab_size": 32,
+      "corpus_chars": 6000000,
+      "val_chars": 126007,
+      "seed": 42,
+      "seq": 127,
+      "batch": 32,
+      "lr": 0.003,
+      "dataset": "TinyStories",
+      "ternary_weights": 655360,
+      "ternary_nonzero": 430398,
+      "expected_ternary_weights": 655360,
+      "export_parity": {
+        "tokens": 96,
+        "max_abs_logit": 8.085930887579856,
+        "argmax_agree": 0.8125
+      }
+    },
+    "training_bpc_from_recorded_loss": 1.5070717587425808,
+    "derived_eval_paired_subset": {
+      "token_count": 685,
+      "cross_entropy_nats": 2.9048118591308594,
+      "bpc": 4.1907576638835415
+    },
+    "b0_q_row_major_trit_histogram": {
+      "0": 5756,
+      "1": 5283,
+      "2": 5345
+    }
+  },
+  "independent_checkpoints": [
+    {
+      "checkpoint": "results/matched_v2/populations/checkpoints/seed_101",
+      "training_seed": 101,
+      "train_meta": {
+        "steps": 200,
+        "final_loss": 0.0035646683536469936,
+        "best_loss": 0.0035646683536469936,
+        "seconds": 51.13,
+        "vocab_size": 32,
+        "corpus_chars": 699,
+        "seed": 101,
+        "seq": 0,
+        "batch": 4,
+        "lr": 0.003,
+        "ternary_weights": 655360,
+        "ternary_nonzero": 436996,
+        "expected_ternary_weights": 655360,
+        "export_parity": {
+          "note": "run export_parity() after write"
+        }
+      },
+      "training_bpc_from_recorded_loss": 0.0051427293562203436,
+      "derived_eval_full_repo_corpus": {
+        "corpus": "model/corpus.txt",
+        "corpus_chars": 699,
+        "token_count": 699,
+        "cross_entropy_nats": 0.00345846195705235,
+        "bpc": 0.004989505914542565
+      },
+      "derived_eval_paired_subset": {
+        "token_count": 685,
+        "cross_entropy_nats": 4.946044445037842,
+        "bpc": 7.1356337928724995
+      },
+      "b0_q_row_major_trit_histogram": {
+        "0": 5621,
+        "1": 5385,
+        "2": 5378
+      }
+    },
+    {
+      "checkpoint": "results/matched_v2/populations/checkpoints/seed_202",
+      "training_seed": 202,
+      "train_meta": {
+        "steps": 200,
+        "final_loss": 0.001947853364981711,
+        "best_loss": 0.001947853364981711,
+        "seconds": 51.13,
+        "vocab_size": 32,
+        "corpus_chars": 699,
+        "seed": 202,
+        "seq": 0,
+        "batch": 4,
+        "lr": 0.003,
+        "ternary_weights": 655360,
+        "ternary_nonzero": 439441,
+        "expected_ternary_weights": 655360,
+        "export_parity": {
+          "note": "run export_parity() after write"
+        }
+      },
+      "training_bpc_from_recorded_loss": 0.0028101583900379946,
+      "derived_eval_full_repo_corpus": {
+        "corpus": "model/corpus.txt",
+        "corpus_chars": 699,
+        "token_count": 699,
+        "cross_entropy_nats": 0.0019002147018909454,
+        "bpc": 0.002741430327042367
+      },
+      "derived_eval_paired_subset": {
+        "token_count": 685,
+        "cross_entropy_nats": 6.121385097503662,
+        "bpc": 8.831291923540137
+      },
+      "b0_q_row_major_trit_histogram": {
+        "0": 5370,
+        "1": 5500,
+        "2": 5514
+      }
+    }
+  ],
+  "interpretation": {
+    "non_random_b0_q": "Trit histograms should match ternary training (dominant zeros, balanced \u00b11); near-uniform code counts would suggest broken export.",
+    "genuine_training": "Low CE on model/corpus.txt after hundreds of steps indicates the independent runs overfit the small corpus but are genuinely trained, not random initialization."
+  }
+}

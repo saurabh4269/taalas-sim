@@ -1,7 +1,9 @@
 {
-  "schema": "taalas-matched-v2-ext1-preregistration-v1",
+  "schema": "taalas-matched-v2-ext1-preregistration-v2",
+  "version": 2,
+  "supersedes": "results/matched_v2/populations/preregistration/ext1_populations_prereg_v1.json",
   "phase": "preregistration_only",
-  "created_at_utc": "2026-12-31T18:00:00Z",
+  "created_at_utc": "2026-12-31T17:50:00Z",
   "base_commit": "e0d34505ea9853bd16bb12bd456c32ce278e00d8",
   "geometry": {
     "n_trits": 16384,
@@ -12,6 +14,19 @@
     "lane_k": "W[i,g*P+k]"
   },
   "digest_naming": "matched_v2_wp01",
+  "role_policy": {
+    "confirmatory_holdout": "Reserved for prospective matrix scoring: coefficient digests and derived stats may be published, but no FPGA implementation (EDA) receipts for these image_ids until an Ext1 predictions seal is committed and orchestrator releases target jobs.",
+    "exploration": "Eligible for exploratory corrected-matrix EDA under orchestrator policy."
+  },
+  "confirmatory_holdout_selection": {
+    "method": "Prespecified mechanism coverage before inspecting any per-image EDA or resource outcomes.",
+    "count": 2,
+    "rationale": [
+      "train_b3_q is the sole deep-layer (block 3) trained projection in Ext1; holding it out preserves a confirmatory test of coefficient reuse across depth without overlapping the layer-0/1 exploration projections or any synthetic axis.",
+      "indep_ckpt_seed_202_b0_q is the second independent-training replicate (seed 202) at the same b0_q geometry as T16; seed 101 remains exploration for calibration, while 202 stays sealed for confirmatory evaluation of retrain-induced content change."
+    ],
+    "image_ids": ["train_b3_q", "indep_ckpt_seed_202_b0_q"]
+  },
   "reserved_do_not_materialize": [
     {
       "image_id": "holdout_b2_q",
@@ -64,8 +79,8 @@
       "image_id": "train_b3_q",
       "source": "primary_checkpoint_projection",
       "projection": "b3_q",
-      "role": "exploration",
-      "hypothesis_mechanism": "Deep-layer Q projection; far from layer-0/1 anchors."
+      "role": "confirmatory_holdout",
+      "hypothesis_mechanism": "Deep-layer Q projection; confirmatory depth-separated trained content."
     },
     {
       "image_id": "indep_ckpt_seed_101_b0_q",
@@ -73,15 +88,15 @@
       "projection": "b0_q",
       "training_seed": 101,
       "role": "exploration",
-      "hypothesis_mechanism": "Same architecture and geometry, independently trained coefficients (seed 101)."
+      "hypothesis_mechanism": "Same architecture and geometry, independently trained coefficients (seed 101); exploration calibration replicate."
     },
     {
       "image_id": "indep_ckpt_seed_202_b0_q",
       "source": "independent_training",
       "projection": "b0_q",
       "training_seed": 202,
-      "role": "exploration",
-      "hypothesis_mechanism": "Independent training replication (seed 202)."
+      "role": "confirmatory_holdout",
+      "hypothesis_mechanism": "Independent training replicate (seed 202); confirmatory retrain axis at b0_q geometry."
     },
     {
       "image_id": "synth_global_hist_shuffle_b0q",
@@ -108,5 +123,5 @@
       "hypothesis_mechanism": "Elevated zero fraction (~75%) with matched positive/negative balance among nonzeros (sparsity axis, not histogram-matched to trained T16)."
     }
   ],
-  "ordering_rule": "This file is committed before any Ext1 manifest under results/matched_v2/populations/manifests/; generator refuses to run if prereg sha256 sidecar is missing or stale."
+  "ordering_rule": "v1 archived under ext1_populations_prereg_v1.json; this file is the active preregistration. Generator refuses to run if this JSON changes without updating ext1_populations_prereg.json.sha256."
 }

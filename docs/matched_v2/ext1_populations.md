@@ -14,51 +14,51 @@ Supports Codex orchestration **Extension 1 — Independent coefficient populatio
 
 ## Preregistration ordering
 
-1. `results/matched_v2/populations/preregistration/ext1_populations_prereg.json` — roles and mechanisms **without** per-image digests.  
-2. Sidecar `ext1_populations_prereg.json.sha256` — generator refuses to run if JSON changes without updating the sidecar.  
-3. Manifests under `results/matched_v2/populations/manifests/` — produced only after step 1–2 are frozen.
+| Artifact | Role |
+|---|---|
+| `ext1_populations_prereg_v1.json` (+ sha256) | Archived v1 (all nine exploration). |
+| `ext1_populations_prereg.json` (+ sha256) | **Active v2** — exploration vs confirmatory holdout. |
+| `manifests/*.json` | Digests and stats (may follow v2 once prereg sha is frozen). |
 
-## Exploration vs held out
+Generator refuses to run if active prereg changes without updating its sha256 sidecar.
 
-| Role | Images | Notes |
-|---|---|---|
-| **Prospective holdout (do not materialize)** | `b2_q` (B2Q) | WP10 / `geometry_reuse_corrected_v1` on PR #144 branch `cursor/geometry-reuse-v1-d574`. |
-| **Reference used (not Ext1)** | `b0_q` (T16), `b1_q` (PR16) | Core / WP01 anchors. |
-| **WP04 intervention (not Ext1)** | Histogram-preserving lane sort on T16 P8 | PR #145 `cursor/fccm-matched-v2-wp04`; block-local 64×word mechanism — Ext1 uses different constructs. |
-| **Exploration (nine manifests)** | See index below | Eligible for corrected-matrix expansion once WP02+ matrix accepts additional `image_id`s. |
+## Roles (v2)
 
-## Published populations (index)
+| Role | Count | `image_id`s |
+|---|---:|---|
+| **Confirmatory holdout** | 2 | `train_b3_q`, `indep_ckpt_seed_202_b0_q` — **no EDA** until Ext1 predictions seal + orchestrator release |
+| **Exploration** | 7 | `train_b0_k`, `train_b0_v`, `train_b1_k`, `indep_ckpt_seed_101_b0_q`, `synth_*` (three) |
 
-Regenerate: `python3 -m eval.matched_v2.populations.generate`  
-Tests: `python3 eval/matched_v2/populations/test_ext1_populations.py`
+**Selection rationale (prespecified, mechanism coverage):** `train_b3_q` is the only deep-layer trained projection in Ext1; `indep_ckpt_seed_202_b0_q` is the second independent-training replicate while seed **101** stays exploration. Not chosen from any EDA outcome.
 
-| `image_id` | Source | Mechanism axis |
-|---|---|---|
-| `train_b0_k` | Primary checkpoint | Alternate trained projection |
-| `train_b0_v` | Primary checkpoint | Alternate trained projection |
-| `train_b1_k` | Primary checkpoint | Layer-1 K (not used `b1_q`) |
-| `train_b3_q` | Primary checkpoint | Deep-layer Q |
-| `indep_ckpt_seed_101_b0_q` | `model/train.py` seed 101 | Independent training |
-| `indep_ckpt_seed_202_b0_q` | `model/train.py` seed 202 | Independent training |
-| `synth_global_hist_shuffle_b0q` | Constructed | Global histogram match, destroy arrangement (≠ WP04) |
-| `synth_block_repeat_b0q` | Constructed | OP segment motif repeat (INIT collapse) |
-| `synth_zero_dominant_b0q` | Constructed | ~75% zeros, balanced ±1 among nonzeros |
+**Other held-out (not Ext1 manifests):** `b2_q` (WP10 / PR #144), core `b0_q`/`b1_q`, WP04 lane-sort intervention.
 
-Each manifest lists per `P ∈ {8,16,32,64}`:
+## Published populations
 
-- `canonical_logical_trits_sha256` (row-major `W[i,j]` bytes)  
-- `scheduled_op_codes_sha256` (OP issue-order bytes)  
-- `packed_words_op_payload_sha256` (WP01 hex-line packed words)  
-- Trit histogram on the OP stream and `distinct_init_{p,s}_payloads` vs nominal leaf counts.
+```bash
+python3 -m eval.matched_v2.populations.generate
+python3 eval/matched_v2/populations/test_ext1_populations.py
+python3 eval/matched_v2/populations/validate_independent.py
+```
 
-## Independent training
+Index: `results/matched_v2/populations/population_index.json` (includes per-image `role`).
 
-Checkpoints live under `results/matched_v2/populations/checkpoints/seed_{101,202}/` (~55 s wall per 400-step CPU run; export parity step may warn without `ankhdjet` — `model.safetensors` is written before parity).
+## Independent training validation (derived)
+
+Report: `results/matched_v2/populations/validation/independent_training_validation.json`
+
+Compares primary `model/checkpoint` vs Ext1 `seed_{101,202}`:
+
+- Training metadata (steps, corpus size, recorded training loss).  
+- **Derived** cross-entropy / BPC on shared `model/corpus.txt` (fair paired eval; primary was trained on TinyStories — numbers are not directly comparable to `train_meta.final_loss`).  
+- `b0_q` row-major trit histograms (codes 0/1/2).
+
+Checkpoints: `results/matched_v2/populations/checkpoints/seed_{101,202}/` (~51 s wall per CPU run at early-stop).
 
 ## Coordination with WP04
 
-WP04 applies **per-lane sorting inside each 64-word block** on the T16 P8 OP stream (histogram preserved per block-lane). Ext1 synthetic images use **global** shuffle, **block motif repetition**, and **sparsity resampling** instead — no duplicate of the WP04 transform.
+WP04: per-lane sort within 64-word blocks (T16 P8). Ext1 synthetics: global shuffle, block motif repeat, zero-dominant resample.
 
 ## Handoff
 
-Matrix orchestration (WP07) can register these `image_id`s once WP02 corrected RTL closure accepts additional coefficient streams. Holdout `b2_q` remains E-only until WP10 scoring completes.
+Exploration images may enter corrected-matrix pilots when WP07 accepts them. Confirmatory pair stays EDA-gated until predictions seal exists. WP10 `b2_q` remains separate.

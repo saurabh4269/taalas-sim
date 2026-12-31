@@ -32,6 +32,17 @@ def test_prereg_lists_holdout_b2_q_reserved():
     assert not any("b2_q" in pid for pid in planned_ids)
 
 
+def test_confirmatory_holdout_split():
+    doc = assert_prereg_frozen()
+    by_id = {r["image_id"]: r["role"] for r in doc["planned_images"]}
+    assert by_id["train_b3_q"] == "confirmatory_holdout"
+    assert by_id["indep_ckpt_seed_202_b0_q"] == "confirmatory_holdout"
+    assert by_id["indep_ckpt_seed_101_b0_q"] == "exploration"
+    hold = set(doc["confirmatory_holdout_selection"]["image_ids"])
+    assert hold == {"train_b3_q", "indep_ckpt_seed_202_b0_q"}
+    assert Path(ROOT / doc["supersedes"]).is_file()
+
+
 def test_trained_projections_are_128x128():
     prereg = assert_prereg_frozen()
     specs = build_specs(prereg, train_indep=False)
@@ -74,6 +85,7 @@ def test_population_index_after_generate():
 
 def main() -> None:
     test_prereg_lists_holdout_b2_q_reserved()
+    test_confirmatory_holdout_split()
     test_trained_projections_are_128x128()
     test_global_shuffle_preserves_histogram_not_wp04_lane_sort()
     test_manifests_have_wp01_digest_fields()

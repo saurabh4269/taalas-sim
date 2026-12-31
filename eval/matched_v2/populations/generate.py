@@ -166,17 +166,23 @@ def write_all(*, train_indep: bool = True) -> Path:
     specs = build_specs(prereg, train_indep=train_indep)
     MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
     index: dict[str, Any] = {
-        "schema": "taalas-matched-v2-ext1-population-index-v1",
+        "schema": "taalas-matched-v2-ext1-population-index-v2",
         "preregistration_sha256": _sha256_file(PREG),
+        "preregistration_version": prereg.get("version"),
+        "role_counts": {"exploration": 0, "confirmatory_holdout": 0},
         "images": [],
     }
     for spec in specs:
         doc = manifest_for(spec)
+        role = str(spec.meta.get("role", "exploration"))
+        doc["role"] = role
         out = MANIFEST_DIR / f"{spec.image_id}.json"
         out.write_text(json.dumps(doc, indent=2) + "\n")
+        index["role_counts"][role] = index["role_counts"].get(role, 0) + 1
         index["images"].append(
             {
                 "image_id": spec.image_id,
+                "role": role,
                 "manifest": str(out.relative_to(ROOT)),
                 "canonical_logical_trits_sha256": doc["widths"]["P8"]["canonical_logical_trits_sha256"],
             }
