@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit body_pages= and references_page= for check_track_c_anon_pdf.sh."""
+"""Emit body_pages= from main_anon.aux \\label{lastbodypage}; heuristic cross-check only."""
 
 from __future__ import annotations
 
@@ -18,26 +18,43 @@ _spec.loader.exec_module(_checks)
 
 
 def main() -> None:
-    if len(sys.argv) != 4:
-        raise SystemExit("usage: check_track_c_anon_pdf_body.py PDF TOTAL_PAGES MAX_BODY")
+    if len(sys.argv) not in (4, 5):
+        raise SystemExit(
+            "usage: check_track_c_anon_pdf_body.py PDF TOTAL_PAGES MAX_BODY [AUX_PATH]"
+        )
     pdf = Path(sys.argv[1])
     total_pages = int(sys.argv[2])
     max_body = int(sys.argv[3])
-    ref_page = _checks.references_page_in_pdf(pdf, total_pages)
-    if ref_page is None:
-        raise SystemExit(
-            "could not locate References section heading in anonymised PDF "
-            "(expected a page starting with REFERENCES or References)"
-        )
-    body_pages = _checks.body_page_count(ref_page)
-    if body_pages < 1:
-        raise SystemExit(f"invalid references_page={ref_page} for PDF with {total_pages} pages")
+    aux = Path(sys.argv[4]) if len(sys.argv) == 5 else pdf.with_suffix(".aux")
+
+    try:
+        body_pages = _checks.last_body_page_from_aux(aux)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+
     if body_pages > max_body:
         raise SystemExit(
-            f"body page count {body_pages} before References (page {ref_page}) exceeds limit {max_body}"
+            f"body page count {body_pages} from \\label{{{_checks.LAST_BODY_PAGE_LABEL}}} "
+            f"in {aux} exceeds limit {max_body}"
         )
+    if body_pages > total_pages:
+        raise SystemExit(
+            f"body page count {body_pages} from aux exceeds PDF page count {total_pages}"
+        )
+
+    heuristic_ref = _checks.references_page_in_pdf(pdf, total_pages)
+    _checks.warn_if_heuristic_disagrees(body_pages, heuristic_ref)
+
+    # Bibliography may start on last body page or the next page.
+    references_page = (
+        heuristic_ref if heuristic_ref is not None else min(body_pages + 1, total_pages)
+    )
+
     print(f"body_pages={body_pages}")
-    print(f"references_page={ref_page}")
+    print(f"last_body_page_aux={body_pages}")
+    print(f"references_page_heuristic={heuristic_ref if heuristic_ref is not None else ''}")
+    print(f"references_page={references_page}")
+    print(f"aux_path={aux}")
 
 
 if __name__ == "__main__":

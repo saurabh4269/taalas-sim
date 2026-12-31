@@ -26,11 +26,18 @@ if [[ -z "$PAGES" ]] || [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
   exit 1
 fi
 
-BODY_RESULT="$(python3 "${ROOT}/tools/check_track_c_anon_pdf_body.py" "$PDF" "$PAGES" "$MAX_BODY_PAGES")"
+AUX="${PDF%.pdf}.aux"
+if [[ ! -f "$AUX" ]]; then
+  echo "missing aux for anon PDF body gate: $AUX (build with make -C paper/track_c anon)" >&2
+  exit 1
+fi
+
+BODY_RESULT="$(python3 "${ROOT}/tools/check_track_c_anon_pdf_body.py" "$PDF" "$PAGES" "$MAX_BODY_PAGES" "$AUX")"
 BODY_PAGES="$(printf '%s' "$BODY_RESULT" | awk -F= '/^body_pages=/ {print $2}')"
 REF_PAGE="$(printf '%s' "$BODY_RESULT" | awk -F= '/^references_page=/ {print $2}')"
+LAST_BODY_AUX="$(printf '%s' "$BODY_RESULT" | awk -F= '/^last_body_page_aux=/ {print $2}')"
 if [[ -z "$BODY_PAGES" ]] || [[ "$BODY_PAGES" -gt "$MAX_BODY_PAGES" ]]; then
-  echo "body page count ${BODY_PAGES:-?} (before References on page ${REF_PAGE:-?}) exceeds limit ${MAX_BODY_PAGES}" >&2
+  echo "body page count ${BODY_PAGES:-?} (\\label{lastbodypage} in ${AUX}) exceeds limit ${MAX_BODY_PAGES}" >&2
   exit 1
 fi
 
@@ -49,4 +56,4 @@ if echo "$TEXT" | grep -qiE 'github\.com/[^/]+/taalas'; then
   exit 1
 fi
 
-echo "anon PDF ok: pages=${PAGES} (limit ${MAX_PAGES}); body=${BODY_PAGES} (limit ${MAX_BODY_PAGES}); references_page=${REF_PAGE}"
+echo "anon PDF ok: pages=${PAGES} (limit ${MAX_PAGES}); body=${BODY_PAGES} (limit ${MAX_BODY_PAGES}, lastbodypage label=${LAST_BODY_AUX}); references_page=${REF_PAGE}"

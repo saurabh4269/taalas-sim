@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import re
 import subprocess
+import sys
 
 import pytest
 import tempfile
@@ -69,29 +70,29 @@ def test_scrub_institution_without_re_backslash_escape() -> None:
         re.sub(r"IIT", r"\Institute", "IIT")
 
 
-def test_references_page_detection() -> None:
+def test_last_body_page_from_aux(tmp_path: Path) -> None:
     checks = _load_tool_module("track_c_anon_pdf_checks.py", "track_c_anon_pdf_checks")
-    texts = ["Abstract\n", "Section body\n", "Conclusion\n", "REFERENCES\n[1] x\n"]
-    assert checks.references_page_from_page_texts(texts) == 4
-    assert checks.body_page_count(4) == 3
-    ieee_bib = [
-        "Intro\n",
-        "Middle\n",
-        "More\n",
-        "Conclusion fig\nsee inline cite [8] in text\n",
-        "[1] A. Author, ``Title,'' journal, 2024.\n[2] B. Author, ``Other,'' 2023.\n",
-        "[3] C. Author, ``More,'' 2022.\n",
-    ]
-    assert checks.references_page_from_page_texts(ieee_bib) == 5
+    aux = tmp_path / "main_anon.aux"
+    aux.write_text(
+        "\\newlabel{sec:intro}{{1}{1}}\n"
+        "\\newlabel{lastbodypage}{{}{8}}\n"
+    )
+    assert checks.last_body_page_from_aux(aux) == 8
 
 
-def test_references_page_ieeetran_without_heading() -> None:
+def test_last_body_page_aux_missing_label(tmp_path: Path) -> None:
     checks = _load_tool_module("track_c_anon_pdf_checks.py", "track_c_anon_pdf_checks")
-    texts = [f"Body page {i}\n" for i in range(1, 8)]
-    texts.append("[1] Taalas, ``Blog,'' 2024.\n[2] Next platform, 2026.\n")
-    texts.append("Conference Paper boilerplate\n")
-    assert checks.references_page_from_page_texts(texts) == 8
-    assert checks.body_page_count(8) == 7
+    aux = tmp_path / "main_anon.aux"
+    aux.write_text("\\newlabel{other}{{1}{2}}\n")
+    with pytest.raises(ValueError, match="lastbodypage"):
+        checks.last_body_page_from_aux(aux)
+
+
+def test_heuristic_cross_check_warns(capfd) -> None:
+    checks = _load_tool_module("track_c_anon_pdf_checks.py", "track_c_anon_pdf_checks")
+    checks.warn_if_heuristic_disagrees(8, 6, stream=sys.stderr)
+    captured = capfd.readouterr()
+    assert "disagrees" in captured.err
 
 
 def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:
