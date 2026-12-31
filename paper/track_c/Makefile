@@ -1,4 +1,5 @@
-# Track C FCCM long-paper build (8 pp excluding references). From repo root:
+# Track C FCCM long-paper build (8 pp excluding references; CI anon gate 10 pp total).
+# From repo root:
 #   make track-c-pipeline   # from repo root
 #   make -C paper/track_c anon
 
