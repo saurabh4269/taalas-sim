@@ -68,8 +68,4 @@ against those systems.
 Prior art establishes (i)~ternary LLM quantization, (ii)~LUT-as-neuron and
 table-lookup MAC arithmetic, (iii)~ROM-resident or hardwired weights at ASIC
 scale, and (iv)~memory-fed FPGA LLM accelerators.
-What remains open for a reviewer-grade claim is a \emph{controlled, matched}
-comparison of explicit \texttt{LUT6\_2} initialization, inferred distributed
-ROM, and initialized BRAM under one read contract on a commercial 7-series
-FPGA, coupled to a predictive resource model whose parameters are fit only on
-calibration partitions and tested on held-out configurations.
+\input{../track_c/sections/related_work_additions}

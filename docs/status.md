@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (Track~C related work: Codex-review citations—Tessier et al., Kroes/Petrica FINN packing, rule4ml, AMD UG474/DS180/UG953—in `paper/refs.bib`; paragraph in `paper/track_c/sections/related_work_additions.tex`).**
+**Last updated: 2026-12-30 (Track~C related work **PR #123**: Codex citations in `paper/refs.bib`; `related_work_additions.tex` via `fccm_related_work.tex` positioning; anon PDF **10-page** CI budget verified locally).**
 
 ## Open issues
 
