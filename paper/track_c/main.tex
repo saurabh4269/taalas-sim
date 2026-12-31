@@ -42,8 +42,8 @@ Grouped ridge models fit on calibration only; holdout cohorts use frozen
 \emph{projected} predictions without refit.
 On T2 width holdout (\emph{measured\_eda} vs.\ \emph{projected}) pooled MAE is \textbf{324.9}
 $\mathrm{SLICE\_LUTX}$ and \textbf{13.53}\,MHz $f_{\max}$.
-Leave-one-image-size CV (\emph{projected}): T2$\rightarrow$T16 $f_{\max}$ MAE
-\todo{reconcile 39.42 vs 32.11 MHz}; T16$\rightarrow$T2 \todo{24.42 MHz under review}.
+Leave-one-image-size CV (\emph{projected}): T2$\rightarrow$T16 $f_{\max}$ MAE \textbf{39.42}\,MHz on
+the \textbf{25}-row seed-7 holdout (\S\ref{sec:t16-blind}); T16$\rightarrow$T2 \textbf{24.42}\,MHz.
 Holdout tournaments report PRIMARY (\textbf{9} fit-disjoint groups) and RETROSPECTIVE
 (\textbf{12} groups) populations with strict win/tie/loss accounting (projected policy).
 T32 is frozen-before-scoring with replay-verified payloads; on \textbf{59} routed
@@ -193,10 +193,14 @@ To stress-test image-size generalisation we hold out entire images: train on all
 calibration rows and score all T16 \texttt{holdout\_size} receipts, and symmetrically train
 T16 calibration-width rows against T2 calibration (projected methodology;
 \texttt{paper/track\_c/generated/loo\_image\_size\_cv.json}).
-Train T2-cal $\rightarrow$ test T16-holdout yields projected $f_{\max}$ MAE
-\todo{39.42 vs 32.11 MHz} ($\mathrm{SLICE\_LUTX}$ \todo{1315.9 under review}); train T16-cal
-$\rightarrow$ test T2-cal yields projected $f_{\max}$ MAE \todo{24.42 MHz}
-($\mathrm{SLICE\_LUTX}$ \todo{893.9 LUT MAE under review}; measured\_eda observations).
+Train T2-cal $\rightarrow$ test T16-holdout (primary \textbf{25} rows, implementation seed~7 only;
+\S\ref{sec:t16-blind}) yields projected $f_{\max}$ MAE \textbf{39.42}\,MHz and $\mathrm{SLICE\_LUTX}$
+MAE \textbf{1315.9} (projected; \texttt{loo\_image\_size\_cv.json}).
+Labelled \textbf{secondary}: the same T2-only fit on all \textbf{43} holdout-size rows
+(projected $f_{\max}$ MAE \textbf{32.11}\,MHz, LUT \textbf{974.9}; clustered 95\% $f_{\max}$
+\textbf{[22.98, 40.49]}\,MHz).
+Train T16-cal $\rightarrow$ test T2-cal yields projected $f_{\max}$ MAE \textbf{24.42}\,MHz
+($\mathrm{SLICE\_LUTX}$ \textbf{893.9}; projected).
 An earlier seed-7-only \textbf{29}-row snapshot reported harsher LOO errors
 (\textbf{51.99}\,MHz / \textbf{3150} LUT); multi-seed calibration and per-fold feature
 selection improved honest extrapolation at the cost of higher T2 width holdout LUT MAE.
@@ -214,12 +218,16 @@ selects
 \arg\min_s \mathrm{DF}_{\max}(s)=
 \max\!\left(
 \frac{\mathrm{LUTX}}{134{,}600},
-\frac{\mathrm{RAMB36\textsubscript{eq}}}{740},
+\frac{\mathrm{RAMB36\textsubscript{eq}}}{365},
 \frac{\mathrm{FFX}}{269{,}200}
 \right)\text{\footnotesize\ (architectural device caps)}
 \]
-subject to optional LUT, BRAM, and $f_{\max}$ budgets (\texttt{eval/track\_c/attribution.py}).
+subject to optional LUT, BRAM, and $f_{\max}$ budgets (\texttt{eval/track\_c/attribution.py};
+\textbf{365} RAMB36-equiv.\ on xc7a200t per device data sheet).
 Ties break toward lower BRAM then lower LUTX.
+On seed~7 T2 width holdout $P{=}16$ the policy pick is BRAM with \textbf{2037}
+$\mathrm{SLICE\_LUTX}$ and nextpnr-timed \textbf{210.00}\,MHz (measured\_eda;
+\texttt{table\_mapper\_policy.tex}).
 When no feasible point meets an $f_{\max}$ floor, the best-effort minimiser still ranks
 by $\mathrm{DF}_{\max}$ (projected policy semantics).
 
@@ -475,15 +483,14 @@ with reported routed $\mathrm{SLICE\_LUTX}$ \textbf{9542} (INIT-S) vs.\ \textbf{
 {\footnotesize\input{generated/table_t16_routed_fmax.tex}}
 \end{table}
 
-In-sample scoring of T16 with a T2-only fit (Table~\ref{tab:t16-blind-mae}) is
-\textbf{optimistic} (projected diagnostic): the BRAM $f_{\max}$ MAE is \todo{verify; prior $\sim$18
-MHz text was incorrect} while other families remain high; honest leave-one-image-size folds in
-\S\ref{sec:model} give \todo{T2$\rightarrow$T16 LOO MAE under review}---our stated limitation on
-size extrapolation.
+Honest T2-only LOO scoring on the frozen seed-7 T16 holdout population (\textbf{25} rows;
+Table~\ref{tab:t16-blind-mae}, \S\ref{sec:model}) reports BRAM $f_{\max}$ MAE \textbf{10.98}\,MHz
+(projected) versus \textbf{39.42}\,MHz pooled across families---our stated limitation on size
+extrapolation.
 
 \begin{table}[t]
 \centering
-\caption{T16 vs.\ T2-only ridge (diagnostic; not honest LOO). measured\_eda observations.}
+\caption{T2 to T16 LOO holdout MAE (25 rows, seed 7; projected model vs.\ measured\_eda receipts).}
 \label{tab:t16-blind-mae}
 \input{generated/table_t16_blind_extrapolation.tex}
 \end{table}
@@ -544,7 +551,7 @@ three-seed spread at the same corner.
 
 On holdout-size image \textbf{T16} \texttt{t16\_clean\_v1} at $P{=}16$ the same ten-seed matched
 design repeats with inverted timing ranking (measured\_eda, nextpnr-timed): reported medians
-(measured\_eda): BRAM median \todo{209.3 vs 207.885 MHz recompute} vs LUTRAM \textbf{181.0}\,MHz;
+(measured\_eda): BRAM median \textbf{207.885}\,MHz vs LUTRAM \textbf{181.0}\,MHz;
 paired $\Delta$ (BRAM$-$LUTRAM)
 \textbf{+31.22}\,MHz (bootstrap 95\% CI \textbf{[$+15.46$, $+47.86$]}\,MHz; measured\_eda); Wilcoxon
 two-sided $p{=}0.001953$; BRAM faster on \textbf{10/10} seeds (measured\_eda).
@@ -555,13 +562,14 @@ Both resource coordinates are invariant across the ten implementation seeds (mea
 \subsection{Prospective content holdout}
 % evidence-label: measured_eda
 \label{sec:prospective-v1}
-\textbf{PR16} content holdout (\texttt{prospective\_v1}): predictions sealed before phase~2
-openXC7 receipts (\textbf{projected} vs.\ \texttt{measured\_eda} under \texttt{sealed/prospective\_v1/}).
-Primary scorer: \textbf{45} MAE rows (measured\_eda vs.\ projected).
-Reported pooled LUT MAE \textbf{434.6} (measured\_eda); reported $f_{\max}$ MAE \textbf{23.46}\,MHz
-(measured\_eda, nextpnr-timed).
-INIT-P/S withheld pending a large-$N$ \texttt{datapath\_gate\_ok} bookkeeping fix
-(\todo{sensitivity MAE table}).
+\textbf{PR16} content holdout (\texttt{prospective\_v1}): predictions sealed before phase~2 openXC7
+receipts (\textbf{projected} vs.\ \texttt{measured\_eda}).
+Primary scorer (\textbf{45} MAE rows): pooled LUT MAE \textbf{434.6} (clustered 95\%
+\textbf{[360.1, 516.4]}; measured\_eda vs.\ projected) and $f_{\max}$ MAE \textbf{23.46}\,MHz
+(\textbf{[18.57, 28.41]}\,MHz; nextpnr-timed; \texttt{prospective\_v1\_score.json}).
+Post-hoc INIT-inclusive sensitivity (\textbf{75} scored rows): LUT \textbf{451.7}, $f_{\max}$
+\textbf{25.14}\,MHz, winner agreement \textbf{15/15} (artifact
+\texttt{prospective\_v1\_score\_sensitivity\_initfix.json}).
 
 \subsection{PILOT7 implementation seed variance}
 % evidence-label: measured

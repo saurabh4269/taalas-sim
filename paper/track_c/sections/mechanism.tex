@@ -6,10 +6,19 @@ Routed \texttt{SLICE\_LUTX} on calibrated T2/T16 images is often dominated by
 \texttt{weight\_unit\_p} and \texttt{ternary\_mac\_p}, not the weight array alone
 (\texttt{measured\_eda}).
 BRAM still wins descriptive $\mathrm{DF}_{\max}$ at every T2 $P$ on seed~7 with thin
-0.06--0.13\,pp runner-up margins (\texttt{generated/table\_cost\_decomposition\_summary.tex},
+0.06--0.13\,pp runner-up margins (Table~\ref{tab:cost-winners}; stack chart in
 \texttt{track\_c\_storage\_common\_stack.png}).
 Matched-seed median $f_{\max}$ deltas between families are summarised in
 \texttt{generated/table\_matched\_seed\_fmax\_deltas.tex} and \S\ref{sec:paired-bram-lutram}.
 T16 $P{=}64$ seed~7 INIT-S timing is not replicated across ten seeds (\S\ref{sec:t16-blind}).
 Tournament abstentions and infeasible picks enter bounded-loss accounting
 (Table~\ref{tab:tournament-scenarios}).
+
+\begin{table}[t]
+\centering
+\caption{Minimum $\mathrm{DF}_{\max}$ winner and median runner-up margin (pp) by image and $P$
+(\texttt{measured\_eda}; T2 margins median over seeds 7/13/29).}
+\label{tab:cost-winners}
+\footnotesize
+\input{generated/table_cost_decomposition_summary.tex}
+\end{table}

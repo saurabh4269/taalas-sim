@@ -299,11 +299,11 @@ def run_all(
         policy_pool,
         out_dir=out_dir / "figures",
         regime_doc=regime_doc,
-        t16_holdout=t16_hold,
+        t16_holdout=t16_hold_s7,
         t32_sealed=t32_sealed_all,
         pilot7_replication=pilot7_rep,
         blind_report=blind_report,
-        t16_blind_report=t16_blind_report,
+        t16_blind_report=t16_loo_blind_report,
         t32_blind_report=t32_blind_report,
     )
     fig_out = out_dir / "figures"
