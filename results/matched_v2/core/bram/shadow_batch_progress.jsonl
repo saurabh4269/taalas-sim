@@ -13,3 +13,6 @@
 {"cell_id": "PR16_OP_bram_P32::seed7", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P32/s7/PR16", "yosys_s": 7, "nextpnr_s": 63}
 {"cell_id": "PR16_OP_bram_P32::seed13", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P32/s13/PR16", "yosys_s": 7, "nextpnr_s": 60}
 {"cell_id": "PR16_OP_bram_P32::seed29", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P32/s29/PR16", "yosys_s": 7, "nextpnr_s": 61}
+{"cell_id": "PR16_OP_bram_P64::seed7", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P64/s7/PR16", "yosys_s": 12, "nextpnr_s": 145}
+{"cell_id": "PR16_OP_bram_P64::seed13", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P64/s13/PR16", "yosys_s": 12, "nextpnr_s": 143}
+{"cell_id": "PR16_OP_bram_P64::seed29", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P64/s29/PR16", "yosys_s": 12, "nextpnr_s": 430}
