@@ -36,4 +36,13 @@ Each directory contains `terminal_receipt.json`, `status_summary.json`, and the 
 
 ## Run status
 
-*Updated as cells complete — see `results/matched_v2/core/bram/shadow_batch_progress.jsonl`.*
+**Completed 2026-12-31 UTC:** 36/36 cells **qualified**, 0 failed/invalid.  
+**Summed yosys+nextpnr wall:** 3412 s (~0.95 h) on one 4-vCPU cloud VM (sequential).  
+**Implementation closure SHA256** (recorded on every `terminal_receipt.json`):  
+`079384bfbfcf2378f7cbc1f253af27d281bedc95fd517dc025d76e76abb00efe`
+
+Progress log: `results/matched_v2/core/bram/shadow_batch_progress.jsonl`.
+
+### Note on execution overlay
+
+Runs used WP02 RTL/generator semantics at `a270789` plus the WP03 runner readmemh absolute-path fix and WP04 intervention hex swap (local coordinator overlay; not committed outside this results branch). Full routed artifacts remain in the run worktree under `taalas-sim-run/results/matched_v2/shadow_bram_runs/` (gitignored on runner checkout).
