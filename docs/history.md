@@ -710,6 +710,7 @@ Merged `origin/main` (**41811b1**, PR **#117** T32 freeze replay container gate)
 
 Merged `origin/main` (**8cb89f0**, PR **#121**). Union `docs/decisions.md` (**ADR-110** + **ADR-117**); v1 receipts unchanged.
 =======
+- 2026-12-31: `fpga/cloud_nexys_full_flow.sh` invoked bash scripts (`set -o pipefail`) with `sh`, which fails under dash on Ubuntu (Azure full-chip run, flow rc=2). Now invoked with `bash`.
 ## 2026-12-30 — Track C related-work additions (Codex full review)
 
 Cloud agent on `cursor/track-c-related-work-ac90`: addressed `docs/reviews/codex_fullreview_2026-12-30.md` missing related-work table — verified bibliographic records (publisher pages / DOI) for Tessier et al. (TCAD 2007 RAM mapping), Kroes et al. (GECCO 2020 bin packing), Petrica et al. (ICFPT 2020 FCMP / FINN packing), Rahimifar et al. (rule4ml, *Mach. Learn.: Sci. Technol.* 2025), and AMD manuals UG474, DS180, UG953; compact BibTeX in `paper/refs.bib`; Codex positioning prose in `paper/track_c/sections/related_work_additions.tex` included via `\input` at end of positioning in `paper/sections/fccm_related_work.tex` (no `main.tex` body change; local anon build **10/10** pages). **Simulated:** `eval/test_track_c.py` on PR CI. No EDA, no preregistered/sealed/gate edits.
