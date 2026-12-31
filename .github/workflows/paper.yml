@@ -10,12 +10,9 @@ on:
       - ".github/workflows/paper.yml"
       - "Makefile"
   push:
-    branches: [main, "cursor/**"]
+    branches: [main]
     paths:
       - "paper/**"
-      - "tools/make_anon_mirror.sh"
-      - "tools/check_track_c_anon_pdf.sh"
-      - "eval/track_c/**"
       - ".github/workflows/paper.yml"
       - "Makefile"
 
