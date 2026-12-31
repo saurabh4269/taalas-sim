@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,42 @@ from eval.track_c.sealed_cohorts import T32_SEALED_ROOT
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
+
+# Frozen production multi-image calibration (fit anchor ce734aa; ADR-116). Future
+# evaluation_membership.json (#128) may centralize membership; keep loader rules here.
+PRODUCTION_T16_CALIBRATION_IMPLEMENTATION_SEED = 7
+
+
+def _frozen_multi_image_calibration_reference() -> dict[str, Any]:
+    ref = ROOT / "eval" / "track_c" / "t32_replay_reference.json"
+    return json.loads(ref.read_text(encoding="utf-8"))
+
+
+def multi_image_calibration_pool_bytes_sha256(rows: list[dict[str, Any]]) -> str:
+    """Stable SHA-256 over sorted receipt basenames + raw bytes (ADR-116 / T32 replay)."""
+    pool_hasher = hashlib.sha256()
+    for row in sorted(rows, key=lambda r: str(r.get("_path") or "")):
+        path = Path(str(row["_path"]))
+        pool_hasher.update(path.name.encode("utf-8"))
+        pool_hasher.update(path.read_bytes())
+    return pool_hasher.hexdigest()
+
+
+def assert_frozen_production_calibration_pool(rows: list[dict[str, Any]]) -> None:
+    ref = _frozen_multi_image_calibration_reference()
+    expected_n = int(ref["calibration_row_count"])
+    expected_hash = str(ref["calibration_pool_bytes_sha256"])
+    if len(rows) != expected_n:
+        raise ValueError(
+            f"frozen production calibration pool row count {len(rows)}, expected {expected_n}"
+        )
+    pool_hash = multi_image_calibration_pool_bytes_sha256(rows)
+    if pool_hash != expected_hash:
+        raise ValueError(
+            "frozen production calibration pool bytes hash mismatch: "
+            f"got {pool_hash}, expected {expected_hash} "
+            "(extra or changed results/ receipts would refit ridge; bump freeze via ADR, not gate)"
+        )
 
 
 def _iter_receipt_paths(directory: Path) -> list[Path]:
@@ -106,7 +143,7 @@ def discover_track_c_receipts(directory: Path | None = None) -> list[dict[str, A
 
 
 def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[str, Any]]:
-    """T16 t16_clean_v1 at S0 calibration widths (P∈8,32,64), including holdout_size stamp."""
+    """T16 t16_clean_v1 at S0 calibration widths (P∈8,32,64), seed 7 only (frozen fit)."""
     base = directory or RESULTS
     out: list[dict[str, Any]] = []
     for path in _iter_receipt_paths(base):
@@ -117,6 +154,9 @@ def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[st
         if doc.get("schema_version") != SCHEMA_V2:
             continue
         if not is_t16_clean_v1(doc):
+            continue
+        impl = int((doc.get("seed") or {}).get("implementation") or 0)
+        if impl != PRODUCTION_T16_CALIBRATION_IMPLEMENTATION_SEED:
             continue
         p = int(doc.get("read_parallelism_p") or 0)
         if p not in WIDTHS_CALIBRATION:
@@ -132,10 +172,16 @@ def load_t16_calibration_fit_rows(directory: Path | None = None) -> list[dict[st
 
 
 def load_multi_image_calibration_pool(directory: Path | None = None) -> list[dict[str, Any]]:
-    """T2 calibration rows plus T16 calibration-width rows for size-aware ridge fit."""
+    """T2 calibration rows plus T16 calibration-width rows for size-aware ridge fit.
+
+    Membership frozen at ce734aa: 49 T2 + 15 T16 (seed 7 × WIDTHS_CALIBRATION). Assertions
+    fail if results/ adds receipts that would change the production fit pool.
+    """
     t2 = load_calibration_pool(directory)
     t16 = load_t16_calibration_fit_rows(directory)
-    return t2 + t16
+    rows = t2 + t16
+    assert_frozen_production_calibration_pool(rows)
+    return rows
 
 
 def load_balanced_multi_image_calibration_pool(

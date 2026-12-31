@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (merge `main` **8cb89f0**; ADR-115 T16 P=64 INIT-S vs BRAM ten-seed paired replication on PR **#126**; `main` ADR-116 T32 replay bookworm **20/20**, ADR-117 prospective_v1 phase-2 score **88** / **45** primary MAE).**
+**Last updated: 2026-12-31 (ADR-115 T16 P=64 replication + frozen production calibration pool loader on PR **#126**; `main` **8cb89f0** ADR-116/117).**
 
 ## Open issues
 
