@@ -1,0 +1,151 @@
+{
+  "schema_version": "matched-v2-evidence-v1",
+  "created_at_utc": "2026-12-31T19:25:34Z",
+  "series": "matched_v2_core",
+  "cell_id": "PR16_OP_lutram_P32::seed29",
+  "attempt_id": "shadow_PR16_OP_lutram_P32_seed29",
+  "source_git_sha": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+  "scientific_inputs": {
+    "series": "matched_v2_core",
+    "cell_id": "PR16_OP_lutram_P32::seed29",
+    "image_id": "PR16",
+    "storage_family": "lutram",
+    "read_parallelism_p": 32,
+    "implementation_seed": 29,
+    "legacy_style": "dist",
+    "attempt_label": "matched_v2_v1",
+    "emit_image": "pr16",
+    "closure": "matched_v2",
+    "candidate_label": "pre-acceptance shadow"
+  },
+  "paths": {
+    "attempt_dir": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29",
+    "worktree_root": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/worktree"
+  },
+  "device": {
+    "part": "xc7a200tsbg484-1",
+    "clock_ns": 10.0,
+    "constraint_label": "OOC_100MHz"
+  },
+  "toolchain": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+    "chipdb": {
+      "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+      "sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+    }
+  },
+  "stages": [
+    {
+      "name": "yosys",
+      "exit_code": 0,
+      "wall_s": 10,
+      "peak_rss_kib": 152560,
+      "time_log": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/yosys.time"
+    },
+    {
+      "name": "nextpnr",
+      "exit_code": 0,
+      "wall_s": 96,
+      "peak_rss_kib": 2379504,
+      "time_log": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/nextpnr.time"
+    }
+  ],
+  "terminal_status": "qualified",
+  "terminal_classification": null,
+  "integrity_checks": [
+    {
+      "check": "cell_meta_json",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/cell_meta.json"
+    },
+    {
+      "check": "wp02_synthesis_manifest",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/wp02_synthesis_manifest.json"
+    },
+    {
+      "check": "op_stream_digest",
+      "ok": true
+    },
+    {
+      "check": "word_digest",
+      "ok": true
+    },
+    {
+      "check": "netlist_json",
+      "ok": true
+    },
+    {
+      "check": "legal_routing",
+      "ok": true,
+      "detail": "overutilized=None"
+    },
+    {
+      "check": "nextpnr_log_present",
+      "ok": true
+    },
+    {
+      "check": "receipt_seed",
+      "ok": true,
+      "detail": "receipt=29"
+    }
+  ],
+  "artifact_index": {
+    "routed.json": {
+      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/routed.json",
+      "sha256": "c0685d3fb8e2eaa510a46c3245b37ae9562dca67d24385d3e6d3e09aa2e027fb",
+      "bytes": 22874755
+    },
+    "routed.fasm": {
+      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/routed.fasm",
+      "sha256": "949c177b19a3219cf19d1981b7af59f9c18eb20c7807b2eb6429a5ad6c4ce028",
+      "bytes": 5712617
+    },
+    "netlist.json": {
+      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/netlist.json",
+      "sha256": "0cf555e0eba81bef78f8d32ce9d25b9c901d6120c39109e0cd1107145983d5db",
+      "bytes": 17625791
+    }
+  },
+  "receipt_path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/receipt_publish/p_storage_P32_dist_s29_shadow_PR16_OP_lutram_P32_seed29.json",
+  "raw_archive": null,
+  "wp02_cell_meta": {
+    "package": "WP02",
+    "image": "PR16",
+    "p": 32,
+    "family": "lutram",
+    "n_trits": 16384,
+    "depth_words": 512,
+    "addr_w": 9,
+    "layout": "S0_OP",
+    "rowmajor_logical_digest": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+    "op_stream_digest": "82a3e99b9af61b2f29db1c22d900ee1b8cc4c8497b2e50f76724e4da2472db51",
+    "word_digest": "81453951eb501c1ec8a1269d38ae32f7c53df70b2febf5156c852c68e3e6c199",
+    "source_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "private_out_dir": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/gen",
+    "init_p_leaves": 512,
+    "init_s_leaves": 512,
+    "manifest": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed29/shadow_PR16_OP_lutram_P32_seed29/gen/synthesis_manifest.json",
+    "primitive_audit": "distributed RAM via (* ram_style = distributed *) + optional combinational read"
+  },
+  "candidate_label": "pre-acceptance shadow",
+  "receipt_sha256": "2a65fdfc5973906efbaec31e916d656e537d18566fc6da42a9a2a70d8bfaeda2",
+  "finished_at_utc": "2026-12-31T19:27:50Z",
+  "implementation_closure": {
+    "label": "pre-acceptance shadow",
+    "rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "generator_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+    "constraints": {
+      "path": "fpga/constraints/p_storage_ooc.xdc",
+      "sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
+      "period_ns": 10.0,
+      "part": "xc7a200tsbg484-1"
+    },
+    "toolchain_openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_sha256": null
+  },
+  "shadow_label": "pre-acceptance shadow"
+}
