@@ -5,13 +5,13 @@
 
 \textbf{O-01 (T16 LOGIC).}
 Committed \texttt{t16\_clean\_v1} receipts use \texttt{readmemh} with \texttt{rom\_style=logic} for
-$N{>}2048$ (ADR-087).
+$N{>}2048$ readmemh ROM style.
 Mid-sweep failures on 2026-12-29 were from the pre-L-95 inline \texttt{unique case} ROM, which Yosys
 mapped to \texttt{RAMB36} and failed \texttt{verify\_ooc\_datapath.py}; they are not placement-seed
 flakes on the shipped closure.
 \begin{table}[t]
 \centering
-\caption{Reported headline Track~C conclusions with vs.\ without LOGIC families (T2/T16 fmax winners, policy $DF_{\max}$, mapper bounded loss). T32 blind MAE is unchanged: all \textbf{15} LOGIC attempts are already \texttt{datapath\_pruned} (5 $P$ widths $\times$ 3 seeds; not 45 rows).}
+\caption{Reported headline Track~C conclusions with vs.\ without LOGIC families (T2/T16 fmax winners, policy $DF_{\max}$, mapper bounded loss). T32 holdout MAE is unchanged on monolithic LOGIC arms: all \textbf{15} attempts are \texttt{datapath\_pruned} (5 $P$ widths $\times$ 3 seeds).}
 \label{tab:logic-exclusion}
 \input{generated/table_logic_exclusion_sensitivity.tex}
 \end{table}
@@ -20,8 +20,10 @@ flakes on the shipped closure.
 At $N{=}32{,}768$, monolithic \texttt{readmemh} arrays still infer block RAM despite
 \texttt{rom\_style=logic}; all \texttt{t32\_clean\_v1} LOGIC arms are honest
 \texttt{datapath\_pruned} receipts (L-111).
-ADR-103 adds banked shallow ROMs and \texttt{unique case} for shallow $D_w$ at high $P$; probe cohort
-\texttt{t32\_logic\_banked\_v1} tests whether the datapath gate can pass without RAM primitives.
+Banked shallow ROMs probe whether LOGIC can pass without RAM primitives.
+Cohort \texttt{t32\_logic\_banked\_v1} routed at $P{=}8$, seed~7 with nextpnr-timed
+$f_{\max}{=}127.47$\,MHz (measured\_eda receipt
+\texttt{p\_storage\_P8\_logic\_inferred\_s7\_t32\_logic\_banked\_v1.json}).
 
 \textbf{Functional equivalence.}
 \begin{table}[t]

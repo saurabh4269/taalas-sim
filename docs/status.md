@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (PR **#115** + merged **#117**/`41811b1` ADR-116 T32 replay gate; single ≤180-word abstract; anon body p.8, **REFERENCES** p.9; matrix **20/20**).**
+**Last updated: 2026-12-31 (PR **#115** Codex referee prose pass: tournament/LOO `\todo{}`, tool cites, AI ack both builds; merged **#117**/`41811b1`).**
 
 ## Open issues
 

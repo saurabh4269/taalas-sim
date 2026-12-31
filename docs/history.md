@@ -689,6 +689,10 @@ Merged latest `origin/main` into `cursor/prospective-v1-phase1-81b1`; docs confl
 
 Cloud agent on `cursor/fccm-paper-results-figures-036d`: folded LOGIC O-01 / equiv tables (§ via `logic_exclusion_and_equiv.tex`), PILOT7 P=8 BRAM–LUTRAM paired stats (ADR-104), prospective_v1 phase-1 seal (ADR-106, scoring pending on measured receipts), and T16 P=16 paired replication (ADR-108 after PR **#111** on `main`) into `paper/track_c/main.tex`.
 
+## 2026-12-31 — PR #115: Codex referee prose fixes (Track C `main.tex`)
+
+Cloud agent on `cursor/fccm-paper-results-figures-036d`: Codex 31 Dec referee pass on `paper/track_c/main.tex` — softened off-chip-traffic claim; INIT-P 32-trit/64-bit INIT geometry; removed mapper-never-beats-BRAM wording; T32 frozen-before-scoring/replay-verified; protocol/tournament reconciliation + **16.48\%** two-workload retrospective anchor; T32 banked LOGIC **127.47** MHz; `\todo{}` on LOO/tournament/T16 diagnostic numbers pending ADR-119/120; tool cites (Yosys+nextpnr, SymbiFlow/X-Ray, ridge); AI acknowledgment in anon+named builds. **Simulated:** `lint_paper_numbers.py`, anon PDF p.8/p.9 check.
+
 ## 2026-12-30 — PR #115: merge `main` @ `41811b1` (#117 ADR-116)
 
 Merged `origin/main` (**#117** T32 freeze replay bookworm gate + **20/20** matrix, ADR-116) into `cursor/fccm-paper-results-figures-036d`; union `docs/status.md`. **#115** paper abstract/page layout unchanged on merge. **Simulated:** pending CI on merge commit.
