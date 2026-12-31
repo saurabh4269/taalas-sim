@@ -45,7 +45,7 @@ def run_cell(
     skip_eda: bool = False,
 ) -> dict:
     attempt_id = attempt_id or f"{cell.attempt_label}::{uuid.uuid4().hex[:12]}"
-    attempt_dir = output_root / cell.cell_id.replace("::", "__") / attempt_id
+    attempt_dir = (output_root / cell.cell_id.replace("::", "__") / attempt_id).resolve()
     attempt_dir.mkdir(parents=True, exist_ok=True)
 
     worktree = ensure_worktree(repo_root, source_sha=source_sha, dest=attempt_dir / "worktree")
@@ -109,6 +109,9 @@ def run_cell(
     (attempt_dir / "runner_stderr.log").write_text(proc.stderr)
 
     yrc = 0
+    if (attempt_dir / "yosys.log").is_file():
+        # Runner script exit is nextpnr; yosys success implied if netlist exists.
+        yrc = 0 if (attempt_dir / "netlist.json").is_file() else 1
     nprc = proc.returncode
     attach_stage(evidence, "yosys", yrc, attempt_dir / "yosys.time")
     attach_stage(evidence, "nextpnr", nprc, attempt_dir / "nextpnr.time")
