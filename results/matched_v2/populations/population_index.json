@@ -3,8 +3,8 @@
   "preregistration_sha256": "f4a24c94d47aa2e3e0010acff38ef7920f0360dd420b8d84af0ce72a92d4c253",
   "preregistration_version": 2,
   "role_counts": {
-    "exploration": 6,
-    "confirmatory_holdout": 1
+    "exploration": 7,
+    "confirmatory_holdout": 2
   },
   "images": [
     {
@@ -30,6 +30,18 @@
       "role": "confirmatory_holdout",
       "manifest": "results/matched_v2/populations/manifests/train_b3_q.json",
       "canonical_logical_trits_sha256": "647192b689524c68475417239ffc825190a82857470f3c5a2242ce1059c3608e"
+    },
+    {
+      "image_id": "indep_ckpt_seed_101_b0_q",
+      "role": "exploration",
+      "manifest": "results/matched_v2/populations/manifests/indep_ckpt_seed_101_b0_q.json",
+      "canonical_logical_trits_sha256": "6c10e69590bdcb512461e649f8676eb2b59b6811048c76988369f3cd746f4eb3"
+    },
+    {
+      "image_id": "indep_ckpt_seed_202_b0_q",
+      "role": "confirmatory_holdout",
+      "manifest": "results/matched_v2/populations/manifests/indep_ckpt_seed_202_b0_q.json",
+      "canonical_logical_trits_sha256": "96f62b6dee482fc90bcbc6c438d2b137563efa5df33a5286a74788aaaea64bec"
     },
     {
       "image_id": "synth_global_hist_shuffle_b0q",

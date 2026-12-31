@@ -17,8 +17,8 @@
     "source": "independent_training",
     "projection": "b0_q",
     "training_seed": 202,
-    "role": "exploration",
-    "hypothesis_mechanism": "Independent training replication (seed 202).",
+    "role": "confirmatory_holdout",
+    "hypothesis_mechanism": "Independent training replicate (seed 202); confirmatory retrain axis at b0_q geometry.",
     "checkpoint_dir": "results/matched_v2/populations/checkpoints/seed_202"
   },
   "widths": {
@@ -90,5 +90,6 @@
         "nominal_init_s_leaves": 512
       }
     }
-  }
+  },
+  "role": "confirmatory_holdout"
 }

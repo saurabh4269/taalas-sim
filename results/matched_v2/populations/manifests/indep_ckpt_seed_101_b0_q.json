@@ -18,7 +18,7 @@
     "projection": "b0_q",
     "training_seed": 101,
     "role": "exploration",
-    "hypothesis_mechanism": "Same architecture and geometry, independently trained coefficients (seed 101).",
+    "hypothesis_mechanism": "Same architecture and geometry, independently trained coefficients (seed 101); exploration calibration replicate.",
     "checkpoint_dir": "results/matched_v2/populations/checkpoints/seed_101"
   },
   "widths": {
@@ -90,5 +90,6 @@
         "nominal_init_s_leaves": 512
       }
     }
-  }
+  },
+  "role": "exploration"
 }
