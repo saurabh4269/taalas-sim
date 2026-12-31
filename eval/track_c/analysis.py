@@ -14,6 +14,7 @@ from eval.track_c.matrix import frozen_matrix
 from eval.track_c.calibration_pool import (
     T16_CALIBRATION_IMPLEMENTATION_SEED,
     T16_CALIBRATION_WIDTHS,
+    expected_calibration_pool_bytes_sha256,
 )
 from eval.track_c.receipt_gate import (
     blind_validation_eligible,
@@ -48,7 +49,7 @@ def multi_image_calibration_pool_bytes_sha256(rows: list[dict[str, Any]]) -> str
 def assert_frozen_production_calibration_pool(rows: list[dict[str, Any]]) -> None:
     ref = _frozen_multi_image_calibration_reference()
     expected_n = int(ref["calibration_row_count"])
-    expected_hash = str(ref["calibration_pool_bytes_sha256"])
+    expected_hash = expected_calibration_pool_bytes_sha256()
     if len(rows) != expected_n:
         raise ValueError(
             f"frozen production calibration pool row count {len(rows)}, expected {expected_n}"
