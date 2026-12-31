@@ -693,6 +693,19 @@ Merged `main` at **`ef4f6d2`**; codex review **#3**, **#7**, **#8**: storage-vs-
 
 Cloud agent on `cursor/t16-p16-bram-lutram-seed10-d332`: codex_fullreview §4 paired competing-family experiment — **T16** `b0_q` 128×128, **P=16**, `t16_clean_v1`, implementation seeds **1,2,3,5,7,11,13,17,23,29** (ADR-097 set). openXC7 OOC (`fpga/cloud_nexys_toolchain_install.sh`, pin `68a64b21…`, `xc7a200tsbg484`), driver `fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (`PARALLEL_JOBS=3`, pre-emit, skip existing seed **7** on `main`). **Measured_eda** **20/20** receipts + paired report (`eval/track_c/paired_family_replication_report.py`). Seed **7** trits match `main` (`logical_trits_sha256` `858d7fd5…`, BRAM fmax **198.29** / LUTRAM **192.72** MHz). Paired Δ (BRAM−LUTRAM) median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon **p=0.001953**; BRAM faster on all **10** seeds. Resources seed-invariant (**2049** vs **2910** `SLICE_LUTX`; **1.0** `ramb36_equiv` vs **176** distributed RAM). Sweep wall **3154** s (cloud log); peak RSS **unverified**. **Simulated:** `eval/test_seed_replication.py`, `eval/test_experiment_receipt_integrity.py`. No `paper/track_c/main.tex` edit.
 
+## 2026-12-31 — Merge `origin/main` (**#129**, **#123**) into geometry audit **PR #130**
+
+Merged `origin/main` at **`3427c1c`** into `cursor/geometry-invariance-analysis-5162`; resolved `docs/status.md` (union **Last updated**), kept **ADR-121** geometry work with **ADR-117** / **#123** related-work / **#129** Nexys bash fix from `main`. **Simulated:** CI on push.
+
+## 2026-12-31 — Geometry invariance and copy baseline audit (ADR-121)
+
+Cloud agent on `cursor/geometry-invariance-analysis-5162`: Codex review N5/N8 response — `eval/track_c/geometry_invariance.py` pairs T16 `t16_clean_v1` vs sealed PR16 receipts; post-hoc copy-T16-seed-7 predictor; `explicit_init_attribution()` for INIT-P/S mechanism table. **Measured_eda:** **24/24** non-\texttt{logic\_inferred} exact routed-coordinate matches across seeds **7/13/29** where both images have receipts; P8 INIT-S **2575** LUTX / **166.53** MHz identical T16 vs PR16 seed **7**. **Post-hoc** copy baseline at T16 cal widths reproduces Codex MAE (**27** and **45** row scenarios). **Simulated:** `eval/test_geometry_invariance.py`, `make track-c-pipeline`. No `main.tex` / preregistered / sealed edits.
+
+## 2026-12-31 — Nexys full-flow bash helper fix (**#129**)
+
+Merged on `main`: `fpga/cloud_nexys_full_flow.sh` invokes bash helper scripts with `bash` (not `sh`) so `set -o pipefail` works under Ubuntu dash (ADR footnote in history from **#129**).
+
+## 2026-12-30 — prospective_v1 phase-2 score on sealed cohort (ADR-117)
 ## 2026-12-31 — Merge `main` **c974295** (**#123**) into **PR #122** (ADR-118)
 
 Union `docs/status.md` after **#123** paper related-work landed on `main`; no code conflict beyond docs. Push to unblock merge once CI green.
@@ -733,3 +746,14 @@ Merged `origin/main` into `cursor/t16-p64-paired-replication-549b` after **#123*
 ## 2026-12-31 — Merge `main` **e12a311** (post **#122**) into T16 P64 replication **PR #126**
 
 Merged `origin/main` after **#122** / ADR-118 (INIT datapath `n_trits` emission fix, clustered bootstrap CIs); union `docs/status.md` / `docs/decisions.md` (ADR-117/118 + ADR-115 frozen-pool note). Frozen production calibration loader unchanged. **Simulated:** local tests before push.
+## 2026-12-31 — Codex referee tournament populations + figure bundle (ADR-120)
+
+Cloud agent on `cursor/codex-tournament-figures-030b` from `main` **41811b1**: Codex 31 Dec referee fixes on **generated** Track C tournament tables and FCCM figures only (`eval/track_c/tournament.py`, `figures.py`, `tables.py`, `pipeline.py`). Tournament report now scores **PRIMARY** (**9** fit-disjoint groups) and **RETROSPECTIVE** (**12** groups, **3** T16 calibration-width overlaps) with per-scenario `$n_{\mathrm{oracle}}$`, mapper/`always_bram`/best-fixed median bounded loss, and strict win/tie/loss vs both comparators; **225 MHz** flagged insufficient-$n$. **Measured_eda** (`make track-c-pipeline` on committed `results/`): e.g. RETROSPECTIVE 100 MHz / 25% BRAM — mapper median **0** vs `always_bram` **0.01644**, **12/0/0** strict workload wins. Figure bundle: per-image Fig.2 panels, Fig.3 three-seed PILOT7 spread (not ten-seed), Fig.4 `n/a` hatch for missing MAE. **Simulated:** `eval/test_track_c.py` (**17** cases). No edits to `preregistered/`, sealed trees, or T32 replay gates.
+
+Follow-up on PR **#127**: restored `track_c_lut_vs_p.png` and `track_c_crossover_regime.png` emission alongside the four-panel bundle so `paper/track_c/main.tex` `\includegraphics` paths resolve in CI `track-c-anon`; compacted generated `table_tournament_scenarios.tex` (one row per scenario, PRI+RET columns, `\resizebox`) and shorter legacy figure heights for the **10-page** anon gate (**measured** locally: **9** pages, `check_track_c_anon_pdf.sh` ok).
+
+## 2026-12-31 — Merge `main` **e12a311** (ADR-118 **#122**) into **PR #127**
+
+Merged latest `origin/main` (INIT datapath gate fix, clustered prospective bootstrap, sensitivity artifacts) into `cursor/codex-tournament-figures-030b`; union `docs/status.md` / `docs/history.md` / `docs/lessons-learned.md`; kept `prospective_v1_score.{json,md}` from `main`; tournament TeX brace fix retained.
+
+**2026-12-31 (Codex 31b, PR #127):** merged `origin/main`; tournament generator pass 2 (`table_tournament_populations.tex`, `table_tournament_wtl_bram.tex`, W/T/L vs LUTRAM/INIT-S, physical-clamp sensitivity table); Fig.4 cohort colours. **Measured_eda** W/T/L vs `always_bram` matches Codex §4.4 (e.g. PRI 200 MHz / 25% BRAM **1/0/4**; POST clamp **0/0/5**). Restored committed `prospective_v1_score.{json,md}` byte-identical to `main` (**ADR-117**). Fixed `table_tournament_scenarios.tex` `\resizebox` brace pairing for CI `track-c-anon` (**10** pages at limit).
