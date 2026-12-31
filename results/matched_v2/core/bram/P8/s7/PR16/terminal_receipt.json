@@ -1,0 +1,73 @@
+{
+  "receipt_label": "pre-acceptance shadow",
+  "rtl_generator_git_sha": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+  "runner_git_sha": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+  "wp04_intervention_manifest_git_sha": "a31a6d4d95375e3da945bbe74916bd3826b8c9d0",
+  "constraints_path": "fpga/constraints/p_storage_ooc.xdc",
+  "constraints_sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
+  "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+  "device": "xc7a200tsbg484-1",
+  "clock_ns": 10.0,
+  "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+  "implementation_closure_sha256": "079384bfbfcf2378f7cbc1f253af27d281bedc95fd517dc025d76e76abb00efe",
+  "cell_id": "PR16_OP_bram_P8::seed7",
+  "candidate_label": "pre-acceptance shadow",
+  "terminal_status": "qualified",
+  "terminal_classification": null,
+  "integrity_checks": [
+    {
+      "check": "cell_meta_json",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim-run/results/matched_v2/shadow_bram_runs/PR16_OP_bram_P8__seed7/shadow_matched_v2_core_PR16_P8_s7/cell_meta.json"
+    },
+    {
+      "check": "wp02_synthesis_manifest",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim-run/results/matched_v2/shadow_bram_runs/PR16_OP_bram_P8__seed7/shadow_matched_v2_core_PR16_P8_s7/wp02_synthesis_manifest.json"
+    },
+    {
+      "check": "op_stream_digest",
+      "ok": true
+    },
+    {
+      "check": "word_digest",
+      "ok": true
+    },
+    {
+      "check": "netlist_json",
+      "ok": true
+    },
+    {
+      "check": "legal_routing",
+      "ok": true,
+      "detail": "overutilized=None"
+    },
+    {
+      "check": "nextpnr_log_present",
+      "ok": true
+    },
+    {
+      "check": "receipt_seed",
+      "ok": true,
+      "detail": "receipt=7"
+    }
+  ],
+  "measured_eda": {
+    "label": "measured_eda",
+    "cells": null,
+    "yosys_synth_cells": null,
+    "slice_lutx": null,
+    "ramb18e1": null,
+    "ramb36e1": null
+  },
+  "primitive_census": null,
+  "nextpnr_timed_fmax_mhz": null,
+  "legal_route": true,
+  "occupied_sites_bel_digest": null,
+  "yosys_wall_s": 4,
+  "nextpnr_wall_s": 27,
+  "yosys_peak_rss_kib": 142820,
+  "nextpnr_peak_rss_kib": 2252552,
+  "timing_evidence": null,
+  "experiment_receipt_sha256": "8f01b687f9bfabdff63c3797db083ae179350550807059980f63e3e027a33d23"
+}

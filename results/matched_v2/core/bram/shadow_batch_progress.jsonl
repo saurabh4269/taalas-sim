@@ -7,3 +7,6 @@
 {"cell_id": "T16_OP_bram_P64::seed7", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P64/s7/T16", "yosys_s": 12, "nextpnr_s": 151}
 {"cell_id": "T16_OP_bram_P64::seed13", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P64/s13/T16", "yosys_s": 12, "nextpnr_s": 147}
 {"cell_id": "T16_OP_bram_P64::seed29", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P64/s29/T16", "yosys_s": 12, "nextpnr_s": 143}
+{"cell_id": "PR16_OP_bram_P8::seed7", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P8/s7/PR16", "yosys_s": 4, "nextpnr_s": 27}
+{"cell_id": "PR16_OP_bram_P8::seed13", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P8/s13/PR16", "yosys_s": 4, "nextpnr_s": 40}
+{"cell_id": "PR16_OP_bram_P8::seed29", "terminal_status": "qualified", "published": "results/matched_v2/core/bram/P8/s29/PR16", "yosys_s": 4, "nextpnr_s": 30}
