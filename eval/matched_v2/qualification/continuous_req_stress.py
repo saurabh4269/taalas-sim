@@ -54,7 +54,14 @@ def _rtl_bundle(wp02_sha: str) -> tuple[Path, Path, dict[str, str]]:
     return wt / "fpga/matched_v2/rtl", wt / "fpga/rtl", wp02_env(wt)
 
 
-def run_one(*, image: str, p: int, family: str, wp02_sha: str = WP02_STRESS_SHA) -> StressResult:
+def run_one(
+    *,
+    image: str,
+    p: int,
+    family: str,
+    wp02_sha: str = WP02_STRESS_SHA,
+    seed: int = 41,
+) -> StressResult:
     label = "simulated"
     if shutil.which("verilator") is None:
         return StressResult(family, p, False, -1, 0, 0, False, label, {"reason": "no verilator"})
@@ -103,6 +110,7 @@ def run_one(*, image: str, p: int, family: str, wp02_sha: str = WP02_STRESS_SHA)
         f"-GADDR_W={meta['addr_w']}",
         f"-GN_TRITS={meta['n_trits']}",
         "-GTAG_W=16",
+        f"-GSEED={seed}",
         "-CFLAGS",
         "-std=c++17",
         "-Mdir",
@@ -175,6 +183,7 @@ def main() -> int:
     ap.add_argument("--p", type=int, default=8)
     ap.add_argument("--family", action="append")
     ap.add_argument("--wp02-sha", default=WP02_STRESS_SHA)
+    ap.add_argument("--seed", type=int, default=41)
     args = ap.parse_args()
     families = args.family or list(FAMILY_IX)
     report = {
@@ -186,7 +195,13 @@ def main() -> int:
     }
     any_fail = False
     for fam in families:
-        r = run_one(image=args.image, p=args.p, family=fam, wp02_sha=args.wp02_sha)
+        r = run_one(
+            image=args.image,
+            p=args.p,
+            family=fam,
+            wp02_sha=args.wp02_sha,
+            seed=args.seed,
+        )
         row = {
             "family": r.family,
             "passed": r.passed,

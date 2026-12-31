@@ -145,6 +145,7 @@ module continuous_req_stress_tb #(
         load_req(0);
         guard = 0;
         while (accepted < N_TXN || q_count > 0 || rsp_valid) begin
+            @(negedge clk);
             guard = guard + 1;
             if (guard > N_TXN * 64) begin
                 errors = errors + 1;
@@ -182,7 +183,7 @@ module continuous_req_stress_tb #(
                 saw_valid_without_drain = 1'b0;
             end else if (rsp_valid && rsp_ready && q_count == 0 && drained < N_TXN)
                 errors = errors + 1;
-            @(posedge clk);
+            @(posedge clk); // handshake samples above were at clk=0 (cosim BEAT)
             if (rsp_valid_d && !rsp_valid && saw_valid_without_drain) begin
                 errors = errors + 1;
                 lost_rsp_pulse = 1'b1;

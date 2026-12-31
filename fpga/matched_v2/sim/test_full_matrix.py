@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from eval.matched_v2.qualification.continuous_req_stress import run_one as run_continuous_stress  # noqa: E402
 from fpga.matched_v2.generator.emit_cell import emit_one_cell  # noqa: E402
 from fpga.matched_v2.sim.cosim_build import build as build_cosim  # noqa: E402
 
@@ -25,6 +26,7 @@ MATRIX_ROOT = ROOT / "runs" / "matched_v2" / "matrix"
 FAMILIES = ("lutram", "bram", "init_p", "init_s", "logic")
 P_VALUES = (8, 16, 32, 64)
 IMAGES = ("t16", "pr16")
+STRESS_SEEDS = (41, 7, 99)
 
 ORACLE_OK = (ROOT / "eval" / "matched_v2" / "oracle" / "scoreboard.py").is_file()
 
@@ -63,6 +65,7 @@ class TestFullMatrix(unittest.TestCase):
                 and row.get("family") == family
                 and row.get("stall_qualification") == "pass"
                 and row.get("rtl_rsp_handshake") == "v2"
+                and row.get("continuous_req_stress") == "pass"
             ):
                 return
         cell = _cell(image, p, family)
@@ -152,6 +155,17 @@ class TestFullMatrix(unittest.TestCase):
             msg=f"unequal latency across probe words: {lats}",
         )
 
+        if family in ("lutram", "bram"):
+            for seed in STRESS_SEEDS:
+                st = run_continuous_stress(image=image, p=p, family=family, seed=seed)
+                self.assertTrue(
+                    st.passed,
+                    msg=(
+                        f"continuous_req_stress seed={seed} "
+                        f"errors={st.errors} lost={st.lost_rsp_pulse}"
+                    ),
+                )
+
         for i, row in enumerate(self.__class__.rows):
             if row.get("image") == image and row.get("p") == p and row.get("family") == family:
                 self.__class__.rows[i] = {
@@ -160,6 +174,7 @@ class TestFullMatrix(unittest.TestCase):
                     "scoreboard_exhaustive": "pass",
                     "stall_qualification": "pass",
                     "rtl_rsp_handshake": "v2",
+                    "continuous_req_stress": "pass" if family in ("lutram", "bram") else "open_init",
                     "latency_cycles": lats,
                     "label": "simulated",
                 }
@@ -172,6 +187,8 @@ class TestFullMatrix(unittest.TestCase):
                 "exhaustive_words": "pass",
                 "scoreboard_exhaustive": "pass",
                 "stall_qualification": "pass",
+                "rtl_rsp_handshake": "v2",
+                "continuous_req_stress": "pass" if family in ("lutram", "bram") else "open_init",
                 "latency_cycles": lats,
                 "label": "simulated",
             }
