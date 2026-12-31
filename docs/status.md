@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2026-12-31 (PR **#130** merges `main` through **#129**: **ADR-121** geometry invariance — T16 vs PR16 **24/24** non-logic exact coords where paired; post-hoc copy baseline **19.11** / **10.20** vs ridge **503.46** / **22.06** on **27** cal-width rows; `paper/track_c/generated/geometry_invariance.*` + three TeX tables; **ADR-117** prospective_v1 **88** receipts / **45** MAE rows; **#123** related-work cites; **#129** Nexys `bash` helper fix; anon PDF **10-page** budget per **#123**).**
 **Last updated: 2026-12-31 (`main` **c974295** **#123** Codex related-work cites + anon **10** pp; ADR-117 **88**/**45** prospective score; ADR-118 **#122** T16/T32 INIT sensitivity + clustered bootstrap CIs).**
 
 ## Open issues
