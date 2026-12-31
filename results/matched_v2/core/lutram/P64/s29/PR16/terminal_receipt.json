@@ -1,0 +1,219 @@
+{
+  "shadow_label": "pre-acceptance shadow",
+  "implementation_closure": {
+    "label": "pre-acceptance shadow",
+    "rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "generator_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+    "constraints": {
+      "path": "fpga/constraints/p_storage_ooc.xdc",
+      "sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
+      "period_ns": 10.0,
+      "part": "xc7a200tsbg484-1"
+    },
+    "toolchain_openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_sha256": null
+  },
+  "cell_id": "PR16_OP_lutram_P64::seed29",
+  "terminal_status": "qualified",
+  "terminal_classification": null,
+  "scientific_inputs": {
+    "series": "matched_v2_core",
+    "cell_id": "PR16_OP_lutram_P64::seed29",
+    "image_id": "PR16",
+    "storage_family": "lutram",
+    "read_parallelism_p": 64,
+    "implementation_seed": 29,
+    "legacy_style": "dist",
+    "attempt_label": "matched_v2_v1",
+    "emit_image": "pr16",
+    "closure": "matched_v2",
+    "candidate_label": "pre-acceptance shadow"
+  },
+  "wall_time_s": {
+    "yosys": 14,
+    "nextpnr": 231,
+    "total": 245
+  },
+  "peak_rss_kib": {
+    "yosys": 200192,
+    "nextpnr": 2454432
+  },
+  "toolchain": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+    "chipdb": {
+      "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+      "sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+    }
+  },
+  "eda_label": "measured_eda",
+  "timing_evidence": "nextpnr_timed",
+  "routed_fmax_mhz": null,
+  "route_legal": null,
+  "primitive_census": {
+    "slice_lutx": 8270,
+    "slice_lutx_label": "measured_eda",
+    "lut6_2": null,
+    "weight_init_leaves": 0,
+    "expected_weight_init_leaves": null,
+    "lut6_total_yosys": 2454,
+    "lut6_2_total_yosys": 0,
+    "datapath_gate_ok": true,
+    "lut_cells_yosys": 4852,
+    "lut_cells_yosys_label": "measured_eda",
+    "ff": 523,
+    "ff_label": "measured_eda",
+    "ramb36_equiv": null,
+    "ramb36_equiv_label": "measured_eda",
+    "carry4": 8,
+    "preroute_fmax_mhz": 159.01,
+    "preroute_fmax_mhz_label": "preroute_estimate",
+    "routed_fmax_mhz": 140.37,
+    "routed_fmax_mhz_label": "nextpnr_timed",
+    "wire_overuse": 0,
+    "wire_overuse_label": "measured_eda",
+    "architecture_failures": 0,
+    "cells_by_type": {
+      "INV": 2849,
+      "LUT2": 46,
+      "LUT3": 31,
+      "LUT4": 2190,
+      "LUT6": 2454,
+      "FDRE": 523,
+      "RAM256X1S": 128,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "LUT5": 131,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "cells_parse": "text-0.62",
+    "distributed_ram_cells": null,
+    "distributed_ram_cells_label": "not_applicable",
+    "srl_cells": null,
+    "srl_cells_label": "not_applicable",
+    "yosys_synth_cells": {
+      "cells_by_type": {
+        "INV": 2849,
+        "LUT2": 46,
+        "LUT3": 31,
+        "LUT4": 2190,
+        "LUT6": 2454,
+        "FDRE": 523,
+        "RAM256X1S": 128,
+        "CARRY4": 8,
+        "BUFG": 1,
+        "IBUF": 3,
+        "LUT5": 131,
+        "OBUF": 8
+      },
+      "cells_by_type_label": "measured_eda",
+      "cells_parse": "text-0.62",
+      "lut_cells": 4852,
+      "ff": 523,
+      "ramb36e1": null,
+      "ramb18e1": null,
+      "dsp48e1": null,
+      "carry4": 8,
+      "muxf7": null,
+      "muxf8": null,
+      "note": "Pre-route Yosys synthesis cell inventory; not a placed BEL census."
+    },
+    "routed_physical_bels": {
+      "label": "measured_eda",
+      "physical_stage": "routed",
+      "slice_lutx": 8270,
+      "slice_lutx_label": "measured_eda",
+      "slice_ffx": 7993,
+      "slice_ffx_label": "measured_eda",
+      "carry4": 8,
+      "muxf7": null,
+      "muxf8": null,
+      "ramb18e1": 0,
+      "ramb36e1": 0,
+      "dsp48e1": 0,
+      "ramd": null,
+      "occupied_lut_positions": 7540,
+      "occupied_slices": 4409,
+      "cells_with_bel": 16680,
+      "wire_overuse": 0,
+      "wire_overuse_label": "measured_eda",
+      "utilisation_log": {
+        "SLICE_LUTX": {
+          "used": 8270,
+          "avail": 134600
+        },
+        "SLICE_FFX": {
+          "used": 7993,
+          "avail": 269200
+        },
+        "CARRY4": {
+          "used": 8,
+          "avail": 33650
+        },
+        "DSP48E1": {
+          "used": 0,
+          "avail": 740
+        },
+        "RAMB18E1": {
+          "used": 0,
+          "avail": 730
+        },
+        "RAMB36E1": {
+          "used": 0,
+          "avail": 365
+        }
+      },
+      "bel_census": {
+        "label": "measured_eda",
+        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P64__seed29/shadow_PR16_OP_lutram_P64_seed29/routed.json",
+        "physical_stage": "routed",
+        "cells_with_bel": 16680,
+        "occupied_lut_positions": 7540,
+        "occupied_slices": 4409,
+        "slice_ffx_bel": 4223,
+        "carry4_bel": 8,
+        "muxf7_bel": null,
+        "muxf8_bel": null,
+        "ramd_bel": null,
+        "ramb18e1_sites": null,
+        "ramb36e1_sites": null,
+        "dsp48e1_sites": null,
+        "overutilized": null,
+        "routed_cell_types": {
+          "SELMUX2_1": 384,
+          "SLICE_LUTX": 8270,
+          "CARRY4": 8,
+          "PAD": 11,
+          "SLICE_FFX": 7993,
+          "PSEUDO_VCC": 1,
+          "PSEUDO_GND": 1,
+          "IOB33_INBUF_EN": 3,
+          "IOB33_OUTBUF": 8,
+          "BUFGCTRL": 1
+        },
+        "note": "BEL census from NEXTPNR_BEL on routed --write JSON. occupied_lut_positions counts distinct SLICE/A-D halves (A5/A6 share one half). SLICE_LUTX in the log counts packed logical cells and may exceed occupied_lut_positions."
+      },
+      "note": "BEL census from NEXTPNR_BEL on routed --write JSON. occupied_lut_positions counts distinct SLICE/A-D halves (A5/A6 share one half). SLICE_LUTX in the log counts packed logical cells and may exceed occupied_lut_positions."
+    },
+    "critical_path_breakdown": {
+      "label": "measured_eda",
+      "clock_id": "$iopadmap$clk",
+      "logic_delay_ns": 0.85,
+      "routing_delay_ns": 6.27,
+      "total_delay_ns": 7.119999999999999,
+      "routing_share_pct": 88.06,
+      "hop_count": 4,
+      "startpoint": "u_unit.$auto$ff.cc:337:slice$39269.Q",
+      "endpoint": "$auto$ff.cc:337:slice$13926.CE",
+      "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
+      "cp_owner": "routing-heavy"
+    }
+  },
+  "physical_census": null,
+  "occupied_sites_digest": null,
+  "bel_list_digest": null
+}
