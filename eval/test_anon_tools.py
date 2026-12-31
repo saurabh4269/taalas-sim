@@ -56,3 +56,21 @@ def test_check_anon_pdf_script_has_metadata_and_body_needles() -> None:
     assert "forbidden metadata" in text
     assert "strings" in text
     assert "Mumbai" in text
+    assert "lastbodypage" in text
+    assert "TRACK_C_ENFORCE_BODY_PAGES" in text
+
+
+def test_last_body_page_from_aux(tmp_path: Path) -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "track_c_anon_pdf_checks",
+        ROOT / "tools" / "track_c_anon_pdf_checks.py",
+    )
+    assert spec and spec.loader
+    checks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks)
+
+    aux = tmp_path / "main_anon.aux"
+    aux.write_text("\\newlabel{lastbodypage}{{}{8}}\n", encoding="utf-8")
+    assert checks.last_body_page_from_aux(aux) == 8

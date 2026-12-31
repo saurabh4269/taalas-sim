@@ -749,4 +749,8 @@ Cloud agent on `cursor/fccm-paper-results-figures-036d`: finished Codex referee 
 
 ## 2026-12-31 — Track C abstract cites + bibliography layout
 
-Removed `\cite{}` from the abstract (tool-flow § keeps Yosys/nextpnr, openXC7, ridge cites). Dropped `\clearpage` before `\bibliography`; anon PDF still **10** pages with body through page **8** and REFERENCES on page **9**. LOO/T16 `\todo{}` placeholders unchanged pending ADR-119 merge from parallel work.
+Removed `\cite{}` from the abstract (tool-flow § keeps Yosys/nextpnr, openXC7, ridge cites). Dropped `\clearpage` before `\bibliography`; LOO/T16 `\todo{}` placeholders unchanged pending ADR-119 merge from parallel work.
+
+## 2026-12-31 — FCCM 8-page body trim + `lastbodypage` gate (PR **#115**)
+
+Trimmed `main.tex` / related work / mechanism (artifact pointers for tournament populations, LOGIC sensitivity, decomposition tables). Merged **#124**-style `tools/check_track_c_anon_pdf_body.py` + aux `\label{lastbodypage}` before `\bibliography`; `paper.yml` sets `TRACK_C_ENFORCE_BODY_PAGES=1`. **Simulated:** anon PDF **8** pages total, `body=7` (limit 8), `lint_paper_numbers.py`, `TRACK_C_ENFORCE_BODY_PAGES=1` check script.

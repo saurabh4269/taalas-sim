@@ -6,6 +6,8 @@ on:
       - "paper/**"
       - "tools/make_anon_mirror.sh"
       - "tools/check_track_c_anon_pdf.sh"
+      - "tools/check_track_c_anon_pdf_body.py"
+      - "tools/track_c_anon_pdf_checks.py"
       - "eval/track_c/**"
       - ".github/workflows/paper.yml"
       - "Makefile"
@@ -50,6 +52,8 @@ jobs:
           make track-c-pipeline
           make -C paper/track_c anon
       - name: Lint Track C numbers and anon hygiene
+        env:
+          TRACK_C_ENFORCE_BODY_PAGES: "1"
         run: |
           make lint-paper
           python3 eval/lint_track_c_manifest.py

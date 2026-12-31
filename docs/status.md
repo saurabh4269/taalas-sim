@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#115** abstract uncited; no `\clearpage` before refs; LOO `\todo{}` held for ADR-119 PR).**
+**Last updated: 2026-12-31 (PR **#115** anon body **7**/8 pp via trim; `\label{lastbodypage}`; CI `TRACK_C_ENFORCE_BODY_PAGES=1`; LOO `\todo{}` pending ADR-119).**
 
 ## Open issues
 

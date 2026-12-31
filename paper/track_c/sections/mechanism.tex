@@ -2,45 +2,14 @@
 % evidence-label: measured
 \label{sec:mechanism-decomp}
 
-Maximum device fraction on the calibrated T2/T16 cohorts is often set by the
-\texttt{SLICE\_LUTX} coordinate even when block RAM wins family selection: the streaming
-\texttt{weight\_unit\_p} and \texttt{ternary\_mac\_p} shell contributes hundreds to thousands of
-packed LUT sites at every $P$, while BRAM macros consume only a fraction of the 365 RAMB36-equiv.\ budget
-on these 2048--32\,768-trit images (\texttt{measured\_eda} routed census, nextpnr-timed $f_{\max}$).
-We separate Yosys-counted \emph{storage leaves} from residual \texttt{SLICE\_LUTX} attributed to MAC,
-muxing, and control; matched \texttt{FREE} receipts estimate the LFSR producer without subtracting
-wholesale \texttt{FREE} \texttt{SLICE\_LUTX} (\texttt{eval/track\_c/attribution.py}, \texttt{measured\_eda}).
-At seed~7 on T2, BRAM wins $\mathrm{DF}_{\max}$ at every $P$ with 0.06--0.13\,pp median runner-up
-margins (Table~\ref{tab:cost-winners}); LUT binds despite low BRAM fraction.
-Stack and margin charts are in generated artifacts \texttt{track\_c\_storage\_common\_stack.png} and
-\texttt{track\_c\_winner\_margin.png}.
-
-\begin{table}[t]
-\centering
-\caption{Minimum $\mathrm{DF}_{\max}$ winner and median runner-up margin (pp) by image and $P$
-(\texttt{measured\_eda}; margins median over seeds 7/13/29 on T2).}
-\label{tab:cost-winners}
-\input{generated/table_cost_decomposition_summary.tex}
-\end{table}
-
-\subsection{Resource--timing Pareto slices and matched-seed timing}
-% evidence-label: measured
-Per-image, per-$P$ fronts mark non-dominated LUT--$f_{\max}$ pairs (\texttt{measured\_eda}, seed~7;
-Fig.~\ref{fig:track-c-frontiers}).
-T16 at $P{=}64$ shows a seed~7-only \texttt{init\_s} fmax lead over \texttt{bram} in
-Table~\ref{tab:t16-fmax}; ten-seed paired replication nulls that gap (\S\ref{sec:t16-blind}) while
-INIT-S uses more $\mathrm{SLICE\_LUTX}$ (\texttt{measured\_eda}).
-Tournament baseline accounting reports abstentions,
-infeasible picks, and missing measured rows separately from oracle regret (Table~\ref{tab:rec-failures}).
-
-\begin{table}[t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\caption{Matched-seed median $f_{\max}$ deltas (MHz, \texttt{measured\_eda} nextpnr-timed).}
-\label{tab:matched-seed-delta}
-\input{generated/table_matched_seed_fmax_deltas.tex}
-\end{table}
-
-Tournament abstentions and infeasible picks are folded into bounded-loss accounting in
-Table~\ref{tab:tournament-scenarios} (artifact \texttt{table\_recommendation\_failures.tex}).
+Routed \texttt{SLICE\_LUTX} on calibrated T2/T16 images is often dominated by
+\texttt{weight\_unit\_p} and \texttt{ternary\_mac\_p}, not the weight array alone
+(\texttt{measured\_eda}).
+BRAM still wins descriptive $\mathrm{DF}_{\max}$ at every T2 $P$ on seed~7 with thin
+0.06--0.13\,pp runner-up margins (\texttt{generated/table\_cost\_decomposition\_summary.tex},
+\texttt{track\_c\_storage\_common\_stack.png}).
+Matched-seed median $f_{\max}$ deltas between families are summarised in
+\texttt{generated/table\_matched\_seed\_fmax\_deltas.tex} and \S\ref{sec:paired-bram-lutram}.
+T16 $P{=}64$ seed~7 INIT-S timing is not replicated across ten seeds (\S\ref{sec:t16-blind}).
+Tournament abstentions and infeasible picks enter bounded-loss accounting
+(Table~\ref{tab:tournament-scenarios}).
