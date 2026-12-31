@@ -542,9 +542,14 @@ def test_sealed_t32_freeze_manifest() -> None:
 
     cal = [
         _calib(image="T2", p=8, style="init_p", lutx=320, fmax=185.0),
+        _calib(image="T2", p=16, style="dist", lutx=280, fmax=200.0, dist_ram=24),
         _calib(image="T2", p=32, style="bram", lutx=150, fmax=250.0, ramb18=1),
     ]
-    model = fit_predictive_model(cal, pool="t2_only")
+    model = fit_predictive_model(
+        cal,
+        pool="t2_only",
+        feature_names=("log2_p", "fam_bram"),
+    )
     workloads = t32_clean_v1_workloads()
     assert workloads[0][0] == "T32"
     doc, frozen = freeze_mapper_predictions(model, workloads, cohort="t32_clean_v1_sealed")

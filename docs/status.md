@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-31 (PR **#128** ADR-119; tournament scorer **130** = 70+60; prospective CI replay **`atol=4e-12`** L-158).**
+**Last updated: 2026-12-31 (PR **#128** ADR-119 + merged **#122**/**#123**: tournament scorer **130**; INIT sidecar/sensitivity; prospective clustered + width-cluster CIs; verify **`atol=4e-12`**).**
 
 ## Open issues
 
@@ -96,7 +96,7 @@ Cloud VM, `PARALLEL_JOBS=3`, driver `fpga/p_storage/run_t2_clean_v1_sweep.sh` (s
 
 **PR16** trained image: layer **`b1_q`**, 128×128 (N=16 384), `logical_trits_sha256` `5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f` — same geometry as **T16** `b0_q` but distinct coefficients from primary checkpoint `weights.hex` `964fe29f…`. Phase **1** (**ADR-106**): **projected** ridge + mapper picks sealed under `paper/track_c/preregistered/prospective_v1/` (bundle `ecb0b0c2…`; CI `eval/track_c/verify_prospective_v1.py`; preregistered manifest file digest `5d15413e…1f4`). Phase **2** EDA (**ADR-112**, receipt PRs only): openXC7 (`fpga/cloud_nexys_toolchain_install.sh`, Nix `68a64b21…`, `xc7a200tsbg484`, `CLK_NS=10`); drivers `run_pr16_prospective_v1_sweep.sh`, `run_prospective_v1_seed{7,29}_sweep.sh`, `run_prospective_v1_seed7_resume.sh`, `run_prospective_v1_sweep.sh`; manifests via `write_sealed_manifest.py --preregistered-manifest paper/track_c/preregistered/prospective_v1/manifest.json`. Sealed `sealed/prospective_v1/seed{7,13,29}/`, `attempt_tag` `pr16_prospective_v1`, partition `holdout_content`. **On #120 after merges:** seeds **7** and **29** — **29** files each; seed **13** — **30** files; manifests `c06735f6f38c8a17…` / `2525d0338d743050…` / `0b1b9d81120fb680…`. **ADR-118 (#122):** emission `macro_trits` fix, census `datapath_reeval_v1.json` (**70** INIT flips); POST-HOC [prospective_v1_score_sensitivity_initfix.md](../paper/track_c/generated/prospective_v1_score_sensitivity_initfix.md) (**75** rows); T16/T32 uniform INIT sensitivities via `make t16-t32-datapath-sensitivity-initfix`.
 
-Phase **2** scoring (**ADR-113** / **ADR-117** on `main`, clustered CIs from **ADR-118** when merged): **88** receipts; **45** primary MAE rows — pooled LUT **434.6** (95% **clustered** bootstrap **360.1–516.4**), fmax **23.46** MHz (**18.57–28.41**); **30** INIT excluded (`datapath_gate_failed`); **13** FREE; winner **15/15** (**5** widths × **3** seeds, up to **5** families). [prospective_v1_score.md](../paper/track_c/generated/prospective_v1_score.md). Tool wall/RSS **unverified**.
+Phase **2** scoring (**ADR-113** / **ADR-117**, workload-clustered CIs **ADR-118**, width-cluster sensitivity **ADR-119**): **88** receipts; **45** primary MAE rows — pooled LUT **434.6** (95% **clustered** bootstrap **360.1–516.4**), fmax **23.46** MHz (**18.57–28.41**); **30** INIT excluded (`datapath_gate_failed`); **13** FREE; winner **15/15** (**5** widths × **3** seeds, up to **5** families). POST-HOC INIT sensitivity **75** rows: [prospective_v1_score_sensitivity_initfix.md](../paper/track_c/generated/prospective_v1_score_sensitivity_initfix.md). [prospective_v1_score.md](../paper/track_c/generated/prospective_v1_score.md). Tool wall/RSS **unverified**.
 
 ## Track C (multi-image calibration + T2 blind, projected MAE, ADR-099 / ADR-102 / **ADR-109** / ADR-107)
 

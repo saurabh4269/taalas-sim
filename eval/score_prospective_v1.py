@@ -622,7 +622,8 @@ def evaluate_prospective_v1(
             },
             "note": (
                 "Primary CIs resample workload clusters (read_parallelism_p, implementation_seed). "
-                "Width-cluster sensitivity pools all seeds per P. See estimand."
+                "Width-cluster sensitivity pools all seeds per P. See estimand. "
+                "Secondary row bootstrap in bootstrap_ci_secondary."
             ),
         },
         "bootstrap_ci_secondary": dual_ci,
