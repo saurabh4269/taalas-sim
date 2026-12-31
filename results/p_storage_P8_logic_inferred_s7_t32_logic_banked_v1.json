@@ -8,14 +8,14 @@
   "image_id": "T32",
   "image_sha256": "a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa",
   "logical_trits_sha256": "a9775f6ba8390dd8eb3251345cebb8b626084ca629af54b6e907a926969172fa",
-  "attempt_id": "T32_OP_logic_P8::seed7::b4a2b64db92e",
+  "attempt_id": "T32_OP_logic_P8::seed7::5b13887a8ae1",
   "parent_attempt_id": null,
   "partition": "holdout_size",
   "source_partition": null,
   "fit_eligible": false,
   "fit_rejection_reason": "holdout_partition",
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2026-12-30T16:13:55Z",
+  "created_at_utc": "2026-12-30T16:59:58Z",
   "seed": {
     "implementation": 7
   },
@@ -29,7 +29,7 @@
   "inputs": {
     "kind": "input manifest",
     "host": "cursor",
-    "git_head": "ea6813c2ad0146066ef31ca4b509a17d2ddc2a69",
+    "git_head": "050b817a1e67c43e555a1630a6380918454e4bcc",
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -117,19 +117,11 @@
     },
     "git_dirty": true,
     "git_dirty_paths": [
-      "docs/decisions.md",
-      "docs/fpga-flow.md",
-      "docs/history.md",
-      "docs/status.md",
-      "eval/logic_synth_diagnosis.py",
-      "eval/track_c/logic_exclusion_sensitivity.py",
-      "paper/sections/logic_exclusion_and_equiv.tex",
-      "results/logic_synth_diagnosis.json",
-      "eval/t32_logic_banked_inventory.py",
-      "fpga/p_storage/run_t32_logic_banked_v1_sweep.sh",
-      "results/logic_exclusion_sensitivity.json",
-      "results/p_storage_P8_logic_inferred_s7_t32_logic_banked_v1.json",
-      "results/t32_logic_banked_v1_inventory.json",
+      "results/p_storage_P16_logic_inferred_s7_t32_logic_banked_v1.json",
+      "results/p_storage_P32_logic_inferred_s7_t32_logic_banked_v1.json",
+      "results/p_storage_P4_init_p_s7_t32_logic_banked_v1.json",
+      "results/p_storage_P4_init_s_s7_t32_logic_banked_v1.json",
+      "results/p_storage_P4_logic_inferred_s7_t32_logic_banked_v1.json",
       "taalas-research/"
     ]
   },
@@ -149,9 +141,9 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "ea6813c2ad0146066ef31ca4b509a17d2ddc2a69"
+    "git_head": "050b817a1e67c43e555a1630a6380918454e4bcc"
   },
-  "git_sha": "ea6813c2ad0146066ef31ca4b509a17d2ddc2a69",
+  "git_sha": "050b817a1e67c43e555a1630a6380918454e4bcc",
   "clock": {
     "period_ns": 10.0,
     "target_mhz": 100.0,
@@ -477,7 +469,7 @@
   "git_dirty": true,
   "synthesis_manifest": {
     "path": "runs/fpga/p_storage/P8_logic_inferred/seed-7/t32_logic_banked_v1/synthesis_manifest.json",
-    "sha256": "d6b213f7c73524e8646ce8a8188f1a5f385338c2956d1c4981b857ae1541ba26",
+    "sha256": "86aaba3ea8c6c9323da0a676f79aa26ae7e6d4872c39fa9f746829cc463fd28d",
     "synth_script_sha256": "6c602c0327535fcb1b29a413a077cc19caebaed49484689190ae843a78443044"
   },
   "_path": "/agent/repos/taalas-sim/results/p_storage_P8_logic_inferred_s7_t32_logic_banked_v1.json"

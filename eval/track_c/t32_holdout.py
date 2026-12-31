@@ -31,7 +31,11 @@ def frozen_prediction_lookup(
     return out
 
 
-def _exclusion_reason(receipt: dict[str, Any]) -> str | None:
+def _exclusion_reason(
+    receipt: dict[str, Any],
+    *,
+    enforce_datapath_gate: bool = False,
+) -> str | None:
     style = str(receipt.get("storage_style") or "").lower()
     if style == "free":
         return "free_diagnostic_excluded"
@@ -41,6 +45,12 @@ def _exclusion_reason(receipt: dict[str, Any]) -> str | None:
         return "route_incomplete"
     if receipt.get("timing_met") is False:
         return "timing_miss"
+    if enforce_datapath_gate:
+        from eval.track_c.datapath_uniform_scoring import t32_holdout_datapath_extra
+
+        extra = t32_holdout_datapath_extra(receipt)
+        if extra:
+            return extra
     return None
 
 
@@ -49,6 +59,7 @@ def evaluate_t32_frozen_holdout(
     receipts: Sequence[dict[str, Any]],
     *,
     blind_cohort: str = "t32_clean_v1_holdout_size",
+    enforce_datapath_gate: bool = False,
 ) -> dict[str, Any]:
     """MAE on routed timing_met rows; exclusions reported separately (not silently dropped)."""
     frozen = frozen_prediction_lookup(freeze_doc)
@@ -58,7 +69,7 @@ def evaluate_t32_frozen_holdout(
     for rec in receipts:
         if not is_t32_clean_v1(rec):
             continue
-        reason = _exclusion_reason(rec)
+        reason = _exclusion_reason(rec, enforce_datapath_gate=enforce_datapath_gate)
         entry = {
             "configuration_id": rec.get("configuration_id"),
             "read_parallelism_p": rec.get("read_parallelism_p"),

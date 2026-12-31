@@ -40,6 +40,15 @@ prospective-v1-verify:
 prospective-v1-score:
 	PYTHONPATH=. python3 eval/score_prospective_v1.py
 
+datapath-reeval:
+	PYTHONPATH=. python3 eval/datapath_reeval.py
+
+prospective-v1-score-sensitivity-initfix:
+	PYTHONPATH=. python3 eval/score_prospective_v1_sensitivity.py
+
+t16-t32-datapath-sensitivity-initfix:
+	PYTHONPATH=. python3 eval/score_t16_t32_datapath_sensitivity.py
+
 # Track C model, tables, and FCCM figures (paper/track_c/generated/).
 track-c-pipeline:
 	PYTHONPATH=. python3 -m eval.track_c.pipeline
@@ -80,7 +89,10 @@ test:
 	$(PYTHON) eval/test_physical_census.py
 	$(PYTHON) eval/test_experiment_receipt_integrity.py
 	$(PYTHON) eval/test_track_c.py
+	$(PYTHON) eval/test_geometry_invariance.py
 	$(PYTHON) eval/test_seed_replication.py
+	$(PYTHON) eval/test_t16_p64_paired_replication.py
+	$(PYTHON) eval/test_frozen_calibration_pool.py
 	$(PYTHON) eval/test_rom_integrity.py
 	$(PYTHON) eval/test_host_uart_mock.py
 	$(PYTHON) eval/test_bank_local_sel.py
