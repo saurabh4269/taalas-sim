@@ -1,0 +1,37 @@
+{
+  "schema": "matched_v2_shadow_terminal_v1",
+  "image_id": "T16",
+  "p": 8,
+  "seed": 7,
+  "family": "init_p",
+  "runner_exit": 0,
+  "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging/T16_OP_init_p_P8__seed7/shadow_T16_P8_s7",
+  "implementation_closure": {
+    "label": "pre-acceptance shadow",
+    "rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "generator_commit_executed": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+    "generator_commit_rtl_pin": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+    "constraints": {
+      "part": "xc7a200tsbg484-1",
+      "period_ns": 10.0
+    },
+    "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "note": "Generator executes on runner checkout (absolute weight hex fix); RTL worktree at rtl_commit."
+  },
+  "terminal_status": "qualified",
+  "terminal_classification": null,
+  "yosys_wall_s": 7,
+  "yosys_peak_rss_kib": 153352,
+  "nextpnr_wall_s": 50,
+  "nextpnr_peak_rss_kib": 2259476,
+  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging/T16_OP_init_p_P8__seed7/shadow_T16_P8_s7/receipt_publish/p_storage_P8_init_p_s7_shadow_T16_P8_s7.json",
+  "eda_label": "measured_eda",
+  "timing_evidence": null,
+  "nextpnr_fmax_mhz": null,
+  "legal_route": true,
+  "primitive_census": null,
+  "packed_lutx": null,
+  "occupied_sites_digest": null
+}
