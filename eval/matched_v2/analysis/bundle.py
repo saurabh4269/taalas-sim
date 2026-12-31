@@ -153,6 +153,13 @@ def build_full_historical_bundle_doc() -> dict[str, Any]:
     )
     report["population_reconciliation"] = pop
     report["codex_discrepancies"] = codex_meta_discrepancies(report)
+    report["coefficient_content_note"] = {
+        "label": "derived",
+        "series": LINEAR_LAYOUT_HISTORICAL,
+        "codex_coefficient_positions_differ_fraction": 0.657,
+        "codex_note": "10,772 / 16,384 positions differ (checkpoint decode; not re-run here).",
+        "layout_caveat": report["caveat"],
+    }
     return report
 
 
