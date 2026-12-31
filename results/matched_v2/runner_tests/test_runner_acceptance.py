@@ -78,7 +78,7 @@ def test_failure_then_retry_preserves_evidence() -> None:
     """Simulate failed attempt retained; retry uses a new attempt id."""
     from fpga.matched_v2.runner.run_cell import run_cell
 
-    cell = CellSpec.dev_fixture()
+    cell = CellSpec.dev_fixture(closure="legacy")
 
     base = OUT / "failure_retry"
     run_cell(

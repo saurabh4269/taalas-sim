@@ -10,6 +10,11 @@ STORAGE_FAMILIES = ("bram", "lutram", "init_p", "init_s", "logic")
 MATRIX_IMAGES = ("T16", "PR16")
 MATRIX_WIDTHS = (8, 32, 64)
 MATRIX_SEEDS = (7, 13, 29)
+# WP08 paired-seed replication set (10 seeds).
+PLACEMENT_SEEDS_WP08 = (1, 2, 3, 5, 7, 11, 13, 17, 23, 29)
+
+CLOSURE_LEGACY = "legacy"
+CLOSURE_MATCHED_V2 = "matched_v2"
 
 # Production OOC sweep style names (fpga/p_storage).
 FAMILY_TO_LEGACY_STYLE: dict[str, str] = {
@@ -48,6 +53,8 @@ class CellSpec:
     implementation_seed: int
     series: str = "matched_v2_core"
     attempt_label: str = "matched_v2_v1"
+    closure: str = CLOSURE_MATCHED_V2
+    candidate_label: str | None = None
 
     @property
     def cell_id(self) -> str:
@@ -72,6 +79,8 @@ class CellSpec:
             "legacy_style": self.legacy_style,
             "attempt_label": self.attempt_label,
             "emit_image": self.emit_image,
+            "closure": self.closure,
+            "candidate_label": self.candidate_label,
         }
 
     @classmethod
@@ -85,10 +94,12 @@ class CellSpec:
             ),
             series=str(row.get("series", "matched_v2_core")),
             attempt_label=str(row.get("attempt_label", "matched_v2_v1")),
+            closure=str(row.get("closure", CLOSURE_MATCHED_V2)),
+            candidate_label=row.get("candidate_label"),
         )
 
     @classmethod
-    def dev_fixture(cls) -> CellSpec:
+    def dev_fixture(cls, *, closure: str = CLOSURE_LEGACY) -> CellSpec:
         return cls(
             image_id=DEV_FIXTURE_IMAGE,
             family=DEV_FIXTURE_FAMILY,
@@ -96,4 +107,5 @@ class CellSpec:
             implementation_seed=DEV_FIXTURE_SEED,
             series="matched_v2_dev_fixture",
             attempt_label="dev_fixture",
+            closure=closure,
         )

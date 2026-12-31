@@ -14,9 +14,10 @@ if str(ROOT) not in sys.path:
 
 from eval.matched_v2.receipt_check.validate_attempt import compare_input_fingerprints
 from eval.matched_v2.receipt_check.validate_historical import ingest_historical_receipt
-from fpga.matched_v2.runner.cell import CellSpec
+from fpga.matched_v2.runner.cell import MATRIX_SEEDS, CellSpec
 from fpga.matched_v2.runner.ledger import Ledger
-from fpga.matched_v2.runner.matrix import build_core_matrix, write_dispatch_manifest
+from fpga.matched_v2.runner.cell import CLOSURE_LEGACY, CLOSURE_MATCHED_V2, PLACEMENT_SEEDS_WP08
+from fpga.matched_v2.runner.matrix import build_core_matrix, build_matrix, parse_seed_list, write_dispatch_manifest
 from fpga.matched_v2.runner.run_cell import run_cell
 
 DEFAULT_MANIFEST = ROOT / "results/matched_v2/runner_tests/dispatch_manifest.json"
@@ -25,10 +26,19 @@ DEFAULT_OUT = ROOT / "results/matched_v2/runner_tests/attempts"
 
 
 def cmd_manifest(args: argparse.Namespace) -> None:
-    cells = build_core_matrix()
+    seeds = MATRIX_SEEDS if not args.seeds else parse_seed_list(args.seeds)
+    if args.seeds_wp08:
+        seeds = PLACEMENT_SEEDS_WP08
+    cells = build_matrix(seeds=seeds)
     if args.cells_json:
         cells = [CellSpec.from_dict(r) for r in json.loads(Path(args.cells_json).read_text())]
-    doc = write_dispatch_manifest(Path(args.out), cells=cells)
+    sec = args.seconds_per_cell
+    doc = write_dispatch_manifest(
+        Path(args.out),
+        cells=cells,
+        seconds_per_cell=sec,
+        vm_counts=tuple(args.vm_counts),
+    )
     print(json.dumps({"wrote": str(args.out), "cell_count": doc["cell_count"]}, indent=2))
 
 
@@ -40,7 +50,7 @@ def cmd_ledger_init(args: argparse.Namespace) -> None:
 
 def cmd_run_dev_fixture(args: argparse.Namespace) -> None:
     """Acceptance: two independent directories, same scientific inputs."""
-    cell = CellSpec.dev_fixture()
+    cell = CellSpec.dev_fixture(closure=CLOSURE_LEGACY)
     sha = args.source_sha
     out = Path(args.out_root)
     ledger_path = Path(args.ledger) if args.ledger else None
@@ -81,11 +91,14 @@ def cmd_run_dev_fixture(args: argparse.Namespace) -> None:
 
 
 def cmd_run_single(args: argparse.Namespace) -> None:
+    closure = CLOSURE_LEGACY if args.legacy else CLOSURE_MATCHED_V2
     cell = CellSpec(
         image_id=args.image,
         family=args.family,
         p=args.p,
         implementation_seed=args.seed,
+        closure=closure,
+        candidate_label=args.candidate_label,
     )
     ev = run_cell(
         repo_root=ROOT,
@@ -152,6 +165,18 @@ def main() -> None:
     m = sub.add_parser("write-manifest")
     m.add_argument("--out", default=str(DEFAULT_MANIFEST))
     m.add_argument("--cells-json", default=None)
+    m.add_argument(
+        "--seeds",
+        default=None,
+        help="Comma-separated implementation seeds (default 7,13,29)",
+    )
+    m.add_argument(
+        "--seeds-wp08",
+        action="store_true",
+        help=f"Use WP08 ten-seed set {PLACEMENT_SEEDS_WP08}",
+    )
+    m.add_argument("--seconds-per-cell", type=float, default=43.0)
+    m.add_argument("--vm-counts", nargs="+", type=int, default=[1, 5, 10, 15])
     m.set_defaults(func=cmd_manifest)
 
     li = sub.add_parser("ledger-init")
@@ -176,6 +201,8 @@ def main() -> None:
     rs.add_argument("--attempt-id", default=None)
     rs.add_argument("--ledger", default=None)
     rs.add_argument("--skip-eda", action="store_true")
+    rs.add_argument("--legacy", action="store_true")
+    rs.add_argument("--candidate-label", default=None)
     rs.set_defaults(func=cmd_run_single)
 
     rh = sub.add_parser("ingest-historical")

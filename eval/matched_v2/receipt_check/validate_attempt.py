@@ -25,6 +25,24 @@ def _check(name: str, ok: bool, detail: str | None = None) -> dict[str, Any]:
     return row
 
 
+def validate_matched_fileset(attempt_dir: Path) -> list[dict[str, Any]]:
+    checks: list[dict[str, Any]] = []
+    gen = attempt_dir / "gen"
+    meta = attempt_dir / "cell_meta.json"
+    manifest = attempt_dir / "wp02_synthesis_manifest.json"
+    if not meta.is_file() and (gen / "cell_meta.json").is_file():
+        meta = gen / "cell_meta.json"
+    if not manifest.is_file() and (gen / "synthesis_manifest.json").is_file():
+        manifest = gen / "synthesis_manifest.json"
+    checks.append(_check("cell_meta_json", meta.is_file(), str(meta)))
+    checks.append(_check("wp02_synthesis_manifest", manifest.is_file(), str(manifest)))
+    if meta.is_file():
+        data = json.loads(meta.read_text())
+        checks.append(_check("op_stream_digest", bool(data.get("op_stream_digest"))))
+        checks.append(_check("word_digest", bool(data.get("word_digest"))))
+    return checks
+
+
 def validate_private_gen(attempt_dir: Path, cell: CellSpec) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
     gen = attempt_dir / "private_gen" / "p_storage"
@@ -116,7 +134,10 @@ def validate_attempt_artifacts(
     expected_seed: int,
 ) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
-    checks.extend(validate_private_gen(attempt_dir, cell))
+    if cell.closure == "matched_v2":
+        checks.extend(validate_matched_fileset(attempt_dir))
+    else:
+        checks.extend(validate_private_gen(attempt_dir, cell))
     if (attempt_dir / "netlist.json").is_file():
         checks.append(_check("netlist_json", True))
     else:

@@ -19,7 +19,7 @@ from eval.matched_v2.receipt_check.validate_attempt import (  # noqa: E402
     classify_terminal,
     validate_attempt_artifacts,
 )
-from fpga.matched_v2.runner.cell import CellSpec
+from fpga.matched_v2.runner.cell import CLOSURE_LEGACY, CLOSURE_MATCHED_V2, CellSpec
 from fpga.matched_v2.runner.evidence import (
     attach_stage,
     build_evidence_skeleton,
@@ -31,7 +31,8 @@ from fpga.matched_v2.runner.evidence import (
 from fpga.matched_v2.runner.ledger import Ledger, LedgerState
 from fpga.matched_v2.runner.worktree import ensure_worktree
 
-RUN_SCRIPT = Path(__file__).resolve().parent / "run_legacy_cell.sh"
+RUN_LEGACY = Path(__file__).resolve().parent / "run_legacy_cell.sh"
+RUN_MATCHED = Path(__file__).resolve().parent / "run_matched_cell.sh"
 
 
 def run_cell(
@@ -79,26 +80,46 @@ def run_cell(
             )
         return evidence
 
+    script = RUN_MATCHED if cell.closure == CLOSURE_MATCHED_V2 else RUN_LEGACY
     env = os.environ.copy()
-    env.update(
-        {
-            "WORKTREE_ROOT": str(worktree),
-            "CELL_ATTEMPT_DIR": str(attempt_dir),
-            "S0_IMAGE_ID": cell.image_id,
-            "IMPLEMENTATION_SEED": str(cell.implementation_seed),
-            "IMPLEMENTATION_ATTEMPT": attempt_id,
-            "P": str(cell.p),
-            "STYLE": cell.legacy_style,
-            "S0_PARTITION": "development" if cell.series.endswith("dev_fixture") else "",
-        }
-    )
+    base_env = {
+        "WORKTREE_ROOT": str(worktree),
+        "COORDINATOR_ROOT": str(repo_root.resolve()),
+        "CELL_ATTEMPT_DIR": str(attempt_dir),
+        "S0_IMAGE_ID": cell.image_id,
+        "IMPLEMENTATION_SEED": str(cell.implementation_seed),
+        "IMPLEMENTATION_ATTEMPT": attempt_id,
+        "P": str(cell.p),
+        "SOURCE_GIT_SHA": source_sha,
+    }
+    if cell.closure == CLOSURE_MATCHED_V2:
+        base_env.update(
+            {
+                "MATCHED_IMAGE": cell.emit_image,
+                "MATCHED_FAMILY": cell.family,
+                "MATCHED_SKIP_LEGACY_VERIFY": "1",
+            }
+        )
+        if cell.candidate_label:
+            base_env["CANDIDATE_LABEL"] = cell.candidate_label
+    else:
+        base_env.update(
+            {
+                "STYLE": cell.legacy_style,
+                "S0_PARTITION": "development" if cell.series.endswith("dev_fixture") else "",
+            }
+        )
+    env.update(base_env)
     # Forward toolchain PATH from coordinator (openXC7 is not in the worktree).
     for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM"):
         if var in os.environ:
             env[var] = os.environ[var]
+    openxc7 = repo_root / "env" / "openxc7.sh"
+    if openxc7.is_file():
+        env["OPENXC7_ENV"] = str(openxc7)
 
     proc = subprocess.run(
-        ["bash", str(RUN_SCRIPT)],
+        ["bash", str(script)],
         env=env,
         cwd=str(worktree),
         capture_output=True,
@@ -123,6 +144,14 @@ def run_cell(
     receipt_lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip().endswith(".json")]
     if receipt_lines:
         receipt_path = Path(receipt_lines[-1])
+
+    meta_path = attempt_dir / "cell_meta.json"
+    if not meta_path.is_file():
+        meta_path = attempt_dir / "gen" / "cell_meta.json"
+    if meta_path.is_file():
+        evidence["wp02_cell_meta"] = json.loads(meta_path.read_text())
+    if cell.candidate_label:
+        evidence["candidate_label"] = cell.candidate_label
 
     maybe_archive_raw(attempt_dir, evidence)
     evidence = finalize_evidence(
@@ -157,14 +186,27 @@ def main() -> None:
     ap.add_argument("--ledger", type=Path, default=None)
     ap.add_argument("--dev-fixture", action="store_true")
     ap.add_argument("--skip-eda", action="store_true")
+    ap.add_argument(
+        "--closure",
+        choices=(CLOSURE_LEGACY, CLOSURE_MATCHED_V2),
+        default=CLOSURE_MATCHED_V2,
+    )
+    ap.add_argument("--legacy", action="store_true", help="Use production p_storage closure")
+    ap.add_argument("--candidate-label", default=None)
     args = ap.parse_args()
 
-    cell = CellSpec.dev_fixture() if args.dev_fixture else CellSpec(
-        image_id=args.image,
-        family=args.family,
-        p=args.p,
-        implementation_seed=args.seed,
-    )
+    closure = CLOSURE_LEGACY if args.legacy else args.closure
+    if args.dev_fixture:
+        cell = CellSpec.dev_fixture(closure=closure)
+    else:
+        cell = CellSpec(
+            image_id=args.image,
+            family=args.family,
+            p=args.p,
+            implementation_seed=args.seed,
+            closure=closure,
+            candidate_label=args.candidate_label,
+        )
     evidence = run_cell(
         repo_root=ROOT,
         cell=cell,

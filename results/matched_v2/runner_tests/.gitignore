@@ -7,3 +7,7 @@
 **/yosys.log
 **/nextpnr.log
 **/*.time
+# Pre-acceptance demo: commit summary only.
+preacceptance_t16_p8/**
+!preacceptance_t16_p8/preacceptance_summary.json
+live_eda/

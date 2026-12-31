@@ -21,7 +21,8 @@ module matched_storage_bram_p #(
     logic [STORE_W-1:0] mem [0:DEPTH_WORDS-1];
 
 `ifdef MATCHED_V2_USE_WORD_HEX
-    initial $readmemh("weight_words.hex", mem);
+`include "word_hex.svh"
+    initial $readmemh(`MATCHED_V2_WORD_HEX, mem);
 `endif
 
     always_ff @(posedge clk) begin
@@ -51,7 +52,8 @@ module matched_storage_lutram_p #(
     logic [STORE_W-1:0] mem [0:DEPTH_WORDS-1];
 
 `ifdef MATCHED_V2_USE_WORD_HEX
-    initial $readmemh("weight_words.hex", mem);
+`include "word_hex.svh"
+    initial $readmemh(`MATCHED_V2_WORD_HEX, mem);
 `endif
 
 `ifdef MATCHED_V2_LUTRAM_COMB_READ

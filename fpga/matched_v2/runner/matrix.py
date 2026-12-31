@@ -12,18 +12,30 @@ from fpga.matched_v2.runner.cell import (
     MATRIX_IMAGES,
     MATRIX_SEEDS,
     MATRIX_WIDTHS,
+    PLACEMENT_SEEDS_WP08,
     STORAGE_FAMILIES,
     CellSpec,
 )
+from fpga.matched_v2.runner.estimate import estimate_wall_time
 
 
-def build_core_matrix() -> list[CellSpec]:
-    """90-cell primary factorial: 2 images × 3 widths × 5 families × 3 seeds."""
+def parse_seed_list(text: str) -> tuple[int, ...]:
+    parts = [p.strip() for p in text.replace(" ", ",").split(",") if p.strip()]
+    return tuple(sorted({int(p) for p in parts}))
+
+
+def build_matrix(
+    *,
+    images: tuple[str, ...] = MATRIX_IMAGES,
+    widths: tuple[int, ...] = MATRIX_WIDTHS,
+    families: tuple[str, ...] = STORAGE_FAMILIES,
+    seeds: tuple[int, ...] = MATRIX_SEEDS,
+) -> list[CellSpec]:
     out: list[CellSpec] = []
-    for image in MATRIX_IMAGES:
-        for p in MATRIX_WIDTHS:
-            for family in STORAGE_FAMILIES:
-                for seed in MATRIX_SEEDS:
+    for image in images:
+        for p in widths:
+            for family in families:
+                for seed in seeds:
                     out.append(
                         CellSpec(
                             image_id=image,
@@ -35,17 +47,33 @@ def build_core_matrix() -> list[CellSpec]:
     return out
 
 
-def build_matrix_manifest(*, cells: list[CellSpec] | None = None) -> dict[str, Any]:
+def build_core_matrix() -> list[CellSpec]:
+    """90-cell primary factorial: 2 images × 3 widths × 5 families × 3 seeds."""
+    return build_matrix()
+
+
+def build_matrix_manifest(
+    *,
+    cells: list[CellSpec] | None = None,
+    seconds_per_cell: float | None = None,
+    vm_counts: tuple[int, ...] = (1, 5, 10, 15),
+) -> dict[str, Any]:
     cells = cells if cells is not None else build_core_matrix()
     rows = [c.to_dict() for c in cells]
     payload = json.dumps(rows, sort_keys=True, separators=(",", ":"))
-    return {
+    doc: dict[str, Any] = {
         "schema_version": "matched-v2-dispatch-manifest-v1",
         "campaign": "matched_v2_core",
         "cell_count": len(rows),
         "manifest_sha256": hashlib.sha256(payload.encode()).hexdigest(),
         "cells": rows,
     }
+    if seconds_per_cell is not None:
+        doc["runtime_estimates"] = {
+            str(n): estimate_wall_time(cells, seconds_per_cell=seconds_per_cell, vm_count=n)
+            for n in vm_counts
+        }
+    return doc
 
 
 def partition_by_family_width(cells: Iterable[CellSpec]) -> dict[str, list[dict[str, Any]]]:
@@ -66,9 +94,19 @@ def partition_round_robin(cells: list[CellSpec], n_workers: int) -> list[list[di
     return buckets
 
 
-def write_dispatch_manifest(path: Path, *, cells: list[CellSpec] | None = None) -> dict[str, Any]:
+def write_dispatch_manifest(
+    path: Path,
+    *,
+    cells: list[CellSpec] | None = None,
+    seconds_per_cell: float | None = 43.0,
+    vm_counts: tuple[int, ...] = (1, 5, 10, 15),
+) -> dict[str, Any]:
     cells = cells if cells is not None else build_core_matrix()
-    doc = build_matrix_manifest(cells=cells)
+    doc = build_matrix_manifest(
+        cells=cells,
+        seconds_per_cell=seconds_per_cell,
+        vm_counts=vm_counts,
+    )
     doc["partitions"] = {
         "by_family_width": partition_by_family_width(cells),
         "worker_count_15": partition_round_robin(cells, 15),

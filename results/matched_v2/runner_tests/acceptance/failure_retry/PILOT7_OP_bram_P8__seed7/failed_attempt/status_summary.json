@@ -1,10 +1,10 @@
 {
   "schema_version": "matched-v2-evidence-v1",
-  "created_at_utc": "2026-12-31T17:03:37Z",
+  "created_at_utc": "2026-12-31T18:01:00Z",
   "series": "matched_v2_dev_fixture",
   "cell_id": "PILOT7_OP_bram_P8::seed7",
   "attempt_id": "failed_attempt",
-  "source_git_sha": "e0d34505ea9853bd16bb12bd456c32ce278e00d8",
+  "source_git_sha": "eefca643842ad1f560747f1c3003b8ccaf53eb78",
   "scientific_inputs": {
     "series": "matched_v2_dev_fixture",
     "cell_id": "PILOT7_OP_bram_P8::seed7",
@@ -14,7 +14,9 @@
     "implementation_seed": 7,
     "legacy_style": "bram",
     "attempt_label": "dev_fixture",
-    "emit_image": "pilot7"
+    "emit_image": "pilot7",
+    "closure": "legacy",
+    "candidate_label": null
   },
   "paths": {
     "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/acceptance/failure_retry/PILOT7_OP_bram_P8__seed7/failed_attempt",
@@ -27,8 +29,12 @@
   },
   "toolchain": {
     "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
-    "yosys": null,
-    "nextpnr_xilinx": null
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+    "chipdb": {
+      "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+      "sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+    }
   },
   "stages": [],
   "terminal_status": "skipped",
@@ -42,5 +48,5 @@
   "artifact_index": {},
   "receipt_path": null,
   "raw_archive": null,
-  "finished_at_utc": "2026-12-31T17:03:37Z"
+  "finished_at_utc": "2026-12-31T18:01:00Z"
 }

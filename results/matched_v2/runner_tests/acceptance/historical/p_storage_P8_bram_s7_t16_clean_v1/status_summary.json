@@ -13,7 +13,9 @@
     "implementation_seed": 7,
     "legacy_style": "bram",
     "attempt_label": "T16_OP_bram_P8::seed7::052f0839a7ee",
-    "emit_image": "t16"
+    "emit_image": "t16",
+    "closure": "matched_v2",
+    "candidate_label": null
   },
   "receipt_path": "/agent/repos/taalas-sim/results/p_storage_P8_bram_s7_t16_clean_v1.json",
   "receipt_sha256": "5a28002d5cdaae5d8e56d1ea7240346e6ea53cc8e1ad477470aad130cee18a0c",
@@ -216,5 +218,5 @@
   "artifact_index": {
     "historical_receipt_only": true
   },
-  "finished_at_utc": "2026-12-31T17:03:37Z"
+  "finished_at_utc": "2026-12-31T18:01:00Z"
 }

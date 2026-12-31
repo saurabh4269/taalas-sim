@@ -43,9 +43,11 @@ def write_hex_words(words: list[int], p: int, path: Path) -> None:
     path.write_text("\n".join(f"{w & ((1 << width) - 1):0{hexw}X}" for w in words) + "\n")
 
 
-def emit_word_hex_svh(out_dir: Path, hex_name: str) -> None:
+def emit_word_hex_svh(out_dir: Path, hex_path: Path) -> None:
+    """Absolute path so Yosys readmemh works regardless of cwd."""
     svh = out_dir / "word_hex.svh"
-    svh.write_text(f"`define MATCHED_V2_WORD_HEX \"{hex_name}\"\n")
+    abs_hex = hex_path.resolve().as_posix()
+    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{abs_hex}"\n')
 
 
 def patch_logic_hex_paths(text: str, out_dir: Path, p: int) -> str:
@@ -85,7 +87,7 @@ def emit_one_cell(
     hex_path = out_dir / f"weight_words_P{p}.hex"
     write_hex_words(words, p, hex_path)
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
-    emit_word_hex_svh(out_dir, "weight_words.hex")
+    emit_word_hex_svh(out_dir, hex_path)
 
     meta = {
         "package": "WP02",
