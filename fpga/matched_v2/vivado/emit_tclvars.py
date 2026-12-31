@@ -23,11 +23,18 @@ def main() -> None:
     out_path = Path(sys.argv[2])
     doc = json.loads(manifest_path.read_text())
     top = doc["ooc_top_module"]
-    sources = [str(Path(p).resolve()) for p in doc.get("generated", []) + doc.get("rtl", [])]
+    raw_sources = doc.get("generated", []) + doc.get("rtl", [])
+    sources = [
+        str(Path(p).resolve())
+        for p in raw_sources
+        if str(p).endswith(".sv") and Path(p).is_file()
+    ]
     for p in sources:
         if not Path(p).is_file():
             raise SystemExit(f"missing source {p}")
-    defines = doc.get("synthesis_defines") or []
+    defines = []
+    for d in doc.get("synthesis_defines") or []:
+        defines.append(d[2:] if d.startswith("-D") else d)
     inc = [str(Path(p).resolve()) for p in doc.get("include_dirs", [])]
 
     lines = [

@@ -1,0 +1,31 @@
+{
+  "schema_version": "vivado_host_qualification_v1",
+  "evidence_label": "measured_eda",
+  "qualified_at_utc": "2026-12-31T19:10:00Z",
+  "host": "cursor_cloud_vm",
+  "install": {
+    "release": "2025.2.1",
+    "path": "/home/ubuntu/Xilinx/2025.2.1/Vivado",
+    "edition": "Vivado ML Standard",
+    "install_config": "fpga/vivado/install_config_artix7_ooc.txt",
+    "destination": "/home/ubuntu/Xilinx",
+    "modules_requested": "Artix-7, Zynq-7000 (trimmed config)",
+    "install_log": "logs/vivado_install/install.log"
+  },
+  "part_primary": "xc7a200tsbg484-1",
+  "qualification_runs": [
+    {
+      "label": "trivial_ooc",
+      "configuration": "T16 P8 BRAM (legacy p_storage)",
+      "timing_label": "vivado_timed",
+      "result": "routed_reports_present"
+    },
+    {
+      "label": "historical_cell",
+      "configuration": "T16 P16 BRAM (legacy p_storage)",
+      "timing_label": "vivado_timed",
+      "result": "routed_reports_present"
+    }
+  ],
+  "note": "Digilent board_part not installed; OOC flows use part-only constraints. installLibs.sh not run (no root)."
+}
