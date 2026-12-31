@@ -1,0 +1,92 @@
+{
+  "schema": "taalas-matched-v2-ext1-population-manifest-v1",
+  "image_id": "train_b0_k",
+  "evidence_label": "derived",
+  "geometry": {
+    "n_trits": 16384,
+    "i_dim": 128,
+    "j_dim": 128
+  },
+  "projection": {
+    "layer": 0,
+    "suffix": "k",
+    "name": "b0_k"
+  },
+  "preregistration_row": {
+    "image_id": "train_b0_k",
+    "source": "primary_checkpoint_projection",
+    "projection": "b0_k",
+    "role": "exploration",
+    "hypothesis_mechanism": "Independent trained attention K projection (layer 0); tests cross-projection reuse within same checkpoint."
+  },
+  "widths": {
+    "P8": {
+      "p": 8,
+      "canonical_logical_trits_sha256": "d3ffcfe2d9a958fb34b1fc2cbc954fa6902bd3672f4c9e404edadae7a84bd108",
+      "scheduled_op_codes_sha256": "683188b4079277e73605ec5df2e4b5a2eeae27db015264f61473076c7c56e698",
+      "packed_words_op_payload_sha256": "98c7ccfc03ef794e1777d238f9792b647300974b0bb62032f87f965a7c7f83a8",
+      "trit_histogram_op_stream": {
+        "0": 5613,
+        "1": 5410,
+        "2": 5361
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P16": {
+      "p": 16,
+      "canonical_logical_trits_sha256": "d3ffcfe2d9a958fb34b1fc2cbc954fa6902bd3672f4c9e404edadae7a84bd108",
+      "scheduled_op_codes_sha256": "0972e4f8d59fb4c295af40864b59f695eb467d37ca4d74127725ed9ce18a1686",
+      "packed_words_op_payload_sha256": "00203e1b40bdb439e1eb82c56f430acf18b068f8b17cadf178036f3b259348dd",
+      "trit_histogram_op_stream": {
+        "0": 5613,
+        "1": 5410,
+        "2": 5361
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P32": {
+      "p": 32,
+      "canonical_logical_trits_sha256": "d3ffcfe2d9a958fb34b1fc2cbc954fa6902bd3672f4c9e404edadae7a84bd108",
+      "scheduled_op_codes_sha256": "a82f97f5a59b12b3591b55050942025d29409ec027132529399d0855c7a997b3",
+      "packed_words_op_payload_sha256": "72c126e7611f94e131f2958d59442768339f93707f3a5775411c307730f27528",
+      "trit_histogram_op_stream": {
+        "0": 5613,
+        "1": 5410,
+        "2": 5361
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P64": {
+      "p": 64,
+      "canonical_logical_trits_sha256": "d3ffcfe2d9a958fb34b1fc2cbc954fa6902bd3672f4c9e404edadae7a84bd108",
+      "scheduled_op_codes_sha256": "c21833640c3a9d9eb8020949ce1e05fc9cff61adabfca31581c0e8852bba73c2",
+      "packed_words_op_payload_sha256": "7bcc69b6802a1a48a1f7e45e7d6d86dc823f5996046ac2b8029b396fd01d836f",
+      "trit_histogram_op_stream": {
+        "0": 5613,
+        "1": 5410,
+        "2": 5361
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    }
+  }
+}

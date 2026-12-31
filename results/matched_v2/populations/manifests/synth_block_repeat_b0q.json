@@ -1,0 +1,93 @@
+{
+  "schema": "taalas-matched-v2-ext1-population-manifest-v1",
+  "image_id": "synth_block_repeat_b0q",
+  "evidence_label": "derived",
+  "geometry": {
+    "n_trits": 16384,
+    "i_dim": 128,
+    "j_dim": 128
+  },
+  "projection": {
+    "layer": 0,
+    "suffix": "q",
+    "name": "b0_q_block_repeat"
+  },
+  "preregistration_row": {
+    "image_id": "synth_block_repeat_b0q",
+    "source": "constructed",
+    "base_projection": "b0_q",
+    "transform": "op_block_word_repeat",
+    "role": "exploration",
+    "hypothesis_mechanism": "High repetition: each 16-word OP segment repeats a 4-word motif (tests INIT payload collapse from repetition)."
+  },
+  "widths": {
+    "P8": {
+      "p": 8,
+      "canonical_logical_trits_sha256": "e6d55c305b1dad2b478fcc29d1e7ef879202d4f90c59cc3d73a3ce2215ed1259",
+      "scheduled_op_codes_sha256": "e027f7c2e0319f501a5ce962985b184c3959ba6970834bc5601d7f5a84f00946",
+      "packed_words_op_payload_sha256": "7916e342c843d9d82ce38bd0f275222880e2410037afc88dbd53cca1a7608162",
+      "trit_histogram_op_stream": {
+        "0": 4096,
+        "1": 7168,
+        "2": 5120
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 8,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 10,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P16": {
+      "p": 16,
+      "canonical_logical_trits_sha256": "e6d55c305b1dad2b478fcc29d1e7ef879202d4f90c59cc3d73a3ce2215ed1259",
+      "scheduled_op_codes_sha256": "092c713ad4922d44ca271f116bee59630678879f4182d24adbd50a3cd1aca2e8",
+      "packed_words_op_payload_sha256": "0e2f6a288db16297fb64bbbd2b5c8341f414e4213346cef3fda38a76bf2b0402",
+      "trit_histogram_op_stream": {
+        "0": 4096,
+        "1": 7168,
+        "2": 5120
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 8,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 10,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P32": {
+      "p": 32,
+      "canonical_logical_trits_sha256": "e6d55c305b1dad2b478fcc29d1e7ef879202d4f90c59cc3d73a3ce2215ed1259",
+      "scheduled_op_codes_sha256": "d19cdf48cb6659d1662f6cc1e8e0f513a8841413465322c3eaf511cf72f5176e",
+      "packed_words_op_payload_sha256": "24972cd655e1ddfeebd8552e0065e94876fe858a9eb2656df5873ddbda651963",
+      "trit_histogram_op_stream": {
+        "0": 4096,
+        "1": 7168,
+        "2": 5120
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 8,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 10,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P64": {
+      "p": 64,
+      "canonical_logical_trits_sha256": "e6d55c305b1dad2b478fcc29d1e7ef879202d4f90c59cc3d73a3ce2215ed1259",
+      "scheduled_op_codes_sha256": "2940b04030902d2df80a599f8ff6f486c5675dceab017b78caf6e761691dc54d",
+      "packed_words_op_payload_sha256": "9ebedb0cc271176126334c0e7adf99df84c9cff8fcc57f30b6bedbb3a8e80f35",
+      "trit_histogram_op_stream": {
+        "0": 4096,
+        "1": 7168,
+        "2": 5120
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 8,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 10,
+        "nominal_init_s_leaves": 512
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema": "taalas-matched-v2-ext1-population-manifest-v1",
+  "image_id": "synth_zero_dominant_b0q",
+  "evidence_label": "derived",
+  "geometry": {
+    "n_trits": 16384,
+    "i_dim": 128,
+    "j_dim": 128
+  },
+  "projection": {
+    "layer": 0,
+    "suffix": "q",
+    "name": "b0_q_zero_dom"
+  },
+  "preregistration_row": {
+    "image_id": "synth_zero_dominant_b0q",
+    "source": "constructed",
+    "base_projection": "b0_q",
+    "transform": "zero_dominant_resample",
+    "role": "exploration",
+    "hypothesis_mechanism": "Elevated zero fraction (~75%) with matched positive/negative balance among nonzeros (sparsity axis, not histogram-matched to trained T16)."
+  },
+  "widths": {
+    "P8": {
+      "p": 8,
+      "canonical_logical_trits_sha256": "6c45c61875022a7ee13cc6ef9793e5758bb1c4f91476c98a21553789eb98cca2",
+      "scheduled_op_codes_sha256": "33f989638bbff8423ad2c7b4d3514d225bed2a4b8d620aaa5796ad4bb41a27c4",
+      "packed_words_op_payload_sha256": "75e4a4a133082bfe604e60e503223184f56aa7ab24cbb8d0ed69ed06706e5e8f",
+      "trit_histogram_op_stream": {
+        "0": 12288,
+        "1": 2048,
+        "2": 2048
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P16": {
+      "p": 16,
+      "canonical_logical_trits_sha256": "6c45c61875022a7ee13cc6ef9793e5758bb1c4f91476c98a21553789eb98cca2",
+      "scheduled_op_codes_sha256": "c65d8413143bd3c0e8bd6481d4f3725537ab598dfb2d1d324aafa13f671f026e",
+      "packed_words_op_payload_sha256": "82dbdb50cb83cc7c0f9725bcae99726c0c136226eccac5fcd5d386260c0df725",
+      "trit_histogram_op_stream": {
+        "0": 12288,
+        "1": 2048,
+        "2": 2048
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P32": {
+      "p": 32,
+      "canonical_logical_trits_sha256": "6c45c61875022a7ee13cc6ef9793e5758bb1c4f91476c98a21553789eb98cca2",
+      "scheduled_op_codes_sha256": "dec465d6b14cda64854c60ea4497c6882b7a85ae4b087386ef21fc47a17bc744",
+      "packed_words_op_payload_sha256": "14f870558b78f66a44a86e419433c9f86b26df82725a52c5e70d86751e733df5",
+      "trit_histogram_op_stream": {
+        "0": 12288,
+        "1": 2048,
+        "2": 2048
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P64": {
+      "p": 64,
+      "canonical_logical_trits_sha256": "6c45c61875022a7ee13cc6ef9793e5758bb1c4f91476c98a21553789eb98cca2",
+      "scheduled_op_codes_sha256": "482d806f8df6ad5c9a938670e35ad4869e582a2d8679ebae1f60b186de31bcb4",
+      "packed_words_op_payload_sha256": "7e6917d176d1dca9839a3f7c229317df5e48f5ee128e3b7d9cb0a04622483346",
+      "trit_histogram_op_stream": {
+        "0": 12288,
+        "1": 2048,
+        "2": 2048
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    }
+  }
+}

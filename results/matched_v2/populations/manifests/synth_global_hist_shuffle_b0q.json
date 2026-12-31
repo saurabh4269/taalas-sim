@@ -1,0 +1,93 @@
+{
+  "schema": "taalas-matched-v2-ext1-population-manifest-v1",
+  "image_id": "synth_global_hist_shuffle_b0q",
+  "evidence_label": "derived",
+  "geometry": {
+    "n_trits": 16384,
+    "i_dim": 128,
+    "j_dim": 128
+  },
+  "projection": {
+    "layer": 0,
+    "suffix": "q",
+    "name": "b0_q_global_shuffle"
+  },
+  "preregistration_row": {
+    "image_id": "synth_global_hist_shuffle_b0q",
+    "source": "constructed",
+    "base_projection": "b0_q",
+    "transform": "global_histogram_preserving_shuffle",
+    "role": "exploration",
+    "hypothesis_mechanism": "Preserves full-image trit histogram and OP geometry but destroys spatial arrangement (differs from WP04 block-local lane sort)."
+  },
+  "widths": {
+    "P8": {
+      "p": 8,
+      "canonical_logical_trits_sha256": "6bee04f2d7fe18c280fb764d43fbe812c08966ed8505e17694c8d7d9edabd4a1",
+      "scheduled_op_codes_sha256": "9e46f2b28ab09e5974cca73f242aafe1f6e16b2014621f0f7f0bb39a3ed1046e",
+      "packed_words_op_payload_sha256": "9df83e514ee7f52f2c9942d92e4a46a75f0204da7cb0ec98abcf6c048694e0b2",
+      "trit_histogram_op_stream": {
+        "0": 5756,
+        "1": 5283,
+        "2": 5345
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P16": {
+      "p": 16,
+      "canonical_logical_trits_sha256": "6bee04f2d7fe18c280fb764d43fbe812c08966ed8505e17694c8d7d9edabd4a1",
+      "scheduled_op_codes_sha256": "fbf9978cc712d35768c9e5cfb87f0609ae68cb453d1c3029a0d9b114684415b1",
+      "packed_words_op_payload_sha256": "6a9fbd0f5d914076b4760f6dacb7e93dceeb7da924e1871dc2b92a1d4bdb3c5c",
+      "trit_histogram_op_stream": {
+        "0": 5756,
+        "1": 5283,
+        "2": 5345
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P32": {
+      "p": 32,
+      "canonical_logical_trits_sha256": "6bee04f2d7fe18c280fb764d43fbe812c08966ed8505e17694c8d7d9edabd4a1",
+      "scheduled_op_codes_sha256": "c37adb6ee83929e46b5f22eeb742540f03fe8c7b8b60f7c959638fe1ce42cc63",
+      "packed_words_op_payload_sha256": "54d7c3dfa8573902b1d7228801170dd54d52225c185bb75cfb071e35407cd341",
+      "trit_histogram_op_stream": {
+        "0": 5756,
+        "1": 5283,
+        "2": 5345
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P64": {
+      "p": 64,
+      "canonical_logical_trits_sha256": "6bee04f2d7fe18c280fb764d43fbe812c08966ed8505e17694c8d7d9edabd4a1",
+      "scheduled_op_codes_sha256": "9b1f6a83bc97164adec026f762e5a6017185f1691e7fb18a1d2c3460075d3361",
+      "packed_words_op_payload_sha256": "37df6a21203c5b918b1533c2b5863519cce38c3539bf5446cca17abe9a3a0602",
+      "trit_histogram_op_stream": {
+        "0": 5756,
+        "1": 5283,
+        "2": 5345
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    }
+  }
+}
