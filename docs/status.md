@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-12-30 (`main` **41811b1** ADR-116 T32 replay bookworm matrix **20/20**; ADR-117 prospective_v1 phase-2 score **88** receipts / **45** primary MAE rows, `make prospective-v1-score` → `sealed/prospective_v1/seed*/`).**
+**Last updated: 2026-12-31 (ADR-121 geometry invariance audit: T16 vs PR16 **24/24** non-logic exact coords where paired; post-hoc copy baseline MAE **19.11** / **10.20** vs ridge **503.46** / **22.06** on **27** cal-width rows; artifacts `paper/track_c/generated/geometry_invariance.*` + three TeX tables).**
 
 ## Open issues
 
