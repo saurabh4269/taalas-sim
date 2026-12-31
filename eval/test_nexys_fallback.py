@@ -51,6 +51,14 @@ class NexysFallbackTests(unittest.TestCase):
         self.assertIn("cloud_nexys_verify_weights.sh", flow)
         self.assertNotRegex(flow, r'\bsh\s+"?\$ROOT/fpga/cloud_nexys_stop_check')
         self.assertNotRegex(flow, r'\bsh\s+"?\$ROOT/fpga/nexys_synth')
+        self.assertIn("NEXYS_IMPL_SEED", flow)
+        self.assertIn("--threads", flow)
+
+    def test_fullchip_seed_run_script(self) -> None:
+        sh = (ROOT / "fpga/cloud_nexys_fullchip_seed_run.sh").read_text()
+        self.assertIn("write_nexys_fullchip_cloudvm_receipt.py", sh)
+        seed_script = ROOT / "fpga/write_nexys_fullchip_cloudvm_receipt.py"
+        self.assertTrue(seed_script.is_file())
 
     def test_golden_json(self) -> None:
         path = ROOT / "fpga/test_vectors/nexys_fallback_golden.json"

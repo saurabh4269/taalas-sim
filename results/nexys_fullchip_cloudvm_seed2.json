@@ -1,0 +1,51 @@
+{
+  "schema": "taalas-nexys-fullchip-cloudvm-v1",
+  "evidence_label": "measured_eda",
+  "status": "route_incomplete",
+  "implementation_seed": 2,
+  "design": "chip_top_nexys_video",
+  "board": "Digilent Nexys Video",
+  "part": "xc7a200tsbg484-1",
+  "commit": "195295c06b75396a471d716076827e80ec6b9d36",
+  "host": "cursor_cloud_vm",
+  "vm_spec": {
+    "cpu_model": "Intel(R) Xeon(R) Processor",
+    "nproc": 4,
+    "mem_total_bytes": 16780632064,
+    "swap_total_bytes": 17179865088
+  },
+  "toolchain": {
+    "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "yosys": "unverified",
+    "nextpnr": "unverified",
+    "chipdb": "xc7a200tsbg484.bin"
+  },
+  "runtime": {
+    "yosys": {},
+    "nextpnr_place": {},
+    "nextpnr_route": {},
+    "router": null
+  },
+  "router_state": {
+    "last_iteration": null,
+    "wire_overuse": null,
+    "route_completed": false,
+    "route_legal": null
+  },
+  "fmax_mhz": {
+    "post_place_pre_route": null,
+    "post_route": null
+  },
+  "artifacts": {
+    "dir": "runs/cloud_nexys_video_seed2",
+    "chip_placed_json_sha256": null,
+    "chip_routed_json": false,
+    "chip_bit_sha256": null
+  },
+  "comparison_prior_azure_seed_default": {
+    "note": "Prior cloud run used default nextpnr seed (not seed 1); seed2 run is explicit replication",
+    "route_incomplete_iter5_overuse": 22495,
+    "post_place_pre_route_core_clk_mhz": 32.09
+  },
+  "failure_note": "checkpoint:exit1"
+}

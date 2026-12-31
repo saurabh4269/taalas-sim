@@ -5,7 +5,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT="${CLOUD_NEXYS_OUT:-$ROOT/runs/cloud_nexys_video}"
 XDC="$ROOT/fpga/constraints/nexys_video.xdc"
 BUDGET="$OUT/campaign_budget.json"
-NOHUP="${TAALAS_WS:-/home/ubuntu/taalas-ws}/nexys-full-flow.nohup.log"
+NOHUP="${CLOUD_NEXYS_NOHUP_LOG:-${TAALAS_WS:-/home/ubuntu/taalas-ws}/nexys-full-flow.nohup.log}"
 
 msg() { echo "cloud_nexys_stop_check: $*" >&2; }
 
