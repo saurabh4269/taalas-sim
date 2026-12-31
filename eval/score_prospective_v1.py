@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import random
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -25,6 +24,12 @@ from eval.track_c.prospective_v1 import (
     STORAGE_FAMILIES,
     WIDTHS_P,
     sha256_file,
+)
+from eval.bootstrap_track_c import (
+    BOOTSTRAP_REPS,
+    bootstrap_mean_ci,
+    bootstrap_mean_ci_clustered,
+    dual_bootstrap_mae,
 )
 from eval.track_c.tournament import (
     SELECT_FAMILIES,
@@ -52,7 +57,6 @@ EXPECTED_PROSPECTIVE_BUNDLE_SHA256 = (
 FREEZE_ANCHOR_COMMIT_PREFIX = "3d6c1c3"
 
 COORDS = ("slice_lutx", "routed_fmax_mhz")
-BOOTSTRAP_REPS = 10_000
 
 
 class ProspectiveFreezeError(RuntimeError):
@@ -406,44 +410,6 @@ def _measured_winner_at_workload(
     return winner, oracle_df
 
 
-def bootstrap_mean_ci(
-    values: Sequence[float],
-    *,
-    reps: int = BOOTSTRAP_REPS,
-    alpha: float = 0.05,
-    seed: int = 0,
-) -> dict[str, Any]:
-    vals = [float(v) for v in values]
-    n = len(vals)
-    if n == 0:
-        return {"n": 0, "mean": None, "ci95_low": None, "ci95_high": None, "bootstrap_reps": reps}
-    if n == 1:
-        return {
-            "n": 1,
-            "mean": vals[0],
-            "ci95_low": vals[0],
-            "ci95_high": vals[0],
-            "bootstrap_reps": reps,
-            "method": "bootstrap_percentile_mean",
-        }
-    rng = random.Random(seed)
-    samples: list[float] = []
-    for _ in range(reps):
-        draw = [vals[rng.randrange(n)] for _ in range(n)]
-        samples.append(statistics.fmean(draw))
-    samples.sort()
-    lo = samples[int((alpha / 2) * reps)]
-    hi = samples[int((1 - alpha / 2) * reps) - 1]
-    return {
-        "n": n,
-        "mean": float(statistics.fmean(vals)),
-        "ci95_low": float(lo),
-        "ci95_high": float(hi),
-        "bootstrap_reps": reps,
-        "method": "bootstrap_percentile_mean",
-    }
-
-
 def evaluate_prospective_v1(
     receipts: Sequence[dict[str, Any]],
     *,
@@ -534,8 +500,9 @@ def evaluate_prospective_v1(
         fam: _mae_summary(rows) for fam, rows in sorted(by_family.items()) if rows
     }
 
-    lut_ci = bootstrap_mean_ci([r["abs_error"]["slice_lutx"] for r in scored])
-    fmax_ci = bootstrap_mean_ci([r["abs_error"]["routed_fmax_mhz"] for r in scored])
+    dual_ci = dual_bootstrap_mae(scored, seed=0)
+    lut_ci = dual_ci["slice_lutx_mae"]["primary"]
+    fmax_ci = dual_ci["routed_fmax_mhz_mae"]["primary"]
 
     winner_rows: list[dict[str, Any]] = []
     winner_by_predicted: dict[str, dict[str, int]] = defaultdict(lambda: {"n": 0, "agree": 0})
@@ -596,7 +563,14 @@ def evaluate_prospective_v1(
         for fam, stats in sorted(winner_by_predicted.items())
     }
 
-    bounded_ci = bootstrap_mean_ci(bounded_losses) if bounded_losses else bootstrap_mean_ci([])
+    regret_clusters = [[float(x)] for x in bounded_losses]
+    bounded_ci = (
+        bootstrap_mean_ci_clustered(
+            regret_clusters, seed=4, method="bootstrap_percentile_mean_clustered_workload"
+        )
+        if bounded_losses
+        else bootstrap_mean_ci_clustered([], seed=4)
+    )
 
     expected_cells = len(WIDTHS_P) * len(STORAGE_FAMILIES) * len(IMPLEMENTATION_SEEDS)
 
@@ -635,11 +609,30 @@ def evaluate_prospective_v1(
         "bootstrap_ci": {
             "slice_lutx_mae": lut_ci,
             "routed_fmax_mhz_mae": fmax_ci,
+            "note": (
+                "Primary CIs resample workload clusters (read_parallelism_p, implementation_seed); "
+                "secondary row bootstrap in bootstrap_ci_secondary."
+            ),
         },
+        "bootstrap_ci_secondary": dual_ci,
         "by_storage_family_mae": family_mae,
         "winner_agreement": {
             "pooled_rate": winner_agreement_rate,
             "n_evaluable_workloads": len(evaluable_winners),
+            "n_agree": sum(1 for w in evaluable_winners if w["winner_agrees"]),
+            "denominator_definition": (
+                "Each workload = one (read_parallelism_p, implementation_seed) cell among "
+                f"{len(WIDTHS_P)} widths × {len(IMPLEMENTATION_SEEDS)} seeds = "
+                f"{len(WIDTHS_P) * len(IMPLEMENTATION_SEEDS)} cells. "
+                f"Evaluable workloads have a measured $DF_{{max}}$ oracle among surviving families "
+                f"(up to {len(SELECT_FAMILIES)} scoring families after exclusions). "
+                "Pooled rate = n_agree / n_evaluable_workloads."
+            ),
+            "grid_widths_p": list(WIDTHS_P),
+            "grid_implementation_seeds": list(IMPLEMENTATION_SEEDS),
+            "scoring_families": list(SELECT_FAMILIES),
+            "n_workload_cells": len(WIDTHS_P) * len(IMPLEMENTATION_SEEDS),
+            "n_scoring_families": len(SELECT_FAMILIES),
             "by_predicted_family": per_family_winner,
             "workloads": winner_rows,
         },
@@ -661,8 +654,9 @@ def evaluate_prospective_v1(
 
 def render_markdown(report: dict[str, Any]) -> str:
     mae = report.get("pooled_holdout_mae") or {}
-    lut_ci = (report.get("bootstrap_ci") or {}).get("slice_lutx_mae") or {}
-    fmax_ci = (report.get("bootstrap_ci") or {}).get("routed_fmax_mhz_mae") or {}
+    bci = report.get("bootstrap_ci") or {}
+    lut_ci = bci.get("slice_lutx_mae") or {}
+    fmax_ci = bci.get("routed_fmax_mhz_mae") or {}
     reg = report.get("mapper_calibrated_bounded_regret") or {}
     win = report.get("winner_agreement") or {}
 
@@ -683,9 +677,10 @@ def render_markdown(report: dict[str, Any]) -> str:
         "## Pooled MAE (primary)",
         "",
         f"- LUT `slice_lutx` MAE: **{mae.get('slice_lutx_mae')}** "
-        f"(95% bootstrap CI [{lut_ci.get('ci95_low')}, {lut_ci.get('ci95_high')}])",
+        f"(95% clustered bootstrap CI [{lut_ci.get('ci95_low')}, {lut_ci.get('ci95_high')}]; "
+        f"clusters **{lut_ci.get('n_clusters', '—')}** workloads)",
         f"- Routed fmax MAE (MHz): **{mae.get('routed_fmax_mhz_mae')}** "
-        f"(95% bootstrap CI [{fmax_ci.get('ci95_low')}, {fmax_ci.get('ci95_high')}])",
+        f"(95% clustered bootstrap CI [{fmax_ci.get('ci95_low')}, {fmax_ci.get('ci95_high')}])",
         "",
         "## Per-family MAE",
         "",
@@ -703,8 +698,10 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "## Winner agreement (predicted vs measured $DF_{\\max}$ oracle)",
             "",
-            f"- Pooled agreement: **{win.get('pooled_rate')}** "
-            f"over **{win.get('n_evaluable_workloads')}** workloads",
+            f"- Pooled agreement: **{win.get('n_agree')}** / **{win.get('n_evaluable_workloads')}** "
+            f"(**{win.get('pooled_rate')}**; grid **{win.get('n_workload_cells')}** cells = "
+            f"**{len(win.get('grid_widths_p') or [])}** widths × **{len(win.get('grid_implementation_seeds') or [])}** seeds, "
+            f"up to **{win.get('n_scoring_families')}** families per workload)",
             "",
             "| Predicted winner family | n | agree | rate |",
             "|-------------------------|--:|------:|-----:|",
