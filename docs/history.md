@@ -665,6 +665,18 @@ Cloud agent on `cursor/score-prospective-v1-14ae` from `main` `472fa8b`: added `
 
 Cloud agent on `cursor/prospective-v1-phase1-81b1` from `main` `13a2097`: selected untouched trained projection **PR16** `b1_q` 128×128 (`logical_trits_sha256` `5a00a0a1…032f`, distinct from T16 `858d7fd5…`) under primary `weights.hex` `964fe29f…`; verified zero prior receipts/`git log -S`. **Projected** production + balanced ridge predictions (**75** rows/model) and mapper policy grid (**15** cells, P∈{4,8,16,32,64} × seeds 7/13/29) sealed under `paper/track_c/preregistered/prospective_v1/` (`prospective_bundle_sha256` `ecb0b0c2a186140239bbf895648177d86b97c4c1c95d2a1f9d5d634dfffe3744`). **No EDA** this pass. **Simulated:** `eval/track_c/verify_prospective_v1.py`, `eval/test_track_c.py`.
 
+## 2026-12-30 — ADR-116 prospective_v1 replay atol + explicit compares (PR **#117**)
+
+Extended ADR-116: `verify_prospective_v1.py` uses `compare_production_predictions_to_replay` (exact bundle/manifest/identifiers/cardinality; numeric **`atol=2e-12`** only). Negative test **`eval/test_prospective_v1_verify.py`**. **Simulated:** pytest **2/2**.
+
+## 2026-12-30 — T32 replay: ADR-116 numerically equivalent cross-host contract (PR **#117**)
+
+Merged `origin/main` **4db18d9** (**#120** prospective_v1 receipts). Codex policy: committed freeze stays canonical **c6cfb23b…** / **ad7e0db…** (bundle recomputed from payload); cross-host replay accepts only paired digests **(c6cfb…, ad7e0db…)** or **(8886a342…, 80d22d51…)** with shared rounded-model digest **7da22608…**, all **25** predictions within **2e-12** abs (max observed **1.8189894035458565e-12**), identical baseline policy selections; negative tests + pinned `t32_replay_reference.json`. **Simulated:** `eval/test_t32_replay_contract.py`, `eval/test_track_c.py` (`T32_REPLAY_STRICT_CI=1`). **Measured_ci (matrix run 52857054906 @ `1ce3455`):** **20/20** `contract_ok`; variants **14** canonical / **6** alternate (shards **3,7,9,10,17,18** alternate; **EPYC 7763** on **3,9,10,18**). `ci/test` failed unrelated prospective verify until **145c37f** (L-154).
+
+## 2026-12-30 — T32 replay: parallel matrix + OpenBLAS pin (ADR-116, PR **#117**)
+
+Strict **#118** gate restored (no **#114** relaxation). **Measured_ci (parallel `bookworm`, separate GHA runners):** unpinned **7/20** fail digest **8886a342…** (shards **2,3,6,10,14,18,19**, run **52817425054**); **Haswell** pin **20/20** → **8886…** (**52826187131**); NPY AVX-512 off **15/20** **c6cfb…** with **5/5** fails on **AMD EPYC 7763** (**52828851018**, shards **5,6,8,9,15** logged); **Zen3**+NPY **16/20** **c6cfb…**, **4/4** fails still **EPYC 7763** (**52832400993**, shards **5,11,13,15**). Passing shards use other Azure SKUs (EPYC 9V45/9V74, Xeon 6975P/8370C/8573C). **Honest limit:** committed **c6cfb23b…** not reproduced on EPYC 7763 with pins tried; **20/20 parallel canonical** not guaranteed on `ubuntu-latest` pool. CI: **20** parallel shards, probes + `matrix-summary`; pins in `deterministic_replay_env()` + subprocess. Merged `main` **274e0c8** (**#111**/**#112**). **Simulated:** `eval/test_track_c.py`.
+
 ## 2026-12-30 — Mechanism, Pareto, matched-seed timing (ADR-107, PR **#105**)
 
 Merged `main` at **`ef4f6d2`**; codex review **#3**, **#7**, **#8**: storage-vs-MAC $\mathrm{DF}_{\max}$ decomposition, Pareto slices, matched-seed tables; `paper/track_c/sections/mechanism.tex`. T32 replay gate: **no retries**, single-thread BLAS + `taskset` on CI; **10/10** identical replays per host (GHA canonical **`c6cfb23b…` / `ad7e0db…`**; cloud VM **`8886a342…`**, L-147). **Simulated:** `eval/test_track_c.py`, `make track-c-pipeline`, `lint_paper_numbers.py`. No box EDA.
@@ -672,6 +684,10 @@ Merged `main` at **`ef4f6d2`**; codex review **#3**, **#7**, **#8**: storage-vs-
 ## 2026-12-30 — T16 P=16 matched BRAM vs LUTRAM ten-seed replication (ADR-108)
 
 Cloud agent on `cursor/t16-p16-bram-lutram-seed10-d332`: codex_fullreview §4 paired competing-family experiment — **T16** `b0_q` 128×128, **P=16**, `t16_clean_v1`, implementation seeds **1,2,3,5,7,11,13,17,23,29** (ADR-097 set). openXC7 OOC (`fpga/cloud_nexys_toolchain_install.sh`, pin `68a64b21…`, `xc7a200tsbg484`), driver `fpga/p_storage/run_t16_p16_bram_lutram_seed10.sh` (`PARALLEL_JOBS=3`, pre-emit, skip existing seed **7** on `main`). **Measured_eda** **20/20** receipts + paired report (`eval/track_c/paired_family_replication_report.py`). Seed **7** trits match `main` (`logical_trits_sha256` `858d7fd5…`, BRAM fmax **198.29** / LUTRAM **192.72** MHz). Paired Δ (BRAM−LUTRAM) median **+31.22** MHz (bootstrap 95% CI **15.46–47.86** MHz); Wilcoxon **p=0.001953**; BRAM faster on all **10** seeds. Resources seed-invariant (**2049** vs **2910** `SLICE_LUTX`; **1.0** `ramb36_equiv` vs **176** distributed RAM). Sweep wall **3154** s (cloud log); peak RSS **unverified**. **Simulated:** `eval/test_seed_replication.py`, `eval/test_experiment_receipt_integrity.py`. No `paper/track_c/main.tex` edit.
+
+## 2026-12-30 — prospective_v1 phase-2 score on sealed cohort (ADR-117)
+
+Cloud agent on `cursor/prospective-v1-scorer-sealed-14ae` from **`main` 4db18d9** (post-#112/#116/#119/#120): fixed `eval/score_prospective_v1.py` default receipt discovery (`sealed/prospective_v1/seed{7,13,29}/`, manifest pin verification, **88**-file guard); aligned scoring denominator with `eval/track_c/prospective_phase2.py`; INIT datapath exclusions documented as honest EDA (`weight_init_leaves` vs `expected_weight_init_leaves`, same as T16 INIT at 128×128). **Measured_eda** vs **frozen** predictions: **45** scored rows, LUT MAE **434.6**, fmax MAE **23.46** MHz (bootstrap CIs in `paper/track_c/generated/prospective_v1_score.{json,md}`). **Simulated:** `eval/test_score_prospective_v1.py` (+ **88**-receipt integration when sealed tree present). No preregistered / replay-gate / `.github` edits. T32 replay flake on CI **reported only** (L-147).
 
 ## 2026-12-30 — prospective_v1 seed **13** PR **#116** merge `main` **5db1ce0**
 
@@ -684,3 +700,7 @@ Cloud agent on `cursor/prospective-v1-phase2-seed29-fcf4`: installed openXC7 via
 ## 2026-12-30 — Track C related-work additions (Codex full review)
 
 Cloud agent on `cursor/track-c-related-work-ac90`: addressed `docs/reviews/codex_fullreview_2026-12-30.md` missing related-work table — verified bibliographic records (publisher pages / DOI) for Tessier et al. (TCAD 2007 RAM mapping), Kroes et al. (GECCO 2020 bin packing), Petrica et al. (ICFPT 2020 FCMP / FINN packing), Rahimifar et al. (rule4ml, *Mach. Learn.: Sci. Technol.* 2025), and AMD manuals UG474, DS180, UG953; compact BibTeX in `paper/refs.bib`; Codex positioning prose in `paper/track_c/sections/related_work_additions.tex` included via `\input` at end of positioning in `paper/sections/fccm_related_work.tex` (no `main.tex` body change; local anon build **10/10** pages). **Simulated:** `eval/test_track_c.py` on PR CI. No EDA, no preregistered/sealed/gate edits.
+
+## 2026-12-31 — Merge `main` **8cb89f0** (**#121**) into Track~C related-work **PR #123**
+
+Merged `origin/main` (prospective_v1 phase-2 scorer **#121** / ADR-117) into `cursor/track-c-related-work-ac90`; resolved `docs/status.md` conflict (union **Last updated**). Dropped duplicate `\input{sections/related_work_additions}` from `paper/track_c/main.tex` after merge (**#121** had re-added it; prose already included via `fccm_related_work.tex`). Local anon PDF **10/10** pages re-checked. **Simulated:** CI on push.
