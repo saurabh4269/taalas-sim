@@ -15,6 +15,7 @@ from tools.netlist_topology_compare import (  # noqa: E402
     compare_netlists,
     content_params_digest,
     coefficient_image_stats,
+    logic_family_hierarchy_audit,
     topology_multiset_hash,
 )
 
@@ -67,6 +68,14 @@ def test_topology_diff_when_logic_restructures() -> None:
         )
 
 
+def test_logic_audit_no_bram_paramod() -> None:
+    logic = ROOT / "runs/fpga/netlist_topology_v1/T16_P16_logic_inferred_s7/netlist.json"
+    if not logic.is_file():
+        return
+    audit = logic_family_hierarchy_audit(logic, p=16)
+    assert not audit["bram_family_present"]
+
+
 def test_coefficient_stats_len() -> None:
     stats = coefficient_image_stats()
     assert stats["n_trits"] == 16384
@@ -74,6 +83,7 @@ def test_coefficient_stats_len() -> None:
 
 
 def main() -> None:
+    test_logic_audit_no_bram_paramod()
     test_topology_same_when_only_init_differs()
     test_topology_diff_when_logic_restructures()
     test_coefficient_stats_len()

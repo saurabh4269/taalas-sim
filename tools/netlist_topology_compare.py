@@ -446,6 +446,48 @@ def placement_lut_sets(routed_json: Path) -> dict[str, Any]:
     }
 
 
+def logic_family_hierarchy_audit(netlist_path: Path, *, p: int) -> dict[str, Any]:
+    """Confirm LOGIC OOC netlist does not instantiate BRAM-family paramods."""
+    doc = load_netlist(netlist_path)
+    bram_markers = (
+        "weight_storage_bram",
+        "weight_storage_bram_aligned",
+        "RAMB36",
+        "RAMB18",
+    )
+    preserved: list[dict[str, str]] = []
+    for mod_name, mod in (doc.get("modules") or {}).items():
+        for cell_name, cell in (mod.get("cells") or {}).items():
+            ctype = str(cell.get("type", ""))
+            ctx = f"{mod_name}/{cell_name}:{ctype}"
+            if any(m in ctype for m in bram_markers):
+                preserved.append(
+                    {"module": str(mod_name), "cell": str(cell_name), "type": ctype}
+                )
+    top = f"p_storage_{STYLE_LOGIC}_P{p}"
+    top_cells = []
+    if top in (doc.get("modules") or {}):
+        for cn, c in (doc["modules"][top].get("cells") or {}).items():
+            top_cells.append({"cell": str(cn), "type": str(c.get("type", ""))})
+    return {
+        "label": "post_synthesis",
+        "netlist": str(netlist_path),
+        "bram_family_paramod_instances": preserved,
+        "bram_family_present": bool(preserved),
+        "top_level_cells": top_cells,
+        "expected_storage_path": (
+            "p_storage_logic_inferred_P16/u_unit ($paramod…weight_unit_p STYLE=5) "
+            "→ g_logic → weight_logic_trit_read_p → weight_logic_inferred_p; "
+            "no weight_storage_bram*_p in RTL (weight_unit_p.sv generate)."
+        ),
+        "published_receipt_note": (
+            "Committed logic_inferred receipts report yosys LUT6 counts and routed SLICE_LUTX; "
+            "RAMB36E1 absent (e.g. T16 P16 seed7: 0 RAMB in yosys_synth_cells). "
+            "A +1 bram_aligned paramod in LOGIC would be a mis-synthesis; this audit finds none."
+        ),
+    }
+
+
 def compare_placement_across_seeds(
     routed_paths: dict[int, Path],
 ) -> dict[str, Any]:
@@ -594,7 +636,7 @@ def emit_topology_artifacts(
     placement_seed_summary: dict[str, Any] = {}
     if netlist_dir:
         base = Path(netlist_dir)
-        for style in (STYLE_BRAM, STYLE_DIST):
+        for style in default_families():
             slug = style.lower()
             routed_map: dict[int, Path] = {}
             for impl_seed in (7, 13, 29):
@@ -617,6 +659,13 @@ def emit_topology_artifacts(
     )
     if placement_seed_summary:
         report["pr16_seed_placement_topology"] = placement_seed_summary
+    logic_nl = (
+        Path(netlist_dir) / f"T16_P{p}_logic_inferred_s{seed}" / "netlist.json"
+        if netlist_dir
+        else None
+    )
+    if logic_nl and logic_nl.is_file():
+        report["logic_family_hierarchy_audit"] = logic_family_hierarchy_audit(logic_nl, p=p)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")
     figure_tex.parent.mkdir(parents=True, exist_ok=True)

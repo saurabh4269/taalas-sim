@@ -33,7 +33,7 @@ From committed receipts (`t16_clean_v1` / `pr16_prospective_v1`) at **P=16**, se
 
 - **Packed LUTX / FFX / BRAM:** constant per family across seeds (`pr16_seed_variability.per_family` in JSON).
 - **Occupied LUT positions & routed fmax:** vary; critical-path **routing share** and endpoints differ (placement attribution).
-- Optional **post_place** Jaccard / symmetric-diff on LUT BEL halves when local `routed.json` artifacts exist (`bash tools/run_netlist_topology_synth.sh` with `PLACEMENT_SEEDS="7 13 29"`).
+- **Post_place** Jaccard / symmetric-diff on LUT BEL halves in `pr16_seed_placement_topology` when `routed.json` exists (`SKIP_SYNTH=1 RUN_NEXTPNR=1 PLACEMENT_SEEDS="7 13 29" PARALLEL_JOBS=6 bash tools/run_netlist_topology_synth.sh`).
 
 Figure: `paper/track_c/generated/fig_netlist_topology_seeds.tex` (bar chart of max seed deltas).
 
@@ -46,6 +46,17 @@ PYTHONPATH=. python3 tools/netlist_topology_compare.py
 # Full netlist + placement replay (cloud VM, ~10 Yosys + 15 nextpnr at P=16):
 bash tools/run_netlist_topology_synth.sh
 ```
+
+## LOGIC family: no BRAM storage paramod (post-synthesis audit)
+
+A **`$paramod…weight_storage_bram_aligned_p`** cell appears in **BRAM** netlists (`p_storage_bram_P16/u_unit/…/g_bram/u_rom/…`), not in **LOGIC** netlists.
+
+LOGIC post-synthesis hierarchy (Yosys 0.72, `write_synth_ys.py` matched closure except `-flatten -abc9`):
+
+- Top: `p_storage_logic_inferred_P{P}/u_unit` → `$paramod…weight_unit_p` (STYLE=5).
+- Storage: `g_logic.u_rom` → `weight_logic_trit_read_p` → banked `weight_logic_inferred_p` readmemh ROM (see `emit.py` / `weight_unit_p.sv`).
+
+`logic_family_hierarchy_audit` in `results/netlist_topology_v1.json` lists zero BRAM-family paramod instances. T16→PR16 LOGIC divergence is **LUT4/LUT5/LUT6 mix** after ABC, not an extra BRAM macro. Published `logic_inferred` receipts have **no** `RAMB36E1` in `yosys_synth_cells` (e.g. `results/p_storage_P16_logic_inferred_s7_t16_clean_v1.json`).
 
 ## Kill criterion (review)
 

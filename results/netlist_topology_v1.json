@@ -859,50 +859,1887 @@
     {
       "storage_style": "bram",
       "seed": 7,
-      "label": "unverified",
-      "note": "missing runs/fpga/netlist_topology_v1/PR16_P16_bram_s7/routed.json"
+      "label": "post_place",
+      "occupied_lut_positions": 1898,
+      "distinct_lut_positions_enumerated": 1898,
+      "note": "From nextpnr --write JSON BEL bindings when available."
     },
     {
       "storage_style": "bram",
       "seed": 13,
-      "label": "unverified",
-      "note": "missing runs/fpga/netlist_topology_v1/PR16_P16_bram_s13/routed.json"
+      "label": "post_place",
+      "occupied_lut_positions": 1914,
+      "distinct_lut_positions_enumerated": 1914,
+      "note": "From nextpnr --write JSON BEL bindings when available."
     },
     {
       "storage_style": "bram",
       "seed": 29,
-      "label": "unverified",
-      "note": "missing runs/fpga/netlist_topology_v1/PR16_P16_bram_s29/routed.json"
+      "label": "post_place",
+      "occupied_lut_positions": 1910,
+      "distinct_lut_positions_enumerated": 1910,
+      "note": "From nextpnr --write JSON BEL bindings when available."
     },
     {
       "storage_style": "dist",
       "seed": 7,
-      "label": "unverified",
-      "note": "missing runs/fpga/netlist_topology_v1/PR16_P16_dist_s7/routed.json"
+      "label": "post_place",
+      "occupied_lut_positions": 2743,
+      "distinct_lut_positions_enumerated": 2743,
+      "note": "From nextpnr --write JSON BEL bindings when available."
     },
     {
       "storage_style": "dist",
       "seed": 13,
-      "label": "unverified",
-      "note": "missing runs/fpga/netlist_topology_v1/PR16_P16_dist_s13/routed.json"
+      "label": "post_place",
+      "occupied_lut_positions": 2694,
+      "distinct_lut_positions_enumerated": 2694,
+      "note": "From nextpnr --write JSON BEL bindings when available."
     },
     {
       "storage_style": "dist",
       "seed": 29,
-      "label": "unverified",
-      "note": "missing runs/fpga/netlist_topology_v1/PR16_P16_dist_s29/routed.json"
+      "label": "post_place",
+      "occupied_lut_positions": 2681,
+      "distinct_lut_positions_enumerated": 2681,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_p",
+      "seed": 7,
+      "label": "post_place",
+      "occupied_lut_positions": 3819,
+      "distinct_lut_positions_enumerated": 3819,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_p",
+      "seed": 13,
+      "label": "post_place",
+      "occupied_lut_positions": 3808,
+      "distinct_lut_positions_enumerated": 3808,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_p",
+      "seed": 29,
+      "label": "post_place",
+      "occupied_lut_positions": 3824,
+      "distinct_lut_positions_enumerated": 3824,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_s",
+      "seed": 7,
+      "label": "post_place",
+      "occupied_lut_positions": 3325,
+      "distinct_lut_positions_enumerated": 3325,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_s",
+      "seed": 13,
+      "label": "post_place",
+      "occupied_lut_positions": 3346,
+      "distinct_lut_positions_enumerated": 3346,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_s",
+      "seed": 29,
+      "label": "post_place",
+      "occupied_lut_positions": 3346,
+      "distinct_lut_positions_enumerated": 3346,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "logic_inferred",
+      "seed": 7,
+      "label": "post_place",
+      "occupied_lut_positions": 3923,
+      "distinct_lut_positions_enumerated": 3923,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "logic_inferred",
+      "seed": 13,
+      "label": "post_place",
+      "occupied_lut_positions": 3925,
+      "distinct_lut_positions_enumerated": 3925,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "logic_inferred",
+      "seed": 29,
+      "label": "post_place",
+      "occupied_lut_positions": 3870,
+      "distinct_lut_positions_enumerated": 3870,
+      "note": "From nextpnr --write JSON BEL bindings when available."
     }
   ],
   "toolchain": {},
   "caveat": "Family-level functional equivalence under the streaming MAC contract is verified separately; this artifact only covers post-synthesis topology and post-route placement timing.",
   "pr16_seed_placement_topology": {
     "bram": {
-      "label": "unverified",
-      "note": "need >=2 routed JSON with BEL attributes"
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 2042,
+      "pairwise_jaccard_min": 0.3019,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
     },
     "dist": {
-      "label": "unverified",
-      "note": "need >=2 routed JSON with BEL attributes"
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 4055,
+      "pairwise_jaccard_min": 0.1456,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
+    },
+    "init_p": {
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 3453,
+      "pairwise_jaccard_min": 0.3776,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
+    },
+    "init_s": {
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 3109,
+      "pairwise_jaccard_min": 0.3642,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
+    },
+    "logic_inferred": {
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 2128,
+      "pairwise_jaccard_min": 0.5734,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
     }
+  },
+  "logic_family_hierarchy_audit": {
+    "label": "post_synthesis",
+    "netlist": "runs/fpga/netlist_topology_v1/T16_P16_logic_inferred_s7/netlist.json",
+    "bram_family_paramod_instances": [],
+    "bram_family_present": false,
+    "top_level_cells": [
+      {
+        "cell": "$abc$34182$blif$34182$0",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$1",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$10",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$100",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$101",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$102",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$104",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$105",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$106",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$107",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$108",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$109",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$11",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$110",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$111",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$112",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$113",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$114",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$115",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$116",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$117",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$118",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$119",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$12",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$121",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$122",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$123",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$124",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$125",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$126",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$127",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$128",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$129",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$13",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$130",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$131",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$132",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$133",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$134",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$135",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$136",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$14",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$140",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$141",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$142",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$143",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$144",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$145",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$146",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$147",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$148",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$149",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$15",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$150",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$151",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$152",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$153",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$154",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$155",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$156",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$157",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$158",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$159",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$16",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$160",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$161",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$162",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$163",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$164",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$165",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$166",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$167",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$168",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$169",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$17",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$170",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$171",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$172",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$173",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$174",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$175",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$176",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$177",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$178",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$179",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$18",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$180",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$181",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$182",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$183",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$184",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$185",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$186",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$187",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$188",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$189",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$19",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$190",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$191",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$192",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$193",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$194",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$195",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$196",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$197",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$198",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$199",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$2",
+        "type": "LUT2"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$200",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$201",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$202",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$203",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$204",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$205",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$206",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$207",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$208",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$209",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$21",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$210",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$211",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$212",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$213",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$214",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$215",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$216",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$217",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$218",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$219",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$22",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$220",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$221",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$222",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$223",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$224",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$225",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$226",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$227",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$228",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$229",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$23",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$230",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$231",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$232",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$233",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$234",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$235",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$236",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$237",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$238",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$239",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$24",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$240",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$241",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$242",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$243",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$244",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$245",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$246",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$247",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$248",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$249",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$25",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$250",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$251",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$252",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$253",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$254",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$255",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$256",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$257",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$258",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$259",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$26",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$260",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$261",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$264",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$265",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$267",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$268",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$269",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$27",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$270",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$271",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$272",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$273",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$274",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$275",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$276",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$28",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$29",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$3",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$30",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$31",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$32",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$33",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$34",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$35",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$36",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$37",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$38",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$39",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$4",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$40",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$41",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$42",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$43",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$44",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$45",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$46",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$47",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$48",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$49",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$5",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$50",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$51",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$52",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$53",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$54",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$55",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$56",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$57",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$58",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$59",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$6",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$60",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$61",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$62",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$63",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$64",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$65",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$66",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$67",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$68",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$69",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$7",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$70",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$71",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$72",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$73",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$74",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$75",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$76",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$77",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$78",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$79",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$8",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$80",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$81",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$82",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$83",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$84",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$85",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$87",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$88",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$89",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$9",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$90",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$91",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$92",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$93",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$94",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$95",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$96",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$97",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$98",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$99",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$auto$clkbufmap.cc:268:execute$39012",
+        "type": "BUFG"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10472",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10473",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10484",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10485",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10486",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10487",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10488",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10489",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10490",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10491",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10492",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10493",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10494",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10495",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10496",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10497",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10498",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10499",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10500",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10501",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10502",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10503",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10504",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10505",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10506",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10507",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10508",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10509",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10510",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10511",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10512",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10513",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10514",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10515",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10516",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10517",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10518",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10519",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10520",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10521",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10522",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10523",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10524",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10525",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10526",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10527",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10528",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10529",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10530",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10531",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10532",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10533",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10534",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10535",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10536",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10537",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10538",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10539",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10540",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10541",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10542",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10543",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10544",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10545",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10546",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10547",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10548",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10549",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10550",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10551",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10552",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10553",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10554",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10555",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10556",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10557",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10558",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10559",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10560",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10561",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10562",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10563",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10564",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10565",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10566",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10567",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10568",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10569",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10570",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10571",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10572",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10573",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10574",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10575",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10576",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10577",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10578",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10579",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10580",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10581",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10582",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10583",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10584",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10585",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10586",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10587",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10588",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10589",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10590",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10591",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10592",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10593",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10594",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10595",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10596",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10597",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10598",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10599",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10600",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10601",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10602",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10603",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10604",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10605",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10606",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10607",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10608",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10609",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10610",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10627",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10628",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10629",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10630",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10631",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10632",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10633",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10634",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10635",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10636",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:329:execute$39010",
+        "type": "LUT2"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:338:execute$39002",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:338:execute$39004",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:341:execute$39006",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:341:execute$39008",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.clk",
+        "type": "IBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_1",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_2",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_3",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_4",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_5",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_6",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_7",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.rst_n",
+        "type": "IBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.stim",
+        "type": "IBUF"
+      },
+      {
+        "cell": "u_unit",
+        "type": "$paramod$6e39a03fdfdbb3903d8ffef3358dbdd12c41c0bd\\weight_unit_p"
+      }
+    ],
+    "expected_storage_path": "p_storage_logic_inferred_P16/u_unit ($paramod\u2026weight_unit_p STYLE=5) \u2192 g_logic \u2192 weight_logic_trit_read_p \u2192 weight_logic_inferred_p; no weight_storage_bram*_p in RTL (weight_unit_p.sv generate).",
+    "published_receipt_note": "Committed logic_inferred receipts report yosys LUT6 counts and routed SLICE_LUTX; RAMB36E1 absent (e.g. T16 P16 seed7: 0 RAMB in yosys_synth_cells). A +1 bram_aligned paramod in LOGIC would be a mis-synthesis; this audit finds none."
   }
 }

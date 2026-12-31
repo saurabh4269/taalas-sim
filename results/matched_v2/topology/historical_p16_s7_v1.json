@@ -1,0 +1,3110 @@
+{
+  "schema_version": "matched-v2-topology-historical-v1",
+  "population": "historical_pilot7_clean_v1_and_pr16_prospective_v1",
+  "read_parallelism_p": 16,
+  "implementation_seed": 7,
+  "evidence_labels": {
+    "post_synthesis": "Yosys write_json on cloud VM (openXC7 pin 68a64b21\u2026)",
+    "post_place": "nextpnr-xilinx --write routed.json, seeds 7/13/29, xc7a200tsbg484",
+    "receipt_rollup": "nextpnr_timed from committed receipts"
+  },
+  "coefficient_images": {
+    "n_trits": 16384,
+    "positions_differ": 10772,
+    "fraction_differ": 0.6575,
+    "label": "derived",
+    "note": "Logical trit codes from frozen checkpoint slice (same geometry as receipts)."
+  },
+  "coefficient_aware_verdicts": [
+    {
+      "storage_style": "bram",
+      "reuse_class": "payload_only",
+      "structural_reuse_allowed": true,
+      "topology_identical": true,
+      "content_digest_identical": false,
+      "note": "Connectivity and control structure match; only INIT/RAM coefficient fields differ \u2014 packed resource characterization may transfer; timing/occupancy still need placement evidence."
+    },
+    {
+      "storage_style": "dist",
+      "reuse_class": "payload_only",
+      "structural_reuse_allowed": true,
+      "topology_identical": true,
+      "content_digest_identical": false,
+      "note": "Connectivity and control structure match; only INIT/RAM coefficient fields differ \u2014 packed resource characterization may transfer; timing/occupancy still need placement evidence."
+    },
+    {
+      "storage_style": "init_p",
+      "reuse_class": "payload_only",
+      "structural_reuse_allowed": true,
+      "topology_identical": true,
+      "content_digest_identical": false,
+      "note": "Connectivity and control structure match; only INIT/RAM coefficient fields differ \u2014 packed resource characterization may transfer; timing/occupancy still need placement evidence."
+    },
+    {
+      "storage_style": "init_s",
+      "reuse_class": "payload_only",
+      "structural_reuse_allowed": true,
+      "topology_identical": true,
+      "content_digest_identical": false,
+      "note": "Connectivity and control structure match; only INIT/RAM coefficient fields differ \u2014 packed resource characterization may transfer; timing/occupancy still need placement evidence."
+    },
+    {
+      "storage_style": "logic_inferred",
+      "reuse_class": "logic_restructure",
+      "structural_reuse_allowed": false,
+      "topology_identical": false,
+      "content_digest_identical": false,
+      "note": "LOGIC flatten+abc9 netlist topology differs; treat aggregate LUT counts and timing as unreliable for coefficient transfer without per-cell equivalence."
+    }
+  ],
+  "structural_inventory_by_image_family": {
+    "T16_bram": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$d3e3d9f5366a2bd34530765829b843d87f53a35f\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_aligned_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_bram_aligned_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_bram_p": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 9,
+        "FDRE": 2116,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 12,
+        "LUT4": 574,
+        "LUT5": 12,
+        "LUT6": 655,
+        "OBUF": 8,
+        "RAMB36E1": 1
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 3,
+        "distributed_family_cells": 0,
+        "explicit_init_markers": 1,
+        "logic_read_markers": 0
+      }
+    },
+    "PR16_bram": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$d3e3d9f5366a2bd34530765829b843d87f53a35f\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_aligned_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_bram_aligned_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_bram_p": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 9,
+        "FDRE": 2116,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 12,
+        "LUT4": 574,
+        "LUT5": 12,
+        "LUT6": 655,
+        "OBUF": 8,
+        "RAMB36E1": 1
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 3,
+        "distributed_family_cells": 0,
+        "explicit_init_markers": 1,
+        "logic_read_markers": 0
+      }
+    },
+    "T16_dist": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$2d29671e73a3c45ef317a66b354093553427e5a3\\weight_unit_p": 1,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_dist_ooc_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_dist_p": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 9,
+        "FDRE": 2149,
+        "IBUF": 3,
+        "INV": 705,
+        "LUT2": 25,
+        "LUT3": 12,
+        "LUT4": 574,
+        "LUT5": 12,
+        "LUT6": 815,
+        "OBUF": 8,
+        "RAM64M": 176
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 0,
+        "distributed_family_cells": 178,
+        "explicit_init_markers": 0,
+        "logic_read_markers": 0
+      }
+    },
+    "PR16_dist": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$2d29671e73a3c45ef317a66b354093553427e5a3\\weight_unit_p": 1,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_dist_ooc_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_dist_p": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 9,
+        "FDRE": 2149,
+        "IBUF": 3,
+        "INV": 705,
+        "LUT2": 25,
+        "LUT3": 12,
+        "LUT4": 574,
+        "LUT5": 12,
+        "LUT6": 815,
+        "OBUF": 8,
+        "RAM64M": 176
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 0,
+        "distributed_family_cells": 178,
+        "explicit_init_markers": 0,
+        "logic_read_markers": 0
+      }
+    },
+    "T16_init_p": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$8a15e08c8e834bb2c8b1b97a58e157a0ccc956ce\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_lut_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_init_p_read_p": 2,
+        "$paramod\\weight_lut_read_p\\P=s32'00000000000000000000000000010000": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 11,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 22,
+        "LUT4": 594,
+        "LUT5": 67,
+        "LUT6": 1079,
+        "LUT6_2": 512,
+        "OBUF": 8
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 0,
+        "distributed_family_cells": 0,
+        "explicit_init_markers": 2,
+        "logic_read_markers": 0
+      }
+    },
+    "PR16_init_p": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$8a15e08c8e834bb2c8b1b97a58e157a0ccc956ce\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_lut_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_init_p_read_p": 2,
+        "$paramod\\weight_lut_read_p\\P=s32'00000000000000000000000000010000": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 11,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 22,
+        "LUT4": 594,
+        "LUT5": 67,
+        "LUT6": 1079,
+        "LUT6_2": 512,
+        "OBUF": 8
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 0,
+        "distributed_family_cells": 0,
+        "explicit_init_markers": 2,
+        "logic_read_markers": 0
+      }
+    },
+    "T16_init_s": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$d131f855ddf57b26957649d2e1c24a94c60f1ab3\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_init_s_trit_read_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_init_s_read_p": 2,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 12,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 34,
+        "LUT4": 582,
+        "LUT5": 48,
+        "LUT6": 1394,
+        "OBUF": 8
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 0,
+        "distributed_family_cells": 0,
+        "explicit_init_markers": 3,
+        "logic_read_markers": 0
+      }
+    },
+    "PR16_init_s": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$d131f855ddf57b26957649d2e1c24a94c60f1ab3\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_init_s_trit_read_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_init_s_read_p": 2,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 12,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 34,
+        "LUT4": 582,
+        "LUT5": 48,
+        "LUT6": 1394,
+        "OBUF": 8
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 0,
+        "distributed_family_cells": 0,
+        "explicit_init_markers": 3,
+        "logic_read_markers": 0
+      }
+    },
+    "T16_logic_inferred": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$6e39a03fdfdbb3903d8ffef3358dbdd12c41c0bd\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_logic_trit_read_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_logic_inferred_p": 2,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 12,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 31,
+        "LUT3": 19,
+        "LUT4": 601,
+        "LUT5": 115,
+        "LUT6": 1619,
+        "OBUF": 8
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 0,
+        "distributed_family_cells": 0,
+        "explicit_init_markers": 0,
+        "logic_read_markers": 3
+      }
+    },
+    "PR16_logic_inferred": {
+      "cell_type_inventory": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$6e39a03fdfdbb3903d8ffef3358dbdd12c41c0bd\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_logic_trit_read_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_logic_inferred_p": 2,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 12,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 31,
+        "LUT3": 19,
+        "LUT4": 597,
+        "LUT5": 123,
+        "LUT6": 1616,
+        "OBUF": 8
+      },
+      "storage_reader_markers": {
+        "bram_family_cells": 0,
+        "distributed_family_cells": 0,
+        "explicit_init_markers": 0,
+        "logic_read_markers": 3
+      }
+    }
+  },
+  "bram_aligned_in_logic_clarification": {
+    "question": "Does LOGIC netlist contain weight_storage_bram_aligned_p (+1 vs T16)?",
+    "answer": "No. weight_storage_bram_aligned_p appears in BRAM-family post-synthesis netlists (T16/PR16 bram pairs share the same BRAM paramod inventory). LOGIC uses g_logic / weight_logic_* only. A +1 in JSON is almost certainly the BRAM pair block, not LOGIC.",
+    "published_logic_receipts": "Historical logic_inferred receipts: yosys_synth_cells list LUT6 only; RAMB36E1 count 0."
+  },
+  "logic_family_hierarchy_audit": {
+    "label": "post_synthesis",
+    "netlist": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/T16_P16_logic_inferred_s7/netlist.json",
+    "bram_family_paramod_instances": [],
+    "bram_family_present": false,
+    "top_level_cells": [
+      {
+        "cell": "$abc$34182$blif$34182$0",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$1",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$10",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$100",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$101",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$102",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$104",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$105",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$106",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$107",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$108",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$109",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$11",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$110",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$111",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$112",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$113",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$114",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$115",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$116",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$117",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$118",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$119",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$12",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$121",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$122",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$123",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$124",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$125",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$126",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$127",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$128",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$129",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$13",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$130",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$131",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$132",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$133",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$134",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$135",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$136",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$14",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$140",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$141",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$142",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$143",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$144",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$145",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$146",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$147",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$148",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$149",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$15",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$150",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$151",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$152",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$153",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$154",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$155",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$156",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$157",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$158",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$159",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$16",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$160",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$161",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$162",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$163",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$164",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$165",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$166",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$167",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$168",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$169",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$17",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$170",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$171",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$172",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$173",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$174",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$175",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$176",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$177",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$178",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$179",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$18",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$180",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$181",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$182",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$183",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$184",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$185",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$186",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$187",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$188",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$189",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$19",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$190",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$191",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$192",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$193",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$194",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$195",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$196",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$197",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$198",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$199",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$2",
+        "type": "LUT2"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$200",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$201",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$202",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$203",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$204",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$205",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$206",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$207",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$208",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$209",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$21",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$210",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$211",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$212",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$213",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$214",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$215",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$216",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$217",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$218",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$219",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$22",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$220",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$221",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$222",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$223",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$224",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$225",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$226",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$227",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$228",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$229",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$23",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$230",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$231",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$232",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$233",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$234",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$235",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$236",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$237",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$238",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$239",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$24",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$240",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$241",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$242",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$243",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$244",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$245",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$246",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$247",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$248",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$249",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$25",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$250",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$251",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$252",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$253",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$254",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$255",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$256",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$257",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$258",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$259",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$26",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$260",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$261",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$264",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$265",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$267",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$268",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$269",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$27",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$270",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$271",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$272",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$273",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$274",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$275",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$276",
+        "type": "INV"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$28",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$29",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$3",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$30",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$31",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$32",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$33",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$34",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$35",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$36",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$37",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$38",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$39",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$4",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$40",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$41",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$42",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$43",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$44",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$45",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$46",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$47",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$48",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$49",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$5",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$50",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$51",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$52",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$53",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$54",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$55",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$56",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$57",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$58",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$59",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$6",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$60",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$61",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$62",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$63",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$64",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$65",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$66",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$67",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$68",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$69",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$7",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$70",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$71",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$72",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$73",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$74",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$75",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$76",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$77",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$78",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$79",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$8",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$80",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$81",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$82",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$83",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$84",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$85",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$87",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$88",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$89",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$9",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$90",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$91",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$92",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$93",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$94",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$95",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$96",
+        "type": "LUT4"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$97",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$98",
+        "type": "LUT3"
+      },
+      {
+        "cell": "$abc$34182$blif$34182$99",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$auto$clkbufmap.cc:268:execute$39012",
+        "type": "BUFG"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10472",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10473",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10484",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10485",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10486",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10487",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10488",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10489",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10490",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10491",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10492",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10493",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10494",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10495",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10496",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10497",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10498",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10499",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10500",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10501",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10502",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10503",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10504",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10505",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10506",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10507",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10508",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10509",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10510",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10511",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10512",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10513",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10514",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10515",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10516",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10517",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10518",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10519",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10520",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10521",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10522",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10523",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10524",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10525",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10526",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10527",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10528",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10529",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10530",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10531",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10532",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10533",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10534",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10535",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10536",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10537",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10538",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10539",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10540",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10541",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10542",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10543",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10544",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10545",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10546",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10547",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10548",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10549",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10550",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10551",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10552",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10553",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10554",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10555",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10556",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10557",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10558",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10559",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10560",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10561",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10562",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10563",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10564",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10565",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10566",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10567",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10568",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10569",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10570",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10571",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10572",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10573",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10574",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10575",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10576",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10577",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10578",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10579",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10580",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10581",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10582",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10583",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10584",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10585",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10586",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10587",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10588",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10589",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10590",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10591",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10592",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10593",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10594",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10595",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10596",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10597",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10598",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10599",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10600",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10601",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10602",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10603",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10604",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10605",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10606",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10607",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10608",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10609",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10610",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10627",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10628",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10629",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10630",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10631",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10632",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10633",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10634",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10635",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$ff.cc:337:slice$10636",
+        "type": "FDRE"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:329:execute$39010",
+        "type": "LUT2"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:338:execute$39002",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:338:execute$39004",
+        "type": "LUT5"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:341:execute$39006",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$auto$xilinx_dffopt.cc:341:execute$39008",
+        "type": "LUT6"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.clk",
+        "type": "IBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_1",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_2",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_3",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_4",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_5",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_6",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.probe_7",
+        "type": "OBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.rst_n",
+        "type": "IBUF"
+      },
+      {
+        "cell": "$iopadmap$p_storage_logic_inferred_P16.stim",
+        "type": "IBUF"
+      },
+      {
+        "cell": "u_unit",
+        "type": "$paramod$6e39a03fdfdbb3903d8ffef3358dbdd12c41c0bd\\weight_unit_p"
+      }
+    ],
+    "expected_storage_path": "p_storage_logic_inferred_P16/u_unit ($paramod\u2026weight_unit_p STYLE=5) \u2192 g_logic \u2192 weight_logic_trit_read_p \u2192 weight_logic_inferred_p; no weight_storage_bram*_p in RTL (weight_unit_p.sv generate).",
+    "published_receipt_note": "Committed logic_inferred receipts report yosys LUT6 counts and routed SLICE_LUTX; RAMB36E1 absent (e.g. T16 P16 seed7: 0 RAMB in yosys_synth_cells). A +1 bram_aligned paramod in LOGIC would be a mis-synthesis; this audit finds none."
+  },
+  "pr16_seed_variability": {
+    "image_id": "PR16",
+    "read_parallelism_p": 16,
+    "seeds": [
+      7,
+      13,
+      29
+    ],
+    "rows": [
+      {
+        "storage_style": "bram",
+        "implementation_seed": 7,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_bram_s7_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 2049,
+          "slice_ffx": 2116,
+          "ramb36e1": 1,
+          "occupied_lut_positions": 1886,
+          "routed_fmax_mhz": 198.29,
+          "routing_share_pct": 55.75,
+          "logic_delay_ns": 2.23,
+          "routing_delay_ns": 2.81,
+          "hop_count": 11,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$7854.Q",
+          "endpoint": "u_unit.u_mac.$auto$ff.cc:337:slice$9575.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "bram",
+        "implementation_seed": 13,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_bram_s13_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 2049,
+          "slice_ffx": 2116,
+          "ramb36e1": 1,
+          "occupied_lut_positions": 1887,
+          "routed_fmax_mhz": 206.87,
+          "routing_share_pct": 61.08,
+          "logic_delay_ns": 1.88,
+          "routing_delay_ns": 2.95,
+          "hop_count": 10,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$7861.Q",
+          "endpoint": "u_unit.u_mac.$auto$ff.cc:337:slice$9700.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "bram",
+        "implementation_seed": 29,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_bram_s29_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 2049,
+          "slice_ffx": 2116,
+          "ramb36e1": 1,
+          "occupied_lut_positions": 1849,
+          "routed_fmax_mhz": 224.11,
+          "routing_share_pct": 56.38,
+          "logic_delay_ns": 1.95,
+          "routing_delay_ns": 2.52,
+          "hop_count": 9,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$7855.Q",
+          "endpoint": "u_unit.u_mac.$auto$ff.cc:337:slice$9566.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "dist",
+        "implementation_seed": 7,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_dist_s7_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 2910,
+          "slice_ffx": 2149,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 2750,
+          "routed_fmax_mhz": 192.72,
+          "routing_share_pct": 81.7,
+          "logic_delay_ns": 0.95,
+          "routing_delay_ns": 4.24,
+          "hop_count": 5,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$12596.Q",
+          "endpoint": "u_unit.genblk1.g_dist.u_rom.u.$auto$ff.cc:337:slice$6826.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "dist",
+        "implementation_seed": 13,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_dist_s13_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 2910,
+          "slice_ffx": 2149,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 2727,
+          "routed_fmax_mhz": 184.91,
+          "routing_share_pct": 82.44,
+          "logic_delay_ns": 0.95,
+          "routing_delay_ns": 4.46,
+          "hop_count": 5,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$12596.Q",
+          "endpoint": "u_unit.genblk1.g_dist.u_rom.u.$auto$ff.cc:337:slice$6802.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "dist",
+        "implementation_seed": 29,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_dist_s29_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 2910,
+          "slice_ffx": 2149,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 2739,
+          "routed_fmax_mhz": 187.16,
+          "routing_share_pct": 82.21,
+          "logic_delay_ns": 0.95,
+          "routing_delay_ns": 4.39,
+          "hop_count": 5,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$12596.Q",
+          "endpoint": "u_unit.genblk1.g_dist.u_rom.u.$auto$ff.cc:337:slice$6803.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "init_p",
+        "implementation_seed": 7,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_init_p_s7_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 5038,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 3846,
+          "routed_fmax_mhz": 123.41,
+          "routing_share_pct": 81.73,
+          "logic_delay_ns": 1.48,
+          "routing_delay_ns": 6.62,
+          "hop_count": 8,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$16194.Q",
+          "endpoint": "u_unit.g_lut.u_rom.u_gen.u_w1.$auto$ff.cc:337:slice$23268.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "init_p",
+        "implementation_seed": 13,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_init_p_s13_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 5038,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 3856,
+          "routed_fmax_mhz": 135.59,
+          "routing_share_pct": 76.29,
+          "logic_delay_ns": 1.75,
+          "routing_delay_ns": 5.63,
+          "hop_count": 8,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$16194.Q",
+          "endpoint": "u_unit.g_lut.u_rom.u_gen.u_w1.$auto$ff.cc:337:slice$23260.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "init_p",
+        "implementation_seed": 29,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_init_p_s29_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 5038,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 3821,
+          "routed_fmax_mhz": 133.98,
+          "routing_share_pct": 75.77,
+          "logic_delay_ns": 1.81,
+          "routing_delay_ns": 5.66,
+          "hop_count": 8,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$16194.Q",
+          "endpoint": "u_unit.g_lut.u_rom.u_gen.u_w1.$auto$ff.cc:337:slice$23272.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "init_s",
+        "implementation_seed": 7,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_init_s_s7_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 3587,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 3404,
+          "routed_fmax_mhz": 140.61,
+          "routing_share_pct": 75.11,
+          "logic_delay_ns": 1.77,
+          "routing_delay_ns": 5.34,
+          "hop_count": 8,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$12507.Q",
+          "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.g_init_s.u_rom.u_w1.$auto$ff.cc:337:slice$19557.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "init_s",
+        "implementation_seed": 13,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_init_s_s13_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 3587,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 3417,
+          "routed_fmax_mhz": 138.66,
+          "routing_share_pct": 72.54,
+          "logic_delay_ns": 1.98,
+          "routing_delay_ns": 5.23,
+          "hop_count": 9,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$12507.Q",
+          "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.g_init_s.u_rom.u_w1.$auto$ff.cc:337:slice$19561.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "init_s",
+        "implementation_seed": 29,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_init_s_s29_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 3587,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 3398,
+          "routed_fmax_mhz": 138.89,
+          "routing_share_pct": 76.67,
+          "logic_delay_ns": 1.68,
+          "routing_delay_ns": 5.52,
+          "hop_count": 8,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$12507.Q",
+          "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.g_init_s.u_rom.u_w1.$auto$ff.cc:337:slice$19588.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "logic_inferred",
+        "implementation_seed": 7,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed7/p_storage_P16_logic_inferred_s7_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 4189,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 3984,
+          "routed_fmax_mhz": 127.94,
+          "routing_share_pct": 74.65,
+          "logic_delay_ns": 1.98,
+          "routing_delay_ns": 5.83,
+          "hop_count": 9,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$22217.Q",
+          "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.genblk1.g_logic.u_rom.u_w1.$auto$ff.cc:337:slice$11200.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "logic_inferred",
+        "implementation_seed": 13,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed13/p_storage_P16_logic_inferred_s13_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 4189,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 3982,
+          "routed_fmax_mhz": 146.16,
+          "routing_share_pct": 70.61,
+          "logic_delay_ns": 2.01,
+          "routing_delay_ns": 4.83,
+          "hop_count": 9,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$22217.Q",
+          "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.genblk1.g_logic.u_rom.u_w1.$auto$ff.cc:337:slice$11198.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      },
+      {
+        "storage_style": "logic_inferred",
+        "implementation_seed": 29,
+        "receipt": "/agent/repos/taalas-sim/sealed/prospective_v1/seed29/p_storage_P16_logic_inferred_s29_pr16_prospective_v1.json",
+        "resources": {
+          "slice_lutx": 4189,
+          "slice_ffx": 2212,
+          "ramb36e1": 0,
+          "occupied_lut_positions": 4003,
+          "routed_fmax_mhz": 137.67,
+          "routing_share_pct": 71.94,
+          "logic_delay_ns": 2.04,
+          "routing_delay_ns": 5.23,
+          "hop_count": 9,
+          "startpoint": "u_unit.$auto$ff.cc:337:slice$22217.Q",
+          "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.genblk1.g_logic.u_rom.u_w1.$auto$ff.cc:337:slice$11217.D",
+          "label": "nextpnr_timed"
+        },
+        "packed_lutx_equal_across_seeds": null
+      }
+    ],
+    "per_family": {
+      "bram": {
+        "n": 3,
+        "packed_lutx_unique": 1,
+        "packed_lutx_constant": true,
+        "occupied_lut_positions_range": [
+          1849,
+          1887
+        ],
+        "occupied_lut_delta_max": 38,
+        "routed_fmax_mhz_range": [
+          198.29,
+          224.11
+        ],
+        "routed_fmax_delta_max_mhz": 25.82,
+        "critical_paths": [
+          {
+            "seed": 7,
+            "routing_share_pct": 55.75,
+            "logic_delay_ns": 2.23,
+            "routing_delay_ns": 2.81,
+            "hop_count": 11,
+            "endpoint": "u_unit.u_mac.$auto$ff.cc:337:slice$9575.D"
+          },
+          {
+            "seed": 13,
+            "routing_share_pct": 61.08,
+            "logic_delay_ns": 1.88,
+            "routing_delay_ns": 2.95,
+            "hop_count": 10,
+            "endpoint": "u_unit.u_mac.$auto$ff.cc:337:slice$9700.D"
+          },
+          {
+            "seed": 29,
+            "routing_share_pct": 56.38,
+            "logic_delay_ns": 1.95,
+            "routing_delay_ns": 2.52,
+            "hop_count": 9,
+            "endpoint": "u_unit.u_mac.$auto$ff.cc:337:slice$9566.D"
+          }
+        ],
+        "label": "nextpnr_timed"
+      },
+      "dist": {
+        "n": 3,
+        "packed_lutx_unique": 1,
+        "packed_lutx_constant": true,
+        "occupied_lut_positions_range": [
+          2727,
+          2750
+        ],
+        "occupied_lut_delta_max": 23,
+        "routed_fmax_mhz_range": [
+          184.91,
+          192.72
+        ],
+        "routed_fmax_delta_max_mhz": 7.81,
+        "critical_paths": [
+          {
+            "seed": 7,
+            "routing_share_pct": 81.7,
+            "logic_delay_ns": 0.95,
+            "routing_delay_ns": 4.24,
+            "hop_count": 5,
+            "endpoint": "u_unit.genblk1.g_dist.u_rom.u.$auto$ff.cc:337:slice$6826.D"
+          },
+          {
+            "seed": 13,
+            "routing_share_pct": 82.44,
+            "logic_delay_ns": 0.95,
+            "routing_delay_ns": 4.46,
+            "hop_count": 5,
+            "endpoint": "u_unit.genblk1.g_dist.u_rom.u.$auto$ff.cc:337:slice$6802.D"
+          },
+          {
+            "seed": 29,
+            "routing_share_pct": 82.21,
+            "logic_delay_ns": 0.95,
+            "routing_delay_ns": 4.39,
+            "hop_count": 5,
+            "endpoint": "u_unit.genblk1.g_dist.u_rom.u.$auto$ff.cc:337:slice$6803.D"
+          }
+        ],
+        "label": "nextpnr_timed"
+      },
+      "init_p": {
+        "n": 3,
+        "packed_lutx_unique": 1,
+        "packed_lutx_constant": true,
+        "occupied_lut_positions_range": [
+          3821,
+          3856
+        ],
+        "occupied_lut_delta_max": 35,
+        "routed_fmax_mhz_range": [
+          123.41,
+          135.59
+        ],
+        "routed_fmax_delta_max_mhz": 12.18,
+        "critical_paths": [
+          {
+            "seed": 7,
+            "routing_share_pct": 81.73,
+            "logic_delay_ns": 1.48,
+            "routing_delay_ns": 6.62,
+            "hop_count": 8,
+            "endpoint": "u_unit.g_lut.u_rom.u_gen.u_w1.$auto$ff.cc:337:slice$23268.D"
+          },
+          {
+            "seed": 13,
+            "routing_share_pct": 76.29,
+            "logic_delay_ns": 1.75,
+            "routing_delay_ns": 5.63,
+            "hop_count": 8,
+            "endpoint": "u_unit.g_lut.u_rom.u_gen.u_w1.$auto$ff.cc:337:slice$23260.D"
+          },
+          {
+            "seed": 29,
+            "routing_share_pct": 75.77,
+            "logic_delay_ns": 1.81,
+            "routing_delay_ns": 5.66,
+            "hop_count": 8,
+            "endpoint": "u_unit.g_lut.u_rom.u_gen.u_w1.$auto$ff.cc:337:slice$23272.D"
+          }
+        ],
+        "label": "nextpnr_timed"
+      },
+      "init_s": {
+        "n": 3,
+        "packed_lutx_unique": 1,
+        "packed_lutx_constant": true,
+        "occupied_lut_positions_range": [
+          3398,
+          3417
+        ],
+        "occupied_lut_delta_max": 19,
+        "routed_fmax_mhz_range": [
+          138.66,
+          140.61
+        ],
+        "routed_fmax_delta_max_mhz": 1.95,
+        "critical_paths": [
+          {
+            "seed": 7,
+            "routing_share_pct": 75.11,
+            "logic_delay_ns": 1.77,
+            "routing_delay_ns": 5.34,
+            "hop_count": 8,
+            "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.g_init_s.u_rom.u_w1.$auto$ff.cc:337:slice$19557.D"
+          },
+          {
+            "seed": 13,
+            "routing_share_pct": 72.54,
+            "logic_delay_ns": 1.98,
+            "routing_delay_ns": 5.23,
+            "hop_count": 9,
+            "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.g_init_s.u_rom.u_w1.$auto$ff.cc:337:slice$19561.D"
+          },
+          {
+            "seed": 29,
+            "routing_share_pct": 76.67,
+            "logic_delay_ns": 1.68,
+            "routing_delay_ns": 5.52,
+            "hop_count": 8,
+            "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.g_init_s.u_rom.u_w1.$auto$ff.cc:337:slice$19588.D"
+          }
+        ],
+        "label": "nextpnr_timed"
+      },
+      "logic_inferred": {
+        "n": 3,
+        "packed_lutx_unique": 1,
+        "packed_lutx_constant": true,
+        "occupied_lut_positions_range": [
+          3982,
+          4003
+        ],
+        "occupied_lut_delta_max": 21,
+        "routed_fmax_mhz_range": [
+          127.94,
+          146.16
+        ],
+        "routed_fmax_delta_max_mhz": 18.22,
+        "critical_paths": [
+          {
+            "seed": 7,
+            "routing_share_pct": 74.65,
+            "logic_delay_ns": 1.98,
+            "routing_delay_ns": 5.83,
+            "hop_count": 9,
+            "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.genblk1.g_logic.u_rom.u_w1.$auto$ff.cc:337:slice$11200.D"
+          },
+          {
+            "seed": 13,
+            "routing_share_pct": 70.61,
+            "logic_delay_ns": 2.01,
+            "routing_delay_ns": 4.83,
+            "hop_count": 9,
+            "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.genblk1.g_logic.u_rom.u_w1.$auto$ff.cc:337:slice$11198.D"
+          },
+          {
+            "seed": 29,
+            "routing_share_pct": 71.94,
+            "logic_delay_ns": 2.04,
+            "routing_delay_ns": 5.23,
+            "hop_count": 9,
+            "endpoint": "u_unit.genblk1.genblk1.genblk1.genblk1.genblk1.g_logic.u_rom.u_w1.$auto$ff.cc:337:slice$11217.D"
+          }
+        ],
+        "label": "nextpnr_timed"
+      }
+    },
+    "interpretation": "Identical post-synthesis netlists and packed resource tallies can still yield different physical LUT occupancy and nextpnr-reported fmax when only the placement/routing seed changes.",
+    "label": "measured_eda"
+  },
+  "pr16_seed_placement_topology": {
+    "bram": {
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 2042,
+      "pairwise_jaccard_min": 0.3019,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
+    },
+    "dist": {
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 4055,
+      "pairwise_jaccard_min": 0.1456,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
+    },
+    "init_p": {
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 3453,
+      "pairwise_jaccard_min": 0.3776,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
+    },
+    "init_s": {
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 3109,
+      "pairwise_jaccard_min": 0.3642,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
+    },
+    "logic_inferred": {
+      "label": "post_place",
+      "seeds": [
+        7,
+        13,
+        29
+      ],
+      "pairwise_lut_position_symmetric_diff_max": 2128,
+      "pairwise_jaccard_min": 0.5734,
+      "interpretation": "Placement seed changes remap LUT BEL halves while packed cell tallies stay fixed."
+    }
+  },
+  "placement_lut_rows": [
+    {
+      "storage_style": "bram",
+      "seed": 7,
+      "label": "post_place",
+      "occupied_lut_positions": 1898,
+      "distinct_lut_positions_enumerated": 1898,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "bram",
+      "seed": 13,
+      "label": "post_place",
+      "occupied_lut_positions": 1914,
+      "distinct_lut_positions_enumerated": 1914,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "bram",
+      "seed": 29,
+      "label": "post_place",
+      "occupied_lut_positions": 1910,
+      "distinct_lut_positions_enumerated": 1910,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "dist",
+      "seed": 7,
+      "label": "post_place",
+      "occupied_lut_positions": 2743,
+      "distinct_lut_positions_enumerated": 2743,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "dist",
+      "seed": 13,
+      "label": "post_place",
+      "occupied_lut_positions": 2694,
+      "distinct_lut_positions_enumerated": 2694,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "dist",
+      "seed": 29,
+      "label": "post_place",
+      "occupied_lut_positions": 2681,
+      "distinct_lut_positions_enumerated": 2681,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_p",
+      "seed": 7,
+      "label": "post_place",
+      "occupied_lut_positions": 3819,
+      "distinct_lut_positions_enumerated": 3819,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_p",
+      "seed": 13,
+      "label": "post_place",
+      "occupied_lut_positions": 3808,
+      "distinct_lut_positions_enumerated": 3808,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_p",
+      "seed": 29,
+      "label": "post_place",
+      "occupied_lut_positions": 3824,
+      "distinct_lut_positions_enumerated": 3824,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_s",
+      "seed": 7,
+      "label": "post_place",
+      "occupied_lut_positions": 3325,
+      "distinct_lut_positions_enumerated": 3325,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_s",
+      "seed": 13,
+      "label": "post_place",
+      "occupied_lut_positions": 3346,
+      "distinct_lut_positions_enumerated": 3346,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "init_s",
+      "seed": 29,
+      "label": "post_place",
+      "occupied_lut_positions": 3346,
+      "distinct_lut_positions_enumerated": 3346,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "logic_inferred",
+      "seed": 7,
+      "label": "post_place",
+      "occupied_lut_positions": 3923,
+      "distinct_lut_positions_enumerated": 3923,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "logic_inferred",
+      "seed": 13,
+      "label": "post_place",
+      "occupied_lut_positions": 3925,
+      "distinct_lut_positions_enumerated": 3925,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    },
+    {
+      "storage_style": "logic_inferred",
+      "seed": 29,
+      "label": "post_place",
+      "occupied_lut_positions": 3870,
+      "distinct_lut_positions_enumerated": 3870,
+      "note": "From nextpnr --write JSON BEL bindings when available."
+    }
+  ],
+  "equal_geometry_netlist_pairs": [
+    {
+      "left": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/T16_P16_bram_s7/netlist.json",
+      "right": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/PR16_P16_bram_s7/netlist.json",
+      "left_label": "T16",
+      "right_label": "PR16",
+      "evidence_label": "post_synthesis",
+      "cell_inventory_left": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$d3e3d9f5366a2bd34530765829b843d87f53a35f\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_aligned_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_bram_aligned_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_bram_p": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 9,
+        "FDRE": 2116,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 12,
+        "LUT4": 574,
+        "LUT5": 12,
+        "LUT6": 655,
+        "OBUF": 8,
+        "RAMB36E1": 1
+      },
+      "cell_inventory_right": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$d3e3d9f5366a2bd34530765829b843d87f53a35f\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_aligned_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_bram_aligned_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_bram_p": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 9,
+        "FDRE": 2116,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 12,
+        "LUT4": 574,
+        "LUT5": 12,
+        "LUT6": 655,
+        "OBUF": 8,
+        "RAMB36E1": 1
+      },
+      "cell_inventory_delta": {},
+      "topology_hash_left": "38dc1f5013628480804d508721f05873ca5bcbafe31259060ccde465c88239da",
+      "topology_hash_right": "38dc1f5013628480804d508721f05873ca5bcbafe31259060ccde465c88239da",
+      "topology_identical": true,
+      "content_digest_left": "a3de4cbde85c5daa74bef8b60449724c7d368b259b900186efb4b8f2d43f9984",
+      "content_digest_right": "c4c4c5ded6d97391ca7b158ec06d04c35f4d572d0418a06afa804f9d4cd96472",
+      "content_digest_identical": false,
+      "storage_style": "bram",
+      "read_parallelism_p": 16,
+      "implementation_seed": 7
+    },
+    {
+      "left": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/T16_P16_dist_s7/netlist.json",
+      "right": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/PR16_P16_dist_s7/netlist.json",
+      "left_label": "T16",
+      "right_label": "PR16",
+      "evidence_label": "post_synthesis",
+      "cell_inventory_left": {
+        "$logic_and": 4,
+        "$paramod$2d29671e73a3c45ef317a66b354093553427e5a3\\weight_unit_p": 1,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_dist_ooc_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_dist_p": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 9,
+        "FDRE": 2149,
+        "IBUF": 3,
+        "INV": 705,
+        "LUT2": 25,
+        "LUT3": 12,
+        "LUT4": 574,
+        "LUT5": 12,
+        "LUT6": 815,
+        "OBUF": 8,
+        "RAM64M": 176
+      },
+      "cell_inventory_right": {
+        "$logic_and": 4,
+        "$paramod$2d29671e73a3c45ef317a66b354093553427e5a3\\weight_unit_p": 1,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_dist_ooc_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_dist_p": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 9,
+        "FDRE": 2149,
+        "IBUF": 3,
+        "INV": 705,
+        "LUT2": 25,
+        "LUT3": 12,
+        "LUT4": 574,
+        "LUT5": 12,
+        "LUT6": 815,
+        "OBUF": 8,
+        "RAM64M": 176
+      },
+      "cell_inventory_delta": {},
+      "topology_hash_left": "96a93becb196aafcf3cb1e313bcd6e3d59a5eed4625ab1a70a27f15106fee8d9",
+      "topology_hash_right": "96a93becb196aafcf3cb1e313bcd6e3d59a5eed4625ab1a70a27f15106fee8d9",
+      "topology_identical": true,
+      "content_digest_left": "54924b4853730f31ce0f1111c2a42e4fb3d44cb33da064f7ec5d80984a0d00c4",
+      "content_digest_right": "b7c8c94b20c3df0e73c99dea72d2d40ccd105d65324bfe136df99a232cbf17e5",
+      "content_digest_identical": false,
+      "storage_style": "dist",
+      "read_parallelism_p": 16,
+      "implementation_seed": 7
+    },
+    {
+      "left": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/T16_P16_init_p_s7/netlist.json",
+      "right": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/PR16_P16_init_p_s7/netlist.json",
+      "left_label": "T16",
+      "right_label": "PR16",
+      "evidence_label": "post_synthesis",
+      "cell_inventory_left": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$8a15e08c8e834bb2c8b1b97a58e157a0ccc956ce\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_lut_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_init_p_read_p": 2,
+        "$paramod\\weight_lut_read_p\\P=s32'00000000000000000000000000010000": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 11,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 22,
+        "LUT4": 594,
+        "LUT5": 67,
+        "LUT6": 1079,
+        "LUT6_2": 512,
+        "OBUF": 8
+      },
+      "cell_inventory_right": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$8a15e08c8e834bb2c8b1b97a58e157a0ccc956ce\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_storage_lut_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_init_p_read_p": 2,
+        "$paramod\\weight_lut_read_p\\P=s32'00000000000000000000000000010000": 1,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 11,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 22,
+        "LUT4": 594,
+        "LUT5": 67,
+        "LUT6": 1079,
+        "LUT6_2": 512,
+        "OBUF": 8
+      },
+      "cell_inventory_delta": {},
+      "topology_hash_left": "cc28764de6236315d0621a355a7ba84ac70881363191ca859f6f9dffe199e844",
+      "topology_hash_right": "cc28764de6236315d0621a355a7ba84ac70881363191ca859f6f9dffe199e844",
+      "topology_identical": true,
+      "content_digest_left": "2523e11795bc39eea491bf9c965752ef28f4dabc72397ae4fdba1ce521e3e643",
+      "content_digest_right": "af92c59bd4143cc0ba4a985651289ef04d82249a29a8f85507ae7dbec2aa5f31",
+      "content_digest_identical": false,
+      "storage_style": "init_p",
+      "read_parallelism_p": 16,
+      "implementation_seed": 7
+    },
+    {
+      "left": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/T16_P16_init_s_s7/netlist.json",
+      "right": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/PR16_P16_init_s_s7/netlist.json",
+      "left_label": "T16",
+      "right_label": "PR16",
+      "evidence_label": "post_synthesis",
+      "cell_inventory_left": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$d131f855ddf57b26957649d2e1c24a94c60f1ab3\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_init_s_trit_read_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_init_s_read_p": 2,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 12,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 34,
+        "LUT4": 582,
+        "LUT5": 48,
+        "LUT6": 1394,
+        "OBUF": 8
+      },
+      "cell_inventory_right": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$d131f855ddf57b26957649d2e1c24a94c60f1ab3\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_init_s_trit_read_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_init_s_read_p": 2,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 12,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 27,
+        "LUT3": 34,
+        "LUT4": 582,
+        "LUT5": 48,
+        "LUT6": 1394,
+        "OBUF": 8
+      },
+      "cell_inventory_delta": {},
+      "topology_hash_left": "51f66d3909caa1d5a07aaadfa7c98710eb7b98623c433fd79bd5bd233388d98c",
+      "topology_hash_right": "51f66d3909caa1d5a07aaadfa7c98710eb7b98623c433fd79bd5bd233388d98c",
+      "topology_identical": true,
+      "content_digest_left": "a53f5ff733615d0d3c836cd1f9e817949183312a829cc396f8ccd8ea1f8fa723",
+      "content_digest_right": "f21b1918144b90c1d1fc62f9eabe8720b4aca93e342a91f2379de3f53cae4c6f",
+      "content_digest_identical": false,
+      "storage_style": "init_s",
+      "read_parallelism_p": 16,
+      "implementation_seed": 7
+    },
+    {
+      "left": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/T16_P16_logic_inferred_s7/netlist.json",
+      "right": "/agent/repos/taalas-sim/runs/fpga/netlist_topology_v1/PR16_P16_logic_inferred_s7/netlist.json",
+      "left_label": "T16",
+      "right_label": "PR16",
+      "evidence_label": "post_synthesis",
+      "cell_inventory_left": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$6e39a03fdfdbb3903d8ffef3358dbdd12c41c0bd\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_logic_trit_read_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_logic_inferred_p": 2,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 12,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 31,
+        "LUT3": 19,
+        "LUT4": 601,
+        "LUT5": 115,
+        "LUT6": 1619,
+        "OBUF": 8
+      },
+      "cell_inventory_right": {
+        "$logic_and": 4,
+        "$paramod$44eb8f5137996dc893a14e2ca962e4fbd9e6c550\\ternary_mac_p": 1,
+        "$paramod$6e39a03fdfdbb3903d8ffef3358dbdd12c41c0bd\\weight_unit_p": 1,
+        "$paramod$e506e65c5f70dc75007d81d2cb9282fa21f2cfb2\\weight_logic_trit_read_p": 1,
+        "$paramod$f2898d359346452c4fe78466d0c5b76980f7eedb\\weight_logic_inferred_p": 2,
+        "$specify2": 55,
+        "$specify3": 22,
+        "$specrule": 42,
+        "BUFG": 1,
+        "CARRY4": 12,
+        "FDRE": 2180,
+        "IBUF": 3,
+        "INV": 706,
+        "LUT2": 31,
+        "LUT3": 19,
+        "LUT4": 597,
+        "LUT5": 123,
+        "LUT6": 1616,
+        "OBUF": 8
+      },
+      "cell_inventory_delta": {
+        "LUT4": -4,
+        "LUT5": 8,
+        "LUT6": -3
+      },
+      "topology_hash_left": "e8ab48419b56c7c549b05d53f5eb6cb470f40155e6f0f17a0b6068e4e567e462",
+      "topology_hash_right": "6f767aeb4b12f48a31baae8c30cad99b1659f3c44ba22b1135bf823ecc5b3f0a",
+      "topology_identical": false,
+      "content_digest_left": "9737ac11bdc98fbeb2bf7e6bb7614bb7a3211127ad8d6299c4daeff067f03fb7",
+      "content_digest_right": "65d03a8c5d66fafbdf42a8a2ad0b52c8088f5e7347008a06f1c0f27fed3c6a7b",
+      "content_digest_identical": false,
+      "storage_style": "logic_inferred",
+      "read_parallelism_p": 16,
+      "implementation_seed": 7,
+      "logic_divergence": {
+        "topology_identical": false,
+        "lut_cell_delta_sum": 1,
+        "cell_inventory_delta": {
+          "LUT4": -4,
+          "LUT5": 8,
+          "LUT6": -3
+        },
+        "interpretation": "LOGIC uses synth_xilinx -flatten -abc9; coefficient-dependent constant propagation and ABC restructuring change generic LUT mix even when handshake macro geometry matches.",
+        "label": "post_synthesis"
+      }
+    }
+  ],
+  "negative_control_sanity": {
+    "baseline_topology_hash": "38dc1f5013628480804d508721f05873ca5bcbafe31259060ccde465c88239da",
+    "connectivity_mutation_changes_topology": true,
+    "connectivity_mutation_preserves_content_digest": false,
+    "init_mutation_changes_content_digest": true,
+    "init_mutation_may_preserve_topology": true
+  },
+  "matched_v2_placeholder": {
+    "label": "pending",
+    "note": "Re-run emit_historical_report with netlist_dir=results/matched_v2/... when WP06 receipts land."
+  }
+}

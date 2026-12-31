@@ -885,7 +885,11 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
-## 2026-12-31 — Netlist topology compare (Codex §c.4, ADR-123)
+## 2026-12-31 — Agent D: coefficient-aware topology (historical + matched_v2 paths)
+
+Cloud VM: completed **15/15** post_place replays (`nextpnr-xilinx`, `xc7a200tsbg484`, seeds **7/13/29**, `unset FASM` workaround for openXC7 env). BEL Jaccard minima per family **0.15–0.57** while receipt packed LUTX constant (`results/netlist_topology_v1.json`, `pr16_seed_placement_topology`). **Derived:** T16→PR16 non-LOGIC families **`payload_only`** (topology-identical, INIT/RAM digests differ); LOGIC **`logic_restructure`**. LOGIC netlists: **no** `weight_storage_bram_aligned_p` (audit). Integrated report `results/matched_v2/topology/historical_p16_s7_v1.json`; code `eval/matched_v2/topology/`. Corrected `matched_v2` WP06+ pending.
+
+## 2026-12-31 — Netlist topology compare (Codex §c.4, ADR-125)
 
 `tools/netlist_topology_compare.py` + receipt rollup `results/netlist_topology_v1.json`: **derived** T16/PR16 **10772/16384** (65.75%) trit positions differ; PR16 P=16 per-family packed LUTX constant across seeds 7/13/29 while occupied LUT positions and **nextpnr-timed** fmax vary (`docs/netlist_topology.md`). Post-synthesis pairwise hashes require cloud replay `bash tools/run_netlist_topology_synth.sh` (openXC7 `68a64b21…`). **Simulated:** `eval/test_netlist_topology_compare.py`.
 

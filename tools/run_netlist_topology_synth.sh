@@ -15,13 +15,16 @@ P=${P:-16}
 SYNTH_SEED=${SYNTH_SEED:-7}
 PLACEMENT_SEEDS=${PLACEMENT_SEEDS:-7 13 29}
 RUN_NEXTPNR=${RUN_NEXTPNR:-1}
+PARALLEL_JOBS=${PARALLEL_JOBS:-6}
 OUT_ROOT=${OUT_ROOT:-runs/fpga/netlist_topology_v1}
+export PATH="${YOSYS_NIX:-/home/ubuntu/taalas-ws/yosys-nix}/bin:${PATH}"
 mkdir -p "$OUT_ROOT"
 
 if [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
   source "$ROOT/env/openxc7.sh"
-  export CHIPDB=${CHIPDB:-${ARTIX7_CHIPDB}/xc7a200tsbg484.bin}
+  # OOC XDC pins are Nexys Video SBG484 (see fpga-flow / L-29); do not use openxc7 fbg676 default.
+  export CHIPDB="${ARTIX7_CHIPDB}/xc7a200tsbg484.bin"
 fi
 READ_CMD="read_verilog -sv"
 if command -v yosys >/dev/null 2>&1 && yosys -q -p "help read_slang" >/dev/null 2>&1; then
@@ -91,7 +94,12 @@ route_pr16_seed() {
     echo "CHIPDB missing" >&2
     return 0
   fi
-  cp -f "$out/netlist.json" "$route_out/netlist.json"
+  # Placement tag matches synth seed dir (e.g. …_s7): route in place, no self-cp.
+  if [ "$route_out/netlist.json" != "$out/netlist.json" ]; then
+    cp -f "$out/netlist.json" "$route_out/netlist.json"
+  fi
+  # openxc7.sh exports FASM as a nix store directory; nextpnr bitgen rename fails if set.
+  unset FASM
   nextpnr-xilinx --chipdb "$CHIPDB" --json "$route_out/netlist.json" \
     --write "$route_out/routed.json" --seed "$seed" \
     --xdc "$ROOT/fpga/constraints/p_storage_ooc.xdc" \
@@ -99,17 +107,26 @@ route_pr16_seed() {
 }
 
 STYLES=(bram dist init_p init_s logic_inferred)
-for image in T16 PR16; do
-  for style in "${STYLES[@]}"; do
-    synth_image_style "$image" "$style"
+if [ "${SKIP_SYNTH:-0}" != 1 ]; then
+  for image in T16 PR16; do
+    for style in "${STYLES[@]}"; do
+      synth_image_style "$image" "$style"
+    done
   done
-done
+fi
 
+_running=0
 for style in "${STYLES[@]}"; do
   for seed in $PLACEMENT_SEEDS; do
-    route_pr16_seed "$style" "$seed"
+    route_pr16_seed "$style" "$seed" &
+    _running=$((_running + 1))
+    if [ "$_running" -ge "$PARALLEL_JOBS" ]; then
+      wait -n
+      _running=$((_running - 1))
+    fi
   done
 done
+wait
 
 "$PYTHON" tools/netlist_topology_compare.py \
   --netlist-dir "$OUT_ROOT" --p "$P" --seed "$SYNTH_SEED" \
