@@ -20,6 +20,7 @@ from eval.track_c.analysis import (
     load_t16_calibration_fit_rows,
     load_t16_size_holdout_pool,
     load_t2_clean_replication,
+    load_t2_seed7_mapper_census_pool,
     load_t32_all_sealed_receipts,
 )
 from eval.track_c.evaluation_membership import load_membership_docs, write_evaluation_membership
@@ -27,6 +28,11 @@ from eval.track_c.paired_family_replication import build_paired_report, markdown
 from eval.track_c.paired_family_replication_report import (
     build_t16_p16_report,
     markdown_summary as t16_paired_md,
+)
+from eval.track_c.population_manifest import (
+    assert_loo_train_t2_test_t16_invariants,
+    assert_manifest_invariants,
+    write_population_manifest,
 )
 from eval.track_c.sealed_cohorts import (
     COMMITTED_T32_FREEZE,
@@ -91,6 +97,7 @@ def run_all(
     cal_t2_only = load_calibration_pool(results_dir)
     blind = load_t2_preregistered_blind_pool(results_dir)
     policy = load_policy_receipts(results_dir)
+    mapper_census = load_t2_seed7_mapper_census_pool(results_dir)
     free_diag = load_free_diagnostic_receipts(results_dir)
     pilot7_rep = load_pilot7_clean_replication(results_dir)
     t2_rep = load_t2_clean_replication(results_dir)
@@ -128,13 +135,13 @@ def run_all(
         else:
             model_path.write_text(json.dumps(fit_doc, indent=2) + "\n")
 
+    t16_hold_all = load_t16_size_holdout_pool(results_dir)
     t16_loo_test = load_membership_docs(
         "loo_train_t2_test_t16", results_dir, manifest_path=membership_path
     )
     t16_hold_s7 = load_membership_docs(
         "t16_diagnostic_seed7", results_dir, manifest_path=membership_path
     )
-    t16_hold_all = load_t16_size_holdout_pool(results_dir)
     loo_doc = leave_one_image_size_cv(
         t2_calibration=cal_t2_only,
         t16_calibration=load_t16_calibration_fit_rows(results_dir),
@@ -142,15 +149,19 @@ def run_all(
         t16_blind_all_seeds=t16_hold_all,
     )
     (out_dir / "loo_image_size_cv.json").write_text(json.dumps(loo_doc, indent=2) + "\n")
+    if (loo_doc.get("folds") or {}).get("train_t2_test_t16"):
+        assert_loo_train_t2_test_t16_invariants(loo_doc)
 
-    policy_mapper_s7 = load_membership_docs(
+    pop_manifest_path = write_population_manifest(results_dir, out_dir / "population_manifest.json")
+    if len(cal) >= 64:
+        assert_manifest_invariants(json.loads(pop_manifest_path.read_text()))
+
+    policy_mapper_s7 = mapper_census or load_membership_docs(
         "t2_mapper_policy_seed7", results_dir, manifest_path=membership_path
     )
-    policy_pool = policy or cal
+    policy_pool = policy_mapper_s7 or policy or cal
     regime_doc = (
-        crossover_regime_table(
-            policy_mapper_s7, image_id="T2", implementation_seed=7
-        )
+        crossover_regime_table(policy_mapper_s7, image_id="T2", implementation_seed=7)
         if policy_mapper_s7
         else None
     )
@@ -216,6 +227,7 @@ def run_all(
         t16_loo_blind_report = {
             "label": "projected",
             "blind_cohort": "loo_train_t2_test_t16",
+            "n_train": loo_fold.get("n_train"),
             "n_test": loo_fold.get("n_test"),
             "by_storage_family": loo_fold.get("by_storage_family"),
             "pooled_holdout_mae": loo_fold.get("overall"),
@@ -223,14 +235,15 @@ def run_all(
                 "observed=measured_eda nextpnr-timed; predicted=T2-only ridge LOO (projected)"
             ),
         }
-    if fit_doc.get("model") and t16_loo_test:
+    if fit_doc.get("model") and t16_hold_all:
         model = TrackCPredictiveModel.from_dict(fit_doc["model"])
         t16_mixed_blind_report = evaluate_blind(
-            model, t16_loo_test, blind_cohort="t16_mixed_model_diagnostic"
+            model, t16_hold_all, blind_cohort="t16_mixed_model_diagnostic"
         )
         t16_mixed_blind_report["evidence_label"] = (
-            "observed=measured_eda nextpnr-timed; predicted=multi-image production ridge "
-            "(15 T16 cal rows overlapped training; not a T2-only claim)"
+            "secondary diagnostic: all implementation seeds on t16 holdout_size (43 rows when "
+            "fully swept); observed=measured_eda; predicted=multi-image production ridge "
+            "(15 T16 cal-width rows overlapped training; not a T2-only transfer claim)"
         )
 
     balanced_sensitivity: dict[str, Any] | None = None
@@ -376,9 +389,14 @@ def run_all(
         "seed_variance": json.loads(seed_paths["json"].read_text()),
         "t2_seed_variance": json.loads(t2_seed_paths["json"].read_text()),
         "crossover_regime": regime_doc,
+        "population_manifest": _rel(pop_manifest_path),
         "tournament": {
             "status": tournament_report.get("status"),
-            "independent_workload_count": tournament_report.get("independent_workload_count"),
+            "workload_group_count": tournament_report.get("workload_group_count"),
+            "fit_disjoint_workload_group_count": tournament_report.get(
+                "fit_disjoint_workload_group_count"
+            ),
+            "independent_workload_count": tournament_report.get("workload_group_count"),
             "scenario_ids": tournament_report.get("scenario_ids"),
             "mapper_beats_strongest_heuristic": tournament_report.get(
                 "mapper_beats_strongest_heuristic"

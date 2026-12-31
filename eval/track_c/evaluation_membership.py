@@ -22,6 +22,7 @@ from eval.track_c.analysis import (
     load_t16_size_holdout_pool,
     load_t2_clean_replication,
     load_t2_preregistered_blind_pool,
+    load_t2_seed7_mapper_census_pool,
     load_t32_holdout_pool,
 )
 from eval.track_c.seed_replication_report import ALL_SEEDS as REPLICATION_SEEDS
@@ -140,7 +141,7 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
     t32_hold = load_t32_holdout_pool(results_dir)
     tournament = load_tournament_holdout_pool(results_dir)
     policy = load_policy_receipts(results_dir)
-    t2_mapper_s7 = _filter_t2_seed7_policy(policy or multi_cal)
+    t2_mapper_s7 = load_t2_seed7_mapper_census_pool(results_dir)
 
     def _pareto_seed7_pool() -> list[dict[str, Any]]:
         raw = [
@@ -179,11 +180,19 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
         },
         "loo_train_t2_test_t16": {
             "description": (
-                "Primary T2→T16 LOO test: T16 holdout_size, implementation seed 7 only "
-                "(25 receipts; ADR-087 primary sweep)."
+                "Primary T2→T16 LOO test (ADR-109 / paper sec:t16-blind): T16 holdout_size, "
+                "implementation seed 7 only (25 receipts); excludes ADR-108 replication seeds."
             ),
             "label": "measured_eda",
             "receipts": _rows_from_docs(t16_hold_s7),
+        },
+        "t16_holdout_all_seeds": {
+            "description": (
+                "Secondary diagnostic cohort: all eligible t16_clean_v1 holdout_size receipts "
+                "(all implementation seeds; typically 43 rows when fully swept)."
+            ),
+            "label": "measured_eda",
+            "receipts": _rows_from_docs(t16_hold_all),
         },
         "loo_train_t2_test_t16_matched_seeds": {
             "description": (
@@ -208,11 +217,11 @@ def build_evaluation_membership(results_dir: Path | None = None) -> dict[str, An
         },
         "t16_mixed_model_diagnostic": {
             "description": (
-                "Post-hoc T16 blind MAE using production multi-image model (overlaps 15 cal rows); "
-                "not a T2-only transfer claim."
+                "Secondary projected diagnostic: same receipts as t16_holdout_all_seeds; scored with "
+                "production multi-image ridge (15 T16 cal-width rows overlapped training)."
             ),
             "label": "projected",
-            "receipts": _rows_from_docs(t16_hold_matched),
+            "receipts": _rows_from_docs(t16_hold_all),
         },
         "t32_holdout": {
             "description": "T32 sealed holdout_size scored cohort (timing-met non-FREE).",
@@ -346,7 +355,7 @@ def _fallback_loaders() -> dict[str, Callable[[Path | None], list[dict[str, Any]
         return [d for d in load_t16_size_holdout_pool(rd) if _seed(d) == 7]
 
     def t2_map(rd: Path | None) -> list[dict[str, Any]]:
-        return _filter_t2_seed7_policy(load_policy_receipts(rd) or load_multi_image_calibration_pool(rd))
+        return load_t2_seed7_mapper_census_pool(rd)
 
     def pareto_s7(rd: Path | None) -> list[dict[str, Any]]:
         pol = load_policy_receipts(rd) or []
@@ -365,7 +374,8 @@ def _fallback_loaders() -> dict[str, Callable[[Path | None], list[dict[str, Any]
         "loo_train_t2_test_t16_matched_seeds": loo_t16_matched,
         "loo_train_t16_test_t2": load_t16_calibration_fit_rows,
         "t16_diagnostic_seed7": t16_s7,
-        "t16_mixed_model_diagnostic": loo_t16,
+        "t16_holdout_all_seeds": lambda rd: load_t16_size_holdout_pool(rd),
+        "t16_mixed_model_diagnostic": lambda rd: load_t16_size_holdout_pool(rd),
         "t32_holdout": lambda rd: load_t32_holdout_pool(rd),
         "tournament": load_tournament_holdout_pool,
         "paired_replication_pilot7_p8": lambda _: [],

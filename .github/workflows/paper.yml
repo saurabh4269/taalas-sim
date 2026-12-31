@@ -29,7 +29,9 @@ jobs:
             texlive-latex-extra texlive-fonts-recommended \
             texlive-publishers python3-matplotlib
       - name: Regenerate figures and lint numbers
-        run: make paper-figs lint-paper
+        run: |
+          pip install numpy
+          make paper-figs track-c-pipeline lint-paper
       - name: Build paper/main.pdf
         run: make -C paper
 
