@@ -1,0 +1,46 @@
+{
+  "schema_version": "matched-v2-evidence-v1",
+  "created_at_utc": "2026-12-31T18:18:30Z",
+  "series": "matched_v2_core",
+  "cell_id": "T16_OP_init_p_P8::seed13",
+  "attempt_id": "wp11_device_t16_init_p_s13",
+  "source_git_sha": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+  "scientific_inputs": {
+    "series": "matched_v2_core",
+    "cell_id": "T16_OP_init_p_P8::seed13",
+    "image_id": "T16",
+    "storage_family": "init_p",
+    "read_parallelism_p": 8,
+    "implementation_seed": 13,
+    "legacy_style": "init_p",
+    "attempt_label": "matched_v2_v1",
+    "emit_image": "t16",
+    "closure": "matched_v2",
+    "candidate_label": "pre-acceptance candidate"
+  },
+  "paths": {
+    "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13",
+    "worktree_root": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/worktree"
+  },
+  "device": {
+    "part": "xc7a200tsbg484-1",
+    "clock_ns": 10.0,
+    "constraint_label": "OOC_100MHz"
+  },
+  "toolchain": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+    "chipdb": {
+      "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a100tcsg324.bin",
+      "sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00"
+    }
+  },
+  "stages": [],
+  "terminal_status": "in_progress",
+  "terminal_classification": null,
+  "integrity_checks": [],
+  "artifact_index": {},
+  "receipt_path": null,
+  "raw_archive": null
+}

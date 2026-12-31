@@ -36,11 +36,101 @@
       "sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00"
     }
   },
-  "stages": [],
-  "terminal_status": "in_progress",
+  "stages": [
+    {
+      "name": "yosys",
+      "exit_code": 0,
+      "wall_s": 5,
+      "peak_rss_kib": 153024,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/yosys.time"
+    },
+    {
+      "name": "nextpnr",
+      "exit_code": 0,
+      "wall_s": 30,
+      "peak_rss_kib": 1179032,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/nextpnr.time"
+    }
+  ],
+  "terminal_status": "qualified",
   "terminal_classification": null,
-  "integrity_checks": [],
-  "artifact_index": {},
-  "receipt_path": null,
-  "raw_archive": null
+  "integrity_checks": [
+    {
+      "check": "cell_meta_json",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/cell_meta.json"
+    },
+    {
+      "check": "wp02_synthesis_manifest",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/wp02_synthesis_manifest.json"
+    },
+    {
+      "check": "op_stream_digest",
+      "ok": true
+    },
+    {
+      "check": "word_digest",
+      "ok": true
+    },
+    {
+      "check": "netlist_json",
+      "ok": true
+    },
+    {
+      "check": "legal_routing",
+      "ok": true,
+      "detail": "overutilized=None"
+    },
+    {
+      "check": "nextpnr_log_present",
+      "ok": true
+    },
+    {
+      "check": "receipt_seed",
+      "ok": true,
+      "detail": "receipt=7"
+    }
+  ],
+  "artifact_index": {
+    "routed.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/routed.json",
+      "sha256": "c2e0f09ae771e560edbba719db85ed332e0fde39f5a1d4dd97c57e1c23686dc9",
+      "bytes": 9270567
+    },
+    "routed.fasm": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/routed.fasm",
+      "sha256": "fcc0af29a3a9498c244f8f88030e274e1af9c224df76fb44f967a297c721aee1",
+      "bytes": 2248479
+    },
+    "netlist.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/netlist.json",
+      "sha256": "9ebba52ea18eaed146b4a91b685a97f510e6f0be4202406a30c0147769519454",
+      "bytes": 13504732
+    }
+  },
+  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/receipt_publish/p_storage_P8_init_p_s7_wp11_device_t16_init_p_s7.json",
+  "raw_archive": null,
+  "wp02_cell_meta": {
+    "package": "WP02",
+    "image": "T16",
+    "p": 8,
+    "family": "init_p",
+    "n_trits": 16384,
+    "depth_words": 2048,
+    "addr_w": 11,
+    "layout": "S0_OP",
+    "rowmajor_logical_digest": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+    "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
+    "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
+    "source_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/gen",
+    "init_p_leaves": 512,
+    "init_s_leaves": 512,
+    "manifest": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_preaccept/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/gen/synthesis_manifest.json",
+    "primitive_audit": "explicit LUT6_2 with per-lane INIT (WEIGHT_STORAGE_YOSYS_PRIM for synth)"
+  },
+  "candidate_label": "pre-acceptance candidate",
+  "receipt_sha256": "f99da6bb12a0fe703d10e8b2186438cc1873591bc9237a6a2f39cea42a3dafc3",
+  "finished_at_utc": "2026-12-31T18:18:30Z"
 }
