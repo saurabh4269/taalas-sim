@@ -1,5 +1,5 @@
 // Matched v2 streaming weight read + OP ternary MAC (aligned packed-word index).
-// Contract: II=1 when unstalled; one registered storage stage + one MAC stage;
+// Contract: II=1 and six cycles to rsp_valid when unstalled;
 // global backpressure via advance; req_addr is word index in [0, DEPTH_WORDS).
 `default_nettype none
 
@@ -91,8 +91,16 @@ module matched_weight_unit_p #(
     mac_meta_t dly_mac;
     mac_meta_t mac_line_in;
 
+    // The second response slot absorbs one completion before the pipeline stops.
+    logic skid_valid;
+    wire advance = rst_n && !fatal_error && !skid_valid;
+    assign req_ready = advance;
+
     wire [ADDR_W-1:0] store_addr = s1.v ? s1.word : '0;
     wire store_advance = advance && s1.v;
+    // Generated ROMs clock their outputs unconditionally. Replay the address
+    // owning trit_pack_raw while s2 is frozen, including when s1 is a bubble.
+    wire [ADDR_W-1:0] rom_addr = advance ? store_addr : (s2.v ? s2.word : '0);
 
     generate
         if (FAMILY == 1) begin : g_bram
@@ -107,21 +115,21 @@ module matched_weight_unit_p #(
                 .P(P), .N_TRITS(N_TRITS), .DEPTH_WORDS(DEPTH_WORDS), .ADDR_W(ADDR_W)
             ) u_store (
                 .clk(clk), .rst_n(rst_n), .advance(store_advance),
-                .word_addr(store_addr), .trit_pack(trit_pack_raw)
+                .word_addr(rom_addr), .trit_pack(trit_pack_raw)
             );
         end else if (FAMILY == 3) begin : g_init_s
             matched_storage_init_s_p #(
                 .P(P), .N_TRITS(N_TRITS), .DEPTH_WORDS(DEPTH_WORDS), .ADDR_W(ADDR_W)
             ) u_store (
                 .clk(clk), .rst_n(rst_n), .advance(store_advance),
-                .word_addr(store_addr), .trit_pack(trit_pack_raw)
+                .word_addr(rom_addr), .trit_pack(trit_pack_raw)
             );
         end else if (FAMILY == 4) begin : g_logic
             matched_storage_logic_p #(
                 .P(P), .N_TRITS(N_TRITS), .DEPTH_WORDS(DEPTH_WORDS), .ADDR_W(ADDR_W)
             ) u_store (
                 .clk(clk), .rst_n(rst_n), .advance(store_advance),
-                .word_addr(store_addr), .trit_pack(trit_pack_raw)
+                .word_addr(rom_addr), .trit_pack(trit_pack_raw)
             );
         end else begin : g_lutram
             matched_storage_lutram_p #(
@@ -138,7 +146,8 @@ module matched_weight_unit_p #(
     logic signed [OUT_W*P-1:0] mac_partial_op;
 
     wire mac_in_valid = dly_mac.v && !dly_mac.req_err && !fatal_error;
-    wire mac_err_rsp  = dly_mac.v && dly_mac.req_err;
+    // Illegal requests bypass arithmetic but take the same registered stage.
+    wire mac_err_rsp = mac_line_in.v && mac_line_in.req_err;
     ternary_mac_p #(
         .P(P), .ACT_W(ACT_W), .OUT_W(OUT_W), .SCHEDULE_IP(0)
     ) u_mac (
@@ -165,32 +174,20 @@ module matched_weight_unit_p #(
         logic signed [OUT_W*P-1:0]     partial_op;
     } rsp_beat_t;
 
-    rsp_beat_t fifo_mem [0:1];
-    logic        fifo_head;
-    logic        fifo_tail;
-    logic [1:0]  fifo_cnt;
-    rsp_beat_t   rsp_hold;
-    logic        rsp_hold_valid;
-    rsp_beat_t   pending_mac_beat;
-    logic        pending_mac_valid;
+    rsp_beat_t rsp_hold, skid_beat, live_beat;
+    logic rsp_hold_valid;
+    wire take_mac = advance && (mac_out_valid || mac_err_rsp);
 
-    wire mac_beat = mac_out_valid || mac_err_rsp;
-    wire rsp_hold_fire = rsp_hold_valid && rsp_ready;
-    wire fifo_full = (fifo_cnt == 2'd2);
-    wire rsp_drain_slot = !rsp_hold_valid || rsp_ready;
-    wire fifo_pop = (fifo_cnt != 2'd0) && rsp_drain_slot;
-    wire fifo_room = (fifo_cnt < 2'd2) || fifo_pop;
-    wire push_from_pending = pending_mac_valid;
-    wire push_from_live = !pending_mac_valid && mac_beat;
-    wire fifo_push = (push_from_pending || push_from_live) && fifo_room;
-    wire mac_push_stall = mac_beat && !pending_mac_valid && fifo_full && !fifo_pop;
-
-    logic advance;
-    // Never block an rsp handshake when rsp_ready is asserted (TB scores valid&&ready before posedge).
-    assign advance = rst_n && !fatal_error
-        && (!rsp_hold_valid || rsp_ready)
-        && (!mac_push_stall || rsp_hold_fire);
-    assign req_ready = advance;
+    always_comb begin
+        live_beat.tag = mac_line_in.tag;
+        live_beat.first = mac_line_in.first;
+        live_beat.last = mac_line_in.last;
+        live_beat.trits = mac_err_rsp ? '0 : mac_line_in.trits;
+        live_beat.error = mac_err_rsp;
+        live_beat.error_code = mac_err_rsp ? ERR_ADDR_ILLEGAL : '0;
+        live_beat.partial_ip = mac_err_rsp ? '0 : mac_partial_ip;
+        live_beat.partial_op = mac_err_rsp ? '0 : mac_partial_op;
+    end
 
     assign rsp_valid = rsp_hold_valid;
     assign rsp_tag = rsp_hold.tag;
@@ -202,6 +199,26 @@ module matched_weight_unit_p #(
     assign rsp_partial_ip = rsp_hold.partial_ip;
     assign rsp_partial_op = rsp_hold.partial_op;
 
+    // Output and one spill slot. A full skid can drain even while advance
+    // is low. The held MAC result is consumed only on the next advance.
+    always_ff @(posedge clk) begin
+        if (!rst_n) begin
+            rsp_hold_valid <= 1'b0;
+            rsp_hold <= '0;
+            skid_valid <= 1'b0;
+        end else if (!rsp_hold_valid || rsp_ready) begin
+            rsp_hold_valid <= skid_valid || take_mac;
+            if (skid_valid)
+                rsp_hold <= skid_beat;
+            else if (take_mac)
+                rsp_hold <= live_beat;
+            skid_valid <= 1'b0;
+        end else if (take_mac) begin
+            skid_beat <= live_beat;
+            skid_valid <= 1'b1;
+        end
+    end
+
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             s0.v <= 1'b0;
@@ -211,15 +228,9 @@ module matched_weight_unit_p #(
             dly_mac.v <= 1'b0;
             diagnostic_error <= 1'b0;
             fatal_error <= 1'b0;
-            fifo_cnt <= 2'd0;
-            fifo_head <= 1'b0;
-            fifo_tail <= 1'b0;
-            rsp_hold_valid <= 1'b0;
-            rsp_hold <= '0;
-            pending_mac_valid <= 1'b0;
-            pending_mac_beat <= '0;
+            mac_line_in.v <= 1'b0;
         end else if (advance) begin
-            // Capture storage output aligned with s1 metadata.
+            // Capture the previous registered read with its s2 metadata.
             s2 <= s1;
             if (s2.v) begin
                 cap_word <= s2;
@@ -253,75 +264,10 @@ module matched_weight_unit_p #(
             dly_mac.act_ip <= cap_word.act_ip;
             dly_mac.trits <= cap_word.trits;
 
-            if (mac_in_valid)
-                mac_line_in <= dly_mac;
+            mac_line_in <= dly_mac;
 
             if (dly_mac.v && !dly_mac.req_err && trit_fatal(dly_mac.trits))
                 fatal_error <= 1'b1;
-
-            begin : rsp_skid
-                rsp_beat_t live_beat;
-                rsp_beat_t push_beat;
-                logic [1:0] cnt_next;
-
-                live_beat = '0;
-                if (mac_err_rsp) begin
-                    live_beat.tag = dly_mac.tag;
-                    live_beat.first = dly_mac.first;
-                    live_beat.last = dly_mac.last;
-                    live_beat.trits = dly_mac.trits;
-                    live_beat.error = 1'b1;
-                    live_beat.error_code = ERR_ADDR_ILLEGAL;
-                end else begin
-                    live_beat.tag = mac_line_in.tag;
-                    live_beat.first = mac_line_in.first;
-                    live_beat.last = mac_line_in.last;
-                    live_beat.trits = mac_line_in.trits;
-                    live_beat.error = 1'b0;
-                    live_beat.error_code = '0;
-                    live_beat.partial_ip = mac_partial_ip;
-                    live_beat.partial_op = mac_partial_op;
-                end
-
-                push_beat = push_from_pending ? pending_mac_beat : live_beat;
-
-                if (fifo_pop) begin
-                    rsp_hold <= fifo_mem[fifo_head];
-                    rsp_hold_valid <= 1'b1;
-                    fifo_head <= fifo_head ^ 1'b1;
-                end else if (rsp_hold_fire)
-                    rsp_hold_valid <= 1'b0;
-
-                if (fifo_push) begin
-                    fifo_mem[fifo_tail] <= push_beat;
-                    fifo_tail <= fifo_tail ^ 1'b1;
-                end
-
-                cnt_next = fifo_cnt;
-                if (fifo_pop)
-                    cnt_next = cnt_next - 2'd1;
-                if (fifo_push)
-                    cnt_next = cnt_next + 2'd1;
-                fifo_cnt <= cnt_next;
-
-                if (fifo_push && push_from_pending)
-                    pending_mac_valid <= 1'b0;
-
-                if (mac_beat) begin
-                    if (push_from_live && fifo_push)
-                        pending_mac_valid <= 1'b0;
-                    else if (push_from_live && !fifo_push) begin
-                        pending_mac_beat <= live_beat;
-                        pending_mac_valid <= 1'b1;
-                    end else if (!push_from_live && fifo_push && !push_from_pending)
-                        pending_mac_valid <= 1'b0;
-                    else if (!push_from_live && fifo_push && push_from_pending) begin
-                        pending_mac_beat <= live_beat;
-                        pending_mac_valid <= 1'b1;
-                    end
-                end else
-                    pending_mac_valid <= 1'b0;
-            end
         end
     end
 endmodule
