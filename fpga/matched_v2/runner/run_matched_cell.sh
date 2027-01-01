@@ -7,7 +7,11 @@ COORDINATOR_ROOT=${COORDINATOR_ROOT:-$ROOT}
 cd "$ROOT"
 
 PYTHON=${PYTHON:-python3}
+if [ -x "${COORDINATOR_ROOT:-$ROOT}/.venv/bin/python" ]; then
+  PYTHON="${COORDINATOR_ROOT:-$ROOT}/.venv/bin/python"
+fi
 export COORDINATOR_ROOT
+export PYTHON
 export PYTHONPATH="${COORDINATOR_ROOT}${PYTHONPATH:+:$PYTHONPATH}"
 coord() {
   ( cd "$COORDINATOR_ROOT" && "$PYTHON" "$@" )

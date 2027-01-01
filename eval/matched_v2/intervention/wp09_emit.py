@@ -56,7 +56,10 @@ def emit_init_s_p8_from_scheduled_stream(
     hex_path = out_dir / f"weight_words_P{p}.hex"
     write_hex_words(list(words), p, hex_path, store_bits=store_word_bits(p=p, family=family))
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
-    emit_word_hex_svh(out_dir, "weight_words.hex")
+    repo_root = ROOT.resolve()
+    if not out_dir.is_relative_to(repo_root):
+        raise SystemExit(f"out_dir must be inside repo_root {repo_root}, got {out_dir}")
+    emit_word_hex_svh(out_dir, hex_path, repo_root)
     gen_init_s = emit_init_s_read_sv(list(op_stream), p, layout.n_trits, depth_label="N_TRITS")
     (out_dir / f"weight_init_s_P{p}.sv").write_text(gen_init_s)
     top_sv = emit_ooc_top_sv(
@@ -74,6 +77,7 @@ def emit_init_s_p8_from_scheduled_stream(
         layout=layout,
         verilator_defs=verilator_defines(family),
         synth_defs=synth_defines(family),
+        repo_root=repo_root,
     )
     (out_dir / "synthesis_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     meta = {
@@ -113,7 +117,9 @@ def control_loaded_memory_sha256(*, family: str, p: int) -> str | None:
     stream = load_variant_scheduled_stream(ROOT, manifest, "original")
     if family != "init_s" or p != 8:
         return None
-    with tempfile.TemporaryDirectory() as td:
+    gen_parent = (ROOT / ".matched_v2_gen" / "_control_ref").resolve()
+    gen_parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=gen_parent) as td:
         meta = emit_init_s_p8_from_scheduled_stream(
             stream,
             Path(td),
