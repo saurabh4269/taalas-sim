@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Isolated single-cell run using WP02 synthesis_manifest.json + cell_meta.json.
+# Isolated single-cell run using WP02 synthesis_manifest.json + bound resolved_sources.
 set -euo pipefail
 
 ROOT=${WORKTREE_ROOT:?WORKTREE_ROOT required}
@@ -7,6 +7,7 @@ COORDINATOR_ROOT=${COORDINATOR_ROOT:-$ROOT}
 cd "$ROOT"
 
 PYTHON=${PYTHON:-python3}
+export PYTHONPATH="${COORDINATOR_ROOT}${PYTHONPATH:+:$PYTHONPATH}"
 CELL_ATTEMPT_DIR=${CELL_ATTEMPT_DIR:?CELL_ATTEMPT_DIR required}
 CELL_ATTEMPT_DIR=$(cd "$CELL_ATTEMPT_DIR" && pwd)
 SOURCE_GIT_SHA=${SOURCE_GIT_SHA:-}
@@ -19,7 +20,7 @@ S0_IMAGE_ID=${S0_IMAGE_ID:-T16}
 CLK_NS=${CLK_NS:-10}
 CANDIDATE_LABEL=${CANDIDATE_LABEL:-}
 
-GEN_DIR="$CELL_ATTEMPT_DIR/gen"
+GEN_DIR="$ROOT/.matched_v2_gen/${IMPLEMENTATION_ATTEMPT}"
 OUT="$CELL_ATTEMPT_DIR"
 mkdir -p "$GEN_DIR" "$OUT"
 RECEIPT_DIR="$OUT/receipt_publish"
@@ -71,15 +72,13 @@ HEAD_ARG=()
 if [ -n "$SOURCE_GIT_SHA" ]; then
   HEAD_ARG=(--source-commit "$SOURCE_GIT_SHA")
 fi
-(
-  cd "$COORDINATOR_ROOT"
-  "$PYTHON" -m fpga.matched_v2.generator.generate \
-    --image "$MATCHED_IMAGE" \
-    --p "$P" \
-    --family "$MATCHED_FAMILY" \
-    --out-dir "$GEN_DIR" \
-    "${HEAD_ARG[@]}"
-)
+
+"$PYTHON" -m fpga.matched_v2.generator.generate \
+  --image "$MATCHED_IMAGE" \
+  --p "$P" \
+  --family "$MATCHED_FAMILY" \
+  --out-dir "$GEN_DIR" \
+  "${HEAD_ARG[@]}"
 
 MANIFEST="$GEN_DIR/synthesis_manifest.json"
 META="$GEN_DIR/cell_meta.json"
@@ -94,12 +93,12 @@ if [ -n "$CANDIDATE_LABEL" ]; then
   printf '%s\n' "$CANDIDATE_LABEL" > "$OUT/candidate_label.txt"
 fi
 
-(
-  cd "$COORDINATOR_ROOT"
-  "$PYTHON" -m fpga.matched_v2.generator.write_synth_ys \
-    --manifest "$MANIFEST" \
-    --out "$OUT/synth.ys"
-)
+"$PYTHON" -c "from pathlib import Path; from fpga.matched_v2.runner.source_closure import assert_clean_tree; assert_clean_tree(Path('$ROOT'))"
+
+"$PYTHON" -m fpga.matched_v2.generator.write_synth_ys \
+  --manifest "$MANIFEST" \
+  --out "$OUT/synth.ys" \
+  --repo-root "$ROOT"
 
 if ! command -v yosys >/dev/null 2>&1; then
   echo "yosys missing" >&2
@@ -115,15 +114,14 @@ if [ "$YRC" -ne 0 ]; then
   exit "$YRC"
 fi
 
-# Legacy OOC datapath gate targets p_storage_* hierarchy; matched_v2 defers to WP05.
-SKIP_VERIFY=${MATCHED_SKIP_LEGACY_VERIFY:-1}
+"$PYTHON" -m fpga.matched_v2.runner.post_synth_gates \
+  --attempt-dir "$OUT" \
+  --family "$MATCHED_FAMILY" \
+  --cell-meta "$META" \
+  --out "$OUT/post_synth_gates.json" \
+  --fail-fast
+
 MACRO_TRITS=$("$PYTHON" -c "import json; print(json.load(open('$META'))['n_trits'])")
-if [ "$SKIP_VERIFY" = 0 ]; then
-  if ! "$PYTHON" fpga/p_storage/verify_ooc_datapath.py \
-    --style "$STYLE" --p "$P" --netlist "$OUT/netlist.json" --n-trits "$MACRO_TRITS"; then
-    exit 3
-  fi
-fi
 
 "$PYTHON" "$ROOT/fpga/box_queue/clock_manifest.py" \
   --template "$XDC_TEMPLATE" \
@@ -164,7 +162,6 @@ fi
 PARTITION=$("$PYTHON" -c "from eval.s0_matrix import resolve_partition; print(resolve_partition(image_id='${S0_IMAGE_ID}', p=int('${P}')))")
 export RECEIPT_FORCE_OVERWRITE=1
 receipt_dest=$("$PYTHON" -c "from fpga.p_storage.experiment_paths import receipt_path; from pathlib import Path; print(receipt_path(Path('$ROOT'), p=$P, style='$STYLE', seed=$IMPLEMENTATION_SEED, attempt='$IMPLEMENTATION_ATTEMPT'))")
-# Receipt lands in worktree-local RECEIPT_DIR (attempt dir).
 receipt_dest="$RECEIPT_DIR/$(basename "$receipt_dest")"
 
 "$PYTHON" "$ROOT/fpga/p_storage/write_receipt.py" \
@@ -181,6 +178,37 @@ receipt_dest="$RECEIPT_DIR/$(basename "$receipt_dest")"
   --synth-exit "$YRC" \
   --nextpnr-exit "$NPR" \
   "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
+
+GATES_JSON="$OUT/post_synth_gates.json"
+"$PYTHON" -m fpga.matched_v2.runner.source_closure \
+  --checkout-root "$ROOT" \
+  --gen-dir "$GEN_DIR" \
+  --manifest "$MANIFEST" \
+  --synth-ys "$OUT/synth.ys" \
+  --ooc-xdc "$OUT/ooc.xdc" \
+  --family "$MATCHED_FAMILY" \
+  --p "$P" \
+  --gates-json "$GATES_JSON" \
+  --chipdb "$CHIPDB" \
+  --out "$OUT/resolved_sources.json"
+
+"$PYTHON" -c "
+from pathlib import Path
+from fpga.matched_v2.runner.source_closure import attach_to_receipt
+attach_to_receipt(Path('$receipt_dest'), __import__('json').loads(Path('$OUT/resolved_sources.json').read_text()))
+"
+
+"$PYTHON" -c "
+from pathlib import Path
+from eval.matched_v2.prospective.source_closure import validate_bound_resolved_sources
+import json, sys
+doc = json.loads(Path('$receipt_dest').read_text())
+issues = validate_bound_resolved_sources(doc)
+if issues:
+    for i in issues:
+        print(i, file=sys.stderr)
+    sys.exit(4)
+"
 
 echo "$receipt_dest"
 exit "$NPR"

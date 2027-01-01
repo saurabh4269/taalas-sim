@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Build WP03 resolved_sources block (PR #144 validate_bound_resolved_sources)."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from fpga.p_storage.synthesis_manifest import file_record, git_worktree_status, sha256_file  # noqa: E402
+
+MATCHED_UNIT_REL = "fpga/matched_v2/rtl/matched_weight_unit.sv"
+EMIT_OOC_REL = "fpga/matched_v2/generator/emit_ooc.py"
+STORAGE_REL = "fpga/matched_v2/rtl/matched_weight_storage.sv"
+EMIT_CELL_REL = "fpga/matched_v2/generator/emit_cell.py"
+
+
+def _rel_under(path: Path, root: Path) -> str:
+    path = path.resolve()
+    root = root.resolve()
+    if not path.is_relative_to(root):
+        raise SystemExit(f"refusing path outside run checkout: {path} (root={root})")
+    return path.relative_to(root).as_posix()
+
+
+def _entry(path: Path, root: Path) -> dict[str, Any]:
+    rel = _rel_under(path, root)
+    row = file_record(path, root=root)
+    row["path"] = rel
+    row["rel_path"] = rel
+    row["abs_path"] = str(path.resolve())
+    return row
+
+
+def _parse_hex_from_svh(svh: Path) -> list[Path]:
+    if not svh.is_file():
+        return []
+    m = re.search(r'`define\s+MATCHED_V2_WORD_HEX\s+"([^"]+)"', svh.read_text())
+    if not m:
+        return []
+    return [Path(m.group(1))]
+
+
+def _logic_hex_files(gen_dir: Path, p: int) -> list[Path]:
+    out = [gen_dir / f"weight_words_P{p}.hex"]
+    for bi in range(8):
+        hp = gen_dir / f"weight_words_P{p}_logic_bank{bi}.hex"
+        if hp.is_file():
+            out.append(hp)
+    return out
+
+
+def collect_synthesis_files(
+    *,
+    checkout_root: Path,
+    gen_dir: Path,
+    manifest: dict[str, Any],
+    synth_ys: Path,
+    ooc_xdc: Path | None,
+    family: str,
+    p: int,
+) -> list[Path]:
+    checkout_root = checkout_root.resolve()
+    gen_dir = gen_dir.resolve()
+    paths: list[Path] = []
+
+    def add(pth: Path) -> None:
+        pth = pth.resolve()
+        if pth.is_file() and pth not in paths:
+            paths.append(pth)
+
+    for key in ("rtl", "generated"):
+        for raw in manifest.get(key) or []:
+            add(checkout_root / raw if not Path(raw).is_absolute() else Path(raw))
+    for raw in manifest.get("include_dirs") or []:
+        inc = checkout_root / raw if not Path(raw).is_absolute() else Path(raw)
+        if inc.is_dir():
+            for svh in inc.glob("*.svh"):
+                add(svh)
+
+    if family in ("bram", "lutram"):
+        add(gen_dir / "word_hex.svh")
+        add(gen_dir / f"weight_words_P{p}.hex")
+        for hp in _parse_hex_from_svh(gen_dir / "word_hex.svh"):
+            cand = hp if hp.is_absolute() else checkout_root / hp
+            add(cand)
+    if family == "logic":
+        for hp in _logic_hex_files(gen_dir, p):
+            add(hp)
+
+    add(checkout_root / MATCHED_UNIT_REL)
+    add(checkout_root / EMIT_OOC_REL)
+    add(checkout_root / STORAGE_REL)
+    add(checkout_root / EMIT_CELL_REL)
+    add(synth_ys.resolve())
+    template = checkout_root / "fpga" / "constraints" / "p_storage_ooc.xdc"
+    add(template)
+    if ooc_xdc and ooc_xdc.is_file():
+        add(ooc_xdc.resolve())
+
+    return paths
+
+
+def tool_digests(*, chipdb: str | None) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for name, exe in (("yosys", "yosys"), ("nextpnr_xilinx", "nextpnr-xilinx")):
+        block: dict[str, Any] = {"path": None, "sha256": None, "version": None}
+        found = shutil.which(exe)
+        if found:
+            block["path"] = found
+            block["sha256"] = sha256_file(Path(found))
+        try:
+            proc = subprocess.run(
+                [exe, "-V"] if exe == "yosys" else [exe, "--version"],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            text = (proc.stdout or proc.stderr or "").strip()
+            block["version"] = text.splitlines()[0] if text else None
+        except OSError:
+            pass
+        out[name] = block
+    chip: dict[str, Any] = {"path": chipdb, "sha256": None}
+    if chipdb and Path(chipdb).is_file():
+        chip["sha256"] = sha256_file(Path(chipdb))
+    out["chipdb"] = chip
+    return out
+
+
+def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_dir: Path) -> dict[str, Any]:
+    """Store repo-relative paths only (no foreign absolute paths)."""
+    checkout_root = checkout_root.resolve()
+    gen_rel = _rel_under(gen_dir, checkout_root)
+
+    def fix_list(items: list[str]) -> list[str]:
+        out: list[str] = []
+        for raw in items:
+            p = Path(raw)
+            if p.is_absolute():
+                out.append(_rel_under(p, checkout_root))
+            elif str(raw).startswith(gen_dir.name) or raw.startswith(".matched_v2"):
+                out.append(f"{gen_rel}/{Path(raw).name}" if "/" not in raw else raw)
+            else:
+                out.append(raw.replace("\\", "/"))
+        return out
+
+    doc = dict(manifest)
+    doc["rtl"] = fix_list(list(manifest.get("rtl") or []))
+    doc["generated"] = fix_list(list(manifest.get("generated") or []))
+    doc["include_dirs"] = [gen_rel]
+    return doc
+
+
+def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
+    git = git_worktree_status(checkout_root)
+    if git.get("git_dirty"):
+        dirty = git.get("git_dirty_paths") or []
+        raise SystemExit(
+            f"run checkout dirty ({len(dirty)} paths); refusing synthesis: " + "; ".join(dirty[:8])
+        )
+    return git
+
+
+def build_resolved_sources(
+    *,
+    checkout_root: Path,
+    gen_dir: Path,
+    manifest: dict[str, Any],
+    synth_ys: Path,
+    ooc_xdc: Path | None,
+    family: str,
+    p: int,
+    gates: dict[str, Any],
+    chipdb: str | None,
+) -> dict[str, Any]:
+    checkout_root = checkout_root.resolve()
+    git = assert_clean_tree(checkout_root)
+    files = collect_synthesis_files(
+        checkout_root=checkout_root,
+        gen_dir=gen_dir,
+        manifest=manifest,
+        synth_ys=synth_ys,
+        ooc_xdc=ooc_xdc,
+        family=family,
+        p=p,
+    )
+    entries = [_entry(p, checkout_root) for p in sorted(files, key=lambda x: str(x))]
+    return {
+        "run_checkout_root": str(checkout_root),
+        "clean_tree": True,
+        "git_dirty": False,
+        "git_head": git.get("git_head"),
+        "synthesis_defines": list(manifest.get("synthesis_defines") or []),
+        "files": entries,
+        "tools": tool_digests(chipdb=chipdb),
+        "gates": gates,
+    }
+
+
+def attach_to_receipt(receipt_path: Path, resolved: dict[str, Any]) -> None:
+    doc = json.loads(receipt_path.read_text())
+    doc["resolved_sources"] = resolved
+    inputs = dict(doc.get("inputs") or {})
+    inputs["resolved_sources"] = resolved
+    inputs["git_head"] = resolved.get("git_head")
+    inputs["git_dirty"] = False
+    doc["inputs"] = inputs
+    doc["git_sha"] = resolved.get("git_head") or doc.get("git_sha")
+    receipt_path.write_text(json.dumps(doc, indent=2) + "\n")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--checkout-root", type=Path, required=True)
+    ap.add_argument("--gen-dir", type=Path, required=True)
+    ap.add_argument("--manifest", type=Path, required=True)
+    ap.add_argument("--synth-ys", type=Path, required=True)
+    ap.add_argument("--ooc-xdc", type=Path, default=None)
+    ap.add_argument("--family", required=True)
+    ap.add_argument("--p", type=int, required=True)
+    ap.add_argument("--gates-json", type=Path, required=True)
+    ap.add_argument("--chipdb", default=None)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--rewrite-manifest", type=Path, default=None)
+    args = ap.parse_args()
+
+    manifest = json.loads(args.manifest.read_text())
+    manifest = rewrite_manifest_paths(manifest, args.checkout_root, args.gen_dir)
+    if args.rewrite_manifest:
+        args.rewrite_manifest.parent.mkdir(parents=True, exist_ok=True)
+        args.rewrite_manifest.write_text(json.dumps(manifest, indent=2) + "\n")
+
+    gates = json.loads(args.gates_json.read_text())
+    block = build_resolved_sources(
+        checkout_root=args.checkout_root,
+        gen_dir=args.gen_dir,
+        manifest=manifest,
+        synth_ys=args.synth_ys,
+        ooc_xdc=args.ooc_xdc,
+        family=args.family,
+        p=args.p,
+        gates=gates,
+        chipdb=args.chipdb,
+    )
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(block, indent=2) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

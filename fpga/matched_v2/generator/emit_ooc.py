@@ -18,8 +18,7 @@ def synth_defines(family: str) -> list[str]:
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
     if family == "bram":
         defs.append("-DMATCHED_V2_FORCE_BLOCK_RAM")
-    if family == "lutram":
-        defs.append("-DMATCHED_V2_LUTRAM_COMB_READ")
+    # matched treatment: LUTRAM uses one registered read (no comb-read path).
     return defs
 
 
@@ -41,9 +40,16 @@ def emit_ooc_top_sv(
     depth_words: int,
     addr_w: int,
     n_trits: int,
+    dynamic_rsp_ready: bool = False,
 ) -> str:
     style_ix = STYLE_INDEX[family]
-    mod = f"matched_v2_{family}_P{p}"
+    suffix = "_dynready" if dynamic_rsp_ready else ""
+    mod = f"matched_v2_{family}_P{p}{suffix}"
+    rsp_ready_assign = (
+        "  assign rsp_ready = req_ready & ~fatal_error;\n"
+        if dynamic_rsp_ready
+        else "  assign rsp_ready = 1'b1;\n"
+    )
     return f"""`default_nettype none
 // Matched v2 OOC probe: aligned packed-word index, full ADDR_W, dynamic A8 OP path.
 module {mod} (
@@ -56,12 +62,13 @@ module {mod} (
   localparam int N_TRITS = {n_trits};
   localparam int DEPTH_WORDS = {depth_words};
   localparam int ADDR_W = {addr_w};
+  localparam int TAG_W = 16;
   localparam int STYLE_IX = {style_ix};
 
   (* keep *) logic req_valid;
   (* keep *) wire  req_ready;
   (* keep *) logic [ADDR_W-1:0] req_addr;
-  (* keep *) logic [7:0] req_tag;
+  (* keep *) logic [TAG_W-1:0] req_tag;
   (* keep *) logic signed [7:0] req_act_op;
   (* keep *) logic signed [8*P-1:0] req_act_ip;
   (* keep *) logic req_first;
@@ -72,7 +79,7 @@ module {mod} (
   logic signed [32*P-1:0] rsp_partial_op;
   logic signed [31:0] rsp_partial_ip;
   logic [2*P-1:0] rsp_trits;
-  logic [7:0] rsp_tag;
+  logic [TAG_W-1:0] rsp_tag;
   logic rsp_first;
   logic rsp_last;
   logic rsp_error;
@@ -80,8 +87,7 @@ module {mod} (
   logic diagnostic_error;
   logic fatal_error;
 
-  assign rsp_ready = 1'b1;
-
+{rsp_ready_assign}
   // Dynamic address / activation walk: uses every ADDR_W bit and lane activations.
   always_ff @(posedge clk) begin
     if (!rst_n) begin
@@ -98,7 +104,7 @@ module {mod} (
         req_addr <= {{req_addr[ADDR_W-2:0], stim}};
         req_act_op <= {{req_act_op[6:0], stim}};
         req_act_ip <= {{req_act_ip[8*P-2:0], stim}};
-        req_tag <= {{req_tag[6:0], stim}};
+        req_tag <= {{req_tag[TAG_W-2:0], stim}};
       end
       req_first <= (req_addr == '0);
       req_last  <= (req_addr == DEPTH_WORDS - 1);
@@ -111,6 +117,7 @@ module {mod} (
     .DEPTH_WORDS(DEPTH_WORDS),
     .ADDR_W(ADDR_W),
     .ACT_W(8),
+    .TAG_W(TAG_W),
     .FAMILY(STYLE_IX)
   ) u_unit (
     .clk(clk),
