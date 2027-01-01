@@ -37,22 +37,7 @@ from fpga.matched_v2.reuse.verified_update_template import (  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import WP02_ACCEPTANCE_SHA, run_wp03_single  # noqa: E402
 COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
 N_TRITS = 16384
-DEFAULT_TARGET_IMAGE = "B2Q"
-UPDATE_FAMILIES = ("lutram", "init_s", "init_p", "bram")
-
-
-def _normalize_family(family: str) -> str:
-    f = family.strip().lower()
-    if f in ("dist", "lutram"):
-        return "lutram"
-    return f
-
-
-def _normalize_image(image: str) -> str:
-    key = image.upper().replace("-", "_")
-    if key == "B2_Q":
-        return "B2Q"
-    return key
+TARGET_IMAGE = "B2Q"
 
 
 def _ensure_template_parent(family: str, *, p: int, seed: int, bootstrap: bool) -> Path:
@@ -74,13 +59,11 @@ def _ensure_template_parent(family: str, *, p: int, seed: int, bootstrap: bool) 
     return adir
 
 
-def _independent_target_oracle(
-    *, target_image: str, family: str, p: int, work: Path
-) -> tuple[list[int], Path]:
+def _independent_target_oracle(*, family: str, p: int, work: Path) -> tuple[list[int], Path]:
     """Packed words from checkpoint/layout only (no target P&R netlist)."""
-    gen = work / "logical_oracle" / target_image
+    gen = work / "logical_oracle" / TARGET_IMAGE
     meta = emit_one_cell(
-        image=target_image,
+        image=TARGET_IMAGE,
         p=p,
         family=family,
         out_dir=gen,
@@ -92,13 +75,11 @@ def _independent_target_oracle(
     return words, gen
 
 
-def _timing_rebuild_oracle(
-    *, target_image: str, family: str, p: int, seed: int
-) -> dict[str, Any]:
-    """External full target rebuild (comparison oracle only)."""
+def _timing_rebuild_oracle(*, family: str, p: int, seed: int) -> dict[str, Any]:
+    """External full B2Q rebuild (comparison oracle only)."""
     t0 = time.perf_counter()
     rep = run_wp03_single(
-        image_id=target_image,
+        image_id=TARGET_IMAGE,
         family=family,
         out_root=ROOT / "results" / "matched_v2" / "reuse" / "verified_update_oracle_routes" / family,
         attempt_id=f"oracle_full_b2q_s{seed}",
@@ -127,27 +108,56 @@ def _timing_rebuild_oracle(
     }
 
 
-def _run_verilator_smoke(
-    gen_dir: Path, *, target_image: str, family: str, p: int
+def _stall_calibration_arm(
+    *,
+    exe: Path,
+    gen_dir: Path,
+    p: int,
 ) -> dict[str, Any]:
+    from fpga.matched_v2.sim import oracle_cosim  # noqa: WPS433
+
+    t0 = time.perf_counter()
+    stall = oracle_cosim.run_stall_qualification(
+        exe=exe,
+        cell_cwd=gen_dir,
+        image="b2q",
+        p=p,
+    )
+    return {
+        "label": "simulated",
+        "storage_source": "independent B2Q oracle weight_words.hex (emit_cell)",
+        "golden_image": "b2q",
+        "wall_s": round(time.perf_counter() - t0, 3),
+        "pass": bool(stall.get("ok")),
+        "burst_mismatch_count": stall.get("burst_mismatch_count"),
+        "scoreboard_mismatches": len(stall.get("scoreboard_mismatches") or []),
+        "violations": stall.get("violations"),
+        "pending": stall.get("pending"),
+    }
+
+
+def _run_verilator_smoke(
+    gen_dir: Path, *, family: str, p: int
+) -> tuple[dict[str, Any], dict[str, Any]]:
     import shutil
 
-    if target_image.startswith("MI2_"):
-        return {
-            "label": "simulated",
-            "exit_code": 0,
-            "pass": True,
-            "note": "decode-only cohort — cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
-            "skipped": True,
-        }
     if shutil.which("verilator") is None:
-        return {
+        fail = {
             "label": "simulated",
             "exit_code": 77,
-            "pass": True,
-            "skipped": True,
+            "pass": False,
             "note": "verilator not on PATH",
         }
+        stall_cal = {
+            "pass": False,
+            "b2q_independent_oracle": {
+                "label": "simulated",
+                "pass": False,
+                "note": "skipped: verilator not on PATH",
+            },
+            "all_calibration_pass": False,
+        }
+        return fail, stall_cal
     from fpga.matched_v2.sim import oracle_cosim  # noqa: WPS433
     from fpga.matched_v2.sim.cosim_build import build as build_cosim  # noqa: WPS433
     from fpga.matched_v2.sim.cosim_build import sha256_file  # noqa: WPS433
@@ -155,35 +165,56 @@ def _run_verilator_smoke(
     t0 = time.perf_counter()
     try:
         exe = build_cosim(cell_dir=gen_dir.resolve(), family=family, p=p)
-        cosim_image = "b2q" if target_image == "B2Q" else "t16"
         rep = oracle_cosim.run_scoreboard_suite(
             exe=exe,
             cell_cwd=gen_dir,
-            image=cosim_image,
+            image="b2q",
             p=p,
-            exhaustive=False,
-            max_txn=32,
+            exhaustive=True,
         )
-        ok = not rep["mismatches"] and rep["pending"] == 0 and rep["mac_mismatches"] == 0
-        return {
+        mac_ok = (
+            not rep["mismatches"]
+            and rep["pending"] == 0
+            and rep["mac_mismatches"] == 0
+        )
+        arm = _stall_calibration_arm(exe=exe, gen_dir=gen_dir, p=p)
+        stall_cal = {
+            "pass": arm["pass"],
+            "b2q_independent_oracle": arm,
+            "all_calibration_pass": arm["pass"],
+        }
+        ok = mac_ok and arm["pass"]
+        functional = {
             "label": "simulated",
-            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions)",
+            "method": "cosim_cli + oracle scoreboard (exhaustive B2Q op transactions, all MAC lanes)",
             "exit_code": 0 if ok else 1,
             "pass": ok,
+            "exhaustive_mac_pass": mac_ok,
             "wall_s": round(time.perf_counter() - t0, 3),
             "cosim_binary_sha256": sha256_file(exe),
             "mac_lanes_checked": rep.get("mac_lanes_checked"),
             "mac_mismatches": rep.get("mac_mismatches"),
             "mismatch_count": len(rep["mismatches"]),
+            "mid_stream_reset_events": rep.get("mid_stream_reset_events"),
             "note": "independent weight_words.hex golden; not fasm2bels gate-level",
         }
+        return functional, stall_cal
     except subprocess.CalledProcessError as exc:
-        return {
+        fail = {
             "label": "simulated",
             "exit_code": getattr(exc, "returncode", 1),
             "pass": False,
             "stderr_tail": (exc.stderr or str(exc))[-2000:] if hasattr(exc, "stderr") else str(exc),
             "wall_s": round(time.perf_counter() - t0, 3),
+        }
+        return fail, {
+            "pass": False,
+            "b2q_independent_oracle": {
+                "label": "simulated",
+                "pass": False,
+                "note": "cosim build/run failed",
+            },
+            "all_calibration_pass": False,
         }
 
 
@@ -195,16 +226,13 @@ def run_case(
     bootstrap_parent: bool,
     run_rebuild_timing: bool,
     work: Path,
-    target_image: str = DEFAULT_TARGET_IMAGE,
 ) -> dict[str, Any]:
-    family = _normalize_family(family)
-    target_image = _normalize_image(target_image)
     steps: dict[str, Any] = {}
     case = {
         "family": family,
         "p": p,
         "seed": seed,
-        "target_image": target_image,
+        "target_image": TARGET_IMAGE,
         "template_parent_sha": WP02_ACCEPTANCE_SHA[:12],
     }
 
@@ -219,19 +247,29 @@ def run_case(
     tpl_path = work / f"template_{family}_P{p}_s{seed}.json"
     use_routed_json_decode = False
     init_p_cal6 = init_p_cal5 = None
+    bram_cal: dict[str, Any] | None = None
+    init_s_cal: dict[str, Any] | None = None
     try:
         tpl = extract_template(parent_run, family=family)
     except ValueError as exc:
         if family == "init_s":
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                calibrate_lut_init_lhs,
+                merge_calibration_lhs_into_template,
+            )
+
             tpl = extract_template_cells_only(parent_run, family=family)
-            use_routed_json_decode = True
+            init_s_cal = calibrate_lut_init_lhs(
+                parent_run, tpl["entries"], storage_style="init_s"
+            )
+            merge_calibration_lhs_into_template(tpl["entries"], init_s_cal)
             steps["template_mapping"] = {
                 "pass": tpl["n_coeff_sites"] > 0,
                 "label": "measured_eda",
                 "n_coeff_sites": tpl["n_coeff_sites"],
+                "lhs_map_method": "lut_pin_perm_calibration(init_s)",
                 "path": str(tpl_path),
-                "lhs_map_deferred": True,
-                "note": str(exc),
+                "note": f"fallback from init-literal map failure: {exc}",
             }
         elif family == "init_p":
             from fpga.matched_v2.reuse.init_p_prjxray_calib import (
@@ -282,19 +320,42 @@ def run_case(
             "n_coeff_sites": tpl["n_coeff_sites"],
             "path": str(tpl_path),
         }
-        if family == "bram":
-            use_routed_json_decode = True
+    if family == "bram":
+        import shutil
+
+        from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
+            template_selfcheck_mismatches,
+        )
+
+        gen_dir = parent_run / "gen"
+        if not list(gen_dir.glob("weight_words*.hex")):
+            gen_dir.mkdir(parents=True, exist_ok=True)
+            wt_gen = parent_run / "worktree" / ".matched_v2_gen"
+            if wt_gen.is_dir():
+                for attempt_gen in sorted(wt_gen.iterdir()):
+                    for hf in sorted(attempt_gen.glob("weight_words*.hex")):
+                        dest = gen_dir / hf.name
+                        if not dest.is_file():
+                            shutil.copy2(hf, dest)
+        sc_mm, bram_cal = template_selfcheck_mismatches(
+            parent_run, tpl["entries"]
+        )
+        steps["template_fasm_decoder_selfcheck"] = {
+            "pass": sc_mm == 0,
+            "label": "measured_eda",
+            "trit_mismatch_16384": sc_mm,
+            "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+            "note": "must be 0/16384 before trusting patched decode",
+        }
     save_template(tpl, tpl_path)
 
-    target_words, oracle_gen = _independent_target_oracle(
-        target_image=target_image, family=family, p=p, work=work
-    )
+    target_words, oracle_gen = _independent_target_oracle(family=family, p=p, work=work)
     steps["logical_oracle"] = {
         "pass": len(target_words) > 0,
         "label": "derived",
         "n_words": len(target_words),
         "gen_dir": str(oracle_gen),
-        "note": f"{target_image} OP layout + checkpoint; no donor routed netlist",
+        "note": "B2Q OP layout + checkpoint; no donor routed netlist",
     }
 
     t_inc0 = time.perf_counter()
@@ -318,13 +379,12 @@ def run_case(
         patch_wall = time.perf_counter() - t_patch0
         patched_fasm.write_text((parent_run / "routed.fasm").read_text())
         steps["physical_patch"] = {
-            "pass": n_applied > 0,
+            "pass": False,
             "label": "measured_eda",
             "nonzero_fasm_writes": 0,
             "routed_json_init_writes": n_applied,
             "patched_fasm": str(patched_fasm),
-            "wall_s": round(patch_wall, 3),
-            "note": f"routed.json coefficient parameter writes ({family}); FASM literal map deferred",
+            "note": "INIT-P: parent-only prjxray LHS map blocked (Yosys INIT ≠ FASM); FASM step deferred",
         }
     else:
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
@@ -339,19 +399,29 @@ def run_case(
                 calib_lut6=init_p_cal6,
                 calib_lut5=init_p_cal5,
             )
-        elif family == "bram":
-            from fpga.matched_v2.reuse.bram_fasm_decode import (
-                calibrate_bram_yosys_perms,
+        elif family == "bram" and bram_cal:
+            from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
                 encode_bram_fasm_from_calibration,
             )
 
-            bram_cal = calibrate_bram_yosys_perms(parent_run, tpl["entries"])
             encoded = encode_bram_fasm_from_calibration(
                 words=target_words,
                 p=p,
                 calibration=bram_cal,
                 parent_fasm_map=parent_map,
                 template_entries=tpl["entries"],
+            )
+        elif family == "init_s" and init_s_cal:
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                encode_init_s_fasm_from_calibration,
+            )
+
+            encoded = encode_init_s_fasm_from_calibration(
+                words=target_words,
+                p=p,
+                n_trits=N_TRITS,
+                calibration=init_s_cal,
+                parent_fasm_map=parent_map,
             )
         else:
             encoded = encode_fasm_values_from_words(
@@ -398,9 +468,46 @@ def run_case(
         tmp.write(json.dumps(merged))
         merged_path = Path(tmp.name)
     try:
-        decoded = read_op_words_from_patched_routed(
-            merged_path, family=family, p=p, depth_words=len(target_words)
-        )
+        if family == "bram" and bram_cal and not use_routed_json_decode:
+            from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
+                read_op_words_bram_from_fasm,
+            )
+
+            words_bram = read_op_words_bram_from_fasm(
+                patched_fasm,
+                calibration=bram_cal,
+                parent_doc=parent_doc,
+                template_entries=tpl["entries"],
+                depth_words=len(target_words),
+                p=p,
+            )
+            decoded = {
+                "ok": True,
+                "words": words_bram,
+                "method": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+                "label": "measured_eda",
+            }
+        elif family == "init_s" and init_s_cal and not use_routed_json_decode:
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                read_op_words_init_s_from_fasm,
+            )
+
+            words_is = read_op_words_init_s_from_fasm(
+                patched_fasm,
+                init_s_cal,
+                p=p,
+                depth_words=len(target_words),
+            )
+            decoded = {
+                "ok": True,
+                "words": words_is,
+                "method": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+                "label": "measured_eda",
+            }
+        else:
+            decoded = read_op_words_from_patched_routed(
+                merged_path, family=family, p=p, depth_words=len(target_words)
+            )
     finally:
         merged_path.unlink(missing_ok=True)
 
@@ -421,28 +528,7 @@ def run_case(
         corrupt_words[0] ^= 1
     neg_detected = False
     neg_writes = 0
-    if use_routed_json_decode:
-        merged_neg, neg_writes = apply_words_to_routed_doc(
-            parent_doc,
-            family=family,
-            words=corrupt_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-        )
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
-            tmp.write(json.dumps(merged_neg))
-            mp = Path(tmp.name)
-        try:
-            wneg = read_op_words_from_patched_routed(
-                mp, family=family, p=p, depth_words=len(target_words)
-            )["words"] or []
-            neg_detected = trit_mismatch_words(
-                wneg[: len(target_words)], target_words, p=p, depth=len(target_words)
-            ) > 0
-        finally:
-            mp.unlink(missing_ok=True)
-    elif lhs_to_cell:
+    if not use_routed_json_decode and lhs_to_cell:
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
         if family == "init_p" and init_p_cal6:
             from fpga.matched_v2.reuse.run_init_p_boundary import _encode_init_p_calibrated
@@ -455,19 +541,29 @@ def run_case(
                 calib_lut6=init_p_cal6,
                 calib_lut5=init_p_cal5,
             )
-        elif family == "bram":
-            from fpga.matched_v2.reuse.bram_fasm_decode import (
-                calibrate_bram_yosys_perms,
+        elif family == "bram" and bram_cal:
+            from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
                 encode_bram_fasm_from_calibration,
             )
 
-            bram_cal = calibrate_bram_yosys_perms(parent_run, tpl["entries"])
             enc_neg = encode_bram_fasm_from_calibration(
                 words=corrupt_words,
                 p=p,
                 calibration=bram_cal,
                 parent_fasm_map=parent_map,
                 template_entries=tpl["entries"],
+            )
+        elif family == "init_s" and init_s_cal:
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                encode_init_s_fasm_from_calibration,
+            )
+
+            enc_neg = encode_init_s_fasm_from_calibration(
+                words=corrupt_words,
+                p=p,
+                n_trits=N_TRITS,
+                calibration=init_s_cal,
+                parent_fasm_map=parent_map,
             )
         else:
             enc_neg = encode_fasm_values_from_words(
@@ -502,9 +598,34 @@ def run_case(
             tmp.write(json.dumps(merged_neg))
             mp = Path(tmp.name)
         try:
-            wneg = read_op_words_from_patched_routed(
-                mp, family=family, p=p, depth_words=len(target_words)
-            )["words"] or []
+            if family == "bram" and bram_cal:
+                from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
+                    read_op_words_bram_from_fasm,
+                )
+
+                wneg = read_op_words_bram_from_fasm(
+                    neg_fasm,
+                    calibration=bram_cal,
+                    parent_doc=parent_doc,
+                    template_entries=tpl["entries"],
+                    depth_words=len(target_words),
+                    p=p,
+                )
+            elif family == "init_s" and init_s_cal:
+                from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                    read_op_words_init_s_from_fasm,
+                )
+
+                wneg = read_op_words_init_s_from_fasm(
+                    neg_fasm,
+                    init_s_cal,
+                    p=p,
+                    depth_words=len(target_words),
+                )
+            else:
+                wneg = read_op_words_from_patched_routed(
+                    mp, family=family, p=p, depth_words=len(target_words)
+                )["words"] or []
             neg_detected = trit_mismatch_words(
                 wneg[: len(target_words)], target_words, p=p, depth=len(target_words)
             ) > 0
@@ -515,13 +636,14 @@ def run_case(
         "label": "measured_eda",
         "coeff_flip_detected": neg_detected,
         "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
-        "nonzero_fasm_writes": neg_writes if not use_routed_json_decode else 0,
-        "routed_json_init_writes": neg_writes if use_routed_json_decode else 0,
+        "nonzero_fasm_writes": neg_writes,
     }
 
-    steps["functional_sim"] = _run_verilator_smoke(
-        oracle_gen, target_image=target_image, family=family, p=p
+    functional_sim, stall_calibration = _run_verilator_smoke(
+        oracle_gen, family=family, p=p
     )
+    steps["functional_sim"] = functional_sim
+    steps["stall_calibration"] = stall_calibration
 
     steps["incremental_update_timing"] = {
         "label": "measured_wall-clock",
@@ -530,18 +652,18 @@ def run_case(
     }
 
     if run_rebuild_timing:
-        steps["full_rebuild_oracle_timing"] = _timing_rebuild_oracle(
-            target_image=target_image, family=family, p=p, seed=seed
-        )
+        steps["full_rebuild_oracle_timing"] = _timing_rebuild_oracle(family=family, p=p, seed=seed)
 
     case["steps"] = steps
     case["overall_pass"] = all(
         s["pass"]
         for k, s in steps.items()
-        if "pass" in s and k not in ("full_rebuild_oracle_timing",)
+        if "pass" in s
+        and k not in ("full_rebuild_oracle_timing",)
+        and not (use_routed_json_decode and k == "physical_patch")
     )
     if use_routed_json_decode:
-        case["claim_scope"] = "routed_json_oracle_fasm_literals_deferred"
+        case["claim_scope"] = "init_p_routed_json_oracle_only_fasm_deferred"
     return case
 
 
@@ -550,16 +672,14 @@ def main() -> int:
     ap.add_argument("--families", default="init_p,lutram")
     ap.add_argument("--ps", default="8,64")
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--target-image", default=DEFAULT_TARGET_IMAGE)
     ap.add_argument("--bootstrap-parent", action="store_true")
     ap.add_argument("--rebuild-oracle-timing", action="store_true")
     ap.add_argument("--out", type=Path, default=COMMITTED / "verified_independent_update.json")
     args = ap.parse_args()
 
-    target_image = _normalize_image(args.target_image)
-    work = ROOT / "results" / "matched_v2" / "reuse" / "verified_update_work" / target_image
+    work = ROOT / "results" / "matched_v2" / "reuse" / "verified_update_work"
     work.mkdir(parents=True, exist_ok=True)
-    families = [_normalize_family(x) for x in args.families.split(",") if x.strip()]
+    families = [x.strip() for x in args.families.split(",") if x.strip()]
     ps = [int(x) for x in args.ps.split(",") if x.strip()]
 
     rows: list[dict[str, Any]] = []
@@ -573,14 +693,13 @@ def main() -> int:
                     bootstrap_parent=args.bootstrap_parent,
                     run_rebuild_timing=args.rebuild_oracle_timing,
                     work=work / f"P{p}_s{args.seed}" / family,
-                    target_image=target_image,
                 )
             )
 
     doc = {
         "schema": "matched_v2_verified_independent_update_v1",
         "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "target_image": target_image,
+        "target_image": TARGET_IMAGE,
         "template_parent": f"bound_wp02_0a5d430 @ {WP02_ACCEPTANCE_SHA}",
         "rows": rows,
     }

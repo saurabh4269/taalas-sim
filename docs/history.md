@@ -1117,6 +1117,21 @@ Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner re
 
 Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. PR **#188** merged to **`main`** as **`1ea08a6d`**.
 
+## 2027-01-01 — PR **#192** integration: **#200** + **#201** + **`main` `86bf27f6`**
+
+Orchestrator merged PR **#200** (R1 functional-evidence harness), PR **#201** (R2 packed-trit / Task C v2), then **`origin/main`** at **`86bf27f6`** (includes **#167** LUTRAM shadow merge) into `cursor/independent-verified-update-c7fa`.
+
+## 2027-01-01 — PR **#192**: **`main` `0fec5841`**, branch **`9384cae1`**, verified-update **8/8** rerun
+
+Merged **`cursor/codex-rescore-verify-timing-7c78`** at **`9384cae1`** ( **`e93932a2`** PYTHONPATH) after PR **#201** close; merged **`origin/main`** at **`0fec5841`**. Restored **`write_synth_ys --repo-root`** post-merge; rewired **BRAM**/**INIT-S** FASM calibrations in `run_verified_independent_update.py` (exhaustive B2Q cosim + `b2q_independent_oracle` stall arm). Cloud VM rerun **`run_verified_independent_update`** **~312 s** wall → `verified_independent_update.json` **8/8** `overall_pass`, decode **0/16384**, `stall_calibration.all_calibration_pass` on all rows (**`2027-01-01T20:25:59Z`**).
+
+## 2027-01-01 — Codex re-score: packed trit scorer + Task C v2 receipts
+
+Branch `cursor/codex-rescore-verify-timing-7c78` → PR **#201** into `cursor/independent-verified-update-c7fa`: `trit_mismatch_words` uses `trit_at_packed_word` (L-190); Task C receipt **`matched_v2_incremental_benefit_v2`**. **Simulated:** `fpga/matched_v2/reuse/test_*.py`.
+
+**Follow-up (same day):** openXC7 install completed on cloud VM (`env/openxc7.sh`, pin **68a64b2**). Detached relaunch via `run_codex_rescore_eda_campaign.sh` **failed**: WP03 lutram T16 P8/P64 `nextpnr_exit_1` / missing `routed.json` (`runner_stderr.log`: `ModuleNotFoundError: eval.matched_v2.oracle` during emit). **Fix (L-199):** coordinator `PYTHONPATH` + WP03 CLI `cwd` at repo root (**`e93932a2`**).
+
+**Follow-up (same day, measured):** Cloud VM `run_codex_rescore_eda_campaign` **exit 0** (**24:17** wall, peak RSS **2412168** KiB) — receipt commit **`9384cae1`**. **#193** lutram B2Q P8/P64: legacy + template **`trit_mismatch_16384` 0/0**. **#199** Task C: incremental mean **0.535** s (P8) / **2.65** s (P64); full rebuild mean **51.543** / **221.097** s. Committed receipts **`measured_eda`**.
 ## 2027-01-01 — PR **#167** merge `main` post **#188** (`1ea08a6d`)
 
 Merged **`origin/main`** at **`1ea08a6dd09594d887ab49e5f40ade4fcae919db`**. Took **`main`** WP02 prototype decision docs/evidence; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-144**.

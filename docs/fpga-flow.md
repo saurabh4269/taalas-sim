@@ -215,7 +215,7 @@ Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr
 
 ## Verified independent cross-stream update (matched_v2, 2027-01-01)
 
-Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Measured_eda:** BRAM **P8/P64** parent FASM self-check **0/16384** trits; independent B2Q patch+decode **0/16384**; incremental update **29.3** s (P8) / **20.1** s (P64) wall-clock (encode+patch+decode). P64 uses dual **`RAMB36`** **`READ_WIDTH_A=72`** decode/encode (**288** template coeff sites, L-185). Receipt: `results/matched_v2/reuse/committed/verified_independent_update_bram_init_s.json`.
+Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,init_p,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Simulated (2027-01-01):** exhaustive B2Q cosim (all MAC lanes) + `stall_calibration.b2q_independent_oracle` per row; **~312 s** wall on cloud VM for **8/8** families P8+P64. Decode **0/16384** trits; `functional_sim.exit_code=0` and `stall_calibration.all_calibration_pass=true` on all rows. Receipt: `results/matched_v2/reuse/committed/verified_independent_update.json` (**`2027-01-01T20:25:59Z`**). BRAM still uses FASM calibration self-check + `patched_fasm_direct` decode (L-185 dual **`RAMB36`** @ P64).
 
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 
