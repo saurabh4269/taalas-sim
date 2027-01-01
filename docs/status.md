@@ -8,7 +8,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-02 (PR **#178**: merge **`main`** **`7ab4cf76`** post **#150** 100T; Codex re-score 3 manuscript).**
+**Last updated: 2027-01-02 (PR **#178** @ **`916bf529`**: merge **`main`** **`7ab4cf76`**; ci.yml push filter **L-222**; awaiting green `t32-freeze-replay`+`test`).**
 **Last updated: 2027-01-02 (PR **#178**: Codex re-score 3 — INIT-P stall cal **fail/fail/pass**; incr.\ outer **0.572**/**2.872**\,s; v2 **48** routed + **2** synth-only; **L-218**).**
 **Last updated: 2027-01-01 (PR **#150** merge **`main`** incl. **#173** INIT-P + WP11 100T **H1 24/24** **H2 6/6**).**
 **Last updated: 2027-01-01 (100T B2Q **30/30** + T16 reference **30/30**; exploratory score in `device_replication/score/`).**

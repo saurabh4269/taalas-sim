@@ -234,3 +234,4 @@ Format: symptom, cause, fix. Add new items at the bottom.
 | L-219 | WP11 acceptance device matrix: bram/lutram failed in under 3 s with stale evidence | Worktree `ROOT` + wrong Yosys CWD | `COORDINATOR_ROOT`, Yosys `cd gen`; `run_matched_cell_device.sh` |
 | L-220 | Agent reported **30/30** `validate_bound_core_receipt` while orchestrator got **0/30** | Validator drift; XDC `external` abs_path | Same gate command; XDC in worktree; `--inputs-root worktree` |
 | L-221 | B2Q device `write_synth_ys.py: unrecognized --repo-root` | `python -m` from worktree shadowed coordinator modules | `coord -m …` for generator helpers |
+| L-222 | `ci` push runs failed in **0**\,s with **0** jobs; PR **#178** lacked `t32-freeze-replay`/`test` checks | `push` used both `branches` and `branches-ignore` (invalid) | Negated branch pattern in `ci.yml`; use `sys.executable` + `PYTHONPATH` in prospective v2 subprocess tests |
