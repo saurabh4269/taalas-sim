@@ -33,6 +33,7 @@
         "t16_p8_op_original_weight_words_P8.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_weight_words_P8.hex"
       },
       "loaded_memory_sha256": {
+        "init_s_P8": "ee6e03811ccd7fb9fc8a6922322f16f05e78a911e944c686f9589c7da77b1c82",
         "logic_P8": "887cc4babc86bee3d74e55e491febc8ebb71e6997f4d8fcce960ad0d85d6a0f9"
       }
     },
@@ -51,6 +52,9 @@
         "t16_p8_op_rearranged_synthetic.codes": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes",
         "t16_p8_op_rearranged_synthetic_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex",
         "t16_p8_op_rearranged_synthetic_weight_words_P8.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_weight_words_P8.hex"
+      },
+      "loaded_memory_sha256": {
+        "init_s_P8": "6ea955f2d2336edb43e760b27a34deffd42f175276a9dd32508d0ddc7352bac2"
       }
     }
   },
