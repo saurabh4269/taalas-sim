@@ -4,11 +4,11 @@ Source: [FCCM 2027 CFP](https://www.fccm.org/call-for-papers-2027/) — long pap
 
 | Metric | Count | Limit |
 |--------|------:|------:|
-| Total PDF pages | unverified | (references uncapped by CFP) |
-| Body pages (`\label{lastbodypage}`) | unverified | 8 |
-| Reference pages | unverified | — |
-| Body overflow | unverified | must be 0 for submission |
+| Total PDF pages | **11** | (references uncapped by CFP) |
+| Body pages (`\label{lastbodypage}`) | **10** | **8** |
+| Reference pages (heuristic from pdf p10) | **~2** | — |
+| Body overflow | **2** | must be 0 for submission |
 
-**Pending:** regenerate via `make track-c-pipeline && make -C paper/track_c anon && make lint-paper` (CI **track-c-anon** on PR **#178**).
+**Overflow:** body exceeds FCCM long-paper budget by **2** page(s). Trim or restructure body content; do not count bibliography toward the 8-page cap.
 
-**Last measured_ci (pre–ADR-125, commit `209058d`, populations table inlined):** anon PDF **11** total pages (`make -C paper/track_c anon` in GHA); body page count from `\label{lastbodypage}` not captured in that job log — historical **#124** checkout reported **9** body / **10** total before audit edits.
+**measured_ci:** GitHub Actions `paper / track-c-anon` on commit `23c450c` (populations table in body, evidence-audit § present). `make lint-paper` fails with `TRACK_C_ENFORCE_BODY_PAGES=1` as intended.

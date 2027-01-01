@@ -81,7 +81,10 @@ jobs:
   matrix-summary:
     name: matrix 20/20 digest report
     needs: replay-shard
-    if: always()
+    if: >-
+      always() &&
+      needs.replay-shard.result != 'cancelled' &&
+      needs.replay-shard.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
