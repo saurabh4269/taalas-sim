@@ -13,10 +13,11 @@ from fpga.matched_v2.generator.emit_ooc import (
     verilator_defines,
 )
 from fpga.matched_v2.generator.families import ALL_FAMILIES, STYLE_LOGIC
-from fpga.matched_v2.generator.images import load_image_codes
+from fpga.matched_v2.generator.images import load_image_codes, load_scheduled_codes_file
 from fpga.matched_v2.generator.manifest import build_manifest
 from fpga.matched_v2.generator.op_layout import (
     build_op_layout,
+    build_op_layout_from_op_stream,
     digest_scheduled_op_stream_canonical,
     digest_words_canonical,
 )
@@ -77,6 +78,8 @@ def emit_one_cell(
     family: str,
     out_dir: Path,
     source_commit: str,
+    scheduled_codes_file: Path | None = None,
+    intervention_variant: str | None = None,
 ) -> dict:
     if family not in ALL_FAMILIES:
         raise SystemExit(f"unknown family {family!r}")
@@ -84,7 +87,13 @@ def emit_one_cell(
         raise SystemExit("matched_v2 WP02 supports P in 8,16,32,64")
 
     image_id, codes, i_ext, j_ext = load_image_codes(image)
-    layout = build_op_layout(image_id, codes, i_extent=i_ext, j_extent=j_ext, p=p)
+    if scheduled_codes_file is not None:
+        op_stream = load_scheduled_codes_file(scheduled_codes_file)
+        layout = build_op_layout_from_op_stream(
+            image_id, op_stream, i_extent=i_ext, j_extent=j_ext, p=p
+        )
+    else:
+        layout = build_op_layout(image_id, codes, i_extent=i_ext, j_extent=j_ext, p=p)
     if layout.n_trits != MATCHED_N_TRITS:
         raise SystemExit(f"expected N={MATCHED_N_TRITS}, got {layout.n_trits}")
 
@@ -107,12 +116,16 @@ def emit_one_cell(
         "depth_words": layout.depth_words,
         "addr_w": layout.addr_w,
         "layout": "S0_OP",
-        "rowmajor_logical_digest": digest_trits(codes),
+        "rowmajor_logical_digest": None if scheduled_codes_file else digest_trits(codes),
         "op_stream_digest": digest_scheduled_op_stream_canonical(op_stream),
         "word_digest": digest_words_canonical(words, p),
         "source_commit": source_commit,
         "private_out_dir": str(out_dir),
     }
+    if scheduled_codes_file is not None:
+        meta["scheduled_codes_file"] = str(scheduled_codes_file.resolve())
+    if intervention_variant:
+        meta["intervention_variant"] = intervention_variant
 
     if family == STYLE_LOGIC:
         write_logic_bank_hex_files(words, p, out_dir)

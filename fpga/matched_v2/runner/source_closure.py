@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -83,11 +84,25 @@ def collect_synthesis_files(
         if pth.is_file() and pth not in paths:
             paths.append(pth)
 
+    coord = Path(os.environ.get("COORDINATOR_ROOT", checkout_root)).resolve()
+
+    def manifest_path(raw: str) -> Path:
+        p = Path(raw)
+        if not p.is_absolute():
+            return checkout_root / raw
+        p = p.resolve()
+        if p.is_relative_to(checkout_root):
+            return p
+        try:
+            return checkout_root / p.relative_to(coord)
+        except ValueError:
+            return p
+
     for key in ("rtl", "generated"):
         for raw in manifest.get(key) or []:
-            add(checkout_root / raw if not Path(raw).is_absolute() else Path(raw))
+            add(manifest_path(str(raw)))
     for raw in manifest.get("include_dirs") or []:
-        inc = checkout_root / raw if not Path(raw).is_absolute() else Path(raw)
+        inc = manifest_path(str(raw))
         if inc.is_dir():
             for svh in inc.glob("*.svh"):
                 add(svh)
@@ -146,6 +161,7 @@ def tool_digests(*, chipdb: str | None) -> dict[str, Any]:
 def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_dir: Path) -> dict[str, Any]:
     """Store repo-relative paths only (no foreign absolute paths)."""
     checkout_root = checkout_root.resolve()
+    coord = Path(os.environ.get("COORDINATOR_ROOT", checkout_root)).resolve()
     gen_rel = _rel_under(gen_dir, checkout_root)
 
     def fix_list(items: list[str]) -> list[str]:
@@ -153,7 +169,16 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
         for raw in items:
             p = Path(raw)
             if p.is_absolute():
-                out.append(_rel_under(p, checkout_root))
+                p = p.resolve()
+                if p.is_relative_to(checkout_root):
+                    out.append(p.relative_to(checkout_root).as_posix())
+                else:
+                    try:
+                        out.append(p.relative_to(coord).as_posix())
+                    except ValueError as exc:
+                        raise SystemExit(
+                            f"manifest path outside checkout and coordinator: {p}"
+                        ) from exc
             elif str(raw).startswith(gen_dir.name) or raw.startswith(".matched_v2"):
                 out.append(f"{gen_rel}/{Path(raw).name}" if "/" not in raw else raw)
             else:

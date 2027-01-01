@@ -1,0 +1,19 @@
+{
+  "package": "WP02",
+  "image": "PR16",
+  "p": 8,
+  "family": "init_s",
+  "n_trits": 16384,
+  "depth_words": 2048,
+  "addr_w": 11,
+  "layout": "S0_OP",
+  "rowmajor_logical_digest": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+  "op_stream_digest": "88441d59170bb61b3b86dd77ca7a119d370210ed3be33158fc31302e6b96e97d",
+  "word_digest": "a9fcb60877a52c8dfcb08946f7ba255e52a9c076d1c41baa1e79bb3d166a334e",
+  "source_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P8__seed29/bound_accepted::matched_v2_core::PR16_OP_init_s_P8::seed29/worktree/.matched_v2_gen/bound_accepted::matched_v2_core::PR16_OP_init_s_P8::seed29",
+  "init_p_leaves": 512,
+  "init_s_leaves": 512,
+  "manifest": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P8__seed29/bound_accepted::matched_v2_core::PR16_OP_init_s_P8::seed29/worktree/.matched_v2_gen/bound_accepted::matched_v2_core::PR16_OP_init_s_P8::seed29/synthesis_manifest.json",
+  "primitive_audit": "explicit LUT6 per plane (2 leaves per lane per 64-word group)"
+}

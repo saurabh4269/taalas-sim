@@ -99,3 +99,5 @@ Pre-push check (INIT-S only, all six PASS field validation):
 ## `matched_v2_accepted` (WP02 `0a5d430…`, full INIT-S scope)
 
 Same **26-cell** scope as shadow campaigns (18 core + 7 WP08 replication + 1 WP09 intervention). Published under `matched_v2_accepted/` subtrees; live summary at `results/matched_v2/core/init_s/matched_v2_accepted/campaign_summary.json` (routed fmax, attempt counts, failure archive paths). WP09 uses `results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes` via generator `--scheduled-codes-file`.
+
+**Bound scope (2027-01-01):** **20/20** cells in the PR16 + T16 P32 + WP08 + WP09 slice rerun with `run_bound_cell.sh` / `run_bound_accepted_cell.py`; each passes `validate_bound_core_receipt`. Prior unbound JSON under `provisional_unbound/`. WP03 kind env vars: `docs/matched_v2/wp03_bound_runner_kinds.md`. The six T16 P8/P64 seal receipts at flat `core/init_s/P{8,64}/s*/T16/` remain the WP02-bound canonical core for agent E.
