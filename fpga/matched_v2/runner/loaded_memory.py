@@ -1,13 +1,25 @@
 #!/usr/bin/env python3
-"""SHA256 over synthesized ROM / readmemh inputs actually loaded into the netlist."""
+"""Runner shim: synthesis-loaded memory fingerprint lives in generator.loaded_memory."""
 
 from __future__ import annotations
 
-import hashlib
 from pathlib import Path
+
+from fpga.matched_v2.generator.loaded_memory import fingerprint_loaded_memory
+
+__all__ = ["fingerprint_loaded_memory", "loaded_memory_sha256", "loaded_memory_paths"]
+
+
+def loaded_memory_sha256(*, family: str, gen_dir: Path, p: int) -> str | None:
+    fp = fingerprint_loaded_memory(gen_dir=gen_dir, family=family, p=p)
+    parts = fp.get("loaded_memory_parts") or []
+    if not parts:
+        return None
+    return str(fp["loaded_memory_sha256"])
 
 
 def loaded_memory_paths(*, family: str, gen_dir: Path, p: int) -> list[Path]:
+    """Best-effort paths for closure attachment (not used for digest)."""
     gen_dir = gen_dir.resolve()
     paths: list[Path] = []
     if family == "init_s":
@@ -26,19 +38,4 @@ def loaded_memory_paths(*, family: str, gen_dir: Path, p: int) -> list[Path]:
         wh = gen_dir / "weight_words.hex"
         if wh.is_file():
             paths.append(wh)
-    else:
-        raise SystemExit(f"unknown family for loaded memory digest: {family!r}")
     return [p for p in paths if p.is_file()]
-
-
-def loaded_memory_sha256(*, family: str, gen_dir: Path, p: int) -> str | None:
-    paths = loaded_memory_paths(family=family, gen_dir=gen_dir, p=p)
-    if not paths:
-        return None
-    h = hashlib.sha256()
-    for pth in sorted(paths, key=lambda x: x.name):
-        h.update(pth.name.encode("utf-8"))
-        h.update(b"\0")
-        h.update(pth.read_bytes())
-        h.update(b"\0")
-    return h.hexdigest()

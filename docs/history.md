@@ -983,9 +983,21 @@ Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*
 
 Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL **`5ac4cf6`** (**26/26** qualified including WP09 intervention; `TAG_W=16` OOC). WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** — carry-over **denied** (OOC top differs from acceptance `emit_ooc.py`); **6/6** T16 INIT-S core cells (P8/P64 × seeds 7/13/29) rerun and published flat at `results/matched_v2/core/init_s/.../T16/p_storage_P*_init_s_s*.json` with `inputs.git_head` pinned to acceptance. Validator: `validate_core_receipts.py --dry-run-finalize` → **6** canonical receipts (24/30 families pending). Docs: `docs/matched_v2/shadow_init_s.md`.
 
+## 2027-01-01 — WP09 bound proof published (PR **#181**)
+
+Cloud bound `run_bound_accepted_cell.py T16 8 7 matched_v2_intervention` qualified on attempt **a1** (~47 s wall, peak RSS ~2.2 GiB): `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (INIT-S campaign receipt body **`7f17ff42…`** retained on PR **#171**). Passes `validate_intervention_receipts.py` with loaded-memory gates and `runner_attestation` at generator **`5b477da`**.
+
+## 2027-01-01 — WP09 canonical loaded-memory gate (PR **#181**, **L-185**)
+
+Folded `generator/loaded_memory.py`: fingerprint INIT/readmemh payloads, regenerated-control compare in `post_synth_gates.py`, receipt `image_sha256` from `loaded_memory_sha256`. Manifest `loaded_memory_sha256` pins for init_s_P8 (`4ccb469c…` / `8a876510…`).
+
 ## 2027-01-01 — WP09 intervention loader + receipt gate (WP04/WP09, **L-185**)
 
-Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses WP04 `eval/matched_v2/intervention/manifest_io.load_variant_scheduled_stream()` (stream **`6e4f0c74b285…`**, packed **`e04a1c396bf4…`**) for `emit_init_*` and copies frozen `t16_p8_op_rearranged_synthetic_packed.hex`. Prior receipts archived under `intervention_runs/init_s/invalid_wp09_original_rom/`. **Proof receipt** passes `validate_intervention_receipts.py` and `eval/test_matched_v2_intervention.py`: `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (`word_hex.svh` **`62af2feed2f5…`** ≠ control **`22478b261783…`**; treatment `weight_init_s` **`7ad4dc92…`** vs control **`ddb2a79c…`**).
+Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses WP04 `eval/matched_v2/intervention/manifest_io.load_variant_scheduled_stream()` (stream **`6e4f0c74b285…`**, packed **`e04a1c396bf4…`**) for `emit_init_*` and copies frozen `t16_p8_op_rearranged_synthetic_packed.hex`. Prior receipts archived under `intervention_runs/init_s/invalid_wp09_original_rom/`. **Proof receipt** passes `validate_intervention_receipts.py` and `eval/test_matched_v2_intervention.py`: `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json`.
+
+## 2027-01-01 — PR **#181** retarget **`main`** after **#146** merge **`dfa4338`**
+
+Merged **`origin/main`** into `cursor/wp09-intervention-memory-gate-e3a2`; kept **`main`** runner/WP02/WP04 closures; retained WP09 loaded-memory generator, proof receipt, and `runner_attestation`.
 
 ## 2027-01-01 — Merge `origin/main` into PR **#170** (WP02 **#147**, WP04 **#145**)
 
@@ -994,3 +1006,7 @@ Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manife
 ## 2027-01-01 — PR **#171** merge `origin/main` (**`dfa4338`**, WP03 **#146**)
 
 Merged **`main`** into `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90`: keep WP03 prospective hold + bound resolved_sources from **#146**; LOGIC **29/29** and runner from **#170**; INIT-S bound campaign + intervention JSON **`7f17ff42…`** unchanged. **ADR-137**.
+
+## 2027-01-01 — PR **#171** merge `origin/main` (**`4491f50`**, WP09 **#181**)
+
+Merged **`main`** after **#181**: `post_synth_gates` / `loaded_memory` fingerprint from **`main`**; INIT-S **26/26** bound receipts and intervention JSON **`7f17ff42…`** unchanged (byte-identical). **ADR-137** amended.

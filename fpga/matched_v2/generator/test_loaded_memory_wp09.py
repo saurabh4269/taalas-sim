@@ -10,8 +10,6 @@ from fpga.matched_v2.generator.loaded_memory import fingerprint_loaded_memory
 
 
 def test_rearranged_synthetic_loaded_memory_differs_from_control_t16_p8_init_s() -> None:
-    codes = Path("results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes")
-    assert codes.is_file(), f"missing {codes}"
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         control_dir = root / "control"
@@ -29,7 +27,6 @@ def test_rearranged_synthetic_loaded_memory_differs_from_control_t16_p8_init_s()
             family="init_s",
             out_dir=treat_dir,
             source_commit="test",
-            scheduled_codes_file=codes.resolve(),
             intervention_variant="rearranged_synthetic",
         )
         c_fp = fingerprint_loaded_memory(gen_dir=control_dir, family="init_s", p=8)
