@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — `matched_v2_accepted` INIT-S batch started (PR **#171**)
+
+Cloud VM: detached **`matched_v2_accepted`** campaign at RTL **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (**26** cells: 18 core + 7 WP08 replication + WP09 intervention). Generator: `--scheduled-codes-file` for WP04 rearranged stream (`c841bf5`); `write_synth_ys` absolute `netlist.json`. Orchestration: `/tmp/shadow_run_matched_v2_accepted.py`, `/tmp/matched_v2_accepted_batch.sh`; summary `results/matched_v2/core/init_s/matched_v2_accepted/campaign_summary.json`. **unverified** until batch completes.
+
 ## 2027-01-01 — Canonical T16 publish dirs (agent E / validator #144)
 
 Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*/T16/`: **only** `p_storage_P{P}_{style}_s{seed}.json` at WP02 acceptance `0a5d430…` remains in `T16/`; acceptance run support → `wp02_accepted_support/T16/`; removed stray `*_shadow*` publish JSON from `T16/`. `validate_core_receipts.py` aligned with PR **#144** (`_shadow` filter + warning on shadow siblings).
