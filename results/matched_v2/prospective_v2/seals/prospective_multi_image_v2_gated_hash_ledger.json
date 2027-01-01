@@ -146,9 +146,33 @@
       "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
       "nextpnr_log_sha256": "4a5a895c75462754a0fda67cbea5d13078218fc3e34cbcc786a7c7335880a009",
       "recorded_at_utc": "2027-01-01T11:43:52Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "5e227f8e90fb7777da21c80406ce3fb1da44923d308e999e507c4ea401a02958",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "7a4baee3724cd3fe7a8888fd2cbf1785747deb16853b6136a174b69f2f3d6028",
+      "recorded_at_utc": "2027-01-01T12:35:06Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "e80690c2d55ac30d7a74035c032a9df05ffcc102d71a68d1fc893be4a4f1d6e7",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "8e8a67223c19c1e6da73112393b1733287f117f49a4f2bff855fedc355bdc4eb",
+      "recorded_at_utc": "2027-01-01T12:35:06Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "35dfa9da40a6c72eae8c7e516f494284a965c5ebd04c82fb53dbdef98e1bd9d2",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "5ba8dd6b6cc3468dcf16ff7b42312b2a55e3b3145c01f8bbbf36fb7d487ea27b",
+      "recorded_at_utc": "2027-01-01T12:35:06Z"
     }
   ],
-  "entry_count": 18,
+  "entry_count": 21,
   "corrections": [
     {
       "correction_id": "2027-01-01T12:30:00Z",
