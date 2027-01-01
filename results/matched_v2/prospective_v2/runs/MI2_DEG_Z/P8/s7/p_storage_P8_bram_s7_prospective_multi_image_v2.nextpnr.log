@@ -1,0 +1,3 @@
+prospective_multi_image_v2: MI2_DEG_Z BRAM yosys boundary (nextpnr skipped)
+Info: Using uarch 'xc7a200t' for device 'xc7a200tsbg484'
+nextpnr not run (yosys RAMB18/RAMB36 constant-fold boundary)

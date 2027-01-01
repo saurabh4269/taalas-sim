@@ -1,0 +1,38 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v2",
+  "cohort": "prospective_multi_image_v2",
+  "amendment_kind": "disclosure_only",
+  "amendment_id": "2027-01-01T14:00:00Z",
+  "created_at_utc": "2027-01-01T14:00:00Z",
+  "freeze_git_commit": "796ca554d2ffaa8022df394b7ee493ea68ff4b25",
+  "frozen_protocol_sha256": "d07f246b65f9e650595444beb65fd6bf5638b97d410737d1d494314fbe70050c",
+  "frozen_predictions_sha256": "8d3079422966a3121c53acf0c9e812ce9ebde769483ea50e091a0d6b364ff226",
+  "frozen_analysis_script_sha256": "5824116d33cb7b0881a1418edced3d0af050d2523feba83d38b22a4b8622468b",
+  "summary": "Withdraw re-route disclosure for three MI2_B3Q cells: shard 2 archive matches prior ledger hashes.",
+  "supersedes_amendment_ids": [
+    "2027-01-01T13:30:00Z"
+  ],
+  "supersedes_reroute_for_cell_keys": [
+    "MI2_B3Q/P64/s7/init_s",
+    "MI2_B3Q/P8/s7/dist",
+    "MI2_B3Q/P8/s7/init_s"
+  ],
+  "hash_verification": {
+    "archive_branch": "cursor/prospective-v2-receipt-archive",
+    "archive_commits": [
+      "fc483ae4",
+      "b525c358"
+    ],
+    "result": "receipt_sha256 and nextpnr_log_sha256 on archive equal prior_ledger_* in retract_orphan_ledger_row corrections"
+  },
+  "ledger_actions_appended": [
+    "restore_original_receipt",
+    "supersede_reroute_disclosure"
+  ],
+  "restoration_note": "restored: original receipt recovered from shard 2 VM, identical hash",
+  "routing_policy": "ledger_publish_gate skips cells with ledger rows even when local receipt path absent; no re-route",
+  "forbidden_by_policy": [
+    "remove retract_orphan_ledger_row or prior hash fields from corrections[]",
+    "re-run EDA for the three restored cell keys on routing shards"
+  ]
+}

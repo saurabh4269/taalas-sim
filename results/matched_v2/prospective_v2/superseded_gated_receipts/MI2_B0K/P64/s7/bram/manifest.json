@@ -1,0 +1,31 @@
+{
+  "cell_key": "MI2_B0K/P64/s7/bram",
+  "canonical_rule": "docs/matched_v2/prospective_v2_canonical_gated_receipt.md",
+  "canonical_receipt_sha256": "f80e94730c2a245afccc3d3d0ecb1ee71da6b029526fab9400f8dfabc64a7437",
+  "canonical_nextpnr_log_sha256": "42b1fbd9a97dedcb71ddf1d4fb65a72e7a93419cdb3ca2e85174d7547dc3fdd0",
+  "canonical_live_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+  "artifacts": [
+    {
+      "role": "prior_ledger_hash_only",
+      "receipt_sha256": "9811029db97dde1b921e276c3c215f026edac82bb319ad3d0e9451bc136731e9",
+      "nextpnr_log_sha256": "127581accdb5374e4dc7222950c895e083668319b98bd5122ec78e7d01ec523c",
+      "recorded_at_utc": "2027-01-01T11:43:58Z",
+      "git_commit": "3574737244b65d7ff407c8abbdd22f26a4e4add7",
+      "bytes_on_disk": false,
+      "note": "Captured before qualified run finished 2027-01-01T11:45:16Z"
+    },
+    {
+      "role": "bound_qualified_receipt_publish",
+      "path": "bound_receipt_9c5040833753566e4c0ee462d1a5ba44b93ead823d55254678f540898a42bf74.json",
+      "receipt_sha256": "9c5040833753566e4c0ee462d1a5ba44b93ead823d55254678f540898a42bf74",
+      "qualified_finished_at_utc": "2027-01-01T11:45:16Z"
+    },
+    {
+      "role": "stamped_canonical_archive_copy",
+      "path": "stamped_canonical_f80e94730c2a245afccc3d3d0ecb1ee71da6b029526fab9400f8dfabc64a7437.json",
+      "receipt_sha256": "f80e94730c2a245afccc3d3d0ecb1ee71da6b029526fab9400f8dfabc64a7437",
+      "nextpnr_log_path": "stamped_canonical_f80e94730c2a245afccc3d3d0ecb1ee71da6b029526fab9400f8dfabc64a7437.nextpnr.log",
+      "nextpnr_log_sha256": "42b1fbd9a97dedcb71ddf1d4fb65a72e7a93419cdb3ca2e85174d7547dc3fdd0"
+    }
+  ]
+}
