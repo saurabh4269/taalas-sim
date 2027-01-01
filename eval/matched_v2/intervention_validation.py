@@ -37,7 +37,13 @@ def _gates(doc: dict[str, Any]) -> dict[str, Any] | None:
 def is_intervention_receipt(doc: dict[str, Any], path: Path | None = None) -> bool:
     if path is not None:
         p = str(path).replace("\\", "/")
-        if "/intervention_runs/" in p or "rearranged_synthetic" in p:
+        if "/intervention_runs/" in p:
+            if path.name.startswith("p_storage_") or path.name in (
+                "terminal_receipt.json",
+                "shadow_receipt.json",
+            ):
+                return True
+        elif "rearranged_synthetic" in p and path.name.startswith("p_storage_"):
             return True
         if "__intervention" in p or "matched_v2_intervention" in p:
             return True

@@ -21,11 +21,24 @@ def iter_intervention_json(root: Path) -> list[Path]:
     base = root / "results/matched_v2/intervention_runs"
     if not base.is_dir():
         return []
-    skip_markers = ("/invalid_wp09_original_rom/", "/invalid_pre_fingerprint_v2/")
+    skip_markers = (
+        "/invalid_wp09_original_rom/",
+        "/invalid_pre_fingerprint_v2/",
+        "/single_slot_shadow/",
+        "/fix_candidate_shadow/",
+        "/init_s/rearranged_synthetic/terminal_receipt.json",
+    )
+    skip_names = {
+        "cell_meta.json",
+        "status_summary.json",
+        "wp02_synthesis_manifest.json",
+    }
     return sorted(
         p
         for p in base.rglob("*.json")
-        if p.is_file() and not any(m in p.as_posix() for m in skip_markers)
+        if p.is_file()
+        and p.name not in skip_names
+        and not any(m in p.as_posix() for m in skip_markers)
     )
 
 
