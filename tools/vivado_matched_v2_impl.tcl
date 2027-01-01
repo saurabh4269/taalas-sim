@@ -64,6 +64,25 @@ route_design
 catch {phys_opt_design}
 vivado_write_reports $report_dir
 
+if {[info exists env(MATCHED_V2_STALL_TIMING)] && $env(MATCHED_V2_STALL_TIMING) eq "1"} {
+  set stall_rpt [file join $report_dir stall_rsp_ready_to_req_ready.rpt]
+  set units [get_cells -hierarchical -quiet -filter {NAME =~ *u_unit*}]
+  if {[llength $units] > 0} {
+    set u [lindex $units 0]
+    set rfrom [get_pins -quiet ${u}/rsp_ready]
+    if {[llength $rfrom] == 0} {
+      set rfrom [get_pins -quiet -of_objects $u -filter {REF_PIN_NAME =~ *rsp_ready*}]
+    }
+    set rto [get_pins -quiet ${u}/req_ready]
+    if {[llength $rto] == 0} {
+      set rto [get_pins -quiet -of_objects $u -filter {REF_PIN_NAME =~ *req_ready*}]
+    }
+    if {[llength $rfrom] > 0 && [llength $rto] > 0} {
+      catch {report_timing -from $rfrom -to $rto -max_paths 8 -sort_by group -delay_type min_max -file $stall_rpt -nworst 8}
+    }
+  }
+}
+
 set meta_fp [open [file join $run_root run_meta.json] w]
 puts $meta_fp "{"
 puts $meta_fp "  \"synthesis_manifest\": \"$manifest\","

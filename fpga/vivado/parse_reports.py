@@ -106,6 +106,31 @@ def parse_timing_fmax_mhz(path: Path, *, default_period_ns: float = 10.0) -> dic
     }
 
 
+def parse_stall_rsp_ready_to_req_ready(path: Path) -> dict[str, Any]:
+    """Parse report_timing rsp_ready -> req_ready (combinational backpressure) on u_unit."""
+    if not path.is_file():
+        return {"present": False}
+    text = path.read_text(errors="replace")
+    delays: list[float] = []
+    slacks: list[float] = []
+    for m in re.finditer(r"Data Path Delay:\s*([\d.]+)\s*ns", text):
+        delays.append(float(m.group(1)))
+    for m in re.finditer(r"Slack \(MET\)\s*:\s*([\d.]+)\s*ns", text):
+        slacks.append(float(m.group(1)))
+    for m in re.finditer(r"Slack \(VIOLATED\)\s*:\s*(-?[\d.]+)\s*ns", text):
+        slacks.append(float(m.group(1)))
+    out: dict[str, Any] = {
+        "present": True,
+        "path": "rsp_ready_to_req_ready_combinational",
+        "report_file": path.name,
+        "data_path_delay_ns_max": max(delays) if delays else None,
+        "slack_ns_best": max(slacks) if slacks else None,
+        "paths_reported": len(delays) or None,
+        "label": "vivado_timed",
+    }
+    return out
+
+
 def primitive_counts_from_util(util: VivadoUtilization) -> dict[str, int]:
     out: dict[str, int] = {}
     if util.ramb36:

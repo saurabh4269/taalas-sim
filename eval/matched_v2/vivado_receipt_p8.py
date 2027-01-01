@@ -47,10 +47,16 @@ def main() -> None:
             util = run_dir / "reports" / "util.rpt"
             timing = run_dir / "reports" / "timing_summary.rpt"
             if util.is_file() and timing.is_file():
-                from fpga.vivado.parse_reports import parse_timing_fmax_mhz, parse_utilization
+                from fpga.vivado.parse_reports import (
+                    parse_stall_rsp_ready_to_req_ready,
+                    parse_timing_fmax_mhz,
+                    parse_utilization,
+                )
 
                 u = parse_utilization(util)
                 t = parse_timing_fmax_mhz(timing)
+                stall_p = run_dir / "reports" / "stall_rsp_ready_to_req_ready.rpt"
+                stall = parse_stall_rsp_ready_to_req_ready(stall_p)
                 vivado = {
                     "run_dir": str(run_dir.relative_to(ROOT)),
                     "slice_lutx": u.slice_luts,
@@ -64,6 +70,7 @@ def main() -> None:
                     "fmax_label": "vivado_timed",
                     "label": "measured_eda",
                     "measurement_kind": "vivado_postroute_sta",
+                    "stall_rsp_ready_to_req_ready": stall if stall.get("present") else None,
                 }
             else:
                 failures.append({"cell": cell_dir.name, "kind": "incomplete_reports"})
@@ -85,6 +92,7 @@ def main() -> None:
         "schema_version": "matched_v2_vivado_pre_acceptance_v1",
         "release_label": args.release_label,
         "wp02_generator_commit": args.wp02_commit,
+        "rtl_commit": args.wp02_commit,
         "evidence_label": "measured_eda",
         "measurement_kind": "vivado_postroute_sta",
         "timing_label": "vivado_timed",
