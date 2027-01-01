@@ -12,7 +12,9 @@ SEED=${SEED:-7}
 ATTEMPT_ID=${ATTEMPT_ID:-prospective_multi_image_v2_${IMAGE_ID}_P${P}_${FAMILY}_s${SEED}}
 OUT_ROOT=${OUT_ROOT:-results/matched_v2/prospective_v2/runs/_attempts}
 
-bash "$REPO_ROOT/fpga/cloud_nexys_toolchain_install.sh" >/dev/null 2>&1 || true
+if [ "${TAALAS_SKIP_CLOUD_TOOLCHAIN_INSTALL:-}" != 1 ]; then
+  bash "$REPO_ROOT/fpga/cloud_nexys_toolchain_install.sh" >/dev/null 2>&1 || true
+fi
 TAALAS_WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}
 export YOSYS_NIX=${YOSYS_NIX:-$TAALAS_WS/yosys-nix}
 export PATH="$REPO_ROOT/env/openxc7-bin:${YOSYS_NIX}/bin:${PATH:-}"
