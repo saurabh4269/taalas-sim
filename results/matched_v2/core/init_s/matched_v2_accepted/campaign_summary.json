@@ -5,26 +5,29 @@
   "cells": {
     "T16|P8|s7|matched_v2_core": {
       "status": "qualified",
+      "bound": true,
       "classification": null,
       "attempt_count": 1,
       "routed_fmax_mhz": 176.4,
-      "dest": "/agent/repos/taalas-sim/results/matched_v2/core/init_s/matched_v2_accepted/P8/s7/T16",
+      "dest": "results/matched_v2/core/init_s/matched_v2_accepted/P8/s7/T16",
       "failure_archive": null
     },
     "T16|P8|s13|matched_v2_core": {
       "status": "qualified",
+      "bound": true,
       "classification": null,
       "attempt_count": 1,
       "routed_fmax_mhz": 176.58,
-      "dest": "/agent/repos/taalas-sim/results/matched_v2/core/init_s/matched_v2_accepted/P8/s13/T16",
+      "dest": "results/matched_v2/core/init_s/matched_v2_accepted/P8/s13/T16",
       "failure_archive": null
     },
     "T16|P8|s29|matched_v2_core": {
       "status": "qualified",
+      "bound": true,
       "classification": null,
       "attempt_count": 1,
       "routed_fmax_mhz": 185.98,
-      "dest": "/agent/repos/taalas-sim/results/matched_v2/core/init_s/matched_v2_accepted/P8/s29/T16",
+      "dest": "results/matched_v2/core/init_s/matched_v2_accepted/P8/s29/T16",
       "failure_archive": null
     },
     "PR16|P8|s7|matched_v2_core": {
@@ -110,26 +113,29 @@
     },
     "T16|P64|s13|matched_v2_core": {
       "status": "qualified",
+      "bound": true,
       "classification": null,
       "attempt_count": 1,
       "routed_fmax_mhz": 156.45,
-      "dest": "/agent/repos/taalas-sim/results/matched_v2/core/init_s/matched_v2_accepted/P64/s13/T16",
+      "dest": "results/matched_v2/core/init_s/matched_v2_accepted/P64/s13/T16",
       "failure_archive": null
     },
     "T16|P64|s7|matched_v2_core": {
       "status": "qualified",
+      "bound": true,
       "classification": null,
       "attempt_count": 1,
       "routed_fmax_mhz": 153.42,
-      "dest": "/agent/repos/taalas-sim/results/matched_v2/core/init_s/matched_v2_accepted/P64/s7/T16",
+      "dest": "results/matched_v2/core/init_s/matched_v2_accepted/P64/s7/T16",
       "failure_archive": null
     },
     "T16|P64|s29|matched_v2_core": {
       "status": "qualified",
+      "bound": true,
       "classification": null,
       "attempt_count": 1,
       "routed_fmax_mhz": 154.06,
-      "dest": "/agent/repos/taalas-sim/results/matched_v2/core/init_s/matched_v2_accepted/P64/s29/T16",
+      "dest": "results/matched_v2/core/init_s/matched_v2_accepted/P64/s29/T16",
       "failure_archive": null
     },
     "PR16|P64|s7|matched_v2_core": {
@@ -232,8 +238,8 @@
       "failure_archive": null
     }
   },
-  "updated_at": "2027-01-01T04:29:47.257372+00:00",
+  "updated_at": "2027-01-01T04:32:12.714803+00:00",
   "qualified_count": 26,
   "cell_count": 26,
-  "bound_qualified_count": 20
+  "bound_qualified_count": 26
 }
