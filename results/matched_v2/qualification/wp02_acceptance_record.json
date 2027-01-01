@@ -44,7 +44,18 @@
         "title": "combinational_rsp_ready_req_ready_integration_loop",
         "in_acceptance_scope": "S0_3_5_with_independent_sink"
       }
-    ]
+    ],
+    "prototype_evaluated_alternative": {
+      "adr": "ADR-138",
+      "rtl_sha": "bfaa8c9fd979547c6488d31fec908bd5f2688f19",
+      "decision": "campaign_only_not_acceptance",
+      "measured_eda_nextpnr_timed_delta_vs_acceptance": {
+        "delta_lutx_mean": 22.5,
+        "delta_fmax_mhz_mean": -17.9,
+        "evidence": "results/matched_v2/prototype_decision/prototype_vs_frozen_delta.json"
+      },
+      "threat_to_validity": "Acceptance DUT remains 0a5d430; prototype fixes audit corners in sim only and was not re-sealed due to resource/timing cost."
+    }
   },
   "ext2_ooc_tagw_port": {
     "pr": 158,

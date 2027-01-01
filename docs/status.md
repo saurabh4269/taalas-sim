@@ -6,14 +6,13 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#150** / merge **`main`** `8a51516`: retain 100T B2Q + T16 + exploratory score **H1 24/24** **H2 6/6** for **`main`**).**
-**Last updated: 2027-01-01 (PR **#171** merge **`4491f50`**: WP09 **#181** + INIT-S bound **26/26**; intervention receipt **7f17ff42…** byte-identical).**
-**Last updated: 2027-01-01 (100T exploratory score vs T16 reference: **H1 24/24**, **H2 6/6** — `score/b2q_vs_t16_100t_exploratory.json`; T16 reference **30/30** in `t16_reference/`).**
-**Last updated: 2027-01-01 (B2Q device **30/30**: `b2q_memory_closure` + `loaded_memory_sha256`; `memory_closure_report.json`).**
-**Last updated: 2027-01-01 (WP11 bound device matrix **30/30** @ `0a5d430`, `device=xc7a100t-csg324-1`; invalid `966dcf4` archive).**
-**Last updated: 2027-01-01 (WP09 **#181** on **`main`**: `loaded_memory` fingerprint gates + `runner_attestation`; **L-185**–**L-187**; **ADR-137**).**
-**Last updated: 2027-01-01 (PR **#179**: Yosys `cwd=gen_dir` for WP02 `bram`/`lutram`; T16 P8 `init_s` **`routed_fmax_mhz` only** **142.78** MHz; **L-186**).**
-**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); **40/40** sim matrix; [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
+**Last updated: 2027-01-01 (PR **#150** merge **`main`** `1ea08a6` / **#188**: WP11 100T score **H1 24/24** **H2 6/6** ready for **`main`**).**
+**Last updated: 2027-01-01 (PR **#188** on **`main`**: ADR-138 keep acceptance **`0a5d430`**; prototype **`bfaa8c9`** campaign-only — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
+**Last updated: 2027-01-01 (100T B2Q **30/30** + T16 reference **30/30**; exploratory score byte-identical in `device_replication/score/`).**
+**Last updated: 2027-01-01 (WP11 bound device **30/30** @ `0a5d430`, `device=xc7a100t-csg324-1`).**
+**Last updated: 2027-01-01 (PR **#171** **`8a515164`**: INIT-S **26/26** bound; **ADR-139**).**
+**Last updated: 2027-01-01 (WP09 **#181**: `loaded_memory` gates; **ADR-137**).**
+**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`**; **40/40** sim matrix. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**

@@ -16,7 +16,8 @@ module matched_weight_unit_p #(
     parameter int ERR_W = 4,
     parameter int OUT_W = 32,
     parameter int FAMILY = 0, // 0 lutram 1 bram 2 init_p 3 init_s 4 logic
-    parameter logic [ERR_W-1:0] ERR_ADDR_ILLEGAL = 4'h1
+    parameter logic [ERR_W-1:0] ERR_ADDR_ILLEGAL = 4'h1,
+    parameter logic [ERR_W-1:0] ERR_STORED_FATAL = 4'h2
 ) (
     input  wire                         clk,
     input  wire                         rst_n,
@@ -91,15 +92,16 @@ module matched_weight_unit_p #(
     mac_meta_t dly_mac;
     mac_meta_t mac_line_in;
 
-    // Every pipeline stage, including the MAC, holds while the output is blocked.
-    wire advance = rst_n && !fatal_error && (!rsp_valid || rsp_ready);
-    assign req_ready = advance;
+    // Pipeline advances while the output slot can move; admission closes after fatal.
+    wire advance = rst_n && (!rsp_valid || rsp_ready);
+    assign req_ready = advance && !fatal_error;
 
-    wire [ADDR_W-1:0] store_addr = s1.v ? s1.word : '0;
-    wire store_advance = advance && s1.v;
-    // Generated ROMs clock their outputs unconditionally. Replay the address
-    // owning trit_pack_raw while s2 is frozen, including when s1 is a bubble.
-    wire [ADDR_W-1:0] rom_addr = advance ? store_addr : (s2.v ? s2.word : '0);
+    wire s1_read_ok = s1.v && !s1.req_err;
+    wire s2_replay_ok = s2.v && !s2.req_err;
+    wire [ADDR_W-1:0] store_addr = s1_read_ok ? s1.word : '0;
+    wire store_advance = advance && s1_read_ok;
+    // Generated ROMs clock unconditionally — replay only legal addresses; clamp illegal.
+    wire [ADDR_W-1:0] rom_addr = advance ? store_addr : (s2_replay_ok ? s2.word : '0);
 
     generate
         if (FAMILY == 1) begin : g_bram
@@ -144,9 +146,12 @@ module matched_weight_unit_p #(
     logic signed [OUT_W-1:0] mac_partial_ip;
     logic signed [OUT_W*P-1:0] mac_partial_op;
 
-    wire mac_in_valid = dly_mac.v && !dly_mac.req_err && !fatal_error;
-    // Illegal requests bypass arithmetic but take the same registered stage.
+    wire beat_stored_fatal = dly_mac.v && !dly_mac.req_err && trit_fatal(dly_mac.trits);
+    wire mac_in_valid = dly_mac.v && !dly_mac.req_err && !beat_stored_fatal && !fatal_error;
+    // Illegal requests bypass arithmetic; stored-code fatal becomes a tagged error beat.
     wire mac_err_rsp = mac_line_in.v && mac_line_in.req_err;
+    wire mac_fatal_rsp = beat_stored_fatal;
+    wire mac_rsp_push = mac_out_valid || mac_err_rsp || mac_fatal_rsp;
     ternary_mac_p #(
         .P(P), .ACT_W(ACT_W), .OUT_W(OUT_W), .SCHEDULE_IP(0)
     ) u_mac (
@@ -168,7 +173,7 @@ module matched_weight_unit_p #(
         if (!rst_n)
             rsp_valid <= 1'b0;
         else if (!rsp_valid || rsp_ready)
-            rsp_valid <= !fatal_error && (mac_out_valid || mac_err_rsp);
+            rsp_valid <= mac_rsp_push;
     end
 
     always_ff @(posedge clk) begin
@@ -178,18 +183,19 @@ module matched_weight_unit_p #(
             rsp_last <= 1'b0;
             rsp_error <= 1'b0;
             rsp_error_code <= '0;
-        end else if (advance && (mac_out_valid || mac_err_rsp)) begin
-            rsp_tag <= mac_line_in.tag;
-            rsp_first <= mac_line_in.first;
-            rsp_last <= mac_line_in.last;
-            rsp_error <= mac_err_rsp;
-            rsp_error_code <= mac_err_rsp ? ERR_ADDR_ILLEGAL : '0;
+        end else if (advance && mac_rsp_push) begin
+            rsp_tag <= beat_stored_fatal ? dly_mac.tag : mac_line_in.tag;
+            rsp_first <= beat_stored_fatal ? dly_mac.first : mac_line_in.first;
+            rsp_last <= beat_stored_fatal ? dly_mac.last : mac_line_in.last;
+            rsp_error <= mac_err_rsp || beat_stored_fatal;
+            rsp_error_code <= mac_err_rsp ? ERR_ADDR_ILLEGAL
+                : (beat_stored_fatal ? ERR_STORED_FATAL : '0);
         end
     end
 
     // Share the synchronous clear across all lanes for an illegal address.
     always_ff @(posedge clk) begin
-        if (!rst_n || (advance && mac_err_rsp)) begin
+        if (!rst_n || (advance && (mac_err_rsp || mac_fatal_rsp))) begin
             rsp_trits <= '0;
             rsp_partial_ip <= '0;
             rsp_partial_op <= '0;
@@ -222,7 +228,7 @@ module matched_weight_unit_p #(
             end
 
             s1 <= s0;
-            if (req_valid && req_ready) begin
+            if (req_valid && req_ready && !fatal_error) begin
                 s0.v <= 1'b1;
                 s0.word <= req_addr;
                 s0.tag <= req_tag;
@@ -247,7 +253,7 @@ module matched_weight_unit_p #(
 
             mac_line_in <= dly_mac;
 
-            if (dly_mac.v && !dly_mac.req_err && trit_fatal(dly_mac.trits))
+            if (beat_stored_fatal)
                 fatal_error <= 1'b1;
         end
     end
