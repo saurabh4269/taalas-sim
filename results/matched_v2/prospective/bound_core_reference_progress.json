@@ -3,10 +3,11 @@
   "cohort": "geometry_reuse_corrected_v1",
   "seal_held": true,
   "seal_hold_until": "30/30 bound T16 reference cells",
-  "updated_at_utc": "2027-01-01T03:45:00Z",
-  "bound_count": 6,
+  "updated_at_utc": "2027-01-01T03:48:00Z",
+  "bound_count": 12,
   "target_count": 30,
   "provisional_flats_superseded_for_logic": true,
+  "provisional_flats_superseded_for_init_p": true,
   "validator": {
     "script_ref": "eval/matched_v2/prospective/source_closure.py:validate_bound_core_receipt",
     "validated_by": "agent_e_orchestration",
@@ -50,9 +51,28 @@
     "init_p": {
       "storage_style": "init_p",
       "core_family": "init_p",
-      "status": "rerunning",
-      "bound": 0,
-      "expected": 6
+      "status": "bound_complete",
+      "bound": 6,
+      "expected": 6,
+      "delivery": {
+        "pr": 173,
+        "branch": "cursor/fccm-single-slot-shadow-init-p-3fc7",
+        "git_sha": "59e8083390a572328b07f6c3b40c2cd6a98e01da",
+        "validation_issues_per_receipt": 0
+      },
+      "packed_triplet_summary": {
+        "P8": {"slice_lutx": 2225, "slice_ffx": 1235, "ramb36_equiv": 0.0},
+        "P64": {"slice_lutx": 6706, "slice_ffx": 8058, "ramb36_equiv": 0.0},
+        "matches_provisional_flats": true
+      },
+      "receipt_paths": [
+        "results/matched_v2/core/init_p/P8/s7/T16/p_storage_P8_init_p_s7.json",
+        "results/matched_v2/core/init_p/P8/s13/T16/p_storage_P8_init_p_s13.json",
+        "results/matched_v2/core/init_p/P8/s29/T16/p_storage_P8_init_p_s29.json",
+        "results/matched_v2/core/init_p/P64/s7/T16/p_storage_P64_init_p_s7.json",
+        "results/matched_v2/core/init_p/P64/s13/T16/p_storage_P64_init_p_s13.json",
+        "results/matched_v2/core/init_p/P64/s29/T16/p_storage_P64_init_p_s29.json"
+      ]
     },
     "init_s": {
       "storage_style": "init_s",
