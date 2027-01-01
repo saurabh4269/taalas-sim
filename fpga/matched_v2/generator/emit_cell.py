@@ -16,6 +16,7 @@ from fpga.matched_v2.generator.emit_ooc import (
 )
 from fpga.matched_v2.generator.families import ALL_FAMILIES, STYLE_LOGIC
 from fpga.matched_v2.generator.images import load_image_codes, load_scheduled_codes_file
+from fpga.matched_v2.generator.loaded_memory import fingerprint_loaded_memory
 from fpga.matched_v2.generator.manifest import build_manifest
 from fpga.matched_v2.generator.op_layout import (
     build_op_layout,
@@ -24,7 +25,6 @@ from fpga.matched_v2.generator.op_layout import (
     digest_words_canonical,
 )
 
-from fpga.matched_v2.runner.loaded_memory import loaded_memory_sha256
 from fpga.p_storage.explicit_init import (
     emit_init_p_read_sv,
     emit_init_s_read_sv,
@@ -130,6 +130,7 @@ def emit_one_cell(
     source_commit: str,
     scheduled_codes_file: Path | None = None,
     intervention_variant: str | None = None,
+    image_codes_file: Path | None = None,
 ) -> dict:
     if family not in ALL_FAMILIES:
         raise SystemExit(f"unknown family {family!r}")
@@ -137,7 +138,7 @@ def emit_one_cell(
         raise SystemExit("matched_v2 WP02 supports P in 8,16,32,64")
 
     repo_root = _coordinator_root()
-    image_id, codes, i_ext, j_ext = load_image_codes(image)
+    image_id, codes, i_ext, j_ext = load_image_codes(image, codes_file=image_codes_file)
     intervention_rec: dict[str, Any] | None = None
     manifest_doc: dict[str, Any] | None = None
 
@@ -268,9 +269,11 @@ def emit_one_cell(
 
     meta["init_p_leaves"] = expected_init_p_leaves(p, layout.depth_words)
     meta["init_s_leaves"] = expected_init_s_leaves(p, layout.depth_words)
-    mem_sha = loaded_memory_sha256(family=family, gen_dir=out_dir, p=p)
-    if mem_sha:
-        meta["loaded_memory_sha256"] = mem_sha
+    loaded = fingerprint_loaded_memory(gen_dir=out_dir, family=family, p=p)
+    meta["loaded_memory_sha256"] = loaded["loaded_memory_sha256"]
+    meta["loaded_memory_parts"] = loaded["loaded_memory_parts"]
+    if image_codes_file is not None:
+        meta["image_codes_file"] = str(image_codes_file.resolve())
     meta["manifest"] = str(manifest_path)
     meta["primitive_audit"] = {
         "bram": "RAMB18E1/RAMB36E1 via (* ram_style = block *) aligned packed ROM",

@@ -15,7 +15,7 @@ coord() {
 CELL_ATTEMPT_DIR=${CELL_ATTEMPT_DIR:?CELL_ATTEMPT_DIR required}
 CELL_ATTEMPT_DIR=$(cd "$CELL_ATTEMPT_DIR" && pwd)
 SOURCE_GIT_SHA=${SOURCE_GIT_SHA:-}
-MATCHED_IMAGE=${MATCHED_IMAGE:?MATCHED_IMAGE required t16|pr16}
+MATCHED_IMAGE=${MATCHED_IMAGE:?MATCHED_IMAGE required t16|pr16|b2_q}
 MATCHED_FAMILY=${MATCHED_FAMILY:?MATCHED_FAMILY required}
 P=${P:?P required}
 IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-7}
@@ -83,6 +83,12 @@ fi
 if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
   GEN_EXTRA+=(--intervention-variant "$MATCHED_INTERVENTION_VARIANT")
 fi
+if [ -n "${MATCHED_IMAGE_CODES_FILE:-}" ]; then
+  GEN_EXTRA+=(--image-codes-file "$MATCHED_IMAGE_CODES_FILE")
+elif [ "$MATCHED_IMAGE" = "b2_q" ]; then
+  echo "MATCHED_IMAGE=b2_q requires MATCHED_IMAGE_CODES_FILE (private per-attempt; no fallback)" >&2
+  exit 2
+fi
 
 coord -m fpga.matched_v2.generator.generate \
   --image "$MATCHED_IMAGE" \
@@ -91,6 +97,17 @@ coord -m fpga.matched_v2.generator.generate \
   --out-dir "$GEN_DIR" \
   "${HEAD_ARG[@]}" \
   "${GEN_EXTRA[@]+"${GEN_EXTRA[@]}"}"
+
+CONTROL_GEN_DIR=""
+if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
+  CONTROL_GEN_DIR="$ROOT/.matched_v2_gen/${IMPLEMENTATION_ATTEMPT}__control"
+  coord -m fpga.matched_v2.generator.generate \
+    --image "$MATCHED_IMAGE" \
+    --p "$P" \
+    --family "$MATCHED_FAMILY" \
+    --out-dir "$CONTROL_GEN_DIR" \
+    "${HEAD_ARG[@]}"
+fi
 
 MANIFEST="$GEN_DIR/synthesis_manifest.json"
 META="$GEN_DIR/cell_meta.json"
@@ -152,9 +169,14 @@ if [ ! -f "$NETLIST_JSON" ]; then
 fi
 cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
+GATES_CONTROL_ARG=()
+if [ -n "$CONTROL_GEN_DIR" ]; then
+  GATES_CONTROL_ARG=(--control-gen-dir "$CONTROL_GEN_DIR")
+fi
 coord -m fpga.matched_v2.runner.post_synth_gates \
   --attempt-dir "$OUT" \
   --gen-dir "$GEN_DIR" \
+  "${GATES_CONTROL_ARG[@]+"${GATES_CONTROL_ARG[@]}"}" \
   --family "$MATCHED_FAMILY" \
   --p "$P" \
   --cell-meta "$META" \

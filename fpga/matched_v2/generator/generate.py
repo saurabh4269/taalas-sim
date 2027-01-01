@@ -30,7 +30,7 @@ def _git_head() -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="matched_v2 cell generator (WP02)")
-    ap.add_argument("--image", default="t16", help="t16 or pr16")
+    ap.add_argument("--image", default="t16", help="t16, pr16, or b2_q (requires --image-codes-file)")
     ap.add_argument("--p", type=int, required=True, choices=[8, 16, 32, 64])
     ap.add_argument("--family", required=True, choices=list(ALL_FAMILIES))
     ap.add_argument(
@@ -51,6 +51,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="WP09 intervention label (e.g. rearranged_synthetic)",
     )
+    ap.add_argument(
+        "--image-codes-file",
+        type=Path,
+        default=None,
+        help="Private coefficient stream for holdout image b2_q (.codes bytes 0..2)",
+    )
     args = ap.parse_args(argv)
 
     meta = emit_one_cell(
@@ -61,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         source_commit=args.source_commit or _git_head(),
         scheduled_codes_file=args.scheduled_codes_file,
         intervention_variant=args.intervention_variant,
+        image_codes_file=args.image_codes_file,
     )
     print(json.dumps(meta, indent=2))
     return 0

@@ -909,6 +909,10 @@ Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*
 
 Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL **`5ac4cf6`** (**26/26** qualified including WP09 intervention; `TAG_W=16` OOC). WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** — carry-over **denied** (OOC top differs from acceptance `emit_ooc.py`); **6/6** T16 INIT-S core cells (P8/P64 × seeds 7/13/29) rerun and published flat at `results/matched_v2/core/init_s/.../T16/p_storage_P*_init_s_s*.json` with `inputs.git_head` pinned to acceptance. Validator: `validate_core_receipts.py --dry-run-finalize` → **6** canonical receipts (24/30 families pending). Docs: `docs/matched_v2/shadow_init_s.md`.
 
+## 2027-01-01 — WP09 canonical loaded-memory gate (PR **#181**, **L-185**)
+
+Folded INIT-S `generator/loaded_memory.py` (fb3fe9d): fingerprint INIT/readmemh payloads, regenerated-control compare in `post_synth_gates.py`, receipt `image_sha256` from `loaded_memory_sha256` not T16 logical digest. Added holdout `b2_q` image path (`--image-codes-file`, no checkpoint fallback). Manifest `loaded_memory_sha256` updated for init_s_P8 (`4ccb469c…` / `8a876510…`).
+
 ## 2027-01-01 — WP09 intervention loader + receipt gate (WP04/WP09, **L-185**)
 
 Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses WP04 `eval/matched_v2/intervention/manifest_io.load_variant_scheduled_stream()` (stream **`6e4f0c74b285…`**, packed **`e04a1c396bf4…`**) for `emit_init_*` and copies frozen `t16_p8_op_rearranged_synthetic_packed.hex`. Prior receipts archived under `intervention_runs/init_s/invalid_wp09_original_rom/`. **Proof receipt** passes `validate_intervention_receipts.py` and `eval/test_matched_v2_intervention.py`: `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (`word_hex.svh` **`62af2feed2f5…`** ≠ control **`22478b261783…`**; treatment `weight_init_s` **`7ad4dc92…`** vs control **`ddb2a79c…`**).

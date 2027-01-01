@@ -32,7 +32,7 @@
         "t16_p8_op_original_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_packed.hex"
       },
       "loaded_memory_sha256": {
-        "init_s_P8": "ee6e03811ccd7fb9fc8a6922322f16f05e78a911e944c686f9589c7da77b1c82"
+        "init_s_P8": "4ccb469c8ca1c737861c144cfae10068bac505b5270724b83ca6b882a65127ec"
       }
     },
     "rearranged_synthetic": {
@@ -51,7 +51,7 @@
         "t16_p8_op_rearranged_synthetic_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex"
       },
       "loaded_memory_sha256": {
-        "init_s_P8": "6ea955f2d2336edb43e760b27a34deffd42f175276a9dd32508d0ddc7352bac2"
+        "init_s_P8": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022"
       }
     }
   },

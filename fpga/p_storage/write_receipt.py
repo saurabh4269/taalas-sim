@@ -181,7 +181,15 @@ def build_receipt(
 
     macro_n = int(macro_trits if macro_trits is not None else image_n_trits(image_id))
     cfg_id = s0_configuration_id(image_id=image_id, style=style, p=p)
+    cell_meta_path = out_dir / "cell_meta.json"
+    cell_meta: dict[str, Any] = {}
+    if cell_meta_path.is_file():
+        cell_meta = json.loads(cell_meta_path.read_text())
     logical_digest = image_logical_digest(image_id)
+    if cell_meta.get("loaded_memory_sha256"):
+        logical_digest = str(cell_meta["loaded_memory_sha256"])
+    elif cell_meta.get("word_digest"):
+        logical_digest = str(cell_meta["word_digest"])
     if attempt_id is None:
         attempt_id = f"{cfg_id}::seed{implementation_seed}::{uuid.uuid4().hex[:12]}"
 
@@ -231,6 +239,9 @@ def build_receipt(
         "image_id": image_id,
         "image_sha256": logical_digest,
         "logical_trits_sha256": logical_digest,
+        "loaded_memory_sha256": cell_meta.get("loaded_memory_sha256"),
+        "word_digest": cell_meta.get("word_digest"),
+        "op_stream_digest": cell_meta.get("op_stream_digest"),
         "attempt_id": attempt_id,
         "parent_attempt_id": None,
         "partition": partition,

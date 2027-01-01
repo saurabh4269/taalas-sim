@@ -32,7 +32,10 @@ STYLE_TO_FAMILY["logic_inferred"] = "logic"
 
 EMIT_IMAGE: dict[str, str] = {
     "T16": "t16",
+    "T16_OP": "t16",
     "PR16": "pr16",
+    "PR16_OP": "pr16",
+    "B2Q": "b2_q",
     "PILOT7": "pilot7",
     "T2": "t2",
     "T32": "t32",
@@ -58,6 +61,7 @@ class CellSpec:
     candidate_label: str | None = None
     scheduled_codes_file: Path | None = None
     intervention_variant: str | None = None
+    image_codes_file: Path | None = None
 
     @property
     def cell_id(self) -> str:
@@ -72,7 +76,10 @@ class CellSpec:
 
     @property
     def emit_image(self) -> str:
-        return EMIT_IMAGE[self.image_id.upper()]
+        key = self.image_id.upper()
+        if key.endswith("_OP"):
+            key = key[: -len("_OP")]
+        return EMIT_IMAGE[key]
 
     def to_dict(self) -> dict[str, Any]:
         return {

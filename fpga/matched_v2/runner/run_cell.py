@@ -113,6 +113,8 @@ def run_cell(
             base_env["MATCHED_SCHEDULED_CODES_FILE"] = str(cell.scheduled_codes_file.resolve())
         if cell.intervention_variant:
             base_env["MATCHED_INTERVENTION_VARIANT"] = cell.intervention_variant
+        if cell.image_codes_file:
+            base_env["MATCHED_IMAGE_CODES_FILE"] = str(cell.image_codes_file.resolve())
     else:
         base_env.update(
             {
