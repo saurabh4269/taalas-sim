@@ -216,10 +216,22 @@ def write_coefficient_artifacts(
         path.write_text("\n".join(lines) + "\n")
         paths[name] = str(path.relative_to(repo_root))
 
+    def _write_packed_hex_readmemh(name: str, coeffs: list[int]) -> None:
+        """Optional drop-in: same payload as WP02 write_hex_words (@0 header)."""
+        words = pack_words(coeffs, p)
+        width = 2 * p
+        hexw = max(1, (width + 3) // 4)
+        path = out_dir / name
+        lines = [f"{w & ((1 << width) - 1):0{hexw}X}" for w in words]
+        path.write_text("@0\n" + "\n".join(lines) + "\n")
+        paths[name] = str(path.relative_to(repo_root))
+
     _write_bytes("t16_p8_op_original.codes", original)
     _write_bytes("t16_p8_op_rearranged_synthetic.codes", rearranged)
     _write_packed_hex("t16_p8_op_original_packed.hex", original)
     _write_packed_hex("t16_p8_op_rearranged_synthetic_packed.hex", rearranged)
+    _write_packed_hex_readmemh("t16_p8_op_original_weight_words_P8.hex", original)
+    _write_packed_hex_readmemh("t16_p8_op_rearranged_synthetic_weight_words_P8.hex", rearranged)
     return paths
 
 
@@ -231,7 +243,7 @@ def build_manifest(
     git_base: str,
 ) -> dict:
     ckpt = CheckpointBundle.load(checkpoint_dir)
-    return {
+    body = {
         "series": "matched_v2",
         "intervention_id": INTERVENTION_ID,
         "label": "histogram_preserving_lane_sort_within_64_word_blocks",
@@ -287,6 +299,10 @@ def build_manifest(
             "note": "Five cells at implementation gate WP09; no EDA before preregistration commit.",
         },
     }
+    from eval.matched_v2.intervention.manifest_io import wp02_generator_binding
+
+    body["wp02_generator_binding"] = wp02_generator_binding(body)
+    return body
 
 
 def freeze_intervention_definition(
