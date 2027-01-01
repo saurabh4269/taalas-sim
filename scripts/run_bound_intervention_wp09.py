@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bound WP09 LOGIC intervention: rearranged op stream @ WP02 worktree + matched_cell."""
+"""Bound WP09 LOGIC intervention via WP04 manifest loader @ WP02 worktree + matched_cell."""
 from __future__ import annotations
 
 import json
@@ -24,19 +24,18 @@ from fpga.matched_v2.runner.evidence import (
 from fpga.matched_v2.runner.run_cell import RUN_MATCHED
 from fpga.matched_v2.runner.wp02_pin import WP02_ACCEPTANCE_SHA
 from fpga.matched_v2.runner.worktree import ensure_worktree
-sys.path.insert(0, str(ROOT / "scripts"))
-from bound_intervention_gen import CONTROL_OP_DIGEST, DEFAULT_CODES, emit_intervention_gen, load_op_stream
 
 OUT_ROOT = ROOT / "results/matched_v2/intervention_runs/logic"
 ATTEMPT_ID = os.environ.get("ATTEMPT_ID", "bound_intervention_s7")
 P = 8
 SEED = 7
+VARIANT = os.environ.get("MATCHED_INTERVENTION_VARIANT", "rearranged_synthetic")
+MANIFEST = ROOT / "results/matched_v2/intervention_definition/intervention_manifest.json"
 
 
 def main() -> int:
-    codes = Path(os.environ.get("INTERVENTION_CODES", str(DEFAULT_CODES)))
-    if not codes.is_file():
-        print(f"missing {codes}", file=sys.stderr)
+    if not MANIFEST.is_file():
+        print(f"missing {MANIFEST}", file=sys.stderr)
         return 2
 
     cell = CellSpec(
@@ -51,8 +50,6 @@ def main() -> int:
     attempt_dir = (OUT_ROOT / cell.cell_id.replace("::", "__") / ATTEMPT_ID).resolve()
     attempt_dir.mkdir(parents=True, exist_ok=True)
     worktree = ensure_worktree(ROOT, source_sha=WP02_ACCEPTANCE_SHA, dest=attempt_dir / "worktree")
-    gen_dir = worktree / f".matched_v2_gen/{ATTEMPT_ID}"
-    digests = emit_intervention_gen(gen_dir, load_op_stream(codes), checkout_root=worktree)
 
     evidence = build_evidence_skeleton(
         cell,
@@ -63,10 +60,8 @@ def main() -> int:
     )
     evidence["intervention"] = {
         "intervention_id": "histogram_preserving_regularity_v1",
-        "variant": "rearranged_synthetic",
-        "codes_path": str(codes),
-        "control_op_stream_digest": CONTROL_OP_DIGEST,
-        **digests,
+        "variant": VARIANT,
+        "manifest": str(MANIFEST.relative_to(ROOT)),
     }
     write_status_summary(attempt_dir, evidence)
 
@@ -83,7 +78,7 @@ def main() -> int:
             "SOURCE_GIT_SHA": WP02_ACCEPTANCE_SHA,
             "MATCHED_IMAGE": "t16",
             "MATCHED_FAMILY": "logic",
-            "MATCHED_SKIP_GENERATE": "1",
+            "MATCHED_INTERVENTION_VARIANT": VARIANT,
             "MATCHED_SKIP_LEGACY_VERIFY": "1",
             "PYTHONPATH": str(ROOT.resolve()),
         }
