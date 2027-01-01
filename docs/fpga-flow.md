@@ -286,3 +286,23 @@ Counts from hierarchical netlist JSON. The four component columns count local LU
 | gate | Icarus with Yosys Xilinx primitives and the mapped T16 P8 LOGIC unit driven directly. Over 5,000 cycles each, the single slot passed (2,227 drained, 12 flushed) and `1266d14` passed (2,295 drained, 16 flushed). The `8095c4c` control failed the latency check at index 7. Wall time as recorded by GNU time. | 1271.23 / 203312 |
 | short | Supplemental 500-cycle mapped check of `1266d14` passed, 200 drained and 8 flushed. | 22.02 / 119784 |
 | probe | Allowing the FIFO control's extra cycle exposed an all-zero mapped first beat instead of the expected nonzero tag and trits. Expected failure at index 8. | 1.78 / 187088 |
+
+## WP02 adversarial audit 2027-01-01
+
+Local detached `5ac4cf6`, stock RTL. [Audit report and counterexample traces](../../audit_rtl.md) and [private harnesses](../runs/rtl_audit/) are local workspace artifacts. GNU time logs under `/workspace/taalas-research/logs/auditrtl_<run>.{log,time,pid}`. Times cover each complete invocation. RSS is the maximum reported by GNU time. No implementation or timing run.
+
+| Run | Configuration and outcome | Wall s / peak KiB |
+|---|---|---:|
+| gen | Fresh T16 and PR16 cells, P8/16/32/64 × five families, 40 WP01 OP digest matches and 20 normalized source matches | 1.72 / 40212 |
+| samepath | Repeat both images at identical paths, all 20 source pairs equal outside INIT and hex payloads | 1.75 / 40816 |
+| build | Verilator 5.032, eight direct-unit models for the next row | 21.26 / 291096 |
+| sim | Simulated T16 P8 all families, PR16 P64 LOGIC, P3 depth 5 LUTRAM and P8 depth 1000 BRAM. One million randomized cycles each plus directed and drain. All accepted requests accounted for under observed cancellation behavior. Per-cell counts and seeds in the local report | 15.71 / 173588 |
+| corner | Icarus 12.0, both RAMs. P1 depth 1 boundary passes. P8 depth 2048 corrupt final word reproduces missing fatal response and recovery after reset | 0.10 / 7736 |
+| probe | Icarus P8 depth 1000 both RAMs. Out-of-range reads become unknown internally. Ordered, zero-data errors survive stalls | 0.04 / 7664 |
+| tails | Icarus both RAMs. P3 N=16384 and P8 N=16383 both fail S0 partial-word rejection | 0.12 / 8536 |
+| loop | Yosys 0.72+post, T16 P8 LOGIC with request valid depending on request ready. Zero combinational loops with independent sink, one with sink returning request valid | 0.37 / 45412 |
+| formal, formal2 | Setup failures, clocked check lowering then incomplete reference sign logic. See L-182 | 0.22 / 36976 and 2.24 / 52408 |
+| formal3 | Yosys SMTBMC and Z3 4.13.3, P3 depth 5 LUTRAM. Dedicated fatal notification assertion fails at step 9. Both stall covers reached. Corrected reference passes bounded depth 16 with fatal cancellation modeled | 427.11 / 76740 |
+| bounded | Same corrected SMT model, separate bounded depth 15 pass | 56.66 / 66060 |
+| replay | P3 depth 5 generated LOGIC, same reference. Replay-disabled control fails step 13. Stock unit passes bounded depth 14 | 41.49 / 62884 |
+| hold | Actual T16 P8 banked LOGIC. Bounded depth 20 passes ready, reset, valid retention and all-field hold. Consecutive stalls covered | 13.00 / 96332 |

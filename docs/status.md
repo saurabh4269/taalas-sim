@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01** — WP02 [local area candidate](fpga-flow.md#wp02-area-2027-01-01) on `1266d14`. Stress and exhaustive legal-word simulations pass. New routing and full qualification remain open.
+**Last updated: 2027-01-01** — WP02 [adversarial audit](fpga-flow.md#wp02-adversarial-audit-2027-01-01) of the single-slot candidate at `5ac4cf6`. Fatal notification and partial-word rejection remain open. Routing remains unverified for this revision.
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**
@@ -23,6 +23,7 @@
 | ID | Symptom | Status |
 |---|---|---|
 | **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: **datapath_pruned** vs routed on same nominal closure | **Closed (diagnosed)** — pre-L-95 inline case ROM inferred **RAMB36**; committed `t16_clean_v1` uses readmemh + `rom_style=logic` (**0** synth RAMB on all **5** LOGIC receipts). Repro: `fpga/p_storage/run_t16_logic_repro.sh`. See `results/logic_synth_diagnosis.json`, ADR-103 |
+| **WP02 audit** | Missing fatal response and partial-word acceptance | Open. See L-178–180 and [evidence](fpga-flow.md#wp02-adversarial-audit-2027-01-01). |
 | **WP02** | Wide response skid inflated LOGIC area and the old receipt tag width is suspect | Local single-slot fix synthesized and simulated. See [measurements](fpga-flow.md#wp02-area-2027-01-01), ADR-127 and L-169–177. |
 
 ## PILOT7 P=8 BRAM vs LUTRAM paired replication (ADR-104)
@@ -388,6 +389,8 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 - The exported main-chat transcript is at `/workspace/taalas-research/chat-transcript/` (outside the repo). Do not commit it.
 
 ## Next steps
+
+**WP02 audit** — Resolve fatal response ordering and tail handling, prevent invalid reads and check the integrated ready path. Retest with the independent checker from ADR-128.
 
 **WP02** — Verify the baseline RTL and tag width, check the combinational ready path in integration and reroute the single-slot candidate. Resolve L-171/172 and gate all families in continuous stress before full qualification. See [WP02](matched_v2/wp02.md).
 
