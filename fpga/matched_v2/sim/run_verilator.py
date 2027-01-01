@@ -12,10 +12,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from eval.matched_v2.qualification.wp02_worktree import resolve_rtl_dirs  # noqa: E402
+
 SIM = ROOT / "fpga" / "matched_v2" / "sim"
-RTL = ROOT / "fpga" / "matched_v2" / "rtl"
-SHARED = ROOT / "fpga" / "rtl"
 OBJ = ROOT / "runs" / "matched_v2_sim"
+WP02_MATRIX_SHA = os.environ.get("WP02_MATRIX_SHA", "HEAD")
 
 FAMILY_IX = {
     "lutram": 0,
@@ -56,6 +59,7 @@ def main() -> int:
     addr_w = int(meta["addr_w"])
     n_trits = int(meta["n_trits"])
 
+    rtl, shared = resolve_rtl_dirs(WP02_MATRIX_SHA)
     tag = f"P{args.p}_{args.family}" + ("_smoke" if args.smoke else "")
     mdir = OBJ / tag
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
@@ -69,17 +73,17 @@ def main() -> int:
                 f'`define MATCHED_V2_WORD_HEX "{hex_path.resolve()}"\n',
                 encoding="utf-8",
             )
-        inc_dirs.append(str(cell))
+        inc_dirs.append(f"-I{cell}")
     if args.smoke:
         defs.append("-DMATCHED_V2_UNIT_SMOKE")
     # Simulation uses behavioral lut6_trit_cell / lut6_bit_plane, not Xilinx LUT6_2 cells.
 
     sv_files = [
         SIM / "matched_unit_tb.sv",
-        RTL / "matched_weight_unit.sv",
-        RTL / "matched_weight_storage.sv",
-        SHARED / "lut6_trit_cell.sv",
-        SHARED / "ternary_mac_p.sv",
+        rtl / "matched_weight_unit.sv",
+        rtl / "matched_weight_storage.sv",
+        shared / "lut6_trit_cell.sv",
+        shared / "ternary_mac_p.sv",
     ]
     if args.family == "init_p":
         sv_files.append(cell / f"weight_init_p_P{args.p}.sv")
@@ -97,6 +101,7 @@ def main() -> int:
         "-Wno-fatal",
         "-Wno-WIDTHEXPAND",
         "-Wno-WIDTHTRUNC",
+        *inc_dirs,
         *defs,
         f"-GP={args.p}",
         f"-GFAMILY={FAMILY_IX[args.family]}",
@@ -110,7 +115,6 @@ def main() -> int:
         str(mdir),
         "--top-module",
         "matched_unit_tb",
-        *[f"-I{d}" for d in inc_dirs],
         *[str(p) for p in sv_files],
         str(SIM / "matched_unit_harness.cpp"),
     ]

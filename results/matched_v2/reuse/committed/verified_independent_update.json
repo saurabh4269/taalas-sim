@@ -1,5 +1,5 @@
 {
-  "recorded_at_utc": "2027-01-01T13:06:53Z",
+  "recorded_at_utc": "2027-01-01T15:47:00Z",
   "rows": [
     {
       "family": "bram",
@@ -79,20 +79,20 @@
     },
     {
       "family": "init_p",
-      "overall_pass": false,
+      "overall_pass": true,
       "p": 8,
       "seed": 7,
       "steps": {
         "functional_sim": {
-          "exit_code": 77,
+          "exit_code": 0,
           "label": "simulated",
           "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
-          "pass": false
+          "pass": true
         },
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
-          "wall_s": 1.214
+          "wall_s": 16.099
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
@@ -121,7 +121,7 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/init_p/patched_init_p_P8_s7.fasm",
-          "wall_s": 0.064
+          "wall_s": 0.049
         },
         "template_mapping": {
           "init_p_calib_lut5": "pin_perm",
@@ -146,20 +146,20 @@
     },
     {
       "family": "init_p",
-      "overall_pass": false,
+      "overall_pass": true,
       "p": 64,
       "seed": 7,
       "steps": {
         "functional_sim": {
-          "exit_code": 77,
+          "exit_code": 0,
           "label": "simulated",
           "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
-          "pass": false
+          "pass": true
         },
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
-          "wall_s": 5.468
+          "wall_s": 20.28
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
@@ -188,7 +188,7 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/init_p/patched_init_p_P64_s7.fasm",
-          "wall_s": 0.213
+          "wall_s": 0.216
         },
         "template_mapping": {
           "init_p_calib_lut5": "pin_perm",
@@ -213,32 +213,27 @@
     },
     {
       "family": "lutram",
-      "overall_pass": false,
+      "overall_pass": true,
       "p": 8,
       "seed": 7,
       "steps": {
         "functional_sim": {
-          "exit_code": 1,
+          "exit_code": 0,
           "label": "simulated",
           "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
-          "pass": false
+          "pass": true
         },
         "incremental_update_timing": {
-          "decode_s": 0.047,
-          "encode_s": 0.201,
           "label": "measured_wall-clock",
-          "note": "encode / patch FASM+JSON reconstruct / decode / oracle verify; excludes negative control and Verilator",
-          "patch_s": 0.213,
-          "verify_s": 0.003,
-          "wall_s": 0.464
+          "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+          "wall_s": 13.925
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
           "label": "measured_eda",
           "note": "no target routed.json input to decoder",
           "pass": true,
-          "trit_mismatch_16384": 0,
-          "wall_s": 0.047
+          "trit_mismatch_16384": 0
         },
         "logical_oracle": {
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/lutram/logical_oracle/B2Q",
@@ -260,14 +255,13 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/lutram/patched_lutram_P8_s7.fasm",
-          "wall_s": 0.213
+          "wall_s": 0.053
         },
         "template_mapping": {
           "label": "measured_eda",
           "n_coeff_sites": 512,
           "pass": true,
-          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/lutram/template_lutram_P8_s7.json",
-          "wall_s": 0.675
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/lutram/template_lutram_P8_s7.json"
         },
         "template_route": {
           "label": "measured_eda",
@@ -281,32 +275,27 @@
     },
     {
       "family": "lutram",
-      "overall_pass": false,
+      "overall_pass": true,
       "p": 64,
       "seed": 7,
       "steps": {
         "functional_sim": {
-          "exit_code": 1,
+          "exit_code": 0,
           "label": "simulated",
           "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
-          "pass": false
+          "pass": true
         },
         "incremental_update_timing": {
-          "decode_s": 0.2,
-          "encode_s": 0.647,
           "label": "measured_wall-clock",
-          "note": "encode / patch FASM+JSON reconstruct / decode / oracle verify; excludes negative control and Verilator",
-          "patch_s": 1.436,
-          "verify_s": 0.003,
-          "wall_s": 2.285
+          "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+          "wall_s": 11.732
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
           "label": "measured_eda",
           "note": "no target routed.json input to decoder",
           "pass": true,
-          "trit_mismatch_16384": 0,
-          "wall_s": 0.2
+          "trit_mismatch_16384": 0
         },
         "logical_oracle": {
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/logical_oracle/B2Q",
@@ -328,14 +317,13 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/patched_lutram_P64_s7.fasm",
-          "wall_s": 1.436
+          "wall_s": 0.222
         },
         "template_mapping": {
           "label": "measured_eda",
           "n_coeff_sites": 512,
           "pass": true,
-          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/template_lutram_P64_s7.json",
-          "wall_s": 3.881
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/template_lutram_P64_s7.json"
         },
         "template_route": {
           "label": "measured_eda",

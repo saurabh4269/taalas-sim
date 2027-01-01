@@ -29,6 +29,11 @@ from fpga.matched_v2.runner.evidence import (
     write_status_summary,
 )
 from fpga.matched_v2.runner.ledger import Ledger, LedgerState
+from fpga.matched_v2.runner.wp02_pin import (
+    PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256,
+    WP02_ACCEPTANCE_SHA,
+    WP02_PROTOTYPE_RTL_SHA,
+)
 from fpga.matched_v2.runner.worktree import ensure_worktree
 
 RUN_LEGACY = Path(__file__).resolve().parent / "run_legacy_cell.sh"
@@ -44,8 +49,21 @@ def run_cell(
     attempt_id: str | None = None,
     ledger_path: Path | None = None,
     skip_eda: bool = False,
+    prototype_rtl: bool = False,
 ) -> dict:
     attempt_id = attempt_id or f"{cell.attempt_label}::{uuid.uuid4().hex[:12]}"
+    if cell.closure == CLOSURE_MATCHED_V2:
+        if prototype_rtl:
+            if source_sha != WP02_PROTOTYPE_RTL_SHA:
+                raise ValueError(
+                    f"prototype matched_v2 requires --source-sha {WP02_PROTOTYPE_RTL_SHA}; "
+                    f"got {source_sha!r}"
+                )
+        elif source_sha != WP02_ACCEPTANCE_SHA:
+            raise ValueError(
+                f"matched_v2 runs require --source-sha {WP02_ACCEPTANCE_SHA} "
+                f"(WP02 acceptance tree); got {source_sha!r}"
+            )
     attempt_dir = (output_root / cell.cell_id.replace("::", "__") / attempt_id).resolve()
     attempt_dir.mkdir(parents=True, exist_ok=True)
 
@@ -82,14 +100,9 @@ def run_cell(
 
     script = RUN_MATCHED if cell.closure == CLOSURE_MATCHED_V2 else RUN_LEGACY
     env = os.environ.copy()
-    coordinator_root = (
-        Path(env["COORDINATOR_ROOT"]).resolve()
-        if env.get("COORDINATOR_ROOT")
-        else repo_root.resolve()
-    )
     base_env = {
         "WORKTREE_ROOT": str(worktree),
-        "COORDINATOR_ROOT": str(coordinator_root),
+        "COORDINATOR_ROOT": str(repo_root.resolve()),
         "CELL_ATTEMPT_DIR": str(attempt_dir),
         "S0_IMAGE_ID": cell.image_id,
         "IMPLEMENTATION_SEED": str(cell.implementation_seed),
@@ -107,9 +120,10 @@ def run_cell(
         )
         if cell.candidate_label:
             base_env["CANDIDATE_LABEL"] = cell.candidate_label
-        synth_profile = os.environ.get("MATCHED_SYNTH_PROFILE")
-        if synth_profile:
-            base_env["MATCHED_SYNTH_PROFILE"] = synth_profile
+        if prototype_rtl:
+            base_env["PROTOTYPE_RTL"] = "1"
+            base_env["WP02_PIN_SHA"] = WP02_PROTOTYPE_RTL_SHA
+            base_env["WP02_UNIT_SHA"] = PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256
     else:
         base_env.update(
             {
@@ -118,6 +132,7 @@ def run_cell(
             }
         )
     env.update(base_env)
+    env["PYTHONPATH"] = str(repo_root.resolve())
     # Forward toolchain PATH from coordinator (openXC7 is not in the worktree).
     for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM"):
         if var in os.environ:
@@ -150,8 +165,10 @@ def run_cell(
 
     receipt_path = None
     receipt_lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip().endswith(".json")]
-    if receipt_lines:
-        receipt_path = Path(receipt_lines[-1])
+    if receipt_lines and proc.returncode == 0:
+        candidate = Path(receipt_lines[-1])
+        if candidate.is_file() and (candidate.parent / "..").resolve():
+            receipt_path = candidate
 
     meta_path = attempt_dir / "cell_meta.json"
     if not meta_path.is_file():

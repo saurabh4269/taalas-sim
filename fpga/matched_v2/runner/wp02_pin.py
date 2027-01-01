@@ -11,6 +11,11 @@ from typing import Any
 from fpga.p_storage.synthesis_manifest import sha256_file
 
 WP02_ACCEPTANCE_SHA = "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+# Prototype audit fix side branch (fatal tag + legal-only RAM reads); generator unchanged.
+WP02_PROTOTYPE_RTL_SHA = "bfaa8c9fd979547c6488d31fec908bd5f2688f19"
+PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256 = (
+    "694e3a25f255cd38795cc79b15ee733be02591549045faddd6d9b580ec277cb2"
+)
 
 # fpga/matched_v2/{rtl,generator} blobs at WP02_ACCEPTANCE_SHA (git show | sha256).
 WP02_TREE_DIGESTS: dict[str, str] = {
@@ -94,6 +99,43 @@ def assert_wp02_rtl_generator_tree(checkout_root: Path) -> list[str]:
 
 def assert_wp02_rtl_generator_tree_or_exit(checkout_root: Path) -> None:
     issues = assert_wp02_rtl_generator_tree(checkout_root)
+    if issues:
+        for line in issues:
+            print(line, file=sys.stderr)
+        raise SystemExit(3)
+
+
+def assert_prototype_rtl_generator_tree(checkout_root: Path) -> list[str]:
+    """Prototype pin: only matched_weight_unit.sv differs from WP02 acceptance."""
+    checkout_root = checkout_root.resolve()
+    issues: list[str] = []
+    head = subprocess.run(
+        ["git", "-C", str(checkout_root), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    head_s = head.stdout.strip() if head.returncode == 0 else None
+    if head_s != WP02_PROTOTYPE_RTL_SHA:
+        issues.append(
+            f"worktree HEAD {head_s!r} != prototype_rtl_sha {WP02_PROTOTYPE_RTL_SHA}"
+        )
+    unit_rel = "fpga/matched_v2/rtl/matched_weight_unit.sv"
+    for rel, expected in sorted(WP02_TREE_DIGESTS.items()):
+        path = checkout_root / rel
+        if rel == unit_rel:
+            expected = PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256
+        if not path.is_file():
+            issues.append(f"missing {rel}")
+            continue
+        got = sha256_file(path)
+        if got != expected:
+            issues.append(f"{rel} sha256 expected {expected}, got {got}")
+    return issues
+
+
+def assert_prototype_rtl_generator_tree_or_exit(checkout_root: Path) -> None:
+    issues = assert_prototype_rtl_generator_tree(checkout_root)
     if issues:
         for line in issues:
             print(line, file=sys.stderr)

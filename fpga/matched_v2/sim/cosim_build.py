@@ -13,10 +13,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from eval.matched_v2.qualification.wp02_worktree import resolve_rtl_dirs  # noqa: E402
+
 SIM = ROOT / "fpga" / "matched_v2" / "sim"
-RTL = ROOT / "fpga" / "matched_v2" / "rtl"
-SHARED = ROOT / "fpga" / "rtl"
 OBJ = ROOT / "runs" / "matched_v2_cosim"
+WP02_MATRIX_SHA = os.environ.get("WP02_MATRIX_SHA", "HEAD")
 
 FAMILY_IX = {"lutram": 0, "bram": 1, "init_p": 2, "init_s": 3, "logic": 4}
 
@@ -32,6 +35,7 @@ def build(
     meta = json.loads((cell_dir / "cell_meta.json").read_text())
     depth_words = depth_words or int(meta["depth_words"])
     addr_w = addr_w or int(meta["addr_w"])
+    rtl, shared = resolve_rtl_dirs(WP02_MATRIX_SHA)
     tag = f"P{p}_{family}_aw{addr_w}_d{depth_words}"
     if family in ("bram", "lutram"):
         cid = hashlib.sha256(str(cell_dir.resolve()).encode()).hexdigest()[:12]
@@ -42,13 +46,13 @@ def build(
     inc_dirs: list[str] = []
     if family in ("bram", "lutram"):
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
-        inc_dirs.append(str(cell_dir.resolve()))
+        inc_dirs.append(f"-I{cell_dir.resolve()}")
     sv = [
         SIM / "matched_cosim_top.sv",
-        RTL / "matched_weight_unit.sv",
-        RTL / "matched_weight_storage.sv",
-        SHARED / "lut6_trit_cell.sv",
-        SHARED / "ternary_mac_p.sv",
+        rtl / "matched_weight_unit.sv",
+        rtl / "matched_weight_storage.sv",
+        shared / "lut6_trit_cell.sv",
+        shared / "ternary_mac_p.sv",
     ]
     if family == "init_p":
         sv.append(cell_dir / f"weight_init_p_P{p}.sv")
@@ -65,6 +69,7 @@ def build(
         "-Wno-fatal",
         "-Wno-WIDTHEXPAND",
         "-Wno-WIDTHTRUNC",
+        *inc_dirs,
         *defs,
         f"-GP={p}",
         f"-GFAMILY={FAMILY_IX[family]}",
