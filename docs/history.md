@@ -889,6 +889,14 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — Exploratory scorer + P64 LUTRAM s7 tsbg484 rerun (agent E)
+
+Amendment **`082200Z`** pins scorer that excludes **051500Z** `pre_amendment_target_cells` (P8 BRAM s7) from confirmatory H1/H2. **P64 LUTRAM s7** `nextpnr_exit_125` was wrong **fbg676** chipdb (**L-189**), not OOM; solo rerun routed on **tsbg484** → gated. Shard-0 sweep restarted `PARALLEL_JOBS=2` at **`d1941a0a`**.
+
+## 2027-01-01 — #186 import + shard-0 sweep regate (agent E)
+
+Pulled **#186** per-cell audits; `import_shard_b2q_receipts` → **11/30** gated. Republished **P8 bram s7** (shard 0); **12/30**. Shard-0 sweep restarted **`681306c6`** `SHARD_INDEX=0` `PARALLEL_JOBS=4`. **P64 lutram s7**: `nextpnr_exit_125` (retry in sweep).
+
 ## 2027-01-01 — Per-cell B2Q loaded-memory audit sidecars + shard #185 import (agent E)
 
 Legacy shared `b2q_loaded_memory_audit.json` per `P/seed` collided across families/shards (**L-188**). Publish/import/scorer now use `{receipt_stem}.loaded_memory_audit.json`; `import_shard_b2q_receipts.py` reports `cohort gated X/30`. Merged PR **#185** (shard 1). **Simulated:** `eval/test_matched_v2_audit_sidecar.py`.
