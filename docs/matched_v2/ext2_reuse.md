@@ -1,7 +1,7 @@
 # EXT2 — Actual implementation reuse (feasibility)
 
 **Package:** `cursor/fccm-matched-v2-ext2`  
-**Last updated:** 2026-12-31 (LUTRAM/BRAM post-route scoreboard + P64 core matrix driver)
+**Last updated:** 2026-01-01 (WP02 acceptance `0a5d430…` + carry-over verifier)
 
 ## Functional verification (reviewer protocol)
 
@@ -16,7 +16,9 @@ Per reuse trial we now report `comparison.reviewer_verification` in `feasibility
 | **FASM mechanism** | T16 vs PR16 at same seed: BEL/PIP Jaccard + **WP11 non-INIT feature-key** symdiff (`eval/matched_v2/topology/fasm_adjudication.py` via `fasm_mechanism.py`) | `measured_eda` |
 | **Patched timing** | INIT-patched `netlist.json` full re-place+route at parent `implementation_seed`; `patched_routed_fmax_mhz` from fresh `nextpnr.log` | `nextpnr_timed` |
 
-**P64 core matrix:** `fpga/matched_v2/reuse/run_p64_core_matrix.py` — families `bram,lutram,init_p,init_s` × seeds **7/13/29** × **P64** T16↔PR16; pin `WP03_SOURCE_SHA` (WP02 acceptance SHA when relayed). Dry-run now: `--dry-run` uses **`1266d14…`** (codex/wp02-init-rom-replay). JSONL: `results/matched_v2/reuse/p64_core_matrix.jsonl`. Labels: `measured_eda` / `nextpnr_timed` / `simulated`.
+**WP02 acceptance:** git **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (PR **#147**). Record: `results/matched_v2/qualification/wp02_acceptance_record.json`. **Carry-over:** `5ac4cf6` single-slot routes relabel **`matched_v2_accepted`** only when `wp02_carryover.py` shows byte-identical `synthesis_manifest` `generated[]` vs regeneration at **`0a5d430`**; else rerun at acceptance SHA.
+
+**P64 core matrix:** `fpga/matched_v2/reuse/run_p64_core_matrix.py` — families `bram,lutram,init_p,init_s` × seeds **7/13/29** × **P64** T16↔PR16; pin `WP03_SOURCE_SHA` (route RTL) + `WP02_ACCEPTANCE_SHA` for closure check. Dry-run: `--dry-run` uses **`1266d14…`**. In-flight **`single_slot_candidate`** @ **`5ac4cf6…`**. JSONL: `results/matched_v2/reuse/p64_core_matrix.jsonl`. Labels: `measured_eda` / `nextpnr_timed` / `simulated`.
 
 **Timing note:** Loading a finished `routed.json` with `--no-route` / `--report` crashes nextpnr (`std::out_of_range` on xc7a200tsbg484). Patched timing uses netlist INIT patch + reroute surrogate documented in `patched_timing.py`.
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import re
 import unittest
-
 from pathlib import Path
 
 from fpga.matched_v2.generator.emit_ooc import emit_ooc_top_sv
@@ -23,6 +22,18 @@ class EmitOocTagWTests(unittest.TestCase):
         m = re.search(r"parameter int TAG_W = (\d+)", RTL.read_text())
         self.assertIsNotNone(m)
         self.assertEqual(m.group(1), "16")
+
+    def test_dynready_keeps_tagw(self) -> None:
+        src = emit_ooc_top_sv(
+            family="logic",
+            p=8,
+            depth_words=2048,
+            addr_w=11,
+            n_trits=16384,
+            dynamic_rsp_ready=True,
+        )
+        self.assertIn("assign rsp_ready = req_ready & ~fatal_error", src)
+        self.assertIn(".TAG_W(TAG_W)", src)
 
 
 if __name__ == "__main__":

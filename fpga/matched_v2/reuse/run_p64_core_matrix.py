@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fpga.matched_v2.reuse.run_feasibility import compare_pair  # noqa: E402
+from fpga.matched_v2.reuse.wp02_carryover import WP02_ACCEPTANCE_SHA, compare_gen_closure  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import (  # noqa: E402
     DRY_RUN_WP02_SHA,
     SINGLE_SLOT_WP02_SHA,
@@ -49,6 +50,48 @@ def _matched_unit_bytes_sha256(source_sha: str) -> str | None:
     if proc.returncode != 0 or not proc.stdout:
         return None
     return hashlib.sha256(proc.stdout).hexdigest()
+
+
+def _carryover_block(
+    *,
+    parent_dir: Path,
+    donor_dir: Path,
+    family: str,
+    source_sha: str,
+) -> dict:
+    if source_sha[:12] != SINGLE_SLOT_WP02_SHA[:12]:
+        return {"applied": False, "reason": "source_sha not single_slot_candidate"}
+    parent_gen = parent_dir / "gen"
+    donor_gen = donor_dir / "gen"
+    parent_co = compare_gen_closure(
+        measured_gen_dir=parent_gen,
+        image="t16",
+        family=family,
+        p=P,
+        acceptance_sha=WP02_ACCEPTANCE_SHA,
+    )
+    donor_co = compare_gen_closure(
+        measured_gen_dir=donor_gen,
+        image="pr16",
+        family=family,
+        p=P,
+        acceptance_sha=WP02_ACCEPTANCE_SHA,
+    )
+    ok = parent_co.get("ok") and donor_co.get("ok")
+    out = {
+        "applied": True,
+        "acceptance_sha": WP02_ACCEPTANCE_SHA,
+        "parent": parent_co,
+        "donor": donor_co,
+        "carry_over_eligible": ok,
+    }
+    if ok:
+        out["qualification_label"] = "matched_v2_accepted"
+        out["rtl_commit"] = WP02_ACCEPTANCE_SHA
+        out["source_route_sha"] = source_sha
+    else:
+        out["rerun_required_at"] = WP02_ACCEPTANCE_SHA
+    return out
 
 
 def _load_qualified_summary(attempt_dir: Path) -> dict | None:
@@ -151,6 +194,15 @@ def _run_cell(
         )
         row["status"] = (row["comparison"] or {}).get("status")
         row["functional_ok"] = (row["comparison"] or {}).get("functional", {}).get("functional_ok")
+        row["wp02_acceptance_sha"] = WP02_ACCEPTANCE_SHA
+        row["carry_over"] = _carryover_block(
+            parent_dir=src,
+            donor_dir=don,
+            family=family,
+            source_sha=source_sha,
+        )
+        if row["carry_over"].get("carry_over_eligible"):
+            row["qualification_label"] = "matched_v2_accepted"
     else:
         row["status"] = "route_incomplete"
     return row
@@ -196,14 +248,10 @@ def main() -> None:
         and not os.environ.get("WP03_SOURCE_SHA")
     ):
         source_sha = SINGLE_SLOT_WP02_SHA
-        families = [f.strip() for f in args.families.split(",") if f.strip()]
-        seeds = [7]
-        print(json.dumps({"mode": "dry_run", "source_sha": source_sha, "families": families}, indent=2))
-    else:
-        families = [f.strip() for f in args.families.split(",") if f.strip()]
-        seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
-        if not args.source_sha and os.environ.get("WP03_SOURCE_SHA"):
-            source_sha = active_wp03_sha()
+    families = [f.strip() for f in args.families.split(",") if f.strip()]
+    seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
+    if not args.source_sha and os.environ.get("WP03_SOURCE_SHA") and not args.dry_run:
+        source_sha = active_wp03_sha()
 
     print(
         json.dumps(

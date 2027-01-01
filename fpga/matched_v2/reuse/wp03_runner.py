@@ -22,6 +22,10 @@ SINGLE_SLOT_WP02_SHA = os.environ.get(
     "WP02_SINGLE_SLOT_SHA",
     "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
 )  # codex/wp02-single-slot @ 5ac4cf6
+WP02_ACCEPTANCE_SHA = os.environ.get(
+    "WP02_ACCEPTANCE_SHA",
+    "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+)  # cursor/fccm-matched-v2-wp02 @ 0a5d430 (PR #147)
 
 
 def active_wp03_sha() -> str:

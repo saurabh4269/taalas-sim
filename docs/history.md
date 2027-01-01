@@ -905,7 +905,11 @@ Branch `cursor/post-route-scoreboard-p64-c7fa` off EXT2 (PR **#158**): **LUTRAM*
 
 **Simulated** P8 patched-hardware scoreboard all four families **pass** (`run_wp03_p8_scoreboard.py`, T16→PR16 @ seed **7**); reviewer requires `scoreboard.ok` (no `simulate_blocked` waiver). RTL fingerprint `matched_weight_unit.sv` @ **`1266d14…`**: **`9797ed8f7c40ef6874540e296a330114cc01c106f8fbc2ee9f05c54f10707547`**. **Measured_eda** full P64 4×3 matrix **`fix_candidate`** @ **`1266d14…`** launched on cloud (resume dry-run parents).
 
-**2026-12-31 / 2026-01-01** — WP02 single-slot supersede **`5ac4cf6`** (`codex/wp02-single-slot`): stopped **`fix_candidate`** matrix at **5/12** (>30 min remaining). OOC `emit_ooc.py` **TAG_W=16** matches RTL (`test_emit_ooc_tagw.py`); `wp03_runner` syncs generator/rtl onto runner worktree. **Measured_eda** P64 4×3 **`single_slot_candidate`** @ **`5ac4cf6…`** relaunched (full T16↔PR16 patch compare).
+**2026-12-31 / 2026-01-01** — WP02 single-slot supersede **`5ac4cf6`** (`codex/wp02-single-slot`): stopped **`fix_candidate`** matrix at **5/12** (>30 min remaining). OOC `emit_ooc.py` **TAG_W=16** matches RTL (`test_emit_ooc_tagw.py`); `wp03_runner` syncs generator/rtl onto runner worktree. **Measured_eda** P64 4×3 **`single_slot_candidate`** @ **`5ac4cf6…`** relaunched (full T16↔PR16 patch compare). Synth path fixes (L-173): absolute `word_hex.svh` + `write_synth_ys` netlist under `attempt_dir`.
+
+## 2026-01-01 — WP02 acceptance **`0a5d430`** (PR **#147**, `cursor/fccm-matched-v2-wp02`)
+
+Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matched_weight_unit.sv`** sha256 **`986ed8b2…`** matches **`5ac4cf6`**; acceptance **`emit_ooc.py`** **`37436edc…`** (EXT2 **#158** TAG_W port). **Simulated** **240/240** stress + **40/40** sim matrix; **measured_eda** **20/20** synth cells. **Carry-over rule** + tool `wp02_carryover.py`: P64 **`5ac4cf6`** qualified route arms (**bram** T16 s13 parent, PR16 s7/s13 donors) pass generator closure diff → eligible **`matched_v2_accepted`** / `rtl_commit` **`0a5d430`**; matrix driver attaches `carry_over` on completed cells. EXT2 branch vendors acceptance `emit_ooc.py`.
 
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 

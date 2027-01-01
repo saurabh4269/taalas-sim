@@ -1,0 +1,89 @@
+{
+  "acceptance_branch": "cursor/fccm-matched-v2-wp02",
+  "acceptance_pr": 147,
+  "acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "adr": [
+    "ADR-127",
+    "ADR-128"
+  ],
+  "artifact_sha256": {
+    "fpga/matched_v2/generator/emit_ooc.py": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+    "fpga/matched_v2/rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d"
+  },
+  "carry_over_rule": {
+    "on_match": {
+      "qualification_label": "matched_v2_accepted",
+      "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+    },
+    "on_mismatch": "Rerun cell at acceptance_sha with qualification_label matched_v2_accepted.",
+    "summary": "A route at single_slot_candidate (5ac4cf6) counts toward the accepted matrix only if each file in that cell's synthesis_manifest generated[] closure matches byte-for-byte regeneration at acceptance_sha.",
+    "tool": "fpga/matched_v2/reuse/wp02_carryover.py"
+  },
+  "ext2_ooc_tagw_port": {
+    "commits": [
+      "6d3a52b46cc591713f3d46333c3ecdeb7666d4dd",
+      "2695791ee42873f8f78767280a7fa6a16dd966e9"
+    ],
+    "lesson": "L-178",
+    "pr": 158
+  },
+  "generator_fingerprint": {
+    "emit_ooc.py": {
+      "acceptance_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+      "note": "TAG_W=16 OOC port from EXT2 PR #158; differs on 5ac4cf6 branch tip",
+      "single_slot_sha256": "9ab3aec6d40d3a84472f04526321cdb6af1fe9817c8621ddc27640bd7a7c0bac"
+    },
+    "emit_ooc_per_branch_examples": {
+      "logic_shadow": "2279071e\u2026 (per-branch emit_ooc patches; not acceptance closure)"
+    }
+  },
+  "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "label": "wp02_acceptance",
+  "measured_eda": {
+    "dynamic_ready_tops": true,
+    "log": "logs/wp02_synth_tagw.log",
+    "openxc7_pin": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "passed": 20,
+    "peak_rss_kib": 308812,
+    "receipt": "results/matched_v2/synth/synth_matrix_results.json",
+    "synth_cells": 20,
+    "wall_s": 415.04,
+    "yosys": "0.72"
+  },
+  "nextpnr_timed": {
+    "failure": "combinational loop req_ready <-> rsp_ready (dynamic-ready OOC integration)",
+    "families": 5,
+    "image": "t16",
+    "nextpnr_exit": 125,
+    "p": 8,
+    "passed": 0,
+    "receipt": "results/matched_v2/nextpnr/wp02_t16_P8_seed7.json",
+    "seed": 7
+  },
+  "recorded_at_utc": "2027-01-01T02:43:45Z",
+  "rtl_fingerprint": {
+    "matched_weight_unit.sv": {
+      "note": "byte-identical on acceptance SHA and 5ac4cf6 single-slot candidate",
+      "sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d"
+    }
+  },
+  "simulated": {
+    "full_matrix_40": {
+      "passed": 40,
+      "receipt": "runs/matched_v2/matrix/sim_matrix_results.json",
+      "status": "pass",
+      "summary": "results/matched_v2/qualification/wp02_sim_matrix_summary.json",
+      "total": 40,
+      "wall_s": 1042.73
+    },
+    "stress_240": {
+      "git_head": "04b75966424c542d12b2e341557b04401c447f9c",
+      "note": "RTL unit unchanged at EXT2 port; stress not re-run this pass",
+      "passed_runs": 240,
+      "receipt": "results/matched_v2/qualification/wp02_stress_sweep_240_04b75966.json",
+      "total_runs": 240
+    },
+    "test_emit_ooc_tagw": "pass"
+  },
+  "single_slot_candidate_sha": "5ac4cf63f32954251e6b462a64df86587f4fdaa5"
+}
