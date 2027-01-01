@@ -58,6 +58,12 @@ elif [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
   source "$ROOT/env/openxc7.sh"
 fi
+# fpga/constraints/p_storage_ooc.xdc is Nexys Video (SBG484); package chipdb must match.
+if [ -n "${ARTIX7_CHIPDB:-}" ] && [ -f "$ARTIX7_CHIPDB/xc7a200tsbg484.bin" ]; then
+  export CHIPDB="$ARTIX7_CHIPDB/xc7a200tsbg484.bin"
+elif [ -n "${ARTIX7_CHIPDB:-}" ] && [ -f "$ARTIX7_CHIPDB/xc7a200tsbg484-1.bin" ]; then
+  export CHIPDB="$ARTIX7_CHIPDB/xc7a200tsbg484-1.bin"
+fi
 CHIPDB=${CHIPDB:-}
 XDC_TEMPLATE="$ROOT/fpga/constraints/p_storage_ooc.xdc"
 FREQ_MHZ=$("$PYTHON" -c "print(1000.0/float('${CLK_NS%.*}'))")
