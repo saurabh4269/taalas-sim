@@ -162,12 +162,9 @@ def parse_stall_backpressure_reports(report_dir: Path) -> dict[str, Any]:
     best = max(through_paths, key=lambda p: p.get("slack_ns", -1e9), default=None)
     is_wns = bool(
         best
-        and wns_dest
-        and best.get("destination")
-        and (
-            best.get("destination") == wns_dest
-            or best.get("destination").split("/")[-1] == wns_dest.split("/")[-1]
-        )
+        and wns_slack is not None
+        and best.get("slack_ns") is not None
+        and abs(float(best["slack_ns"]) - float(wns_slack)) < 0.02
     )
     stim_ff = "rsp_ready_reg" in evidence
     comb_rsp = "primitive=LUT" in evidence or "primitive=BD" in evidence or not stim_ff

@@ -14,6 +14,7 @@ Supplements WP11. Primary artifact: [`results/vivado_crosscheck_v1.json`](../res
 - openXC7 numbers are **nextpnr-timed** from committed receipts.
 - LUT/FF/BRAM counts use each tool’s post-route accounting; they are related but not bitwise comparable.
 - A failed route or missing receipt is recorded in `failures[]`, not silently dropped.
+- **Withdrawn (2026-01-01, PR #177 §4):** six P16 rows (**T16/PR16 × LOGIC/LUTRAM/BRAM**) — Vivado arms synthesized empty shells before absolute `.hex` path fix; see `withdrawn_comparisons` and `comparison_status: withdrawn` in the JSON. Do not treat as a completed cross-check matrix.
 
 ## Driver
 

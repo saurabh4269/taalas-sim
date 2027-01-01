@@ -47,6 +47,11 @@ def emit(manifest_path: Path, out_path: Path) -> None:
         lines.append("set M_DEFINES {" + " ".join(defines) + "}")
     else:
         lines.append("set M_DEFINES {}")
+    mem = doc.get("memory_files") or []
+    lines.append("set M_MEMORY_FILES {")
+    for mf in mem:
+        lines.append(f'  "{_tcl_quote(str(mf))}"')
+    lines.append("}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(lines) + "\n")
 

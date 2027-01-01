@@ -42,6 +42,7 @@ def main() -> None:
         prefix = f"{cell_dir.name}_{tag}_"
         candidates = [p for p in runs if p.name.startswith(prefix)]
         vivado = None
+        gate_doc: dict | None = None
         if candidates:
             run_dir = candidates[-1]
             util = run_dir / "reports" / "util.rpt"
@@ -61,37 +62,80 @@ def main() -> None:
                 if not stall.get("present"):
                     stall_p = run_dir / "reports" / "stall_rsp_ready_to_req_ready.rpt"
                     stall = parse_stall_rsp_ready_to_req_ready(stall_p)
-                vivado = {
-                    "run_dir": str(run_dir.relative_to(ROOT)),
-                    "slice_lutx": u.slice_luts,
-                    "ff": u.slice_ff,
-                    "ramb36": u.ramb36,
-                    "ramb18": u.ramb18,
-                    "lut_as_memory": u.lut_as_memory,
-                    "fmax_mhz": t.get("postroute_fmax_mhz"),
-                    "wns_ns": t.get("wns_ns"),
-                    "timing_met": t.get("timing_met"),
-                    "fmax_label": "vivado_timed",
-                    "label": "measured_eda",
-                    "measurement_kind": "vivado_postroute_sta",
-                    "stall_rsp_ready_to_req_ready": stall if stall.get("present") else None,
-                    "stall_backpressure": stall if stall.get("present") else None,
-                }
+                gate_json_p = run_dir / "reports" / "acceptance_gates.json"
+                synth_p = run_dir / "reports" / "synth_util.rpt"
+                if gate_json_p.is_file():
+                    gate_doc = json.loads(gate_json_p.read_text())
+                elif synth_p.is_file():
+                    from eval.matched_v2.vivado_acceptance_gates import run_gates
+
+                    manifest_p = cell_dir / "synthesis_manifest.json"
+                    dynamic = json.loads(manifest_p.read_text()).get("ooc_top_module", "").endswith(
+                        "_dynready"
+                    )
+                    gate_doc = run_gates(
+                        manifest_path=manifest_p,
+                        synth_util_path=synth_p,
+                        dynamic=dynamic,
+                        wp02_commit=args.wp02_commit,
+                        release_label=args.release_label,
+                        acceptance_sha=args.wp02_commit,
+                        acceptance_rtl_dir=None,
+                    )
+                elif args.release_label == "matched_v2_accepted":
+                    failures.append({"cell": cell_dir.name, "kind": "missing_acceptance_gates"})
+                    vivado = None
+                    rows.append(
+                        {
+                            "image": meta.get("image"),
+                            "family": meta.get("family"),
+                            "p": meta.get("p"),
+                            "op_stream_digest": meta.get("op_stream_digest"),
+                            "word_digest": meta.get("word_digest"),
+                            "source_commit": meta.get("source_commit"),
+                            "vivado": vivado,
+                            "acceptance_gates": None,
+                        }
+                    )
+                    continue
+                if gate_doc and not gate_doc.get("ok"):
+                    failures.append(
+                        {"cell": cell_dir.name, "kind": "acceptance_gates_failed", "errors": gate_doc.get("errors")}
+                    )
+                    vivado = None
+                else:
+                    vivado = {
+                        "run_dir": str(run_dir.relative_to(ROOT)),
+                        "slice_lutx": u.slice_luts,
+                        "ff": u.slice_ff,
+                        "ramb36": u.ramb36,
+                        "ramb18": u.ramb18,
+                        "lut_as_memory": u.lut_as_memory,
+                        "fmax_mhz": t.get("postroute_fmax_mhz"),
+                        "wns_ns": t.get("wns_ns"),
+                        "timing_met": t.get("timing_met"),
+                        "fmax_label": "vivado_timed",
+                        "label": "measured_eda",
+                        "measurement_kind": "vivado_postroute_sta",
+                        "stall_rsp_ready_to_req_ready": stall if stall.get("present") else None,
+                        "stall_backpressure": stall if stall.get("present") else None,
+                    }
             else:
                 failures.append({"cell": cell_dir.name, "kind": "incomplete_reports"})
         else:
             failures.append({"cell": cell_dir.name, "kind": "missing_vivado_run"})
-        rows.append(
-            {
-                "image": meta.get("image"),
-                "family": meta.get("family"),
-                "p": meta.get("p"),
-                "op_stream_digest": meta.get("op_stream_digest"),
-                "word_digest": meta.get("word_digest"),
-                "source_commit": meta.get("source_commit"),
-                "vivado": vivado,
-            }
-        )
+        row = {
+            "image": meta.get("image"),
+            "family": meta.get("family"),
+            "p": meta.get("p"),
+            "op_stream_digest": meta.get("op_stream_digest"),
+            "word_digest": meta.get("word_digest"),
+            "source_commit": meta.get("source_commit"),
+            "vivado": vivado,
+        }
+        if gate_doc is not None:
+            row["acceptance_gates"] = gate_doc
+        rows.append(row)
 
     doc = {
         "schema_version": "matched_v2_vivado_pre_acceptance_v1",

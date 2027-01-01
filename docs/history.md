@@ -897,9 +897,13 @@ Branch `cursor/matched-v2-single-slot-vivado-p8-e053` (PR **#168**): **`5ac4cf6`
 
 Branch `cursor/matched-v2-fix-vivado-p8-e053` (PR **#159**): **`1266d14`** stall-fix RTL. **20/20** Vivado P8 OOC (`matched_v2_fix_candidate`): tied_high + dynamic_ready receipts + `fix_candidate_p8_delta_vs_a270789.json` (`measured_eda`/`vivado_timed`). Tied: lower LUT vs `a270789` on datapath families; LUTRAM T16/PR16 differ by 1 LUT; INIT-P fmax may differ slightly T16 vs PR16 while resources match. Dynamic_ready: LUT/FF near pre-acceptance (stall paths preserved). Acceptance SHA → P16/P32/P64 later.
 
+## 2026-01-01 — WP11 Codex audit: withdraw empty-shell P16 cross-check + Vivado hard gates
+
+Cloud WP11 (**PR #177** §4): withdrew six historical P16 Vivado-vs-openXC7 comparisons (**T16/PR16 × LOGIC/LUTRAM/BRAM**) — Vivado arms were empty shells (**3 LUT / ~9 FF / 0 memory / ~821 MHz** WNS-implied) while openXC7 peers were real. Root cause: relative `WEIGHT_STORAGE_WORD_HEX` in `fpga/vivado/s0_filesets.py` (fixed absolute paths + `tools/vivado_ooc_impl.tcl` memory staging). Added post-synth gates: `fpga/vivado/post_synth_datapath_gate.py`, `eval/matched_v2/vivado_acceptance_gates.py` (TAG_W 16, unit **986ed8b2…**, closure sha256, no label-only reuse). Updated `results/vivado_crosscheck_v1.json` (`withdrawn_comparisons`, **24** `empty_datapath_shell` failures). **Measured_eda:** accepted P8 dynamic **T16 BRAM** gates **ok** on post-route util stand-in before full batch completes. ADR-180, L-181.
+
 ## 2026-12-31 — WP11 Vivado 2025.2.1 cloud install + pre-acceptance matched_v2 P8
 
-Cursor WP11 (`cursor/vivado-wp11-crosscheck-e053`, PR **#157**): AMD Vivado **2025.2.1** ML Standard at `/home/ubuntu/Xilinx/2025.2.1/Vivado` (OOC qualification **T16 P8/P16 BRAM**, `vivado_timed`). WP02 **`a270789`** pre-acceptance **10/10** P8 cells in `results/matched_v2/vivado/pre_acceptance_p8_vivado.json` (`matched_v2_pre_acceptance_candidate`; LUTRAM after **16 GiB** swap, **L-166**). Historical P16 matrix (**L-165** fileset fix) still running; `results/vivado_crosscheck_v1.json` **unverified** until complete.
+Cursor WP11 (`cursor/vivado-wp11-crosscheck-e053`, PR **#157**): AMD Vivado **2025.2.1** ML Standard at `/home/ubuntu/Xilinx/2025.2.1/Vivado` (OOC qualification **T16 P8/P16 BRAM**, `vivado_timed`). WP02 **`a270789`** pre-acceptance **10/10** P8 cells in `results/matched_v2/vivado/pre_acceptance_p8_vivado.json` (`matched_v2_pre_acceptance_candidate`; LUTRAM after **16 GiB** swap, **L-166**). Historical P16 legacy cross-check later **withdrawn** for LOGIC/LUTRAM/BRAM Vivado arms (see 2026-01-01 entry).
 
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 

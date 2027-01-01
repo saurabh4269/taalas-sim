@@ -14,11 +14,16 @@ RUN_LOG=${MATCHED_V2_ACCEPT_LOG:-logs/vivado_matched_v2_accepted_p8}
 RECEIPT_TIED=${RECEIPT_TIED:-results/matched_v2/vivado/accepted_p8_tied_vivado.json}
 RECEIPT_DYN=${RECEIPT_DYN:-results/matched_v2/vivado/accepted_p8_dynamic_vivado.json}
 
-if [ ! -e "$WORKTREE/.git" ]; then
+if [ ! -d "$WORKTREE" ]; then
   git worktree add -f "$WORKTREE" "$ACCEPT_SHA"
+elif [ ! -f "$WORKTREE/.git" ] && [ ! -d "$WORKTREE/.git" ]; then
+  echo "ERROR: $WORKTREE exists but is not a git worktree" >&2
+  exit 1
 fi
 
 export MATCHED_V2_RELEASE_LABEL="$RELEASE_LABEL"
+export WP02_SOURCE_COMMIT="$ACCEPT_SHA"
+export MATCHED_V2_ACCEPT_RTL_DIR="$WORKTREE"
 
 if ! command -v vivado >/dev/null 2>&1; then
   for cand in /home/ubuntu/Xilinx/*/Vivado/bin/vivado /home/ubuntu/Xilinx/Vivado/*/bin/vivado; do

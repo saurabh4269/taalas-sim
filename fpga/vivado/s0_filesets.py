@@ -198,19 +198,23 @@ def p_storage_ooc_sources(
         vlist.extend([P_GEN / f"weight_logic_inferred_P{p}.sv", gen_top])
     else:
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
+    memory_files: list[str] = []
     word_hex = P_GEN / f"weight_words_P{p}.hex"
     if word_hex.is_file():
+        hex_abs = str(word_hex.resolve())
         hdr = P_GEN / "word_hex.svh"
-        want = chr(96) + 'define WEIGHT_STORAGE_WORD_HEX "fpga/gen/p_storage/weight_words_P%d.hex"' % p + "\n"
+        want = chr(96) + f'define WEIGHT_STORAGE_WORD_HEX "{hex_abs}"\n'
         if not hdr.is_file() or hdr.read_text() != want:
             hdr.write_text(want)
         defines.extend(["WEIGHT_STORAGE_USE_WORD_HEX", "WEIGHT_STORAGE_SLICE"])
+        memory_files.append(hex_abs)
     return {
         "top": top,
         "part": part,
         "board_part": None,
         "sources_verilog": _assert_allowed(vlist),
         "include_dirs": [str(RTL.resolve()), str(P_GEN.resolve())],
+        "memory_files": memory_files,
         "constraints": [str((CONSTRAINTS / "p_storage_ooc.xdc").resolve())],
         "clock_constraints": _clock_constraints(period_ns),
         "verilog_defines": defines,

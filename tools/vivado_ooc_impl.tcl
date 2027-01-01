@@ -35,6 +35,16 @@ if {$M_BOARD_PART ne ""} {
 
 set fs [get_filesets sources_1]
 add_files -norecurse $M_SOURCES
+if {[info exists M_MEMORY_FILES]} {
+  foreach mem $M_MEMORY_FILES {
+    if {[file exists $mem]} {
+      add_files -norecurse $mem
+      set_property USED_IN synthesis 1 [get_files $mem]
+    } else {
+      puts "WARN: memory file missing: $mem"
+    }
+  }
+}
 set_property file_type SystemVerilog [get_files -of_objects [get_filesets sources_1]]
 foreach inc [list $repo/fpga/rtl $repo/fpga/gen $repo/fpga/gen/p_storage] {
   if {[file isdirectory $inc]} {
@@ -64,6 +74,17 @@ if {![vivado_run_success synth_1]} {
 open_run synth_1
 set report_dir [file join $run_root reports]
 file mkdir $report_dir
+
+set synth_util [file join $report_dir synth_util.rpt]
+catch {report_utilization -file $synth_util}
+set gate_py [file join $repo fpga vivado post_synth_datapath_gate.py]
+if {[catch {exec python3 $gate_py --legacy-manifest $manifest --synth-util $synth_util} gate_out]} {
+  puts $gate_out
+  puts "ERROR: post-synth datapath gate failed (legacy OOC)"
+  close_project
+  exit 1
+}
+puts $gate_out
 
 opt_design
 place_design -directive $place_directive

@@ -58,6 +58,35 @@ open_run synth_1
 set report_dir [file join $run_root reports]
 file mkdir $report_dir
 
+set synth_util [file join $report_dir synth_util.rpt]
+catch {report_utilization -file $synth_util}
+set gate_py [file join $repo eval matched_v2 vivado_acceptance_gates.py]
+set dyn_top [string match *_dynready $M_TOP]
+if {[info exists env(MATCHED_V2_RELEASE_LABEL)] && $env(MATCHED_V2_RELEASE_LABEL) ne ""} {
+  set _rl $env(MATCHED_V2_RELEASE_LABEL)
+} else {
+  set _rl "matched_v2_pre_acceptance_candidate"
+}
+if {[info exists env(WP02_SOURCE_COMMIT)] && $env(WP02_SOURCE_COMMIT) ne ""} {
+  set _wc $env(WP02_SOURCE_COMMIT)
+} else {
+  set _wc "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+}
+set gate_args [list python3 $gate_py --manifest $manifest --synth-util $synth_util --wp02-commit $_wc --release-label $_rl]
+if {$dyn_top} {
+  lappend gate_args --dynamic
+}
+if {[info exists env(MATCHED_V2_ACCEPT_RTL_DIR)] && $env(MATCHED_V2_ACCEPT_RTL_DIR) ne ""} {
+  lappend gate_args --acceptance-rtl-dir $env(MATCHED_V2_ACCEPT_RTL_DIR)
+}
+if {[catch {exec {*}$gate_args} gate_out]} {
+  puts $gate_out
+  puts "ERROR: matched_v2 acceptance gates failed post-synth"
+  close_project
+  exit 1
+}
+puts $gate_out
+
 opt_design
 place_design -directive $place_directive
 route_design
