@@ -1,0 +1,45 @@
+{
+  "label": "measured_eda",
+  "baseline_git": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "prototype_branch": "cursor/wp02-fatal-tag-illegal-read-222f",
+  "yosys": "0.72",
+  "audit_formal_icarus": "fpga/matched_v2/formal/run_audit_formal.sh PASS (fatal_corner + illegal_read_probe)",
+  "cells": [
+    {
+      "image": "t16",
+      "p": 8,
+      "family": "logic",
+      "lut6_baseline_0a5d430": 850,
+      "lut6_prototype": 817,
+      "delta_lut6": -33,
+      "cell_dir": "results/matched_v2/synth/prototype_delta/t16_P8_logic"
+    },
+    {
+      "image": "t16",
+      "p": 64,
+      "family": "logic",
+      "lut6_baseline_0a5d430": 1023,
+      "lut6_prototype": 993,
+      "delta_lut6": -30,
+      "cell_dir": "results/matched_v2/synth/prototype_delta/t16_P64_logic"
+    },
+    {
+      "image": "t16",
+      "p": 8,
+      "family": "init_s",
+      "lut6_baseline_0a5d430": 720,
+      "lut6_prototype": 733,
+      "delta_lut6": 13,
+      "cell_dir": "results/matched_v2/synth/prototype_delta/t16_P8_init_s"
+    },
+    {
+      "image": "t16",
+      "p": 64,
+      "family": "init_s",
+      "lut6_baseline_0a5d430": 870,
+      "lut6_prototype": 880,
+      "delta_lut6": 10,
+      "cell_dir": "results/matched_v2/synth/prototype_delta/t16_P64_init_s"
+    }
+  ]
+}
