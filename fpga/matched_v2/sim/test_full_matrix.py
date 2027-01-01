@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,8 @@ FAMILIES = ("lutram", "bram", "init_p", "init_s", "logic")
 P_VALUES = (8, 16, 32, 64)
 IMAGES = ("t16", "pr16")
 STRESS_SEEDS = (41, 7, 99)
+# Prototype decision campaigns: export WP02_MATRIX_SHA=bfaa8c9… so stress uses the worktree RTL.
+WP02_MATRIX_SHA = os.environ.get("WP02_MATRIX_SHA", "HEAD")
 
 ORACLE_OK = (ROOT / "eval" / "matched_v2" / "oracle" / "scoreboard.py").is_file()
 
@@ -161,7 +164,9 @@ class TestFullMatrix(unittest.TestCase):
         )
 
         for seed in STRESS_SEEDS:
-            st = run_continuous_stress(image=image, p=p, family=family, seed=seed)
+            st = run_continuous_stress(
+                image=image, p=p, family=family, seed=seed, wp02_sha=WP02_MATRIX_SHA
+            )
             self.assertTrue(
                 st.passed,
                 msg=(

@@ -42,7 +42,7 @@ Machine-readable: `results/matched_v2/prototype_decision/prototype_vs_frozen_del
 | Harness | RTL | Result |
 |---------|-----|--------|
 | Icarus audit (`fpga/matched_v2/formal/run_audit_formal.sh`) | Prototype `matched_weight_unit.sv` | **PASS** — fatal corner tag `BEEF` → `rsp_error_code=2`; illegal RAM read probe → OOB code **1**, legal beat clean |
-| `fpga/matched_v2/sim/test_full_matrix.py` (40 configs + continuous stress) | Prototype unit on branch checkout (`bfaa8c9`) | `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json` (cold run after `run_verilator.py` `-I<cell_dir>` fix for `word_hex.svh`) |
+| `fpga/matched_v2/sim/test_full_matrix.py` (40 configs + continuous stress) | Prototype unit on branch checkout (`bfaa8c9`) | `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json` — run with `WP02_MATRIX_SHA=bfaa8c9…` and Verilator `-I<cell_dir>` on bram/lutram (`run_verilator.py`, `cosim_build.py`, `continuous_req_stress.py`) |
 | `continuous_req_stress` spot-check (T16 P8 lutram) | Worktree @ `bfaa8c9` | **0** errors / **128** drained (`wp02_stress_lutram_p8_sample.json`) |
 
 ## Recommendation (2 Jan)

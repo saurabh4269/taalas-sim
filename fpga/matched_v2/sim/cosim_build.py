@@ -34,8 +34,10 @@ def build(
     tag = f"P{p}_{family}_aw{addr_w}_d{depth_words}"
     mdir = OBJ / tag
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
+    inc_dirs: list[str] = []
     if family in ("bram", "lutram"):
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
+        inc_dirs.append(f"-I{cell_dir.resolve()}")
     sv = [
         SIM / "matched_cosim_top.sv",
         RTL / "matched_weight_unit.sv",
@@ -58,6 +60,7 @@ def build(
         "-Wno-fatal",
         "-Wno-WIDTHEXPAND",
         "-Wno-WIDTHTRUNC",
+        *inc_dirs,
         *defs,
         f"-GP={p}",
         f"-GFAMILY={FAMILY_IX[family]}",
