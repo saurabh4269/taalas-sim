@@ -8,14 +8,14 @@
   "image_id": "T16",
   "image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
   "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
-  "attempt_id": "T16_OP_lutram_P16::seed17::3d45e7dfefa5",
+  "attempt_id": "T16_OP_lutram_P16::seed17::05d5ae2556aa",
   "parent_attempt_id": null,
   "partition": "holdout_width",
   "source_partition": null,
   "fit_eligible": false,
   "fit_rejection_reason": "holdout_partition",
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2026-12-31T19:57:34Z",
+  "created_at_utc": "2027-01-01T01:05:27Z",
   "seed": {
     "implementation": 17
   },
@@ -25,11 +25,11 @@
   "macro_trits": 16384,
   "device": "xc7a200t-sbg484-1",
   "label": "measured_eda",
-  "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/T16_OP_lutram_P16__seed17/shadow_T16_OP_lutram_P16_seed17/receipt_publish/p_storage_P16_dist_s17_shadow_T16_OP_lutram_P16_seed17.json",
+  "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/T16_OP_lutram_P16__seed17/fix_T16_OP_lutram_P16_seed17/receipt_publish/p_storage_P16_dist_s17_fix_T16_OP_lutram_P16_seed17.json",
   "inputs": {
     "kind": "input manifest",
     "host": "cursor",
-    "git_head": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "git_head": "1266d14bad106f6367b400dde8422bce7d3ae787",
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -134,9 +134,9 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1"
+    "git_head": "1266d14bad106f6367b400dde8422bce7d3ae787"
   },
-  "git_sha": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+  "git_sha": "1266d14bad106f6367b400dde8422bce7d3ae787",
   "clock": {
     "period_ns": 10.0,
     "target_mhz": 100.0,
@@ -161,16 +161,16 @@
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 7,
-      "peak_rss_kib": 143172
+      "wall_s": 6,
+      "peak_rss_kib": 143500
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 67,
-      "peak_rss_kib": 2286348
+      "wall_s": 65,
+      "peak_rss_kib": 2286424
     },
     "timing": {
       "status": "pass",
@@ -181,12 +181,12 @@
   },
   "timing": {
     "synthesis": {
-      "wall_s": 7,
-      "peak_rss_kib": 143172
+      "wall_s": 6,
+      "peak_rss_kib": 143500
     },
     "nextpnr": {
-      "wall_s": 67,
-      "peak_rss_kib": 2286348
+      "wall_s": 65,
+      "peak_rss_kib": 2286424
     }
   },
   "resources": {
@@ -306,7 +306,7 @@
       },
       "bel_census": {
         "label": "measured_eda",
-        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/T16_OP_lutram_P16__seed17/shadow_T16_OP_lutram_P16_seed17/routed.json",
+        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/T16_OP_lutram_P16__seed17/fix_T16_OP_lutram_P16_seed17/routed.json",
         "physical_stage": "routed",
         "cells_with_bel": 5167,
         "occupied_lut_positions": 2433,
@@ -455,5 +455,5 @@
     "top": null
   },
   "git_dirty": false,
-  "_path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/T16_OP_lutram_P16__seed17/shadow_T16_OP_lutram_P16_seed17/receipt_publish/p_storage_P16_dist_s17_shadow_T16_OP_lutram_P16_seed17.json"
+  "_path": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/T16_OP_lutram_P16__seed17/fix_T16_OP_lutram_P16_seed17/receipt_publish/p_storage_P16_dist_s17_fix_T16_OP_lutram_P16_seed17.json"
 }
