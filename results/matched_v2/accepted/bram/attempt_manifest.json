@@ -1,0 +1,24 @@
+{
+  "cells": {
+    "T16_OP_bram_P64::seed29": {
+      "attempts": [
+        {
+          "attempt_id": "accepted_T16_P64_s29",
+          "attempt_index": 1,
+          "classification": "infra_chipdb_env_miss",
+          "terminal_status": "failed",
+          "terminal_classification": "nextpnr_exit_125",
+          "detail": "CHIPDB unresolved (${ARTIX7_CHIPDB}/...) in runner env; nextpnr exit 125",
+          "archive_dir": "results/matched_v2/accepted/bram/archive_failures/T16_OP_bram_P64__seed29__accepted_T16_P64_s29"
+        }
+      ]
+    }
+  },
+  "infra_attempts": [
+    {
+      "cell_id": "T16_OP_bram_P64::seed29",
+      "attempt_id": "accepted_T16_P64_s29",
+      "classification": "infra_chipdb_env_miss"
+    }
+  ]
+}
