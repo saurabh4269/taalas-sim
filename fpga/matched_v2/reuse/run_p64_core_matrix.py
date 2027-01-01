@@ -110,6 +110,8 @@ def _load_qualified_summary(attempt_dir: Path) -> dict | None:
     yosys_s = stages.get("yosys", {}).get("wall_s")
     nxt_s = stages.get("nextpnr", {}).get("wall_s")
     impl_wall = float(yosys_s) + float(nxt_s) if yosys_s is not None and nxt_s is not None else None
+    archives = list_archived_attempts(attempt_dir)
+    attempt_index = len(archives) + 1
     return {
         "attempt_dir": str(attempt_dir),
         "terminal_status": "qualified",
@@ -118,6 +120,9 @@ def _load_qualified_summary(attempt_dir: Path) -> dict | None:
         "label": "measured_eda",
         "receipt_path": doc.get("receipt_path"),
         "resumed": True,
+        "attempt_index": attempt_index,
+        "attempt_count_so_far": attempt_index,
+        "archived_attempts": archives,
     }
 
 
@@ -209,16 +214,21 @@ def _run_cell(
             / f"seed{seed}"
             / family
         )
-        row["comparison"] = compare_pair(
-            family,
-            source_run=src,
-            donor_run=don,
-            pr16_full=donor,
-            t16_full=parent,
-            report_dir=report_dir,
-        )
-        row["status"] = (row["comparison"] or {}).get("status")
-        row["functional_ok"] = (row["comparison"] or {}).get("functional", {}).get("functional_ok")
+        try:
+            row["comparison"] = compare_pair(
+                family,
+                source_run=src,
+                donor_run=don,
+                pr16_full=donor,
+                t16_full=parent,
+                report_dir=report_dir,
+            )
+            row["status"] = (row["comparison"] or {}).get("status")
+            row["functional_ok"] = (row["comparison"] or {}).get("functional", {}).get("functional_ok")
+        except Exception as exc:
+            row["comparison"] = {"status": "compare_error", "error": str(exc)}
+            row["status"] = "compare_error"
+            row["functional_ok"] = False
         row["wp02_acceptance_sha"] = WP02_ACCEPTANCE_SHA
         row["carry_over"] = _carryover_block(
             parent_dir=src,

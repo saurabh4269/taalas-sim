@@ -56,6 +56,8 @@ def load_words_hex(path: Path) -> list[int]:
         line = line.strip()
         if not line or line.startswith("#"):
             continue
+        if line.startswith("@"):
+            continue
         words.append(int(line, 16))
     return words
 
