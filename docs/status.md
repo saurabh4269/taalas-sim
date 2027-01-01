@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2026-01-01 (opaque P8 s7: **digest_compare** — opaque vs **0a5d430** bound T16 (`run_bound_wp02_t16`) **not** byte-identical routes (netlist/routed/fasm sha differ) while LUTX/fmax match PR **#167/#172/#173**; **legacy_wp03_ext2** column relabeled; **root_cause_bound_wp02_0a5d430_P8_s7.json** canonical parent + physical **16384**; INIT-P Verilator still fails (`gates_opaque_eval=false`); PR **#183** off-merge).**
+**Last updated: 2026-01-01 (opaque P8 s7: **digest_compare** — opaque vs **0a5d430** bound T16 routes **not** byte-identical; **root_cause_bound_wp02_0a5d430_P8_s7.json**; INIT-P Verilator smoke **PASS** after `layout.op_stream` emit + `advance`-gated read (PR **#183** follow-up); off-merge).**
 **Last updated: 2026-01-01 (EXT2 root-cause B2Q P8 s7: Yosys/ABC recluster not seed noise; BEL Jaccard **0.07–0.19**; `root_cause_B2Q_P8_s7.json`; PR **#182**).**
 **Last updated: 2026-01-01 (cross-stream reuse P8: B2Q `a2423158…` + WP04 `6e4f0c74…` full routes ok; T16-route patch failure receipts; PR branch `cursor/nonzero-edit-stream-reuse-c7fa`).**
 **Last updated: 2026-01-01 (EXT2 PR **#177** §5 audit on **#158**: FASM coefficient gate **512** writes INIT-P P8; `functional_ok` **init_p/lutram/init_s** yes, **bram** no; savings via `end_to_end_reuse_s`; retractions in [ext2_reuse.md](matched_v2/ext2_reuse.md); WP02 **`0a5d430…`**; P64 matrix **#158** in flight).**

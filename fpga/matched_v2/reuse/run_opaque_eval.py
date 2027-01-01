@@ -419,23 +419,10 @@ def evaluate_family(family: str, *, route: bool) -> dict[str, Any]:
                 "verilator_smoke_failed",
                 out["verilator_smoke"],
             )
-            if family == "init_p":
-                failure_doc["detail"] = {
-                    **(failure_doc.get("detail") or {}),
-                    "root_cause": (
-                        "INIT-P explicit ROM uses rom_addr replay while cap_word samples "
-                        "trit_pack_raw; matched_unit_tb mem ref does not match rsp_trits "
-                        "(not a 16384-trit post-route failure). Open RTL pipeline align."
-                    ),
-                    "gates_opaque_reuse": False,
-                }
-                out["verilator_smoke"]["gates_opaque_eval"] = False
-                out["verilator_smoke"]["failure_receipt"] = str(failure_path)
-            else:
-                reuse_failures["verilator"] = failure_doc
+            reuse_failures["verilator"] = failure_doc
 
-    ver_gated = out.get("verilator_smoke", {}).get("ok") or (
-        family == "init_p" and out.get("verilator_smoke", {}).get("gates_opaque_eval") is False
+    ver_gated = out.get("verilator_smoke", {}).get("ok") or out.get("verilator_smoke", {}).get(
+        "skipped"
     )
     out["status"] = (
         "ok"

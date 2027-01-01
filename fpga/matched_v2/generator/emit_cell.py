@@ -128,7 +128,9 @@ def emit_one_cell(
     if family == STYLE_LOGIC:
         write_logic_bank_hex_files(words, p, out_dir)
 
-    synth_coeffs = [0] * len(codes) if synth_profile == "opaque" else list(codes)
+    # INIT leaves address packed OP words; hex/scoreboard use layout.words (C_OP), not row-major W.
+    coeff_len = len(layout.op_stream)
+    synth_coeffs = [0] * coeff_len if synth_profile == "opaque" else list(layout.op_stream)
     gen_init_p = emit_init_p_read_sv(synth_coeffs, p, layout.n_trits, depth_label="N_TRITS")
     gen_init_s = emit_init_s_read_sv(synth_coeffs, p, layout.n_trits, depth_label="N_TRITS")
     gen_logic = emit_logic_inferred_sv(synth_coeffs, p, layout.n_trits, depth_label="N_TRITS")

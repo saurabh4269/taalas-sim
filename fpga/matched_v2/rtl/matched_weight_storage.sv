@@ -105,7 +105,7 @@ module matched_storage_init_p_p #(
     output logic [2*P-1:0]     trit_pack
 );
     weight_init_p_read_p #(.P(P), .N_TRITS(N_TRITS), .ADDR_W(ADDR_W)) u (
-        .clk(clk), .word_addr(word_addr), .trit_pack(trit_pack)
+        .clk(clk), .advance(advance), .word_addr(word_addr), .trit_pack(trit_pack)
     );
 endmodule
 
@@ -122,7 +122,7 @@ module matched_storage_init_s_p #(
     output logic [2*P-1:0]     trit_pack
 );
     weight_init_s_read_p #(.P(P), .N_TRITS(N_TRITS), .ADDR_W(ADDR_W)) u (
-        .clk(clk), .word_addr(word_addr), .trit_pack(trit_pack)
+        .clk(clk), .advance(advance), .word_addr(word_addr), .trit_pack(trit_pack)
     );
 endmodule
 
