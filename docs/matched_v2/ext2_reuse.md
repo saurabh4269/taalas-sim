@@ -86,6 +86,22 @@ T16 parent reference @ seed 7: fmax **167.11 MHz**, full route wall **~50 s**. R
 
 **P64:** not run — no qualified T16 INIT-P P64 parent artifact in tree at evaluation time.
 
+### Root cause (T16 parent route → B2Q, P8 seed 7)
+
+**Not placement nondeterminism.** Same seed **7**, but T16 and B2Q post-synth JSON fingerprints (INIT stripped, `u_unit` excluded) **differ** for `init_p`, `lutram`, and `bram`. T16→PR16 on the same artifacts **matches** (BEL/PIP Jaccard **1.0**). Evidence: `results/matched_v2/reuse/stream_reuse_eval/root_cause_B2Q_P8_s7.json`; driver `fpga/matched_v2/reuse/root_cause_cross_stream.py`.
+
+**Mechanism:** RTL storage **geometry is fixed** (INIT-P: **512** `LUT6_2` leaves + **330** decode `LUT6` in `weight_init_p_read_p`). Weight change propagates through read/decode; Yosys/ABC **re-clusters** ~**314** net `LUT6` and `matched_weight_unit_p` **paramod** instances — connectivity on the **512** named coefficient leaves is unchanged, but the global synth graph is not. Full routes therefore bind **different BELs** (INIT-P coeff `u_p*$LUT` BEL Jaccard **~0.17** vs **1.0** for PR16).
+
+| Family | Synth struct ≡ T16 | BEL Jaccard | Donor coeff FASM sites missing on parent | FASM readback keys fail | Trit mm parent route vs B2Q hex | Trit mm cell-name INIT graft on routed JSON |
+|--------|-------------------|-------------|------------------------------------------|-------------------------|----------------------------------|---------------------------------------------|
+| **init_p** | **no** | 0.19 | **866** / 1858 | **1970** | **1370** / 16384 | **0** / 16384 |
+| **lutram** | **no** | 0.07 | **1016** / 1538 | **2272** | **1370** / 16384 | **0** / 16384 |
+| **bram** | **no** | 0.15 | **632** / 1030 | **1504** | **1370** / 16384 | **1370** / 16384 |
+
+**Readback interpretation:** FASM patch fails because coefficients are keyed by **fabric site**, not logical `u_p` name — partial overlap cannot exhaustively match donor map. **INIT-P / LUTRAM:** logical graft on shared routed cell names recovers **all 16384** trits, proving content fits the **same macro layout** but not the **parent physical binding**. **BRAM:** naive INIT graft does not update RAMB `INIT_xx` parameterization on the parent route; in-place reuse still blocked by synth/placement mismatch.
+
+**Weight-invariant reuse (measured control):** T16→PR16 **init_p / init_s / lutram / bram** @ seed 7 — struct match + BEL Jaccard **1.0** (`feasibility_report.json`). Cross-stream B2Q — **failure receipts** for all three storage families tested.
+
 ## Handoff
 
 Orchestrator updates repo-wide status/history. **Do not merge** until orchestrator accepts.

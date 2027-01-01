@@ -923,6 +923,10 @@ Codex audit: legacy FASM parser falsely passed with **0** feature writes; BRAM s
 
 Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matched_weight_unit.sv`** sha256 **`986ed8b2…`** matches **`5ac4cf6`**; acceptance **`emit_ooc.py`** **`37436edc…`** (EXT2 **#158** TAG_W port). **Simulated** **240/240** stress + **40/40** sim matrix; **measured_eda** **20/20** synth cells. **Carry-over rule** + tool `wp02_carryover.py`: P64 **`5ac4cf6`** qualified route arms (**bram** T16 s13 parent, PR16 s7/s13 donors) pass generator closure diff → eligible **`matched_v2_accepted`** / `rtl_commit` **`0a5d430`**; matrix driver attaches `carry_over` on completed cells. EXT2 branch vendors acceptance `emit_ooc.py`.
 
+## 2026-01-01 — EXT2 cross-stream root-cause B2Q @ P8 seed 7 (PR **#182**)
+
+**Measured_eda:** `root_cause_cross_stream.py` + `root_cause_B2Q_P8_s7.json`. T16→B2Q synth fingerprint **fails** for **init_p**, **lutram**, **bram** (T16→PR16 **passes**). INIT-P: **512** LUT6_2 leaves identical; BEL Jaccard **0.19** (PR16 **1.0**); FASM **866** donor coeff sites missing on parent; **1970** readback keys fail. INIT-P/LUTRAM routed-json cell-name INIT graft → **0**/16384 trit error vs B2Q hex; BRAM graft **1370**/16384. Qualified B2Q full routes for lutram (~47 s) and bram (~33 s) on cloud VM. ADR-128, L-178; `ext2_reuse.md` root-cause table.
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
