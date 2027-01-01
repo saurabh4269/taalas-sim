@@ -68,4 +68,12 @@ Full matrix **30/30 qualified** on cloud VM (`runs/wp02_preaccept/`): T16 + PR16
 .venv/bin/python fpga/matched_v2/device_replication/compute_placement_metrics.py
 ```
 
-_Last updated: 2026-12-31 (30/30 matrix + BEL/FASM placement metrics; WP05 backpressure caveat)._
+## fix_candidate @ 1266d14 (2027-01-01 UTC)
+
+Stall-fix branch `codex/wp02-init-rom-replay` **`1266d14bad106f6367b400dde8422bce7d3ae787`** (parent `8095c4c`; RTL: `matched_weight_unit.sv` only). **30/30 qualified** on 100T with label **`fix_candidate (WP02 1266d14)`** under `runs/wp02_fix_1266d14/`.
+
+**vs a270789 baseline:** per-cell BEL Jaccard **1.0**, PIP Jaccard **1.0**, non-INIT FASM symdiff **0**, **Δfmax = 0** on all 30 cells — routed artifacts match the pre-acceptance matrix (placement/timing unchanged for this OOC closure). **Non-LOGIC** T16 vs PR16 at same seed: same as baseline (BEL/PIP J=1, FASM symdiff 0, matched fmax).
+
+PR: stacks on device branch ([#160](https://github.com/saurabh4269/taalas-sim/pull/160)). **Do not merge.**
+
+_Last updated: 2027-01-01 (fix_candidate 1266d14 matrix + baseline delta analysis)._

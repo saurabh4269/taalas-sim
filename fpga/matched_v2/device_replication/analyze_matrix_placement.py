@@ -127,7 +127,12 @@ def main() -> int:
     lines.extend(["## T16 vs PR16 (same seed): BEL / PIP / FASM / fmax", ""] + t16_pr16)
     if baseline_lines:
         lines.extend(["", "## Per-cell delta vs baseline matrix (a270789)", ""] + baseline_lines)
-    lines.append(f"\nMachine-readable: `{args.out_json.relative_to(ROOT)}`.\n")
+    rel_json = args.out_json
+    try:
+        rel_json = args.out_json.relative_to(ROOT)
+    except ValueError:
+        rel_json = args.out_json.resolve().relative_to(ROOT.resolve())
+    lines.append(f"\nMachine-readable: `{rel_json}`.\n")
     args.out_md.write_text("\n".join(lines))
     print(args.out_md.read_text())
     return 0
