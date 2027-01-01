@@ -63,3 +63,31 @@ Batch wall clock (24 cells after pilot): 2027-01-01T00:05:04Z → 2027-01-01T01:
 If final WP02 acceptance lands with a byte-identical `matched_weight_unit.sv` to `1266d14`, these receipts may carry over; otherwise rerun at acceptance SHA.
 
 Receipt paths use `fix_candidate_shadow/` segment under each family tree (baseline `a270789` receipts unchanged).
+
+---
+
+## single_slot_shadow (WP02 `5ac4cf6`, codex/wp02-single-slot)
+
+**Label:** `single_slot_shadow`  
+**RTL pin:** `5ac4cf6` (single clock-enabled response register; Yosys LUT count below `a270789`).  
+**Runner:** `fda3e11`; **OOC wrapper:** `TAG_W=16` (`emit_ooc.py` sha `9ab3aec6…` on branch; differs from acceptance `37436edc…`).  
+**Outcome:** **26/26** qualified EDA (WP09 intervention included after generator stream override). Receipts under `single_slot_shadow/` subtrees.
+
+**Carry-over to WP02 acceptance (`0a5d430`):** **not eligible** — regenerated OOC top byte-differs from acceptance generator while `weight_init_*` matches (`results/matched_v2/qualification/wp02_carryover_single_slot_shadow.json`).
+
+---
+
+## matched_v2_accepted T16 core (WP02 `0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`)
+
+Six **T16** core cells (INIT-S, P8/P64 × seeds 7/13/29) rerun at acceptance SHA for agent **E** / geometry reuse predictions.
+
+| Path | File |
+|---|---|
+| `results/matched_v2/core/init_s/P8/s{7,13,29}/T16/` | `p_storage_P8_init_s_s<seed>.json` |
+| `results/matched_v2/core/init_s/P64/s{7,13,29}/T16/` | `p_storage_P64_init_s_s<seed>.json` |
+
+Each receipt: `schema_version=taalas-experiment-v2`, `storage_style=init_s`, `inputs.git_head=0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`, `route_completed=true`, `wire_overuse=0`, `resources.datapath_gate_ok=true`, `resources.routed_physical_bels` with `slice_lutx` / `slice_ffx` / `ramb36e1`.
+
+Pre-push check (INIT-S only, all six PASS field validation):
+
+`PYTHONPATH=. python3 eval/matched_v2/prospective/validate_core_receipts.py --dry-run-finalize` → **canonical p_storage receipts under core: 6** (full **30/30** rows pending other families).

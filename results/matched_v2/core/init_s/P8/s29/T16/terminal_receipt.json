@@ -1,73 +1,55 @@
 {
-  "label": "pre-acceptance shadow",
+  "label": "matched_v2_accepted",
   "status": "qualified",
   "classification": null,
   "cell_id": "T16_OP_init_s_P8::seed29",
   "implementation_closure": {
-    "label": "pre-acceptance shadow",
-    "rtl_commit": "a270789",
-    "generator_commit": "a270789",
+    "label": "matched_v2_accepted",
+    "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "generator_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
     "runner_commit": "fda3e11",
     "wp04_manifest_commit": "a31a6d4",
     "device": "xc7a200tsbg484-1",
     "constraint": "OOC 10 ns",
     "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
     "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
-    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "ooc_wrapper": {
+      "ooc_tag_w": 16,
+      "ooc_emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+      "ooc_generated_top_sha256": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+      "expected_emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca"
+    },
+    "generated_synthesis_sources_sha256": {
+      "top_init_s_P8.sv": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+      "weight_init_s_P8.sv": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+      "top_init_s_P8_dynready.sv": "2cafd4cfb97932b61304848503089a4c723d79b7fb30a2b4ed6c9b7d2276037f"
+    }
   },
   "wall_s": {
-    "yosys": 6,
-    "nextpnr": 42,
-    "total": 48
+    "yosys": 5,
+    "nextpnr": 38,
+    "total": 43
   },
-  "peak_rss_kib": 2251108,
+  "peak_rss_kib": 2248020,
   "measured_eda": {
     "cells_by_type": {
-      "INV": 370,
-      "LUT2": 20,
-      "LUT4": 270,
-      "CARRY4": 8,
+      "INV": 363,
+      "LUT2": 10,
+      "LUT3": 4,
+      "LUT4": 277,
+      "LUT5": 52,
+      "LUT6": 720,
       "FDRE": 75,
-      "LUT5": 44,
-      "LUT6": 1034,
-      "LUT3": 8,
+      "CARRY4": 8,
       "BUFG": 1,
       "IBUF": 3,
       "OBUF": 8
     },
-    "cells_by_type_label": "measured_eda",
-    "lut_cells_yosys": 1376,
+    "lut_cells_yosys": 1063,
     "ff": 75,
-    "weight_init_leaves": 512,
-    "yosys_synth_cells": {
-      "cells_by_type": {
-        "INV": 370,
-        "LUT2": 20,
-        "LUT4": 270,
-        "CARRY4": 8,
-        "FDRE": 75,
-        "LUT5": 44,
-        "LUT6": 1034,
-        "LUT3": 8,
-        "BUFG": 1,
-        "IBUF": 3,
-        "OBUF": 8
-      },
-      "cells_by_type_label": "measured_eda",
-      "cells_parse": "text-0.62",
-      "lut_cells": 1376,
-      "ff": 75,
-      "ramb36e1": null,
-      "ramb18e1": null,
-      "dsp48e1": null,
-      "carry4": 8,
-      "muxf7": null,
-      "muxf8": null,
-      "note": "Pre-route Yosys synthesis cell inventory; not a placed BEL census."
-    }
+    "weight_init_leaves": 512
   },
-  "nextpnr_timed_fmax_mhz": 209.29,
-  "nextpnr_timed_label": "nextpnr_timed",
-  "legal_route": true,
-  "occupied_sites_bel_digest": "9368b782f09236bf108fd83e89b854e69213b612ebaeedbb8725e5f9c4cc056d"
+  "nextpnr_timed_fmax_mhz": 185.98,
+  "legal_route": true
 }

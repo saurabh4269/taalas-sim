@@ -1,21 +1,21 @@
-	Command being timed: "yosys -l /agent/repos/taalas-sim/.shadow_staging_init_s/matched_v2_core/T16_OP_init_s_P64__seed7/shadow::matched_v2_core::T16_P64_s7/yosys.log -s /agent/repos/taalas-sim/.shadow_staging_init_s/matched_v2_core/T16_OP_init_s_P64__seed7/shadow::matched_v2_core::T16_P64_s7/synth.ys"
-	User time (seconds): 14.86
-	System time (seconds): 0.62
-	Percent of CPU this job got: 105%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:14.64
+	Command being timed: "yosys -l /agent/repos/taalas-sim/.shadow_staging_wp02_accepted/matched_v2_core/T16_OP_init_s_P64__seed7/wp02_accepted::T16_OP_init_s_P64::seed7/yosys.log -s /agent/repos/taalas-sim/.shadow_staging_wp02_accepted/matched_v2_core/T16_OP_init_s_P64__seed7/wp02_accepted::T16_OP_init_s_P64::seed7/synth.ys"
+	User time (seconds): 11.33
+	System time (seconds): 0.47
+	Percent of CPU this job got: 104%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.26
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 208700
+	Maximum resident set size (kbytes): 199020
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 116452
-	Voluntary context switches: 834
-	Involuntary context switches: 261
+	Minor (reclaiming a frame) page faults: 132536
+	Voluntary context switches: 887
+	Involuntary context switches: 293
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 58336
+	File system outputs: 51576
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

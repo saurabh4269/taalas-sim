@@ -7,8 +7,9 @@
   "depth_words": 2048,
   "addr_w": 11,
   "generated": [
-    "/agent/repos/taalas-sim/.shadow_staging_init_s/matched_v2_core/T16_OP_init_s_P8__seed7/shadow::T16_P8_s7/gen/top_init_s_P8.sv",
-    "/agent/repos/taalas-sim/.shadow_staging_init_s/matched_v2_core/T16_OP_init_s_P8__seed7/shadow::T16_P8_s7/gen/weight_init_s_P8.sv"
+    "/agent/repos/taalas-sim/.shadow_staging_wp02_accepted/matched_v2_core/T16_OP_init_s_P8__seed7/wp02_accepted::T16_OP_init_s_P8::seed7/gen/top_init_s_P8.sv",
+    "/agent/repos/taalas-sim/.shadow_staging_wp02_accepted/matched_v2_core/T16_OP_init_s_P8__seed7/wp02_accepted::T16_OP_init_s_P8::seed7/gen/weight_init_s_P8.sv",
+    "/agent/repos/taalas-sim/.shadow_staging_wp02_accepted/matched_v2_core/T16_OP_init_s_P8__seed7/wp02_accepted::T16_OP_init_s_P8::seed7/gen/top_init_s_P8_dynready.sv"
   ],
   "rtl": [
     "/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv",
@@ -17,7 +18,7 @@
     "/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv"
   ],
   "include_dirs": [
-    "/agent/repos/taalas-sim/.shadow_staging_init_s/matched_v2_core/T16_OP_init_s_P8__seed7/shadow::T16_P8_s7/gen"
+    "/agent/repos/taalas-sim/.shadow_staging_wp02_accepted/matched_v2_core/T16_OP_init_s_P8__seed7/wp02_accepted::T16_OP_init_s_P8::seed7/gen"
   ],
   "verilator_defines": [
     "-DMATCHED_V2_SIM",
@@ -28,5 +29,6 @@
     "-DWEIGHT_STORAGE_YOSYS_OOC",
     "-DWEIGHT_STORAGE_YOSYS_PRIM"
   ],
-  "ooc_top_module": "matched_v2_init_s_P8"
+  "ooc_top_module": "matched_v2_init_s_P8",
+  "ooc_dynready_top_module": "matched_v2_init_s_P8_dynready"
 }
