@@ -992,3 +992,7 @@ WP02 acceptance SHA **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (single-slot 
 ## 2026-12-31 — Operation Geometry WP10 prospective protocol (agent E)
 
 Codex orchestration **WP10** / row **E**: split immutable **protocol** from **numerical predictions**. Committed corrected-series `geometry_reuse_corrected_v1` protocol at `results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json` (B2Q `b2_q`, grid P8/P64 × five families × seeds 7/13/29, baselines — **no prediction rows**). Historical `t16_clean_v1` predictions archived in `preregistered/geometry_reuse_v1_predictions_historical.json`; historical target EDA gated off until corrected-source prediction seal. **Simulated:** `eval/test_matched_v2_prospective.py`. **No** corrected-target receipts.
+
+## 2027-01-01 — B2Q bound sweep shard 2 (five cells, cloud agent)
+
+Shard 2 PR **`cursor/b2q-sweep-shard2` → `cursor/geometry-reuse-v1-d574`**: additions-only gated receipts (+ per-cell `*.loaded_memory_audit.json` + `{receipt_stem}.nextpnr.log`, ADR-130 toolchain stamp) for **init_p P8 s7**, **init_s P64 s7**, **lutram P8 s13** (`dist` style), **logic P8 s13**, **init_p P64 s13**. Coordinator owns **P64 bram s7** and s29 quadrants; local sweep loops stopped once coordinator duplicated the five-cell race. Device gate: `audit_b2q_device_gate.py` **ok** on published shard rows. **No** area/fmax claims.
