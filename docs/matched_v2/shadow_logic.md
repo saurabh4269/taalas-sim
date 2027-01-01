@@ -59,7 +59,7 @@ If the gate accepts a WP02 SHA whose `matched_weight_unit.sv` is byte-identical 
 
 **Carry-over:** `single_slot_shadow` gen closure is **not** byte-identical to acceptance generator (`emit_ooc.py` **37436edc…** vs shadow patch **2279071e…**; dynready tops added at acceptance). **0/29** carry-over; see [`wp02_acceptance_carryover_logic.json`](../results/matched_v2/core/logic/wp02_acceptance_carryover_logic.json).
 
-**Full matrix (29/29 qualified):** label `matched_v2_accepted`; attempt ids `accept_*`. Driver: `scripts/run_wp02_accepted_logic_matrix.py`. Rolled-up metrics (routed fmax, attempt counts, stage wall times): [`wp02_accepted_logic_summary.json`](../results/matched_v2/core/logic/wp02_accepted_logic_summary.json).
+**Full matrix (29/29 qualified):** label `matched_v2_accepted`; attempt ids `accept_*`. Driver: `scripts/run_wp02_accepted_logic_matrix.py`. Campaign roll-up: [`campaign_summary.json`](../results/matched_v2/core/logic/campaign_summary.json) (alias fields in [`wp02_accepted_logic_summary.json`](../results/matched_v2/core/logic/wp02_accepted_logic_summary.json)).
 
 **WP10 sealed predictions (agent E):** six T16 `taalas-experiment-v2` receipts at `results/matched_v2/core/logic/P{8,64}/s{7,13,29}/T16/p_storage_P*_logic_inferred_s*.json` with `inputs.git_head` = acceptance SHA. Publisher: `scripts/export_wp02_core_t16_receipt.py`.
 

@@ -24,7 +24,12 @@ LABEL = "matched_v2_accepted"
 CHIPDB = "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin"
 ARCHIVE_ROOT = REPO / "results/matched_v2/core/logic/failed_attempts_archive"
 EXPORT_SCRIPT = REPO / "scripts/export_wp02_core_t16_receipt.py"
-PAR = int(os.environ.get("SHADOW_PARALLEL", "3"))
+def default_parallel() -> int:
+    n = os.cpu_count() or 4
+    return max(1, min(n, 8))
+
+
+PAR = int(os.environ.get("SHADOW_PARALLEL", str(default_parallel())))
 
 
 def exec_sha() -> str:
@@ -360,8 +365,31 @@ def main() -> int:
         "cells": sorted(rows, key=lambda r: (r.get("kind", ""), r.get("p", 0), r.get("image", ""), r.get("seed", 0))),
         "failures": [r for r in rows if not r.get("ok")],
     }
-    path = REPO / "results/matched_v2/core/logic/wp02_accepted_logic_summary.json"
-    path.write_text(json.dumps(out, indent=2) + "\n")
+    logic_dir = REPO / "results/matched_v2/core/logic"
+    rollup_path = logic_dir / "wp02_accepted_logic_summary.json"
+    rollup_path.write_text(json.dumps(out, indent=2) + "\n")
+    campaign = {
+        "schema": "matched_v2_logic_campaign_summary_v1",
+        "campaign": LABEL,
+        "family": "logic",
+        "wp02_acceptance_sha": WP02_ACCEPT,
+        "exec_worktree_sha": exec_sha_val,
+        "parallelism": PAR,
+        "status": "complete"
+        if qualified >= 29 and len(out["failures"]) == 0
+        else "incomplete",
+        "finished_at_utc": out["finished_at_utc"],
+        "qualified": qualified,
+        "total": 29,
+        "failures": out["failures"],
+        "failure_archive_root": str(
+            ARCHIVE_ROOT.relative_to(REPO),
+        ),
+        "cells": out["cells"],
+    }
+    (logic_dir / "campaign_summary.json").write_text(
+        json.dumps(campaign, indent=2) + "\n"
+    )
     return 0 if qualified >= 29 and len(out["failures"]) == 0 else 1
 
 
