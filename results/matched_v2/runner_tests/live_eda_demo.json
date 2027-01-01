@@ -1,0 +1,17 @@
+{
+  "schema_version": "matched-v2-live-demo-v1",
+  "recorded_at_utc": "2026-12-31T17:35:00Z",
+  "source_git_sha": "beb0060",
+  "cell_id": "PILOT7_OP_bram_P8::seed7",
+  "attempt_id": "live_pilot7_p8_bram_s7",
+  "terminal_status": "qualified",
+  "stages": {
+    "yosys": {"wall_s": 4, "peak_rss_kib": 142404},
+    "nextpnr": {"wall_s": 30, "peak_rss_kib": 2251556}
+  },
+  "device": "xc7a200tsbg484-1",
+  "clock_ns": 10.0,
+  "toolchain": "openXC7 rev 68a64b2 (cloud_nexys_toolchain_install.sh partial)",
+  "evidence": "results/matched_v2/runner_tests/live_eda/PILOT7_OP_bram_P8__seed7/live_pilot7_p8_bram_s7/status_summary.json",
+  "receipt": "results/matched_v2/runner_tests/live_eda/PILOT7_OP_bram_P8__seed7/live_pilot7_p8_bram_s7/receipt_publish/p_storage_P8_bram_s7_live_pilot7_p8_bram_s7.json"
+}
