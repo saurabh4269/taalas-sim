@@ -84,6 +84,6 @@ Coordinator **`emit_ooc.py`** now sets **`TAG_W=16`** explicitly on `matched_wei
 
 **vs a270789:** placement/timing **differ** (RTL changed); BEL/PIP Jaccard ≈0.15–0.39 per cell, large non-INIT FASM symdiff, non-zero Δfmax. **Non-LOGIC** same-seed T16 vs PR16: BEL/PIP J=1, FASM symdiff 0, matched fmax (as with earlier matrices).
 
-PR [#161](https://github.com/saurabh4269/taalas-sim/pull/161) (stack). **Do not merge.**
+PR [#166](https://github.com/saurabh4269/taalas-sim/pull/166) (stack). **Do not merge.**
 
 _Last updated: 2027-01-01 (single_slot_candidate 5ac4cf6 matrix; TAG_W OOC fix)._
