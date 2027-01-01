@@ -34,3 +34,19 @@ Executable runs use worktree `fda3e11` (includes absolute `readmemh` path fix re
 Aggregate attempt wall time (yosys + nextpnr sums per cell): **1638 s** (~27.3 min of stage time; parallel dispatch ~15 min wall on 3 workers). Rolled-up table: [`shadow_matrix_summary.json`](../results/matched_v2/core/logic/shadow_matrix_summary.json).
 
 Each attempt directory holds `status_summary.json`, `implementation_closure.json`, and `receipt_publish/*.json` (`pre-acceptance shadow`).
+
+---
+
+## WP02 ROM-replay fix candidate (`fix_candidate_shadow`)
+
+**Branch pin:** `codex/wp02-init-rom-replay` @ `1266d14bad106f6367b400dde8422bce7d3ae787` (parent stall work `8095c4c`; **only** `matched_weight_unit.sv` differs from `a270789` baseline). Runner/constraints/tooling unchanged (`fda3e11`, 10 ns OOC, openXC7 `68a64b2`, `xc7a200tsbg484` chipdb).
+
+| Scope | Cells | Terminal |
+|---|---:|---|
+| Core WP06+WP07 | 18 | 18 qualified |
+| WP08 P16 replication (T16) | 10 | 10 qualified |
+| WP09 intervention | 1 | qualified |
+
+Receipts: label `fix_candidate_shadow`; `wp02_candidate_sha` field on each published receipt. Attempt ids prefixed `fix_shadow_*`. Deltas vs `a270789` pre-acceptance shadow: [`fix_candidate_shadow_summary.json`](../results/matched_v2/core/logic/fix_candidate_shadow_summary.json).
+
+If the gate accepts a WP02 SHA whose `matched_weight_unit.sv` is byte-identical to this pin, these shadow receipts carry over.
