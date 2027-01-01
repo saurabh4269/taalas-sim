@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -23,10 +25,17 @@ from eval.matched_v2.prospective_v2.score import canonical_predictions_body_sha
 FIXTURE_DIR = ROOT / "eval/matched_v2/prospective_v2/fixtures"
 
 
+def _subprocess_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
+    return env
+
+
 def _run_freeze_seals() -> None:
     subprocess.check_call(
-        ["python3", str(ROOT / "eval/matched_v2/prospective_v2/freeze_seals.py")],
+        [sys.executable, str(ROOT / "eval/matched_v2/prospective_v2/freeze_seals.py")],
         cwd=ROOT,
+        env=_subprocess_env(),
     )
 
 
@@ -62,11 +71,9 @@ def test_frozen_score_py_matches_protocol_pin() -> None:
 
 
 def test_record_routing_failure_refuses_exit_zero() -> None:
-    import subprocess
-
     r = subprocess.run(
         [
-            "python3",
+            sys.executable,
             "-m",
             "eval.matched_v2.prospective_v2.record_routing_failure",
             "--image-id",
@@ -85,6 +92,7 @@ def test_record_routing_failure_refuses_exit_zero() -> None:
             str(ROOT / "eval/test_prospective_multi_image_v2.py"),
         ],
         cwd=ROOT,
+        env=_subprocess_env(),
         capture_output=True,
     )
     assert r.returncode == 2
@@ -145,8 +153,9 @@ def test_scorer_sidecar_annotates_without_changing_verdicts() -> None:
 def test_scorer_on_synthetic_fixtures() -> None:
     assert PROTOCOL_PATH.is_file()
     subprocess.check_call(
-        ["python3", str(FIXTURE_DIR / "make_fixture_receipt.py")],
+        [sys.executable, str(FIXTURE_DIR / "make_fixture_receipt.py")],
         cwd=ROOT,
+        env=_subprocess_env(),
     )
     receipts = sorted((FIXTURE_DIR / "receipts").glob(f"*_{COHORT}.json"))
     assert len(receipts) >= 4
@@ -158,8 +167,6 @@ def test_scorer_on_synthetic_fixtures() -> None:
         str(out),
     ]
     # invoke via module
-    import sys
-
     old = sys.argv
     try:
         sys.argv = ["score.py", *[f"--fixture-receipt={r}" for r in receipts], "--fixtures-only", "--score-out", str(out)]

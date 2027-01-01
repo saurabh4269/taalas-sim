@@ -8,6 +8,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01** — PR **#151**: **L-222** fixes `test_prospective_multi_image_v2` subprocess venv/**`PYTHONPATH`** (CI `test`); WP05 **ADR-153** receipt bytes unchanged.
 **Last updated: 2027-01-01** — Merged **`origin/main`** (**#150**/**#173** on **`7ab4cf7`**) into PR **#151**; kept **`main`** ADRs **151**/**152**/**170** + score seals; WP05 **ADR-153** qualification receipts unchanged.
 **Last updated: 2027-01-01 (PR **#150** on **`main`**: WP11 100T **H1 24/24** **H2 6/6**; **ADR-151**/**ADR-152**).**
 **Last updated: 2027-01-01 (PR **#173** on **`main`**: INIT-P **23/23** bound; **ADR-170**).**

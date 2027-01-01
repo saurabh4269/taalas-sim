@@ -1187,6 +1187,10 @@ Merged post-**#191** `main` into WP05 branch; WP05 gate later **ADR-153**; quali
 
 **#173** landed on **`main`** after **#191**/**#167**; INIT-P **23/23** bound (**ADR-170**).
 
+## 2027-01-01 — PR **#151** `ci / test`: prospective subprocess interpreter (**L-222**)
+
+Fixed `eval/test_prospective_multi_image_v2.py` subprocesses that called host `python3` without venv deps or repo `PYTHONPATH` (aligned with **#192** `99598246`). WP05 qualification receipt **sha256** unchanged.
+
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (**#173**, **`0fec584`**)
 
 Merged post-**#173** `main` into WP05 branch; kept **`main`** **ADR-170** and frozen score pin **`5824116d…`**; WP05 qualification receipt **sha256** bytes unchanged.
