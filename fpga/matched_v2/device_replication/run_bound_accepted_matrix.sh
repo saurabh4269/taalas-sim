@@ -10,7 +10,7 @@ OUT_ROOT=${WP11_OUT_ROOT:-$ROOT/results/matched_v2/device_replication/runs/wp02_
 LABEL=${CANDIDATE_LABEL:-matched_v2_accepted bound (rtl_commit 0a5d430)}
 
 if [ -d "$ROOT/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430" ] && [ ! -d "$PROVISIONAL_ROOT" ]; then
-  mv "$ROOT/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430" "$PROVISIONAL_ROOT"
+  cp -a "$ROOT/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430" "$PROVISIONAL_ROOT"
 fi
 
 mkdir -p "$OUT_ROOT"
