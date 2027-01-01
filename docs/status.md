@@ -6,17 +6,17 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (Functional-evidence harness PR **#200**: per-cell cosim SHA, all-lane MAC, DUT negatives, stall `all_calibration_pass`; ADR-146. Emit-cell **simulated** smoke lutram/init_p P8/P64 exhaustive MAC **0**; full patched-decode receipt rerun pending bound T16 bootstrap on cloud VM).**
-**Last updated: 2027-01-01 (PR **#192** integration @ **`main` `1ea08a6d`**; **R1** owns lutram/init_p **functional_sim** receipt — orchestrator merges **R1**/**R2**/**R3** child PRs as CI greens).**
-**Last updated: 2027-01-01 (PR **#192** `verified_independent_update.json`: **8/8** families P8/P64 seed **7** `overall_pass` after Verilator functional_sim rerun for **lutram** + **init_p**; decode **0/16384**).**
-**Last updated: 2027-01-01 (PR **#188** merge **`origin/main`** incl. **#171** **`8a515164`**; ADR-138 **decided**: keep WP02 acceptance **`0a5d430`**; prototype **`bfaa8c9`** campaign-only; sim matrix **40/40** @ acceptance — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
-**Last updated: 2027-01-01 (TASK B **INIT-S** + **BRAM** verified update **pass** — `verified_independent_update_bram_init_s.json`, ADR-145).**
-**Last updated: 2027-01-01 (Task A patched-impl cosim **lutram** + **init_p** **pass** — `patched_implementation_sim.json`, ADR-144).**
-**Last updated: 2027-01-01 (INIT-P verified independent FASM P8+P64 — ADR-142, [init_p_update_boundary.md](matched_v2/init_p_update_boundary.md)).**
-**Last updated: 2027-01-01 (Codex re-score: packed trit scorer L-190; Task C `incremental_benefit_measure.json` v2 + [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md); ADR-146).**
+**Last updated: 2027-01-01 (PR **#192** integration: merged **#200**/**#201** + **`main` `86bf27f6`** incl. **#167** LUTRAM shadow; READY gate on committed receipts).**
+**Last updated: 2027-01-01 (Functional-evidence harness PR **#200**: per-cell cosim SHA, all-lane MAC, DUT negatives, stall `all_calibration_pass`).**
+**Last updated: 2027-01-01 (Codex re-score PR **#201**: packed trit scorer L-190; Task C `incremental_benefit_measure.json` v2).**
+**Last updated: 2027-01-01 (PR **#167** on **`main`**: merge **`86bf27f6`** post **#188**; LUTRAM **6+1** receipts byte-frozen).**
+**Last updated: 2027-01-01 (TASK B **INIT-S** + **BRAM** verified update — `verified_independent_update_bram_init_s.json`, ADR-145).**
+**Last updated: 2027-01-01 (Task A patched-impl cosim — `patched_implementation_sim.json`, ADR-144).**
+**Last updated: 2027-01-01 (INIT-P verified independent FASM P8+P64 — ADR-142).**
 **Last updated: 2027-01-01 (Legacy vs template LUTRAM B2Q P8/P64 — `legacy_vs_template_update.json`).**
-**Last updated: 2027-01-01 (Task C incremental benefit — `incremental_benefit_measure.json`, ADR-143).**
-**Last updated: 2027-01-01 (Independent verified update combined receipt — `verified_independent_update.json`, ADR-140).**
+**Last updated: 2027-01-01 (Independent verified update — `verified_independent_update.json`, ADR-140).**
+**Last updated: 2027-01-01 (PR **#188** on **`main`**: WP02 prototype **`bfaa8c9`** campaign-only — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
+**Last updated: 2027-01-01 (PR **#171** on **`main`**: INIT-S **26/26** bound; **ADR-139**).**
 **Last updated: 2026-01-01 (opaque P8 s7: **digest_compare** — opaque vs **0a5d430** bound T16 routes **not** byte-identical; **root_cause_bound_wp02_0a5d430_P8_s7.json**; INIT-P Verilator smoke **PASS** after `layout.op_stream` emit + `advance`-gated read (PR **#183** follow-up); off-merge).**
 **Last updated: 2026-01-01 (EXT2 root-cause B2Q P8 s7: Yosys/ABC recluster not seed noise; BEL Jaccard **0.07–0.19**; `root_cause_B2Q_P8_s7.json`; PR **#182**).**
 **Last updated: 2026-01-01 (cross-stream reuse P8: B2Q `a2423158…` + WP04 `6e4f0c74…` full routes ok; T16-route patch failure receipts; PR branch `cursor/nonzero-edit-stream-reuse-c7fa`).**
