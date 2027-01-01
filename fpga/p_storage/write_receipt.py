@@ -390,6 +390,12 @@ def main() -> None:
         failure_class=args.failure_class,
         macro_trits=args.macro_trits,
     )
+    run_id = __import__("os").environ.get("MATCHED_V2_RUNNER_RUN_ID")
+    if run_id:
+        from eval.matched_v2.receipt_runner_attestation import stamp_runner_attestation  # noqa: WPS433
+
+        gen_sha = __import__("os").environ.get("MATCHED_V2_GENERATOR_COMMIT")
+        doc = stamp_runner_attestation(doc, run_id=run_id, generator_commit=gen_sha or None)
     args.dest.parent.mkdir(parents=True, exist_ok=True)
     args.dest.write_text(json.dumps(doc, indent=2) + "\n")
     validate_receipt(json.loads(args.dest.read_text()), path=args.dest)

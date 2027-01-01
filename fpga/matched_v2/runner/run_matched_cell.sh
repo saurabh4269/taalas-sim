@@ -30,6 +30,8 @@ mkdir -p "$GEN_DIR" "$OUT"
 RECEIPT_DIR="$OUT/receipt_publish"
 mkdir -p "$RECEIPT_DIR"
 export RECEIPT_DIR
+export MATCHED_V2_RUNNER_RUN_ID="${IMPLEMENTATION_ATTEMPT}"
+export MATCHED_V2_GENERATOR_COMMIT="$(coord -c 'import subprocess; print(subprocess.check_output([\"git\",\"rev-parse\",\"HEAD\"], text=True).strip())' 2>/dev/null || true)"
 
 MEMCAP_KIB=${MEMCAP_KIB:-9437184}
 MEMCAP=("$ROOT/fpga/box_queue/run_memcap.sh" "$MEMCAP_KIB")
