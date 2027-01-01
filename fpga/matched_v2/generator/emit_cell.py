@@ -56,7 +56,8 @@ def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | N
 
 def emit_word_hex_svh(out_dir: Path, hex_name: str) -> None:
     svh = out_dir / "word_hex.svh"
-    svh.write_text(f"`define MATCHED_V2_WORD_HEX \"{hex_name}\"\n")
+    abs_hex = (out_dir / hex_name).resolve().as_posix()
+    svh.write_text(f"`define MATCHED_V2_WORD_HEX \"{abs_hex}\"\n")
 
 
 def patch_logic_hex_paths(text: str, out_dir: Path, p: int) -> str:
