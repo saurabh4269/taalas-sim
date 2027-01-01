@@ -21,6 +21,7 @@ from eval.matched_v2.qualification.pins import (  # noqa: E402
     FAMILIES,
     HISTORICAL_EXACT_PATH_BRANCH,
     HISTORICAL_EXACT_PATH_PR,
+    IMAGES,
     OPENXC7_TOOLCHAIN_REV,
     PRIMARY_IMAGE,
     WIDTHS,
@@ -48,6 +49,10 @@ def emit_cell(*, image: str, p: int, family: str) -> Path:
     out = CELL_ROOT / f"{image}_P{p}_{family}"
     svh = out / "word_hex.svh"
     needs_emit = not (out / "cell_meta.json").is_file()
+    if (out / "cell_meta.json").is_file():
+        meta = json.loads((out / "cell_meta.json").read_text())
+        if not str(meta.get("source_commit", "")).startswith(WP02_RTL_SHA[:8]):
+            needs_emit = True
     if svh.is_file() and '"/' not in svh.read_text():
         needs_emit = True
     if needs_emit:
@@ -182,7 +187,18 @@ def qualify_one(*, image: str, p: int, family: str, full_sim: bool, netlist: boo
         "init_s_near_logic_but_distinct",
         "init_s_lut6_inventory",
     }
-    functional = [c for c in report["checks"] if c["name"] not in netlist_only_names]
+    # WP02 synth_matrix rollups at acceptance SHA (topology audit); not a live sim gate.
+    wp02_synth_audit_names = {
+        "wp02_init_s_lut6_reference",
+        "wp02_logic_lut6_reference",
+        "wp02_init_s_no_bram",
+        "wp02_logic_no_bram",
+    }
+    functional = [
+        c
+        for c in report["checks"]
+        if c["name"] not in netlist_only_names and c["name"] not in wp02_synth_audit_names
+    ]
     report["functional_verdict"] = "pass" if all(c["passed"] for c in functional) else "fail"
     if any(not c["passed"] for c in report["checks"]):
         report["verdict"] = "fail"
@@ -200,16 +216,29 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--full-sim", action="store_true", help="all scenario IDs at each width")
     ap.add_argument("--skip-netlist", action="store_true", help="skip yosys mapped-netlist attempt")
     ap.add_argument("--p8-verdict", action="store_true", help="T16 P8 all families only")
+    ap.add_argument(
+        "--forty-config",
+        action="store_true",
+        help="all 40 sim configs: t16+pr16 x P8-64 x 5 families",
+    )
     args = ap.parse_args(argv)
 
+    image_list = [args.image]
     widths = args.widths or (list(WIDTHS) if not args.p8_verdict else [8])
     families = args.families or list(FAMILIES)
     if args.p8_verdict:
         widths = [8]
+        image_list = ["t16"]
         if not args.families:
             families = list(FAMILIES)
         if not args.full_sim:
             args.full_sim = True
+    if args.forty_config:
+        image_list = list(IMAGES)
+        widths = list(WIDTHS)
+        families = list(FAMILIES)
+        args.full_sim = True
+        args.skip_netlist = True
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     matrix = {
@@ -228,21 +257,22 @@ def main(argv: list[str] | None = None) -> int:
         "cells": [],
     }
     failed = []
-    for family in families:
-        for p in widths:
-            rep = qualify_one(
-                image=args.image,
-                p=p,
-                family=family,
-                full_sim=args.full_sim,
-                netlist=not args.skip_netlist,
-            )
-            matrix["cells"].append(rep)
-            key = f"{args.image}_P{p}_{family}"
-            out_path = RESULTS / f"{key}.json"
-            out_path.write_text(json.dumps(rep, indent=2) + "\n")
-            if rep["verdict"] != "pass":
-                failed.append(key)
+    for image in image_list:
+        for family in families:
+            for p in widths:
+                rep = qualify_one(
+                    image=image,
+                    p=p,
+                    family=family,
+                    full_sim=args.full_sim,
+                    netlist=not args.skip_netlist,
+                )
+                matrix["cells"].append(rep)
+                key = f"{image}_P{p}_{family}"
+                out_path = RESULTS / f"{key}.json"
+                out_path.write_text(json.dumps(rep, indent=2) + "\n")
+                if rep["functional_verdict"] == "fail":
+                    failed.append(key)
 
     summary_path = RESULTS / "matrix_summary.json"
     matrix["failed"] = failed

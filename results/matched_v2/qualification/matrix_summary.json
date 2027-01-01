@@ -2,7 +2,7 @@
   "package": "WP05",
   "pins": {
     "wp01_oracle": "d40d40bd263a1edebeeafb7a818b22b64e315f20",
-    "wp02_rtl": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "wp02_rtl": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
     "wp03_runner": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
     "wp05_base": "e0d34505ea9853bd16bb12bd456c32ce278e00d8",
     "historical_exact_path": {
@@ -12,6 +12,313 @@
     "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26"
   },
   "cells": [
+    {
+      "image": "t16",
+      "p": 8,
+      "family": "lutram",
+      "cell_dir": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/t16_P8_lutram",
+      "checks": [
+        {
+          "name": "oracle_word_identity",
+          "passed": true,
+          "label": "derived",
+          "detail": "all 2048 words match WP01 OP",
+          "counterexample": null
+        },
+        {
+          "name": "synthesis_closure_defines",
+          "passed": true,
+          "label": "derived",
+          "detail": "synthesis_defines match emitter",
+          "counterexample": null
+        },
+        {
+          "name": "oracle_scoreboard_full_stream",
+          "passed": true,
+          "label": "simulated",
+          "detail": "checked 2048 transactions"
+        },
+        {
+          "name": "oracle_scoreboard_stall_semantics",
+          "passed": true,
+          "label": "simulated",
+          "detail": "stall hold violation must fail scoreboard"
+        },
+        {
+          "name": "source_sim_exhaustive_legal_words",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_sustained_throughput",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_address_bank_boundary",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_stall_backpressure",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_reset_inflight",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "uniform_latency_cycles",
+          "passed": true,
+          "label": "simulated",
+          "detail": "probe LAT cycles [6, 6, 6, 6] (expect uniform 6)",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_inflight_output_stall_stable",
+          "passed": true,
+          "label": "simulated",
+          "detail": "rsp_valid held with TICK 0; PEEK state stable; drained with POLL",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_reset_clears_inflight_rsp",
+          "passed": true,
+          "label": "simulated",
+          "detail": "no rsp_valid immediately after reset following burst REQ",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_inflight_random_backpressure_stream",
+          "passed": true,
+          "label": "simulated",
+          "detail": "drained 16/16 under random rsp_ready",
+          "counterexample": null
+        }
+      ],
+      "verdict": "pass_functional",
+      "functional_verdict": "pass",
+      "wall_s": 37.28
+    },
+    {
+      "image": "t16",
+      "p": 8,
+      "family": "bram",
+      "cell_dir": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/t16_P8_bram",
+      "checks": [
+        {
+          "name": "oracle_word_identity",
+          "passed": true,
+          "label": "derived",
+          "detail": "all 2048 words match WP01 OP",
+          "counterexample": null
+        },
+        {
+          "name": "synthesis_closure_defines",
+          "passed": true,
+          "label": "derived",
+          "detail": "synthesis_defines match emitter",
+          "counterexample": null
+        },
+        {
+          "name": "oracle_scoreboard_full_stream",
+          "passed": true,
+          "label": "simulated",
+          "detail": "checked 2048 transactions"
+        },
+        {
+          "name": "oracle_scoreboard_stall_semantics",
+          "passed": true,
+          "label": "simulated",
+          "detail": "stall hold violation must fail scoreboard"
+        },
+        {
+          "name": "source_sim_exhaustive_legal_words",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_sustained_throughput",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_address_bank_boundary",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_stall_backpressure",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_reset_inflight",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "uniform_latency_cycles",
+          "passed": true,
+          "label": "simulated",
+          "detail": "probe LAT cycles [6, 6, 6, 6] (expect uniform 6)",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_inflight_output_stall_stable",
+          "passed": true,
+          "label": "simulated",
+          "detail": "rsp_valid held with TICK 0; PEEK state stable; drained with POLL",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_reset_clears_inflight_rsp",
+          "passed": true,
+          "label": "simulated",
+          "detail": "no rsp_valid immediately after reset following burst REQ",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_inflight_random_backpressure_stream",
+          "passed": true,
+          "label": "simulated",
+          "detail": "drained 16/16 under random rsp_ready",
+          "counterexample": null
+        }
+      ],
+      "verdict": "pass_functional",
+      "functional_verdict": "pass",
+      "wall_s": 34.78
+    },
+    {
+      "image": "t16",
+      "p": 8,
+      "family": "init_p",
+      "cell_dir": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/t16_P8_init_p",
+      "checks": [
+        {
+          "name": "oracle_word_identity",
+          "passed": true,
+          "label": "derived",
+          "detail": "all 2048 words match WP01 OP",
+          "counterexample": null
+        },
+        {
+          "name": "synthesis_closure_defines",
+          "passed": true,
+          "label": "derived",
+          "detail": "synthesis_defines match emitter",
+          "counterexample": null
+        },
+        {
+          "name": "init_p_leaf_audit",
+          "passed": true,
+          "label": "derived",
+          "detail": "512 INIT-P leaves, 512 distinct payloads",
+          "counterexample": null
+        },
+        {
+          "name": "oracle_scoreboard_full_stream",
+          "passed": true,
+          "label": "simulated",
+          "detail": "checked 2048 transactions"
+        },
+        {
+          "name": "oracle_scoreboard_stall_semantics",
+          "passed": true,
+          "label": "simulated",
+          "detail": "stall hold violation must fail scoreboard"
+        },
+        {
+          "name": "source_sim_exhaustive_legal_words",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_sustained_throughput",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_address_bank_boundary",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_stall_backpressure",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_reset_inflight",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "uniform_latency_cycles",
+          "passed": true,
+          "label": "simulated",
+          "detail": "probe LAT cycles [6, 6, 6, 6] (expect uniform 6)",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_inflight_output_stall_stable",
+          "passed": true,
+          "label": "simulated",
+          "detail": "rsp_valid held with TICK 0; PEEK state stable; drained with POLL",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_reset_clears_inflight_rsp",
+          "passed": true,
+          "label": "simulated",
+          "detail": "no rsp_valid immediately after reset following burst REQ",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_inflight_random_backpressure_stream",
+          "passed": true,
+          "label": "simulated",
+          "detail": "drained 16/16 under random rsp_ready",
+          "counterexample": null
+        }
+      ],
+      "verdict": "pass_functional",
+      "functional_verdict": "pass",
+      "wall_s": 145.4
+    },
     {
       "image": "t16",
       "p": 8,
@@ -67,9 +374,9 @@
         },
         {
           "name": "source_sim_stall_backpressure",
-          "passed": false,
+          "passed": true,
           "label": "simulated",
-          "detail": "qual_tb scenario=3 errors=44",
+          "detail": "PASS",
           "counterexample": null
         },
         {
@@ -108,43 +415,94 @@
           "counterexample": null
         },
         {
-          "name": "mapped_netlist_sim",
-          "passed": false,
-          "label": "measured_eda",
-          "detail": "WP03 Yosys OOC failed on this host (measured_eda); see yosys log (openXC7 pin 68a64b21\u2026)",
-          "unsupported_primitives": [],
-          "counterexample": {
-            "yosys_log_tail": "uld be 0.\nThey don't affect connection semantics, and are only used to preserve original\nHDL bit indexing.And <cell_details> is:\n\n    {\n      \"hide_name\": <1 | 0>,\n      \"type\": <cell_type>,\n      \"model\": <AIG model name, if -aig option used>,\n      \"parameters\": {\n        <parameter_name>: <parameter_value>,\n        ...\n      },\n      \"attributes\": {\n        <attribute_name>: <attribute_value>,\n        ...\n      },\n      \"port_directions\": {\n        <port_name>: <\"input\" | \"output\" | \"inout\">,\n        ...\n      },\n      \"connections\": {\n        <port_name>: <bit_vector>,\n        ...\n      },\n    }\n\nAnd <memory_details> is:\n\n    {\n      \"hide_name\": <1 | 0>,\n      \"attributes\": {\n        <attribute_name>: <attribute_value>,\n        ...\n      },\n      \"width\": <memory width>\n      \"start_offset\": <the lowest valid memory address>\n      \"size\": <memory size>\n    }\n\nAnd <net_details> is:\n\n    {\n      \"hide_name\": <1 | 0>,\n      \"bits\": <bit_vector>\n      \"offset\": <the lowest bit index in use, if non-0>\n      \"upto\": <1 if the port bit indexing is MSB-first>\n      \"signed\": <1 if the port is signed>\n    }\n\nThe \"hide_name\" fields are set to 1 when the name of this cell or net is\nautomatically created and is likely not of interest for a regular user.\n\nThe \"port_directions\" section is only included for cells for which the\ninterface is known.\n\nModule and cell ports and nets can be single bit wide or vectors of multiple\nbits. Each individual signal bit is assigned a unique integer. The <bit_vector>\nvalues referenced above are vectors of this integers. Signal bits that are\nconnected to a constant driver are denoted as string \"0\", \"1\", \"x\", or\n\"z\" instead of a number.\n\nBit vectors (including integers) are written as string holding the binary\nrepresentation of the value. Strings are written as strings, with an appended\nblank in cases of strings of the form /[01xz]* */.\n\nFor example the following Verilog code:\n\n    module test(input x, y);\n      (* keep *) foo #(.P(42), .Q(1337))\n          foo_inst (.A({x, y}), .B({y, x}), .C({4'd10, {4{x}}}));\n    endmodule\n\nTranslates to the following JSON output:\n\n    {\n      \"creator\": \"Yosys 0.9+2406 (git sha1 fb1168d8, clang 9.0.1 -fPIC -Os)\",\n      \"modules\": {\n        \"test\": {\n          \"attributes\": {\n            \"cells_not_processed\": \"00000000000000000000000000000001\",\n            \"src\": \"test.v:1.1-4.10\"\n          },\n          \"ports\": {\n            \"x\": {\n              \"direction\": \"input\",\n              \"bits\": [ 2 ]\n ",
-            "closure": "run_matched_cell.sh yosys stage"
-          }
-        },
-        {
-          "name": "init_s_emitter_lut6_bit_planes",
-          "passed": true,
-          "label": "derived",
-          "detail": "lut6_bit_plane instances=512 (expect 512 explicit INIT planes; maps to 1042 LUT6 in WP02 synth rollup, vs LOGIC 1044)",
-          "counterexample": null
-        },
-        {
-          "name": "init_s_lut6_inventory",
-          "passed": false,
-          "label": "measured_eda",
-          "detail": "missing /agent/repos/taalas-sim/runs/matched_v2/qualification_cells/t16_P8_init_s/netlist.json",
-          "counterexample": null
-        },
-        {
           "name": "wp02_synth_matrix_present",
           "passed": true,
           "label": "derived",
-          "detail": "20 rows at a2707890",
+          "detail": "20 rows at 0a5d4304",
           "counterexample": null
         },
         {
           "name": "wp02_init_s_lut6_reference",
-          "passed": true,
+          "passed": false,
           "label": "measured_eda",
-          "detail": "WP02 RC synth_matrix init_s: LUT6=1042 LUT6_2=0 (expected init_s 1042 / logic 1044, zero LUT6_2)",
-          "counterexample": null
+          "detail": "WP02 RC synth_matrix init_s: LUT6=720 LUT6_2=0 (expected init_s 1042 / logic 1044, zero LUT6_2)",
+          "counterexample": {
+            "row": {
+              "image": "t16",
+              "p": 8,
+              "family": "init_s",
+              "cell_dir": "results/matched_v2/synth/cells/t16_P8_init_s",
+              "cells": {
+                "INV": 363,
+                "LUT2": 10,
+                "LUT3": 4,
+                "LUT4": 277,
+                "LUT5": 52,
+                "LUT6": 720,
+                "FDRE": 1235,
+                "CARRY4": 8,
+                "BUFG": 1,
+                "IBUF": 3,
+                "OBUF": 8
+              },
+              "rollup": {
+                "RAMB18E1": 0,
+                "RAMB36E1": 0,
+                "ramb_total": 0,
+                "distributed_ram": 0,
+                "LUT6_2": 0,
+                "LUT6": 720,
+                "lut_related": 1071
+              },
+              "dynamic_ready_rollup": {
+                "RAMB18E1": 0,
+                "RAMB36E1": 0,
+                "ramb_total": 0,
+                "distributed_ram": 0,
+                "LUT6_2": 0,
+                "LUT6": 720,
+                "lut_related": 1071
+              },
+              "lut_breakdown": {
+                "coefficient_storage": {
+                  "lut6_explicit_planes": 688,
+                  "lut6_2_explicit_planes": 0,
+                  "named_init_leaves": 512,
+                  "expected_init_leaves": 512,
+                  "ramb18": 0,
+                  "ramb36": 0,
+                  "distributed_ram": 0,
+                  "leaf_mismatch": false
+                },
+                "datapath": {
+                  "lut6": 32,
+                  "lut6_2": 0
+                },
+                "totals": {
+                  "lut6": 720,
+                  "lut6_2": 0
+                },
+                "per_module": {
+                  "matched_weight_unit_p": {
+                    "LUT6": 2
+                  },
+                  "weight_init_s_read_p": {
+                    "LUT6": 688
+                  },
+                  "matched_v2_init_s_P8": {
+                    "LUT6": 30
+                  }
+                },
+                "topology_fingerprint": {
+                  "weight_init_s_read_p": {
+                    "LUT6": 688
+                  }
+                },
+                "netlist_source": "netlist.json"
+              },
+              "label": "measured_eda"
+            }
+          }
         },
         {
           "name": "wp02_init_s_no_bram",
@@ -155,10 +513,84 @@
         },
         {
           "name": "wp02_logic_lut6_reference",
-          "passed": true,
+          "passed": false,
           "label": "measured_eda",
-          "detail": "WP02 RC synth_matrix logic: LUT6=1044 LUT6_2=0 (expected init_s 1042 / logic 1044, zero LUT6_2)",
-          "counterexample": null
+          "detail": "WP02 RC synth_matrix logic: LUT6=850 LUT6_2=0 (expected init_s 1042 / logic 1044, zero LUT6_2)",
+          "counterexample": {
+            "row": {
+              "image": "t16",
+              "p": 8,
+              "family": "logic",
+              "cell_dir": "results/matched_v2/synth/cells/t16_P8_logic",
+              "cells": {
+                "INV": 363,
+                "LUT2": 9,
+                "LUT4": 318,
+                "CARRY4": 8,
+                "FDRE": 1235,
+                "LUT3": 6,
+                "LUT5": 154,
+                "LUT6": 850,
+                "BUFG": 1,
+                "IBUF": 3,
+                "OBUF": 8
+              },
+              "rollup": {
+                "RAMB18E1": 0,
+                "RAMB36E1": 0,
+                "ramb_total": 0,
+                "distributed_ram": 0,
+                "LUT6_2": 0,
+                "LUT6": 850,
+                "lut_related": 1345
+              },
+              "dynamic_ready_rollup": {
+                "RAMB18E1": 0,
+                "RAMB36E1": 0,
+                "ramb_total": 0,
+                "distributed_ram": 0,
+                "LUT6_2": 0,
+                "LUT6": 850,
+                "lut_related": 1345
+              },
+              "lut_breakdown": {
+                "coefficient_storage": {
+                  "lut6_explicit_planes": 818,
+                  "lut6_2_explicit_planes": 0,
+                  "named_init_leaves": 0,
+                  "expected_init_leaves": null,
+                  "ramb18": 0,
+                  "ramb36": 0,
+                  "distributed_ram": 0,
+                  "leaf_mismatch": false
+                },
+                "datapath": {
+                  "lut6": 32,
+                  "lut6_2": 0
+                },
+                "totals": {
+                  "lut6": 850,
+                  "lut6_2": 0
+                },
+                "per_module": {
+                  "weight_logic_inferred_p": {
+                    "LUT6": 818
+                  },
+                  "matched_weight_unit_p": {
+                    "LUT6": 2
+                  },
+                  "matched_v2_logic_P8": {
+                    "LUT6": 30
+                  }
+                },
+                "topology_fingerprint": {
+                  "logic_inferred_lut6": 818
+                },
+                "netlist_source": "netlist.json"
+              },
+              "label": "measured_eda"
+            }
+          }
         },
         {
           "name": "wp02_logic_no_bram",
@@ -169,15 +601,111 @@
         }
       ],
       "verdict": "fail",
-      "functional_verdict": "fail",
-      "wall_s": 96.15
+      "functional_verdict": "pass",
+      "wall_s": 92.84
+    },
+    {
+      "image": "t16",
+      "p": 8,
+      "family": "logic",
+      "cell_dir": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/t16_P8_logic",
+      "checks": [
+        {
+          "name": "oracle_word_identity",
+          "passed": true,
+          "label": "derived",
+          "detail": "all 2048 words match WP01 OP",
+          "counterexample": null
+        },
+        {
+          "name": "synthesis_closure_defines",
+          "passed": true,
+          "label": "derived",
+          "detail": "synthesis_defines match emitter",
+          "counterexample": null
+        },
+        {
+          "name": "oracle_scoreboard_full_stream",
+          "passed": true,
+          "label": "simulated",
+          "detail": "checked 2048 transactions"
+        },
+        {
+          "name": "oracle_scoreboard_stall_semantics",
+          "passed": true,
+          "label": "simulated",
+          "detail": "stall hold violation must fail scoreboard"
+        },
+        {
+          "name": "source_sim_exhaustive_legal_words",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_sustained_throughput",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_address_bank_boundary",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_stall_backpressure",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "source_sim_reset_inflight",
+          "passed": true,
+          "label": "simulated",
+          "detail": "PASS",
+          "counterexample": null
+        },
+        {
+          "name": "uniform_latency_cycles",
+          "passed": true,
+          "label": "simulated",
+          "detail": "probe LAT cycles [6, 6, 6, 6] (expect uniform 6)",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_inflight_output_stall_stable",
+          "passed": true,
+          "label": "simulated",
+          "detail": "rsp_valid held with TICK 0; PEEK state stable; drained with POLL",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_reset_clears_inflight_rsp",
+          "passed": true,
+          "label": "simulated",
+          "detail": "no rsp_valid immediately after reset following burst REQ",
+          "counterexample": null
+        },
+        {
+          "name": "inflight_inflight_random_backpressure_stream",
+          "passed": true,
+          "label": "simulated",
+          "detail": "drained 16/16 under random rsp_ready",
+          "counterexample": null
+        }
+      ],
+      "verdict": "pass_functional",
+      "functional_verdict": "pass",
+      "wall_s": 35.08
     }
   ],
-  "failed": [
-    "t16_P8_init_s"
-  ],
-  "functional_failed": [
-    "t16_P8_init_s"
-  ],
-  "overall": "fail"
+  "failed": [],
+  "functional_failed": [],
+  "overall": "pass"
 }

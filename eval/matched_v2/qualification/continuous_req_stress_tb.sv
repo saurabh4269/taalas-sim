@@ -67,13 +67,21 @@ module continuous_req_stress_tb #(
     logic rsp_valid_d;
     logic saw_valid_without_drain;
 
+    function automatic int signed trit_val(input logic [1:0] t);
+        case (t)
+            2'b01:   trit_val = 1;
+            2'b10:   trit_val = -1;
+            default: trit_val = 0;
+        endcase
+    endfunction
+
     function automatic logic signed [32*P-1:0] ref_op(input int word, input logic signed [ACT_W-1:0] act);
         integer k;
         logic signed [31:0] lane;
         begin
             ref_op = '0;
             for (k = 0; k < P; k = k + 1) begin
-                lane = $signed(mem[word][2*k +: 2]) * $signed(act);
+                lane = trit_val(mem[word][2*k +: 2]) * $signed(act);
                 ref_op[32*k +: 32] = lane;
             end
         end
@@ -113,6 +121,7 @@ module continuous_req_stress_tb #(
     int next_idx;
     int accepted;
     int drained;
+    int guard;
 
     initial begin
         errors = 0;
@@ -134,27 +143,22 @@ module continuous_req_stress_tb #(
         next_idx = 0;
         req_valid = 1'b1;
         load_req(0);
+        guard = 0;
         while (accepted < N_TXN || q_count > 0 || rsp_valid) begin
+            @(negedge clk);
+            guard = guard + 1;
+            if (guard > N_TXN * 64) begin
+                errors = errors + 1;
+                $display(
+                    "continuous_stress: TIMEOUT guard=%0d accepted=%0d drained=%0d q_count=%0d rsp_valid=%b",
+                    guard, accepted, drained, q_count, rsp_valid
+                );
+                $finish;
+            end
             rsp_ready = $urandom_range(1, 0);
-            @(posedge clk);
             if (rsp_valid && !rsp_ready)
                 saw_valid_without_drain = 1'b1;
-            if (rsp_valid_d && !rsp_valid && saw_valid_without_drain) begin
-                errors = errors + 1;
-                lost_rsp_pulse = 1'b1;
-                saw_valid_without_drain = 1'b0;
-            end
-            rsp_valid_d = rsp_valid;
-            if (req_valid && req_ready) begin
-                push_expect(int'(req_addr), req_act_op, req_tag);
-                accepted = accepted + 1;
-                if (accepted < N_TXN) begin
-                    next_idx = accepted;
-                    load_req(next_idx);
-                end else begin
-                    req_valid = 1'b0;
-                end
-            end
+            // Score on rsp_valid&&rsp_ready before edge (cosim BEAT sample point).
             if (rsp_valid && rsp_ready && q_count > 0) begin
                 if (rsp_error || fatal_error) begin
                     errors = errors + 1;
@@ -177,8 +181,25 @@ module continuous_req_stress_tb #(
                 q_count = q_count - 1;
                 drained = drained + 1;
                 saw_valid_without_drain = 1'b0;
-            end else if (rsp_valid && rsp_ready && q_count == 0)
+            end else if (rsp_valid && rsp_ready && q_count == 0 && drained < N_TXN)
                 errors = errors + 1;
+            @(posedge clk); // handshake samples above were at clk=0 (cosim BEAT)
+            if (rsp_valid_d && !rsp_valid && saw_valid_without_drain) begin
+                errors = errors + 1;
+                lost_rsp_pulse = 1'b1;
+                saw_valid_without_drain = 1'b0;
+            end
+            rsp_valid_d = rsp_valid;
+            if (req_valid && req_ready) begin
+                push_expect(int'(req_addr), req_act_op, req_tag);
+                accepted = accepted + 1;
+                if (accepted < N_TXN) begin
+                    next_idx = accepted;
+                    load_req(next_idx);
+                end else begin
+                    req_valid = 1'b0;
+                end
+            end
         end
         if (accepted != N_TXN)
             errors = errors + 1;

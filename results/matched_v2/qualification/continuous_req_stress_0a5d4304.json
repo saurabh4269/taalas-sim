@@ -1,0 +1,16 @@
+{
+  "label": "simulated",
+  "wp02_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "image": "t16",
+  "p": 8,
+  "families": [
+    {
+      "family": "lutram",
+      "seed": 41,
+      "passed": false,
+      "errors": 133,
+      "cex_line": "CEX payload_op tag=57345 expect_tag=57344 rsp_trits=8141 expect_trits=2114"
+    }
+  ],
+  "verdict": "fail"
+}
