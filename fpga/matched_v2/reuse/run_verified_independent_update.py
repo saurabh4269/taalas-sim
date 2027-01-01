@@ -165,7 +165,7 @@ def run_case(
     try:
         tpl = extract_template(parent_run, family=family)
     except ValueError as exc:
-        if family != "init_p":
+        if family not in ("init_p", "init_s"):
             raise
         tpl = extract_template_cells_only(parent_run, family=family)
         use_routed_json_decode = True
@@ -198,7 +198,11 @@ def run_case(
     t_inc0 = time.perf_counter()
     parent_doc = json.loads((parent_run / "routed.json").read_text())
     patched_fasm = work / f"patched_{family}_P{p}_s{seed}.fasm"
-    lhs_to_cell = {e["lhs"]: (e["mod"], e["cell"]) for e in tpl["entries"] if e.get("lhs")}
+    lhs_to_cell = {
+        e["lhs"]: (e["mod"], e["cell"], e.get("slot") or {})
+        for e in tpl["entries"]
+        if e.get("lhs")
+    }
     writes = 0
     patch_wall = 0.0
     n_applied = 0
@@ -221,7 +225,7 @@ def run_case(
             "nonzero_fasm_writes": 0,
             "routed_json_init_writes": n_applied,
             "patched_fasm": str(patched_fasm),
-            "note": "INIT-P: parent-only prjxray LHS map blocked (Yosys INIT ≠ FASM); FASM step deferred",
+            "note": f"{family.upper()}: parent-only prjxray LHS map blocked (Yosys INIT ≠ FASM); FASM step deferred",
         }
     else:
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
@@ -271,7 +275,11 @@ def run_case(
         "trit_mismatch_16384": trit_mm,
         "decoder": decoded.get("method"),
         "note": "no target routed.json input to decoder"
-        + ("; INIT-P routed.json encode pending FASM LHS map" if use_routed_json_decode else ""),
+        + (
+            f"; {family.upper()} routed.json encode pending FASM LHS map"
+            if use_routed_json_decode
+            else ""
+        ),
     }
 
     corrupt_words = list(target_words)
@@ -317,6 +325,51 @@ def run_case(
         "nonzero_fasm_writes": neg_writes,
     }
 
+    swap_detected = False
+    swap_writes = 0
+    ent_list = [e for e in tpl["entries"] if e.get("lhs")]
+    if not use_routed_json_decode and len(ent_list) >= 2:
+        parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
+        enc_ok = encode_fasm_values_from_words(
+            family=family,
+            words=target_words,
+            p=p,
+            n_trits=N_TRITS,
+            template_entries=tpl["entries"],
+            parent_fasm_map=parent_map,
+        )
+        a_lhs, b_lhs = ent_list[0]["lhs"], ent_list[1]["lhs"]
+        if a_lhs in enc_ok and b_lhs in enc_ok and enc_ok[a_lhs] != enc_ok[b_lhs]:
+            enc_swap = dict(enc_ok)
+            enc_swap[a_lhs], enc_swap[b_lhs] = enc_ok[b_lhs], enc_ok[a_lhs]
+            swap_lines, swap_writes = apply_encoded_literals_to_parent_fasm(
+                (parent_run / "routed.fasm").read_text().splitlines(), enc_swap
+            )
+            swap_fasm = work / f"patched_swap_{family}.fasm"
+            swap_fasm.write_text("\n".join(swap_lines) + "\n")
+            merged_swap, _ = apply_patched_fasm_to_routed_doc(
+                parent_doc, patched_fasm=swap_fasm, lhs_to_cell=lhs_to_cell
+            )
+            with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
+                tmp.write(json.dumps(merged_swap))
+                mp = Path(tmp.name)
+            try:
+                wswap = read_op_words_from_patched_routed(
+                    mp, family=family, p=p, depth_words=len(target_words)
+                )["words"] or []
+                swap_detected = trit_mismatch_words(
+                    wswap[: len(target_words)], target_words, p=p, depth=len(target_words)
+                ) > 0
+            finally:
+                mp.unlink(missing_ok=True)
+    steps["negative_control_swapped_site"] = {
+        "pass": swap_writes > 0 and swap_detected,
+        "label": "measured_eda",
+        "swapped_coeff_detected": swap_detected,
+        "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+        "nonzero_fasm_writes": swap_writes,
+    }
+
     steps["functional_sim"] = _run_verilator_smoke(oracle_gen, family=family, p=p)
 
     steps["incremental_update_timing"] = {
@@ -337,7 +390,7 @@ def run_case(
         and not (use_routed_json_decode and k == "physical_patch")
     )
     if use_routed_json_decode:
-        case["claim_scope"] = "init_p_routed_json_oracle_only_fasm_deferred"
+        case["claim_scope"] = f"{family}_routed_json_oracle_only_fasm_deferred"
     return case
 
 

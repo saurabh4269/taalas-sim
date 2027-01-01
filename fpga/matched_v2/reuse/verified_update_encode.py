@@ -9,6 +9,8 @@ from typing import Any
 from fpga.init_decode import _parse_init_value
 from fpga.p_storage.explicit_init import init_p_leaf_init, init_s_plane_init
 from fpga.p_storage.layout import trit_at_word, word_depth
+from fpga.matched_v2.reuse.ram_post_route import init_bitstring_to_int
+from fpga.matched_v2.reuse.bram_yosys_init import init_params_for_ramb_cells
 
 _INIT_P_CELL = re.compile(r"u_p(\d+)_g(\d+)\$(LUT6|LUT5)$")
 
@@ -124,6 +126,23 @@ def encode_fasm_values_from_words(
             chunk = int(merged[start : start + 64], 2)
             sample = parent_fasm_map.get(ent["lhs"], "64'h0")
             out[ent["lhs"]] = _format_fasm_literal(chunk, sample)
+        return out
+
+    if fam == "bram":
+        cell_order = sorted({(ent["mod"], ent["cell"]) for ent in template_entries})
+        by_cell: dict[tuple[str, str], dict[str, str]] = {}
+        params_per_cell = init_params_for_ramb_cells(words, p=p, n_cells=max(len(cell_order), 1))
+        for i, key in enumerate(cell_order):
+            by_cell[key] = params_per_cell[min(i, len(params_per_cell) - 1)]
+        for ent in template_entries:
+            slot = ent["slot"]
+            param = str(slot["init_param"])
+            bits = by_cell[(ent["mod"], ent["cell"])].get(param)
+            if bits is None:
+                raise ValueError(f"missing bram param {param} for {ent['cell']}")
+            val = init_bitstring_to_int(bits)
+            sample = parent_fasm_map.get(ent["lhs"], "256'h0")
+            out[ent["lhs"]] = _format_fasm_literal(val, sample)
         return out
 
     raise ValueError(f"verified independent encode not implemented for family {family!r}")

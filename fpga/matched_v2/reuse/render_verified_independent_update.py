@@ -14,6 +14,7 @@ STEP_ORDER = (
     "physical_patch",
     "independent_decode",
     "negative_control",
+    "negative_control_swapped_site",
     "functional_sim",
     "incremental_update_timing",
     "full_rebuild_oracle_timing",

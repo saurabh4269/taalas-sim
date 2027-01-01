@@ -134,6 +134,60 @@ def _nine_bit(linear: dict[int, int], k: int) -> int:
     return sum(int(linear.get(k * 9 + j, 0)) << j for j in range(9))
 
 
+def _ival_pack_18(val: int) -> int:
+    """Forward ival(width==18) packing — inverse of _ival_inv_18."""
+    val &= (1 << 18) - 1
+    x = 0
+    for i in range(8):
+        x |= ((val >> i) & 1) << i
+    x |= ((val >> 8) & 1) << 16
+    for i in range(8):
+        x |= ((val >> (9 + i)) & 1) << (8 + i)
+    x |= ((val >> 17) & 1) << 17
+    return x
+
+
+def _linear_bits_from_words(words: list[int], *, p: int) -> dict[int, int]:
+    mask = (1 << (2 * p)) - 1
+    linear: dict[int, int] = {}
+    for w, raw in enumerate(words):
+        packed = _ival_pack_18(int(raw) & mask)
+        lo = packed & 0x1FF
+        hi = (packed >> 9) & 0x1FF
+        for j in range(9):
+            linear[9 * (w * 2) + j] = (lo >> j) & 1
+            linear[9 * (w * 2 + 1) + j] = (hi >> j) & 1
+    return linear
+
+
+def _yosys_slice_init_params(linear: dict[int, int]) -> dict[str, str]:
+    """Yosys slice_init INIT_xx bitstrings from linear 9-bit lanes (inverse of _yosys_unslice)."""
+    out: dict[str, str] = {}
+    for idx in range(128):
+        key = f"INIT_{idx:02X}"
+        byte_parts: list[str] = []
+        for i in range(32):
+            base = (idx * 32 + i) * 9
+            byte_val = sum(int(linear.get(base + j, 0)) << j for j in range(8))
+            byte_parts.append("".join(str((byte_val >> j) & 1) for j in range(8)))
+        sb = "".join(byte_parts)[::-1]
+        out[key] = sb
+    return out
+
+
+def yosys_bram_init_params_from_words(words: list[int], *, p: int) -> dict[str, str]:
+    """INIT_xx bitstrings for one RAMB36 block (parent template slot; not donor route)."""
+    return _yosys_slice_init_params(_linear_bits_from_words(words, p=p))
+
+
+def init_bitstring_to_int(bits: object) -> int:
+    """Numeric value of a Yosys or FASM INIT bitstring (MSB-first concat of 0/1)."""
+    digits = [0 if ch in "xX" else int(ch) for ch in str(bits).strip() if ch in "01xX"]
+    if not digits:
+        return 0
+    return int("".join(str(d) for d in digits), 2)
+
+
 def read_op_words_bram(
     doc: dict[str, Any],
     *,

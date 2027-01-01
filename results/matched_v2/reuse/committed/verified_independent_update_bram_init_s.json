@@ -1,0 +1,151 @@
+{
+  "schema": "matched_v2_verified_independent_update_v1",
+  "recorded_at_utc": "2027-01-01T12:25:00Z",
+  "target_image": "B2Q",
+  "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "task": "TASK_B_bram_init_s_P8_P64_seed7",
+  "rows": [
+    {
+      "family": "init_s",
+      "p": 8,
+      "seed": 7,
+      "target_image": "B2Q",
+      "template_parent_sha": "0a5d4304530d",
+      "claim_scope": "init_s_routed_json_oracle_only_fasm_deferred",
+      "overall_pass": false,
+      "steps": {
+        "template_route": {
+          "pass": true,
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_s/T16_OP_init_s_P8__seed7/bound_wp02_t16_init_s_s7",
+          "wall_s": 0.0
+        },
+        "template_mapping": {
+          "pass": true,
+          "label": "measured_eda",
+          "n_coeff_sites": 512,
+          "lhs_map_deferred": true,
+          "note": "no parent fasm lhs for init cell (Yosys INIT ≠ FASM literal; L-182 class)"
+        },
+        "logical_oracle": {
+          "pass": true,
+          "label": "derived",
+          "n_words": 2048
+        },
+        "physical_patch": {
+          "pass": false,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "routed_json_init_writes": 512,
+          "note": "FASM patch deferred; routed.json INIT-only patch"
+        },
+        "independent_decode": {
+          "pass": false,
+          "label": "derived",
+          "trit_mismatch_16384": 1410,
+          "note": "routed.json decode pending BEL/FASM LHS calibration"
+        },
+        "negative_control": {
+          "pass": false,
+          "label": "measured_eda",
+          "coeff_flip_detected": false,
+          "nonzero_fasm_writes": 0
+        },
+        "negative_control_swapped_site": {
+          "pass": false,
+          "label": "measured_eda",
+          "swapped_coeff_detected": false,
+          "nonzero_fasm_writes": 0
+        },
+        "functional_sim": {
+          "pass": false,
+          "label": "simulated",
+          "exit_code": 77,
+          "note": "Verilator smoke not available on cloud VM (exit 77)"
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "wall_s": 0.271
+        }
+      }
+    },
+    {
+      "family": "bram",
+      "p": 8,
+      "seed": 7,
+      "target_image": "B2Q",
+      "template_parent_sha": "0a5d4304530d",
+      "claim_scope": "bram_template_lhs_blocked",
+      "overall_pass": false,
+      "steps": {
+        "template_route": {
+          "pass": true,
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7"
+        },
+        "template_mapping": {
+          "pass": false,
+          "label": "measured_eda",
+          "note": "no parent fasm lhs for INITP_00 (RAMB18_Y0/Y1 split vs RAMB36 json); 0/130 INIT_ literal matches"
+        },
+        "logical_oracle": {
+          "pass": true,
+          "label": "derived",
+          "n_words": 2048,
+          "note": "unverified until template maps"
+        },
+        "physical_patch": {
+          "pass": false,
+          "label": "measured_eda",
+          "note": "blocked at template_mapping"
+        },
+        "independent_decode": {
+          "pass": false,
+          "label": "unverified",
+          "trit_mismatch_16384": "unverified"
+        },
+        "negative_control": {
+          "pass": false,
+          "label": "measured_eda"
+        },
+        "negative_control_swapped_site": {
+          "pass": false,
+          "label": "measured_eda"
+        },
+        "functional_sim": {
+          "pass": false,
+          "label": "simulated",
+          "note": "unverified"
+        }
+      }
+    },
+    {
+      "family": "init_s",
+      "p": 64,
+      "seed": 7,
+      "claim_scope": "unverified",
+      "overall_pass": false,
+      "steps": {
+        "template_route": {
+          "pass": false,
+          "label": "unverified",
+          "note": "P64 parent bootstrap not run in this receipt"
+        }
+      }
+    },
+    {
+      "family": "bram",
+      "p": 64,
+      "seed": 7,
+      "claim_scope": "unverified",
+      "overall_pass": false,
+      "steps": {
+        "template_route": {
+          "pass": false,
+          "label": "unverified",
+          "note": "P64 parent bootstrap not run in this receipt"
+        }
+      }
+    }
+  ]
+}

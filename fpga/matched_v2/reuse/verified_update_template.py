@@ -17,6 +17,7 @@ from fpga.matched_v2.reuse.fasm_physical_decode import (
     _parse_fasm_literal,
     build_lhs_to_cell_map,
 )
+from fpga.matched_v2.reuse.ram_post_route import init_bitstring_to_int
 
 _INIT_P_CELL = re.compile(r"u_p(\d+)_g(\d+)\$(LUT6|LUT5)$")
 _INIT_S_CELL = re.compile(r"u_s(\d+)_g(\d+)_p([01])")
@@ -78,9 +79,46 @@ def extract_template_cells_only(parent_run: Path, *, family: str) -> dict[str, A
         "family": family,
         "parent_run": str(parent_run),
         "n_coeff_sites": len(entries),
-        "lhs_map_deferred": fam == "init_p",
+        "lhs_map_deferred": fam in ("init_p", "init_s"),
         "entries": [asdict(e) for e in entries],
     }
+
+
+def _bram_template_entries(
+    parent_doc: dict[str, Any],
+    pmap: dict[str, str],
+) -> list[TemplateEntry]:
+    """Map RAMB36 INIT_xx FASM literals to (mod, cell, param) from parent route only."""
+    claimed: set[str] = set()
+    entries: list[TemplateEntry] = []
+    for mod, cn, cell in sorted(
+        _iter_coeff_cells(parent_doc, family="bram", init_p_lut6_only=False),
+        key=_coeff_cell_sort_key,
+    ):
+        params = cell.get("parameters") or {}
+        for param_name in sorted(params):
+            if not str(param_name).upper().startswith("INIT"):
+                continue
+            raw = params[param_name]
+            try:
+                pint = init_bitstring_to_int(raw)
+            except (ValueError, TypeError):
+                continue
+            cands = [
+                lhs
+                for lhs, val in pmap.items()
+                if lhs not in claimed and _parse_fasm_literal(val) == pint
+            ]
+            if not cands:
+                raise ValueError(f"no parent fasm lhs for bram {cn} {param_name}")
+            lhs = sorted(cands)[0]
+            claimed.add(lhs)
+            slot: dict[str, Any] = {
+                "family": "bram",
+                "init_param": str(param_name),
+            }
+            entries.append(TemplateEntry(lhs=normalize_fasm_lhs(lhs), mod=mod, cell=cn, slot=slot))
+    return entries
 
 
 def extract_template(parent_run: Path, *, family: str) -> dict[str, Any]:
@@ -91,6 +129,17 @@ def extract_template(parent_run: Path, *, family: str) -> dict[str, Any]:
     claimed: set[str] = set()
     entries: list[TemplateEntry] = []
     fam = family.lower()
+    if fam == "bram":
+        entries = _bram_template_entries(parent_doc, pmap)
+        return {
+            "schema": "matched_v2_verified_update_template_v1",
+            "label": "measured_eda",
+            "family": family,
+            "parent_run": str(parent_run),
+            "n_coeff_sites": len(entries),
+            "lhs_map_method": "parent INIT_xx literal match (no donor)",
+            "entries": [asdict(e) for e in entries],
+        }
     if fam == "lutram":
         lhs_map = build_lhs_to_cell_map(
             parent_routed=parent_run / "routed.json",

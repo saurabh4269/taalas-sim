@@ -6,6 +6,12 @@ Addresses the non-circularity objection: coefficient bits are derived from the *
 **Receipt:** `results/matched_v2/reuse/committed/verified_independent_update.json`  
 **Pass/fail table:** [verified_independent_update_table.md](verified_independent_update_table.md)
 
+## Results — TASK B BRAM + INIT-S (2027-01-01, in progress)
+
+Driver: `fpga/matched_v2/reuse/run_verified_independent_bram_init_s.sh`  
+Receipt: `results/matched_v2/reuse/committed/verified_independent_update_bram_init_s.json`  
+EXT2-style families **bram** (RAMB36 `INIT_xx`/`INITP_xx` FASM) and **init_s** (LUT6 planes) at **P8** and **P64**, seed **7**: parent-only template, Yosys readmemh closure for BRAM encode (`bram_yosys_init.py`), swapped-site negative control added.
+
 ## Results (2027-01-01, B2Q, seed 7, bound WP02 @ `0a5d430`)
 
 | family | P | Independent FASM→decode | Claim |
