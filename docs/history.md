@@ -893,6 +893,10 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 
 Cloud VM: **`run_bound_accepted_cell.py`** / **`run_bound_cell.sh`** with `SERIES` + `IMAGE=PR16|T16`, WP09 `--scheduled-codes-file` (coordinator-side generator), `source_closure` manifest remap via `COORDINATOR_ROOT`. **20/20** cells pass `validate_bound_core_receipt` (9× PR16, 3× T16 P32, 7× WP08 replication, 1× WP09 intervention). Prior unbound `p_storage` moved to `provisional_unbound/` per cell. WP09 checks: treatment `op_stream_digest` ≠ control; `word_digest` matches rearranged manifest. Log: `/home/ubuntu/taalas-ws/matched-v2-bound-accepted.log`.
 
+## 2027-01-01 — WP09 LUTRAM rearranged_synthetic bound @ `0a5d430`
+
+Cherry-picked **`cc04e109`** (PR **#181**). Archived prior shadow intervention (`invalid_wp09_original_rom/`). Bound run **T16 / lutram / P8 / seed 7** with `load_variant_scheduled_stream`; receipt `intervention_runs/lutram/T16_P8_s7_rearranged/p_storage_P8_dist_s7_bound_lutram_wp09.json` passes `validate_bound_core_receipt` and `validate_intervention_receipts`. Treatment `word_digest` **`e04a1c39…`** / `loaded_memory_sha256` **`cc70fd3e…`** (control **`ad208a95…`**); measured_eda **1363** LUTX, **75** FF, **174.92** MHz nextpnr-timed.
+
 ## 2027-01-01 — Bound INIT-S T16 core rerun (PR **#171** / evidence **#179**)
 
 Cloud VM: **`run_bound_cell.sh`** @ WP02 `0a5d4304530de95c5bf3864ae9bb1c7e67f97eea` for **6** cells (`init_s`, P8/P64 × seeds 7/13/29). All **qualified** on first attempt; `validate_bound_core_receipt` **[]** per cell. Routed BELs unchanged vs provisional unbound receipts (LUTX deltas **0**); fmax deltas **0** vs prior flat publish. Provisionals archived under `T16/provisional_unbound/`. Summary: `results/matched_v2/core/init_s/bound_rerun_summary.json`. One aborted parallel wave (missing `.venv` `PYTHON`) preserved under `results/matched_v2/runner_tests/bound_cells/`.
@@ -908,6 +912,10 @@ Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*
 ## 2027-01-01 — INIT-S shadow: `single_slot_shadow` + WP02 acceptance T16 receipts
 
 Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL **`5ac4cf6`** (**26/26** qualified including WP09 intervention; `TAG_W=16` OOC). WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** — carry-over **denied** (OOC top differs from acceptance `emit_ooc.py`); **6/6** T16 INIT-S core cells (P8/P64 × seeds 7/13/29) rerun and published flat at `results/matched_v2/core/init_s/.../T16/p_storage_P*_init_s_s*.json` with `inputs.git_head` pinned to acceptance. Validator: `validate_core_receipts.py --dry-run-finalize` → **6** canonical receipts (24/30 families pending). Docs: `docs/matched_v2/shadow_init_s.md`.
+
+## 2027-01-01 — WP09 CI: frozen manifest binding + generator paths
+
+Added `wp02_generator_binding` to `intervention_manifest.json` (expected by `test_manifest_io.py`). `fpga/matched_v2/generator/manifest.py::_rel` falls back to absolute paths when `out_dir` lies outside the synthesis repo root (unit tests use `/tmp`).
 
 ## 2027-01-01 — WP09 intervention loader + receipt gate (WP04/WP09, **L-185**)
 

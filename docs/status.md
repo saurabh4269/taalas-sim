@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (CI fix: `wp02_generator_binding` on frozen intervention manifest; generator manifest paths for `/tmp` emit in WP09 unit tests).**
 **Last updated: 2027-01-01 (WP09 LUTRAM `rearranged_synthetic` **1/1** bound @ **`0a5d430`** after **`cc04e109`**; passes `validate_intervention_receipts` + `validate_bound_core_receipt`; invalid pre-gate receipt under `intervention_runs/lutram/invalid_wp09_original_rom/`).**
 **Last updated: 2026-01-01 (LUTRAM T16 core **6/6** WP02-bound receipts @ **`0a5d430`** via PR **#179** runner (`run_bound_cell.sh`); `validate_bound_core_receipt` **0** issues each; CHIPDB parallel fail archived under `results/matched_v2/runner_tests/bound_lutram_chipdb_fail_archive/`; provisional flats moved to `provisional_unbound/`).**
 **Last updated: 2026-01-01 (WP02 acceptance **`0a5d430`** PR **#147**; LUTRAM `single_slot_shadow` @ `5ac4cf6` in flight — carry-over **0/N** vs acceptance codegen per [matched_v2/wp02_acceptance_carryover.md](matched_v2/wp02_acceptance_carryover.md); final matrix reruns at acceptance tip **unverified**).**

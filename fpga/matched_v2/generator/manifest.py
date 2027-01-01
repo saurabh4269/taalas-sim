@@ -15,7 +15,10 @@ SHARED = ROOT / "fpga" / "rtl"
 def _rel(path: Path, repo_root: Path) -> str:
     path = path.resolve()
     repo_root = repo_root.resolve()
-    return path.relative_to(repo_root).as_posix()
+    try:
+        return path.relative_to(repo_root).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def build_manifest(
