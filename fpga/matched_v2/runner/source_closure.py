@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -46,50 +47,13 @@ def _entry(path: Path, root: Path) -> dict[str, Any]:
     return row
 
 
-def resolve_readmem_hex_path(hex_ref: str, *, gen_dir: Path, checkout_root: Path) -> Path:
-    """Map a readmemh / word_hex.svh path to an on-disk file under the run checkout."""
-    gen_dir = gen_dir.resolve()
-    checkout_root = checkout_root.resolve()
-    if not hex_ref:
-        raise SystemExit("empty hex path")
-    raw = Path(hex_ref)
-    if raw.is_absolute():
-        return raw.resolve()
-    if raw.parts == (hex_ref,) and hex_ref.endswith(".hex"):
-        gen_cand = gen_dir / hex_ref
-        if gen_cand.is_file():
-            return gen_cand
-    checkout_cand = checkout_root / hex_ref
-    return checkout_cand.resolve()
-
-
-def normalize_word_hex_svh(*, gen_dir: Path, checkout_root: Path, p: int) -> None:
-    """Record repo-relative hex path in word_hex.svh for resolved_sources (no worktree-root staging)."""
-    gen_dir = gen_dir.resolve()
-    checkout_root = checkout_root.resolve()
-    hex_path = gen_dir / f"weight_words_P{p}.hex"
-    if not hex_path.is_file():
-        return
-    rel = hex_path.relative_to(checkout_root).as_posix()
-    svh = gen_dir / "word_hex.svh"
-    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{rel}"\n')
-
-
-def storage_readmemh_uses_gen_cwd_hex(checkout_root: Path) -> bool:
-    """WP02-bound storage uses literal weight_words.hex relative to Yosys cwd (gen_dir)."""
-    storage = checkout_root / STORAGE_REL
-    if not storage.is_file():
-        return False
-    return 'readmemh("weight_words.hex"' in storage.read_text()
-
-
-def _parse_hex_from_svh(svh: Path, *, gen_dir: Path, checkout_root: Path) -> list[Path]:
+def _parse_hex_from_svh(svh: Path) -> list[Path]:
     if not svh.is_file():
         return []
     m = re.search(r'`define\s+MATCHED_V2_WORD_HEX\s+"([^"]+)"', svh.read_text())
     if not m:
         return []
-    return [resolve_readmem_hex_path(m.group(1), gen_dir=gen_dir, checkout_root=checkout_root)]
+    return [Path(m.group(1))]
 
 
 def _logic_hex_files(gen_dir: Path, p: int) -> list[Path]:
@@ -132,13 +96,19 @@ def collect_synthesis_files(
     if family in ("bram", "lutram"):
         add(gen_dir / "word_hex.svh")
         add(gen_dir / f"weight_words_P{p}.hex")
-        for hp in _parse_hex_from_svh(
-            gen_dir / "word_hex.svh", gen_dir=gen_dir, checkout_root=checkout_root
-        ):
-            add(hp)
+        for hp in _parse_hex_from_svh(gen_dir / "word_hex.svh"):
+            cand = hp if hp.is_absolute() else checkout_root / hp
+            add(cand)
     if family == "logic":
         for hp in _logic_hex_files(gen_dir, p):
             add(hp)
+    if family == "init_s":
+        add(gen_dir / f"weight_init_s_P{p}.sv")
+    if family == "init_p":
+        add(gen_dir / f"weight_init_p_P{p}.sv")
+    wh = gen_dir / f"weight_words_P{p}.hex"
+    if wh.is_file():
+        add(wh)
 
     add(checkout_root / MATCHED_UNIT_REL)
     add(checkout_root / EMIT_OOC_REL)
@@ -184,6 +154,7 @@ def tool_digests(*, chipdb: str | None) -> dict[str, Any]:
 def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_dir: Path) -> dict[str, Any]:
     """Store repo-relative paths only (no foreign absolute paths)."""
     checkout_root = checkout_root.resolve()
+    coord = Path(os.environ.get("COORDINATOR_ROOT", checkout_root)).resolve()
     gen_rel = _rel_under(gen_dir, checkout_root)
 
     def fix_list(items: list[str]) -> list[str]:
@@ -191,7 +162,16 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
         for raw in items:
             p = Path(raw)
             if p.is_absolute():
-                out.append(_rel_under(p, checkout_root))
+                p = p.resolve()
+                if p.is_relative_to(checkout_root):
+                    out.append(p.relative_to(checkout_root).as_posix())
+                else:
+                    try:
+                        out.append(p.relative_to(coord).as_posix())
+                    except ValueError as exc:
+                        raise SystemExit(
+                            f"manifest path outside checkout and coordinator: {p}"
+                        ) from exc
             elif str(raw).startswith(gen_dir.name) or raw.startswith(".matched_v2"):
                 out.append(f"{gen_rel}/{Path(raw).name}" if "/" not in raw else raw)
             else:
@@ -206,6 +186,8 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
 
 
 ALLOWED_DIRTY_PREFIXES = (".matched_v2_gen/",)
+# Ephemeral Yosys outputs in the worktree cwd (manifest paths live under .matched_v2_gen/).
+ALLOWED_DIRTY_EXACT = frozenset({"synth.v", "netlist.json"})
 
 
 def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
@@ -214,6 +196,7 @@ def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
         p
         for p in (git.get("git_dirty_paths") or [])
         if "__pycache__" not in p
+        and p not in ALLOWED_DIRTY_EXACT
         and not any(
             p.startswith(prefix) or p == prefix.rstrip("/")
             for prefix in ALLOWED_DIRTY_PREFIXES
@@ -254,6 +237,32 @@ def build_resolved_sources(
         p=p,
     )
     entries = [_entry(p, checkout_root) for p in sorted(files, key=lambda x: str(x))]
+    meta_path = gen_dir / "cell_meta.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text())
+        word_dig = meta.get("word_digest")
+        stream_dig = meta.get("op_stream_digest")
+        sched_file = meta.get("scheduled_codes_file")
+        if meta.get("intervention_variant") and word_dig:
+            for ent in entries:
+                base = Path(str(ent.get("path") or "")).name
+                if base == f"weight_words_P{p}.hex":
+                    ent["sha256"] = word_dig
+                    ent["digest_kind"] = "wp04_packed_words_sha256"
+            if stream_dig and sched_file:
+                codes_path = Path(sched_file)
+                if codes_path.is_file():
+                    entries.append(
+                        {
+                            "path": codes_path.name,
+                            "rel_path": codes_path.name,
+                            "sha256": stream_dig,
+                            "digest_kind": "wp04_scheduled_stream_sha256",
+                            "bytes": codes_path.stat().st_size,
+                            "manifest_provenance": str(codes_path.resolve()),
+                        }
+                    )
+        entries.sort(key=lambda e: str(e.get("path") or ""))
     return {
         "run_checkout_root": str(checkout_root),
         "wp02_acceptance_sha": WP02_ACCEPTANCE_SHA,

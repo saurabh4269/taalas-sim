@@ -1,0 +1,5 @@
+missing yosys netlist /agent/repos/taalas-sim/results/matched_v2/core/logic/P8/s7/T16/T16_OP_logic_P8__seed7/bound_logic_P8_s7_reprobe/worktree/.matched_v2_gen/bound_logic_P8_s7_reprobe/netlist.json
+yosys exit 1
+nextpnr exit 127
+missing netlist.json in attempt_dir
+route_completed is not true

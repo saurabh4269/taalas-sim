@@ -1,0 +1,31 @@
+{
+  "receipt_label": "matched_v2_accepted",
+  "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "generator_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+  "exec_worktree_sha": "faa61a62f022f17d7e96839b4ad4fb1a1761a8e7",
+  "accepted_emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+  "accepted_matched_weight_unit_sv_sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+  "constraints": {
+    "period_ns": 10,
+    "part": "xc7a200tsbg484-1",
+    "label": "OOC_100MHz"
+  },
+  "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+  "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+  "carryover_from_single_slot_shadow": false,
+  "carryover_gen_byte_identical": false,
+  "generated_file_sha256": {
+    "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+    "weight_init_p_P64.sv": "9811dc841d58c51f7f0db0090f18154d32086f0eac4c8e0d1bd2e993a555fd38",
+    "top_logic_P64_dynready.sv": "5e1e4be97babcaaee2f5170a7d0306a3f46d2d7bf6c1e1bc984c25073cfc97c1",
+    "weight_init_s_P64.sv": "40e398f5b2f5ef0d7163bcd911816df6e66c8aba73fbeb3a754d9e67f2d0b622",
+    "weight_logic_inferred_P64.sv": "9504b7cc2e7082327e8b71568d221a5b58b5e3f22e4f938e8bc78616ec7bc1fe",
+    "synthesis_manifest.json": "fe41726d6aa167e8a090d7ff6bfe370934f1e2c885918ee5a8a2f22fe5a9c08c",
+    "top_logic_P64.sv": "90d1d9e615bf411ae2168131a5c9748d10a4c25f57e56f146a2a0c9363ed75dc",
+    "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+    "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+    "cell_meta.json": "00e3532854a0929bb685715228ed15f43b3cf3bfd1a2930c6ce477eff60a6659"
+  }
+}

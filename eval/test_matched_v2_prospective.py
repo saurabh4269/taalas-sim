@@ -20,6 +20,8 @@ class MatchedV2ProspectiveTests(unittest.TestCase):
         self.assertEqual(doc["implementation_grid"]["planned_attempts"], 30)
 
     def test_build_predictions_seal_refuses_without_source(self) -> None:
+        import tempfile
+
         from eval.matched_v2.prospective import build_predictions_seal as bps
         from eval.matched_v2.prospective.geometry_reuse_protocol import (
             load_wp02_acceptance_record,
@@ -27,8 +29,10 @@ class MatchedV2ProspectiveTests(unittest.TestCase):
 
         wp02 = load_wp02_acceptance_record()
         protocol = json.loads(PROTO.read_text())
-        with self.assertRaises(SystemExit):
-            bps.build_predictions_document(ROOT, protocol, wp02)
+        with tempfile.TemporaryDirectory() as td:
+            empty_root = Path(td)
+            with self.assertRaises(SystemExit):
+                bps.build_predictions_document(empty_root, protocol, wp02)
 
     def test_predictions_draft_has_30_rows_and_no_numbers(self) -> None:
         from eval.matched_v2.prospective.prepare_predictions_draft import (

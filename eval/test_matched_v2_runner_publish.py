@@ -19,44 +19,6 @@ from fpga.matched_v2.runner.publish_gate import (  # noqa: E402
 )
 
 
-class RunnerSourceClosureHexTests(unittest.TestCase):
-    def test_basename_hex_resolves_under_gen_dir(self) -> None:
-        import tempfile
-
-        from fpga.matched_v2.runner.source_closure import (
-            collect_synthesis_files,
-            resolve_readmem_hex_path,
-        )
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            gen = root / ".matched_v2_gen" / "attempt_a"
-            gen.mkdir(parents=True)
-            (gen / "weight_words_P8.hex").write_text("deadbeef\n")
-            (gen / "word_hex.svh").write_text('`define MATCHED_V2_WORD_HEX "weight_words.hex"\n')
-            (gen / "weight_words.hex").write_text("deadbeef\n")
-            got = resolve_readmem_hex_path(
-                "weight_words.hex", gen_dir=gen, checkout_root=root
-            )
-            self.assertEqual(got, gen / "weight_words.hex")
-            man = {
-                "rtl": [],
-                "generated": [],
-                "include_dirs": [gen.relative_to(root).as_posix()],
-            }
-            files = collect_synthesis_files(
-                checkout_root=root,
-                gen_dir=gen,
-                manifest=man,
-                synth_ys=gen / "synth.ys",
-                ooc_xdc=None,
-                family="lutram",
-                p=8,
-            )
-            rels = {p.relative_to(root).as_posix() for p in files}
-            self.assertIn(".matched_v2_gen/attempt_a/weight_words_P8.hex", rels)
-
-
 class RunnerPublishGateTests(unittest.TestCase):
     def test_nextpnr_failure_blocks_publish(self) -> None:
         import tempfile

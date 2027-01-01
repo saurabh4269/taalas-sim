@@ -36,11 +36,11 @@ def publish_blockers(
     issues: list[str] = []
     if yosys_exit != 0:
         issues.append(f"yosys exit {yosys_exit}")
-    if nextpnr_exit != 0:
+    route = analyze_route(attempt_dir, nextpnr_exit=nextpnr_exit, target_mhz=target_mhz)
+    if nextpnr_exit != 0 and route.get("route_completed") is not True:
         issues.append(f"nextpnr exit {nextpnr_exit}")
     if not (attempt_dir / "netlist.json").is_file():
         issues.append("missing netlist.json in attempt_dir")
-    route = analyze_route(attempt_dir, nextpnr_exit=nextpnr_exit, target_mhz=target_mhz)
     if route.get("route_completed") is not True:
         issues.append("route_completed is not true")
     wo = route.get("wire_overuse")

@@ -1,0 +1,21 @@
+{
+  "label": "pre-acceptance shadow",
+  "status": "skipped",
+  "classification": "intervention_requires_generator_stream_override",
+  "cell_id": "T16_OP_init_s_P8::seed7_rearranged_synthetic",
+  "reason": "Pinned WP02/WP03 generator loads checkpoint-backed images only; WP04 rearranged stream would require a synthesis-input path not present in closure fda3e11. Per WP09 kill criterion, skip rather than change recipe.",
+  "implementation_closure": {
+    "label": "pre-acceptance shadow",
+    "rtl_commit": "a270789",
+    "generator_commit": "a270789",
+    "runner_commit": "fda3e11",
+    "wp04_manifest_commit": "a31a6d4",
+    "device": "xc7a200tsbg484-1",
+    "constraint": "OOC 10 ns",
+    "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_path": null,
+    "chipdb_sha256": null
+  },
+  "wall_s": null,
+  "peak_rss_kib": null
+}
