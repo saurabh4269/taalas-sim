@@ -1,6 +1,6 @@
 {
   "label": "wp02_acceptance",
-  "git_head": "pending_commit",
+  "git_head": "4af74d2",
   "adr": ["ADR-127", "ADR-128"],
   "ext2_ooc_tagw_port": {
     "pr": 158,
