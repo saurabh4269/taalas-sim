@@ -772,5 +772,16 @@
       "canonical_source": "coordinator_recovery_attempt prospective_multi_image_v2_MI2_B3Q_P8_bram_s7",
       "disclosure": "results/matched_v2/prospective_v2/seals/b3q_p8_bram_archive_integrity_2027-01-01.json"
     }
-  ]
+  ],
+  "utilization_entry_disclosures": {
+    "amendment": "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_ledger_wording_amendment_2027-01-01T180000Z.json",
+    "MI2_DEG_Z/P8/s7/bram": {
+      "utilization_stage": "synth_only_yosys_boundary",
+      "not_routed_utilization": true
+    },
+    "MI2_DEG_Z/P64/s7/bram": {
+      "utilization_stage": "synth_only_yosys_boundary",
+      "not_routed_utilization": true
+    }
+  }
 }

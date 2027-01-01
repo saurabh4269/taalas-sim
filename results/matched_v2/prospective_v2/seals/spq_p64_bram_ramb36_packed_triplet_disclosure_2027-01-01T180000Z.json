@@ -1,0 +1,29 @@
+{
+  "schema": "prospective-multi-image-v2-integrity-disclosure-v1",
+  "created_at_utc": "2027-01-01T18:00:00Z",
+  "cell_key": "MI2_SPQ/P64/s7/bram",
+  "question": "Identical LUT/FF but ramb36_equiv 0.0 in frozen primary vs 2.0 on other images — parse bug or real?",
+  "conclusion": "real_routed_bram_packing_difference",
+  "not_a_receipt_parse_bug_for_lut_ff": true,
+  "frozen_primary_ramb36_note": "score.py packed_triplet reads routed_physical_bels.ramb36e1 (0) and does not fold RAMB18 into ramb36_equiv; receipt resources.ramb36_equiv is 1.5.",
+  "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+  "receipt_utilization_excerpt": {
+    "resources.slice_lutx": 5298,
+    "resources.slice_ffx": 7922,
+    "resources.ramb36_equiv": 1.5,
+    "routed_physical_bels.slice_lutx": 5298,
+    "routed_physical_bels.slice_ffx": 7922,
+    "routed_physical_bels.ramb18e1": 3,
+    "routed_physical_bels.ramb36e1": 0
+  },
+  "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+  "nextpnr_log_utilization_lines": [
+    "Info: \t            RAMB18E1:       3/    730     0%",
+    "Info: \t            RAMB36E1:       0/    365     0%"
+  ],
+  "comparison_MI2_B0K_P64_bram_nextpnr_log_lines": [
+    "Info: \t            RAMB18E1:       0/    730     0%",
+    "Info: \t            RAMB36E1:       2/    365     0%"
+  ],
+  "comparison_receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json"
+}

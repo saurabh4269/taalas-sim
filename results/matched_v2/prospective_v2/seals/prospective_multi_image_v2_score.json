@@ -798,7 +798,9 @@
       "hypothesis": "H1_non_logic_packed_reuse",
       "h1_exact_reuse": false,
       "verdict": "h1_mismatch",
-      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json"
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+      "post_hoc_observed_ramb36_equiv": 1.5,
+      "post_hoc_ramb36_note": "Frozen primary observed.ramb36_equiv uses packed_triplet (ramb36e1 only); receipt has 3\u00d7 RAMB18E1 \u2192 1.5 equiv."
     },
     {
       "key": "MI2_SPQ|P64|dist|s7",
@@ -1537,9 +1539,70 @@
     }
   ],
   "boundary_degenerate_report": {
-    "count": 10,
+    "all_mi2_deg_z_scored_rows": 10,
+    "h1_boundary_non_logic_rows": 8,
+    "h2_boundary_logic_rows": 2,
+    "frozen_primary_h1_boundary_degenerate_count": 8,
     "excluded_from_h1_non_logic_primary_counts": true,
-    "note": "All-zero DEG_Z predictions reported here, not merged into holdout H1 tallies."
+    "note": "Primary h1_boundary_degenerate.count equals H1 non-logic rows with boundary_image=true only (8). Sidecar boundary_degenerate_rows lists all 10 MI2_DEG_Z scored rows, including 2 H2 logic_inferred boundary rows."
+  },
+  "h1_boundary_degenerate_reconciliation": {
+    "frozen_primary_field": "h1_boundary_degenerate.count",
+    "frozen_primary_value": 8,
+    "sidecar_all_deg_z_rows": 10,
+    "explanation": "8 = MI2_DEG_Z \u00d7 {bram,dist,init_p,init_s} \u00d7 {P8,P64} under H1 with boundary_image; 10 = those 8 plus MI2_DEG_Z logic_inferred P8 and P64 (H2 boundary, not counted in h1_boundary_degenerate).",
+    "h2_boundary_logic_keys": [
+      "MI2_DEG_Z|P64|logic_inferred|s7",
+      "MI2_DEG_Z|P8|logic_inferred|s7"
+    ]
+  },
+  "mi2_deg_z_bram_synth_only_disclosure": [
+    {
+      "key": "MI2_DEG_Z|P64|bram|s7",
+      "observation_stage": "synth_only_yosys_boundary",
+      "ledger_disclosure": "Synth-only Yosys boundary receipt; not a nextpnr-routed utilization.",
+      "terminal_status": "yosys_boundary_qualified",
+      "route_completed": false,
+      "receipt_label": "yosys_boundary_degenerate"
+    },
+    {
+      "key": "MI2_DEG_Z|P8|bram|s7",
+      "observation_stage": "synth_only_yosys_boundary",
+      "ledger_disclosure": "Synth-only Yosys boundary receipt; not a nextpnr-routed utilization.",
+      "terminal_status": "yosys_boundary_qualified",
+      "route_completed": false,
+      "receipt_label": "yosys_boundary_degenerate"
+    }
+  ],
+  "ledger_wording_amendment": "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_ledger_wording_amendment_2027-01-01T180000Z.json",
+  "spq_p64_bram_ramb36_disclosure": {
+    "schema": "prospective-multi-image-v2-integrity-disclosure-v1",
+    "created_at_utc": "2027-01-01T18:00:00Z",
+    "cell_key": "MI2_SPQ/P64/s7/bram",
+    "question": "Identical LUT/FF but ramb36_equiv 0.0 in frozen primary vs 2.0 on other images \u2014 parse bug or real?",
+    "conclusion": "real_routed_bram_packing_difference",
+    "not_a_receipt_parse_bug_for_lut_ff": true,
+    "frozen_primary_ramb36_note": "score.py packed_triplet reads routed_physical_bels.ramb36e1 (0) and does not fold RAMB18 into ramb36_equiv; receipt resources.ramb36_equiv is 1.5.",
+    "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+    "receipt_utilization_excerpt": {
+      "resources.slice_lutx": 5298,
+      "resources.slice_ffx": 7922,
+      "resources.ramb36_equiv": 1.5,
+      "routed_physical_bels.slice_lutx": 5298,
+      "routed_physical_bels.slice_ffx": 7922,
+      "routed_physical_bels.ramb18e1": 3,
+      "routed_physical_bels.ramb36e1": 0
+    },
+    "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+    "nextpnr_log_utilization_lines": [
+      "Info: \t            RAMB18E1:       3/    730     0%",
+      "Info: \t            RAMB36E1:       0/    365     0%"
+    ],
+    "comparison_MI2_B0K_P64_bram_nextpnr_log_lines": [
+      "Info: \t            RAMB18E1:       0/    730     0%",
+      "Info: \t            RAMB36E1:       2/    365     0%"
+    ],
+    "comparison_receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json"
   },
   "scorer_integrity_amendment": "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_protocol_amendment_2027-01-01T150000Z.json",
   "duplicate_qualified_receipts": [

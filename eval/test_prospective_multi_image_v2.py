@@ -112,7 +112,13 @@ def test_scorer_sidecar_annotates_without_changing_verdicts() -> None:
     sample = {
         "rows": [
             {"key": "MI2_B0K|P8|bram|s7", "verdict": "h1_mismatch"},
-            {"key": "MI2_DEG_Z|P8|bram|s7", "image_id": "MI2_DEG_Z", "verdict": "h1_match"},
+                {
+                    "key": "MI2_DEG_Z|P8|bram|s7",
+                    "image_id": "MI2_DEG_Z",
+                    "hypothesis": "H1_non_logic_packed_reuse",
+                    "boundary_image": True,
+                    "verdict": "h1_match",
+                },
         ]
     }
     out = annotate_score(dict(sample))
@@ -120,6 +126,20 @@ def test_scorer_sidecar_annotates_without_changing_verdicts() -> None:
     assert out["prediction_reference_mismatch_disclosed"] is True
     assert out["boundary_degenerate_image_id"] == "MI2_DEG_Z"
     assert len(out["boundary_degenerate_rows"]) == 1
+    sample["h1_boundary_degenerate"] = {"count": 0}
+    sample["rows"].append(
+        {
+            "key": "MI2_DEG_Z|P8|logic_inferred|s7",
+            "image_id": "MI2_DEG_Z",
+            "hypothesis": "H2_logic_content_sensitive",
+            "boundary_image": True,
+            "verdict": "h2_any_difference",
+        }
+    )
+    out2 = annotate_score(dict(sample))
+    assert out2["boundary_degenerate_report"]["all_mi2_deg_z_scored_rows"] == 2
+    assert out2["boundary_degenerate_report"]["h1_boundary_non_logic_rows"] == 1
+    assert out2["boundary_degenerate_report"]["h2_boundary_logic_rows"] == 1
 
 
 def test_scorer_on_synthetic_fixtures() -> None:
