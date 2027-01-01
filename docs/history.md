@@ -893,6 +893,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 **Simulated:** `fpga/matched_v2/sim/test_full_matrix.py` — **40/40** (5 families × P8/16/32/64 × T16/PR16), exhaustive legal words + WP01 `eval/matched_v2/oracle` scoreboard (stalls, reset, bubbles, -128/127 activations); latency **6** cycles all probe addresses per config (`runs/matched_v2/matrix/sim_matrix_results.json`). **Measured EDA:** openXC7 Nix **68a64b21…** on Cursor VM (`fpga/cloud_nexys_toolchain_install.sh`); `fpga/matched_v2/sim/run_synth_matrix.py` — **20/20** OOC synth cells (`results/matched_v2/synth/synth_matrix_results.json`); LUTRAM **RAM256X1S** at P8; BRAM **RAMB36E1**; INIT-P **512× LUT6_2**; LOGIC LUT counts image-dependent (readmemh content). Docs: `docs/matched_v2/wp02.md`.
 
+## 2027-01-01 — WP11 bound device matrix @ 0a5d430 (PR #179 runner)
+
+**Measured_eda:** XC7A100T **30/30** qualified with `run_bound_cell_device.sh` (detached worktree, `resolved_sources`, chipdb `d7a971…`, Nexys OOC XDC sha in closure). All receipts pass `validate_bound_core_receipt` (**#144** @ closure branch). Provisional coordinator-mix matrix archived; `matrix_summary.json` now lists **30/30** cells. Comparison: RAM families **ΔLUTX=0** vs provisional; LOGIC rows differ (bound worktree closure). Artifacts: `wp02_accepted_0a5d430_bound/`.
+
 ## 2027-01-01 — WP02 acceptance pin + WP11 100T device matrix @ 0a5d430
 
 Recorded acceptance at **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (PR **#147**): `results/matched_v2/qualification/wp02_acceptance_record.json` (240/240 stress + 40/40 sim per record; 20/20 synth). **Measured_eda:** XC7A100T **30/30** qualified under `runs/wp02_accepted_0a5d430/` with label `matched_v2_accepted (rtl_commit 0a5d430)`. **Carry-over:** **0/30** from `5ac4cf6` single-slot matrix — generator `top_*_P8.sv` mismatch vs acceptance `emit_ooc.py` (`wp02_carryover_5ac4cf6.json`). Device runner fixes: Yosys `cwd=gen` for `readmemh`, coordinator paths for patch script + absolute `PYTHON` (L-179).

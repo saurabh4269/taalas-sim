@@ -64,9 +64,13 @@
     "record": "results/matched_v2/qualification/wp02_carryover_5ac4cf6.json"
   },
   "device_replication_100t": {
-    "label": "matched_v2_accepted (rtl_commit 0a5d430)",
+    "label": "matched_v2_accepted bound (rtl_commit 0a5d430)",
     "part_stem": "xc7a100tcsg324",
-    "matrix_root": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430",
+    "matrix_root": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound",
+    "provisional_archive": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_provisional",
+    "provisional_note": "Coordinator-pin receipts; superseded by bound matrix (PR #179 runner)",
+    "bound_validation": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/bound_receipt_validation.json",
+    "bound_vs_provisional": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/bound_vs_provisional.json",
     "qualified": 30,
     "total": 30,
     "seeds": [

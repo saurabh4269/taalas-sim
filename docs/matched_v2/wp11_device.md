@@ -97,7 +97,9 @@ Official pin: **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** on `cursor/fccm-mat
 
 **Simulated (acceptance record):** 240/240 stress, 40/40 sim matrix. **Measured EDA (acceptance record):** 20/20 synth cells regenerated.
 
-**100T device matrix:** **30/30 qualified** under `runs/wp02_accepted_0a5d430/`, label **`matched_v2_accepted (rtl_commit 0a5d430)`**. Runner: `run_accepted_matrix.sh` → `run_matched_cell_device.sh` (worktree RTL pin + coordinator generator).
+**100T device matrix (bound):** **30/30 qualified** under `runs/wp02_accepted_0a5d430_bound/`, label **`matched_v2_accepted bound (rtl_commit 0a5d430)`**. Runner: `run_bound_accepted_matrix.sh` → `run_bound_cell_device.sh` (detached worktree @ `0a5d430`, full 12-file RTL/generator pin, `resolved_sources` + `validate_bound_core_receipt` per PR **#179** / **#144**). Provisional coordinator-mix run archived at `wp02_accepted_0a5d430_provisional/` (12-row `matrix_summary.json` partial rerun — do not cite).
+
+Validation: `bound_receipt_validation.json` (**30/30** `validate_bound_core_receipt` clean). Vs provisional: bram/lutram/init **ΔLUTX=0** on all 12 RAM-family cells; **18/30** LOGIC/image rows show LUTX/fmax drift where provisional used coordinator generator paths (see `bound_vs_provisional.json`).
 
 **Carry-over from `5ac4cf6`:** **0/30** — archived `top_*_P8.sv` from the single-slot matrix differs from acceptance generator output even when RTL hashes match; receipts **not** relabeled (`wp02_carryover_5ac4cf6.json`).
 
