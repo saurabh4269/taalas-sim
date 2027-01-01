@@ -18,10 +18,10 @@ Bound WP02 T16 parents @ **`0a5d430`**, target **B2Q**, seed **7**:
 |--------|--:|------------:|-------------------------------------|--------|
 | **init_s** | 8 | **512** | **0** mismatch | FASM-direct decode + pin perm (L-184); full receipt row **pass** |
 | **init_s** | 64 | **512** | **0** mismatch | Same |
-| **bram** | 8 | **144** (prior run) | **3913** mismatch (FASM self-check; packed scoring fix) | Encode packed readmemh **ok**; decoder open (L-183) |
-| **bram** | 64 | — | calibration **fail** (`INITP_04`) | Injective Y0\|Y1 perm not learned |
+| **bram** | 8 | **144** | **0** (self-check + independent decode) | **pass** — fabric INIT decode + zip perm encode (L-185); **29.3** s incremental |
+| **bram** | 64 | **144** | **10837** self-check | **open** — `READ_WIDTH_A=72`, **2×** `RAMB36E1` (L-185) |
 
-Verilator smoke: **pass** on INIT-S (cloud VM, 32 vectors). BRAM encode uses Yosys readmemh closure (`bram_yosys_init.py`) — not the INIT-P/S flat-stream bug.
+Verilator smoke: **pass** on INIT-S and BRAM P8 (cloud VM, 32 vectors).
 
 ## Results (2027-01-01, B2Q, seed 7, bound WP02 @ `0a5d430`)
 

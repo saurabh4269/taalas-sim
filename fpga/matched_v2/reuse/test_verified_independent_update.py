@@ -71,11 +71,6 @@ class VerifiedUpdateBramTests(unittest.TestCase):
             }
         }
         back = read_op_words_bram(doc, depth_words=depth, p=p)
-        if back != words:
-            self.skipTest(
-                "read_op_words_bram decode still INITP-aware calibration pending (L-169); "
-                f"first mismatch index {next(i for i in range(depth) if back[i]!=words[i])}"
-            )
         self.assertEqual(back, words)
 
 

@@ -14,6 +14,50 @@ def _parse_init_bitstring(raw: object) -> list[int]:
     return [0 if ch in "xX" else int(ch) for ch in s if ch in "01xX"]
 
 
+def _yosys_init_param_bitstring(raw: object, *, width: int = 256) -> str:
+    """Normalize Yosys/nextpnr INIT/INITP (may embed ``x`` parity holes) to ``width`` 0/1 chars."""
+    s = str(raw).strip()
+    m = re.match(r"(\d+)'[bB](.*)$", s, re.I)
+    if m:
+        width = int(m.group(1))
+        body = m.group(2)
+    else:
+        body = s
+    digits = ["0" if ch in "xX" else ch for ch in body if ch in "01xX"]
+    if len(digits) < width:
+        digits.extend(["0"] * (width - len(digits)))
+    return "".join(digits[:width])
+
+
+def _param_int(raw: object, *, default: int = 18) -> int:
+    if raw is None:
+        return default
+    if isinstance(raw, int):
+        return raw
+    s = str(raw).strip()
+    if s.isdigit() and set(s) <= {"0", "1"} and len(s) > 8:
+        return int(s, 2)
+    if s.isdigit():
+        return int(s)
+    m = re.match(r"(\d+)'[bB]([01_]+)$", s)
+    if m:
+        return int(m.group(2).replace("_", ""), 2)
+    digits = [ch for ch in s if ch in "01"]
+    if not digits:
+        return default
+    return int("".join(digits), 2)
+
+
+def _bram_init_params_use_fabric_layout(params: dict[str, Any]) -> bool:
+    """True when INIT literals carry Yosys ``x`` parity slots (mapped RAMB36), not closed-form slice only."""
+    for key, raw in params.items():
+        if not str(key).upper().startswith("INIT"):
+            continue
+        if re.search(r"[xX]", str(raw)):
+            return True
+    return False
+
+
 def _iter_top_cells(doc: dict[str, Any]):
     for mod_name, mod in (doc.get("modules") or {}).items():
         if not isinstance(mod, dict):
@@ -102,13 +146,13 @@ def read_op_words_lutram(
 
 
 def _yosys_unslice_init_params(params: dict[str, Any]) -> dict[int, int]:
-    """Inverse Yosys slice_init (xilinx/brams_defs.vh): byte at (idx*32+i) from INIT_idx."""
+    """Inverse Yosys slice_init + slice_initp (xilinx/brams_defs.vh)."""
     linear: dict[int, int] = {}
     for idx in range(128):
         key = f"INIT_{idx:02X}"
         if key not in params:
             continue
-        sb = _parse_init_bitstring(params[key])
+        sb = [int(ch) for ch in _yosys_init_param_bitstring(params[key], width=256)]
         sb = sb[::-1]
         for i in range(32):
             byte_bits = sb[i * 8 : (i + 1) * 8]
@@ -116,6 +160,14 @@ def _yosys_unslice_init_params(params: dict[str, Any]) -> dict[int, int]:
             base = (idx * 32 + i) * 9
             for j in range(8):
                 linear[base + j] = (byte_val >> j) & 1
+    for pidx in range(16):
+        key = f"INITP_{pidx:02X}"
+        if key not in params:
+            continue
+        pb = [int(ch) for ch in _yosys_init_param_bitstring(params[key], width=256)]
+        pb = pb[::-1]
+        for i in range(min(256, len(pb))):
+            linear[(pidx * 256 + i) * 9 + 8] = int(pb[i])
     return linear
 
 
@@ -175,9 +227,23 @@ def _yosys_slice_init_params(linear: dict[int, int]) -> dict[str, str]:
     return out
 
 
+def _yosys_slice_initp_params(linear: dict[int, int]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for pidx in range(16):
+        key = f"INITP_{pidx:02X}"
+        bits = [
+            str(int(linear.get((pidx * 256 + i) * 9 + 8, 0))) for i in range(256)
+        ]
+        out[key] = "".join(bits)[::-1]
+    return out
+
+
 def yosys_bram_init_params_from_words(words: list[int], *, p: int) -> dict[str, str]:
-    """INIT_xx bitstrings for one RAMB36 block (parent template slot; not donor route)."""
-    return _yosys_slice_init_params(_linear_bits_from_words(words, p=p))
+    """INIT_xx / INITP_xx bitstrings for one RAMB36 block (Yosys brams_defs layout)."""
+    linear = _linear_bits_from_words(words, p=p)
+    params = _yosys_slice_init_params(linear)
+    params.update(_yosys_slice_initp_params(linear))
+    return params
 
 
 def init_bitstring_to_int(bits: object) -> int:
@@ -186,6 +252,42 @@ def init_bitstring_to_int(bits: object) -> int:
     if not digits:
         return 0
     return int("".join(str(d) for d in digits), 2)
+
+
+def read_op_words_from_bram_linear(
+    linear: dict[int, int],
+    *,
+    depth_words: int,
+    p: int,
+    fabric_layout: bool = True,
+    read_width: int = 18,
+) -> list[int]:
+    """Decode packed words from a 9-bit-lane linear map (BRAM init.mem layout)."""
+    from fpga.matched_v2.reuse.bram_prjxray_map import _data_bits_per_read
+
+    mask = (1 << (2 * p)) - 1
+    store_width = 2 * p
+    bits_per_read = _data_bits_per_read(read_width)
+    lanes_per_read = max(1, read_width // 9)
+    out: list[int] = []
+    for w in range(depth_words):
+        if fabric_layout and read_width == 18:
+            x = (_nine_bit(linear, w * 2 + 1) << 9) | _nine_bit(linear, w * 2)
+            val = x
+        elif fabric_layout:
+            val = 0
+            n_sub = (store_width + bits_per_read - 1) // bits_per_read
+            for sub in range(n_sub):
+                lane_base = (w + sub) * lanes_per_read
+                chunk = 0
+                for li in range(lanes_per_read):
+                    chunk |= (_nine_bit(linear, lane_base + li) & 0xFF) << (8 * li)
+                val |= (chunk & ((1 << bits_per_read) - 1)) << (bits_per_read * sub)
+        else:
+            x = (_nine_bit(linear, w * 2 + 1) << 9) | _nine_bit(linear, w * 2)
+            val = _ival_inv_18(x)
+        out.append(val & mask)
+    return out
 
 
 def read_op_words_bram(
@@ -205,12 +307,16 @@ def read_op_words_bram(
         words_per_block = depth_words if len(blocks) == 1 else depth_words // len(blocks)
     out: list[int] = []
     for _name, params in blocks:
+        fabric_layout = _bram_init_params_use_fabric_layout(params)
+        read_width = _param_int(params.get("READ_WIDTH_A"), default=18)
         linear = _yosys_unslice_init_params(params)
-        block_words: list[int] = []
-        for w in range(words_per_block):
-            x = (_nine_bit(linear, w * 2 + 1) << 9) | _nine_bit(linear, w * 2)
-            val = _ival_inv_18(x) & mask
-            block_words.append(val)
+        block_words = read_op_words_from_bram_linear(
+            linear,
+            depth_words=words_per_block,
+            p=p,
+            fabric_layout=fabric_layout,
+            read_width=read_width,
+        )
         out.extend(block_words)
     return out[:depth_words]
 

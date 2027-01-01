@@ -947,6 +947,10 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda / simulated:** `run_verified_independent_update.py` on bound WP02 @ **`0a5d430`**, target **B2Q** seed **7**. **LUTRAM** P8/P64: logical oracle from `emit_cell` only; **512** nonzero coefficient FASM writes; patched-parent decode **0/16384** trits vs packed oracle; negative control via corrupt `words[0]` re-encode; Verilator smoke **pass**. **INIT-P** P8: parent-only prjxray LHS map fails (Yosys INIT ≠ FASM); FASM step **deferred**; decode **not** certified. Receipt `verified_independent_update.json`, table `verified_independent_update_table.md`.
 
+## 2027-01-01 — BRAM verified independent update P8 pass (PR **#196**, L-185)
+
+**Measured_eda (cloud VM):** BRAM **P8** seed **7** bound_wp02 @ **0a5d430** — unpatched parent FASM self-check **0/16384** trits; B2Q independent oracle patch+decode **0/16384**; negative controls **pass**; incremental update **29.3** s (encode+patch+decode); Verilator smoke **pass** (32 vectors). Root fix: fabric-layout decode from Yosys `x`-interleaved INIT (`read_op_words_bram`), prjxray zip+subperm FASM calibration (subprocess Yosys gold), encode both 256-bit halves per INIT row. **BRAM P64** still **fail** (**10837/16384** self-check; **READ_WIDTH 72** / **2×** RAMB36). Receipt: `results/matched_v2/reuse/committed/verified_independent_update.json`.
+
 ## 2026-01-01 — INIT-P Verilator smoke fix (PR **#183** follow-up)
 
 **Simulated:** `matched_unit_tb` B2Q P8 init_p smoke **PASS** (**32** vectors) after `emit_cell` uses **`layout.op_stream`** (not row-major W) for INIT leaf emission and INIT read registers only on **`advance`**. Removed `verilator_init_p_P8_FAILURE.json`; L-180 amended.
