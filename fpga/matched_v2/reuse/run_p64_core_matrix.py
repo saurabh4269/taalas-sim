@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from fpga.matched_v2.reuse.attempt_archive import (  # noqa: E402
+    diagnose_attempt,
+    list_archived_attempts,
+    prepare_attempt_for_rerun,
+)
 from fpga.matched_v2.reuse.run_feasibility import compare_pair  # noqa: E402
 from fpga.matched_v2.reuse.wp02_carryover import WP02_ACCEPTANCE_SHA, compare_gen_closure  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import (  # noqa: E402
@@ -145,7 +150,10 @@ def _run_cell(
     out = RESULTS.parent / "eda_matrix" / f"P64_core_sha_{source_sha[:12]}" / f"seed{seed}" / family
     parent_dir = attempt_dir_for(out, "T16", family, "parent", p=P, seed=seed)
     parent = _load_qualified_summary(parent_dir) if resume else None
+    parent_archives = list_archived_attempts(parent_dir)
     if parent is None:
+        prepare_attempt_for_rerun(parent_dir, reason="p64_matrix_parent_retry")
+        parent_archives = list_archived_attempts(parent_dir)
         parent = run_wp03_single(
             image_id="T16",
             family=family,
@@ -156,13 +164,23 @@ def _run_cell(
             source_sha=source_sha,
             candidate_label=f"{candidate_label} (T16 parent)",
         )
+    parent_attempt_index = len(parent_archives) + 1
+    parent["attempt_index"] = parent_attempt_index
+    parent["attempt_count_so_far"] = parent_attempt_index
+    parent["archived_attempts"] = parent_archives
+    if parent.get("terminal_status") != "qualified":
+        parent["failure_diagnosis"] = diagnose_attempt(parent_dir)
     row["parent_route"] = parent
+    row["parent_attempt_count"] = parent_attempt_index
     if dry_run:
         row["status"] = parent.get("terminal_status")
         return row
     donor_dir = attempt_dir_for(out, "PR16", family, "donor", p=P, seed=seed)
     donor = _load_qualified_summary(donor_dir) if resume else None
+    donor_archives = list_archived_attempts(donor_dir)
     if donor is None:
+        prepare_attempt_for_rerun(donor_dir, reason="p64_matrix_donor_retry")
+        donor_archives = list_archived_attempts(donor_dir)
         donor = run_wp03_single(
             image_id="PR16",
             family=family,
@@ -173,7 +191,14 @@ def _run_cell(
             source_sha=source_sha,
             candidate_label=f"{candidate_label} (PR16 donor)",
         )
+    donor_attempt_index = len(donor_archives) + 1
+    donor["attempt_index"] = donor_attempt_index
+    donor["attempt_count_so_far"] = donor_attempt_index
+    donor["archived_attempts"] = donor_archives
+    if donor.get("terminal_status") != "qualified":
+        donor["failure_diagnosis"] = diagnose_attempt(donor_dir)
     row["donor_route"] = donor
+    row["donor_attempt_count"] = donor_attempt_index
     if parent.get("terminal_status") == "qualified" and donor.get("terminal_status") == "qualified":
         src = Path(parent["attempt_dir"])
         don = Path(donor["attempt_dir"])
