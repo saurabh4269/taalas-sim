@@ -21,7 +21,9 @@ class VivadoUtilization:
 
 
 def _int_after(label: str, text: str) -> int | None:
-    m = re.search(rf"\|\s*{re.escape(label)}\s*\|\s*(\d+)\s*\|", text, re.I)
+    # Vivado post-synth table may suffix labels with '*' (e.g. Slice LUTs*).
+    esc = re.escape(label).replace(r"\*", r"\*?")
+    m = re.search(rf"\|\s*{esc}\s*\|\s*(\d+)\s*\|", text, re.I)
     if m:
         return int(m.group(1))
     m = re.search(rf"{re.escape(label)}[:\s]+(\d+)", text, re.I)
@@ -30,7 +32,12 @@ def _int_after(label: str, text: str) -> int | None:
 
 def parse_utilization(path: Path) -> VivadoUtilization:
     text = path.read_text(errors="replace")
-    slice_luts = _int_after("Slice LUTs", text) or _int_after("CLB LUTs", text) or 0
+    slice_luts = (
+        _int_after("Slice LUTs*", text)
+        or _int_after("Slice LUTs", text)
+        or _int_after("CLB LUTs", text)
+        or 0
+    )
     slice_ff = _int_after("Slice Registers", text) or _int_after("CLB Registers", text) or 0
     ramb36 = _int_after("Block RAM Tile", text) or _int_after("RAMB36/FIFO", text) or 0
     ramb18 = _int_after("RAMB18", text) or 0

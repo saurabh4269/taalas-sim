@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1].parent
+ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -26,6 +26,23 @@ def test_bram_requires_ramb() -> None:
     assert any("bram_primitive" in e for e in errs)
 
 
+def test_parse_synth_util_slice_luts_star() -> None:
+    from fpga.vivado.parse_reports import parse_utilization
+    from tempfile import NamedTemporaryFile
+
+    body = """
+| Slice LUTs*             |  929 |     0 |          0 |    134600 |  0.69 |
+| Slice Registers         | 1077 |     0 |          0 |    269200 |  0.40 |
+"""
+    with NamedTemporaryFile("w", suffix=".rpt", delete=False) as f:
+        f.write(body)
+        path = Path(f.name)
+    u = parse_utilization(path)
+    assert u.slice_luts == 929
+    assert u.slice_ff == 1077
+    path.unlink()
+
+
 def test_word_hex_svh_is_absolute() -> None:
     doc = p_storage_ooc_sources("BRAM", 16)
     assert doc.get("memory_files")
@@ -35,5 +52,6 @@ def test_word_hex_svh_is_absolute() -> None:
 if __name__ == "__main__":
     test_empty_shell_signature()
     test_bram_requires_ramb()
+    test_parse_synth_util_slice_luts_star()
     test_word_hex_svh_is_absolute()
     print("ok")
