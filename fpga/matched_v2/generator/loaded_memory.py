@@ -36,8 +36,7 @@ def _canonical_hex_payload(hex_text: str) -> bytes:
 
 
 def _digest_hex_file(path: Path) -> str:
-    """SHA-256 of the on-disk hex file (audit / Yosys readmemh bytes)."""
-    return _sha256_bytes(path.read_bytes())
+    return _sha256_bytes(_canonical_hex_payload(path.read_text()))
 
 
 def _resolve_hex_path(gen_dir: Path, ref: str) -> Path:
@@ -72,7 +71,13 @@ def fingerprint_loaded_memory(*, gen_dir: Path, family: str, p: int) -> dict[str
     parts: list[dict[str, str]] = []
 
     def add(role: str, path: Path, digest: str) -> None:
-        parts.append({"role": role, "path": str(path.relative_to(gen_dir)) if path.is_relative_to(gen_dir) else str(path), "sha256": digest})
+        parts.append(
+            {
+                "role": role,
+                "path": str(path.relative_to(gen_dir)) if path.is_relative_to(gen_dir) else str(path),
+                "sha256": digest,
+            }
+        )
 
     if family == "init_s":
         sv = gen_dir / f"weight_init_s_P{p}.sv"

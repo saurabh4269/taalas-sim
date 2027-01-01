@@ -104,10 +104,10 @@ echo "nextpnr: $NPNR_BIN"
 # makes nextpnr-xilinx abort: Assertion failure: package_info (L-29).
 # Nexys Video needs xc7a200tsbg484*.bin; install may ship only FBG676.
 for cand in \
-  "$CHIPDB_DIR/xc7a200tfbg676.bin" \
-  "$CHIPDB_DIR/xc7a200tfbg676-1.bin" \
   "$CHIPDB_DIR/xc7a200tsbg484.bin" \
-  "$CHIPDB_DIR/xc7a200tsbg484-1.bin"
+  "$CHIPDB_DIR/xc7a200tsbg484-1.bin" \
+  "$CHIPDB_DIR/xc7a200tfbg676.bin" \
+  "$CHIPDB_DIR/xc7a200tfbg676-1.bin"
 do
   if [ -e "$cand" ]; then CHIPDB=$cand; break; fi
 done

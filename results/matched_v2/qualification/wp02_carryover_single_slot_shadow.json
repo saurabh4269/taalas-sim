@@ -1,0 +1,17 @@
+{
+  "acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "candidate_sha": "5ac4cf6",
+  "carry_over_rule": "generated OOC top and every synthesized source byte-identical to 0a5d430 generator",
+  "finding": "OOC top differs (emit_ooc.py 9ab3aec6 on 5ac4cf6 vs 37436edc acceptance); weight_init_* matches per spot-check P8. All single_slot_shadow receipts remain shadow-only; T16 core P8/P64 seeds 7/13/29 rerun at acceptance SHA.",
+  "sample_p8_top_sha256": {
+    "acceptance_0a5d430": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+    "candidate_5ac4cf6": "9a0bedfec7fe8c9cb205c4e15e17d4d67bd95453597c427e53f24dfbb3f6b9b8"
+  },
+  "sample_p8_weight_init_sha256": {
+    "acceptance": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+    "candidate": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+    "match": true
+  },
+  "single_slot_shadow_cells_qualified": 26,
+  "carry_over_eligible": 0
+}
