@@ -892,3 +892,7 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
+
+## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-124)
+
+Branch `cursor/matched-v2-evidence-closure-e3a2`: matched runner emits `resolved_sources` on published receipts and enforces PR **#144** `validate_bound_resolved_sources` (WP02 unit/emitter digests, in-checkout paths, `clean_tree`, tool SHA256, post-synth gates). **Measured_eda** proof: T16 P8 `logic` seed **7**, attempt `evidence_proof_logic_s7` — validator **0 issues** on published receipt under `results/matched_v2/runner_tests/evidence_proof/` (nextpnr exit **1** on that run). **Simulated:** `eval/test_matched_v2_prospective.py`.
