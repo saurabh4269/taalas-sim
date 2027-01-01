@@ -23,7 +23,7 @@
 | ID | Symptom | Status |
 |---|---|---|
 | **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: **datapath_pruned** vs routed on same nominal closure | **Closed (diagnosed)** — pre-L-95 inline case ROM inferred **RAMB36**; committed `t16_clean_v1` uses readmemh + `rom_style=logic` (**0** synth RAMB on all **5** LOGIC receipts). Repro: `fpga/p_storage/run_t16_logic_repro.sh`. See `results/logic_synth_diagnosis.json`, ADR-103 |
-| **WP02** | INIT-P/S/LOGIC ROM clocked ahead on frozen edges; Python stall + addr test harness | **Closed** on PR **#147** (**simulated** 240 stress + 40 matrix; **measured_eda** synth). Merge blocked on `ci / test`. |
+| **WP02** | INIT-P/S/LOGIC ROM clocked ahead on frozen edges; Python stall + addr test harness | **Closed** on PR **#147** at **`7cbab38`** (**simulated** 240/240 stress + 40/40 matrix; **measured_eda** synth). **CI green** (9/9); owner merge pending. |
 
 ## PILOT7 P=8 BRAM vs LUTRAM paired replication (ADR-104)
 
