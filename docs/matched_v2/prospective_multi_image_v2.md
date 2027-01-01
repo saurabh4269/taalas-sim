@@ -47,6 +47,18 @@ Artifacts:
 
 Driver: `fpga/matched_v2/runner/run_prospective_v2_cell.sh`, batch `scripts/launch_prospective_v2_50.sh` (`MAX_PARALLEL` defaults to **4**; **`SHARD`/`SHARD_TOTAL`** with deterministic partition by sorted `cell_key` — see `eval/matched_v2/prospective_v2/shard_cells.py`). After each gated publish: **hash-only** ledger on the routing branch (**ADR-142**) and **immediate** artifact push to **`cursor/prospective-v2-receipt-archive`** (**ADR-145**, `scripts/push_prospective_v2_receipt_archive.sh`). See `results/matched_v2/prospective_v2/RECEIPT_ARCHIVE_BRANCH.md`. At **50/50**, merge archive + run pinned `score.py` (no cohort scoring before 50/50).
 
+### Resume shards (2027-01-01, **25/50** ledger)
+
+Prior shards completed with no active routing. Owner-launched **five** shards cover the **25** missing keys only (manifest `routing_shard_manifest_2027-01-01T160000Z.json`); check with `verify_routing_shard_manifest.py`. **Coordinator does not route** — integrity only: archive hash match before any orphan retract, `ledger_publish_gate` on republish. At **50/50**: `scripts/score_prospective_v2_cohort.sh` (frozen `score.py` **`5824116d…`**, `score_integrity_sidecar.py`, supplementary WP02, `reconcile_gated_memory_archives.py`) or poll via `scripts/wait_score_prospective_v2_at_50.sh`.
+
+| Shard | Agent | Scope (abbrev.) |
+|---|---|---|
+| S5 | `bc-8d095e49` | logic P64: B0K, B3Q, SPQ |
+| S6 | `bc-b11d4070` | logic P64 SYN_BLK, DEG_Z; logic P8 SPQ, SYN_BLK |
+| S7 | `bc-594e9afd` | bram P8/P64 + dist P8 (8 cells) |
+| S8 | `bc-3a43876b` | dist P64; init_p P8/P64 (6 cells) |
+| S9 | `bc-9581471e` | init_s P8/P64 SPQ, SYN_BLK, DEG_Z (4 cells) |
+
 ### Disclosure-only amendments (after seal)
 
 Post-freeze operational fixes are recorded beside the frozen seals, not by rewriting them:
@@ -57,3 +69,4 @@ Post-freeze operational fixes are recorded beside the frozen seals, not by rewri
 - `…T130000Z.json` — receipt archive branch (**ADR-145**).
 - `…T133000Z.json` — three orphan ledger retractions disclosed; `score.py` integrity fields `rerouted_cells` / `rows[].rerouted` at **50/50** (**ADR-146**).
 - `…T140000Z.json` — shard 2 restore: archive hashes match prior ledger; supersede re-route for those three keys; gate skips ledger-gated cells without local receipt (**ADR-146** amended).
+- `…T150000Z.json` — restore frozen `score.py` pin; sidecar + WP02 supplementary + prediction-reference confound (**ADR-148**).

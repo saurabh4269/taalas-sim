@@ -1038,3 +1038,7 @@ Codex rescore blocked on `analysis_script_sha256` mismatch (`d3c7df51…` vs fro
 ## 2027-01-01 — Geometry #144 Table III + timing label (amendment **`100000Z`**)
 
 Scorer **`score_geometry_reuse_corrected.py`**: `table_iii.caption` **`2/2 primary + 1/1 exploratory`** (replaces erroneous **`2/3 exact`**); `timing_label` **`nextpnr_timed measured_eda (routed placement)`**; `scorer_history_disclosure` (original stub, **xc7a100t** before primary **200T**). Rescored **`geometry_reuse_corrected_v1_score.json`**.
+
+## 2027-01-01 — Prospective v2 resume shards S5–S9 (25 missing cells)
+
+Prior routing shards finished idle at **25/50**. Owner launched **five** shards with disjoint cell lists (manifest **`routing_shard_manifest_2027-01-01T160000Z.json`**); `verify_routing_shard_manifest.py` confirms **25/25** coverage vs ledger gaps. Cloud coordinator policy: **no local routing**; ledger/archive integrity only; **`wait_score_prospective_v2_at_50.sh`** / **`score_prospective_v2_cohort.sh`** after **50/50**.

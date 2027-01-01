@@ -61,6 +61,18 @@ def test_frozen_score_py_matches_protocol_pin() -> None:
     assert proto["analysis_script_sha256"] == expected
 
 
+def test_routing_shard_manifest_covers_missing_ledger_keys() -> None:
+    from eval.matched_v2.prospective_v2.verify_routing_shard_manifest import missing_keys
+    import json
+    from eval.matched_v2.prospective_v2.verify_routing_shard_manifest import DEFAULT_MANIFEST
+
+    manifest = json.loads(DEFAULT_MANIFEST.read_text())
+    assigned = [k for s in manifest["shards"] for k in s["cells"]]
+    assert len(assigned) == len(set(assigned)) == 25
+    missing = missing_keys()
+    assert set(assigned) == missing
+
+
 def test_scorer_sidecar_annotates_without_changing_verdicts() -> None:
     from eval.matched_v2.prospective_v2.score_integrity_sidecar import annotate_score
 
