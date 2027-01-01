@@ -1,0 +1,105 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-v1",
+  "phase": "protocol",
+  "status": "frozen",
+  "cohort": "geometry_reuse_corrected_v1",
+  "architecture_generation": "corrected_matched_v2",
+  "created_at_utc": "2027-01-01T09:40:06Z",
+  "release_sequence": {
+    "stage_1_protocol": "This file (no numerical predictions).",
+    "stage_2_predictions": "geometry_reuse_corrected_v1_predictions.json committed only after corrected-source reference observations exist and before any corrected-target (B2Q) implementation receipts.",
+    "stage_3_target_eda": "Target jobs gated until predictions seal sha256 is recorded and orchestrator confirms release."
+  },
+  "holdout_candidate": {
+    "image_id": "B2Q",
+    "projection": "b2_q",
+    "n_trits": 16384,
+    "logical_trits_sha256": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
+    "controller_weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+    "eligibility": "Third qualifying 128\u00d7128 query projection from primary checkpoint; not previously used in p_storage/sealed implementation outcomes.",
+    "invalidation": "Prior examination of this image's implementation outcomes voids prospective status; do not substitute another image after unfavorable results."
+  },
+  "hypotheses": {
+    "H1_non_logic_packed_reuse": "For BRAM, LUTRAM (dist), INIT-P, INIT-S at equal geometry on the corrected aligned implementation, B2Q packed slice_lutx, slice_ffx, and ramb36_equiv equal corrected-source T16 at the same (P, family, seed).",
+    "H2_logic_content_sensitive": "For logic_inferred, B2Q packed metrics do not exactly match corrected-source T16 at the same (P, family, seed)."
+  },
+  "implementation_grid": {
+    "widths_p": [
+      8,
+      64
+    ],
+    "storage_styles": [
+      "bram",
+      "dist",
+      "init_p",
+      "init_s",
+      "logic_inferred"
+    ],
+    "implementation_seeds": [
+      7,
+      13,
+      29
+    ],
+    "planned_attempts": 30,
+    "attempt_tag": "geometry_reuse_corrected_v1",
+    "partition": "holdout_content",
+    "clock_cohort": "OOC_100MHz",
+    "device": "xc7a200t-sbg484-1",
+    "toolchain_pin": "openXC7/toolchain-nix@68a64b2137d6229599ae149f43c8dfa43235cd26"
+  },
+  "corrected_reference_rule": {
+    "source_image_id": "T16",
+    "source_projection": "b0_q",
+    "source_attempt_tag": "matched_v2_core",
+    "receipt_glob": "results/matched_v2/core/<family>/P<P>/s<seed>/T16/*.json",
+    "forbidden_sources": [
+      "historical t16_clean_v1 receipts for corrected-target scoring",
+      "transferring numerical predictions across architecture generations"
+    ],
+    "non_logic_seed_fallback": "If corrected-source receipt missing at seed 13/29 for (P, family), use corrected-source seed 7 at same (P, family) for packed metrics only (document in prediction row).",
+    "logic_no_fallback": true
+  },
+  "decision_baselines": {
+    "always_recompute": "Run full implementation for B2Q; no reuse of source metrics.",
+    "geometry_only_copy": "Reuse all equal-geometry corrected-source packed metrics for every family (including LOGIC).",
+    "family_only_rule": "Reuse corrected-source packed metrics for bram, dist, init_p, init_s; always recompute logic_inferred.",
+    "prospective_primary": "Preregistered family-aware geometry reuse (H1/H2) scored against corrected-source receipts."
+  },
+  "pass_fail": {
+    "scored_metrics": [
+      "slice_lutx",
+      "slice_ffx",
+      "ramb36_equiv"
+    ],
+    "metric_source": "routed_physical_bels when route_completed else ineligible",
+    "non_logic_rule": "exact equality to sealed prediction triplet",
+    "logic_rule": "observed triplet must differ from corrected-source reference",
+    "eligibility": [
+      "route_completed",
+      "wire_overuse==0",
+      "datapath_gate_ok",
+      "attempt geometry_reuse_corrected_v1",
+      "image_id B2Q",
+      "corrected aligned implementation closure"
+    ],
+    "excluded_from_pass_fail": [
+      "routed_fmax_mhz",
+      "occupied_lut_positions",
+      "functional_streaming_equivalence"
+    ]
+  },
+  "predictions_policy": {
+    "included_in_this_file": false,
+    "predictions_artifact": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_predictions.json",
+    "requires_corrected_source_observations": true
+  },
+  "analysis_script": "eval/matched_v2/prospective/score_geometry_reuse_corrected.py",
+  "analysis_script_sha256": "23a661236b35f40628e31c5df7490268ecc1e7856e80dc09b1aab3e923f7ba00",
+  "target_output_roots": {
+    "runs": "results/matched_v2/prospective/runs/",
+    "score": "results/matched_v2/prospective/score/"
+  },
+  "historical_series_note": "preregistered/geometry_reuse_v1.json is a distinct historical-architecture bundle; it does not authorize corrected-target execution.",
+  "protocol_git_head": "e8a72d67f925a1ef5d7a8a5855801cadb1fef1c8",
+  "protocol_sha256": "1b0a289c35091bdd627476f2356bf6c85527861c274b01eb86402458f9066e6a"
+}
