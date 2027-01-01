@@ -1,4 +1,5 @@
 **/worktree/
+fix_candidate_shadow/**/attempt/
 **/attempt/worktree/
 **/routed.json
 **/netlist.json

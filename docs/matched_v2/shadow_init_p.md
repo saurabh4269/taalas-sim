@@ -30,7 +30,7 @@ Shadow receipts count toward the final matrix only if post-acceptance implementa
 
 ## WP08 replication
 
-None for INIT-P family.
+None under the first `pre-acceptance shadow` pass. The **fix_candidate_shadow** pass adds T16 **P16** × WP08 seeds **1, 2, 3, 5, 7, 11, 13, 17, 23, 29** (10 cells); see below.
 
 ## WP09 intervention
 
@@ -46,3 +46,35 @@ None for INIT-P family.
 | 2026-12-31 | openXC7 `68a64b2` installed on cloud VM; SBG484 `CHIPDB` pinned |
 | 2026-12-31 | Core 18-cell matrix completed |
 | 2026-12-31 | WP09 intervention cell completed |
+| 2027-01-01 | **fix_candidate_shadow** on `codex/wp02-init-rom-replay` @ `1266d14…` (29 cells qualified; delta report vs `a270789…`) |
+
+---
+
+# INIT-P fix_candidate_shadow (WP02 stall-fix candidate)
+
+**Label:** `fix_candidate_shadow`  
+**Branch:** `cursor/fccm-fix-candidate-shadow-init-p-3fc7` (from `cursor/fccm-matched-v2-shadow-init_p`)  
+**RTL pin:** `1266d14bad106f6367b400dde8422bce7d3ae787` (`codex/wp02-init-rom-replay`; parent `8095c4c…`; `matched_weight_unit.sv` replay fix)  
+**Runner / constraints / openXC7 / CHIPDB:** unchanged from pre-acceptance closure (`fda3e11…`, 10 ns OOC, flake `68a64b2…`, CHIPDB SHA `3de06982…`).
+
+Carry-over rule: if post-G0 WP02 acceptance is **byte-identical** on `matched_weight_unit.sv`, these receipts may count toward the final matrix without rerun.
+
+## Cells
+
+| Block | Count | Path |
+|---|---:|---|
+| WP06+WP07 core | 18 | `results/matched_v2/core/init_p/fix_candidate_shadow/P<P>/s<seed>/<image>/` |
+| WP08 T16 P16 replication | 10 | `results/matched_v2/replication/P16/init_p/fix_candidate_shadow/s<seed>/T16/` |
+| WP09 intervention | 1 | `results/matched_v2/intervention_runs/init_p/fix_candidate_shadow/t16_p8_s7_rearranged_synthetic/` |
+
+**Driver wall time (2-wide parallel):** **2221 s** (`fix_candidate_shadow/shadow_matrix_summary.json`). Peak RSS during driver: **~2.3 GiB** (`logs/fix_candidate_matrix.time`).
+
+**Outcome:** **29/29 qualified**, `route_legal=true`.
+
+## Delta vs pre-acceptance (`a270789…`)
+
+Machine-readable: `results/matched_v2/core/init_p/fix_candidate_shadow/delta_vs_a270789.json`.
+
+For all **18 core** cells and the **WP09** intervention cell, **Δfmax = 0 MHz** and **Δlut_cells = 0** (Yosys `lut_cells` and `packed_lutx` unchanged). The WP08 P16 block has no `a270789` baseline in this family; reported as absolute fmax/LUT only.
+
+Interpretation: the stall-replay RTL change does not alter the synthesized INIT-P OOC netlist on these cells; timing and resource deltas are null within receipt precision.
