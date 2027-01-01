@@ -6,14 +6,16 @@ Compares **full B2Q rebuild** (synth + place + route + FASM) against **independe
 **Receipt:** `results/matched_v2/reuse/committed/incremental_benefit_measure.json`  
 **Table:** [incremental_benefit_table.md](incremental_benefit_table.md)
 
-## LUTRAM (3 repetitions each, cloud VM 2027-01-01)
+## LUTRAM (3 repetitions each, cloud VM 2027-01-01, **measured_eda** re-run)
 
-| P | Template creation (measured_wall-clock) | Incremental total mean (s) | encode | patch | decode | verify | Full rebuild mean (measured_eda) | Peak RSS mean (KiB) | Break-even updates (derived) |
-|--:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 8 | route **75.164** + map **0.74** = **75.904** | **0.511** | 0.226 | 0.229 | 0.052 | 0.003 | **73.333** | **2269014** | **2** |
-| 64 | route **290.394** + map **4.63** = **295.025** | **2.655** | 0.806 | 1.628 | 0.219 | 0.002 | **261.333** | **2411681** | **2** |
+Campaign: `run_codex_rescore_eda_campaign.py` after L-199 PYTHONPATH fix; parent routes rebootstrap; equal arms; fractional `/usr/bin/time` seconds.
 
-Break-even uses `ceil(template_total_wall_s / (full_rebuild_mean_s − incremental_total_mean_s))` with **no** extrapolated multi-update savings claims.
+| P | Template map (measured_wall-clock) | Incremental total mean (s) | encode | patch | decode | verify | Full rebuild mean (measured_eda) | Peak RSS rebuild (GiB) | Break-even cold / existing (derived) |
+|--:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 8 | **3.267** (route **0** — parent already qualified) | **0.535** | 0.189 | 0.296 | 0.045 | 0.004 | **51.543** | **2.164** | **1** / **1** |
+| 64 | **14.853** | **2.65** | 0.62 | 1.835 | 0.19 | 0.004 | **221.097** | **2.3** | **1** / **1** |
+
+Break-even uses dual scenarios in schema **v2** (`cold_template_charged` vs `existing_template`); **no** extrapolated multi-update savings claims. `trit_mismatch_last` **0** on all incremental reps.
 
 ## Timer fix (verified receipt)
 
@@ -31,4 +33,4 @@ Separate **`run_verified_independent_update`** harness intervals; **do not** com
 
 Write-count **136** vs **144** on P8: negative-control `nonzero_fasm_writes` counts sparse INIT features touched on flip, not `n_coeff_sites` (**144** RAMB coefficient sites). All times **measured_wall-clock**.
 
-Task C re-score (**`incremental_benefit_measure.json`**, schema **v2**): LUTRAM P8/P64 only; bitstream **excluded** both arms; peak RSS GiB uses **KiB / 1048576** (P8 rebuild mean **2.164** GiB, P64 **2.300** GiB); dual break-even (**cold** template amortization vs **existing-template** marginal).
+Task C re-score (**`incremental_benefit_measure.json`**, schema **v2**): LUTRAM P8/P64 only; bitstream **excluded** both arms; peak RSS GiB uses **KiB / 1048576**; dual break-even (**cold** vs **existing-template**). Receipt **`recorded_at_utc` `2027-01-01T18:13:18Z`** from cloud VM campaign (**measured_eda** / **measured_wall-clock** labels in JSON).

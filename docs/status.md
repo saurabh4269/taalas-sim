@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (Codex re-score cloud EDA **pass**: `legacy_vs_template_update.json` + `incremental_benefit_measure.json` **measured_eda**; lutram B2Q **trit_mismatch_16384** **0** P8/P64; Task C incremental **0.535** / **2.65** s vs rebuild **51.543** / **221.097** s).**
 **Last updated: 2027-01-01 (PR **#192** `verified_independent_update.json`: **8/8** families P8/P64 seed **7** `overall_pass` after Verilator functional_sim rerun for **lutram** + **init_p**; decode **0/16384**).**
 **Last updated: 2027-01-01 (PR **#188** merge **`origin/main`** incl. **#171** **`8a515164`**; ADR-138 **decided**: keep WP02 acceptance **`0a5d430`**; prototype **`bfaa8c9`** campaign-only; sim matrix **40/40** @ acceptance — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
 **Last updated: 2027-01-01 (TASK B **INIT-S** + **BRAM** verified update **pass** — `verified_independent_update_bram_init_s.json`, ADR-145).**
