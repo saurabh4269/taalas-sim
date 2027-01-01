@@ -92,3 +92,21 @@ Interpretation: the stall-replay RTL change does not alter the synthesized INIT-
 - **Summary:** `results/matched_v2/core/init_p/bound_rerun/bound_publish_summary.json`; failed first-pass attempts documented in `bound_rerun/archived_failures_summary.json` (worktrees gitignored).
 
 **Outcome (2027-01-01 cloud):** **6/6** `validate_bound_core_receipt` → `[]`; **Δslice_lutx = 0** vs provisional on every cell; routed fmax unchanged vs provisional on this VM (same nextpnr-timed path, not a separate LOGIC-style fmax regression).
+
+---
+
+# INIT-P matched_v2_accepted matrix (WP02 @ `0a5d430`)
+
+**Label:** `matched_v2_accepted`  
+**RTL:** `0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`  
+**Driver:** `results/matched_v2/core/init_p/run_matched_v2_accepted_matrix.py` (coordinator = repo checkout with vendored WP03 runner).
+
+| Block | Cells | Published path |
+|---|---:|---|
+| Core T16 P8/P64 | 6 skip (bound prospective canonical) | flat `P{8,64}/s{7,13,29}/T16/` |
+| Core T16 P32 | 3 | `matched_v2_accepted/P32/s*/T16/` |
+| Core PR16 | 9 | `matched_v2_accepted/P*/s*/PR16/` |
+| WP08 T16 P16 | 10 | `replication/P16/init_p/matched_v2_accepted/s*/T16/` |
+| WP09 intervention | 1 | `intervention_runs/init_p/matched_v2_accepted/t16_p8_s7_rearranged_synthetic/` |
+
+**Outcome (2027-01-01):** **29/29** qualified in `matched_v2_accepted/matrix_summary.json`; archived failures under `matched_v2_accepted/archived_failures/` when present.

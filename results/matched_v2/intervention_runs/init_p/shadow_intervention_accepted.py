@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COORD = Path("/agent/repos/taalas-sim-wp03")
+COORD = Path("/agent/repos/taalas-sim")
 REPO = Path("/agent/repos/taalas-sim")
 RTL_SHA = os.environ.get("MATCHED_RTL_SHA", "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea")
 RUNNER_SHA = "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9"
@@ -41,11 +41,18 @@ def main() -> int:
     gen_dir = attempt_dir / "gen"
     wp09.emit_intervention_gen(gen_dir, codes)
     top = gen_dir / "top_init_p_P8.sv"
-    if "[15:0] req_tag" not in top.read_text():
+    top_text = top.read_text()
+    if "[7:0] req_tag" in top_text:
+        raise SystemExit("intervention OOC top has 8-bit tags")
+    if "[15:0] req_tag" not in top_text and not (
+        "localparam int TAG_W = 16" in top_text and "[TAG_W-1:0] req_tag" in top_text
+    ):
         raise SystemExit("intervention OOC top missing 16-bit tags")
     wt = attempt_dir / "worktree"
     subprocess.run(["git", "-C", str(COORD), "worktree", "add", "--detach", "-f", str(wt), RTL_SHA], check=True)
     openxc7 = COORD / "env/openxc7.sh"
+    if not openxc7.is_file():
+        openxc7 = Path("/agent/repos/taalas-sim-wp03/env/openxc7.sh")
     proc_env = subprocess.run(["bash", "-c", f"source '{openxc7}' && env -0"], capture_output=True, check=True)
     env = os.environ.copy()
     for entry in proc_env.stdout.split(b"\0"):

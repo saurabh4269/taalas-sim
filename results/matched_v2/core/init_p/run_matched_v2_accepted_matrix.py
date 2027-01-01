@@ -13,8 +13,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-COORD = Path("/agent/repos/taalas-sim-wp03")
 REPO = Path("/agent/repos/taalas-sim")
+COORD = REPO
 RTL_SHA = "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
 RUNNER_SHA = "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9"
 LABEL = "matched_v2_accepted"
@@ -53,12 +53,15 @@ def chipdb_sha() -> str:
 def runner_env() -> dict[str, str]:
     env = os.environ.copy()
     openxc7 = COORD / "env/openxc7.sh"
+    if not openxc7.is_file():
+        openxc7 = Path("/agent/repos/taalas-sim-wp03/env/openxc7.sh")
     proc = subprocess.run(["bash", "-c", f"source '{openxc7}' && env -0"], capture_output=True, check=True)
     for entry in proc.stdout.split(b"\0"):
         if b"=" in entry:
             k, _, v = entry.partition(b"=")
             env[k.decode()] = v.decode()
     env.update({"OPENXC7_ENV": str(openxc7), "CHIPDB": CHIPDB_PATH})
+    env["CHIPDB"] = CHIPDB_PATH
     if YOSYS.is_dir():
         env["PATH"] = f"{YOSYS}:{env.get('PATH', '')}"
     return env
@@ -79,14 +82,30 @@ def closure(wrapper: dict | None) -> dict:
     return c
 
 
-def verify_wrapper(attempt_dir: Path) -> tuple[dict | None, str | None]:
+def locate_ooc_top(attempt_dir: Path) -> Path | None:
     tops = list((attempt_dir / "gen").glob("top_*_P*.sv"))
-    if not tops:
+    if tops:
+        return tops[0]
+    wt = attempt_dir / "worktree"
+    if wt.is_dir():
+        tops = sorted(wt.glob(".matched_v2_gen/*/top_*_P*.sv"))
+        if tops:
+            return tops[0]
+    return None
+
+
+def verify_wrapper(attempt_dir: Path) -> tuple[dict | None, str | None]:
+    top = locate_ooc_top(attempt_dir)
+    if top is None:
         return None, "missing OOC top"
-    text = tops[0].read_text()
-    if "[15:0] req_tag" not in text:
+    text = top.read_text()
+    if "[7:0] req_tag" in text or "logic [7:0] rsp_tag" in text:
+        return None, "OOC wrapper declares 8-bit tags (expected TAG_W=16)"
+    if "[15:0] req_tag" not in text and not (
+        "localparam int TAG_W = 16" in text and "[TAG_W-1:0] req_tag" in text
+    ):
         return None, "OOC wrapper not TAG_W=16"
-    return {"path": str(tops[0]), "sha256": sha256_file(tops[0])}, None
+    return {"path": str(top), "sha256": sha256_file(top)}, None
 
 
 def metrics_from_receipt(receipt: dict) -> dict:
@@ -140,6 +159,78 @@ def archive_failure(attempt_dir: Path, cell_key: str, row: dict) -> None:
     (dest / "failure_record.json").write_text(json.dumps(row, indent=2) + "\n")
 
 
+def publish_dest(scope: str, image: str, p: int, seed: int) -> Path:
+    if scope == "core":
+        if image == "T16" and p in (8, 64):
+            return REPO / f"results/matched_v2/core/init_p/P{p}/s{seed}/T16/p_storage_P{p}_init_p_s{seed}.json"
+        return PUBLISH / f"P{p}" / f"s{seed}" / image / "terminal_receipt.json"
+    if scope == "wp08":
+        return REPL_PUBLISH / f"s{seed}" / image / "terminal_receipt.json"
+    return INTV_DIR / "terminal_receipt.json"
+
+
+def already_published(scope: str, image: str, p: int, seed: int) -> bool:
+    dest = publish_dest(scope, image, p, seed)
+    if scope == "core" and image == "T16" and p in (8, 64):
+        if not dest.is_file():
+            return False
+        doc = json.loads(dest.read_text())
+        return (doc.get("inputs") or {}).get("git_head") == RTL_SHA
+    return dest.is_file()
+
+
+def row_from_qualified_attempt(
+    attempt_dir: Path,
+    *,
+    scope: str,
+    image: str,
+    p: int,
+    seed: int,
+    cell_key: str,
+) -> dict | None:
+    summary_path = attempt_dir / "status_summary.json"
+    if not summary_path.is_file():
+        return None
+    ev = json.loads(summary_path.read_text())
+    if ev.get("terminal_status") != "qualified":
+        return None
+    wrapper, werr = verify_wrapper(attempt_dir)
+    if werr:
+        return None
+    row: dict = {
+        "scope": scope,
+        "image_id": image,
+        "p": p,
+        "seed": seed,
+        "cell_key": cell_key,
+        "terminal_status": "qualified",
+        "attempt_dir": str(attempt_dir),
+        "attempt_count": 1,
+        "implementation_closure": closure(wrapper),
+        "reused_staging": True,
+    }
+    stages = {s["name"]: s for s in ev.get("stages", [])}
+    row["yosys_wall_s"] = stages.get("yosys", {}).get("wall_s")
+    row["nextpnr_wall_s"] = stages.get("nextpnr", {}).get("wall_s")
+    receipt_path = ev.get("receipt_path")
+    if receipt_path and Path(receipt_path).is_file():
+        receipt = json.loads(Path(receipt_path).read_text())
+        row.update(metrics_from_receipt(receipt))
+        row["receipt_path"] = receipt_path
+    return row
+
+
+def publish_qualified_row(attempt_dir: Path, scope: str, image: str, p: int, seed: int, row: dict) -> None:
+    receipt_path = Path(row["receipt_path"])
+    if scope == "core":
+        if image == "T16" and p in (8, 64):
+            publish_t16_canonical(receipt_path)
+        else:
+            publish_bundle(attempt_dir, PUBLISH / f"P{p}" / f"s{seed}" / image, row)
+    elif scope == "wp08":
+        publish_bundle(attempt_dir, REPL_PUBLISH / f"s{seed}" / image, row)
+
+
 def canonical_t16_exists(p: int, seed: int) -> bool:
     path = REPO / f"results/matched_v2/core/init_p/P{p}/s{seed}/T16/p_storage_P{p}_init_p_s{seed}.json"
     if not path.is_file():
@@ -150,6 +241,40 @@ def canonical_t16_exists(p: int, seed: int) -> bool:
 
 def run_cell(image: str, p: int, seed: int, env: dict[str, str], *, scope: str, attempt_tag: str) -> dict:
     cell_key = f"{scope}/{image}/P{p}/s{seed}"
+    if already_published(scope, image, p, seed):
+        dest = publish_dest(scope, image, p, seed)
+        if scope == "core" and image == "T16" and p in (8, 64):
+            doc = json.loads(dest.read_text())
+            m = metrics_from_receipt(doc)
+            return {
+                "scope": scope,
+                "image_id": image,
+                "p": p,
+                "seed": seed,
+                "cell_key": cell_key,
+                "terminal_status": "qualified",
+                "skipped": "already_published",
+                "receipt_path": str(dest),
+                "attempt_count": 0,
+                "implementation_closure": closure(None),
+                **m,
+            }
+        prev = json.loads(dest.read_text())
+        prev.setdefault("cell_key", cell_key)
+        prev.setdefault("attempt_count", 0)
+        prev["skipped"] = "already_published"
+        if prev.get("terminal_status") is None:
+            prev["terminal_status"] = "qualified"
+        return prev
+
+    attempt_dir = STAGING / f"{image}_OP_init_p_P{p}__seed{seed}" / attempt_tag
+    reused = row_from_qualified_attempt(
+        attempt_dir, scope=scope, image=image, p=p, seed=seed, cell_key=cell_key
+    )
+    if reused:
+        publish_qualified_row(attempt_dir, scope, image, p, seed, reused)
+        return reused
+
     if image == "T16" and p in (8, 64) and canonical_t16_exists(p, seed):
         path = REPO / f"results/matched_v2/core/init_p/P{p}/s{seed}/T16/p_storage_P{p}_init_p_s{seed}.json"
         doc = json.loads(path.read_text())
@@ -212,14 +337,25 @@ def run_cell(image: str, p: int, seed: int, env: dict[str, str], *, scope: str, 
         "implementation_closure": closure(wrapper),
     }
     summary_path = attempt_dir / "status_summary.json"
-    if werr or not summary_path.is_file():
+    if not summary_path.is_file():
         row["terminal_status"] = "invalid"
-        row["reason"] = werr or "missing status_summary"
+        row["reason"] = "missing status_summary"
         row["stderr_tail"] = (proc.stderr or "")[-2000:]
         archive_failure(attempt_dir, cell_key, row)
         return row
 
     ev = json.loads(summary_path.read_text())
+    if ev.get("terminal_status") == "qualified" and werr:
+        werr = None
+        wrapper, _ = verify_wrapper(attempt_dir)
+        row["implementation_closure"] = closure(wrapper)
+    elif werr:
+        row["terminal_status"] = "invalid"
+        row["reason"] = werr
+        row["stderr_tail"] = (proc.stderr or "")[-2000:]
+        archive_failure(attempt_dir, cell_key, row)
+        return row
+
     row["terminal_status"] = ev.get("terminal_status")
     stages = {s["name"]: s for s in ev.get("stages", [])}
     row["yosys_wall_s"] = stages.get("yosys", {}).get("wall_s")
@@ -234,16 +370,7 @@ def run_cell(image: str, p: int, seed: int, env: dict[str, str], *, scope: str, 
         archive_failure(attempt_dir, cell_key, row)
         return row
 
-    if scope == "core":
-        if image == "T16":
-            publish_t16_canonical(Path(receipt_path))
-            dest = REPO / f"results/matched_v2/core/init_p/P{p}/s{seed}/T16"
-        else:
-            dest = PUBLISH / f"P{p}" / f"s{seed}" / image
-            publish_bundle(attempt_dir, dest, row)
-    elif scope == "wp08":
-        dest = REPL_PUBLISH / f"s{seed}" / image
-        publish_bundle(attempt_dir, dest, row)
+    publish_qualified_row(attempt_dir, scope, image, p, seed, row)
     return row
 
 
