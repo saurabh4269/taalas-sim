@@ -6,6 +6,8 @@ WP02 stall-fix candidate `codex/wp02-init-rom-replay` @ `1266d14bad106f6367b400d
 
 If final WP02 acceptance has byte-identical `matched_weight_unit.sv` to this candidate, these receipts carry over subject to full closure identity.
 
+`matched_weight_unit.sv` @ `1266d14` sha256: `9797ed8f7c40ef6874540e296a330114cc01c106f8fbc2ee9f05c54f10707547` (baseline `a270789` unit file differs).
+
 ## Implementation closure
 
 - RTL / generator: `1266d14bad106f6367b400dde8422bce7d3ae787`
