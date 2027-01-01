@@ -1,0 +1,2 @@
+MATCHED_SKIP_GENERATE=1: using prebuilt gen/
+treatment rowmajor_logical_digest equals word_digest (OP vs control)

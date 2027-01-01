@@ -1,0 +1,7 @@
+{
+  "receipt_label": "matched_v2_accepted",
+  "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "exec_worktree_sha": "faa61a62f022f17d7e96839b4ad4fb1a1761a8e7",
+  "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+}

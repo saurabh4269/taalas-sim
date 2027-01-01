@@ -1,0 +1,19 @@
+# matched_v2 OOC synthesis — generated from synthesis_manifest.json
+read_verilog -lib +/xilinx/cells_sim.v
+read_verilog -lib +/xilinx/cells_xtra.v
+
+read_verilog -sv -DMATCHED_V2_OOC -DWEIGHT_STORAGE_YOSYS_OOC -I/agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/gen /agent/repos/taalas-sim-exec/fpga/matched_v2/rtl/matched_weight_unit.sv
+read_verilog -sv -DMATCHED_V2_OOC -DWEIGHT_STORAGE_YOSYS_OOC -I/agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/gen /agent/repos/taalas-sim-exec/fpga/matched_v2/rtl/matched_weight_storage.sv
+read_verilog -sv -DMATCHED_V2_OOC -DWEIGHT_STORAGE_YOSYS_OOC -I/agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/gen /agent/repos/taalas-sim-exec/fpga/rtl/lut6_trit_cell.sv
+read_verilog -sv -DMATCHED_V2_OOC -DWEIGHT_STORAGE_YOSYS_OOC -I/agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/gen /agent/repos/taalas-sim-exec/fpga/rtl/ternary_mac_p.sv
+read_verilog -sv -DMATCHED_V2_OOC -DWEIGHT_STORAGE_YOSYS_OOC -I/agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/gen /agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/gen/top_logic_P64.sv
+read_verilog -sv -DMATCHED_V2_OOC -DWEIGHT_STORAGE_YOSYS_OOC -I/agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/gen /agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/gen/weight_logic_inferred_P64.sv
+hierarchy -check -top matched_v2_logic_P64
+synth_xilinx -top matched_v2_logic_P64 -family xc7 -run begin:map_luts
+abc -lut 6
+techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
+xilinx_dffopt
+opt_lut_ins -tech xilinx
+synth_xilinx -top matched_v2_logic_P64 -family xc7 -run finalize:
+write_json -noscopeinfo /agent/repos/taalas-sim/results/matched_v2/core/logic/P64/s29/T16/T16_OP_logic_P64__seed29/slot_shadow_t16_p64_s29/netlist.json
+stat -json

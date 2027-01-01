@@ -1,0 +1,11 @@
+{
+  "terminal_status": "failed",
+  "terminal_classification": "yosys",
+  "publish_blocked": true,
+  "issues": [
+    "yosys exit 1",
+    "nextpnr exit 127",
+    "missing netlist.json in attempt_dir",
+    "route_completed is not true"
+  ]
+}

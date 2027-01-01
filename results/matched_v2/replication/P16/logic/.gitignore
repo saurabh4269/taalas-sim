@@ -1,0 +1,8 @@
+**/worktree/
+**/netlist.json
+**/routed.json
+**/routed.fasm
+**/yosys.log
+**/nextpnr.log
+**/*.time
+**/raw_artifacts.tar.zst
