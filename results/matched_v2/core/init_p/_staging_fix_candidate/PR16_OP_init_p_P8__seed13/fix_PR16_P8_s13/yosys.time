@@ -1,0 +1,23 @@
+	Command being timed: "yosys -l /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_fix_candidate/PR16_OP_init_p_P8__seed13/fix_PR16_P8_s13/yosys.log -s /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_fix_candidate/PR16_OP_init_p_P8__seed13/fix_PR16_P8_s13/synth.ys"
+	User time (seconds): 6.43
+	System time (seconds): 0.39
+	Percent of CPU this job got: 112%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.09
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 153528
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 86580
+	Voluntary context switches: 168
+	Involuntary context switches: 232
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 29776
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,14 @@
+{
+  "label": "bound_init_p_t16_failed_attempts",
+  "note": "Failed bound attempts archived on disk under archived_failures/ (gitignored worktrees). Successful cells published after runner PR #179 generator vendoring and SBG484 CHIPDB.",
+  "failures": [
+    {
+      "cell": "all six (first pass)",
+      "reason": "nextpnr_exit_1 / netlist_json missing",
+      "cause": "COORDINATOR_ROOT lacked fpga.matched_v2.generator before vendoring from PR #179",
+      "chipdb_first_pass": "xc7a200tfbg676.bin"
+    }
+  ],
+  "successful_attempt_id": "bound_init_p_P{P}_s{SEED}",
+  "attempts_per_qualified_cell": 1
+}

@@ -1,0 +1,16 @@
+{
+  "tag_resize_detected": false,
+  "tag_resize_ok": true,
+  "tag_w_elaborated_16": true,
+  "family_primitive_check": {
+    "family": "init_p",
+    "ramb18": 0,
+    "ramb36": 0,
+    "distributed_ram": 0,
+    "expect": "n/a (non-RAM family)",
+    "passed": true
+  },
+  "treatment_ne_control_digest": true,
+  "passed": true,
+  "issues": []
+}
