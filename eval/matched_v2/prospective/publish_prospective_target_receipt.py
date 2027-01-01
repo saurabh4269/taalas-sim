@@ -19,6 +19,8 @@ from eval.matched_v2.prospective.target_loaded_memory_gate import (
     t16_part_digests_for,
     validate_b2q_target_loaded_memory,
 )
+from model.checkpoint_pin import inspect_primary_checkpoint_model
+from model.s0_golden_corpus import PRIMARY_MODEL_SHA256
 
 ROOT = Path(__file__).resolve().parents[3]
 STYLE_MAP = {
@@ -28,6 +30,39 @@ STYLE_MAP = {
     "init_s": "init_s",
     "logic": "logic_inferred",
 }
+
+
+def _receipt_model_sha256(doc: dict) -> tuple[str | None, int | None]:
+    for row in (doc.get("inputs") or {}).get("files") or []:
+        if row.get("path") == "model/checkpoint/model.safetensors":
+            return row.get("sha256"), row.get("bytes")
+    return None, None
+
+
+def _assert_receipt_checkpoint(doc: dict, cell_meta: dict) -> list[str]:
+    issues: list[str] = []
+    rec_sha, rec_bytes = _receipt_model_sha256(doc)
+    meta_sha = cell_meta.get("checkpoint_model_sha256")
+    if rec_sha != PRIMARY_MODEL_SHA256:
+        issues.append(
+            f"receipt model.safetensors sha256 {rec_sha!r} != pinned {PRIMARY_MODEL_SHA256}"
+        )
+    if meta_sha and meta_sha != PRIMARY_MODEL_SHA256:
+        issues.append(
+            f"cell_meta.checkpoint_model_sha256 {meta_sha!r} != pinned {PRIMARY_MODEL_SHA256}"
+        )
+    if meta_sha and rec_sha and meta_sha != rec_sha:
+        issues.append(
+            f"cell_meta checkpoint sha {meta_sha} != receipt model.safetensors {rec_sha}"
+        )
+    live = inspect_primary_checkpoint_model()
+    if live.get("sha256") and rec_sha and live["sha256"] != rec_sha:
+        issues.append("receipt model.safetensors does not match workspace checkpoint at publish")
+    if rec_bytes is not None and live.get("bytes") is not None and rec_bytes != live["bytes"]:
+        issues.append(
+            f"receipt model.safetensors bytes {rec_bytes} != workspace {live['bytes']}"
+        )
+    return issues
 
 
 def find_receipt(attempt_root: Path, attempt_id: str) -> Path:
@@ -76,6 +111,11 @@ def main() -> int:
         print(f"missing gen cell_meta {meta_path}", file=sys.stderr)
         return 5
     cell_meta = json.loads(meta_path.read_text())
+    ckpt_issues = _assert_receipt_checkpoint(doc, cell_meta)
+    if ckpt_issues:
+        for i in ckpt_issues:
+            print(i, file=sys.stderr)
+        return 5
     t16 = t16_part_digests_for(p=args.p, family=args.family)
     gate_issues = validate_b2q_target_loaded_memory(
         gen_dir=gen_dir,

@@ -312,11 +312,14 @@ _CHECKPOINT: Path | None = None
 
 def _checkpoint_dir() -> Path:
     global _CHECKPOINT
+    from model.checkpoint_pin import assert_primary_checkpoint_model
+
     root = Path(__file__).resolve().parents[2]
     ckpt = root / "model" / "checkpoint"
     if not ckpt.is_dir():
         raise SystemExit(f"missing checkpoint directory {ckpt}")
     if _CHECKPOINT is None:
+        assert_primary_checkpoint_model(ckpt)
         _CHECKPOINT = ckpt
     return ckpt
 

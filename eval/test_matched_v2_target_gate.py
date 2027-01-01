@@ -7,7 +7,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_B2Q_P8_BRAM = ROOT / "eval/fixtures/b2q_wp02_p8_bram_gate"
 FIXTURE_B2Q_P8_LOGIC = ROOT / "eval/fixtures/b2q_wp02_p8_logic_gate"
-CHECKPOINT = ROOT / "model/checkpoint/model.safetensors"
+
+
+def _checkpoint_status_message() -> str:
+    from model.checkpoint_pin import inspect_primary_checkpoint_model
+
+    info = inspect_primary_checkpoint_model()
+    parts = [
+        f"model/checkpoint/model.safetensors present={info['present']}",
+        f"bytes={info.get('bytes')}",
+        f"sha256={info.get('sha256')}",
+        f"pinned={info['pinned_sha256']}",
+        f"lfs_pointer={info['is_git_lfs_pointer']}",
+    ]
+    if info.get("skip_reason"):
+        parts.append(f"skip_reason={info['skip_reason']}")
+    return "; ".join(parts)
 
 
 class TargetLoadedMemoryGateTests(unittest.TestCase):
@@ -28,15 +43,42 @@ class TargetLoadedMemoryGateTests(unittest.TestCase):
         )
         self.assertEqual(issues, [])
 
+    def test_b2q_gate_accepts_emitter_b2q_p8_bram(self) -> None:
+        from fpga.matched_v2.generator.emit_cell import emit_one_cell
+        from eval.matched_v2.prospective.target_loaded_memory_gate import (
+            t16_part_digests_for,
+            validate_b2q_target_loaded_memory,
+        )
+        from model.checkpoint_pin import inspect_primary_checkpoint_model
+
+        info = inspect_primary_checkpoint_model()
+        print(_checkpoint_status_message())
+        if info.get("skip_reason"):
+            self.skipTest(info["skip_reason"])
+        gen = ROOT / ".matched_v2_gen" / "test_gate_live_b2q_p8_bram"
+        if gen.exists():
+            shutil.rmtree(gen)
+        meta = emit_one_cell(
+            image="b2q", p=8, family="bram", out_dir=gen, source_commit="0a5d430", repo_root=ROOT
+        )
+        self.assertEqual(meta["checkpoint_model_sha256"], info["sha256"])
+        t16 = t16_part_digests_for(p=8, family="bram")
+        issues = validate_b2q_target_loaded_memory(
+            gen_dir=gen, family="bram", p=8, cell_meta=meta, t16_reference_digests=t16
+        )
+        self.assertEqual(issues, [], msg="\n".join(issues))
+
     def test_t16_payload_with_b2q_metadata_fails(self) -> None:
         from fpga.matched_v2.generator.emit_cell import emit_one_cell
         from eval.matched_v2.prospective.target_loaded_memory_gate import (
             t16_part_digests_for,
             validate_b2q_target_loaded_memory,
         )
+        from model.checkpoint_pin import inspect_primary_checkpoint_model
 
-        if not CHECKPOINT.is_file():
-            self.skipTest("model checkpoint not present")
+        info = inspect_primary_checkpoint_model()
+        if info.get("skip_reason"):
+            self.skipTest(info["skip_reason"])
         gen = ROOT / ".matched_v2_gen" / "test_gate_t16_labeled_b2q"
         if gen.exists():
             shutil.rmtree(gen)

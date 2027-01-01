@@ -16,6 +16,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from model.s0_golden_corpus import PRIMARY_MODEL_SHA256
 
 FILES = [
     "model/checkpoint/train_meta.json",
@@ -87,10 +91,17 @@ def build(root: Path | None = None) -> dict:
             files.append({"path": pattern, "sha256": None, "bytes": None, "present": False})
         for path in matches:
             files.append(file_record(root, str(path.relative_to(root))))
+    primary_row = next((r for r in files if r.get("path") == "model/checkpoint/model.safetensors"), None)
+    primary_sha = primary_row.get("sha256") if primary_row else None
+    primary_bytes = primary_row.get("bytes") if primary_row else None
     return {
         "kind": "input manifest",
         "host": socket.gethostname(),
         "git_head": git_head(root),
+        "pinned_primary_model_sha256": PRIMARY_MODEL_SHA256,
+        "primary_checkpoint_model_path": "model/checkpoint/model.safetensors",
+        "primary_checkpoint_model_sha256": primary_sha,
+        "primary_checkpoint_model_bytes": primary_bytes,
         "files": files,
         "tools": {
             "yosys": _cmd(["yosys", "-V"]),

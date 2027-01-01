@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from model.checkpoint_pin import assert_primary_checkpoint_model
+
 from fpga.p_storage.memory import (  # extraction only — not OP packing
     B2Q_I,
     B2Q_IMAGE_ID,
@@ -28,6 +30,7 @@ _IMAGES = {
 
 
 def load_image_codes(image: str) -> tuple[str, list[int], int, int]:
+    assert_primary_checkpoint_model()
     key = image.upper()
     if key not in _IMAGES:
         raise SystemExit(f"unknown image {image!r}; use {', '.join(_IMAGES)}")

@@ -14,6 +14,7 @@ from fpga.matched_v2.generator.emit_ooc import (
 )
 from fpga.matched_v2.generator.families import ALL_FAMILIES, STYLE_LOGIC
 from fpga.matched_v2.generator.images import load_image_codes
+from model.checkpoint_pin import checkpoint_manifest_for_emit
 from fpga.matched_v2.generator.manifest import build_manifest
 from fpga.matched_v2.generator.op_layout import (
     build_op_layout,
@@ -93,6 +94,7 @@ def emit_one_cell(
     if p not in (8, 16, 32, 64):
         raise SystemExit("matched_v2 WP02 supports P in 8,16,32,64")
 
+    ckpt = checkpoint_manifest_for_emit()
     image_id, codes, i_ext, j_ext = load_image_codes(image)
     layout = build_op_layout(image_id, codes, i_extent=i_ext, j_extent=j_ext, p=p)
     if layout.n_trits != MATCHED_N_TRITS:
@@ -125,6 +127,9 @@ def emit_one_cell(
         "word_digest": digest_words_canonical(words, p),
         "source_commit": source_commit,
         "private_out_dir": out_dir.relative_to(repo_root).as_posix(),
+        "checkpoint_model_sha256": ckpt["model_sha256"],
+        "checkpoint_model_bytes": ckpt["model_bytes"],
+        "pinned_checkpoint_model_sha256": ckpt["pinned_model_sha256"],
     }
 
     if family == STYLE_LOGIC:

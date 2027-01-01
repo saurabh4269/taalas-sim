@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — GHA B2Q emit root cause + checkpoint pin guard (agent E)
+
+GHA digest mismatch was **not** LFS or a missing `model.safetensors`: CI **`train_real.py`** overwrote `model/checkpoint` before WP10 tests (pinned SHA **`ead5edb…`** → post-smoke SHA), shifting B2Q `rowmajor` away from audit **`076787d4…`**. Added `model/checkpoint_pin.py` (hard-fail in `images.py` / `memory.py` / `emit_cell` `cell_meta`); live gate test logs sha256+bytes and `skipTest` on absent/LFS/wrong sha; main CI runs WP10 **before** train smoke; receipt manifest + publish gate record pinned checkpoint SHA. **Simulated:** `eval.test_matched_v2_target_gate`, `model.test_checkpoint_pin`. **L-176**.
+
 ## 2027-01-01 — Protocol amendment: xc7a100t B2Q replication disclosure (agent E)
 
 Disclosure-only amendment `geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T073000Z.json` (sidecar in `seals/`): records **30** B2Q target receipts on **xc7a100t** landed via **PR #184** / branch `cursor/b2q-device-replication-10a8` at ~**07:30 UTC**, before **xc7a200t** cohort scoring; packed LUTX is device-independent (**H1**-relevant); orchestrator has not viewed area/fmax; **200T** sweep remains sole scored test. Frozen protocol not edited. **ADR-125**.

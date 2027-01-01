@@ -174,6 +174,40 @@ class MatchedV2ProspectiveTests(unittest.TestCase):
         self.assertIn("slice_lutx", joined)
         self.assertIn("routed_fmax_mhz", joined)
 
+    def test_gated_b2q_receipts_record_pinned_checkpoint(self) -> None:
+        from model.s0_golden_corpus import PRIMARY_MODEL_SHA256
+
+        runs = ROOT / "results/matched_v2/prospective/runs/B2Q"
+        if not runs.is_dir():
+            self.skipTest("no B2Q prospective runs tree")
+        audits = list(runs.rglob("b2q_loaded_memory_audit.json"))
+        gated = []
+        for path in audits:
+            audit = json.loads(path.read_text())
+            if not audit.get("gate_ok"):
+                continue
+            gated.append(path.parent)
+        if not gated:
+            self.skipTest("no gated B2Q cells yet")
+        for cell_dir in gated:
+            audit = json.loads((cell_dir / "b2q_loaded_memory_audit.json").read_text())
+            if audit.get("checkpoint_model_sha256") is not None:
+                self.assertEqual(
+                    audit["checkpoint_model_sha256"], PRIMARY_MODEL_SHA256, cell_dir
+                )
+            receipts = list(cell_dir.glob("p_storage_*.json"))
+            self.assertTrue(receipts, cell_dir)
+            doc = json.loads(receipts[0].read_text())
+            inputs = doc.get("inputs") or {}
+            top_sha = inputs.get("primary_checkpoint_model_sha256")
+            if top_sha is not None:
+                self.assertEqual(top_sha, PRIMARY_MODEL_SHA256, cell_dir)
+            rec_sha = None
+            for row in inputs.get("files") or []:
+                if row.get("path") == "model/checkpoint/model.safetensors":
+                    rec_sha = row.get("sha256")
+            self.assertEqual(rec_sha, PRIMARY_MODEL_SHA256, cell_dir)
+
 
 if __name__ == "__main__":
     unittest.main()
