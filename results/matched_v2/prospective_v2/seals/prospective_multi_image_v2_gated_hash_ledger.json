@@ -572,6 +572,15 @@
       "exit_code": 1,
       "summary": "    \"image\": \"MI2_SPQ\",     \"p\": 8,     \"family\": \"bram\",     \"n_trits\": 16384,     \"depth_words\": 2048,     \"addr_w\": 11,     \"layout\": \"S0_OP\",     \"rowmajor_logical_digest\": \"4b49b736e6db7003a04a00bd6707ff0e098695d732e9636512e08e63d2a7922c\",     \"op_stream_digest\": \"f51305e152832a6981484aceec507b24bb35069ab5681e3d940984ab2962a49a\",     \"word_digest\": \"73d31f53841179f4e988af24899c493c43defe62e0adcb42c535b98f49d4cd20\",     \"source_commit\": \"0a5d4304530de95c5bf3864ae9bb1c7e67f97eea\",     \"privat",
       "log_path": "results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_bram_P8__seed7/prospective_multi_image_v2_MI2_SPQ_P8_bram_s7/nextpnr.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:26:31Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_DEG_Z/P8/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_DEG_Z_P8_bram_s7",
+      "exit_code": 1,
+      "summary": "  },   \"receipt_path\": null,   \"raw_archive\": null,   \"wp02_cell_meta\": {     \"package\": \"WP02\", ",
+      "log_path": "logs/prospective_v2_routing/MI2_DEG_Z_P8_bram_s7.log"
     }
   ]
 }
