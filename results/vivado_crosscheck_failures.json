@@ -1,0 +1,341 @@
+{
+  "schema_version": "vivado_crosscheck_failure_log_v1",
+  "entries": [
+    {
+      "ts_utc": "2027-01-01T00:59:46Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_INIT-P_P16_d0.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_lut_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:451]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_storage_lut_p' [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:441]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_p_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_p_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:46Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_INIT-P_P16_d1.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_lut_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:451]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_storage_lut_p' [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:441]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_p_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_p_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:46Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_INIT-P_P16_d2.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_lut_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:451]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_storage_lut_p' [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:441]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_p_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_p_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:46Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_INIT-S_P16_d0.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_init_s_read_p' not found [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:23]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_init_s_trit_read_p' [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:4]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_s_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_s_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:46Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_INIT-S_P16_d1.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_init_s_read_p' not found [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:23]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_init_s_trit_read_p' [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:4]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_s_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_s_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_INIT-S_P16_d2.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_init_s_read_p' not found [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:23]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_init_s_trit_read_p' [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:4]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_s_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_s_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_LOGIC_P16_d0.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_logic_trit_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:125]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_logic_inferred_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_logic_inferred_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_LOGIC_P16_d1.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_logic_trit_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:125]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_logic_inferred_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_logic_inferred_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/t16_LOGIC_P16_d2.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_logic_trit_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:125]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_logic_inferred_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_logic_inferred_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_INIT-P_P16_d0.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_lut_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:451]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_storage_lut_p' [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:441]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_p_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_p_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_INIT-P_P16_d1.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_lut_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:451]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_storage_lut_p' [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:441]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_p_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_p_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-P",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_INIT-P_P16_d2.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_lut_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:451]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_storage_lut_p' [/agent/repos/taalas-sim/fpga/rtl/weight_storage_mem_p.sv:441]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_p_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_p_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_INIT-S_P16_d0.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_init_s_read_p' not found [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:23]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_init_s_trit_read_p' [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:4]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_s_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_s_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_INIT-S_P16_d1.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_init_s_read_p' not found [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:23]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_init_s_trit_read_p' [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:4]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_s_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_s_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "INIT-S",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_INIT-S_P16_d2.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_init_s_read_p' not found [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:23]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_init_s_trit_read_p' [/agent/repos/taalas-sim/fpga/gen/p_storage/weight_init_s_read_P16.sv:4]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_init_s_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_init_s_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_LOGIC_P16_d0.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_logic_trit_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:125]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_logic_inferred_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_logic_inferred_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_LOGIC_P16_d1.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_logic_trit_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:125]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_logic_inferred_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_logic_inferred_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    },
+    {
+      "ts_utc": "2027-01-01T00:59:47Z",
+      "image_id": "PR16",
+      "storage_realization": "LOGIC",
+      "read_parallelism_p": 16,
+      "place_directive": "Default",
+      "log": "logs/vivado_crosscheck/pr16_LOGIC_P16_d2.log",
+      "run_dir": "",
+      "errors": [
+        "ERROR: [Synth 8-439] module 'weight_logic_trit_read_p' not found [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:125]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'weight_unit_p' [/agent/repos/taalas-sim/fpga/rtl/weight_unit_p.sv:6]",
+        "ERROR: [Synth 8-6156] failed synthesizing module 'p_storage_logic_inferred_P16' [/agent/repos/taalas-sim/fpga/gen/p_storage/top_logic_inferred_P16.sv:3]",
+        "ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details",
+        "ERROR: [Vivado 12-13638] Failed runs(s) : 'synth_1'",
+        "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+      ],
+      "primary_error": "ERROR: [Common 17-39] 'wait_on_runs' failed due to earlier errors."
+    }
+  ]
+}

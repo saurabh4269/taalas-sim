@@ -227,8 +227,10 @@ def emit_const_fold_p(trits: list[int], p: int, path: Path) -> None:
 
 def ooc_verilator_defines(style: str) -> list[str]:
     defs = ["-DWEIGHT_STORAGE_SLICE"]
-    if style in (STYLE_LUT, STYLE_INIT_P):
+    if style == STYLE_LUT:
         defs.append("-DWEIGHT_STORAGE_USE_GEN_LUT")
+    if style == STYLE_INIT_P:
+        defs.append("-DWEIGHT_STORAGE_USE_GEN_INIT_P")
     if style in (STYLE_LUT, STYLE_INIT_P, STYLE_INIT_S):
         defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
     if style == STYLE_INIT_S:

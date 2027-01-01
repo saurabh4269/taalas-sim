@@ -138,7 +138,7 @@ def test_init_s_top_module_distinct_from_init_p() -> None:
     init_p = p_storage_ooc_sources("INIT-P", 8)
     init_s = p_storage_ooc_sources("INIT-S", 8)
     validate_fileset(init_s)
-    assert init_p["top"] == "p_storage_lut_P8"
+    assert init_p["top"] == "p_storage_init_p_P8"
     assert init_s["top"] == "p_storage_init_s_P8"
     assert Path(init_s["sources_verilog"][-1]).name == "top_init_s_P8.sv"
 
@@ -255,11 +255,15 @@ def test_distinct_vivado_filesets_init_p_init_s_free() -> None:
     p_sources = {Path(p).name for p in init_p["sources_verilog"]}
     s_sources = {Path(p).name for p in init_s["sources_verilog"]}
     f_sources = {Path(p).name for p in free["sources_verilog"]}
-    assert "weight_lut_read_P8.sv" in p_sources
+    assert "weight_init_p_P8.sv" in p_sources
+    assert "weight_lut_read_P8.sv" not in p_sources
     assert "weight_init_s_read_P8.sv" in s_sources
     assert "weight_lut_read_P8.sv" not in s_sources
     assert "weight_free_read_p.sv" in f_sources
-    assert "WEIGHT_STORAGE_USE_GEN_LUT" in init_p["verilog_defines"]
+    assert "WEIGHT_STORAGE_USE_GEN_INIT_P" in init_p["verilog_defines"]
+    assert "weight_init_s_P8.sv" in s_sources
+    logic = p_storage_ooc_sources("LOGIC", 8)
+    assert "weight_logic_trit_read_P8.sv" in {Path(p).name for p in logic["sources_verilog"]}
     assert "WEIGHT_STORAGE_USE_GEN_INIT_S" in init_s["verilog_defines"]
     assert init_p["verilog_defines"] != init_s["verilog_defines"]
     assert free["top"] == "p_storage_free_P8"

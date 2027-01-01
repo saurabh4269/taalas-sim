@@ -28,7 +28,7 @@ WRONG_PART_FBG676 = "xc7a200tfbg676-1"
 
 # S0 storage_realization → emit/style key for OOC tops under fpga/gen/p_storage/.
 STORAGE_TO_EMIT_STYLE: dict[str, str] = {
-    "INIT-P": "lut",
+    "INIT-P": "init_p",
     "INIT-S": "init_s",
     "LOGIC": "logic_inferred",
     "LUTRAM": "dist",
@@ -159,7 +159,7 @@ def p_storage_ooc_sources(
             "read_parallelism_p": p,
         }
 
-    if style_key not in ("lut", "dist", "bram", "const", "init_s", "logic_inferred"):
+    if style_key not in ("lut", "init_p", "dist", "bram", "const", "init_s", "logic_inferred"):
         raise ValueError(f"unknown storage or emit style {storage_or_style!r}")
 
     storage_realization = key if key in STORAGE_TO_EMIT_STYLE else None
@@ -170,7 +170,11 @@ def p_storage_ooc_sources(
     top = f"p_storage_{style_key}_P{p}"
     gen_top = P_GEN / f"top_{style_key}_P{p}.sv"
 
-    defines = ["WEIGHT_STORAGE_SLICE"]
+    defines = ["WEIGHT_STORAGE_SLICE", "WEIGHT_STORAGE_YOSYS_OOC"]
+    if style_key == "bram":
+        defines.append("WEIGHT_STORAGE_FORCE_BLOCK_RAM")
+    if style_key in ("lut", "init_p", "init_s"):
+        defines.append("WEIGHT_STORAGE_YOSYS_PRIM")
     vlist: list[Path] = [
         RTL / "lut6_trit_cell.sv",
         RTL / "ternary_mac_p.sv",
@@ -181,13 +185,29 @@ def p_storage_ooc_sources(
         defines.append("WEIGHT_STORAGE_USE_GEN_LUT")
         vlist.append(P_GEN / f"weight_lut_read_P{p}.sv")
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
+    elif style_key == "init_p":
+        defines.append("WEIGHT_STORAGE_USE_GEN_INIT_P")
+        vlist.append(P_GEN / f"weight_init_p_P{p}.sv")
+        vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     elif style_key == "init_s":
         defines.append("WEIGHT_STORAGE_USE_GEN_INIT_S")
-        vlist.append(P_GEN / f"weight_init_s_read_P{p}.sv")
-        vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
+        vlist.extend(
+            [
+                P_GEN / f"weight_init_s_P{p}.sv",
+                P_GEN / f"weight_init_s_read_P{p}.sv",
+                P_GEN / f"weight_const_fold_P{p}.sv",
+                gen_top,
+            ]
+        )
     elif style_key == "logic_inferred":
         defines.append("WEIGHT_STORAGE_USE_GEN_LOGIC")
-        vlist.extend([P_GEN / f"weight_logic_inferred_P{p}.sv", gen_top])
+        vlist.extend(
+            [
+                P_GEN / f"weight_logic_inferred_P{p}.sv",
+                P_GEN / f"weight_logic_trit_read_P{p}.sv",
+                gen_top,
+            ]
+        )
     else:
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     word_hex = P_GEN / f"weight_words_P{p}.hex"
