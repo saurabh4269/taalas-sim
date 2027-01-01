@@ -10,7 +10,8 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#192**: GitHub Actions push filter fix L-222; re-running full **`ci.yml`** + **`paper`** on head).**
+**Last updated: 2027-01-01 (PR **#192**: CI prospective v2 subprocess fix L-223; re-running **`ci.yml`** on head).**
+**Last updated: 2027-01-01 (PR **#192**: GitHub Actions push filter fix L-222).**
 **Last updated: 2027-01-01 (PR **#192** merge **`origin/main`** **`7ab4cf76`** + **`9384cae1`** measured_eda receipts).**
 **Last updated: 2027-01-01 (PR **#192** verified-update **8/8** exhaustive B2Q cosim + stall calibration).**
 **Last updated: 2027-01-01 (Codex re-score cloud EDA **pass** @ **`9384cae1`**: `legacy_vs_template_update.json` + `incremental_benefit_measure.json` **measured_eda**; lutram B2Q **0/16384** P8/P64; Task C incremental **0.535** / **2.65** s vs rebuild **51.543** / **221.097** s).**

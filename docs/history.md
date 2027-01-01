@@ -1187,3 +1187,11 @@ Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) in
 ## 2027-01-01 — PR **#150** merge **`origin/main`** (**`7ab4cf76`**, **#173**)
 
 Merged **`origin/main`** at **`7ab4cf76`** (WP11 device + INIT-P shadow **#173**) into PR **#192** integration; device ADRs **151**/**152**; 100T score JSON sha256 unchanged (**H1 24/24**, **H2 6/6**).
+
+## 2027-01-01 — PR **#192**: fix push-triggered GitHub Actions (L-222)
+
+Push events on **`cursor/independent-verified-update-c7fa`** at **`736eaf89`** completed in **0 s** with workflow-file rejection: **`branches`** and **`branches-ignore`** on the same **`push`** block. Replaced with negated branch pattern in **`ci.yml`**, **`artifact.yml`**, **`frozen-checkpoint.yml`** (same fix as **`916bf529`** on Track C evidence branch).
+
+## 2027-01-01 — PR **#192**: CI **`test`** prospective v2 subprocess (L-223)
+
+**`a46ce44f`** full **`ci.yml`** failed **`eval/test_prospective_multi_image_v2.py`** (bare **`python3`** → **`numpy`** / **`eval`** import errors). Patched tests to use **`sys.executable`** and **`PYTHONPATH=ROOT`** in subprocess helpers.
