@@ -7,6 +7,7 @@ import argparse
 import json
 import math
 import os
+import resource
 import shutil
 import subprocess
 import sys
@@ -44,6 +45,12 @@ COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
 BENEFIT_OUT = COMMITTED / "incremental_benefit_measure.json"
 
 
+def _rss_gib(kib: int | None) -> float | None:
+    if kib is None:
+        return None
+    return round(kib / 1048576.0, 3)
+
+
 def _stats(values: list[float]) -> dict[str, Any]:
     if not values:
         return {"label": "unverified", "n": 0}
@@ -61,12 +68,16 @@ def _rss_stats(kib: list[int | None]) -> dict[str, Any]:
     vals = [x for x in kib if x is not None]
     if not vals:
         return {"label": "unverified", "n": 0}
+    mean_kib = int(mean(vals))
     return {
         "label": "measured_eda",
         "n": len(vals),
-        "mean_peak_rss_kib": int(mean(vals)),
+        "mean_peak_rss_kib": mean_kib,
+        "mean_peak_rss_gib": _rss_gib(mean_kib),
         "max_peak_rss_kib": max(vals),
+        "max_peak_rss_gib": _rss_gib(max(vals)),
         "samples_kib": vals,
+        "samples_gib": [_rss_gib(x) for x in vals],
     }
 
 
@@ -204,9 +215,12 @@ def measure_incremental_reps(
     dec: list[float] = []
     ver: list[float] = []
     tot: list[float] = []
+    outer: list[float] = []
+    rss_kib: list[int] = []
     passes: list[bool] = []
     for r in range(reps):
         patched = work / f"patched_r{r}_{family}_P{p}.fasm"
+        t_outer0 = time.perf_counter()
         row = run_incremental_core(
             family=family,
             p=p,
@@ -216,6 +230,8 @@ def measure_incremental_reps(
             patched_fasm=patched,
             use_routed_json_decode=use_routed_json_decode,
         )
+        outer.append(round(time.perf_counter() - t_outer0, 3))
+        rss_kib.append(int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss))
         enc.append(row["encode_s"])
         patch.append(row["patch_s"])
         dec.append(row["decode_s"])
@@ -228,6 +244,8 @@ def measure_incremental_reps(
         "decode": _stats(dec),
         "verify": _stats(ver),
         "total": _stats(tot),
+        "outer_wall": _stats(outer),
+        "peak_rss": _rss_stats(rss_kib),
         "decode_pass_all_reps": all(passes),
         "trit_mismatch_last": row.get("trit_mismatch_16384"),
     }
@@ -238,18 +256,43 @@ def break_even_updates(*, template_s: float, full_mean_s: float, inc_mean_s: flo
     if delta <= 0:
         return {
             "label": "derived",
-            "break_even_updates": None,
-            "note": "incremental not cheaper than full rebuild on measured means",
+            "cold_template_charged": {
+                "label": "derived",
+                "break_even_updates": None,
+                "note": "incremental not cheaper than full rebuild on measured means",
+            },
+            "existing_template": {
+                "label": "derived",
+                "break_even_updates": None,
+                "note": "incremental not cheaper than full rebuild on measured means",
+            },
         }
-    n = math.ceil(template_s / delta)
-    return {
+    cold_n = math.ceil(template_s / delta)
+    cold = {
         "label": "derived",
+        "scenario": "cold_template_charged",
         "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
         "template_total_wall_s": round(template_s, 3),
         "full_rebuild_mean_s": round(full_mean_s, 3),
         "incremental_total_mean_s": round(inc_mean_s, 3),
         "delta_s": round(delta, 3),
-        "break_even_updates": n,
+        "break_even_updates": cold_n,
+        "cold_first_update_wall_s": round(template_s + inc_mean_s, 3),
+        "cold_first_update_beats_single_rebuild": (template_s + inc_mean_s) < full_mean_s,
+    }
+    existing = {
+        "label": "derived",
+        "scenario": "existing_template",
+        "formula": "per-update savings = full_rebuild_mean_s - incremental_total_mean_s",
+        "full_rebuild_mean_s": round(full_mean_s, 3),
+        "incremental_total_mean_s": round(inc_mean_s, 3),
+        "delta_s": round(delta, 3),
+        "break_even_updates": 1,
+    }
+    return {
+        "label": "derived",
+        "cold_template_charged": cold,
+        "existing_template": existing,
     }
 
 
@@ -304,7 +347,12 @@ def run_family_case(
         else 0.0,
     )
     if not full_walls:
-        be = {"label": "unverified", "break_even_updates": None, "note": "full rebuild not measured"}
+        be = {
+            "label": "unverified",
+            "cold_template_charged": {"label": "unverified", "break_even_updates": None},
+            "existing_template": {"label": "unverified", "break_even_updates": None},
+            "note": "full rebuild not measured",
+        }
     return {
         "family": family,
         "p": p,
@@ -364,13 +412,18 @@ def main() -> int:
             )
 
     doc = {
-        "schema": "matched_v2_incremental_benefit_v1",
+        "schema": "matched_v2_incremental_benefit_v2",
         "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "openxc7_pin": "68a64b2137d6229599ae149f43c8dfa43235cd26",
         "device": "xc7a200tsbg484",
         "target_image": TARGET_IMAGE,
         "template_parent": f"bound_wp02_0a5d430 @ {WP02_ACCEPTANCE_SHA}",
         "repetitions": args.reps,
+        "bitstream_production": {
+            "label": "derived",
+            "included": False,
+            "note": "Both arms stop at routed.json + routed.fasm (WP03 qualified); bitstream excluded for both",
+        },
         "rows": rows,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

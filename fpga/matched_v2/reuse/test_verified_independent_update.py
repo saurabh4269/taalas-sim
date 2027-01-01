@@ -20,6 +20,30 @@ from fpga.matched_v2.reuse.bound_wp02_routes import bound_t16_attempt_dir
 ROOT = Path(__file__).resolve().parents[3]
 
 
+class TritMismatchPackedTests(unittest.TestCase):
+    def test_single_lane_flip_detected_packed_not_flat(self) -> None:
+        from fpga.p_storage.layout import trit_at_packed_word, trit_at_word, word_depth
+
+        p = 8
+        depth = word_depth(16384, p)
+        words_a = [0] * depth
+        words_b = [0] * depth
+        words_b[0] = 4  # lane 1 only: code 1 in bits 3:2
+        self.assertEqual(trit_at_packed_word(words_a, p, 0, 1), 0)
+        self.assertEqual(trit_at_packed_word(words_b, p, 0, 1), 1)
+        flat_wrong = 0
+        for addr in range(depth):
+            for lane in range(p):
+                if trit_at_word(words_a, p, addr, lane) != trit_at_word(words_b, p, addr, lane):
+                    flat_wrong += 1
+        self.assertEqual(flat_wrong, 0, "flat stream accessor misses packed lane edits")
+        self.assertEqual(trit_mismatch_words(words_a, words_b, p=p, depth=depth), 1)
+
+    def test_length_assertions(self) -> None:
+        with self.assertRaises(ValueError):
+            trit_mismatch_words([0], [0, 0], p=8, depth=1)
+
+
 class PackedWordLayoutTests(unittest.TestCase):
     def test_coeffs_from_packed_words_matches_pack_words(self) -> None:
         from fpga.p_storage.layout import (

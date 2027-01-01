@@ -11,6 +11,7 @@
 **Last updated: 2027-01-01 (TASK B **INIT-S** + **BRAM** verified update **pass** — `verified_independent_update_bram_init_s.json`, ADR-145).**
 **Last updated: 2027-01-01 (Task A patched-impl cosim **lutram** + **init_p** **pass** — `patched_implementation_sim.json`, ADR-144).**
 **Last updated: 2027-01-01 (INIT-P verified independent FASM P8+P64 — ADR-142, [init_p_update_boundary.md](matched_v2/init_p_update_boundary.md)).**
+**Last updated: 2027-01-01 (Codex re-score: packed trit scorer L-190; Task C `incremental_benefit_measure.json` v2 + [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md); ADR-146).**
 **Last updated: 2027-01-01 (Legacy vs template LUTRAM B2Q P8/P64 — `legacy_vs_template_update.json`).**
 **Last updated: 2027-01-01 (Task C incremental benefit — `incremental_benefit_measure.json`, ADR-143).**
 **Last updated: 2027-01-01 (Independent verified update combined receipt — `verified_independent_update.json`, ADR-140).**

@@ -1,7 +1,7 @@
 {
   "image": "B2Q",
   "note": "Same logical oracle words (emit_cell, no donor routed.json). Legacy uses donor B2Q routed.fasm coefficient map; template encodes from words + parent template.",
-  "recorded_at_utc": "2027-01-01T12:07:05Z",
+  "recorded_at_utc": "2027-01-01T15:52:40Z",
   "rows": [
     {
       "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P8__seed7/oracle_full_b2q_s7",
@@ -61,5 +61,11 @@
     }
   ],
   "schema": "matched_v2_legacy_vs_template_v1",
-  "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+  "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "trit_scoreboard": {
+    "label": "derived",
+    "length_assertions": true,
+    "method": "fpga.p_storage.layout.trit_at_packed_word",
+    "note": "Receipt rows unchanged at 0/16384; scorer fix validated by unit regression (flat accessor returned 0 for lane-only packed flip). Physical paired rerun requires routed.json not in cloud snapshot."
+  }
 }
