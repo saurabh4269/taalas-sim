@@ -175,6 +175,14 @@ def main() -> int:
     if stamp_err:
         print(stamp_err, file=sys.stderr)
         return 5
+    commit_path = dest.parent / f"{dest.stem}.nextpnr.log"
+    log_src = run_dir / "nextpnr.log"
+    if not log_src.is_file():
+        print(f"missing {log_src} for nextpnr_log_commit sidecar", file=sys.stderr)
+        return 5
+    shutil.copy2(log_src, commit_path)
+    tv = stamped.setdefault("toolchain_verification", {})
+    tv["nextpnr_log_commit"] = str(commit_path.relative_to(ROOT))
     dest.write_text(json.dumps(stamped, indent=2) + "\n")
     write_audit_sidecar(dest, audit_record)
     print(str(dest.relative_to(ROOT)))

@@ -893,6 +893,14 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 
 Amendment **`082200Z`** pins scorer that excludes **051500Z** `pre_amendment_target_cells` (P8 BRAM s7) from confirmatory H1/H2. **P64 LUTRAM s7** `nextpnr_exit_125` was wrong **fbg676** chipdb (**L-189**), not OOM; solo rerun routed on **tsbg484** → gated. Shard-0 sweep restarted `PARALLEL_JOBS=2` at **`d1941a0a`**.
 
+## 2027-01-01 — Shard-C s29 four-cell batch + publish nextpnr sidecar (agent E)
+
+`publish_prospective_target_receipt.py` now copies `{receipt_stem}.nextpnr.log` and sets `nextpnr_log_commit` on every publish. Launched **bram/init_s P8 s29**, **lutram/logic P64 s29** (`PARALLEL_JOBS=4`, log `logs/b2q_shard_c_s29_four.log`).
+
+## 2027-01-01 — Shard-A s7 nextpnr logs committed (#187 merge + s7 sidecars)
+
+Pulled **#187** (**8** shard-B `{receipt}.nextpnr.log` + `nextpnr_log_commit`). Added matching sidecars for **6** shard-A **s7** gated cells; `audit_b2q_device_gate.py --cohort gated_scored` **14/14** ok on clean tree.
+
 ## 2027-01-01 — Nextpnr attestation: log-only inject + S0 resume (agent E)
 
 Tightened `inject_toolchain_verification`: refuses without on-disk `nextpnr.log`; stamps `nextpnr_log_sha256`; scorer accepts committed `nextpnr_log_commit` only when SHA matches. All **8** gated-but-unattested cells are **shard B** (`SHARD_INDEX=1`); shard **1**/**100T** republish from logs. Shard **A** sweep restarted (`PARALLEL_JOBS=2`). **Simulated:** `eval/test_matched_v2_nextpnr_attestation.py`.
