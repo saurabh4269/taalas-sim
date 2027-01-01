@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from fpga.matched_v2.generator.manifest import build_manifest  # noqa: E402
 from fpga.matched_v2.generator.emit_cell import (  # noqa: E402
-    build_manifest,
     emit_word_hex_svh,
     patch_logic_hex_paths,
     synth_defines,
