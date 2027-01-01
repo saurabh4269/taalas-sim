@@ -9,10 +9,11 @@ Five fit-eligible realizations---INIT-P, INIT-S, LOGIC, LUTRAM (\texttt{dist}), 
 BRAM---share one RTL contract; FREE is diagnostic-only.
 Historical \texttt{*\_clean\_v1} cohorts use row-major linear-layout packing
 (\textbf{historical linear-layout microbenchmarks}; \label{sec:setup-ooc-macro}).
-Production matched-v2 B2Q/physical-update paths pin checkpoint git \texttt{0a5d430} (default
-\texttt{S0\_OP} emit); a \textbf{single-slot} \texttt{weight\_unit\_p} prototype (WP02 branch)
-is evaluated only as a scheduling limitation against historical linear-layout cohorts
-(\S\ref{sec:cohort-notes}).
+Production matched-v2 B2Q/physical-update paths pin checkpoint git \texttt{0a5d430} with aligned
+\texttt{S0\_OP} emit already in that closure.
+Prototype \texttt{bfaa8c9} evaluates different \texttt{matched\_weight\_unit} error/stalling behavior,
+not alternate OP packing (\S\ref{sec:cohort-notes}).
+Historical \texttt{*\_clean\_v1} cohorts remain row-major linear-layout microbenchmarks.
 
 \begin{figure}[t]
 \centering
@@ -21,11 +22,23 @@ is evaluated only as a scheduling limitation against historical linear-layout co
 \label{fig:matched-ooc}
 \end{figure}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_experimental_contract.png}
+\caption{Pinned openXC7 flow and \texttt{taalas-experiment-v2} receipt attestation (\textbf{descriptive} schematic; tool pins \emph{measured\_eda} per manifest).}
+\label{fig:experimental-contract}
+\end{figure}
+
+Table~\ref{tab:family-taxonomy} (related work) summarizes how each storage family binds coefficients and which fields move under a weight-image swap.
+
 \textbf{Toolchain pins.} Yosys~0.72, nextpnr-xilinx with \texttt{xc7a200tsbg484.bin},
 openXC7 Nix-pinned flow, 100\,MHz OOC cohort (\emph{measured\_eda} tool versions in receipts).
-\textbf{Receipts and attestation.} Schema \texttt{taalas-experiment-v2} records synthesis
-manifests, \texttt{routed\_physical\_bels}, and nextpnr-timed $f_{\max}$ (not
-board-measured).
+\textbf{Receipts and attestation.} Schema \texttt{taalas-experiment-v2} records synthesis manifests,
+\textbf{post-route} \texttt{routed\_physical\_bels} (packed triplet source for B2Q scoring), and
+\texttt{routed\_fmax\_mhz} with \texttt{routed\_fmax\_mhz\_label}{=}\texttt{nextpnr\_timed}
+(\emph{measured\_eda}, not board-measured).
+Yosys-only \texttt{yosys\_synth\_cells} and \texttt{preroute\_fmax\_mhz} (\texttt{preroute\_estimate})
+must not be quoted as confirmatory post-route evidence.
 Integrity gates (\texttt{verify\_ooc\_datapath.py}) run before route; matched-v2 status
 JSON links receipts to configuration hashes (\emph{measured\_eda} where archived).
 Prospective seals and amendment chronology ship in the anonymized export (artifact bundle).
@@ -46,6 +59,15 @@ and \textbf{2} aborts in \textbf{15} cells (\emph{measured\_eda}; coverage only,
 \textbf{Attestation limits.} Receipt hashes authenticate recorded source lists; audit
 found configuration mismatches on early matched-v2 receipts---we score only cells with
 committed manifests and disclosed amendment rules (\S\ref{sec:evidence-audit}).
+
+\textbf{Extraction stages (glossary).} \emph{Post-route packed BEL triplet} means
+\texttt{routed\_physical\_bels} after nextpnr completes (B2Q H1/H2 and tournament
+\emph{measured\_eda} rows).
+\emph{Synthesis-only} Yosys cell counts live in \texttt{yosys\_synth\_cells} and are not
+interchangeable with routed BELs.
+\emph{Preroute} \texttt{preroute\_fmax\_mhz} is a nextpnr log estimate only
+(\texttt{preroute\_estimate}); confirmatory timing quotes use \texttt{routed\_fmax\_mhz} with
+\texttt{nextpnr\_timed}.
 
 \subsection{Copy-from-reference baseline}
 The operational reference rule copies T16 storage-class and packed-triplet \emph{predictions}

@@ -1,0 +1,12 @@
+% legacy_vs_template_update.json 2027-01-01; evidence: measured_eda
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+$P$ & Path & Writes & Trits & Update wall (s) & Placement \\
+\midrule
+8 & Legacy donor-map & 512 & 0/16384 & 0.26 & unchanged \\
+8 & Template encode+patch & 512 & 0/16384 & 0.16 & unchanged \\
+64 & Legacy donor-map & 512 & 0/16384 & 1.43 & unchanged \\
+64 & Template encode+patch & 512 & 0/16384 & 0.31 & unchanged \\
+\bottomrule
+\end{tabular}
+{\footnotesize B2Q \texttt{lutram}, seed~7; same logical oracle; scoped update-step wall only (not full rebuild).}

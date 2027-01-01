@@ -8,34 +8,53 @@ Receipt \texttt{verified\_independent\_update.json} (2027-01-01, parent bound\_w
 \texttt{0a5d430}) scores template mapping, FASM/init patching, independent post-route decode,
 negative control, and Verilator smoke on image \textbf{B2Q} (anonymized export).
 
-\textbf{LUTRAM (pass).} At $P{=}8$ and $P{=}64$ with seed~7, encoding patches \textbf{512} INIT
-lines each; archived non-INIT FASM is unchanged ($\mathrm{symdiff}{=}0$); independent decode reports
-\textbf{0}/\textbf{16384} trit mismatches versus a logical oracle; flipping one coefficient word
-in re-encode is detected (\emph{measured\_eda}).
-\textbf{INIT-P (failed boundary).} At $P{=}8$, seed~7, parent-only Project X-Ray LHS mapping is
-blocked because Yosys INIT literals do not match post-route FASM; physical patch records
-\textbf{0} nonzero FASM writes and decode falls back to routed-json reconstruction with
-\textbf{1410}/\textbf{16384} trit mismatches (\emph{measured\_eda}).
-\textbf{Functional smoke.} Thirty-two-vector Verilator checks use separately generated RTL and
+\textbf{Independent verify (\#192).}
+\texttt{lutram} at $P{=}8$ and $P{=}64$ (seed~7): \textbf{512} INIT writes each, unchanged non-INIT FASM
+($\mathrm{symdiff}{=}0$), independent decode \textbf{0}/\textbf{16384} trit mismatches, corruption
+control detected (\emph{measured\_eda}).
+\texttt{init\_p} at $P{=}8$: \textbf{0} FASM writes (LHS map deferred), decode fallback
+\textbf{1410}/\textbf{16384} mismatches (\emph{measured\_eda}).
+\textbf{Functional smoke:} thirty-two-vector Verilator checks use separately generated RTL and
 independent \texttt{weight\_words.hex} goldens, not a \texttt{fasm2bels} netlist of the patched
 placement (\emph{simulated}).
-We do \textbf{not} claim incremental-versus-full-rebuild speedup: paired rebuild timings were not
-archived at the same parent revision.
+
+\textbf{Legacy vs.\ template update (\#193).}
+On the same B2Q logical oracle, legacy patching copies coefficient INIT values from a donor
+full-route FASM map while the template path encodes from logical words plus a parent-only site
+template (no donor \texttt{routed.json} in encode).
+Both paths yield \textbf{0}/\textbf{16384} trit mismatches and unchanged placement for \texttt{lutram}
+$P{\in}\{8,64\}$; scoped update-step wall times are \textbf{0.26}/\textbf{1.43}\,s (legacy) versus
+\textbf{0.16}/\textbf{0.31}\,s (template encode+patch) --- \emph{measured} update-step intervals only,
+not paired full place-and-route rebuilds.
 
 \begin{table}[t]
 \centering
-\caption{Independent verified update on B2Q (seed~7; \emph{measured\_eda} / \emph{simulated} smoke).}
+\caption{Verified independent update on B2Q (seed~7; \emph{measured\_eda} / \emph{simulated} smoke).}
 \label{tab:ext2-grid}
 {\footnotesize\input{generated/table_V_verified_independent_update.tex}}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Logical coefficient lanes $\rightarrow$ physical INIT fields (LUTRAM decoder; \emph{measured\_eda}).}
+\caption{Legacy donor-map vs.\ template encode+patch (\texttt{lutram}, B2Q; \emph{measured\_eda} wall).}
+\label{tab:legacy-vs-template}
+{\footnotesize\input{generated/table_legacy_vs_template_update.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_lutram_lane_map.png}
+\caption{LUTRAM logical lanes $\rightarrow$ physical INIT fields (\textbf{descriptive}; matches independent decoder; \emph{measured\_eda}).}
+\label{fig:lutram-lane-map}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{LUTRAM decoder field map (companion to Fig.~\ref{fig:lutram-lane-map}; \emph{measured\_eda}).}
 \label{tab:logical-physical-init}
 {\footnotesize\input{generated/table_VI_logical_to_physical_init.tex}}
 \end{table}
 
-Vendor UpdateMEM-class BRAM refresh~\cite{amdupdatemem} and open FASM/init patching (related work)
-differ from this non-circular path: coefficients are derived from the target OP layout plus a
-parent-only template, not from the donor routed bitstream.
+Vendor UpdateMEM-class BRAM refresh~\cite{amdupdatemem} assumes a fixed memory map; this work tests
+whether open FASM/init patching closes under a non-circular logical oracle plus parent template
+(\S\ref{sec:reuse-boundary}).

@@ -12,12 +12,22 @@ Functional correctness requires independent datapath checks; we do \textbf{not} 
 equivalence from inventory matches (audit register, \S\ref{sec:evidence-audit}).
 
 \textbf{INIT-P synthesis reclustering vs.\ routed non-INIT FASM.}
-For INIT-P/INIT-S, coefficient edits flow through Yosys INIT clustering; exploratory
-B2Q/EXT2 logs show donor routes can be invalidated when INIT packing changes even if
-top-level RTL topology is fixed (\emph{measured\_eda} failure receipts in artifact).
-BRAM/LUTRAM arms align with UpdateMEM-class \emph{post-route} BRAM init update when MMI
-maps are stable~\cite{amdupdatemem}; our open nextpnr path instead tests FASM/init-field
-patching without a vendor MMI file.
+For INIT-P/INIT-S, coefficient edits flow through Yosys INIT clustering; on bound WP02
+parents a B2Q image swap can change only the \texttt{matched\_unit\_p} wrapper connectivity in the
+INIT-stripped structural fingerprint while \textbf{512} coefficient leaf sites remain fixed---so
+post-place \emph{non-INIT} FASM is often unchanged and only INIT coefficient lines move
+(\emph{measured\_eda}).
+Independent verify still fails INIT-P encoding because Yosys INIT literals do not match post-route
+FASM LHS symbols (\S\ref{sec:ext2-results}).
+BRAM/LUTRAM arms align with UpdateMEM-class \emph{post-route} memory init when maps are
+stable~\cite{amdupdatemem}; our open nextpnr path tests FASM/init-field patching without a
+vendor MMI file.
+
+\textbf{Bitstream frame audit (B2Q $P{=}8$, seed~7).}
+Comparing parent T16 and patched B2Q bitstreams reports differing frame lines only in INIT/BRAM
+coefficient regions; \texttt{noninit\_placement\_kv\_equal} is true and
+\texttt{non\_coeff\_routing\_keys}${=}0$ for \texttt{lutram}, \texttt{bram}, and \texttt{init\_p}
+(Table~\ref{tab:frame-audit}).
 
 \textbf{Verified independent update (\S\ref{sec:ext2-results}).}
 Legacy weight-sensitive B2Q patches failed closed on several families; the scored independent-verify
@@ -51,6 +61,20 @@ primitives.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\linewidth]{generated/figures/track_c_storage_common_stack.png}
-\caption{T2 seed~7: storage-leaf vs.\ MAC/control LUT proxy (\emph{measured\_eda}).}
+\caption{T2 seed~7: storage-leaf vs.\ MAC/control LUT proxy (\emph{measured\_eda} routed BEL census).}
 \label{fig:cost-stack}
 \end{figure}
+
+\begin{table}[t]
+\centering
+\caption{PILOT7 winner--runner-up $\mathrm{DF}_{\max}$ margins (seeds 7/13/29 median; \emph{measured\_eda} post-route).}
+\label{tab:cost-winners}
+{\footnotesize\input{generated/table_cost_decomposition_summary.tex}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Bitstream frame audit: coefficient-only deltas (B2Q $P{=}8$, seed~7; \emph{measured\_eda}).}
+\label{tab:frame-audit}
+{\footnotesize\input{generated/table_frame_audit_summary.tex}}
+\end{table}

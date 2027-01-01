@@ -2,15 +2,20 @@
 \label{sec:reproducibility}
 % evidence-label: unverified
 \ifdefined\ANON
-The anonymised export bundle ships receipt mirrors, regenerated summary tables,
-prospective score JSON, claim registers, and audit pins without author-identifying strings.
-Deferred in-body tables and amendment chronology are indexed in the export README.
-CI rebuilds the anon PDF and enforces the FCCM eight-page body gate plus number lint.
-Matched-v2 generation pins openXC7/Yosys versions recorded per receipt manifest.
+The anonymised export bundle ships scored receipt mirrors, prospective amendment JSON/HTML,
+claim registers, audit pins, and regenerated \texttt{paper/track\_c/generated/} tables produced by
+\texttt{make track-c-pipeline}.
+Each receipt records toolchain manifests (Yosys/nextpnr versions, chip database digest),
+\texttt{routed\_physical\_bels}, and \texttt{nextpnr\_timed} $f_{\max}$ labels.
+Independent-update and frame-audit JSON committed with the reuse campaign are included without
+author-identifying metadata.
+Deferred wide tables (tournament WTL, func-equiv grids, seed-10 replication, full T32 blind matrix)
+are indexed in the export README rather than inlined in the eight-page body.
 \else
-Receipt paths, Makefile targets, and audit registers match the public repository;
-prospective seals live under \texttt{results/matched\_v2/prospective/}.
+Repository receipts, Makefile targets, and audit registers match the public tree; prospective seals
+and reuse JSON live under \texttt{results/matched\_v2/}.
 \fi
 
-\textbf{Page gate.} CI rebuilds \texttt{main\_anon.pdf} and checks the FCCM eight-page body limit via
-\texttt{lint\_track\_c\_anon\_pages.py}.
+\textbf{Page and number gates.} CI rebuilds \texttt{main\_anon.pdf}, enforces the FCCM eight-page body
+cap (\texttt{lint\_track\_c\_anon\_pages.py}), and runs \texttt{lint\_paper\_numbers} for evidence
+keywords on quantitative claims.

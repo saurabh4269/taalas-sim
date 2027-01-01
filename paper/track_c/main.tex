@@ -61,10 +61,11 @@ swap~\cite{finn,tridgell2019,logicnets}.
 \begin{enumerate}
 \item \textbf{Property taxonomy and prospective inventory (B2Q).}
 We score routed packed inventory triplets on a holdout image against a frozen copy-from-reference
-rule (\S\ref{sec:b2q-geometry-reuse}).
+rule, with storage-family sensitivity summarized in Table~\ref{tab:family-taxonomy}
+(\S\ref{sec:b2q-geometry-reuse}).
 \item \textbf{Physical update boundary (independent verify).}
-We report non-circular FASM/init patching and decode on B2Q, including a failed \texttt{init\_p}
-boundary (\S\ref{sec:ext2-results}).
+We report non-circular FASM/init patching, frame-level audits, and legacy-vs-template equivalence on
+B2Q, including a failed \texttt{init\_p} encoding boundary (\S\ref{sec:ext2-results}).
 \end{enumerate}
 \textbf{Non-goals:} We are not a predictor paper; a calibrated ridge mapper on historical cohorts
 appears only as a one-line baseline comparator (\S\ref{sec:cohort-notes}).
@@ -112,6 +113,9 @@ $+173$ at $P{=}64$ on every seed (\emph{measured\_eda}).
 We do not extrapolate these counts to other images, widths, or families.
 Exploratory second-device replication on \texttt{xc7a100t-csg324-1} uses the same criteria
 (Table~\ref{tab:b2q-geometry-reuse}\textsuperscript{a}).
+Amendment chronology (five sealed edits, one in-place protocol change) and confirmatory keys are
+archived in the anonymized export; we report amended-primary rollups alongside effective
+family$\times$width comparisons so readers can separate confirmatory cells from seed replays.
 
 \begin{table}[t]
 \centering
@@ -135,31 +139,46 @@ non-logic family$\times$width comparisons per device; H2 logic rows descriptive 
 
 \input{sections/ext2_weight_swap_placeholder.tex}
 
-\section{Implementation cost and historical cohort notes}
-\label{sec:cohort-notes}
-% evidence-label: measured_eda
-
-\textbf{WP02 prototype.} Production B2Q/update receipts pin \texttt{0a5d430}; the WP02 branch
-evaluates a \textbf{single-slot} \texttt{weight\_unit\_p} scheduling variant, not an alternate OP
-packing mode (\S\ref{sec:setup-ooc-macro}).
-
-\textbf{Historical sweep (non-headline).} Descriptive $\mathrm{DF}_{\max}$ uses RAMB36-equiv./\textbf{365} DS180 capacity.
-Beyond Fig.~\ref{fig:track-c-crossover}, a blind nine-scenario tournament on \textbf{12} workload
-groups (\textbf{9} fit-disjoint, \textbf{3} retrospective overlapping-fit) shows \texttt{always\_bram}
-ties a calibrated ridge mapper at 100\,MHz / 0\% modeled BRAM preconsume (\emph{measured\_eda}).
-Ridge blind MAE (\textbf{324.9} LUTX / \textbf{13.53}\,MHz on T2 width holdout $n{=}30$, projected)
-and calibration pool \textbf{64} rows (\textbf{57}-row balanced-seed sensitivity in artifact) are
-non-headline.
-T32 sealed cohort stage accounting \textbf{90}/\textbf{75}/\textbf{74}/\textbf{59}
-(attempted/routed/timing-met/scored) with pooled \textbf{1305} LUTX / \textbf{28.8}\,MHz MAE on the
-ce734aa freeze (\emph{projected} vs.\ \emph{measured\_eda}).
+\subsection{Ridge blind comparator (non-headline)}
+Grouped ridge v2\_selected ($\lambda{=}1.0$, six structural features) forecasts routed inventories on
+holdout partitions; errors are \emph{projected} against \emph{measured\_eda} receipts.
 
 \begin{table}[t]
 \centering
-\caption{100\,MHz / 0\% BRAM tournament snapshot (\emph{measured\_eda} holdout).}
-\label{tab:tournament-summary}
-{\footnotesize\input{generated/table_tournament_summary.tex}}
+\caption{T2 width holdout MAE (\emph{projected} vs.\ \emph{measured\_eda}; $n{=}30$).}
+\label{tab:blind}
+{\footnotesize\input{generated/table_blind_holdout_errors.tex}}
 \end{table}
+
+\section{Prototype cost and historical cohort notes}
+\label{sec:cohort-notes}
+% evidence-label: measured_eda
+
+\textbf{WP02 prototype (unit scheduling, not OP packing).}
+Production B2Q and physical-update receipts pin \texttt{0a5d430}, which already uses aligned
+\texttt{S0\_OP} packed-word emit (\S\ref{sec:setup-ooc-macro}).
+Campaign-only prototype \texttt{bfaa8c9} instead changes \texttt{matched\_weight\_unit} fatal-tag and
+legal-beat handling versus acceptance---not an alternate coefficient packing story.
+On \textbf{30} bound T16 core cells (five families $\times$ $P{\in}\{8,64\}$ $\times$ seeds
+$\{7,13,29\}$), prototype minus acceptance reports pooled $\Delta\mathrm{SLICE\_LUTX}{=}+22.5$
+(\emph{measured\_eda} post-route BELs), $\Delta\mathrm{SLICE\_FFX}{=}+2$, and mean
+$\Delta f_{\max}{=}-17.9$\,MHz (\emph{measured\_eda}, \texttt{nextpnr\_timed}) --- a documented
+limitation, not the production baseline.
+
+\textbf{Historical sweep (non-headline).} Descriptive $\mathrm{DF}_{\max}$ uses RAMB36-equiv./\textbf{365} DS180 capacity.
+Fig.~\ref{fig:track-c-crossover} summarizes T2 seed~7 census; a blind nine-scenario tournament uses
+\textbf{12} workload groups (\textbf{9} PRIMARY fit-disjoint calibration-holdout pairs plus
+\textbf{3} retrospective groups with overlapping T16 calibration at $P{\in}\{8,32,64\}$) and shows
+\texttt{always\_bram} ties a calibrated ridge mapper at 100\,MHz / 0\% modeled BRAM preconsume
+(\emph{measured\_eda}).
+Ridge blind MAE \textbf{324.9} routed \texttt{SLICE\_LUTX} / \textbf{13.53}\,MHz $f_{\max}$
+(\emph{projected} on \emph{measured\_eda} observations, $n{=}30$ T2 width holdout) and calibration
+pool \textbf{64} rows (\textbf{57}-row balanced-seed sensitivity in artifact) are non-headline.
+T32 sealed cohort: \textbf{90} attempted implementations, \textbf{75} routed,
+\textbf{74} \texttt{timing\_met}, \textbf{59} scored blind MAE rows (\textbf{15} LOGIC pruned,
+\textbf{15} FREE excluded; \emph{measured\_eda} stage accounting).
+Pooled \textbf{1305} LUTX / \textbf{28.8}\,MHz MAE on those \textbf{59} scored rows uses the
+ce734aa freeze (\emph{projected} vs.\ \emph{measured\_eda} observations).
 
 \subsection{Seed variance on PILOT7}
 $P\in\{8,16,32\}$ replications at seeds $\{7,13,29\}$ show identical packed resource columns but
@@ -169,29 +188,33 @@ inventory-based reuse claims must be separated from timing claims.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\linewidth]{generated/figures/track_c_seed_fmax_variance.png}
-\caption{PILOT7 measured\_eda: nextpnr-timed Fmax variance across implementation seeds.}
+\caption{PILOT7 \emph{measured\_eda}: \texttt{nextpnr\_timed} $f_{\max}$ variance (seeds 7/13/29; packed LUT columns identical).}
 \label{fig:seed-var}
 \end{figure}
 
+\begin{table}[t]
+\centering
+\caption{100\,MHz / 0\% BRAM tournament snapshot (\emph{measured\_eda} holdout; \emph{projected} mapper).}
+\label{tab:tournament-summary}
+{\footnotesize\input{generated/table_tournament_summary.tex}}
+\end{table}
+
 \input{sections/reproducibility.tex}
 
-\section{Threats to validity}
-% evidence-label: projected
-\begin{itemize}
-\item OOC macros integrate storage and MAC; nextpnr timing is \emph{measured\_eda}, not board-measured.
-\item Historical linear-layout packing does not establish cross-family functional equivalence.
-\item Prospective amendments and INIT-P FASM mapping remain open risks.
-\item Amendment chronology and receipts ship in the anonymized export only.
-\end{itemize}
+\input{sections/pc_threats_validity.tex}
 
 \input{sections/evidence_audit_retractions.tex}
+
+\input{sections/pc_discussion.tex}
+
+\input{sections/pc_pending_reserved.tex}
 
 \section{Conclusion}
 % evidence-label: projected
 Coefficient swaps on Artix-7 ternary macros decompose into inventory, routing, and functional claims.
 Prospective B2Q shows explicit-storage packed inventories can repeat across one image pair while
 \texttt{logic\_inferred} tracks coefficient content; independent verify shows LUTRAM INIT patching
-can close on B2Q while INIT-P does not yet.
+can close on B2Q with coefficient-only frame deltas while INIT-P encoding remains open.
 Anonymized exports bundle scored receipts, amendment chronology, and deferred tables.
 
 \FloatBarrier

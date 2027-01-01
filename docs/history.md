@@ -929,6 +929,10 @@ Rebuilt `paper/track_c/main.tex` per Codex PC plan: title ``When Can Ternary FPG
 
 `paper/track_c/main.tex` restructured: lead B2Q + EXT2; merged Methods; cohort summary tables only; `sections/ext2_weight_swap_placeholder.tex` (60-row **PLACEHOLDER**); `generated/fccm_deferred_artifact_index.md`. Measured anon PDF body **3**/8 (`lint_track_c_anon_pages.py`); `lint_paper_numbers` ok. **No merge**.
 
+## 2027-01-01 — Expand Track C to ~8 pages + PR #194 consistency (PR **#178**)
+
+Fast-forward merged `cursor/fccm-consistency-facts-1c3c` (`docs/paper/fccm_consistency_facts.md`). Restored substance: Table~I pointer, experimental-contract + LUTRAM lane figures, frame audit, verified + legacy/template tables, PILOT7 margin table (caption fix), WP02 unit-scheduling cost, threats **8d**, boxed pending slots. Measured anon body **7**/8. **No merge**.
+
 ## 2027-01-01 — Codex rescore layout + PR #192 physical update (PR **#178**)
 
 Removed forced column breaks and duplicate census/Pareto/ridge tables; stripped raw paths from body (export bundle only). Replaced EXT2 placeholder with `verified_independent_update` Table~IV–V (LUTRAM pass; INIT-P fail). Abstract leads update question + effective B2Q comparisons. Measured anon body **5**/8; page PNG inspection clean. Parallel PRs pending: `fccm_consistency_facts.md`, `related_work_positioning.tex`. **No merge**.
