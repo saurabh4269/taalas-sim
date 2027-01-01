@@ -1,0 +1,34 @@
+{
+  "schema": "matched_v2_synthesis_manifest_v1",
+  "family": "init_s",
+  "p": 32,
+  "layout": "S0_OP",
+  "n_trits": 16384,
+  "depth_words": 512,
+  "addr_w": 9,
+  "generated": [
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P32__seed13/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/worktree/.matched_v2_gen/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/top_init_s_P32.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P32__seed13/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/worktree/.matched_v2_gen/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/weight_init_s_P32.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P32__seed13/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/worktree/.matched_v2_gen/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/top_init_s_P32_dynready.sv"
+  ],
+  "rtl": [
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P32__seed13/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P32__seed13/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P32__seed13/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/worktree/fpga/rtl/lut6_trit_cell.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P32__seed13/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/worktree/fpga/rtl/ternary_mac_p.sv"
+  ],
+  "include_dirs": [
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/PR16_OP_init_s_P32__seed13/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13/worktree/.matched_v2_gen/bound_accepted::matched_v2_core::PR16_OP_init_s_P32::seed13"
+  ],
+  "verilator_defines": [
+    "-DMATCHED_V2_SIM",
+    "-DWEIGHT_STORAGE_YOSYS_PRIM"
+  ],
+  "synthesis_defines": [
+    "-DMATCHED_V2_OOC",
+    "-DWEIGHT_STORAGE_YOSYS_OOC",
+    "-DWEIGHT_STORAGE_YOSYS_PRIM"
+  ],
+  "ooc_top_module": "matched_v2_init_s_P32",
+  "ooc_dynready_top_module": "matched_v2_init_s_P32_dynready"
+}

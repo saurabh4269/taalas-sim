@@ -1,0 +1,101 @@
+{
+  "campaign": "bound_init_s_t16_core",
+  "family": "init_s",
+  "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "runner_branch": "cursor/matched-v2-evidence-closure-e3a2",
+  "runner_tip": "2598777be945b48a4d3a96f1dd7f23e37bb862d4",
+  "validator": "eval/matched_v2/prospective/source_closure.py::validate_bound_core_receipt",
+  "coord_commit": "729d631ab4ffd5646c941ceb8af4231bea5f317e",
+  "cells": [
+    {
+      "cell": "T16 P8 s7",
+      "attempt_id": "bound_init_s_P8_s7",
+      "attempts": 1,
+      "slice_lutx": 1483,
+      "slice_ffx": 1235,
+      "ramb36e1": 0,
+      "routed_fmax_mhz": 176.4,
+      "validate_bound_core_receipt": [],
+      "delta_vs_provisional": {
+        "slice_lutx": 0,
+        "routed_fmax_mhz": 0.0
+      }
+    },
+    {
+      "cell": "T16 P8 s13",
+      "attempt_id": "bound_init_s_P8_s13",
+      "attempts": 1,
+      "slice_lutx": 1483,
+      "slice_ffx": 1235,
+      "ramb36e1": 0,
+      "routed_fmax_mhz": 176.58,
+      "validate_bound_core_receipt": [],
+      "delta_vs_provisional": {
+        "slice_lutx": 0,
+        "routed_fmax_mhz": 0.0
+      }
+    },
+    {
+      "cell": "T16 P8 s29",
+      "attempt_id": "bound_init_s_P8_s29",
+      "attempts": 1,
+      "slice_lutx": 1483,
+      "slice_ffx": 1235,
+      "ramb36e1": 0,
+      "routed_fmax_mhz": 185.98,
+      "validate_bound_core_receipt": [],
+      "delta_vs_provisional": {
+        "slice_lutx": 0,
+        "routed_fmax_mhz": 0.0
+      }
+    },
+    {
+      "cell": "T16 P64 s7",
+      "attempt_id": "bound_init_s_P64_s7",
+      "attempts": 1,
+      "slice_lutx": 5936,
+      "slice_ffx": 8058,
+      "ramb36e1": 0,
+      "routed_fmax_mhz": 153.42,
+      "validate_bound_core_receipt": [],
+      "delta_vs_provisional": {
+        "slice_lutx": 0,
+        "routed_fmax_mhz": 0.0
+      }
+    },
+    {
+      "cell": "T16 P64 s13",
+      "attempt_id": "bound_init_s_P64_s13",
+      "attempts": 1,
+      "slice_lutx": 5936,
+      "slice_ffx": 8058,
+      "ramb36e1": 0,
+      "routed_fmax_mhz": 156.45,
+      "validate_bound_core_receipt": [],
+      "delta_vs_provisional": {
+        "slice_lutx": 0,
+        "routed_fmax_mhz": 0.0
+      }
+    },
+    {
+      "cell": "T16 P64 s29",
+      "attempt_id": "bound_init_s_P64_s29",
+      "attempts": 1,
+      "slice_lutx": 5936,
+      "slice_ffx": 8058,
+      "ramb36e1": 0,
+      "routed_fmax_mhz": 154.06,
+      "validate_bound_core_receipt": [],
+      "delta_vs_provisional": {
+        "slice_lutx": 0,
+        "routed_fmax_mhz": 0.0
+      }
+    }
+  ],
+  "archived_failures": [
+    {
+      "note": "2027-01-01 parallel wave without .venv PYTHON (safetensors import)",
+      "paths": "results/matched_v2/runner_tests/bound_cells/T16_OP_init_s_P*/bound_init_s_* (empty receipt_publish; stderr in each attempt_dir)"
+    }
+  ]
+}
