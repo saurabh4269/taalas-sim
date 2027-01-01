@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WP09 intervention receipt checks (loaded memory vs WP04 manifest; not core seal path)."""
+"""WP09 intervention receipt checks (synthesis-loaded memory; not word_hex.svh metadata)."""
 
 from __future__ import annotations
 
@@ -10,21 +10,6 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 INTERVENTION_MANIFEST_PATH = (
     ROOT / "results/matched_v2/intervention_definition/intervention_manifest.json"
-)
-
-# Bound T16 P8 init_s s7 control `word_hex.svh` digest (receipt resolved_sources).
-CONTROL_WORD_HEX_SVH_SHA256 = (
-    "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f"
-)
-
-MEMORY_BASENAME_SUFFIXES = (".svh", ".hex", ".sv")
-MEMORY_BASENAME_MARKERS = (
-    "word_hex.svh",
-    "weight_words",
-    "weight_init_",
-    "weight_logic",
-    "weight_bram",
-    "weight_dist",
 )
 
 
@@ -52,7 +37,13 @@ def _gates(doc: dict[str, Any]) -> dict[str, Any] | None:
 def is_intervention_receipt(doc: dict[str, Any], path: Path | None = None) -> bool:
     if path is not None:
         p = str(path).replace("\\", "/")
-        if "/intervention_runs/" in p or "rearranged_synthetic" in p:
+        if "/intervention_runs/" in p:
+            if path.name.startswith("p_storage_") or path.name in (
+                "terminal_receipt.json",
+                "shadow_receipt.json",
+            ):
+                return True
+        elif "rearranged_synthetic" in p and path.name.startswith("p_storage_"):
             return True
         if "__intervention" in p or "matched_v2_intervention" in p:
             return True
@@ -65,7 +56,10 @@ def is_intervention_receipt(doc: dict[str, Any], path: Path | None = None) -> bo
     if "rearranged" in attempt or "intervention" in attempt:
         return True
     gates = _gates(doc)
-    if gates is not None and "treatment_ne_control_digest" in gates:
+    if gates is not None and (
+        "treatment_ne_control_loaded_memory" in gates
+        or "treatment_ne_control_digest" in gates
+    ):
         return True
     return False
 
@@ -87,47 +81,13 @@ def infer_intervention_variant(doc: dict[str, Any], path: Path | None = None) ->
     return None
 
 
-def _basename(path: str) -> str:
-    return path.replace("\\", "/").rsplit("/", 1)[-1]
-
-
-def memory_load_entries(rs: dict[str, Any]) -> list[dict[str, Any]]:
-    entries: list[dict[str, Any]] = []
-    for entry in rs.get("files") or []:
-        if not isinstance(entry, dict):
-            continue
-        rel = entry.get("rel_path") or entry.get("path") or entry.get("abs_path")
-        if not isinstance(rel, str):
-            continue
-        base = _basename(rel)
-        if base == "word_hex.svh":
-            entries.append(entry)
-            continue
-        if base.startswith("weight_words"):
-            entries.append(entry)
-            continue
-        if base.startswith("weight_init_") or base.startswith("weight_"):
-            if base.endswith(".sv") and "weight_init_" in base:
-                entries.append(entry)
-    return entries
-
-
-def _manifest_variant_digests(
-    manifest: dict[str, Any], variant: str
-) -> tuple[str | None, str | None]:
-    block = (manifest.get("variants") or {}).get(variant)
-    if not isinstance(block, dict):
-        return None, None
-    return block.get("scheduled_stream_sha256"), block.get("packed_words_sha256")
-
-
 def validate_intervention_loaded_memory(
     doc: dict[str, Any],
     *,
     path: Path | None = None,
     manifest: dict[str, Any] | None = None,
 ) -> list[str]:
-    """Intervention treatments must load WP04 rearranged bytes, not control memory."""
+    """Intervention treatments must pass loaded-memory gate and WP04 rearranged digests."""
     issues: list[str] = []
     if not is_intervention_receipt(doc, path):
         return issues
@@ -141,68 +101,45 @@ def validate_intervention_loaded_memory(
         except FileNotFoundError as e:
             return [str(e)]
 
-    orig_sched, orig_packed = _manifest_variant_digests(manifest, "original")
-    treat_sched, treat_packed = _manifest_variant_digests(manifest, "rearranged_synthetic")
-    if not treat_packed or not orig_packed:
-        issues.append("intervention manifest missing original/rearranged packed_words_sha256")
-        return issues
-
-    rs = _resolved_sources(doc)
-    if not isinstance(rs, dict):
-        issues.append("intervention receipt missing resolved_sources")
-        return issues
-
-    mem_entries = memory_load_entries(rs)
-    if not mem_entries:
-        issues.append("intervention receipt has no loaded-memory entries in resolved_sources.files")
-        return issues
-
-    digests = [e.get("sha256") for e in mem_entries if e.get("sha256")]
+    rearr = (manifest.get("variants") or {}).get("rearranged_synthetic") or {}
+    expect_stream = rearr.get("scheduled_stream_sha256")
+    expect_words = rearr.get("packed_words_sha256")
     gates = _gates(doc) or {}
 
-    word_hex_digests = [
-        e.get("sha256")
-        for e in mem_entries
-        if _basename(str(e.get("path") or e.get("rel_path") or "")) == "word_hex.svh"
-    ]
-    if word_hex_digests and all(d == CONTROL_WORD_HEX_SVH_SHA256 for d in word_hex_digests):
+    if gates.get("treatment_ne_control_loaded_memory") is False:
         issues.append(
-            "word_hex.svh sha256 matches T16 P8 init_s s7 control "
-            f"({CONTROL_WORD_HEX_SVH_SHA256}) but variant is rearranged_synthetic"
-        )
-        if gates.get("treatment_ne_control_digest") is True:
-            issues.append(
-                "gates.treatment_ne_control_digest=true contradicts control-identical word_hex.svh"
-            )
-
-    has_rearranged_packed = treat_packed in digests
-    has_rearranged_sched = bool(treat_sched and treat_sched in digests)
-    if orig_packed in digests:
-        issues.append(
-            f"loaded memory digest matches WP04 original packed image ({orig_packed}), "
-            "not rearranged_synthetic"
-        )
-    if treat_sched and orig_sched and orig_sched in digests and treat_sched not in digests:
-        issues.append(
-            f"loaded memory matches original scheduled stream ({orig_sched}) not treatment "
-            f"({treat_sched})"
-        )
-    if not has_rearranged_packed and not has_rearranged_sched:
-        issues.append(
-            f"no loaded-memory sha256 matches WP04 rearranged image "
-            f"(packed={treat_packed}, scheduled={treat_sched}); "
-            f"resolved_sources digests={[d for d in digests if d]}"
-        )
-
-    if gates.get("treatment_ne_control_digest") is True and not (
-        has_rearranged_packed or has_rearranged_sched
-    ):
-        issues.append(
-            "gates.treatment_ne_control_digest=true but loaded-memory digests do not "
-            "include WP04 rearranged packed image"
+            "gates.treatment_ne_control_loaded_memory=false (treatment ROM bytes match control)"
         )
     if gates.get("treatment_ne_control_digest") is False:
-        issues.append("gates.treatment_ne_control_digest is not true for rearranged intervention")
+        issues.append("gates.treatment_ne_control_digest=false for rearranged intervention")
+
+    loaded = gates.get("loaded_memory_sha256")
+    control_loaded = gates.get("control_loaded_memory_sha256")
+    if loaded and control_loaded and loaded == control_loaded:
+        issues.append(
+            "gates.loaded_memory_sha256 equals control_loaded_memory_sha256 "
+            "(synthesis loaded rearranged bytes but digest matches control — see L-185)"
+        )
+
+    if expect_words and gates.get("wp04_rearranged_word_digest_ok") is False:
+        issues.append("gates.wp04_rearranged_word_digest_ok is false")
+    if expect_stream and gates.get("wp04_rearranged_stream_digest_ok") is False:
+        issues.append("gates.wp04_rearranged_stream_digest_ok is false")
+
+    inputs = doc.get("inputs") or {}
+    word_d = inputs.get("word_digest") or doc.get("word_digest")
+    op_d = inputs.get("op_stream_digest") or doc.get("op_stream_digest")
+    if expect_words and word_d and word_d != expect_words:
+        issues.append(f"receipt word_digest {word_d} != WP04 rearranged {expect_words}")
+    if expect_stream and op_d and op_d != expect_stream:
+        issues.append(f"receipt op_stream_digest {op_d} != WP04 rearranged {expect_stream}")
+
+    receipt_loaded = inputs.get("loaded_memory_sha256") or doc.get("loaded_memory_sha256")
+    if loaded and receipt_loaded and loaded != receipt_loaded:
+        issues.append("gates.loaded_memory_sha256 disagrees with receipt loaded_memory_sha256")
+
+    if "treatment_ne_control_loaded_memory" not in gates:
+        issues.append("intervention receipt gates missing treatment_ne_control_loaded_memory")
 
     return issues
 

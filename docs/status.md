@@ -6,9 +6,11 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#167** merge **`origin/main`** **`dfa4338`** post **#146** WP03; prospective validators from **`main`**; LUTRAM **6+1** receipts byte-frozen — **ADR-138**).**
+**Last updated: 2027-01-01 (PR **#167** merge **`origin/main`** **`4491f501`** post **#181** WP09; **`main`** loaded-memory gate + runner; LUTRAM **6+1** receipts byte-frozen — **ADR-140**).**
+**Last updated: 2027-01-01 (PR **#167** merge **`dfa4338`** **#146** WP03; prospective validators from **`main`**; **ADR-139**).**
 **Last updated: 2027-01-01 (PR **#167** merge **`fd9239f`** **#170**: LOGIC T16 + runner from **`main`**; LUTRAM bound **6/6** + WP09 **1/1**).**
-**Last updated: 2027-01-01** — PR **#146** on **`main`**: WP03 runner + prospective seal tooling (**ADR-131**–**ADR-132**); merged into **#167**.
+**Last updated: 2027-01-01 (WP09 PR **#181** on **`main`**: bound proof receipt + `runner_attestation`; T16 P8 init_s fmax **L-186**/**L-170**).**
+**Last updated: 2027-01-01** — PR **#146** on **`main`** **`dfa4338`** (WP03 + **#170** LOGIC, **ADR-131**–**ADR-136**); INIT-S PR **#171**: **`matched_v2_accepted` 26/26** qualified and **26/26** bound** (`validate_bound_core_receipt` **[]**)).
 **Last updated: 2027-01-01 (PR **#179**: hex under `.matched_v2_gen/` only — Yosys `cwd=gen_dir` for WP02 `bram`/`lutram`; T16 P8 `init_s` fmax compare **`routed_fmax_mhz` only** — **142.78** MHz post-route vs **~171.91** was pre-route/stale; **L-186**).**
 **Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); **40/40** sim matrix; Codex audit limitations **L-179**–**L-182** in `wp02.md`. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
