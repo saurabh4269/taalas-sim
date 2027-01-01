@@ -18,7 +18,7 @@
   "summary": "Gated hash ledger correction for MI2_B0K/P64/s7/bram; canonical receipt rule; republish gate.",
   "changes_disclosed": [
     {
-      "git_commit": "d0f09cd22397cfbbb52571731a37e5a518a32763",
+      "git_commit": "pending",
       "paths": [
         "docs/matched_v2/prospective_v2_canonical_gated_receipt.md",
         "eval/matched_v2/prospective_v2/hash_ledger.py",
