@@ -97,11 +97,8 @@ def cmd_run_single(args: argparse.Namespace) -> None:
         family=args.family,
         p=args.p,
         implementation_seed=args.seed,
-        series=args.series,
         closure=closure,
         candidate_label=args.candidate_label,
-        scheduled_codes_file=args.scheduled_codes_file,
-        intervention_variant=args.intervention_variant,
     )
     ev = run_cell(
         repo_root=ROOT,
@@ -206,13 +203,6 @@ def main() -> None:
     rs.add_argument("--skip-eda", action="store_true")
     rs.add_argument("--legacy", action="store_true")
     rs.add_argument("--candidate-label", default=None)
-    rs.add_argument(
-        "--series",
-        default="matched_v2_core",
-        help="matched_v2_core | matched_v2_replication | matched_v2_intervention",
-    )
-    rs.add_argument("--scheduled-codes-file", type=Path, default=None)
-    rs.add_argument("--intervention-variant", default=None)
     rs.set_defaults(func=cmd_run_single)
 
     rh = sub.add_parser("ingest-historical")

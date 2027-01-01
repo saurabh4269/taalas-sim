@@ -80,6 +80,7 @@ HEAD_ARG=()
 if [ -n "$SOURCE_GIT_SHA" ]; then
   HEAD_ARG=(--source-commit "$SOURCE_GIT_SHA")
 fi
+
 GEN_EXTRA=()
 if [ -n "${MATCHED_SCHEDULED_CODES_FILE:-}" ]; then
   GEN_EXTRA+=(--scheduled-codes-file "$MATCHED_SCHEDULED_CODES_FILE")
@@ -88,23 +89,19 @@ if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
   GEN_EXTRA+=(--intervention-variant "$MATCHED_INTERVENTION_VARIANT")
 fi
 
-coord -m fpga.matched_v2.generator.generate \
-  --image "$MATCHED_IMAGE" \
-  --p "$P" \
-  --family "$MATCHED_FAMILY" \
-  --out-dir "$GEN_DIR" \
-  "${HEAD_ARG[@]}" \
-  "${GEN_EXTRA[@]+"${GEN_EXTRA[@]}"}"
-
-CONTROL_GEN_DIR=""
-if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
-  CONTROL_GEN_DIR="$ROOT/.matched_v2_gen/${IMPLEMENTATION_ATTEMPT}__control"
-  coord -m fpga.matched_v2.generator.generate \
-    --image "$MATCHED_IMAGE" \
-    --p "$P" \
-    --family "$MATCHED_FAMILY" \
-    --out-dir "$CONTROL_GEN_DIR" \
-    "${HEAD_ARG[@]}"
+if [ "${MATCHED_SKIP_GENERATE:-0}" = 1 ] && [ -f "$GEN_DIR/synthesis_manifest.json" ] && [ -f "$GEN_DIR/cell_meta.json" ]; then
+  echo "MATCHED_SKIP_GENERATE=1: using prebuilt gen/" >&2
+else
+  (
+    cd "$COORDINATOR_ROOT"
+    PYTHONPATH="$COORDINATOR_ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m fpga.matched_v2.generator.generate \
+      --image "$MATCHED_IMAGE" \
+      --p "$P" \
+      --family "$MATCHED_FAMILY" \
+      --out-dir "$GEN_DIR" \
+      "${HEAD_ARG[@]}" \
+      "${GEN_EXTRA[@]+"${GEN_EXTRA[@]}"}"
+  )
 fi
 
 MANIFEST="$GEN_DIR/synthesis_manifest.json"
@@ -131,11 +128,13 @@ assert_clean_tree(Path('$ROOT'))
 SYNTH_YS="$GEN_DIR/synth.ys"
 OOC_XDC="$GEN_DIR/ooc.xdc"
 
-coord -m fpga.matched_v2.generator.write_synth_ys \
-  --manifest "$MANIFEST" \
-  --out "$SYNTH_YS" \
-  --repo-root "$ROOT"
-cp -f "$SYNTH_YS" "$OUT/synth.ys"
+# WP02 worktree generator (no --repo-root); manifest paths resolve under $ROOT.
+(
+  cd "$ROOT"
+  PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m fpga.matched_v2.generator.write_synth_ys \
+    --manifest "$MANIFEST" \
+    --out "$SYNTH_YS"
+)
 
 if ! command -v yosys >/dev/null 2>&1; then
   echo "yosys missing" >&2
@@ -148,6 +147,9 @@ run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
 YRC=$?
 set -e
 NETLIST_JSON="$GEN_DIR/netlist.json"
+if [ ! -f "$NETLIST_JSON" ] && [ -f "$ROOT/netlist.json" ]; then
+  mv -f "$ROOT/netlist.json" "$NETLIST_JSON"
+fi
 
 if [ "$YRC" -ne 0 ]; then
   coord -m fpga.matched_v2.runner.publish_gate \
@@ -168,14 +170,9 @@ if [ ! -f "$NETLIST_JSON" ]; then
 fi
 cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
-GATES_CONTROL_ARGS=()
-if [ -n "$CONTROL_GEN_DIR" ]; then
-  GATES_CONTROL_ARGS=(--control-gen-dir "$CONTROL_GEN_DIR")
-fi
 coord -m fpga.matched_v2.runner.post_synth_gates \
   --attempt-dir "$OUT" \
   --gen-dir "$GEN_DIR" \
-  "${GATES_CONTROL_ARGS[@]+"${GATES_CONTROL_ARGS[@]}"}" \
   --family "$MATCHED_FAMILY" \
   --p "$P" \
   --cell-meta "$META" \

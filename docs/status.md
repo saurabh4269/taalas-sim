@@ -6,8 +6,8 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#171** merge `main`: WP02/WP04 from **`#147`**/**`#145`** at **`0a5d430`**; WP09 **loaded-memory** gate + bound **`26/26`** INIT-S campaign; prior invalid WP09 → `invalid_wp09_original_rom/`).**
-**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); Codex audit PR **#176** limitations **L-179**–**L-182** scoped in `wp02.md` + acceptance record. EXT2 OOC (**ADR-128**). **40/40** matrix at acceptance SHA. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
+**Last updated: 2027-01-01 (PR **#171** merge `main` through **`fd9239f`**: WP02/WP04 + LOGIC **29/29** from **`#170`**; INIT-S bound **26/26** + WP09 `loaded_memory_sha256` via manifest; stale WP09 → `invalid_wp09_original_rom/`).**
+**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); **40/40** sim matrix on `main`. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**
@@ -24,7 +24,6 @@
 | ID | Symptom | Status |
 |---|---|---|
 | **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: **datapath_pruned** vs routed on same nominal closure | **Closed (diagnosed)** — pre-L-95 inline case ROM inferred **RAMB36**; committed `t16_clean_v1` uses readmemh + `rom_style=logic` (**0** synth RAMB on all **5** LOGIC receipts). Repro: `fpga/p_storage/run_t16_logic_repro.sh`. See `results/logic_synth_diagnosis.json`, ADR-103 |
-| **WP02** | Skid area regression (+LUT/+INV); OOC wrapper tag width | **ADR-128** OOC `TAG_W=16` ported; **20/20** synth at fixed generator; acceptance record + SHA-256; matrix **40/40** re-qual in flight; **nextpnr_timed** P8 STA blocked on dynamic-ready comb loop. |
 
 ## PILOT7 P=8 BRAM vs LUTRAM paired replication (ADR-104)
 
@@ -389,8 +388,6 @@ The 01:37 IST netlist packed at 208% and must stay unplaced. The 02:11 IST seque
 - The exported main-chat transcript is at `/workspace/taalas-research/chat-transcript/` (outside the repo). Do not commit it.
 
 ## Next steps
-
-**WP02** — Verify the baseline RTL and tag width, check the combinational ready path in integration and reroute the single-slot candidate. Resolve L-171/172 and gate all families in continuous stress before full qualification. See [WP02](matched_v2/wp02.md).
 
 0. **G0 (owner/orchestrator):** Accept or reject S0.2-reconciled (**Q21**) and the proposed [S0-fccm-execution.md](specs/S0-fccm-execution.md) amendment; resolve Q1–Q20 per [fccm-dashboard.md](fccm-dashboard.md). No policy in the amendment is granted until recorded. Launch parallel cloud briefs from [fccm-2027-plan.md §12](../plans/fccm-2027-plan.md) only as authorized.
 1. Nexys route relaunched 12 Dec 19:20 IST as driver pid 978435 (`QUEUE_FROM=route`, router2, 12 GiB cap, 30 h cap) from the existing placed JSON). **Live state unverified** from this assignment; executor reconciles with [fccm-dashboard.md](fccm-dashboard.md). Do not start another 200T job beside a running route. `bram` storage corners for P ≥ 8 fail Yosys block-RAM mapping and have no result. Routed fmax is **nextpnr-timed**, never board-measured.

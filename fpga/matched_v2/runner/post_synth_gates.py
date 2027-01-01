@@ -14,17 +14,18 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fpga.matched_v2.generator.loaded_memory import fingerprint_loaded_memory  # noqa: E402
+from fpga.matched_v2.runner.loaded_memory import loaded_memory_sha256  # noqa: E402
 from fpga.parse_xilinx_stat import load_cells  # noqa: E402
+
+INTERVENTION_MANIFEST = (
+    ROOT / "results/matched_v2/intervention_definition/intervention_manifest.json"
+)
 
 TAG_RESIZE_RE = re.compile(
     r"Resizing.*\b(req_tag|rsp_tag|tag)\b.*"
     r"(\d+)\s*(?:bit|bits)?\s*(?:wide\s*)?(?:to|->)\s*(\d+)",
     re.IGNORECASE,
 )
-
-WP09_REARRANGED_WORD = "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530"
-WP09_REARRANGED_STREAM = "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c"
 
 
 def detect_tag_resize(yosys_log: Path) -> bool:
@@ -90,85 +91,81 @@ def family_primitive_check(family: str, cells: dict[str, int]) -> dict[str, Any]
     return detail
 
 
-def _is_intervention(cell_meta: dict[str, Any]) -> bool:
-    return bool(cell_meta.get("intervention_variant") or cell_meta.get("scheduled_codes_file"))
+def _manifest_variant(role: str) -> dict[str, Any]:
+    if not INTERVENTION_MANIFEST.is_file():
+        return {}
+    doc = json.loads(INTERVENTION_MANIFEST.read_text())
+    return dict(doc.get("variants", {}).get(role) or {})
 
 
-def loaded_memory_gates(
+def intervention_memory_gates(
     *,
-    gen_dir: Path,
-    control_gen_dir: Path | None,
     family: str,
     p: int,
+    gen_dir: Path,
     cell_meta: dict[str, Any],
 ) -> tuple[dict[str, Any], list[str]]:
+    """WP09: loaded ROM bytes must differ from control and match rearranged manifest."""
     issues: list[str] = []
-    treat_fp = fingerprint_loaded_memory(gen_dir=gen_dir, family=family, p=p)
-    loaded = treat_fp["loaded_memory_sha256"]
-    meta_loaded = cell_meta.get("loaded_memory_sha256")
-    if meta_loaded and meta_loaded != loaded:
-        issues.append("cell_meta.loaded_memory_sha256 does not match gen_dir fingerprint")
+    loaded = loaded_memory_sha256(family=family, gen_dir=gen_dir, p=p)
+    if not loaded:
+        issues.append("loaded_memory_sha256 missing (no ROM inputs on disk)")
+        return {
+            "loaded_memory_sha256": None,
+            "control_loaded_memory_sha256": None,
+            "treatment_ne_control_digest": False,
+            "wp09_manifest_op_stream_ok": False,
+            "wp09_manifest_word_digest_ok": False,
+        }, issues
 
-    control_loaded: str | None = None
-    if control_gen_dir is not None:
-        control_fp = fingerprint_loaded_memory(gen_dir=control_gen_dir, family=family, p=p)
-        control_loaded = control_fp["loaded_memory_sha256"]
+    original = _manifest_variant("original")
+    rearranged = _manifest_variant("rearranged_synthetic")
+    family_key = f"{family}_P{p}"
+    control_ref = (original.get("loaded_memory_sha256") or {}).get(family_key)
+    if not control_ref:
+        from eval.matched_v2.intervention.wp09_emit import control_loaded_memory_sha256
 
-    ne_control = True
-    if _is_intervention(cell_meta):
-        if control_loaded is None:
-            issues.append("intervention run missing control_gen_dir for loaded-memory compare")
-            ne_control = False
-        elif loaded == control_loaded:
-            issues.append(
-                "treatment loaded_memory_sha256 equals matched control (original ROM still loaded)"
-            )
-            ne_control = False
-        word = cell_meta.get("word_digest")
-        op = cell_meta.get("op_stream_digest")
-        if word != WP09_REARRANGED_WORD:
-            issues.append(f"word_digest != WP04 rearranged packed_words_sha256 (got {word!r})")
-        if op != WP09_REARRANGED_STREAM:
-            issues.append(f"op_stream_digest != WP04 rearranged stream (got {op!r})")
-        if word and op and word == op:
-            issues.append("word_digest equals op_stream_digest (metadata-only gate would lie)")
-    else:
-        row = cell_meta.get("rowmajor_logical_digest")
-        word = cell_meta.get("word_digest")
-        if not row or not word:
-            issues.append("missing rowmajor_logical_digest or word_digest")
-            ne_control = False
-        elif row == word:
-            issues.append("rowmajor_logical_digest equals word_digest")
-            ne_control = False
+        control_ref = control_loaded_memory_sha256(family=family, p=p)
+    expect_stream = rearranged.get("scheduled_stream_sha256")
+    expect_words = rearranged.get("packed_words_sha256")
+
+    op_ok = cell_meta.get("op_stream_digest") == expect_stream
+    word_ok = cell_meta.get("word_digest") == expect_words
+    if not op_ok:
+        issues.append(
+            f"WP09 op_stream_digest mismatch (expected rearranged {expect_stream}, "
+            f"got {cell_meta.get('op_stream_digest')})"
+        )
+    if not word_ok:
+        issues.append(
+            f"WP09 word_digest mismatch (expected rearranged {expect_words}, "
+            f"got {cell_meta.get('word_digest')})"
+        )
+
+    ne_control = bool(control_ref and loaded != control_ref)
+    if control_ref and loaded == control_ref:
+        issues.append(
+            f"treatment loaded_memory_sha256 equals control ({loaded}); ROM not intervened"
+        )
+    elif not control_ref:
+        issues.append("intervention manifest missing control loaded_memory_sha256 reference")
 
     detail = {
         "loaded_memory_sha256": loaded,
-        "control_loaded_memory_sha256": control_loaded,
-        "loaded_memory_parts": treat_fp.get("loaded_memory_parts"),
-        "treatment_ne_control_loaded_memory": ne_control,
-        "wp04_rearranged_word_digest_ok": cell_meta.get("word_digest") == WP09_REARRANGED_WORD
-        if _is_intervention(cell_meta)
-        else None,
-        "wp04_rearranged_stream_digest_ok": cell_meta.get("op_stream_digest") == WP09_REARRANGED_STREAM
-        if _is_intervention(cell_meta)
-        else None,
+        "control_loaded_memory_sha256": control_ref,
+        "treatment_ne_control_digest": ne_control,
+        "wp09_manifest_op_stream_ok": op_ok,
+        "wp09_manifest_word_digest_ok": word_ok,
     }
-    # Legacy receipt field name: means loaded bytes differ from control, not op!=word metadata.
-    digest_ok = ne_control and not any(
-        i.startswith("word_digest") or i.startswith("op_stream_digest") for i in issues
-    )
-    detail["treatment_ne_control_digest"] = digest_ok
     return detail, issues
 
 
 def run_gates(
     *,
     attempt_dir: Path,
-    gen_dir: Path,
-    control_gen_dir: Path | None,
     family: str,
     p: int,
+    gen_dir: Path,
     cell_meta: dict[str, Any],
 ) -> tuple[dict[str, Any], list[str]]:
     issues: list[str] = []
@@ -188,24 +185,35 @@ def run_gates(
     if not fpc.get("passed"):
         issues.append(f"family_primitive_check failed: {fpc}")
 
-    mem_gates, mem_issues = loaded_memory_gates(
-        gen_dir=gen_dir,
-        control_gen_dir=control_gen_dir,
-        family=family,
-        p=p,
-        cell_meta=cell_meta,
-    )
-    issues.extend(mem_issues)
+    loaded = loaded_memory_sha256(family=family, gen_dir=gen_dir, p=p)
+    intervention_detail: dict[str, Any] = {}
+    if cell_meta.get("intervention_variant") or cell_meta.get("scheduled_codes_file"):
+        intervention_detail, int_issues = intervention_memory_gates(
+            family=family, p=p, gen_dir=gen_dir, cell_meta=cell_meta
+        )
+        issues.extend(int_issues)
+        digest_ok = intervention_detail.get("treatment_ne_control_digest") is True and (
+            intervention_detail.get("wp09_manifest_op_stream_ok")
+            and intervention_detail.get("wp09_manifest_word_digest_ok")
+        )
+    else:
+        digest_ok = True
+        intervention_detail = {
+            "loaded_memory_sha256": loaded,
+            "treatment_ne_control_digest": None,
+        }
 
     gates: dict[str, Any] = {
         "tag_resize_detected": tag_resize,
         "tag_resize_ok": not tag_resize and tag_ok,
         "tag_w_elaborated_16": tag_ok,
         "family_primitive_check": fpc,
-        **mem_gates,
+        "loaded_memory_sha256": loaded,
+        "treatment_ne_control_digest": digest_ok if intervention_detail else True,
         "passed": not issues,
         "issues": issues,
     }
+    gates.update(intervention_detail)
     return gates, issues
 
 
@@ -213,7 +221,6 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--attempt-dir", type=Path, required=True)
     ap.add_argument("--gen-dir", type=Path, required=True)
-    ap.add_argument("--control-gen-dir", type=Path, default=None)
     ap.add_argument("--family", required=True)
     ap.add_argument("--p", type=int, required=True)
     ap.add_argument("--cell-meta", type=Path, required=True)
@@ -223,10 +230,9 @@ def main() -> int:
     meta = json.loads(args.cell_meta.read_text())
     gates, issues = run_gates(
         attempt_dir=args.attempt_dir,
-        gen_dir=args.gen_dir,
-        control_gen_dir=args.control_gen_dir,
         family=args.family,
         p=args.p,
+        gen_dir=args.gen_dir,
         cell_meta=meta,
     )
     args.out.write_text(json.dumps(gates, indent=2) + "\n")

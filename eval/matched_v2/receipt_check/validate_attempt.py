@@ -153,10 +153,8 @@ def classify_terminal(
 ) -> tuple[str, str | None]:
     failed = [c for c in checks if not c.get("ok")]
     route_ok = all(c.get("ok") for c in checks if c["check"] in ("legal_routing", "routed_json"))
-    if nextpnr_rc not in (0, 1):
+    if nextpnr_rc != 0:
         return "failed", f"nextpnr_exit_{nextpnr_rc}"
-    if nextpnr_rc == 1 and not route_ok:
-        return "failed", "nextpnr_exit_1"
     if not route_ok:
         return "invalid", "incomplete_or_illegal_route"
     if failed:

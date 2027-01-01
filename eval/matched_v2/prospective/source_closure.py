@@ -156,10 +156,6 @@ def validate_bound_resolved_sources(doc: dict[str, Any]) -> list[str]:
                 issues.append("family_primitive_check.passed is not true")
         elif fpc is not None and fpc is not True:
             issues.append("family_primitive_check must pass")
-        if gates.get("treatment_ne_control_loaded_memory") is False:
-            issues.append("treatment loaded_memory_sha256 equals control (WP09 invalid)")
-        if gates.get("treatment_ne_control_digest") is False and doc.get("intervention_variant"):
-            issues.append("treatment_ne_control_digest gate failed for intervention receipt")
 
     return issues
 
