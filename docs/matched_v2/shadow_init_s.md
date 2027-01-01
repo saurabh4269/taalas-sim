@@ -83,8 +83,10 @@ Six **T16** core cells (INIT-S, P8/P64 × seeds 7/13/29) rerun at acceptance SHA
 
 | Path | File |
 |---|---|
-| `results/matched_v2/core/init_s/P8/s{7,13,29}/T16/` | `p_storage_P8_init_s_s<seed>.json` |
-| `results/matched_v2/core/init_s/P64/s{7,13,29}/T16/` | `p_storage_P64_init_s_s<seed>.json` |
+| `results/matched_v2/core/init_s/P8/s{7,13,29}/T16/` | **only** `p_storage_P8_init_s_s<seed>.json` |
+| `results/matched_v2/core/init_s/P64/s{7,13,29}/T16/` | **only** `p_storage_P64_init_s_s<seed>.json` |
+
+Co-located EDA/support artifacts for acceptance reruns live under `…/wp02_accepted_support/T16/` (terminal receipt, manifests, logs). Shadow-published `p_storage_*_shadow*.json` belong in `…/shadow_publish/`, not under `…/T16/` (geometry validator warns on extras there).
 
 Each receipt: `schema_version=taalas-experiment-v2`, `storage_style=init_s`, `inputs.git_head=0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`, `route_completed=true`, `wire_overuse=0`, `resources.datapath_gate_ok=true`, `resources.routed_physical_bels` with `slice_lutx` / `slice_ffx` / `ramb36e1`.
 
