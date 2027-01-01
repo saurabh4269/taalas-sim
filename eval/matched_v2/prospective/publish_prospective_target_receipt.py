@@ -22,11 +22,8 @@ STYLE_MAP = {
 
 
 def find_receipt(attempt_root: Path, attempt_id: str) -> Path:
-    for cell_dir in attempt_root.iterdir():
-        if not cell_dir.is_dir():
-            continue
-        att = cell_dir / attempt_id
-        if not att.is_dir():
+    for att in sorted(attempt_root.rglob(attempt_id)):
+        if not att.is_dir() or att.name != attempt_id:
             continue
         pub = att / "receipt_publish"
         if not pub.is_dir():
