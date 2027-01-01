@@ -53,7 +53,7 @@ EOF
     cp "$ROOT/$README" "$WT/$README"
   fi
   git -C "$WT" add -f "$README" 2>/dev/null || true
-  git -C "$WT" diff --cached --quiet || git -C "$WT" commit -m "prospective v2: init receipt archive branch policy"
+  git -C "$WT" diff --cached --quiet || git -C "$WT" commit -m "prospective v2: init receipt archive branch policy [skip ci]"
 }
 
 push_cell() {
@@ -78,7 +78,7 @@ for p in all_paths_for_cell_key(key):
     echo "archive unchanged $key"
     return 0
   fi
-  git -C "$WT" commit -m "prospective v2 archive: ${key}"
+  git -C "$WT" commit -m "prospective v2 archive: ${key} [skip ci]"
 }
 
 ensure_worktree

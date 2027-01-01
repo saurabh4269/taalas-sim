@@ -14,6 +14,7 @@ VM-local `results/matched_v2/prospective_v2/runs/MI2_*` canonical receipts are *
 - **Never merge** this branch into `main` until **50/50** gated cells are archived and the cohort is ready for `score.py`.
 - **Blinding** means no one runs cohort-scoring metrics on incomplete routing; it does **not** mean artifacts exist on a single VM only.
 - `eval/matched_v2/prospective_v2/score.py` must **not** read this branch before 50/50 (scoring uses pinned receipts merged per the 50/50 procedure).
+- Archive worktree commits include a **skip-ci** tag (**ADR-147**); pushes to this branch do not run repo `ci` / `frozen-checkpoint` / `artifact` workflows.
 
 ## Commands
 

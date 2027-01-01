@@ -1,8 +1,13 @@
 name: ci
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, "cursor/**"]
+    branches-ignore: [cursor/prospective-v2-receipt-archive]
   pull_request:
 
 jobs:

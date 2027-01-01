@@ -20,6 +20,7 @@ fi
 
 bash "$ROOT/scripts/guard_prospective_v2_routing_branch_tree.sh"
 
+case "$MSG" in *"[skip ci]"*) ;; *) MSG="$MSG [skip ci]";; esac
 git commit -m "$MSG"
 
 attempt=0
