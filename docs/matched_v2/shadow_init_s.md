@@ -93,3 +93,9 @@ Each receipt: `schema_version=taalas-experiment-v2`, `storage_style=init_s`, `in
 Pre-push check (INIT-S only, all six PASS field validation):
 
 `PYTHONPATH=. python3 eval/matched_v2/prospective/validate_core_receipts.py --dry-run-finalize` → **canonical p_storage receipts under core: 6** (full **30/30** rows pending other families).
+
+---
+
+## `matched_v2_accepted` (WP02 `0a5d430…`, full INIT-S scope)
+
+Same **26-cell** scope as shadow campaigns (18 core + 7 WP08 replication + 1 WP09 intervention). Published under `matched_v2_accepted/` subtrees; live summary at `results/matched_v2/core/init_s/matched_v2_accepted/campaign_summary.json` (routed fmax, attempt counts, failure archive paths). WP09 uses `results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes` via generator `--scheduled-codes-file`.
