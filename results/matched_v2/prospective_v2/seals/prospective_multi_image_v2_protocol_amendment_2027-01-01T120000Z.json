@@ -18,7 +18,7 @@
   "summary": "Stage-2 four-shard routing: clarify first-wave EDA failures and bound-runner clean-tree hygiene.",
   "changes_disclosed": [
     {
-      "git_commit": "unverified_at_seal_time",
+      "git_commit": "27a8d4b7df2c865a4d3893ec239bd6f984bcc2d1",
       "paths": [
         "fpga/matched_v2/generator/emit_cell.py",
         "fpga/matched_v2/runner/run_matched_cell.sh",
