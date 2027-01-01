@@ -23,4 +23,12 @@ Full BRAM shadow matrix (**36** cells): WP06/07 core (18), WP08 replication P16 
 Results: `results/matched_v2/single_slot_shadow/bram/**`  
 Deltas: `results/matched_v2/single_slot_shadow/bram/delta_summary.json` vs `a270789` shadow and partial `1266d14` `fix_candidate_shadow` where present.
 
-**Carry-forward:** If accepted WP02 has byte-identical `matched_weight_unit.sv` to `5ac4cf6`, these receipts may carry into the formal matrix when closure matches.
+**Carry-forward:** `results/matched_v2/single_slot_shadow/bram/carryover_verdict.json` — **0/9** cells eligible (`emit_ooc` @ `5ac4cf6` ≠ acceptance `37436edc…`).
+
+## T16 core publish (agent E / PR #144)
+
+Canonical WP02 acceptance receipts (`0a5d430`) for **T16 × BRAM × P∈{8,64} × s∈{7,13,29}**:
+
+`results/matched_v2/core/bram/P{8,64}/s{7,13,29}/T16/p_storage_P<P>_bram_s<seed>.json`
+
+Pre-acceptance `*_shadow_*` artifacts moved to sibling `shadow_publish/` (not under `…/T16/`).
