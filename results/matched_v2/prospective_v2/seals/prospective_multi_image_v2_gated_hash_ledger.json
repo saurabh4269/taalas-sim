@@ -126,10 +126,10 @@
     {
       "cell_key": "MI2_B3Q/P8/s7/bram",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.json",
-      "receipt_sha256": "929cd63c8611c45f193b12c9cb8ed87833c22f4bf76a94d954c143b3716a4555",
+      "receipt_sha256": "a70b9333c9de528a0a89b34d0590e76e3a797e87789b80c9c21f3576d9c6b001",
       "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
-      "nextpnr_log_sha256": "f2f5a3662567216bde5cd84930eed197350f8e3d9ecda388e45dddcf8bd0bbf4",
-      "recorded_at_utc": "2027-01-01T16:16:54Z"
+      "nextpnr_log_sha256": "54daac7ebb53028bb84863a5447c8113c152ad6b2c950ad44bb8f6150d376a61",
+      "recorded_at_utc": "2027-01-01T17:23:14Z"
     },
     {
       "cell_key": "MI2_B3Q/P8/s7/dist",
@@ -162,6 +162,14 @@
       "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
       "nextpnr_log_sha256": "482d85449a5c4506b32540e59ac74cb116c00c66205065a6792413e4e0a66da2",
       "recorded_at_utc": "2027-01-01T12:16:22Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "1e110c54c0c29d63b487f23cebd6ada7b850ccad23c41687cf3e37affcbabb57",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "627277b136a473de0c3b900429a032766632919073202ff773cef946e4cf459d",
+      "recorded_at_utc": "2027-01-01T17:20:14Z"
     },
     {
       "cell_key": "MI2_DEG_Z/P64/s7/dist",
@@ -396,7 +404,7 @@
       "recorded_at_utc": "2027-01-01T16:42:32Z"
     }
   ],
-  "entry_count": 49,
+  "entry_count": 50,
   "corrections": [
     {
       "correction_id": "2027-01-01T12:30:00Z",
@@ -752,6 +760,17 @@
       "invalidates_correction_id": "2027-01-01T16:27:14Z",
       "cell_key": "MI2_DEG_Z/P8/s7/bram",
       "reason": "Duplicate publish-stage failure on same boundary cell; superseded by yosys_boundary gate receipt per amendment 2027-01-01T16:45:00Z."
+    },
+    {
+      "correction_id": "2027-01-01T17:25:00Z",
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "action": "adr_145_ledger_archive_reconcile",
+      "prior_ledger_receipt_sha256": "929cd63c8611c45f193b12c9cb8ed87833c22f4bf76a94d954c143b3716a4555",
+      "prior_note": "Ledger hash from S7 publish without archive push; byte-identical receipt not recovered.",
+      "canonical_receipt_sha256": "a70b9333c9de528a0a89b34d0590e76e3a797e87789b80c9c21f3576d9c6b001",
+      "canonical_nextpnr_log_sha256": "54daac7ebb53028bb84863a5447c8113c152ad6b2c950ad44bb8f6150d376a61",
+      "canonical_source": "coordinator_recovery_attempt prospective_multi_image_v2_MI2_B3Q_P8_bram_s7",
+      "disclosure": "results/matched_v2/prospective_v2/seals/b3q_p8_bram_archive_integrity_2027-01-01.json"
     }
   ]
 }

@@ -116,6 +116,14 @@ def run_cell(
             }
         )
     env.update(base_env)
+    for passthrough in (
+        "MATCHED_V2_DEGENERATE_BRAM_BOUNDARY",
+        "PROSPECTIVE_V2_PUBLISH",
+        "PROSPECTIVE_V2_ARCHIVE_PUSH",
+        "PROSPECTIVE_V2_LEDGER_COMMIT",
+    ):
+        if passthrough in os.environ:
+            env[passthrough] = os.environ[passthrough]
     coord_python = repo_root / ".venv" / "bin" / "python"
     if coord_python.is_file():
         # Do not .resolve(): a symlink into /usr/bin would drop the venv site-packages.

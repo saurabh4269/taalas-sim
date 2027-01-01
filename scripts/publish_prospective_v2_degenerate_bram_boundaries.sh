@@ -5,7 +5,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 export MATCHED_V2_DEGENERATE_BRAM_BOUNDARY=1
 export PROSPECTIVE_V2_ARCHIVE_PUSH=1
-export PROSPECTIVE_V2_LEDGER_COMMIT=0
+export PROSPECTIVE_V2_LEDGER_COMMIT=1
 for spec in "MI2_DEG_Z bram 8" "MI2_DEG_Z bram 64"; do
   read -r IMAGE FAMILY P <<<"$spec"
   echo "=== boundary ${IMAGE} P${P} bram ==="

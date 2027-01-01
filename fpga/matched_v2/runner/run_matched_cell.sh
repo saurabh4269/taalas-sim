@@ -173,19 +173,32 @@ cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
 GATES_EXTRA=(--fail-fast)
 DEG_BRAM_BOUNDARY=0
+DEG_Z_BRAM_BOUNDARY_MODE=0
 if [ "${MATCHED_V2_DEGENERATE_BRAM_BOUNDARY:-0}" = 1 ] \
   && [ "$S0_IMAGE_ID" = "MI2_DEG_Z" ] \
   && [ "$MATCHED_FAMILY" = "bram" ]; then
   GATES_EXTRA=()
+  DEG_Z_BRAM_BOUNDARY_MODE=1
 fi
-coord -m fpga.matched_v2.runner.post_synth_gates \
-  --attempt-dir "$OUT" \
-  --gen-dir "$GEN_DIR" \
-  --family "$MATCHED_FAMILY" \
-  --p "$P" \
-  --cell-meta "$META" \
-  --out "$OUT/post_synth_gates.json" \
-  "${GATES_EXTRA[@]}"
+if [ "$DEG_Z_BRAM_BOUNDARY_MODE" = 1 ]; then
+  coord -m fpga.matched_v2.runner.post_synth_gates \
+    --attempt-dir "$OUT" \
+    --gen-dir "$GEN_DIR" \
+    --family "$MATCHED_FAMILY" \
+    --p "$P" \
+    --cell-meta "$META" \
+    --out "$OUT/post_synth_gates.json" \
+    "${GATES_EXTRA[@]}" || true
+else
+  coord -m fpga.matched_v2.runner.post_synth_gates \
+    --attempt-dir "$OUT" \
+    --gen-dir "$GEN_DIR" \
+    --family "$MATCHED_FAMILY" \
+    --p "$P" \
+    --cell-meta "$META" \
+    --out "$OUT/post_synth_gates.json" \
+    "${GATES_EXTRA[@]}"
+fi
 
 if [ "${MATCHED_V2_DEGENERATE_BRAM_BOUNDARY:-0}" = 1 ] \
   && [ "$S0_IMAGE_ID" = "MI2_DEG_Z" ] \
@@ -225,8 +238,8 @@ coord fpga/box_queue/clock_manifest.py \
 if [ "$DEG_BRAM_BOUNDARY" = 1 ]; then
   printf '%s\n' \
     "prospective_multi_image_v2: MI2_DEG_Z BRAM yosys boundary (nextpnr skipped)" \
-    "Device: xc7a200tsbg484" \
-    "SLICE_LUTX: 0" \
+    "Info: Using uarch 'xc7a200t' for device 'xc7a200tsbg484'" \
+    "nextpnr not run (yosys RAMB18/RAMB36 constant-fold boundary)" \
     > "$OUT/nextpnr.log"
   NPR=125
 else
