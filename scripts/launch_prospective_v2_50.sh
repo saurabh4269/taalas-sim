@@ -101,10 +101,13 @@ run_one() {
     echo "$tag pid=$!" >>"$LOG_DIR/pids.txt"
     return 0
   fi
-  if run_cell >"$log" 2>&1; then
+  set +e
+  run_cell >"$log" 2>&1
+  local ec=$?
+  set -e
+  if [ "$ec" -eq 0 ]; then
     return 0
   fi
-  local ec=$?
   echo "cell failed $tag exit $ec" >&2
   tail -40 "$log" | head -20 >>"$log" || true
   PYTHONPATH="$ROOT" python3 -m eval.matched_v2.prospective_v2.record_routing_failure \

@@ -1,0 +1,38 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v2",
+  "cohort": "prospective_multi_image_v2",
+  "amendment_kind": "disclosure_only",
+  "amendment_id": "2027-01-01T16:10:00Z",
+  "created_at_utc": "2027-01-01T16:10:00Z",
+  "summary": "Invalidate ten spurious routing_attempt_failed ledger corrections (exit_code 0, empty/null log).",
+  "culprit": {
+    "process": "scripts/launch_prospective_v2_50.sh on coordinator VM",
+    "tmux_session": "prospective-v2-missing-s1",
+    "mode": "ONLY_MISSING=1 SHARD=1 SHARD_TOTAL=4",
+    "commit_author": "Cursor Agent <cursoragent@cursor.com>",
+    "not_involved": [
+      "scripts/wait_score_prospective_v2_at_50.sh",
+      "reconcile_gated_memory_archives.py",
+      "score_prospective_v2_cohort.sh"
+    ],
+    "root_causes": [
+      "Bash if run_cell; then ... fi left $? at 0 after failure",
+      "/usr/bin/time missing on cloud VM for first three SYN_BLK attempts",
+      "Log redirect failed when logs/ path unusable mid-run → log_path null"
+    ],
+    "remediation": "Stopped tmux launcher; fixed ec capture in launch_prospective_v2_50.sh; record_routing_failure refuses exit_code 0 and missing log file"
+  },
+  "invalidated_correction_ids": [
+    "2027-01-01T15:46:00Z",
+    "2027-01-01T15:46:01Z",
+    "2027-01-01T15:46:02Z",
+    "2027-01-01T15:48:30Z",
+    "2027-01-01T15:57:02Z",
+    "2027-01-01T15:57:04Z",
+    "2027-01-01T15:57:05Z",
+    "2027-01-01T15:57:07Z",
+    "2027-01-01T15:57:08Z",
+    "2027-01-01T15:57:10Z"
+  ],
+  "ledger_action": "append invalid_failure_record per id (append-only; originals retained)"
+}

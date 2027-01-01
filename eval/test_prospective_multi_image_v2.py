@@ -61,6 +61,35 @@ def test_frozen_score_py_matches_protocol_pin() -> None:
     assert proto["analysis_script_sha256"] == expected
 
 
+def test_record_routing_failure_refuses_exit_zero() -> None:
+    import subprocess
+
+    r = subprocess.run(
+        [
+            "python3",
+            "-m",
+            "eval.matched_v2.prospective_v2.record_routing_failure",
+            "--image-id",
+            "MI2_B0K",
+            "--family",
+            "bram",
+            "--p",
+            "8",
+            "--seed",
+            "7",
+            "--attempt-id",
+            "test",
+            "--exit-code",
+            "0",
+            "--log-path",
+            str(ROOT / "eval/test_prospective_multi_image_v2.py"),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+    )
+    assert r.returncode == 2
+
+
 def test_routing_shard_manifest_covers_missing_ledger_keys() -> None:
     from eval.matched_v2.prospective_v2.verify_routing_shard_manifest import missing_keys
     import json

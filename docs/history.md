@@ -1041,4 +1041,8 @@ Scorer **`score_geometry_reuse_corrected.py`**: `table_iii.caption` **`2/2 prima
 
 ## 2027-01-01 — Prospective v2 resume shards S5–S9 (25 missing cells)
 
-Prior routing shards finished idle at **25/50**. Owner launched **five** shards with disjoint cell lists (manifest **`routing_shard_manifest_2027-01-01T160000Z.json`**); `verify_routing_shard_manifest.py` confirms **25/25** coverage vs ledger gaps. Cloud coordinator policy: **no local routing**; ledger/archive integrity only; **`wait_score_prospective_v2_at_50.sh`** / **`score_prospective_v2_cohort.sh`** after **50/50**.
+Prior routing shards finished idle at **25/50**. Owner launched **five** shards with disjoint cell lists (manifest **`routing_shard_manifest_2027-01-01T160000Z.json`**); `verify_routing_shard_manifest.py` confirms **25/25** coverage vs ledger gaps. Cloud coordinator policy: **no local routing**; ledger/archive integrity only;
+
+## 2027-01-01 — Spurious routing_attempt_failed invalidated (**161000Z**)
+
+Coordinator **tmux `prospective-v2-missing-s1`** (`ONLY_MISSING` + `launch_prospective_v2_50.sh`) appended **10** bogus `routing_attempt_failed` rows (`exit_code` **0**, null/empty logs). Causes: bash **`if run_cell; then`** left **`$?==0`**, missing **`/usr/bin/time`** (first three SYN_BLK), log redirect failures. **`wait_score`** / reconcile **did not** call `record_routing_failure`. Launcher stopped; script + recorder hardened; **`invalid_failure_record`** appended for all ten ids. **`wait_score_prospective_v2_at_50.sh`** / **`score_prospective_v2_cohort.sh`** after **50/50**.

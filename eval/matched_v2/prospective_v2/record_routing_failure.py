@@ -32,17 +32,23 @@ def main() -> int:
     ap.add_argument("--summary", default="")
     args = ap.parse_args()
 
+    if args.exit_code == 0:
+        print("refuse: exit_code 0 is not a routing failure", file=sys.stderr)
+        return 2
+    log_rel = None
+    if args.log_path is None or not args.log_path.is_file():
+        print("refuse: log_path must exist and be a file", file=sys.stderr)
+        return 2
+
     style = FAMILY_TO_STYLE[args.family]
 
     key = cell_key(
         image_id=args.image_id, p=args.p, seed=args.seed, style=style
     )
-    log_rel = None
-    if args.log_path and args.log_path.is_file():
-        try:
-            log_rel = str(args.log_path.resolve().relative_to(ROOT))
-        except ValueError:
-            log_rel = str(args.log_path)
+    try:
+        log_rel = str(args.log_path.resolve().relative_to(ROOT))
+    except ValueError:
+        log_rel = str(args.log_path)
 
     correction = {
         "correction_id": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

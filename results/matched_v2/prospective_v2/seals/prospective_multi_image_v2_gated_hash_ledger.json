@@ -385,6 +385,76 @@
       "exit_code": 0,
       "summary": "",
       "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:48:30Z",
+      "cell_key": "MI2_B0K/P64/s7/logic_inferred",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:02Z",
+      "cell_key": "MI2_B3Q/P64/s7/dist",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:04Z",
+      "cell_key": "MI2_B3Q/P64/s7/init_p",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:05Z",
+      "cell_key": "MI2_B3Q/P64/s7/logic_inferred",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:07Z",
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:08Z",
+      "cell_key": "MI2_DEG_Z/P64/s7/bram",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:10Z",
+      "cell_key": "MI2_DEG_Z/P64/s7/init_s",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:46:00Z",
+      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z. (original routing_attempt_failed absent after rebase)"
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:46:01Z",
+      "cell_key": "MI2_SYN_BLK/P64/s7/dist",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z. (original routing_attempt_failed absent after rebase)"
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:46:02Z",
+      "cell_key": "MI2_SYN_BLK/P64/s7/logic_inferred",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z. (original routing_attempt_failed absent after rebase)"
     }
   ]
 }
