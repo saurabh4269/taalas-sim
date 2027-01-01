@@ -21,7 +21,12 @@ def iter_intervention_json(root: Path) -> list[Path]:
     base = root / "results/matched_v2/intervention_runs"
     if not base.is_dir():
         return []
-    return sorted(p for p in base.rglob("*.json") if p.is_file())
+    skip = "/invalid_wp09_original_rom/"
+    return sorted(
+        p
+        for p in base.rglob("*.json")
+        if p.is_file() and skip not in p.as_posix()
+    )
 
 
 def main() -> int:

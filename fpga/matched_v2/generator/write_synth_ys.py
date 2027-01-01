@@ -32,7 +32,13 @@ def _resolve_source(path: str, repo_root: Path) -> str:
     return str((repo_root / p).resolve())
 
 
-def write_synth_script(*, man: dict, out_ys: Path, repo_root: Path | None = None) -> Path:
+def write_synth_script(
+    *,
+    man: dict,
+    out_ys: Path,
+    repo_root: Path | None = None,
+    top_module: str | None = None,
+) -> Path:
     repo_root = (repo_root or ROOT).resolve()
     family = man["family"]
     style_map = {
@@ -54,7 +60,7 @@ def write_synth_script(*, man: dict, out_ys: Path, repo_root: Path | None = None
     read_files = "\n".join(
         f"{read_cmd} {define_flags} {inc_flags} {_resolve_source(p, repo_root)}" for p in files
     )
-    top = man["ooc_top_module"]
+    top = top_module or man["ooc_top_module"]
     out_dir = out_ys.parent
     netlist_json = out_dir / "netlist.json"
 
@@ -96,6 +102,11 @@ def main() -> int:
     ap.add_argument("--manifest", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--repo-root", type=Path, default=None)
+    ap.add_argument(
+        "--top-module",
+        default=None,
+        help="Override manifest ooc_top_module (e.g. matched_v2_*_dynready)",
+    )
     args = ap.parse_args()
     man = json.loads(args.manifest.read_text())
     root = args.repo_root
@@ -107,7 +118,12 @@ def main() -> int:
             check=False,
         )
         root = Path(proc.stdout.strip()) if proc.returncode == 0 else ROOT
-    write_synth_script(man=man, out_ys=args.out, repo_root=root)
+    write_synth_script(
+        man=man,
+        out_ys=args.out,
+        repo_root=root,
+        top_module=args.top_module,
+    )
     print(f"wrote {args.out}")
     return 0
 

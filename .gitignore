@@ -19,6 +19,8 @@ fpga/gen/weight_rom_lut.sv
 fpga/gen/p_storage/
 fpga/gen/obj/
 results/stage_receipts/
+results/matched_v2/synth/cells/
+results/matched_v2/synth/**/yosys.log
 
 # Machine-local openXC7 nix env
 env/openxc7.sh
@@ -31,3 +33,5 @@ receipts/**
 !receipts/.keep
 results/archive_manifest.json
 .eda-workspace/
+.matched_v2_gen/
+results/matched_v2/prospective/runs/_attempts/

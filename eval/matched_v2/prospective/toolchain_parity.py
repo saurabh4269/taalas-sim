@@ -227,8 +227,26 @@ def load_reference_toolchain_pins(
     if _CACHED_REFERENCE is not None and core_root is None:
         return dict(_CACHED_REFERENCE)
 
+    from eval.matched_v2.prospective.geometry_reuse_protocol import WIDTHS_P_CORRECTED
+    from eval.matched_v2.prospective.validate_core_receipts import canonical_publish_receipts
+
     root = core_root or REFERENCE_CORE_ROOT
-    paths = sorted(root.glob(f"**/{REFERENCE_IMAGE}/p_storage_*.json"))
+    paths = [
+        p
+        for p in canonical_publish_receipts(ROOT)
+        if p.is_relative_to(root)
+    ]
+    filtered: list[Path] = []
+    for path in paths:
+        try:
+            doc = json.loads(path.read_text())
+        except json.JSONDecodeError:
+            continue
+        p = doc.get("read_parallelism_p") or doc.get("p")
+        if p is None or int(p) not in WIDTHS_P_CORRECTED:
+            continue
+        filtered.append(path)
+    paths = sorted(filtered)
     if len(paths) != expected_count:
         raise SystemExit(
             f"expected {expected_count} T16 reference receipts under {root}, found {len(paths)}"

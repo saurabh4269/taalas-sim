@@ -15,7 +15,7 @@ coord() {
 CELL_ATTEMPT_DIR=${CELL_ATTEMPT_DIR:?CELL_ATTEMPT_DIR required}
 CELL_ATTEMPT_DIR=$(cd "$CELL_ATTEMPT_DIR" && pwd)
 SOURCE_GIT_SHA=${SOURCE_GIT_SHA:-}
-MATCHED_IMAGE=${MATCHED_IMAGE:?MATCHED_IMAGE required t16|pr16|b2q}
+MATCHED_IMAGE=${MATCHED_IMAGE:?MATCHED_IMAGE required t16|pr16}
 MATCHED_FAMILY=${MATCHED_FAMILY:?MATCHED_FAMILY required}
 P=${P:?P required}
 IMPLEMENTATION_SEED=${IMPLEMENTATION_SEED:-7}
@@ -51,19 +51,10 @@ run_timed() {
 
 if [ -n "${OPENXC7_ENV:-}" ] && [ -f "$OPENXC7_ENV" ]; then
   # shellcheck disable=SC1091
-  set -a
   source "$OPENXC7_ENV"
-  set +a
 elif [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
-  set -a
   source "$ROOT/env/openxc7.sh"
-  set +a
-elif [ -z "${CHIPDB:-}" ] && [ -f /home/ubuntu/taalas-ws/openxc7-cloud.sh ]; then
-  # shellcheck disable=SC1091
-  set -a
-  source /home/ubuntu/taalas-ws/openxc7-cloud.sh
-  set +a
 fi
 CHIPDB=${CHIPDB:-}
 XDC_TEMPLATE="$ROOT/fpga/constraints/p_storage_ooc.xdc"
@@ -86,49 +77,27 @@ if [ -n "$SOURCE_GIT_SHA" ]; then
   HEAD_ARG=(--source-commit "$SOURCE_GIT_SHA")
 fi
 
-if [ "$MATCHED_IMAGE" = "b2q" ]; then
-  rm -rf "$GEN_DIR"
-  mkdir -p "$GEN_DIR"
-  coord -c "
-from pathlib import Path
-from fpga.matched_v2.generator.emit_cell import emit_one_cell
-emit_one_cell(
-    image='b2q',
-    p=int('$P'),
-    family='$MATCHED_FAMILY',
-    out_dir=Path('$GEN_DIR'),
-    source_commit='$SOURCE_GIT_SHA',
-    repo_root=Path('$ROOT'),
-)
-"
-else
-  "$PYTHON" -m fpga.matched_v2.generator.generate \
-    --image "$MATCHED_IMAGE" \
-    --p "$P" \
-    --family "$MATCHED_FAMILY" \
-    --out-dir "$GEN_DIR" \
-    "${HEAD_ARG[@]}"
+GEN_EXTRA=()
+if [ -n "${MATCHED_SCHEDULED_CODES_FILE:-}" ]; then
+  GEN_EXTRA+=(--scheduled-codes-file "$MATCHED_SCHEDULED_CODES_FILE")
+fi
+if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
+  GEN_EXTRA+=(--intervention-variant "$MATCHED_INTERVENTION_VARIANT")
 fi
 
-if [ "$S0_IMAGE_ID" = "B2Q" ]; then
-  coord -c "
-from pathlib import Path
-import json, sys
-from eval.matched_v2.prospective.target_loaded_memory_gate import (
-    t16_part_digests_for,
-    validate_b2q_target_loaded_memory,
-)
-gen = Path('$GEN_DIR')
-meta = json.loads((gen / 'cell_meta.json').read_text())
-t16 = t16_part_digests_for(p=int('$P'), family='$MATCHED_FAMILY')
-issues = validate_b2q_target_loaded_memory(
-    gen_dir=gen, family='$MATCHED_FAMILY', p=int('$P'), cell_meta=meta, t16_reference_digests=t16,
-)
-if issues:
-    for i in issues:
-        print(i, file=sys.stderr)
-    sys.exit(5)
-"
+if [ "${MATCHED_SKIP_GENERATE:-0}" = 1 ] && [ -f "$GEN_DIR/synthesis_manifest.json" ] && [ -f "$GEN_DIR/cell_meta.json" ]; then
+  echo "MATCHED_SKIP_GENERATE=1: using prebuilt gen/" >&2
+else
+  (
+    cd "$COORDINATOR_ROOT"
+    PYTHONPATH="$COORDINATOR_ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m fpga.matched_v2.generator.generate \
+      --image "$MATCHED_IMAGE" \
+      --p "$P" \
+      --family "$MATCHED_FAMILY" \
+      --out-dir "$GEN_DIR" \
+      "${HEAD_ARG[@]}" \
+      "${GEN_EXTRA[@]+"${GEN_EXTRA[@]}"}"
+  )
 fi
 
 MANIFEST="$GEN_DIR/synthesis_manifest.json"
@@ -140,13 +109,6 @@ fi
 
 cp -f "$META" "$OUT/cell_meta.json"
 cp -f "$MANIFEST" "$OUT/wp02_synthesis_manifest.json"
-if [ "$MATCHED_FAMILY" = "bram" ] || [ "$MATCHED_FAMILY" = "lutram" ]; then
-  coord -c "
-from pathlib import Path
-from fpga.matched_v2.runner.source_closure import normalize_word_hex_svh
-normalize_word_hex_svh(gen_dir=Path('$GEN_DIR'), checkout_root=Path('$ROOT'), p=int('$P'))
-"
-fi
 if [ -n "$CANDIDATE_LABEL" ]; then
   printf '%s\n' "$CANDIDATE_LABEL" > "$OUT/candidate_label.txt"
 fi
@@ -162,35 +124,28 @@ assert_clean_tree(Path('$ROOT'))
 SYNTH_YS="$GEN_DIR/synth.ys"
 OOC_XDC="$GEN_DIR/ooc.xdc"
 
-coord -m fpga.matched_v2.generator.write_synth_ys \
-  --manifest "$MANIFEST" \
-  --out "$SYNTH_YS" \
-  --repo-root "$ROOT"
+# WP02 worktree generator (no --repo-root); manifest paths resolve under $ROOT.
+(
+  cd "$ROOT"
+  PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m fpga.matched_v2.generator.write_synth_ys \
+    --manifest "$MANIFEST" \
+    --out "$SYNTH_YS"
+)
 
 if ! command -v yosys >/dev/null 2>&1; then
   echo "yosys missing" >&2
   exit 127
 fi
 
-YOSYS_CWD="$ROOT"
-if storage_uses=$(
-  coord -c "
-from pathlib import Path
-from fpga.matched_v2.runner.source_closure import storage_readmemh_uses_gen_cwd_hex
-print('gen' if storage_readmemh_uses_gen_cwd_hex(Path('$ROOT')) else 'root')
-" 2>/dev/null
-); then
-  if [ "$storage_uses" = "gen" ] && { [ "$MATCHED_FAMILY" = "bram" ] || [ "$MATCHED_FAMILY" = "lutram" ]; }; then
-    YOSYS_CWD="$GEN_DIR"
-  fi
-fi
-
 set +e
 run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
-  sh -c 'cd "$1" && yosys -l "$2" -s "$3"' _ "$YOSYS_CWD" "$OUT/yosys.log" "$SYNTH_YS"
+  yosys -l "$OUT/yosys.log" -s "$SYNTH_YS"
 YRC=$?
 set -e
 NETLIST_JSON="$GEN_DIR/netlist.json"
+if [ ! -f "$NETLIST_JSON" ] && [ -f "$ROOT/netlist.json" ]; then
+  mv -f "$ROOT/netlist.json" "$NETLIST_JSON"
+fi
 
 if [ "$YRC" -ne 0 ]; then
   coord -m fpga.matched_v2.runner.publish_gate \
@@ -213,7 +168,9 @@ cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
 coord -m fpga.matched_v2.runner.post_synth_gates \
   --attempt-dir "$OUT" \
+  --gen-dir "$GEN_DIR" \
   --family "$MATCHED_FAMILY" \
+  --p "$P" \
   --cell-meta "$META" \
   --out "$OUT/post_synth_gates.json" \
   --fail-fast

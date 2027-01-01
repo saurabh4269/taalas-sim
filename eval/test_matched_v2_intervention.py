@@ -15,7 +15,7 @@ MANIFEST = ROOT / "results/matched_v2/intervention_definition/intervention_manif
 class InterventionReceiptValidationTests(unittest.TestCase):
     def test_init_s_rearranged_fails_when_word_hex_matches_control(self) -> None:
         from eval.matched_v2.intervention_validation import (
-            INIT_S_CONTROL_LOADED_MEMORY_SHA256,
+            CONTROL_WORD_HEX_SVH_SHA256,
             load_intervention_manifest,
             validate_intervention_receipt,
         )
@@ -29,7 +29,7 @@ class InterventionReceiptValidationTests(unittest.TestCase):
         issues = validate_intervention_receipt(doc, path=path, manifest=manifest)
         self.assertTrue(issues)
         joined = " ".join(issues)
-        self.assertIn(INIT_S_CONTROL_LOADED_MEMORY_SHA256[:12], joined)
+        self.assertIn(CONTROL_WORD_HEX_SVH_SHA256[:12], joined)
         self.assertIn("treatment_ne_control_digest", joined)
         self.assertIn("rearranged", joined.lower())
 
@@ -45,10 +45,7 @@ class InterventionReceiptValidationTests(unittest.TestCase):
         doc = {
             "inputs": {
                 "resolved_sources": {
-                    "gates": {
-                        "treatment_ne_control_digest": True,
-                        "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
-                    },
+                    "gates": {"treatment_ne_control_digest": True},
                     "files": [
                         {
                             "path": "weight_words_P8.hex",

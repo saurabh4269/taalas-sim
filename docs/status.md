@@ -6,11 +6,11 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (B2Q **30/30** gated + **30/30** device gate on **xc7a200tsbg484**; sealed scorer **`scored_cohort_complete`** — **H1** **23/23** exact, **H2** **6/6** content-sensitive; merge **#190** last five cells; amendment **`093000Z`** scorer pin; `results/matched_v2/prospective/score/geometry_reuse_corrected_v1_score.json`; P8 BRAM s7 exploratory excluded; no area/fmax).**
-**Last updated: 2027-01-01 (B2Q geometry-reuse shard **2** cloud agent: **5/5** shard-owned cells published with ADR-130 receipt + audit + `nextpnr.log` stamp; PR **`cursor/b2q-sweep-shard2`** into integration branch; coordinator parallel race on same five; no area/fmax).**
-**Last updated: 2027-01-01 (B2Q device gate **ADR-130** / amendment **`084500Z`**: chipdb sha + `nextpnr.log` device hard-fail on import/scorer/publish; **200T** gated **14/30** `gate_ok`, **6/14** full device attestation; S0 shard-0 sweep running; no area/fmax).**
-**Last updated: 2027-01-01 (disclosure amendment **`073000Z`** documents parallel **xc7a100t** B2Q **30** receipts **PR #184** before **200T** scoring; **H1** LUTX relevance noted; **200T** sweep sole scored test).**
-**Last updated: 2027-01-01 (pre-`e77452eb` B2Q sweep **quarantined**; gate-before-publish + `b2q_loaded_memory_audit.json`; scorer SHA **`b7bcbbe…`** via amendment `00e93e08…`; **30**-cell sweep + P8 BRAM s7 proof **relaunched** `PARALLEL_JOBS=4` — cohort claims only at **30/30** gated).**
+**Last updated: 2027-01-01** — Merged **`origin/main`** into **`cursor/geometry-reuse-v1-d574`** (**ADR-137**); WP02/WP03 runner from **`main`**; B2Q prospective tree + sealed scorer retained.
+**Last updated: 2027-01-01 (B2Q **30/30** gated + device gate on **xc7a200tsbg484**; sealed scorer **`scored_cohort_complete`** — **H1** **23/23** exact, **H2** **6/6** content-sensitive; amendment **`093000Z`**; `results/matched_v2/prospective/score/geometry_reuse_corrected_v1_score.json`; no area/fmax).**
+**Last updated: 2027-01-01** — PR **#146**: merged **`origin/main`** **`fd9239f`** (**#170** LOGIC); WP02/**#147**, WP04/**#145** from **`main`** (**ADR-136**).
+**Last updated: 2027-01-01 (PR **#179**: hex under `.matched_v2_gen/`; T16 P8 `init_s` fmax **`routed_fmax_mhz` only** — **142.78** MHz; **L-186**).**
+**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`**; **40/40** sim matrix.
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**

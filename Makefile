@@ -145,6 +145,7 @@ test:
 	$(PYTHON) fpga/test_protocol_v2_uart.py
 	$(PYTHON) eval/test_proj_op.py
 	$(PYTHON) eval/test_proj_op_sim.py
+	PYTHONPATH=. $(PYTHON) fpga/matched_v2/generator/test_emit_ooc_tagw.py
 
 compile:
 	$(PYTHON) compile/compile_tiny.py

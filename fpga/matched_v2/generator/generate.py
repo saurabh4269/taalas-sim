@@ -43,7 +43,7 @@ def _git_head() -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="matched_v2 cell generator (WP02)")
-    ap.add_argument("--image", default="t16", help="t16, pr16, or b2q")
+    ap.add_argument("--image", default="t16", help="t16 or pr16")
     ap.add_argument("--p", type=int, required=True, choices=[8, 16, 32, 64])
     ap.add_argument("--family", required=True, choices=list(ALL_FAMILIES))
     ap.add_argument(
