@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — WP09 intervention memory validator (agent E)
+
+Added `intervention_validation.py` / `validate_intervention_receipts.py` for WP04 loaded-memory vs control on `rearranged_synthetic` receipts (INIT-S WP09 `word_hex.svh` / gate contradiction). Vendored `intervention_manifest.json`. **Simulated:** `eval/test_matched_v2_intervention.py`.
+
 ## 2027-01-01 — WP10 bound LUTRAM 6/6 recorded (agent E)
 
 **PR #167** branch `cursor/fccm-matched-v2-shadow-lutram-single-slot-c183` @ **`490aefcb`**: six `p_storage_*dist*` under `results/matched_v2/core/lutram/…/T16/`. `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each; LUTX **1363**/**5937**, FFX **1225**/**8051** (receipt-sourced, not agent summary); **128**×`RAM256X1S`, RAMB **0**; P64 s13/s29 have **no** provisional flat. Tracker **24/30**; **BRAM** only left; **seal still held**. Documented review of runner `assert_clean_tree` staging allowlist in progress JSON.
