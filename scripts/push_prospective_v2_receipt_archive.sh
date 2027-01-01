@@ -49,8 +49,11 @@ Append-only gated artifacts per cell. Not merged to `main` until 50/50.
 `score.py` must not read this branch before the cohort is complete.
 EOF
   fi
-  git -C "$WT" add "$README"
-  git -C "$WT" commit -m "prospective v2: init receipt archive branch policy"
+  if [ -f "$ROOT/$README" ]; then
+    cp "$ROOT/$README" "$WT/$README"
+  fi
+  git -C "$WT" add -f "$README" 2>/dev/null || true
+  git -C "$WT" diff --cached --quiet || git -C "$WT" commit -m "prospective v2: init receipt archive branch policy"
 }
 
 push_cell() {

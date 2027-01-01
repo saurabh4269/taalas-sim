@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2027-01-01 (Prospective **multi-image v2** **#191**: stage-2 **4-shard** routing — **10/50** gated receipts; **ADR-144** ledger correction **`MI2_B0K/P64/s7/bram`** + canonical rule + republish gate; disclosure **`2027-01-01T12:30:00Z`**; **ADR-143** shards; **ADR-142** hash ledger; **50/50** bulk commit + pinned `score.py`; seals **`796ca554`**; blinded; [prospective_multi_image_v2.md](matched_v2/prospective_multi_image_v2.md)).**
+**Last updated: 2027-01-01 (Prospective **multi-image v2** **#191**: **11/50** gated + **ADR-145** archive branch `cursor/prospective-v2-receipt-archive` (per-cell push); **ADR-144** bram ledger fix; **4-shard** routing; hash ledger **ADR-142**; disclosure **`2027-01-01T13:00:00Z`**; seals **`796ca554`**; [prospective_multi_image_v2.md](matched_v2/prospective_multi_image_v2.md)).**
 
 > **Plan pointer (2026-12-13):** Venue retargeted to **FCCM 2027 long paper** (abstract 10 Jan 2027 AoE, paper 17 Jan 2027 AoE, verified on fccm.org). Plan: [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (GPT-6.3 Astra; projected schedule, gates G0-G12, fallback Tracks A-D, cloud briefs in section 12). Proposed S0 execution amendment: [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md); daily dashboard: [fccm-dashboard.md](fccm-dashboard.md). Supersedes the FPL timeline in [../plans/publication-plan-2026-12-12.md](../plans/publication-plan-2026-12-12.md) for scheduling only; S0 thresholds unchanged until G0. Planning only; no EDA run.
 

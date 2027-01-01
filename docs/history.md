@@ -1011,6 +1011,10 @@ VM-only routing artifacts mitigated: each successful publish appends receipt + `
 
 **Root cause (not CHIPDB / not “cold start”):** `runner_stderr.log` on failed cells (e.g. `MI2_B3Q_OP_bram_P8__seed7`, `MI2_B0K_OP_logic_P64__seed7`) — `run checkout dirty (1 paths); refusing synthesis: weight_words.hex`. `assert_clean_tree` ran before Yosys; hence **no `nextpnr.log`** and misleading `nextpnr exit 1`. Disclosure amendment **`2027-01-01T12:00:00Z`**. Routing relaunch: **`SHARD=1..4` / `SHARD_TOTAL=4`**, partition by sorted `cell_key` (shard 1: `MI2_B0K/P64/s7/bram` … `MI2_B3Q/P64/s7/init_p`, **13** cells).
 
+## 2027-01-01 — Prospective v2 receipt archive branch (**ADR-145**)
+
+Coordinator VM lost all `runs/MI2_*` canonical files when an agent **`git add -A`** (646 paths, incl. receipts) then **`git reset --hard 4045246d`** — briefly-tracked trees are removed from the worktree (**L-199**). Policy: after each gated publish, **`scripts/push_prospective_v2_receipt_archive.sh`** pushes receipt + log + memory audit + `memory_archives/` to append-only **`cursor/prospective-v2-receipt-archive`**; routing branch keeps hash ledger only; **`guard_prospective_v2_routing_branch_tree.sh`** blocks accidental receipt commits. Disclosure **`2027-01-01T13:00:00Z`**.
+
 ## 2027-01-01 — Prospective v2 bram P64 ledger correction + republish gate (**ADR-144**)
 
 `MI2_B0K/P64/s7/bram`: ledger row at git **`35747372`** (2027-01-01T11:43:58Z) recorded receipt **`9811029d…`** before the qualified run finished (**11:45:16Z**); those bytes are not on disk. Canonical rule: first post-**`aba561f1`** qualified, toolchain-stamped publish → **`f80e9473…`** (log **`42b1fbd9…`**). Bound `receipt_publish` **`9c504083…`** archived under `superseded_gated_receipts/`. Append-only `corrections[]`; full ledger audit **9/9** other rows OK vs disk. Launcher + `publish_target_receipt.py` refuse republish when ledger sha256 ≠ canonical path. Disclosure **`2027-01-01T12:30:00Z`**.
