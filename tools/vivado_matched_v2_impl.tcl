@@ -62,29 +62,15 @@ opt_design
 place_design -directive $place_directive
 route_design
 catch {phys_opt_design}
+set routed_dcp [file join $run_root post_route_routed.dcp]
+catch {write_checkpoint -force $routed_dcp}
 vivado_write_reports $report_dir
 
 if {[info exists env(MATCHED_V2_STALL_TIMING)] && $env(MATCHED_V2_STALL_TIMING) eq "1"} {
-  set stall_rpt [file join $report_dir stall_rsp_ready_to_req_ready.rpt]
-  set units [get_cells -hierarchical -quiet -filter {NAME =~ *u_unit*}]
-  if {[llength $units] > 0} {
-    set u [lindex $units 0]
-    set rfrom [get_pins -quiet ${u}/rsp_ready]
-    if {[llength $rfrom] == 0} {
-      set rfrom [get_pins -quiet -of_objects $u -filter {REF_PIN_NAME =~ *rsp_ready*}]
-    }
-    set rto [get_pins -quiet ${u}/req_ready]
-    if {[llength $rto] == 0} {
-      set rto [get_pins -quiet -of_objects $u -filter {REF_PIN_NAME =~ *req_ready*}]
-    }
-    if {[llength $rfrom] > 0 && [llength $rto] > 0} {
-      catch {report_timing -from $rfrom -to $rto -max_paths 12 -sort_by slack -delay_type max -file $stall_rpt -nworst 12}
-      if {![file exists $stall_rpt] || [file size $stall_rpt] < 400} {
-        catch {
-          report_timing -through $rfrom -to $rto -max_paths 12 -sort_by slack -delay_type max -file $stall_rpt -nworst 12
-        }
-      }
-    }
+  set stall_tcl [file join $repo fpga vivado matched_v2_stall_backpressure.tcl]
+  if {[file exists $stall_tcl]} {
+    source $stall_tcl
+    matched_v2_write_stall_backpressure_reports $report_dir
   }
 }
 

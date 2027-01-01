@@ -106,6 +106,97 @@ def parse_timing_fmax_mhz(path: Path, *, default_period_ns: float = 10.0) -> dic
     }
 
 
+def _parse_timing_path_blocks(text: str) -> list[dict[str, Any]]:
+    """Parse Vivado report_timing path sections (slack, delay, logic levels)."""
+    blocks = re.split(r"(?=^\d+\s*\|)", text, flags=re.MULTILINE)
+    paths: list[dict[str, Any]] = []
+    for blk in blocks:
+        if "Data Path Delay" not in blk and "Slack" not in blk:
+            continue
+        entry: dict[str, Any] = {}
+        m = re.search(r"Slack\s*\((MET|VIOLATED)\)\s*:\s*(-?[\d.]+)\s*ns", blk)
+        if m:
+            entry["slack_ns"] = float(m.group(2))
+            entry["timing_met"] = m.group(1) == "MET"
+        m = re.search(r"Data Path Delay:\s*([\d.]+)\s*ns", blk)
+        if m:
+            entry["data_path_delay_ns"] = float(m.group(1))
+        m = re.search(r"Logic Levels:\s*(\d+)", blk)
+        if m:
+            entry["logic_levels"] = int(m.group(1))
+        m = re.search(r"Source:\s+(\S+)", blk)
+        if m:
+            entry["source"] = m.group(1)
+        m = re.search(r"Destination:\s+(\S+)", blk)
+        if m:
+            entry["destination"] = m.group(1)
+        if entry:
+            paths.append(entry)
+    return paths
+
+
+def parse_stall_backpressure_reports(report_dir: Path) -> dict[str, Any]:
+    """Parse stall_bp_* reports from matched_v2_write_stall_backpressure_reports."""
+    through_p = report_dir / "stall_bp_through_req_ready.rpt"
+    rsp_through_p = report_dir / "stall_bp_through_rsp_and_req.rpt"
+    wns_p = report_dir / "stall_bp_wns_path.rpt"
+    evidence_p = report_dir / "stall_bp_netlist_evidence.rpt"
+    endpoints_p = report_dir / "stall_bp_from_launch_endpoints.rpt"
+    if not through_p.is_file() and not evidence_p.is_file():
+        return {"present": False}
+    through_text = through_p.read_text(errors="replace") if through_p.is_file() else ""
+    rsp_through_text = rsp_through_p.read_text(errors="replace") if rsp_through_p.is_file() else ""
+    wns_text = wns_p.read_text(errors="replace") if wns_p.is_file() else ""
+    evidence = evidence_p.read_text(errors="replace") if evidence_p.is_file() else ""
+    through_paths = _parse_timing_path_blocks(through_text)
+    rsp_through_paths = _parse_timing_path_blocks(rsp_through_text)
+    primary_report = "stall_bp_through_req_ready.rpt"
+    if rsp_through_paths:
+        through_paths = rsp_through_paths
+        primary_report = "stall_bp_through_rsp_and_req.rpt"
+    elif through_paths:
+        primary_report = "stall_bp_through_req_ready.rpt"
+    wns_paths = _parse_timing_path_blocks(wns_text)
+    wns_slack = wns_paths[0].get("slack_ns") if wns_paths else None
+    wns_dest = wns_paths[0].get("destination") if wns_paths else None
+    best = max(through_paths, key=lambda p: p.get("slack_ns", -1e9), default=None)
+    is_wns = bool(
+        best
+        and wns_dest
+        and best.get("destination")
+        and (
+            best.get("destination") == wns_dest
+            or best.get("destination").split("/")[-1] == wns_dest.split("/")[-1]
+        )
+    )
+    stim_ff = "rsp_ready_reg" in evidence
+    comb_rsp = "primitive=LUT" in evidence or "primitive=BD" in evidence or not stim_ff
+    out: dict[str, Any] = {
+        "present": True,
+        "probe": "launch_through_req_ready_to_handshake_regs",
+        "primary_timing_report": primary_report,
+        "rsp_and_req_through_paths": rsp_through_paths[:3] if rsp_through_paths else [],
+        "paths_through_req_ready": len(through_paths),
+        "best_through_path": best,
+        "wns_slack_ns": wns_slack,
+        "through_path_is_wns": is_wns if through_paths else None,
+        "netlist_evidence_excerpt": evidence[:2000] if evidence else None,
+        "vivado_result": "no_timing_paths_found"
+        if "No timing paths found" in through_text and not through_paths
+        else ("paths_reported" if through_paths else "inconclusive"),
+        "launch_style": "rsp_ready_reg_ff" if stim_ff else "comb_glue_rsp_ready",
+        "label": "vivado_timed",
+    }
+    if endpoints_p.is_file():
+        ep_paths = _parse_timing_path_blocks(endpoints_p.read_text(errors="replace"))
+        out["endpoints_from_launch_best_slack_ns"] = (
+            max((p.get("slack_ns", -1e9) for p in ep_paths), default=None)
+            if ep_paths
+            else None
+        )
+    return out
+
+
 def parse_stall_rsp_ready_to_req_ready(path: Path) -> dict[str, Any]:
     """Parse report_timing rsp_ready -> req_ready (combinational backpressure) on u_unit."""
     if not path.is_file():

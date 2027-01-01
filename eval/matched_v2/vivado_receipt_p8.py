@@ -55,8 +55,12 @@ def main() -> None:
 
                 u = parse_utilization(util)
                 t = parse_timing_fmax_mhz(timing)
-                stall_p = run_dir / "reports" / "stall_rsp_ready_to_req_ready.rpt"
-                stall = parse_stall_rsp_ready_to_req_ready(stall_p)
+                from fpga.vivado.parse_reports import parse_stall_backpressure_reports
+
+                stall = parse_stall_backpressure_reports(run_dir / "reports")
+                if not stall.get("present"):
+                    stall_p = run_dir / "reports" / "stall_rsp_ready_to_req_ready.rpt"
+                    stall = parse_stall_rsp_ready_to_req_ready(stall_p)
                 vivado = {
                     "run_dir": str(run_dir.relative_to(ROOT)),
                     "slice_lutx": u.slice_luts,
@@ -71,6 +75,7 @@ def main() -> None:
                     "label": "measured_eda",
                     "measurement_kind": "vivado_postroute_sta",
                     "stall_rsp_ready_to_req_ready": stall if stall.get("present") else None,
+                    "stall_backpressure": stall if stall.get("present") else None,
                 }
             else:
                 failures.append({"cell": cell_dir.name, "kind": "incomplete_reports"})

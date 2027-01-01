@@ -14,7 +14,7 @@ RUN_LOG=${MATCHED_V2_ACCEPT_LOG:-logs/vivado_matched_v2_accepted_p8}
 RECEIPT_TIED=${RECEIPT_TIED:-results/matched_v2/vivado/accepted_p8_tied_vivado.json}
 RECEIPT_DYN=${RECEIPT_DYN:-results/matched_v2/vivado/accepted_p8_dynamic_vivado.json}
 
-if [ ! -d "$WORKTREE/.git" ]; then
+if [ ! -e "$WORKTREE/.git" ]; then
   git worktree add -f "$WORKTREE" "$ACCEPT_SHA"
 fi
 
@@ -98,5 +98,8 @@ run_variant() {
   echo "Wrote $receipt"
 }
 
-run_variant "$GEN_TIED" accept_p8_tied 0 "$RECEIPT_TIED"
 run_variant "$GEN_DYN" accept_p8_dyn 1 "$RECEIPT_DYN"
+python3 eval/matched_v2/stall_backpressure_per_family.py \
+  --receipt "$RECEIPT_DYN" \
+  --out results/matched_v2/vivado/accepted_p8_dynamic_stall_per_family.json
+run_variant "$GEN_TIED" accept_p8_tied 0 "$RECEIPT_TIED"
