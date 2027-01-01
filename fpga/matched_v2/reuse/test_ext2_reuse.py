@@ -184,6 +184,19 @@ class Ext2ReuseTests(unittest.TestCase):
                     else:
                         self.assertTrue(sb.get("ok"), sb)
 
+    def test_legacy_vs_template_committed_lutram_ok(self) -> None:
+        path = ROOT / "results/matched_v2/reuse/committed/legacy_vs_template_update.json"
+        if not path.is_file():
+            self.skipTest("legacy_vs_template receipt not in checkout")
+        doc = json.loads(path.read_text())
+        self.assertEqual(doc.get("schema"), "matched_v2_legacy_vs_template_v1")
+        for row in doc.get("rows", []):
+            if row.get("status") != "ok":
+                continue
+            self.assertTrue(row.get("equivalent_verified_outputs"))
+            self.assertTrue(row["legacy_update"].get("physical_ok"))
+            self.assertTrue(row["template_update"].get("coefficient_map_matches_legacy"))
+
 
 if __name__ == "__main__":
     unittest.main()

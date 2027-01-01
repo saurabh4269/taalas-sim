@@ -7,6 +7,7 @@
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
 **Last updated: 2027-01-01 (INIT-P verified independent FASM P8+P64: pin-perm **512/512**; B2Q **0/16384** decode; bound WP02 P64 parent routed `qualified` @ `0a5d430` — ADR-132, [init_p_update_boundary.md](matched_v2/init_p_update_boundary.md)).**
+**Last updated: 2027-01-01 (Legacy vs template LUTRAM B2Q P8/P64: coefficient maps match EXT2 donor-FASM patch; template faster — `legacy_vs_template_update.json`).**
 **Last updated: 2027-01-01 (Independent verified update: **LUTRAM** + **INIT-P** B2Q P8 **0/16384** trit decode after **512** FASM writes — `verified_independent_update.json`).**
 **Last updated: 2026-01-01 (opaque P8 s7: **digest_compare** — opaque vs **0a5d430** bound T16 routes **not** byte-identical; **root_cause_bound_wp02_0a5d430_P8_s7.json**; INIT-P Verilator smoke **PASS** after `layout.op_stream` emit + `advance`-gated read (PR **#183** follow-up); off-merge).**
 **Last updated: 2026-01-01 (EXT2 root-cause B2Q P8 s7: Yosys/ABC recluster not seed noise; BEL Jaccard **0.07–0.19**; `root_cause_B2Q_P8_s7.json`; PR **#182**).**
