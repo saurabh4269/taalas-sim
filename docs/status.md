@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (WP02 hex emit restored `@0` + `store_word_bits`; B2Q audit loaded-memory gate enforced; protocol **amendment** `f2b375c4…` (scorer SHA `e94baca8…`); 30-cell bound sweep **running** — **do not** claim cohort until amended scorer + gate on all cells; proof P8 BRAM s7 H1 match **pre-amendment** receipt).**
+**Last updated: 2027-01-01 (pre-`e77452eb` B2Q sweep **quarantined**; gate-before-publish + `b2q_loaded_memory_audit.json`; scorer SHA **`b7bcbbe…`** via amendment `00e93e08…`; **30**-cell sweep + P8 BRAM s7 proof **relaunched** `PARALLEL_JOBS=4` — cohort claims only at **30/30** gated).**
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**

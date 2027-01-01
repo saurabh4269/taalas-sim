@@ -8,8 +8,8 @@
   "supersedes_field": "analysis_script_sha256",
   "prior_value": "23a661236b35f40628e31c5df7490268ecc1e7856e80dc09b1aab3e923f7ba00",
   "analysis_script": "eval/matched_v2/prospective/score_geometry_reuse_corrected.py",
-  "analysis_script_sha256": "e94baca8c9b660c477ecb1d8f0aedc34ac85e4d5572153371df592c90df21bce",
-  "reason": "Codex prospective audit (2027-01-01): the sealed protocol pinned a stub analysis script that never read target receipts or compared packed metrics to frozen predictions. Replaced with bound-receipt validation and H1/H2 scoring against geometry_reuse_corrected_v1_predictions.json.",
+  "analysis_script_sha256": "b7bcbbeef1ace62fc42166038cd16b441daf484bc4c293186cbc87681f44f30d",
+  "reason": "Codex prospective audit (2027-01-01): the sealed protocol pinned a stub analysis script that never read target receipts or compared packed metrics to frozen predictions. Replaced with bound-receipt validation, loaded-memory gate sidecars, deduped scoring, and H1/H2 cohort scoring only when 30/30 gated cells exist.",
   "loaded_memory_gate": {
     "script": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
     "note": "WP02-format on-disk hex bytes (@0 address marker + store_word_bits padding) must match independent audit digests before target receipts are eligible."

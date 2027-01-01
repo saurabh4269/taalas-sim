@@ -8,6 +8,13 @@ PROTO = ROOT / "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1
 
 
 class MatchedV2ProspectiveTests(unittest.TestCase):
+    def test_protocol_amendment_matches_scorer(self) -> None:
+        from eval.matched_v2.prospective.verify_protocol_amendment import (
+            verify_protocol_amendment,
+        )
+
+        self.assertEqual(verify_protocol_amendment(), [])
+
     def test_corrected_protocol_has_no_predictions(self) -> None:
         import tempfile
 

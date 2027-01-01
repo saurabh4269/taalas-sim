@@ -91,6 +91,13 @@ jobs:
           .venv/bin/python model/val_windows.py
           .venv/bin/python fpga/gen_test_vectors.py || true
           .venv/bin/python model/test_logit_agreement.py
+      - name: WP10 geometry-reuse corrected gates
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          .venv/bin/python eval/matched_v2/prospective/verify_protocol_amendment.py
+          .venv/bin/python -m unittest eval.test_matched_v2_target_gate eval.test_matched_v2_prospective -v
+
       - name: Storage model and paper lint
         run: |
           .venv/bin/pip install matplotlib

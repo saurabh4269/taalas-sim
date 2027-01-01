@@ -36,8 +36,12 @@ if [ ! -f "$PRED" ]; then
   exit 2
 fi
 
-export PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:$PYTHONPATH}"
-python3 -m fpga.matched_v2.runner.cli run-single \
+PYTHON="${PYTHON:-$REPO_ROOT/.venv/bin/python}"
+if [ ! -x "$PYTHON" ]; then
+  PYTHON=python3
+fi
+export PYTHON PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:$PYTHONPATH}"
+"$PYTHON" -m fpga.matched_v2.runner.cli run-single \
   --source-sha "$WP02" \
   --image B2Q \
   --family "$FAMILY" \
@@ -46,7 +50,7 @@ python3 -m fpga.matched_v2.runner.cli run-single \
   --attempt-id "$ATTEMPT_ID" \
   --out-root "$OUT_ROOT"
 
-PYTHONPATH=. python3 eval/matched_v2/prospective/publish_prospective_target_receipt.py \
+PYTHONPATH=. "$PYTHON" eval/matched_v2/prospective/publish_prospective_target_receipt.py \
   --attempt-root "$OUT_ROOT" \
   --attempt-id "$ATTEMPT_ID" \
   --image B2Q \

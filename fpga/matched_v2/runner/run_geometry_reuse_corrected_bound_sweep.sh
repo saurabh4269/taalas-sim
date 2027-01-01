@@ -15,6 +15,25 @@ export PARALLEL_JOBS
 
 run_one() {
   local fam=$1 p=$2 seed=$3
+  local style
+  case "$fam" in
+    lutram) style=dist ;;
+    logic) style=logic_inferred ;;
+    *) style="$fam" ;;
+  esac
+  local dest="$REPO_ROOT/results/matched_v2/prospective/runs/B2Q/P${p}/s${seed}/B2Q"
+  local canon="p_storage_P${p}_${style}_s${seed}_geometry_reuse_corrected_v1.json"
+  if [ -f "$dest/$canon" ] && [ -f "$dest/b2q_loaded_memory_audit.json" ]; then
+    if "$REPO_ROOT/.venv/bin/python" -c "
+import json,sys
+p='$dest/b2q_loaded_memory_audit.json'
+d=json.load(open(p))
+sys.exit(0 if d.get('gate_ok') else 1)
+" 2>/dev/null; then
+      echo "skip gated $fam P$p s$seed"
+      return 0
+    fi
+  fi
   FAMILY="$fam" P="$p" SEED="$seed" ATTEMPT_ID="geometry_reuse_corrected_v1_P${p}_${fam}_s${seed}" \
     bash "$REPO_ROOT/fpga/matched_v2/runner/run_prospective_b2q_cell.sh"
 }

@@ -9,7 +9,16 @@ import shutil
 import sys
 from pathlib import Path
 
+from eval.matched_v2.prospective.b2q_loaded_memory_audit import (
+    build_audit_record,
+    resolve_attempt_gen_dir,
+    write_audit_sidecar,
+)
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
+from eval.matched_v2.prospective.target_loaded_memory_gate import (
+    t16_part_digests_for,
+    validate_b2q_target_loaded_memory,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 STYLE_MAP = {
@@ -45,13 +54,45 @@ def main() -> int:
     ap.add_argument("--runs-root", type=Path, default=ROOT / "results/matched_v2/prospective/runs")
     args = ap.parse_args()
 
-    src = find_receipt(args.attempt_root.resolve(), args.attempt_id)
+    attempt_root = args.attempt_root.resolve()
+    src = find_receipt(attempt_root, args.attempt_id)
     doc = json.loads(src.read_text())
     issues = validate_bound_core_receipt(doc)
     if issues:
         for i in issues:
             print(i, file=sys.stderr)
         return 4
+
+    gen_dir = resolve_attempt_gen_dir(
+        attempt_root=attempt_root,
+        image=args.image,
+        family=args.family,
+        p=args.p,
+        seed=args.seed,
+        attempt_id=args.attempt_id,
+    )
+    meta_path = gen_dir / "cell_meta.json"
+    if not meta_path.is_file():
+        print(f"missing gen cell_meta {meta_path}", file=sys.stderr)
+        return 5
+    cell_meta = json.loads(meta_path.read_text())
+    t16 = t16_part_digests_for(p=args.p, family=args.family)
+    gate_issues = validate_b2q_target_loaded_memory(
+        gen_dir=gen_dir,
+        family=args.family,
+        p=args.p,
+        cell_meta=cell_meta,
+        t16_reference_digests=t16,
+    )
+    if gate_issues:
+        for i in gate_issues:
+            print(i, file=sys.stderr)
+        return 5
+    audit_record = build_audit_record(
+        gen_dir=gen_dir, family=args.family, p=args.p, cell_meta=cell_meta
+    )
+    audit_record["attempt_id"] = args.attempt_id
+    audit_record["git_head_at_publish"] = doc.get("inputs", {}).get("git_head")
 
     style = STYLE_MAP[args.family]
     rel_dir = (
@@ -69,6 +110,7 @@ def main() -> int:
             f"_s{args.seed}_geometry_reuse_corrected_v1.json",
         )
     shutil.copy2(src, dest)
+    write_audit_sidecar(dest, audit_record)
     print(str(dest.relative_to(ROOT)))
     return 0
 

@@ -24,10 +24,20 @@ from eval.matched_v2.prospective.geometry_reuse_protocol import (
     canonical_json,
     sha256_bytes,
 )
+from eval.matched_v2.prospective.b2q_loaded_memory_audit import (
+    collect_published_audit_report,
+    load_audit_sidecar,
+)
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
+from eval.matched_v2.prospective.verify_protocol_amendment import verify_protocol_amendment
 
 SCORE_DIR = ROOT / "results/matched_v2/prospective/score"
 RUNS_ROOT = ROOT / "results/matched_v2/prospective/runs"
+EXCLUDED_PATH_MARKERS = (
+    "/_invalid_",
+    "/_attempts/",
+    "/disclosed_pre_amendment/",
+)
 NON_LOGIC_STYLES = frozenset({"bram", "dist", "init_p", "init_s"})
 LOGIC_STYLE = "logic_inferred"
 
@@ -67,17 +77,53 @@ def assert_predictions_ordering(protocol: dict[str, Any], predictions: dict[str,
         raise SystemExit("predictions seal must assert created_before_target_eda")
 
 
+def _path_excluded(path: Path) -> bool:
+    s = str(path).replace("\\", "/")
+    if "b2q_proof" in path.name:
+        return True
+    return any(marker in s for marker in EXCLUDED_PATH_MARKERS)
+
+
+def _canonical_receipt_basename(p: int, style: str, seed: int) -> str:
+    return f"p_storage_P{p}_{style}_s{seed}_geometry_reuse_corrected_v1.json"
+
+
+def dedupe_receipt_paths(paths: list[Path]) -> list[Path]:
+    best: dict[str, Path] = {}
+    for path in paths:
+        try:
+            doc = json.loads(path.read_text())
+        except json.JSONDecodeError:
+            continue
+        key = receipt_key(doc)
+        if key is None:
+            continue
+        p = int(doc.get("read_parallelism_p") or doc.get("p"))
+        seed = int((doc.get("seed") or {})["implementation"])
+        style = str(doc.get("storage_style"))
+        canon = _canonical_receipt_basename(p, style, seed)
+        if key not in best:
+            best[key] = path
+            continue
+        cur = best[key]
+        if path.name == canon:
+            best[key] = path
+        elif cur.name != canon and len(path.name) < len(cur.name):
+            best[key] = path
+    return sorted(best.values(), key=lambda p: p.as_posix())
+
+
 def iter_target_receipts(runs_root: Path, image_id: str = HOLDOUT_IMAGE_ID) -> list[Path]:
     paths: list[Path] = []
     if not runs_root.is_dir():
         return paths
     for path in sorted(runs_root.rglob("p_storage_*.json")):
-        if "_invalid_" in str(path) or "/_attempts/" in str(path).replace("\\", "/"):
+        if _path_excluded(path):
             continue
         if f"/{image_id}/" not in str(path).replace("\\", "/"):
             continue
         paths.append(path)
-    return paths
+    return dedupe_receipt_paths(paths)
 
 
 def receipt_key(doc: dict[str, Any]) -> str | None:
@@ -159,6 +205,12 @@ def main() -> int:
         print(f"missing protocol {args.protocol}", file=sys.stderr)
         return 2
 
+    amendment_issues = verify_protocol_amendment()
+    if amendment_issues:
+        for i in amendment_issues:
+            print(i, file=sys.stderr)
+        return 2
+
     protocol = json.loads(args.protocol.read_text())
     predictions = load_predictions(args.predictions)
     assert_predictions_ordering(protocol, predictions)
@@ -169,32 +221,61 @@ def main() -> int:
     for path in iter_target_receipts(args.runs_root):
         doc = json.loads(path.read_text())
         key = receipt_key(doc)
+        rel = str(path.relative_to(ROOT))
         if doc.get("image_id") != HOLDOUT_IMAGE_ID:
-            invalid.append({"path": str(path.relative_to(ROOT)), "reason": "wrong image_id"})
+            invalid.append({"path": rel, "reason": "wrong_image_id"})
             continue
         bound_issues = validate_bound_core_receipt(doc)
         if bound_issues:
             invalid.append(
-                {"path": str(path.relative_to(ROOT)), "reason": "bound_validation", "issues": bound_issues}
+                {"path": rel, "reason": "bound_validation", "issues": bound_issues}
+            )
+            continue
+        audit = load_audit_sidecar(path)
+        if audit is None or not audit.get("gate_ok"):
+            invalid.append(
+                {
+                    "path": rel,
+                    "reason": "loaded_memory_gate",
+                    "gate_ok": bool(audit and audit.get("gate_ok")),
+                }
             )
             continue
         if key is None or key not in pred_by_key:
-            invalid.append({"path": str(path.relative_to(ROOT)), "reason": "key_missing", "key": key})
+            invalid.append({"path": rel, "reason": "key_missing", "key": key})
             continue
         pred_row = pred_by_key[key]
         style = doc.get("storage_style") or pred_row.get("storage_style")
-        rows.append(
-            compare_row(
-                key=key,
-                predicted=pred_row,
-                observed=doc,
-                storage_style=str(style),
-            )
+        row = compare_row(
+            key=key,
+            predicted=pred_row,
+            observed=doc,
+            storage_style=str(style),
         )
+        row["receipt_path"] = rel
+        row["loaded_memory_audit"] = {
+            part["role"]: {
+                "expected": part.get("expected_sha256"),
+                "observed": part.get("observed_sha256"),
+                "match": part.get("match"),
+            }
+            for part in audit.get("loaded_memory_parts", [])
+        }
+        rows.append(row)
 
     planned = len(WIDTHS_P_CORRECTED) * len(STORAGE_STYLES) * len(IMPLEMENTATION_SEEDS)
-    h1 = [r for r in rows if r["hypothesis"] == "H1_non_logic_packed_reuse"]
-    h2 = [r for r in rows if r["hypothesis"] == "H2_logic_content_sensitive"]
+    memory_audit = collect_published_audit_report(args.runs_root)
+    all_gated = memory_audit.get("cells_gated", 0) == planned
+    cohort_rows = rows if all_gated and len(rows) == planned else []
+    h1 = [r for r in cohort_rows if r["hypothesis"] == "H1_non_logic_packed_reuse"]
+    h2 = [r for r in cohort_rows if r["hypothesis"] == "H2_logic_content_sensitive"]
+
+    if not rows:
+        status = "awaiting_target_receipts"
+    elif not all_gated or len(rows) < planned:
+        status = "awaiting_all_gated_targets"
+    else:
+        status = "scored_cohort_complete"
 
     score: dict[str, Any] = {
         "schema": "geometry-reuse-corrected-v1-score",
@@ -205,10 +286,12 @@ def main() -> int:
         "predictions_sha256": predictions.get("predictions_sha256"),
         "predictions_file_sha256": sha256_file(args.predictions),
         "timing_label": "nextpnr_timed / post-synth measured_eda",
-        "status": "scored" if rows else "awaiting_target_receipts",
+        "status": status,
         "planned_cells": planned,
+        "target_receipts_gated": memory_audit.get("cells_gated", 0),
         "target_receipts_valid": len(rows),
         "target_receipts_invalid": len(invalid),
+        "cohort_hypothesis_scoring_eligible": all_gated and len(rows) == planned,
         "logic_criterion_note": (
             "H2 (logic_inferred): eligible comparisons require observed packed triplets "
             "to differ from frozen predictions at the same (P, seed); exact match falsifies "
@@ -224,7 +307,9 @@ def main() -> int:
             "any_difference": sum(1 for r in h2 if r.get("eligible")),
             "exact_match_failures": sum(1 for r in h2 if not r.get("eligible")),
         },
+        "loaded_memory_audit_summary": memory_audit,
         "rows": rows,
+        "cohort_rows": cohort_rows,
         "invalid_targets": invalid,
     }
     args.score_out.parent.mkdir(parents=True, exist_ok=True)
