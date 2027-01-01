@@ -51,10 +51,19 @@ run_timed() {
 
 if [ -n "${OPENXC7_ENV:-}" ] && [ -f "$OPENXC7_ENV" ]; then
   # shellcheck disable=SC1091
+  set -a
   source "$OPENXC7_ENV"
+  set +a
 elif [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
+  set -a
   source "$ROOT/env/openxc7.sh"
+  set +a
+elif [ -z "${CHIPDB:-}" ] && [ -f /home/ubuntu/taalas-ws/openxc7-cloud.sh ]; then
+  # shellcheck disable=SC1091
+  set -a
+  source /home/ubuntu/taalas-ws/openxc7-cloud.sh
+  set +a
 fi
 CHIPDB=${CHIPDB:-}
 XDC_TEMPLATE="$ROOT/fpga/constraints/p_storage_ooc.xdc"
@@ -93,6 +102,13 @@ fi
 
 cp -f "$META" "$OUT/cell_meta.json"
 cp -f "$MANIFEST" "$OUT/wp02_synthesis_manifest.json"
+if [ "$MATCHED_FAMILY" = "bram" ] || [ "$MATCHED_FAMILY" = "lutram" ]; then
+  coord -c "
+from pathlib import Path
+from fpga.matched_v2.runner.source_closure import normalize_word_hex_svh
+normalize_word_hex_svh(gen_dir=Path('$GEN_DIR'), checkout_root=Path('$ROOT'), p=int('$P'))
+"
+fi
 if [ -n "$CANDIDATE_LABEL" ]; then
   printf '%s\n' "$CANDIDATE_LABEL" > "$OUT/candidate_label.txt"
 fi
@@ -118,9 +134,22 @@ if ! command -v yosys >/dev/null 2>&1; then
   exit 127
 fi
 
+YOSYS_CWD="$ROOT"
+if storage_uses=$(
+  coord -c "
+from pathlib import Path
+from fpga.matched_v2.runner.source_closure import storage_readmemh_uses_gen_cwd_hex
+print('gen' if storage_readmemh_uses_gen_cwd_hex(Path('$ROOT')) else 'root')
+" 2>/dev/null
+); then
+  if [ "$storage_uses" = "gen" ] && { [ "$MATCHED_FAMILY" = "bram" ] || [ "$MATCHED_FAMILY" = "lutram" ]; }; then
+    YOSYS_CWD="$GEN_DIR"
+  fi
+fi
+
 set +e
 run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
-  yosys -l "$OUT/yosys.log" -s "$SYNTH_YS"
+  sh -c 'cd "$1" && yosys -l "$2" -s "$3"' _ "$YOSYS_CWD" "$OUT/yosys.log" "$SYNTH_YS"
 YRC=$?
 set -e
 NETLIST_JSON="$GEN_DIR/netlist.json"

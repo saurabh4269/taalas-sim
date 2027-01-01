@@ -13,11 +13,18 @@ SEED=${SEED:-7}
 ATTEMPT_ID=${ATTEMPT_ID:-bound_${FAMILY}_P${P}_s${SEED}}
 OUT_ROOT=${OUT_ROOT:-results/matched_v2/runner_tests/bound_cells}
 
+export PATH="/home/ubuntu/taalas-ws/yosys-nix/bin:${PATH:-}"
 if [ -f "$REPO_ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
+  set -a
   source "$REPO_ROOT/env/openxc7.sh"
+  set +a
+elif [ -z "${CHIPDB:-}" ] && [ -f /home/ubuntu/taalas-ws/openxc7-cloud.sh ]; then
+  # shellcheck disable=SC1091
+  set -a
+  source /home/ubuntu/taalas-ws/openxc7-cloud.sh
+  set +a
 fi
-export PATH="/home/ubuntu/taalas-ws/yosys-nix/bin:${PATH:-}"
 
 python3 -m fpga.matched_v2.runner.cli run-single \
   --source-sha "$WP02" \

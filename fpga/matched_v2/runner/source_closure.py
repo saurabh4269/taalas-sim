@@ -46,13 +46,50 @@ def _entry(path: Path, root: Path) -> dict[str, Any]:
     return row
 
 
-def _parse_hex_from_svh(svh: Path) -> list[Path]:
+def resolve_readmem_hex_path(hex_ref: str, *, gen_dir: Path, checkout_root: Path) -> Path:
+    """Map a readmemh / word_hex.svh path to an on-disk file under the run checkout."""
+    gen_dir = gen_dir.resolve()
+    checkout_root = checkout_root.resolve()
+    if not hex_ref:
+        raise SystemExit("empty hex path")
+    raw = Path(hex_ref)
+    if raw.is_absolute():
+        return raw.resolve()
+    if raw.parts == (hex_ref,) and hex_ref.endswith(".hex"):
+        gen_cand = gen_dir / hex_ref
+        if gen_cand.is_file():
+            return gen_cand
+    checkout_cand = checkout_root / hex_ref
+    return checkout_cand.resolve()
+
+
+def normalize_word_hex_svh(*, gen_dir: Path, checkout_root: Path, p: int) -> None:
+    """Record repo-relative hex path in word_hex.svh for resolved_sources (no worktree-root staging)."""
+    gen_dir = gen_dir.resolve()
+    checkout_root = checkout_root.resolve()
+    hex_path = gen_dir / f"weight_words_P{p}.hex"
+    if not hex_path.is_file():
+        return
+    rel = hex_path.relative_to(checkout_root).as_posix()
+    svh = gen_dir / "word_hex.svh"
+    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{rel}"\n')
+
+
+def storage_readmemh_uses_gen_cwd_hex(checkout_root: Path) -> bool:
+    """WP02-bound storage uses literal weight_words.hex relative to Yosys cwd (gen_dir)."""
+    storage = checkout_root / STORAGE_REL
+    if not storage.is_file():
+        return False
+    return 'readmemh("weight_words.hex"' in storage.read_text()
+
+
+def _parse_hex_from_svh(svh: Path, *, gen_dir: Path, checkout_root: Path) -> list[Path]:
     if not svh.is_file():
         return []
     m = re.search(r'`define\s+MATCHED_V2_WORD_HEX\s+"([^"]+)"', svh.read_text())
     if not m:
         return []
-    return [Path(m.group(1))]
+    return [resolve_readmem_hex_path(m.group(1), gen_dir=gen_dir, checkout_root=checkout_root)]
 
 
 def _logic_hex_files(gen_dir: Path, p: int) -> list[Path]:
@@ -95,9 +132,10 @@ def collect_synthesis_files(
     if family in ("bram", "lutram"):
         add(gen_dir / "word_hex.svh")
         add(gen_dir / f"weight_words_P{p}.hex")
-        for hp in _parse_hex_from_svh(gen_dir / "word_hex.svh"):
-            cand = hp if hp.is_absolute() else checkout_root / hp
-            add(cand)
+        for hp in _parse_hex_from_svh(
+            gen_dir / "word_hex.svh", gen_dir=gen_dir, checkout_root=checkout_root
+        ):
+            add(hp)
     if family == "logic":
         for hp in _logic_hex_files(gen_dir, p):
             add(hp)
