@@ -1,6 +1,6 @@
 {
   "schema": "matched_v2_verified_independent_update_v1",
-  "recorded_at_utc": "2027-01-01T13:38:02Z",
+  "recorded_at_utc": "2027-01-01T14:05:04Z",
   "target_image": "B2Q",
   "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "rows": [
@@ -19,7 +19,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
-          "wall_s": 29.314
+          "wall_s": 29.413
         },
         "independent_decode": {
           "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
@@ -55,7 +55,7 @@
           "nonzero_fasm_writes": 136,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/bram/patched_bram_P8_s7.fasm",
-          "wall_s": 0.029
+          "wall_s": 0.028
         },
         "template_fasm_decoder_selfcheck": {
           "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
@@ -82,7 +82,7 @@
     },
     {
       "family": "bram",
-      "overall_pass": false,
+      "overall_pass": true,
       "p": 64,
       "seed": 7,
       "steps": {
@@ -95,14 +95,14 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
-          "wall_s": 24.137
+          "wall_s": 18.71
         },
         "independent_decode": {
           "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
           "label": "measured_eda",
           "note": "no target routed.json input to decoder; supersedes prior routed.json merge decode (687/16384 BRAM tooling bug)",
-          "pass": false,
-          "trit_mismatch_16384": 10678
+          "pass": true,
+          "trit_mismatch_16384": 0
         },
         "logical_oracle": {
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/bram/logical_oracle/B2Q",
@@ -114,13 +114,13 @@
         "negative_control": {
           "coeff_flip_detected": true,
           "label": "measured_eda",
-          "nonzero_fasm_writes": 72,
+          "nonzero_fasm_writes": 144,
           "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
           "pass": true
         },
         "negative_control_swapped_site": {
           "label": "measured_eda",
-          "nonzero_fasm_writes": 72,
+          "nonzero_fasm_writes": 144,
           "note": "swap encoded literals between two template coefficient sites; decode must diverge",
           "pass": true,
           "swapped_coeff_detected": true
@@ -128,21 +128,21 @@
         "physical_patch": {
           "label": "measured_eda",
           "noninit_symdiff": 0,
-          "nonzero_fasm_writes": 72,
+          "nonzero_fasm_writes": 144,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/bram/patched_bram_P64_s7.fasm",
-          "wall_s": 0.21
+          "wall_s": 0.192
         },
         "template_fasm_decoder_selfcheck": {
           "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
           "label": "measured_eda",
           "note": "must be 0/16384 before trusting patched decode",
-          "pass": false,
-          "trit_mismatch_16384": 10837
+          "pass": true,
+          "trit_mismatch_16384": 0
         },
         "template_mapping": {
           "label": "measured_eda",
-          "n_coeff_sites": 144,
+          "n_coeff_sites": 288,
           "pass": true,
           "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/bram/template_bram_P64_s7.json"
         },

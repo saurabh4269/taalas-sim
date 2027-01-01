@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#178**: **#196** BRAM verify **pass** $P{=}8$ only; $P{=}64$ open; receipt `verified_independent_update.json` @ **8dabfd5**).**
+**Last updated: 2027-01-01 (PR **#178**: all four families verified **pass** $P{\in}\{8,64\}$; BRAM **#196** @ **56d9218b**; receipt `verified_independent_update_bram_init_s.json`).**
 **Last updated: 2027-01-01 (PR **#178**: **#195** `related_work_positioning.tex` + bib wired; anon body **7**/8 after local anon build).**
 **Last updated: 2027-01-01 (PR **#178**: merge **#194** fact sheet; anon body **7**/8 with full Codex 8-page substance; PILOT7 margin caption; WP03 fmax threat **142.78** vs **$\sim$172.56**).**
 **Last updated: 2027-01-01 (PR **#178**: Codex rescore layout — anon body **5**/8; LUTRAM/INIT-P Table~IV–V (`verified_independent_update`); abstract leads update+B2Q effective comps; paths deferred to export; parallel PRs pending for consistency facts + related-work positioning).**

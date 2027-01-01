@@ -32,14 +32,15 @@ Mumbai, India}}
 Can ternary coefficients change on a fixed Artix-7 placement without rerouting?
 On matched openXC7 macros we separate packed-inventory invariance, routing invariance, and
 functional checks (\textbf{historical linear-layout} receipts; not cross-family MAC equivalence).
-Independent verify on holdout image \textbf{B2Q} shows \texttt{lutram}, \texttt{init\_p}, and
-\texttt{init\_s} each accept \textbf{512} coefficient INIT writes at $P{\in}\{8,64\}$ with unchanged
-non-INIT FASM ($\mathrm{symdiff}{=}0$) and independent decode \textbf{0}/\textbf{16384} trit
-mismatches (\emph{measured\_eda}); \texttt{init\_s} also passes Verilator smoke (\emph{simulated}).
+Independent verify on holdout image \textbf{B2Q} shows all four coefficient-storage families
+(\texttt{lutram}, \texttt{init\_p}, \texttt{init\_s}, \texttt{bram}) pass non-circular FASM update at
+$P{\in}\{8,64\}$ (seed~7): unchanged non-INIT FASM ($\mathrm{symdiff}{=}0$), independent decode
+\textbf{0}/\textbf{16384} (\emph{measured\_eda}), and negative controls; \texttt{init\_s}/\texttt{bram}
+also pass Verilator smoke (\emph{simulated}, not \texttt{fasm2bels}).
+INIT families patch \textbf{512} lines; \texttt{bram} patches \textbf{136}/\textbf{144} lines
+($P{=}8$/64; dual RAMB36 RW72 at $P{=}64$).
 INIT-P requires per-LUT pin-permutation recovery (global INIT perm matches \textbf{7}/\textbf{512} sites).
-\texttt{bram} passes non-circular verify at $P{=}8$ (\textbf{136} FASM writes, decode \textbf{0}/\textbf{16384},
-negatives and smoke pass; incremental \textbf{29.3}\,s, \emph{measured\_wall-clock}); $P{=}64$ decode remains
-\textbf{open} (dual RAMB36 path). \texttt{logic\_inferred} is the expected non-reusable case.
+\texttt{logic\_inferred} is the expected non-reusable case under coefficient change.
 Patched \texttt{lutram} and \texttt{init\_p} pass decoded-content RTL cosimulation at both widths
 (exhaustive MAC, stall calibration; \emph{simulated}---not gate-level; \texttt{fasm2bels} unavailable on cloud VM).
 Prospective inventory reuse on one T16/B2Q pair yields \textbf{eight} explicit-storage
@@ -219,9 +220,9 @@ inventory-based reuse claims must be separated from timing claims.
 % evidence-label: projected
 Coefficient swaps on Artix-7 ternary macros decompose into inventory, routing, and functional claims.
 Prospective B2Q shows explicit-storage packed inventories can repeat across one image pair while
-\texttt{logic\_inferred} tracks coefficient content; independent verify closes LUTRAM, INIT-P, INIT-S, and BRAM ($P{=}8$) coefficient patching on B2Q with
+\texttt{logic\_inferred} tracks coefficient content; independent verify closes all four INIT/BRAM storage families on B2Q at $P{\in}\{8,64\}$ with
 coefficient-only frame deltas; decoded-content cosimulation passes for \texttt{lutram}/\texttt{init\_p} (\emph{simulated});
-\texttt{bram} $P{=}64$ decode and gate-level \texttt{fasm2bels} fabric sim remain open; \texttt{logic\_inferred}
+gate-level \texttt{fasm2bels} fabric sim remains open; \texttt{logic\_inferred}
 remains outside the fixed-template patch model.
 Anonymized exports bundle scored receipts, amendment chronology, and deferred tables.
 
