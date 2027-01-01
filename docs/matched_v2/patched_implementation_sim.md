@@ -11,7 +11,7 @@ Independent B2Q logical words are forward-encoded into prjxray coefficient FASM 
 
 ## Functional simulation (simulated)
 
-Verilator runs `matched_unit_tb` over the synth `matched_weight_unit` control path with **storage** loaded from the patched post-route primitive decode (`word_hex.svh`), not from `emit_cell` hex. The golden model is the B2Q logical checkpoint OP layout (WP01 `Scoreboard` / exhaustive `iter_op_transactions`).
+Verilator runs `matched_cosim_top` (`cosim_build.py` / `cosim_cli`) over the synth `matched_weight_unit` control path with **storage** loaded from the patched post-route primitive decode (`word_hex.svh`), not from `emit_cell` hex. The golden model is the B2Q logical checkpoint OP layout (WP01 `Scoreboard` / exhaustive `iter_op_transactions`).
 
 | Check | Label |
 |---|---|
