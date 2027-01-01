@@ -1,0 +1,64 @@
+{
+  "schema_version": "wp02_acceptance_record_v2",
+  "label": "wp02_acceptance",
+  "acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "branch": "cursor/fccm-matched-v2-wp02",
+  "pull_request": 147,
+  "artifact_sha256": {
+    "fpga/matched_v2/rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+    "fpga/matched_v2/generator/emit_ooc.py": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca"
+  },
+  "provenance": {
+    "matched_weight_unit_vs_5ac4cf6": "byte-identical (single-slot candidate RTL)",
+    "emit_ooc_acceptance": "TAG_W=16 port from EXT2 PR #158 (37436edc…)",
+    "emit_ooc_branch_patches": "differ from acceptance (e.g. LOGIC shadow 2279071e… on per-branch generator patches)",
+    "vivado_a270789_pre_acceptance_tag_w": {
+      "bits": 16,
+      "note": "matched_v2 Vivado pre-acceptance used emit_ooc req_tag[15:0] / TAG_W=16 — not legacy fpga/gen p_storage 8-bit req_tag wrappers used by archived openXC7 historical receipts"
+    }
+  },
+  "ext2_ooc_tagw_port": {
+    "pr": 158,
+    "commits": [
+      "6d3a52b46cc591713f3d46333c3ecdeb7666d4dd",
+      "2695791ee42873f8f78767280a7fa6a16dd966e9"
+    ],
+    "lesson": "L-178"
+  },
+  "adr": [
+    "ADR-127",
+    "ADR-128"
+  ],
+  "simulated": {
+    "stress_240": {
+      "passed_runs": 240,
+      "total_runs": 240,
+      "receipt": "results/matched_v2/qualification/wp02_stress_sweep_240_04b75966.json"
+    },
+    "full_matrix_40": {
+      "status": "pass",
+      "passed": 40,
+      "total": 40,
+      "receipt": "runs/matched_v2/matrix/sim_matrix_results.json",
+      "summary": "results/matched_v2/qualification/wp02_sim_matrix_summary.json"
+    }
+  },
+  "measured_eda": {
+    "synth_cells_regenerated": 20,
+    "synth_cells_passed": 20,
+    "evidence_label": "measured_eda",
+    "receipt": "results/matched_v2/synth/synth_matrix_results.json",
+    "dynamic_ready_tops": true,
+    "note": "Acceptance generator emits top_*_P8.sv (tied) and top_*_P8_dynready.sv (dynamic OOC) per cell"
+  },
+  "carry_over_from_candidate_runs": {
+    "rule": "Candidate receipt (e.g. 5ac4cf6 single-slot Vivado) may be re-labeled matched_v2_accepted with rtl_commit 0a5d430 only if synthesized closure is byte-identical to 0a5d430 regeneration; else rerun at 0a5d430.",
+    "single_slot_5ac4cf6_closure": "results/matched_v2/qualification/wp02_single_slot_carryover_closure.json",
+    "status": "rejected_rerun_required",
+    "all_carryover_ok": false,
+    "cells_checked": 17,
+    "cells_carryover_ok": 0,
+    "primary_mismatch": "OOC tops from WP11 branch generator (ifdef dynamic_ready, literal [15:0] req_tag) vs acceptance emit_ooc (TAG_W localparam, separate top_*_dynready.sv); LOGIC weight_logic_inferred also differs on branch patches",
+    "vivado_action": "Run tools/vivado_matched_v2_accepted_p8.sh at 0a5d430 worktree → matched_v2_accepted receipts (does not re-label single_slot candidate runs)"
+  }
+}

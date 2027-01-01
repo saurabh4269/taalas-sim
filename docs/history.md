@@ -885,6 +885,14 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-01-01 — WP02 acceptance SHA `0a5d430` (PR #147) + Vivado carry-over rule
+
+**Acceptance** on `cursor/fccm-matched-v2-wp02` at **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`**: `results/matched_v2/qualification/wp02_acceptance_record.json` (240/240 stress **simulated**, 40/40 sim matrix, 20/20 synth `measured_eda`; `matched_weight_unit.sv` **986ed8b2…** byte-identical to **`5ac4cf6`**; acceptance `emit_ooc.py` **37436edc…** TAG_W=16 from EXT2 **#158** — differs from WP11 branch generator patches). **`eval/matched_v2/wp02_carryover_closure.py`**: **`5ac4cf6`** single-slot Vivado synthesized closure **0/17** byte-identical to **`0a5d430`** regen (OOC top / LOGIC infer mismatch) → **do not** re-label; final matrix via **`tools/vivado_matched_v2_accepted_p8.sh`**. Single-slot candidate batch (`matched_v2_single_slot_candidate`) continues for exploratory deltas; **a270789** Vivado baseline used **16-bit** matched_v2 `TAG_W`, not archived 8-bit `p_storage` openXC7 wrappers.
+
+## 2026-01-01 — WP11 single-slot Vivado P8 (`5ac4cf6`) in flight
+
+Branch `cursor/matched-v2-single-slot-vivado-p8-e053`: **`5ac4cf6`** single-slot `matched_weight_unit.sv`. **10/10** tied receipt; dynamic batch running (`slot_p8_dyn`); stall path timing `stall_rsp_ready_to_req_ready.rpt` on dynamic cells. Tooling: `tools/vivado_matched_v2_single_slot_p8.sh`, `vivado_delta_single_slot_p8.py`.
+
 ## 2026-12-31 — WP11 matched_v2 stall-fix Vivado P8 (`1266d14`)
 
 Branch `cursor/matched-v2-fix-vivado-p8-e053` (PR **#159**): **`1266d14`** stall-fix RTL. **20/20** Vivado P8 OOC (`matched_v2_fix_candidate`): tied_high + dynamic_ready receipts + `fix_candidate_p8_delta_vs_a270789.json` (`measured_eda`/`vivado_timed`). Tied: lower LUT vs `a270789` on datapath families; LUTRAM T16/PR16 differ by 1 LUT; INIT-P fmax may differ slightly T16 vs PR16 while resources match. Dynamic_ready: LUT/FF near pre-acceptance (stall paths preserved). Acceptance SHA → P16/P32/P64 later.
