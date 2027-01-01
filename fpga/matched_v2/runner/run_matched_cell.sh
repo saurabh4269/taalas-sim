@@ -107,11 +107,6 @@ if [ ! -f "$MANIFEST" ] || [ ! -f "$META" ]; then
   exit 2
 fi
 
-# WP02 acceptance RTL uses cwd-relative weight_words.hex (pre word_hex.svh include).
-if [ -f "$GEN_DIR/weight_words.hex" ]; then
-  cp -f "$GEN_DIR/weight_words.hex" "$ROOT/weight_words.hex"
-fi
-
 cp -f "$META" "$OUT/cell_meta.json"
 cp -f "$MANIFEST" "$OUT/wp02_synthesis_manifest.json"
 if [ -n "$CANDIDATE_LABEL" ]; then
@@ -129,22 +124,24 @@ assert_clean_tree(Path('$ROOT'))
 SYNTH_YS="$GEN_DIR/synth.ys"
 OOC_XDC="$GEN_DIR/ooc.xdc"
 
-# WP02 worktree generator (no --repo-root); manifest paths resolve under $ROOT.
-(
-  cd "$ROOT"
-  PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m fpga.matched_v2.generator.write_synth_ys \
-    --manifest "$MANIFEST" \
-    --out "$SYNTH_YS"
-)
+coord -m fpga.matched_v2.generator.write_synth_ys \
+  --manifest "$MANIFEST" \
+  --out "$SYNTH_YS" \
+  --repo-root "$ROOT"
 
 if ! command -v yosys >/dev/null 2>&1; then
   echo "yosys missing" >&2
   exit 127
 fi
 
+YOSYS_CWD="$ROOT"
+case "$MATCHED_FAMILY" in
+  bram|lutram) YOSYS_CWD="$GEN_DIR" ;;
+esac
+
 set +e
 run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
-  yosys -l "$OUT/yosys.log" -s "$SYNTH_YS"
+  bash -c "cd \"${YOSYS_CWD}\" && yosys -l \"${OUT}/yosys.log\" -s \"${SYNTH_YS}\""
 YRC=$?
 set -e
 NETLIST_JSON="$GEN_DIR/netlist.json"
