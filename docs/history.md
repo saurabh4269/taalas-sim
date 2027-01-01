@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — WP10 bound LUTRAM 6/6 recorded (agent E)
+
+**PR #167** branch `cursor/fccm-matched-v2-shadow-lutram-single-slot-c183` @ **`490aefcb`**: six `p_storage_*dist*` under `results/matched_v2/core/lutram/…/T16/`. `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each; LUTX **1363**/**5937**, FFX **1225**/**8051** (receipt-sourced, not agent summary); **128**×`RAM256X1S`, RAMB **0**; P64 s13/s29 have **no** provisional flat. Tracker **24/30**; **BRAM** only left; **seal still held**. Documented review of runner `assert_clean_tree` staging allowlist in progress JSON.
+
 ## 2027-01-01 — WP10 bound INIT-S 6/6 recorded (agent E)
 
 **PR #171** branch `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90` @ **`1cae766`**: six `p_storage_*init_s*` under `results/matched_v2/core/init_s/…/T16/`. `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each; LUTX **1483** (P8) / **5936** (P64) matches provisional. Tracker **18/30**; **BRAM** **#172** provisional at `ffcbc9d`; **LUTRAM** pending; **seal still held**.

@@ -3,8 +3,8 @@
   "cohort": "geometry_reuse_corrected_v1",
   "seal_held": true,
   "seal_hold_until": "30/30 bound T16 reference cells",
-  "updated_at_utc": "2027-01-01T04:06:00Z",
-  "bound_count": 18,
+  "updated_at_utc": "2027-01-01T04:20:00Z",
+  "bound_count": 24,
   "target_count": 30,
   "provisional_flats_superseded_for_logic": true,
   "provisional_flats_superseded_for_init_p": true,
@@ -109,13 +109,43 @@
     "lutram": {
       "storage_style": "dist",
       "core_family": "lutram",
-      "status": "pending",
-      "bound": 0,
-      "expected": 6
+      "status": "bound_complete",
+      "bound": 6,
+      "expected": 6,
+      "delivery": {
+        "pr": 167,
+        "branch": "cursor/fccm-matched-v2-shadow-lutram-single-slot-c183",
+        "git_sha": "490aefcb6c11e2cbda076ac05939249fe4da45b7",
+        "validation_issues_per_receipt": 0
+      },
+      "packed_triplet_summary": {
+        "P8": {"slice_lutx": 1363, "slice_ffx": 1225, "ramb36_equiv": 0.0},
+        "P64": {"slice_lutx": 5937, "slice_ffx": 8051, "ramb36_equiv": 0.0},
+        "yosys_RAM256X1S": 128,
+        "matches_provisional_flats": "P8/P64 s7 only; P64 s13/s29 first bound (no provisional flat)"
+      },
+      "receipt_paths": [
+        "results/matched_v2/core/lutram/P8/s7/T16/p_storage_P8_dist_s7.json",
+        "results/matched_v2/core/lutram/P8/s13/T16/p_storage_P8_dist_s13.json",
+        "results/matched_v2/core/lutram/P8/s29/T16/p_storage_P8_dist_s29.json",
+        "results/matched_v2/core/lutram/P64/s7/T16/p_storage_P64_dist_s7.json",
+        "results/matched_v2/core/lutram/P64/s13/T16/p_storage_P64_dist_s13.json",
+        "results/matched_v2/core/lutram/P64/s29/T16/p_storage_P64_dist_s29.json"
+      ],
+      "clean_tree_allowlist_review": {
+        "runner_module": "fpga/matched_v2/runner/source_closure.py",
+        "at_git_sha": "490aefcb6c11e2cbda076ac05939249fe4da45b7",
+        "allowed_dirty": [
+          "basename weight_words.hex or weight_words_P*.hex",
+          "paths under .matched_v2_gen/"
+        ],
+        "verdict": "RTL and emit_ooc digests still pinned in resolved_sources; allowlist does not exempt fpga/matched_v2/rtl/*. sv or generator sources. Re-review before finalize if runner changes."
+      }
     }
   },
   "notes": [
     "Receipts live on family PR branches until merged into geometry-reuse PR #144.",
-    "Predictions finalize remains blocked (draft seal_held) until 30/30 pass validate_bound_core_receipt."
+    "Predictions finalize remains blocked (draft seal_held) until 30/30 pass validate_bound_core_receipt.",
+    "Only BRAM (PR #172) remains; provisional at ffcbc9d until bound rerun."
   ]
 }

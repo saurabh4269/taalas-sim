@@ -17,10 +17,10 @@
 | LOGIC | **6/6** | [PR #170](https://github.com/saurabh4269/taalas-sim/pull/170) `cursor/fccm-matched-v2-wp02-acceptance-logic-4250` @ `50a83c0` | `validate_bound_core_receipt` (**#144** `5d7a012`) **0** issues × **6**; P8 LUTX **1719**, P64 **6197** (same as provisional) |
 | INIT-P | **6/6** | [PR #173](https://github.com/saurabh4269/taalas-sim/pull/173) `cursor/fccm-single-slot-shadow-init-p-3fc7` @ `59e8083` | **0** issues × **6**; P8 LUTX **2225**, P64 **6706** (same as provisional) |
 | INIT-S | **6/6** | [PR #171](https://github.com/saurabh4269/taalas-sim/pull/171) `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90` @ `1cae766` | **0** issues × **6**; P8 LUTX **1483**, P64 **5936** (same as provisional) |
+| LUTRAM (`dist`) | **6/6** | [PR #167](https://github.com/saurabh4269/taalas-sim/pull/167) `cursor/fccm-matched-v2-shadow-lutram-single-slot-c183` @ `490aefcb` | **0** issues × **6**; P8 LUTX **1363** / FFX **1225**; P64 LUTX **5937** / FFX **8051**; **128** dist RAM (`RAM256X1S`); P64 s13/s29 **new** (no provisional). **Caveat:** runner `assert_clean_tree` ignores dirty `weight_words*.hex` basenames and `.matched_v2_gen/` only — RTL/`emit_ooc` digests in `resolved_sources` still gate WP02 closure. |
 | BRAM | 0/6 bound | [PR #172](https://github.com/saurabh4269/taalas-sim/pull/172) | Provisional flats only @ `ffcbc9d`; bound rerun pending |
-| LUTRAM | 0/6 | pending | — |
 
-**Overall: 18/30.** Machine-readable: [`bound_core_reference_progress.json`](../../results/matched_v2/prospective/bound_core_reference_progress.json). **Seal remains held** until **30/30**.
+**Overall: 24/30.** Machine-readable: [`bound_core_reference_progress.json`](../../results/matched_v2/prospective/bound_core_reference_progress.json). **Seal remains held** until **30/30** (BRAM only).
 
 ## Two-series policy
 
