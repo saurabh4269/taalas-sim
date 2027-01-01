@@ -61,8 +61,13 @@ def _iter_coeff_cells(
                         yield str(mod), str(cn), cell
                 elif _INIT_P_COEFF.search(suf):
                     yield str(mod), str(cn), cell
-            elif fam == "lutram" and _LUTRAM_COEFF.search(ctype):
-                yield str(mod), str(cn), cell
+            elif fam == "lutram":
+                if _LUTRAM_COEFF.search(ctype):
+                    yield str(mod), str(cn), cell
+                elif ctype == "SLICE_LUTX" and "u_store.mem" in cn and re.search(
+                    r"slice/ADDR([0-3])", cn
+                ):
+                    yield str(mod), str(cn), cell
             elif fam == "bram" and _BRAM_COEFF.search(ctype):
                 params = cell.get("parameters") or {}
                 if any(k.startswith("INIT") for k in params):
@@ -196,7 +201,10 @@ def apply_patched_fasm_to_routed_doc(
             key = next((k for k in params if str(k).startswith("INITP")), "INITP_00")
             params[key] = _init_param_from_int(val, width=256 if "256" in lhs else 64)
         else:
-            params["INIT"] = _init_param_from_int(val, width=64)
+            if re.search(r"slice/ADDR[0-3]", cn):
+                params["INIT"] = format(val & ((1 << 64) - 1), "064b")
+            else:
+                params["INIT"] = _init_param_from_int(val, width=64)
         applied += 1
     return doc, applied
 

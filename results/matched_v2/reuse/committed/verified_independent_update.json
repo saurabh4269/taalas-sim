@@ -1,0 +1,197 @@
+{
+  "recorded_at_utc": "2027-01-01T11:56:13Z",
+  "rows": [
+    {
+      "claim_scope": "init_p_routed_json_oracle_only_fasm_deferred",
+      "family": "init_p",
+      "overall_pass": false,
+      "p": 8,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
+          "pass": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+          "wall_s": 14.263
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+          "label": "derived",
+          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
+          "pass": false,
+          "trit_mismatch_16384": 1410
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/init_p/logical_oracle/B2Q",
+          "label": "derived",
+          "n_words": 2048,
+          "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": false,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": false
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "note": "INIT-P: parent-only prjxray LHS map blocked (Yosys INIT \u2260 FASM); FASM step deferred",
+          "pass": false,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/init_p/patched_init_p_P8_s7.fasm",
+          "routed_json_init_writes": 1024
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "lhs_map_deferred": true,
+          "n_coeff_sites": 1024,
+          "note": "no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/init_p/template_init_p_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "B2Q",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "family": "lutram",
+      "overall_pass": true,
+      "p": 8,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
+          "pass": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+          "wall_s": 11.734
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/lutram/logical_oracle/B2Q",
+          "label": "derived",
+          "n_words": 2048,
+          "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 512,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/lutram/patched_lutram_P8_s7.fasm",
+          "wall_s": 0.044
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 512,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P8_s7/lutram/template_lutram_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "B2Q",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "family": "lutram",
+      "overall_pass": true,
+      "p": 64,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
+          "pass": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+          "wall_s": 10.754
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/logical_oracle/B2Q",
+          "label": "derived",
+          "n_words": 256,
+          "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 512,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/patched_lutram_P64_s7.fasm",
+          "wall_s": 0.213
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 512,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/template_lutram_P64_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "B2Q",
+      "template_parent_sha": "0a5d4304530d"
+    }
+  ],
+  "schema": "matched_v2_verified_independent_update_v1",
+  "target_image": "B2Q",
+  "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+}
