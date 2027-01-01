@@ -1132,3 +1132,7 @@ Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) in
 ## 2027-01-01 — Fixed-template MI2 verify + bound_wp02 bootstrap (cloud VM)
 
 **Measured_eda:** Completed **`bound_wp02_0a5d430`** T16 parents (**lutram/init_p/init_s/bram**, P8/P64, seed **7**) via `run_bound_wp02_t16.py` after WP03 runner `cwd` + generator contract fixes (**L-215**). **Verified multi-image fixed-template** (`run_verified_multi_image_update`): **18/24** `overall_pass` — all **lutram**, **init_p**, **init_s** for **MI2_SPQ**, **MI2_SYN_BLK**, **MI2_B3Q** at P8/P64; **bram** fails `independent_decode` on all six MI2×P cells (**L-216**). **SPQ P64 BRAM contrast:** parent patched FASM keeps **2× RAMB36** / **4× RAMB18** halves vs full MI2_SPQ recompile **1× RAMB36** / **3× RAMB18** halves; fixed-template update `overall_pass` false on decode. Artifacts: `results/matched_v2/reuse/committed/verified_multi_image_fixed_template_update.json`, `spq_p64_bram_fixed_template_vs_recompile.json`.
+
+## 2027-01-01 — Prospective v2 ledger disk reconcile (post **#203**)
+
+`scripts/reconcile_prospective_v2_ledger_disk.py`: three gated-hash rows (**`MI2_SPQ/P64/s7/init_p`**, **`MI2_SYN_BLK/P8/s7/init_s`**, **`MI2_SYN_BLK/P8/s7/logic_inferred`**) updated to canonical on-disk receipt/log SHA256; `prospective_multi_image_v2_gated_hash_ledger.json.sha256` refreshed.

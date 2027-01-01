@@ -262,10 +262,11 @@
     {
       "cell_key": "MI2_SPQ/P64/s7/init_p",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
-      "receipt_sha256": "ba0f9f4715c3003a4f4505f0e0e3efe3eb1025a8c825cfd86ba828f8c771fcea",
+      "receipt_sha256": "d40e50c3ca7f1d8c8d3f5a965eeca4500b6b5d06dacea818c2fc55d2191c3a78",
       "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.nextpnr.log",
-      "nextpnr_log_sha256": "3d56e008bbc9ed7ebf3a8ba3fd9caa065346a57e6fd3e13124839aa1efb3c6ee",
-      "recorded_at_utc": "2027-01-01T16:31:13Z"
+      "nextpnr_log_sha256": "cc48d78fc4f83509f8d4b461c252386c52625b466735292e6489360f2387e329",
+      "recorded_at_utc": "2027-01-01T19:25:25Z",
+      "reconciled_from_disk": true
     },
     {
       "cell_key": "MI2_SPQ/P64/s7/init_s",
@@ -390,18 +391,20 @@
     {
       "cell_key": "MI2_SYN_BLK/P8/s7/init_s",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
-      "receipt_sha256": "4a15c810764a6921f068818f225857df74a40553bfcd7f7519b19088221e769c",
+      "receipt_sha256": "f4ae6bdce0ac93b1eb52a830bcbab056688725880669c63dc6557365c4bb24db",
       "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.nextpnr.log",
-      "nextpnr_log_sha256": "b4849c78af37508a0f59c686dffddfca04b7b7ed27c2b58efca7e00ced7250e1",
-      "recorded_at_utc": "2027-01-01T16:22:39Z"
+      "nextpnr_log_sha256": "ae89b91ad781ea119aa3c0f7c5e1f4e9411a71798e2f17e05dbf7a6be42e39a4",
+      "recorded_at_utc": "2027-01-01T19:25:25Z",
+      "reconciled_from_disk": true
     },
     {
       "cell_key": "MI2_SYN_BLK/P8/s7/logic_inferred",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.json",
-      "receipt_sha256": "c063addd5783adb49100144347ed92f861b76a396a773a4968d62e0253cf7a18",
+      "receipt_sha256": "0faa0c160be5c5541f56430bda9174087fd275168a67ea426bb07ad0411337b9",
       "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
-      "nextpnr_log_sha256": "aa46431981d22d3bd2e8cc2e31642f50cb1d1e010e03a9b73f003a7981c04b68",
-      "recorded_at_utc": "2027-01-01T16:42:32Z"
+      "nextpnr_log_sha256": "963573ee104322e65fe7d53e845b3117fff6a1f647e1b775c03705992bcda033",
+      "recorded_at_utc": "2027-01-01T19:25:25Z",
+      "reconciled_from_disk": true
     }
   ],
   "entry_count": 50,
@@ -771,6 +774,30 @@
       "canonical_nextpnr_log_sha256": "54daac7ebb53028bb84863a5447c8113c152ad6b2c950ad44bb8f6150d376a61",
       "canonical_source": "coordinator_recovery_attempt prospective_multi_image_v2_MI2_B3Q_P8_bram_s7",
       "disclosure": "results/matched_v2/prospective_v2/seals/b3q_p8_bram_archive_integrity_2027-01-01.json"
+    },
+    {
+      "action": "disk_bytes_reconciliation",
+      "cell_key": "MI2_SPQ/P64/s7/init_p",
+      "amendment": "2027-01-01Tpost-203-disk-reconcile",
+      "prior_ledger_receipt_sha256": "ba0f9f4715c3003a4f4505f0e0e3efe3eb1025a8c825cfd86ba828f8c771fcea",
+      "prior_ledger_nextpnr_log_sha256": "3d56e008bbc9ed7ebf3a8ba3fd9caa065346a57e6fd3e13124839aa1efb3c6ee",
+      "note": "Codex re-score 3: ledger row updated to canonical on-disk receipt/log after #203"
+    },
+    {
+      "action": "disk_bytes_reconciliation",
+      "cell_key": "MI2_SYN_BLK/P8/s7/init_s",
+      "amendment": "2027-01-01Tpost-203-disk-reconcile",
+      "prior_ledger_receipt_sha256": "4a15c810764a6921f068818f225857df74a40553bfcd7f7519b19088221e769c",
+      "prior_ledger_nextpnr_log_sha256": "b4849c78af37508a0f59c686dffddfca04b7b7ed27c2b58efca7e00ced7250e1",
+      "note": "Codex re-score 3: ledger row updated to canonical on-disk receipt/log after #203"
+    },
+    {
+      "action": "disk_bytes_reconciliation",
+      "cell_key": "MI2_SYN_BLK/P8/s7/logic_inferred",
+      "amendment": "2027-01-01Tpost-203-disk-reconcile",
+      "prior_ledger_receipt_sha256": "c063addd5783adb49100144347ed92f861b76a396a773a4968d62e0253cf7a18",
+      "prior_ledger_nextpnr_log_sha256": "aa46431981d22d3bd2e8cc2e31642f50cb1d1e010e03a9b73f003a7981c04b68",
+      "note": "Codex re-score 3: ledger row updated to canonical on-disk receipt/log after #203"
     }
   ],
   "utilization_entry_disclosures": {

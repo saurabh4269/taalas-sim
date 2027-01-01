@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2027-01-01 (`cursor/codex-rescore3-fixed-template-d574`): **bound_wp02_0a5d430** T16 routes **8/8** qualified on cloud VM; fixed-template MI2 verify **18/24** pass (**lutram/init_p/init_s** ×3 images ×P8/P64; **bram** decode fail on all six). Committed: `results/matched_v2/reuse/committed/verified_multi_image_fixed_template_update.json`, `spq_p64_bram_fixed_template_vs_recompile.json` (**ADR-150**).**
+**Last updated: 2027-01-01 (Codex re-score 3 fixed-template MI2, `cursor/codex-rescore3-fixed-template-d574`): **bound_wp02_0a5d430** T16 parents **8/8** qualified; fixed-template verify **18/24** pass (**lutram/init_p/init_s** × MI2_SPQ/SYN_BLK/B3Q × P8/P64; **bram** decode open). Gated-hash ledger **3** disk reconciliations + sidecar refresh post **#203**. Receipts: `verified_multi_image_fixed_template_update.json`, `spq_p64_bram_fixed_template_vs_recompile.json` (**ADR-150**).**
 
 **Last updated: 2027-01-01 (Prospective **multi-image v2** **#191** → **`main`**, merge-prep after **`main`@`86bf27f6`** + integrity **#203** @ **`1f3080f1`**). **Final frozen primary** @ **`6f9d3650`** (`scored_cohort_complete`, **`score.py`** **`5824116d…`**): **H1** holdout **0/32** exact reuse; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** any_difference. Artifacts: `prospective_multi_image_v2_score_primary_frozen.json`, annotated score sidecar, WP02 supplementary **50/50** ref `ok`, POST-HOC geometry table, disclosure seals. **Geometry #144:** amendment **`100000Z`** — Table III **`2/2 primary + 1/1 exploratory`**.**
 
