@@ -339,8 +339,9 @@ def run_case(
     finally:
         merged_path.unlink(missing_ok=True)
 
-    words = decoded.get("words") or []
-    trit_mm = trit_mismatch_words(words[: len(target_words)], target_words, p=p, depth=len(target_words))
+    words = (decoded.get("words") or [])[: len(target_words)]
+    trit_mm = trit_mismatch_words(words, target_words, p=p, depth=len(target_words))
+    inc_wall_s = round(time.perf_counter() - t_inc0, 3)
     steps["independent_decode"] = {
         "pass": trit_mm == 0 and bool(words),
         "label": "measured_eda" if not use_routed_json_decode else "derived",
@@ -421,8 +422,8 @@ def run_case(
 
     steps["incremental_update_timing"] = {
         "label": "measured_wall-clock",
-        "wall_s": round(time.perf_counter() - t_inc0, 3),
-        "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+        "wall_s": inc_wall_s,
+        "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
     }
 
     if run_rebuild_timing:

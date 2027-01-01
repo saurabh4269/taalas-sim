@@ -1,27 +1,62 @@
 {
+  "bitstream_production": {
+    "included": false,
+    "label": "derived",
+    "note": "Both arms stop at routed.json + routed.fasm; bitstream excluded for both"
+  },
   "device": "xc7a200tsbg484",
+  "note": {},
   "openxc7_pin": "68a64b2137d6229599ae149f43c8dfa43235cd26",
-  "recorded_at_utc": "2027-01-01T12:47:55Z",
+  "recorded_at_utc": "2027-01-01T15:53:06Z",
   "repetitions": 3,
+  "rescored": {
+    "full_eda_rerun": "unverified",
+    "label": "derived",
+    "reason": "bound_wp02 routed.json not present in cloud snapshot; wall/RSS from prior #199 run re-labeled v2",
+    "trit_scorer": "trit_at_packed_word"
+  },
+  "rescored_at_utc": "2027-01-01T15:53:06Z",
   "rows": [
     {
       "break_even": {
-        "break_even_updates": 2,
-        "delta_s": 72.822,
-        "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
-        "full_rebuild_mean_s": 73.333,
-        "incremental_total_mean_s": 0.511,
-        "label": "derived",
-        "template_total_wall_s": 75.904
+        "cold_template_charged": {
+          "break_even_updates": 2,
+          "cold_first_update_beats_single_rebuild": false,
+          "cold_first_update_wall_s": 76.415,
+          "delta_s": 72.822,
+          "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
+          "full_rebuild_mean_s": 73.333,
+          "incremental_total_mean_s": 0.511,
+          "label": "derived",
+          "scenario": "cold_template_charged",
+          "template_total_wall_s": 75.904
+        },
+        "existing_template": {
+          "break_even_updates": 1,
+          "delta_s": 72.822,
+          "formula": "per-update savings = full_rebuild_mean_s - incremental_total_mean_s",
+          "full_rebuild_mean_s": 73.333,
+          "incremental_total_mean_s": 0.511,
+          "label": "derived",
+          "scenario": "existing_template"
+        },
+        "label": "derived"
       },
       "family": "lutram",
       "full_target_rebuild": {
         "label": "measured_eda",
         "peak_rss": {
           "label": "measured_eda",
+          "max_peak_rss_gib": 2.164,
           "max_peak_rss_kib": 2269044,
+          "mean_peak_rss_gib": 2.164,
           "mean_peak_rss_kib": 2269014,
           "n": 3,
+          "samples_gib": [
+            2.164,
+            2.164,
+            2.164
+          ],
           "samples_kib": [
             2269044,
             2268988,
@@ -133,6 +168,11 @@
             0.224
           ]
         },
+        "peak_rss": {
+          "label": "unverified",
+          "n": 0,
+          "note": "Re-measure with run_incremental_benefit_measure after packed trit scorer fix"
+        },
         "total": {
           "label": "measured_wall-clock",
           "max_s": 0.569,
@@ -176,22 +216,44 @@
     },
     {
       "break_even": {
-        "break_even_updates": 2,
-        "delta_s": 258.678,
-        "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
-        "full_rebuild_mean_s": 261.333,
-        "incremental_total_mean_s": 2.655,
-        "label": "derived",
-        "template_total_wall_s": 295.025
+        "cold_template_charged": {
+          "break_even_updates": 2,
+          "cold_first_update_beats_single_rebuild": false,
+          "cold_first_update_wall_s": 297.68,
+          "delta_s": 258.678,
+          "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
+          "full_rebuild_mean_s": 261.333,
+          "incremental_total_mean_s": 2.655,
+          "label": "derived",
+          "scenario": "cold_template_charged",
+          "template_total_wall_s": 295.025
+        },
+        "existing_template": {
+          "break_even_updates": 1,
+          "delta_s": 258.678,
+          "formula": "per-update savings = full_rebuild_mean_s - incremental_total_mean_s",
+          "full_rebuild_mean_s": 261.333,
+          "incremental_total_mean_s": 2.655,
+          "label": "derived",
+          "scenario": "existing_template"
+        },
+        "label": "derived"
       },
       "family": "lutram",
       "full_target_rebuild": {
         "label": "measured_eda",
         "peak_rss": {
           "label": "measured_eda",
+          "max_peak_rss_gib": 2.3,
           "max_peak_rss_kib": 2411820,
+          "mean_peak_rss_gib": 2.3,
           "mean_peak_rss_kib": 2411681,
           "n": 3,
+          "samples_gib": [
+            2.3,
+            2.3,
+            2.3
+          ],
           "samples_kib": [
             2411588,
             2411636,
@@ -303,6 +365,11 @@
             1.61
           ]
         },
+        "peak_rss": {
+          "label": "unverified",
+          "n": 0,
+          "note": "Re-measure with run_incremental_benefit_measure after packed trit scorer fix"
+        },
         "total": {
           "label": "measured_wall-clock",
           "max_s": 2.781,
@@ -345,7 +412,7 @@
       "template_parent_sha": "0a5d4304530d"
     }
   ],
-  "schema": "matched_v2_incremental_benefit_v1",
+  "schema": "matched_v2_incremental_benefit_v2",
   "target_image": "B2Q",
   "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
 }

@@ -19,4 +19,16 @@ Break-even uses `ceil(template_total_wall_s / (full_rebuild_mean_s − increment
 
 Earlier `incremental_update_timing.wall_s` values (**11.734** P8, **10.754** P64 in the first receipt) included negative-control re-encode/decode and other work outside encode/patch/decode/verify. After the fix, a single verification run reports **0.611** s (P8) and **2.583** s (P64) **measured_wall-clock** totals aligned with the benefit harness means above.
 
-BRAM / INIT-S: **not measured** on this branch at Task C time (pipelines not on base).
+## BRAM verified-update timings (not Task C #199)
+
+Separate **`run_verified_independent_update`** harness intervals; **do not** compare to Task C LUTRAM rows above.
+
+| family | P | Receipt file | `incremental_update_timing` (s) | FASM writes (negative control) | Scope label |
+|---|---:|---|---:|---:|---|
+| bram | 8 | `verified_independent_update.json` | **29.413** | **136** (full harness; **144** coeff sites in template map) | **full verified-update harness** (includes BRAM FASM self-check path; not split encode/patch/decode/verify) |
+| bram | 64 | `verified_independent_update_bram_init_s.json` | **18.710** | **144** | **full harness** (subset rerun receipt) |
+| bram | 64 | `verified_independent_update.json` | **20.118** | **144** | **full harness** (combined 8-family receipt) |
+
+Write-count **136** vs **144** on P8: negative-control `nonzero_fasm_writes` counts sparse INIT features touched on flip, not `n_coeff_sites` (**144** RAMB coefficient sites). All times **measured_wall-clock**.
+
+Task C re-score (**`incremental_benefit_measure.json`**, schema **v2**): LUTRAM P8/P64 only; bitstream **excluded** both arms; peak RSS GiB uses **KiB / 1048576** (P8 rebuild mean **2.164** GiB, P64 **2.300** GiB); dual break-even (**cold** template amortization vs **existing-template** marginal).

@@ -181,19 +181,26 @@ def trit_mismatch_words(
     p: int,
     depth: int,
 ) -> int:
+    """Compare OP packed ``words_*`` using lane bits within each word (not a flat trit stream)."""
     from fpga.p_storage.layout import trit_at_packed_word
 
+    if len(words_a) != len(words_b):
+        raise ValueError(
+            f"trit_mismatch_words: length mismatch {len(words_a)} vs {len(words_b)}"
+        )
+    if depth != len(words_a):
+        raise ValueError(
+            f"trit_mismatch_words: depth={depth} must equal len(words)={len(words_a)}"
+        )
+
     mm = 0
-    depth = min(depth, len(words_a), len(words_b))
-
-    def _code(words: list[int], addr: int, lane: int) -> int:
-        try:
-            return trit_at_packed_word(words, p, addr, lane)
-        except ValueError:
-            return -1
-
     for addr in range(depth):
         for lane in range(p):
-            if _code(words_a, addr, lane) != _code(words_b, addr, lane):
+            try:
+                ca = trit_at_packed_word(words_a, p, addr, lane)
+                cb = trit_at_packed_word(words_b, p, addr, lane)
+            except ValueError:
+                ca, cb = -1, -2
+            if ca != cb:
                 mm += 1
     return mm

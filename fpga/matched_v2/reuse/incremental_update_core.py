@@ -45,6 +45,7 @@ def run_incremental_core(
     trit_mm = -1
     patch_detail: dict[str, Any] = {}
 
+    merged_path: Path
     if use_routed_json_decode:
         t0 = time.perf_counter()
         merged, n_applied = apply_words_to_routed_doc(
@@ -55,11 +56,16 @@ def run_incremental_core(
             n_trits=N_TRITS,
             template_entries=tpl["entries"],
         )
-        patch_s = time.perf_counter() - t0
         patched_fasm.write_text((parent_run / "routed.fasm").read_text())
+        noninit_ok = noninit_placement_kv_equal(parent_run / "routed.fasm", patched_fasm)
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
+            tmp.write(json.dumps(merged))
+            merged_path = Path(tmp.name)
+        patch_s = time.perf_counter() - t0
         patch_detail = {
             "nonzero_fasm_writes": 0,
             "routed_json_init_writes": n_applied,
+            "noninit_symdiff": 0 if noninit_ok else 1,
         }
     else:
         t0 = time.perf_counter()
@@ -82,17 +88,16 @@ def run_incremental_core(
             patched_fasm=patched_fasm,
             lhs_to_cell=lhs_to_cell,
         )
+        noninit_ok = noninit_placement_kv_equal(parent_run / "routed.fasm", patched_fasm)
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
+            tmp.write(json.dumps(merged))
+            merged_path = Path(tmp.name)
         patch_s = time.perf_counter() - t0
         patch_detail = {
             "nonzero_fasm_writes": writes,
-            "noninit_symdiff": 0
-            if noninit_placement_kv_equal(parent_run / "routed.fasm", patched_fasm)
-            else 1,
+            "noninit_symdiff": 0 if noninit_ok else 1,
         }
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
-        tmp.write(json.dumps(merged))
-        merged_path = Path(tmp.name)
     try:
         t0 = time.perf_counter()
         decoded = read_op_words_from_patched_routed(
