@@ -982,3 +982,7 @@ Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses W
 ## 2027-01-01 — Merge `origin/main` into PR **#170** (WP02 **#147**, WP04 **#145**)
 
 Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** not merged.
+
+## 2027-01-01 — WP02 prototype decision evidence (2 Jan pull-forward, ADR-131)
+
+Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner replays **30** T16 core cells at **`bfaa8c9`** into `results/matched_v2/prototype_decision/` with prototype pin overrides on `validate_bound_core_receipt`; baseline **`0a5d430`** from the same runner. **Measured_eda / nextpnr_timed:** prototype **30/30** qualified; pooled ΔLUTX **+22.5**, ΔFFX **+2**, mean Δfmax **−17.9 MHz**. **Simulated:** Icarus formal audit **PASS**. Report: [matched_v2/wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **No merge** of prototype into acceptance seal.
