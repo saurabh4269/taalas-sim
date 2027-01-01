@@ -218,3 +218,77 @@ Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_upda
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 
 Cloud VM: `yosys -p 'read_verilog -sv fpga/rtl/{uart_phy,taalas_counters,taalas_protocol_v2}.sv; hierarchy -check -top taalas_protocol_v2'` — exit **0**, wall ~120 s, Yosys **0.33** (`yosys -V`). Box Yosys **0.72** re-check via `fpga/yosys/check_nexys_elab.sh` remains **unverified** this pass. Evidence label: **simulated** (parse/elab only, not P&R).
+
+## WP02 stall replay (2027-01-01)
+
+Local RTL on `8095c4c`, ADR-126. **Simulated** with Verilator 5.032 and Icarus 12.0. The matrix spans T16 and PR16, P8/16/32/64, LUTRAM, BRAM, INIT-P, INIT-S and LOGIC. Wall time and peak RSS are GNU time values for each driver including its children. RSS is the largest reported process peak, not a sum across workers. Local log stems are `codexwp02_<run>`.
+
+| Run | Configuration and result | Wall (s) | Peak RSS (KiB) |
+|---|---|---:|---:|
+| baseline | Original T16 P8 seed 41, 128 accepted and drained per family. LUTRAM and BRAM had 0 errors, each generated reader had 119. INIT-P LAT 7. | 15.59 | 270668 |
+| control | Patched T16 P8 seed 41 with replay alone removed in a temporary copy. INIT-P, INIT-S and LOGIC each returned to 119 errors. | 4.69 | 236952 |
+| stress | `wp02_stress_sweep_240.py`: 40 cells × SEED 41/7/99, stock + `+verilator+seed+` replay. **240/240** pass, **15,360** responses drained (simulated, this VM). | 1308.54 | 258308 |
+| cosims | `test_full_matrix.py` **40/40**: exhaustive + `--stall-suite` + continuous stress (3 seeds) + latency **6** all families. **Simulated** this VM (post–EXT2 `TAG_W`, acceptance **`bb8a562`**). | 1042.73 | unverified |
+| extra | Local Icarus pre-edge monitor, 5,000 cycles per T16 P8 family plus LUTRAM depth 1500. All six passed full response, bubble, stall, II and reset checks. Each accepted 2,311, drained 2,295 and flushed 16 on reset. The last case included 959 illegal requests. | 2.50 | 21604 |
+| acceptance | `test_matched_acceptance.py` passed 4/4. | 33.31 | 301976 |
+| addr | `test_addr_domain.py` **3/3** after L-172 legal packed words (no `11` trits in last-word OK case). | unverified | unverified |
+| check | Derived source check, 20/20 T16 and PR16 generated fileset pairs match after normalizing INIT literals and cell directory paths. Distinct hex payloads confirmed. | 0.15 | 34448 |
+
+`test_full_matrix.py` gates continuous stress (seeds 41/7/99) for all five families plus `stall_qualification` and latency **6**. OOC synth uses split `synth_xilinx` for all families (archived LOGIC recipe); **dynamic-ready** tops (`rsp_ready = req_ready & ~fatal_error`) for stall-path checks; **EXT2** `emit_ooc.py` emits `localparam TAG_W = 16` and `.TAG_W(TAG_W)` on all **20** cells (**measured_eda** re-synth wall **415** s, peak RSS **308 812** KiB, Yosys **0.72**). **nextpnr_timed** T16 P8 seed **7** (five families): place/route reach STA then exit **125** — combinational loop `req_ready`↔`rsp_ready` on dynamic-ready OOC integration (`results/matched_v2/nextpnr/wp02_t16_P8_seed7.json`). See [WP02 area](#wp02-area-2027-01-01).
+
+## WP02 area (2027-01-01)
+
+**measured_eda, synthesis only.** Local ADR-127 experiment on `1266d14`. Yosys 0.72+post (v0.72, GCC 16.2.0) from the Nix binary cache for the dangling `yosys-nix` target, with runtime paths relocated privately. No nextpnr or board run. Logs under `/workspace/taalas-research/logs/codexwp02_area_<run>.{log,time}`, scripts and mapped JSON in ignored `runs/wp02_area/`. Times are GNU time wall seconds and peak RSS in KiB per invocation.
+
+T16, XC7. LOGIC uses the archived seed-7 `synth.ys`, generated reader, wrapper and hex at `e567636` under `results/matched_v2/core/logic`, with paths redirected. The old branch is `d7dc111`. Both archives have the same tested wrapper and hex. The runner uses hierarchical split `synth_xilinx` with `abc -lut 6`, Xilinx LUT mapping, `xilinx_dffopt` and `opt_lut_ins`. The standalone LOGIC script uses a different flow. BRAM, LUTRAM and INIT-P use this checkout's family-specific generator and script, run in each cell directory. Storage retains respectively 1 RAMB36E1, 128 RAM256X1S and 512 LUT6_2 across revisions.
+
+The run suffix identifies family and P. `single` is the local RTL. `tag8` is the byte-exact `8661311` unit, differing from `a270789` only in default tag width. Both shadow wrappers have 8-bit tags and trigger resizing with 16-bit units. The old receipt counts match `tag8` at all three widths. Verify the actual historical input closure before attributing the entire receipt difference to RTL. The `8095c4c` FIFO results are invalid as functional baselines (L-175). `noreplay` and `single_nr` remove only replay from the skid and single-slot versions as unsafe controls. `dyn` replaces the tied-high ready input with an independent port.
+
+Counts from hierarchical netlist JSON. The four component columns count local LUT primitives including LUT6_2 once. INV and FDRE are design totals. LOGIC reader, MAC and top are unchanged at each width. The response spill and reset mapping explain the width-dependent increase. Across the 36 old and candidate core receipts the packed `slice_lutx` equals LUTs plus INV plus 57. Projecting that relationship to new implementations remains an estimate.
+
+| Run | Storage | MAC | Top | Unit | LUTs | INV | FDRE | s / KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `tag8_logic8` | 941 | 257 | 73 | 341 | 1612 | 370 | 1166 | 7.64 / 265984 |
+| `a270789_logic8` | 941 | 257 | 73 | 349 | 1620 | 378 | 1222 | 8.12 / 266480 |
+| `8095c4c_logic8` | 941 | 257 | 73 | 38 | 1309 | 348 | 784 | 8.15 / 262624 |
+| `1266d14_logic8` | 941 | 257 | 73 | 657 | 1928 | 667 | 1559 | 8.60 / 270164 |
+| `noreplay_logic8` | 941 | 257 | 73 | 657 | 1928 | 667 | 1548 | 8.41 / 269968 |
+| `single_logic8` | 941 | 257 | 73 | 28 | 1299 | 363 | 1235 | 8.26 / 263708 |
+| `single_nr_logic8` | 941 | 257 | 73 | 28 | 1299 | 363 | 1224 | 8.05 / 263420 |
+| `dyn_1266d14_logic8` | 941 | 257 | 73 | 657 | 1928 | 667 | 1559 | 7.86 / 270088 |
+| `dyn_single_logic8` | 941 | 257 | 73 | 28 | 1299 | 363 | 1235 | 7.67 / 264100 |
+| `tag8_logic32` | 889 | 1025 | 271 | 1166 | 3351 | 1374 | 4090 | 8.79 / 286740 |
+| `a270789_logic32` | 889 | 1025 | 271 | 1180 | 3365 | 1382 | 4146 | 9.41 / 286272 |
+| `1266d14_logic32` | 889 | 1025 | 271 | 2300 | 4485 | 2439 | 5297 | 9.47 / 301620 |
+| `single_logic32` | 889 | 1025 | 271 | 41 | 2226 | 1318 | 4157 | 8.90 / 279064 |
+| `tag8_logic64` | 901 | 2049 | 537 | 2266 | 5753 | 2721 | 7992 | 15.33 / 334968 |
+| `a270789_logic64` | 901 | 2049 | 537 | 2275 | 5762 | 2729 | 8048 | 14.56 / 336192 |
+| `1266d14_logic64` | 901 | 2049 | 537 | 4491 | 7978 | 4810 | 10286 | 17.71 / 364824 |
+| `single_logic64` | 901 | 2049 | 537 | 59 | 3546 | 2601 | 8058 | 16.94 / 318132 |
+| `a270789_bram8` | 1 | 257 | 73 | 349 | 680 | 379 | 1206 | 5.50 / 143152 |
+| `8095c4c_bram8` | 1 | 257 | 73 | 38 | 369 | 349 | 768 | 5.11 / 142912 |
+| `1266d14_bram8` | 1 | 257 | 73 | 657 | 988 | 668 | 1532 | 5.36 / 143148 |
+| `single_bram8` | 1 | 257 | 73 | 28 | 359 | 364 | 1208 | 4.94 / 142956 |
+| `a270789_lutram8` | 57 | 257 | 73 | 349 | 736 | 394 | 1223 | 6.77 / 142964 |
+| `8095c4c_lutram8` | 57 | 257 | 73 | 38 | 425 | 364 | 785 | 6.34 / 143072 |
+| `1266d14_lutram8` | 57 | 257 | 73 | 657 | 1044 | 683 | 1549 | 6.40 / 142740 |
+| `single_lutram8` | 57 | 257 | 73 | 28 | 415 | 379 | 1225 | 6.34 / 142808 |
+| `a270789_init_p8` | 935 | 257 | 73 | 349 | 1614 | 378 | 1222 | 6.07 / 153804 |
+| `8095c4c_init_p8` | 935 | 257 | 73 | 38 | 1303 | 348 | 784 | 6.89 / 154520 |
+| `1266d14_init_p8` | 935 | 257 | 73 | 657 | 1922 | 667 | 1559 | 6.40 / 153020 |
+| `single_init_p8` | 935 | 257 | 73 | 28 | 1293 | 363 | 1235 | 5.96 / 153564 |
+
+**Simulated.** Verilator 5.032 and Icarus 12.0. Stress uses an unchanged private copy of the prior sweep. Cosim BEAT now settles inputs before pre-edge sampling. The independent Python stall suite is still open, as is the L-172 fixture.
+
+| Run | Configuration and outcome | s / KiB |
+|---|---|---:|
+| oldbeat | P8 LOGIC full pipeline, ready 0,0,1. Original driver reported accepts 1,0,0. | 1.37 / 145156 |
+| beat | Same probe with low-phase settle returned 0,0,1. | 1.18 / 138180 |
+| stress | T16/PR16 × P8/16/32/64 × five families × 41/7/99, default and explicit simulator seed. 240 passes, 128 accepted and drained per run, zero errors or lost pulses. | 66.43 / 302672 |
+| extra | P8, all five families plus depth-1500 LUTRAM. Six 5,000-cycle full-beat tests passed with bubbles, holds, reset flush, II=1 and 949 illegal accepts in the last case. | 2.62 / 21508 |
+| post | Checked all stress rows and 20 generated source pairs. Exhaustive legal words and six-cycle latency passed on 40/40. Separate T16 P8 INIT-P Python stall test had 255 ordering, 7 tag, 7 payload mismatches, no hold failures (L-171). | 54.90 / 291332 |
+| gate | Icarus with Yosys Xilinx primitives and the mapped T16 P8 LOGIC unit driven directly. Over 5,000 cycles each, the single slot passed (2,227 drained, 12 flushed) and `1266d14` passed (2,295 drained, 16 flushed). The `8095c4c` control failed the latency check at index 7. Wall time as recorded by GNU time. | 1271.23 / 203312 |
+| short | Supplemental 500-cycle mapped check of `1266d14` passed, 200 drained and 8 flushed. | 22.02 / 119784 |
+| probe | Allowing the FIFO control's extra cycle exposed an all-zero mapped first beat instead of the expected nonzero tag and trits. Expected failure at index 8. | 1.78 / 187088 |
+
+Independent re-qualification on ADR-127 (this VM) updates rows above when complete. See `docs/matched_v2/codex_wp02_area_review.md`.

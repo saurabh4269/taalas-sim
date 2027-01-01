@@ -1,0 +1,31 @@
+{
+  "label": "fix_candidate_shadow",
+  "status": "skipped",
+  "classification": "intervention_requires_generator_stream_override",
+  "cell_id": "T16_OP_init_s_P8::seed7_rearranged_synthetic",
+  "implementation_closure": {
+    "label": "fix_candidate_shadow",
+    "campaign": "fix_candidate_shadow",
+    "rtl_commit": "1266d14",
+    "rtl_parent_commit": "8095c4c",
+    "wp02_change": "fpga/matched_v2/rtl/matched_weight_unit.sv only",
+    "generator_commit": "a270789",
+    "runner_commit": "fda3e11",
+    "wp04_manifest_commit": "a31a6d4",
+    "device": "xc7a200tsbg484-1",
+    "constraint": "OOC 10 ns",
+    "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "baseline_compare_rtl": "a270789"
+  },
+  "delta_vs_baseline_a270789": {
+    "baseline_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/init_s/rearranged_synthetic/terminal_receipt.json",
+    "baseline_fmax_mhz": null,
+    "candidate_fmax_mhz": null,
+    "delta_fmax_mhz": null,
+    "baseline_lut_cells_yosys": null,
+    "candidate_lut_cells_yosys": null,
+    "delta_lut_cells_yosys": null
+  }
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "family": "bram",
+    "terminal_status": "qualified",
+    "candidate_label": "pre-acceptance candidate",
+    "yosys_wall_s": 4,
+    "yosys_peak_rss_kib": 142620,
+    "nextpnr_wall_s": 31,
+    "nextpnr_peak_rss_kib": 2251704,
+    "eda_label": "measured_eda",
+    "timing_evidence": "nextpnr_timed"
+  },
+  {
+    "family": "lutram",
+    "terminal_status": "qualified",
+    "candidate_label": "pre-acceptance candidate",
+    "yosys_wall_s": 5,
+    "yosys_peak_rss_kib": 142844,
+    "nextpnr_wall_s": 33,
+    "nextpnr_peak_rss_kib": 2275708,
+    "eda_label": "measured_eda",
+    "timing_evidence": "nextpnr_timed"
+  },
+  {
+    "family": "init_p",
+    "terminal_status": "qualified",
+    "candidate_label": "pre-acceptance candidate",
+    "yosys_wall_s": 5,
+    "yosys_peak_rss_kib": 153208,
+    "nextpnr_wall_s": 39,
+    "nextpnr_peak_rss_kib": 2259424,
+    "eda_label": "measured_eda",
+    "timing_evidence": "nextpnr_timed"
+  },
+  {
+    "family": "init_s",
+    "terminal_status": "qualified",
+    "candidate_label": "pre-acceptance candidate",
+    "yosys_wall_s": 5,
+    "yosys_peak_rss_kib": 151336,
+    "nextpnr_wall_s": 34,
+    "nextpnr_peak_rss_kib": 2258060,
+    "eda_label": "measured_eda",
+    "timing_evidence": "nextpnr_timed"
+  },
+  {
+    "family": "logic",
+    "terminal_status": "qualified",
+    "candidate_label": "pre-acceptance candidate",
+    "yosys_wall_s": 6,
+    "yosys_peak_rss_kib": 263172,
+    "nextpnr_wall_s": 31,
+    "nextpnr_peak_rss_kib": 2265724,
+    "eda_label": "measured_eda",
+    "timing_evidence": "nextpnr_timed"
+  }
+]

@@ -1,0 +1,219 @@
+{
+  "schema_version": "matched-v2-evidence-v1",
+  "series": "historical_replay",
+  "cell_id": "T16_OP_init_p_P8::seed7",
+  "attempt_id": "T16_OP_init_p_P8::seed7::b49748696ff9",
+  "source_git_sha": "637e7dfa8f8dca8b2195765fb0e74e8a2367b765",
+  "scientific_inputs": {
+    "series": "historical_replay",
+    "cell_id": "T16_OP_init_p_P8::seed7",
+    "image_id": "T16",
+    "storage_family": "init_p",
+    "read_parallelism_p": 8,
+    "implementation_seed": 7,
+    "legacy_style": "init_p",
+    "attempt_label": "T16_OP_init_p_P8::seed7::b49748696ff9",
+    "emit_image": "t16"
+  },
+  "receipt_path": "results/p_storage_P8_init_p_s7_t16_clean_v1.json",
+  "receipt_sha256": "2bb5c5c53ea635fd845b620171a33acc8a0bf69eda3879c4e78dba2056dd0b4c",
+  "stages": [
+    {
+      "name": "yosys",
+      "exit_code": 0,
+      "wall_s": null,
+      "peak_rss_kib": null
+    },
+    {
+      "name": "nextpnr",
+      "exit_code": 0,
+      "wall_s": null,
+      "peak_rss_kib": null
+    }
+  ],
+  "timing_reported": {
+    "synthesis": {},
+    "nextpnr": {}
+  },
+  "resources": {
+    "slice_lutx": 4062,
+    "slice_lutx_label": "measured_eda",
+    "lut6_2": 1024,
+    "weight_init_leaves": 512,
+    "expected_weight_init_leaves": 64,
+    "lut6_total_yosys": 704,
+    "lut6_2_total_yosys": 512,
+    "datapath_gate_ok": false,
+    "lut_cells_yosys": 2585,
+    "lut_cells_yosys_label": "measured_eda",
+    "ff": 75,
+    "ff_label": "measured_eda",
+    "ramb36_equiv": null,
+    "ramb36_equiv_label": "measured_eda",
+    "carry4": 3,
+    "preroute_fmax_mhz": 179.95,
+    "preroute_fmax_mhz_label": "preroute_estimate",
+    "routed_fmax_mhz": 140.41,
+    "routed_fmax_mhz_label": "nextpnr_timed",
+    "wire_overuse": 0,
+    "wire_overuse_label": "measured_eda",
+    "architecture_failures": 0,
+    "cells_by_type": {
+      "INV": 374,
+      "LUT2": 31,
+      "LUT3": 59,
+      "LUT4": 313,
+      "LUT5": 124,
+      "LUT6": 1034,
+      "CARRY4": 3,
+      "FDRE": 75,
+      "LUT6_2": 1024,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "cells_parse": "text-0.62",
+    "distributed_ram_cells": null,
+    "distributed_ram_cells_label": "not_applicable",
+    "srl_cells": null,
+    "srl_cells_label": "not_applicable",
+    "yosys_synth_cells": {
+      "cells_by_type": {
+        "INV": 374,
+        "LUT2": 31,
+        "LUT3": 59,
+        "LUT4": 313,
+        "LUT5": 124,
+        "LUT6": 1034,
+        "CARRY4": 3,
+        "FDRE": 75,
+        "LUT6_2": 1024,
+        "BUFG": 1,
+        "IBUF": 3,
+        "OBUF": 8
+      },
+      "cells_by_type_label": "measured_eda",
+      "cells_parse": "text-0.62",
+      "lut_cells": 2585,
+      "ff": 75,
+      "ramb36e1": null,
+      "ramb18e1": null,
+      "dsp48e1": null,
+      "carry4": 3,
+      "muxf7": null,
+      "muxf8": null,
+      "note": "Pre-route Yosys synthesis cell inventory; not a placed BEL census."
+    },
+    "routed_physical_bels": {
+      "label": "measured_eda",
+      "physical_stage": "routed",
+      "slice_lutx": 4062,
+      "slice_lutx_label": "measured_eda",
+      "slice_ffx": 1204,
+      "slice_ffx_label": "measured_eda",
+      "carry4": 13,
+      "muxf7": null,
+      "muxf8": null,
+      "ramb18e1": 0,
+      "ramb36e1": 0,
+      "dsp48e1": 0,
+      "ramd": null,
+      "occupied_lut_positions": 2918,
+      "occupied_slices": 1269,
+      "cells_with_bel": 5304,
+      "wire_overuse": 0,
+      "wire_overuse_label": "measured_eda",
+      "utilisation_log": {
+        "SLICE_LUTX": {
+          "used": 4062,
+          "avail": 134600
+        },
+        "SLICE_FFX": {
+          "used": 1204,
+          "avail": 269200
+        },
+        "CARRY4": {
+          "used": 13,
+          "avail": 33650
+        },
+        "DSP48E1": {
+          "used": 0,
+          "avail": 740
+        },
+        "RAMB18E1": {
+          "used": 0,
+          "avail": 730
+        },
+        "RAMB36E1": {
+          "used": 0,
+          "avail": 365
+        }
+      },
+      "bel_census": {
+        "label": "measured_eda",
+        "source": "/agent/repos/taalas-sim/runs/fpga/p_storage/P8_init_p/seed-7/t16_clean_v1/routed.json",
+        "physical_stage": "routed",
+        "cells_with_bel": 5304,
+        "occupied_lut_positions": 2918,
+        "occupied_slices": 1269,
+        "slice_ffx_bel": 727,
+        "carry4_bel": 13,
+        "muxf7_bel": null,
+        "muxf8_bel": null,
+        "ramd_bel": null,
+        "ramb18e1_sites": null,
+        "ramb36e1_sites": null,
+        "dsp48e1_sites": null,
+        "overutilized": null,
+        "routed_cell_types": {
+          "SLICE_LUTX": 4062,
+          "CARRY4": 13,
+          "PAD": 11,
+          "SLICE_FFX": 1204,
+          "PSEUDO_VCC": 1,
+          "PSEUDO_GND": 1,
+          "IOB33_INBUF_EN": 3,
+          "IOB33_OUTBUF": 8,
+          "BUFGCTRL": 1
+        },
+        "note": "BEL census from NEXTPNR_BEL on routed --write JSON. occupied_lut_positions counts distinct SLICE/A-D halves (A5/A6 share one half). SLICE_LUTX in the log counts packed logical cells and may exceed occupied_lut_positions."
+      },
+      "note": "BEL census from NEXTPNR_BEL on routed --write JSON. occupied_lut_positions counts distinct SLICE/A-D halves (A5/A6 share one half). SLICE_LUTX in the log counts packed logical cells and may exceed occupied_lut_positions."
+    },
+    "critical_path_breakdown": {
+      "label": "measured_eda",
+      "clock_id": "$iopadmap$clk",
+      "logic_delay_ns": 1.2,
+      "routing_delay_ns": 5.92,
+      "total_delay_ns": 7.12,
+      "routing_share_pct": 83.15,
+      "hop_count": 7,
+      "startpoint": "u_unit.$auto$ff.cc:337:slice$17316.Q",
+      "endpoint": "u_unit.g_lut.u_rom.u_gen.u_w0.$auto$ff.cc:337:slice$18692.D",
+      "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
+      "cp_owner": "storage"
+    }
+  },
+  "synthesis_manifest": {
+    "path": "runs/fpga/p_storage/P8_init_p/seed-7/t16_clean_v1/synthesis_manifest.json",
+    "sha256": "f1e8a3591f6b3c18d66d5528ea7a2edc361ea149d0a8ac0c1eefbc454530573c",
+    "synth_script_sha256": "b28cfa1c01230e842e4a5d9101260bea331350fd45d9a408554a03086aa54b87"
+  },
+  "terminal_status": "qualified",
+  "terminal_classification": null,
+  "integrity_checks": [
+    {
+      "check": "schema_v2",
+      "ok": true
+    },
+    {
+      "check": "timing_met_or_reported",
+      "ok": false
+    }
+  ],
+  "artifact_index": {
+    "historical_receipt_only": true
+  },
+  "finished_at_utc": "2026-12-31T17:03:27Z"
+}

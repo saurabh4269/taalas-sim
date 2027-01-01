@@ -1,0 +1,33 @@
+{
+  "receipt_label": "matched_v2_accepted",
+  "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "generator_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+  "exec_worktree_sha": "faa61a62f022f17d7e96839b4ad4fb1a1761a8e7",
+  "accepted_emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+  "accepted_matched_weight_unit_sv_sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+  "constraints": {
+    "period_ns": 10,
+    "part": "xc7a200tsbg484-1",
+    "label": "OOC_100MHz"
+  },
+  "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+  "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+  "carryover_from_single_slot_shadow": false,
+  "carryover_gen_byte_identical": false,
+  "generated_file_sha256": {
+    "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+    "weight_init_p_P8.sv": "d7affb845b0b6758a74b42518a083789139fdc88569caf79ca46440cc2cd97fa",
+    "synthesis_manifest.json": "1ae07fe0559113c13053ef9f7686e6b6ea2e06f4f15caf3a9e0ddc50236a84a1",
+    "weight_words_P8_logic_bank0.hex": "a8c36712d415f2dac3d03847c58b0f163486c75b26680310a2c6717ed618bc65",
+    "weight_words_P8.hex": "362e8ba99470ea61e5770baf2a960781d6c302c8fa060921545c071b822bab7f",
+    "top_logic_P8_dynready.sv": "b1fe01daf7feeb7c8546d30e759ac577f6607afc20505995ba0abbe0e0128ade",
+    "weight_words.hex": "362e8ba99470ea61e5770baf2a960781d6c302c8fa060921545c071b822bab7f",
+    "weight_words_P8_logic_bank1.hex": "6b971c87fbf22db4119600832dcc5c9fb56249a8c1ed56eb156178bda82e4365",
+    "top_logic_P8.sv": "077aca8408c08392108046767abc0febd2a3decde07840e54bcd35f5f3725be6",
+    "weight_init_s_P8.sv": "2a18cca2b05fe1591600c2060e219061fa7a6d2e80556aa5c280bf5ec57bf9e3",
+    "cell_meta.json": "31d990c684c3514b9e0f3afcdfd667be24543fb46b4b0d7013832f94ebf779ec",
+    "weight_logic_inferred_P8.sv": "3a229d7dcd53d82505aee3615f68ea454ef777b90cdf674d0d8688922610168a"
+  }
+}

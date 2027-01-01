@@ -1,0 +1,21 @@
+{
+  "package": "WP02",
+  "image": "T16",
+  "p": 8,
+  "family": "init_s",
+  "n_trits": 16384,
+  "depth_words": 2048,
+  "addr_w": 11,
+  "layout": "S0_OP",
+  "rowmajor_logical_digest": null,
+  "op_stream_digest": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+  "word_digest": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+  "source_commit": "5ac4cf6",
+  "private_out_dir": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_intervention/T16_OP_init_s_P8__seed7_rearranged_synthetic/single_slot::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic/gen",
+  "scheduled_codes_file": "/agent/repos/taalas-sim/results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes",
+  "intervention_variant": "rearranged_synthetic",
+  "init_p_leaves": 512,
+  "init_s_leaves": 512,
+  "manifest": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_intervention/T16_OP_init_s_P8__seed7_rearranged_synthetic/single_slot::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic/gen/synthesis_manifest.json",
+  "primitive_audit": "explicit LUT6 per plane (2 leaves per lane per 64-word group)"
+}

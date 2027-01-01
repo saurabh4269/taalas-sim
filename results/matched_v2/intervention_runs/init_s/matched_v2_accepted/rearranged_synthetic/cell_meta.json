@@ -1,0 +1,29 @@
+{
+  "package": "WP02",
+  "image": "T16",
+  "p": 8,
+  "family": "init_s",
+  "n_trits": 16384,
+  "depth_words": 2048,
+  "addr_w": 11,
+  "layout": "S0_OP",
+  "rowmajor_logical_digest": null,
+  "op_stream_digest": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+  "word_digest": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+  "source_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/T16_OP_init_s_P8__seed7_rearranged_synthetic/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/worktree/.matched_v2_gen/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1",
+  "scheduled_codes_file": "/agent/repos/taalas-sim/results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes",
+  "intervention_variant": "rearranged_synthetic",
+  "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
+  "loaded_memory_parts": [
+    {
+      "role": "init_s_literals",
+      "path": "weight_init_s_P8.sv",
+      "sha256": "9de7373047a2649497b2fc7ea1d67829b06154c7340b06a923714d53b6b1cfc3"
+    }
+  ],
+  "init_p_leaves": 512,
+  "init_s_leaves": 512,
+  "manifest": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/T16_OP_init_s_P8__seed7_rearranged_synthetic/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/worktree/.matched_v2_gen/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/synthesis_manifest.json",
+  "primitive_audit": "explicit LUT6 per plane (2 leaves per lane per 64-word group)"
+}
