@@ -40,6 +40,12 @@ def main(argv: list[str] | None = None) -> int:
         help="private output directory for this configuration",
     )
     ap.add_argument("--source-commit", default=None, help="scientific source SHA (default: HEAD)")
+    ap.add_argument(
+        "--ooc-rsp-mode",
+        default="tied_high",
+        choices=["tied_high", "dynamic_ready"],
+        help="OOC rsp_ready: tied_high (default) or dynamic_ready (stall paths not optimized away)",
+    )
     args = ap.parse_args(argv)
 
     meta = emit_one_cell(
@@ -48,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         family=args.family,
         out_dir=args.out_dir,
         source_commit=args.source_commit or _git_head(),
+        ooc_rsp_mode=args.ooc_rsp_mode,
     )
     print(json.dumps(meta, indent=2))
     return 0

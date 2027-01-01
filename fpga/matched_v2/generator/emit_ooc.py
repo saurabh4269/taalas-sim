@@ -7,11 +7,13 @@ from fpga.matched_v2.generator.families import STYLE_INDEX
 MATCHED_N_TRITS = 16_384
 
 
-def synth_defines(family: str) -> list[str]:
+def synth_defines(family: str, *, dynamic_rsp_ready: bool = False) -> list[str]:
     defs = [
         "-DMATCHED_V2_OOC",
         "-DWEIGHT_STORAGE_YOSYS_OOC",
     ]
+    if dynamic_rsp_ready:
+        defs.append("-DMATCHED_V2_OOC_DYNAMIC_RSP_READY")
     if family in ("init_p", "init_s"):
         defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
     if family in ("bram", "lutram"):
@@ -68,6 +70,21 @@ module {mod} (
 
   logic rsp_valid;
   wire  rsp_ready;
+`ifdef MATCHED_V2_OOC_DYNAMIC_RSP_READY
+  (* keep *) logic rsp_ready_reg;
+  always_ff @(posedge clk) begin
+    if (!rst_n)
+      rsp_ready_reg <= 1'b1;
+    else if (rsp_valid)
+      rsp_ready_reg <= stim;
+    else
+      rsp_ready_reg <= 1'b1;
+  end
+  assign rsp_ready = rsp_ready_reg;
+`else
+  wire rsp_ready_tied;
+  assign rsp_ready_tied = 1'b1;
+`endif
   logic signed [32*P-1:0] rsp_partial_op;
   logic signed [31:0] rsp_partial_ip;
   logic [2*P-1:0] rsp_trits;
@@ -79,7 +96,9 @@ module {mod} (
   logic diagnostic_error;
   logic fatal_error;
 
-  assign rsp_ready = 1'b1;
+`ifndef MATCHED_V2_OOC_DYNAMIC_RSP_READY
+  assign rsp_ready = rsp_ready_tied;
+`endif
 
   // Dynamic address / activation walk: uses every ADDR_W bit and lane activations.
   always_ff @(posedge clk) begin

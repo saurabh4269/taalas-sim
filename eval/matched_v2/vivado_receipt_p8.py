@@ -22,9 +22,15 @@ def main() -> None:
         "--release-label",
         default="matched_v2_pre_acceptance_candidate",
     )
+    ap.add_argument(
+        "--run-tag",
+        default="p8",
+        help="Vivado run_tag suffix (directory name contains {cell}_{run_tag}_*)",
+    )
     args = ap.parse_args()
     runs_root = ROOT / "runs" / "matched_v2_vivado"
-    runs = sorted(runs_root.glob("*_p8_*")) if runs_root.is_dir() else []
+    tag = args.run_tag
+    runs = sorted(runs_root.glob(f"*_{tag}_*")) if runs_root.is_dir() else []
 
     rows = []
     failures = []
@@ -33,7 +39,8 @@ def main() -> None:
             continue
         meta_p = cell_dir / "cell_meta.json"
         meta = json.loads(meta_p.read_text()) if meta_p.is_file() else {}
-        candidates = [p for p in runs if p.name.startswith(cell_dir.name + "_")]
+        prefix = f"{cell_dir.name}_{tag}_"
+        candidates = [p for p in runs if p.name.startswith(prefix)]
         vivado = None
         if candidates:
             run_dir = candidates[-1]

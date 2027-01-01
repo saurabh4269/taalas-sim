@@ -74,8 +74,18 @@ puts $meta_fp "  \"report_dir\": \"$report_dir\","
 puts $meta_fp "  \"evidence_label\": \"measured_eda\","
 puts $meta_fp "  \"measurement_kind\": \"vivado_postroute_sta\","
 puts $meta_fp "  \"timing_label\": \"vivado_timed\","
-puts $meta_fp "  \"release_label\": \"matched_v2_pre_acceptance_candidate\","
-puts $meta_fp "  \"wp02_source_commit\": \"a2707890601b85bfd9ed3d2ec113faa1e48fdaf1\""
+if {[info exists env(MATCHED_V2_RELEASE_LABEL)] && $env(MATCHED_V2_RELEASE_LABEL) ne ""} {
+  set _rl $env(MATCHED_V2_RELEASE_LABEL)
+} else {
+  set _rl "matched_v2_pre_acceptance_candidate"
+}
+if {[info exists env(WP02_SOURCE_COMMIT)] && $env(WP02_SOURCE_COMMIT) ne ""} {
+  set _wc $env(WP02_SOURCE_COMMIT)
+} else {
+  set _wc "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1"
+}
+puts $meta_fp "  \"release_label\": \"$_rl\","
+puts $meta_fp "  \"wp02_source_commit\": \"$_wc\""
 puts $meta_fp "}"
 close $meta_fp
 
