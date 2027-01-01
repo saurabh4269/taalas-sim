@@ -103,12 +103,7 @@ def main() -> int:
         / "B2Q"
     )
     rel_dir.mkdir(parents=True, exist_ok=True)
-    dest = rel_dir / src.name.replace("matched_v2", "geometry_reuse_corrected_v1")
-    if dest.name == src.name:
-        dest = rel_dir / src.name.replace(
-            f"_s{args.seed}.json",
-            f"_s{args.seed}_geometry_reuse_corrected_v1.json",
-        )
+    dest = rel_dir / f"p_storage_P{args.p}_{style}_s{args.seed}_geometry_reuse_corrected_v1.json"
     shutil.copy2(src, dest)
     write_audit_sidecar(dest, audit_record)
     print(str(dest.relative_to(ROOT)))
