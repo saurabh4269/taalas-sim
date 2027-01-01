@@ -1,0 +1,11 @@
+% PR #192 / verified_independent_update.json @ 2027-01-01; evidence: measured_eda + simulated
+\begin{tabular}{@{}l r r l r r@{}}
+\toprule
+Family & $P$ & INIT/FASM writes & Non-INIT $\Delta$ & Decode (trits) & Neg.\ ctrl \\
+\midrule
+\texttt{lutram} & 8 & 512 & 0 & 0/16384 & corr.\ detected \\
+\texttt{lutram} & 64 & 512 & 0 & 0/16384 & corr.\ detected \\
+\texttt{init\_p} & 8 & 0 (FASM deferred) & --- & 1410/16384 & no corr. \\
+\bottomrule
+\end{tabular}
+{\footnotesize B2Q holdout, seed~7, template parent bound\_wp02 @ \texttt{0a5d430}; independent decode does not read target routed.json.}

@@ -19,14 +19,10 @@ BRAM/LUTRAM arms align with UpdateMEM-class \emph{post-route} BRAM init update w
 maps are stable~\cite{amdupdatemem}; our open nextpnr path instead tests FASM/init-field
 patching without a vendor MMI file.
 
-\textbf{Side-by-side outcomes (exploratory).}
-\textcolor{red!70!black}{\textbf{Legacy in-place patch (weight-sensitive):}} exploratory P8/seed~7
-B2Q swaps fail closed on \texttt{init\_p}, \texttt{lutram}, and \texttt{bram}---synthesis
-and/or INIT closure tracks coefficient content (\emph{unverified} grid pending).
-\textcolor{red!70!black}{\textbf{Weight-opaque success target:}} preserve updateable physical
-mappings by separating (i)~frozen placement anchors and (ii)~coefficient data delivered only
-through init fields or BRAM images proven stable across swaps; Table~V records the scored grid
-when owner numbers land.
+\textbf{Verified independent update (\S\ref{sec:ext2-results}).}
+Legacy weight-sensitive B2Q patches failed closed on several families; the scored independent-verify
+protocol (Table~\ref{tab:ext2-grid}) separates template anchors from coefficient delivery through
+INIT or BRAM fields.
 We do \textbf{not} claim implementation-time savings of 37--46\,s or 136\,s (withdrawn narratives).
 SMatch-style structural P\&R reuse addresses RTL edits, not ternary coefficient swaps without
 policy changes~\cite{smatch2019}.
@@ -57,18 +53,4 @@ primitives.
 \includegraphics[width=0.98\linewidth]{generated/figures/track_c_storage_common_stack.png}
 \caption{T2 seed~7: storage-leaf vs.\ MAC/control LUT proxy (\emph{measured\_eda}).}
 \label{fig:cost-stack}
-\end{figure}
-
-\begin{table}[t]
-\centering
-\caption{Minimum $\mathrm{DF}_{\max}$ winner and runner-up margin on T2 (\emph{measured\_eda}).}
-\label{tab:cost-winners}
-{\footnotesize\input{generated/table_cost_decomposition_summary.tex}}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.92\linewidth]{generated/figures/track_c_pareto_t16.png}
-\caption{T16 seed~7 LUT vs.\ nextpnr-timed Fmax (\emph{measured\_eda}).}
-\label{fig:pareto-t16}
 \end{figure}

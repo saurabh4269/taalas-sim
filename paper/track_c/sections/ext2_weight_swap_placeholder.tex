@@ -1,28 +1,41 @@
-\section{Physical update results (EXT2)}
+\section{Physical update results (independent verify)}
 \label{sec:ext2-results}
-% evidence-label: unverified
+% evidence-label: measured_eda
 
-\textcolor{red!70!black}{\textbf{[PLACEHOLDER --- Table~V: owner to insert the 60-row EXT2 grid with physical and functional verification columns.]}}
-Matched-v2 keeps checkpoint git \texttt{0a5d430}; WP02 OP-packed prototype remains an
-evaluated alternative (\S\ref{sec:setup-ooc-macro}).
-Donor-route $\rightarrow$ image-swap protocol tests whether updateable mappings survive
-coefficient changes at fixed $(P,N,\mathrm{family})$.
-\textbf{Functional verification} (datapath spot checks, manifest digests) and \textbf{physical
-verification} (packed triplet and archived FASM diff where present) are reported on separate
-columns; a pass in one column does not imply the other.
-Exploratory B2Q P8/seed~7 attempts illustrate legacy patching: post-swap Yosys closure on
-\texttt{init\_p}, \texttt{lutram}, and \texttt{bram} failed to reproduce donor inventories under the
-frozen swap protocol (\emph{unverified} until the grid is scored).
-Amendment chronology for prospective families is identical to \S\ref{sec:b2q-geometry-reuse}; EXT2-specific
-failure logs ship in the anonymized export only.
+We ask whether coefficient bits can be refreshed on a \emph{fixed} routed template without
+re-deriving them from the donor bitstream.
+Receipt \texttt{verified\_independent\_update.json} (2027-01-01, parent bound\_wp02 @
+\texttt{0a5d430}) scores template mapping, FASM/init patching, independent post-route decode,
+negative control, and Verilator smoke on image \textbf{B2Q} (anonymized export).
+
+\textbf{LUTRAM (pass).} At $P{=}8$ and $P{=}64$ with seed~7, encoding patches \textbf{512} INIT
+lines each; archived non-INIT FASM is unchanged ($\mathrm{symdiff}{=}0$); independent decode reports
+\textbf{0}/\textbf{16384} trit mismatches versus a logical oracle; flipping one coefficient word
+in re-encode is detected (\emph{measured\_eda}).
+\textbf{INIT-P (failed boundary).} At $P{=}8$, seed~7, parent-only Project X-Ray LHS mapping is
+blocked because Yosys INIT literals do not match post-route FASM; physical patch records
+\textbf{0} nonzero FASM writes and decode falls back to routed-json reconstruction with
+\textbf{1410}/\textbf{16384} trit mismatches (\emph{measured\_eda}).
+\textbf{Functional smoke.} Thirty-two-vector Verilator checks use separately generated RTL and
+independent \texttt{weight\_words.hex} goldens, not a \texttt{fasm2bels} netlist of the patched
+placement (\emph{simulated}).
+We do \textbf{not} claim incremental-versus-full-rebuild speedup: paired rebuild timings were not
+archived at the same parent revision.
 
 \begin{table}[t]
 \centering
-\caption{Table~V: EXT2 physical update grid (\emph{unverified} until owner numbers land).}
+\caption{Independent verified update on B2Q (seed~7; \emph{measured\_eda} / \emph{simulated} smoke).}
 \label{tab:ext2-grid}
-{\footnotesize\input{generated/table_V_ext2_grid_placeholder.tex}}
+{\footnotesize\input{generated/table_V_verified_independent_update.tex}}
 \end{table}
 
-Detailed B2Q receipts remain in
-\texttt{generated/fccm\_deferred\_artifact\_index.md}.
-We do \textbf{not} claim verified FASM reuse savings (withdrawn per \S\ref{sec:evidence-audit}).
+\begin{table}[t]
+\centering
+\caption{Logical coefficient lanes $\rightarrow$ physical INIT fields (LUTRAM decoder; \emph{measured\_eda}).}
+\label{tab:logical-physical-init}
+{\footnotesize\input{generated/table_VI_logical_to_physical_init.tex}}
+\end{table}
+
+Vendor UpdateMEM-class BRAM refresh~\cite{amdupdatemem} and open FASM/init patching (related work)
+differ from this non-circular path: coefficients are derived from the target OP layout plus a
+parent-only template, not from the donor routed bitstream.

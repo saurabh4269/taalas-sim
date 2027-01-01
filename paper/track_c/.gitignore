@@ -11,6 +11,8 @@ generated/*
 !generated/table_I_storage_families.tex
 !generated/table_prospective_inventory.tex
 !generated/table_V_ext2_grid_placeholder.tex
+!generated/table_V_verified_independent_update.tex
+!generated/table_VI_logical_to_physical_init.tex
 main.aux
 main.bbl
 main.blg
