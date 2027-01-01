@@ -8,5 +8,9 @@
   "op_stream_match": true,
   "loaded_memory_sha256": "3b50a9b4ff6b304c094f2a584bed9f0a9c88675a44f6a32cb2a36af8dc1e240c",
   "loaded_memory_parts": [],
-  "gate_ok": true
+  "gate_ok": true,
+  "attempt_id": "geometry_reuse_corrected_v1_P64_logic_s7",
+  "git_head_at_publish": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "target_loaded_memory_gate_issues": [],
+  "geometry_pr144_coordinator_toolchain_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8"
 }

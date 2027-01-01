@@ -14,6 +14,10 @@ if str(ROOT) not in sys.path:
 
 import eval.matched_v2.prospective.source_closure as source_closure
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
+from eval.matched_v2.prospective.toolchain_parity import (
+    nextpnr_log_device_from_doc,
+    validate_target_toolchain_parity,
+)
 
 STYLE_MAP = {
     "bram": "bram",
@@ -103,6 +107,16 @@ def main() -> int:
                         issues.append("missing loaded_memory_sha256")
                     elif not mc.get("model_checkpoint_sha256"):
                         issues.append("missing model_checkpoint_sha256 in b2q_memory_closure")
+                    tv = doc.get("toolchain_verification") or {}
+                    if tv.get("evidence") != "nextpnr_log_parse":
+                        issues.append("toolchain_verification.evidence != nextpnr_log_parse")
+                    elif nextpnr_log_device_from_doc(doc) != "xc7a100tcsg324":
+                        issues.append(
+                            f"toolchain nextpnr_log_device {nextpnr_log_device_from_doc(doc)!r}"
+                        )
+                    tool_issues = validate_target_toolchain_parity(doc, receipt_path=rp)
+                    if tool_issues:
+                        issues.extend(tool_issues)
 
                 ok = not issues
                 row["ok"] = ok

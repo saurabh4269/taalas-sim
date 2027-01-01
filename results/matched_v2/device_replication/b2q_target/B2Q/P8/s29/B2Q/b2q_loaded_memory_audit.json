@@ -21,5 +21,9 @@
       "match": true
     }
   ],
-  "gate_ok": true
+  "gate_ok": true,
+  "attempt_id": "geometry_reuse_corrected_v1_P8_logic_s29",
+  "git_head_at_publish": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "target_loaded_memory_gate_issues": [],
+  "geometry_pr144_coordinator_toolchain_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8"
 }

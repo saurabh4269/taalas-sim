@@ -27,6 +27,18 @@ STYLE_TO_FAMILY = {
 }
 
 
+def resolve_attempt_run_dir(
+    *,
+    attempt_root: Path,
+    image: str,
+    family: str,
+    p: int,
+    seed: int,
+    attempt_id: str,
+) -> Path:
+    return attempt_root / f"{image}_OP_{family}_P{p}__seed{seed}" / attempt_id
+
+
 def resolve_attempt_gen_dir(
     *,
     attempt_root: Path,
@@ -36,8 +48,14 @@ def resolve_attempt_gen_dir(
     seed: int,
     attempt_id: str,
 ) -> Path:
-    cell_bucket = attempt_root / f"{image}_OP_{family}_P{p}__seed{seed}" / attempt_id
-    return cell_bucket / "worktree" / ".matched_v2_gen" / attempt_id
+    return resolve_attempt_run_dir(
+        attempt_root=attempt_root,
+        image=image,
+        family=family,
+        p=p,
+        seed=seed,
+        attempt_id=attempt_id,
+    ) / "worktree" / ".matched_v2_gen" / attempt_id
 
 
 def build_audit_record(

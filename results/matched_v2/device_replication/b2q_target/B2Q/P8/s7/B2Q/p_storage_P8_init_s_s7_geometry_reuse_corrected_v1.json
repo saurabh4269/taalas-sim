@@ -765,6 +765,11 @@
     "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a100tcsg324.bin",
     "chipdb_sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00"
   },
+  "toolchain_verification": {
+    "nextpnr_log_device": "xc7a100tcsg324",
+    "evidence": "nextpnr_log_parse",
+    "attempt_dir": "results/matched_v2/device_replication/runs/b2q_target_100t/_attempts/B2Q_OP_init_s_P8__seed7/geometry_reuse_corrected_v1_P8_init_s_s7"
+  },
   "b2q_memory_closure": {
     "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
     "geometry_pr144_selective_import_ref": "28992aac",
@@ -796,27 +801,7 @@
     "audit_loaded_memory_parts": [],
     "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
     "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-    "coordinator_emitter_gate_fingerprint": {
-      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
-      "geometry_pr144_selective_import_ref": "28992aac",
-      "coordinator_emitter_gate_module_sha256": [
-        {
-          "path": "fpga/matched_v2/generator/emit_cell.py",
-          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
-          "present": true
-        },
-        {
-          "path": "fpga/matched_v2/generator/loaded_memory.py",
-          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
-          "present": true
-        },
-        {
-          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
-          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
-          "present": true
-        }
-      ]
-    }
+    "geometry_pr144_toolchain_parity_commit": "4ef0deb2a590f38b0bfed672eca61e11730f631c"
   },
   "loaded_memory_sha256": "17ce9a01175ef45ad5906edb7859e92bec4aa146e70c9dd034c99e9be7651c03"
 }
