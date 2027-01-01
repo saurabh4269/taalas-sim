@@ -44,11 +44,16 @@ for s in 1 2 3 5 7 11 13 17 23 29; do
 done
 for pid in "${jobs[@]}"; do wait "$pid" || true; done
 
-set +e
-FAMILY=init_p OUT_ROOT="$OUT_ROOT" ATTEMPT_ID=bound_mva_intervention_p8_s7 \
-  bash fpga/matched_v2/runner/run_bound_intervention.sh >>"$LOG_DIR/bound_mva_intervention_p8_s7.log" 2>&1
-intv_ec=$?
-set -e
-echo "exit=$intv_ec intervention" | tee -a "$LOG_DIR/bound_mva_intervention_p8_s7.log"
+# WP09 intervention held (owner): see docs/matched_v2/shadow_init_p.md
+if [ "${RUN_WP09_INTERVENTION:-0}" = "1" ]; then
+  set +e
+  FAMILY=init_p OUT_ROOT="$OUT_ROOT" ATTEMPT_ID=bound_mva_intervention_p8_s7 \
+    bash fpga/matched_v2/runner/run_bound_intervention.sh >>"$LOG_DIR/bound_mva_intervention_p8_s7.log" 2>&1
+  intv_ec=$?
+  set -e
+  echo "exit=$intv_ec intervention" | tee -a "$LOG_DIR/bound_mva_intervention_p8_s7.log"
+else
+  echo "skip intervention (RUN_WP09_INTERVENTION!=1)" | tee -a "$LOG_DIR/bound_accepted_23.log"
+fi
 
-python3 results/matched_v2/core/init_p/publish_bound_accepted_23.py
+HOLD_WP09=1 python3 results/matched_v2/core/init_p/publish_bound_accepted_23.py

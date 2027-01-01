@@ -111,4 +111,4 @@ Interpretation: the stall-replay RTL change does not alter the synthesized INIT-
 
 **Outcome (2027-01-01):** **29/29** qualified in `matched_v2_accepted/matrix_summary.json`; archived failures under `matched_v2_accepted/archived_failures/` when present.
 
-**Bound upgrade (2027-01-01):** **23/23** non-prospective cells rerun with `run_bound_cell.sh` / `run_bound_intervention.sh`; each passes `validate_bound_core_receipt`. Prior unbound publish bundles moved to `provisional_unbound/` per image directory. Summary: `bound_accepted/bound_accepted_summary.json`. WP03 runner delta: `fpga/matched_v2/runner/BOUND_RUNNER_EXTENSIONS.md`.
+**Bound upgrade (2027-01-01):** **22/22** non-intervention cells qualified with `run_bound_cell.sh` + `validate_bound_core_receipt`. **WP09 intervention held** (no bound rerun; set `RUN_WP09_INTERVENTION=1` in `run_bound_accepted_23.sh`). Prior unbound under `provisional_unbound/`; bound WP09 artifact parked in `provisional_unbound/` while held. Summary: `bound_accepted/bound_accepted_summary.json` (`wp09_held: true`). WP03 runner delta: `fpga/matched_v2/runner/BOUND_RUNNER_EXTENSIONS.md`.

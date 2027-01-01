@@ -1,7 +1,8 @@
 {
   "label": "matched_v2_accepted_bound",
   "cell_count": 23,
-  "qualified_bound": 23,
+  "qualified_bound": 22,
+  "wp09_held": true,
   "cells": [
     {
       "scope": "core_pr16",
@@ -270,9 +271,8 @@
     {
       "scope": "intervention",
       "attempt_id": "bound_mva_intervention_p8_s7",
-      "validate_bound": [],
-      "terminal_status": "qualified_bound",
-      "canonical": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/init_p/matched_v2_accepted/t16_p8_s7_rearranged_synthetic/p_storage_P8_init_p_s7_bound_mva_intervention_p8_s7.json"
+      "terminal_status": "held_wp09",
+      "note": "bound rerun paused; canonical under provisional_unbound/ if present"
     }
   ]
 }

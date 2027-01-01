@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -127,6 +128,30 @@ def publish_core(image: str, p: int, seed: int, scope: str, attempt_id: str) -> 
     return row
 
 
+def hold_intervention_publish(dest_dir: Path) -> None:
+    """Move prior bound WP09 publish to provisional_unbound/ while rerun is held."""
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    prov = dest_dir / "provisional_unbound"
+    prov.mkdir(parents=True, exist_ok=True)
+    for src in dest_dir.glob("p_storage_*bound_mva_intervention*.json"):
+        if src.is_file() and src.parent == dest_dir:
+            tgt = prov / src.name
+            if not tgt.exists():
+                shutil.move(str(src), str(tgt))
+    hold = dest_dir / "WP09_HELD.json"
+    hold.write_text(
+        json.dumps(
+            {
+                "status": "held",
+                "reason": "WP09 intervention bound rerun paused; compare word_digest vs T16 P8 s7 control",
+                "control_word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+
+
 def publish_intervention() -> dict:
     attempt_id = "bound_mva_intervention_p8_s7"
     root = OUT_ROOT / "intervention_t16_p8_s7" / attempt_id
@@ -175,17 +200,33 @@ def main() -> int:
         rows.append(publish_core("T16", p, s, "core_t16_p32", f"bound_mva_T16_P{p}_s{s}"))
     for p, s in WP08:
         rows.append(publish_core("T16", p, s, "wp08", f"bound_mva_wp08_P16_s{s}"))
-    rows.append(publish_intervention())
+    hold_wp09 = os.environ.get("HOLD_WP09", "0") == "1"
+    if hold_wp09:
+        dest = publish_dest("intervention", "T16", 8, 7)
+        hold_intervention_publish(dest)
+        rows.append(
+            {
+                "scope": "intervention",
+                "attempt_id": "bound_mva_intervention_p8_s7",
+                "terminal_status": "held_wp09",
+                "note": "bound rerun paused; canonical under provisional_unbound/ if present",
+            }
+        )
+    else:
+        rows.append(publish_intervention())
     qualified = sum(1 for r in rows if r.get("terminal_status") == "qualified_bound")
     summary = {
         "label": "matched_v2_accepted_bound",
         "cell_count": len(rows),
         "qualified_bound": qualified,
+        "wp09_held": hold_wp09,
         "cells": rows,
     }
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
     (OUT_ROOT / "bound_accepted_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"qualified {qualified}/{len(rows)}")
+    if hold_wp09:
+        return 0 if qualified == len(rows) - 1 else 1
     return 0 if qualified == len(rows) else 1
 
 
