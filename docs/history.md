@@ -1006,3 +1006,7 @@ After seal push **`796ca554`**, cloud VM launched **50** bound cells (`scripts/l
 ## 2027-01-01 — Prospective v2 gated hash ledger (**ADR-142**, **#191**)
 
 VM-only routing artifacts mitigated: each successful publish appends receipt + `.nextpnr.log` SHA256 to `prospective_multi_image_v2_gated_hash_ledger.json` (no metrics); `scripts/commit_prospective_v2_gated_ledger.sh` commits after each new row. At **50/50**, `scripts/commit_prospective_v2_routing_artifacts.sh` bulk-commits receipts, audits, `.nextpnr.log`, and `memory_archives/` (not `logs/` or `_attempts/`). First routing wave had fast `nextpnr` failures under **4-wide** startup contention; launcher now runs one **extra pass** for unpublished cells (**L-196**); ledger push uses fetch/rebase retry (**`8dd1e97c`**).
+
+## 2027-01-01 — Prospective v2 four-shard relaunch + failure diagnosis (**ADR-143**)
+
+**Root cause (not CHIPDB / not “cold start”):** `runner_stderr.log` on failed cells (e.g. `MI2_B3Q_OP_bram_P8__seed7`, `MI2_B0K_OP_logic_P64__seed7`) — `run checkout dirty (1 paths); refusing synthesis: weight_words.hex`. `assert_clean_tree` ran before Yosys; hence **no `nextpnr.log`** and misleading `nextpnr exit 1`. Disclosure amendment **`2027-01-01T12:00:00Z`**. Routing relaunch: **`SHARD=1..4` / `SHARD_TOTAL=4`**, partition by sorted `cell_key` (shard 1: `MI2_B0K/P64/s7/bram` … `MI2_B3Q/P64/s7/init_p`, **13** cells).

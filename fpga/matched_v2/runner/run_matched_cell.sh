@@ -113,6 +113,9 @@ if [ -n "$CANDIDATE_LABEL" ]; then
   printf '%s\n' "$CANDIDATE_LABEL" > "$OUT/candidate_label.txt"
 fi
 
+# Legacy parallel runs left ephemeral weight_words*.hex at worktree root; remove before clean-tree gate.
+rm -f "$ROOT/weight_words.hex" "$ROOT"/weight_words_P*.hex 2>/dev/null || true
+
 coord -c "
 from pathlib import Path
 from fpga.matched_v2.runner.source_closure import assert_clean_tree

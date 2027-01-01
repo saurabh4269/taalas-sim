@@ -7,40 +7,39 @@ LOG_DIR="$ROOT/logs/prospective_v2_routing"
 mkdir -p "$LOG_DIR"
 JOBS="$ROOT/logs/prospective_v2_jobs.tsv"
 
+MAX_PARALLEL=${MAX_PARALLEL:-4}
+SHARD=${SHARD:-1}
+SHARD_TOTAL=${SHARD_TOTAL:-1}
+export SHARD SHARD_TOTAL
 PYTHONPATH=. python3 <<'PY'
-import json
 from pathlib import Path
 
-from eval.matched_v2.prospective_v2.constants import STYLE_TO_FAMILY, WIDTHS_P
-from eval.matched_v2.prospective_v2.images import HOLDOUT_IMAGE_SPECS
+from eval.matched_v2.prospective_v2.hash_ledger import cell_key
+from eval.matched_v2.prospective_v2.shard_cells import FAMILY_TO_STYLE, all_routing_rows, shard_rows
+import os
 
-rows = []
-for spec in HOLDOUT_IMAGE_SPECS:
-    for p in WIDTHS_P:
-        for style in ("bram", "dist", "init_p", "init_s", "logic_inferred"):
-            fam = STYLE_TO_FAMILY[style]
-            rows.append((spec.image_id, fam, p, 7))
+shard = int(os.environ["SHARD"])
+shard_total = int(os.environ["SHARD_TOTAL"])
+rows = all_routing_rows()
 Path("logs/prospective_v2_jobs.tsv").write_text(
     "\n".join("\t".join(map(str, r)) for r in rows) + "\n"
 )
-print(f"planned {len(rows)} cells")
+subset = shard_rows(rows, shard=shard, shard_total=shard_total) if shard_total > 1 else rows
+slice_path = Path(f"logs/prospective_v2_jobs.shard{shard}of{shard_total}.tsv")
+slice_path.write_text("\n".join("\t".join(map(str, r)) for r in subset) + "\n")
+keys = [
+    cell_key(image_id=r[0], p=r[2], seed=r[3], style=FAMILY_TO_STYLE[r[1]]) for r in subset
+]
+print(f"planned {len(rows)} cells; shard {shard}/{shard_total} -> {len(subset)} cells")
+if keys:
+    print(f"shard_keys {keys[0]} .. {keys[-1]}")
 PY
 
 # Measured on this VM (xc7a200t OOC P8 bram): nextpnr peak RSS ~2.2 GiB, Yosys ~0.14 GiB/cell.
 # 4 vCPU / ~15 GiB RAM: default saturates cores without swap thrashing (memcap still 9 GiB/cell).
-MAX_PARALLEL=${MAX_PARALLEL:-4}
-SHARD=${SHARD:-1}
-SHARD_TOTAL=${SHARD_TOTAL:-1}
-JOB_SLICE="$ROOT/logs/prospective_v2_jobs.shard${SHARD}of${SHARD_TOTAL}.tsv"
-if [ "$SHARD_TOTAL" -gt 1 ]; then
-  lines=$(wc -l <"$JOBS")
-  per=$(( (lines + SHARD_TOTAL - 1) / SHARD_TOTAL ))
-  start=$(( (SHARD - 1) * per + 1 ))
-  end=$(( SHARD * per ))
-  [ "$end" -gt "$lines" ] && end="$lines"
-  sed -n "${start},${end}p" "$JOBS" >"$JOB_SLICE"
-  echo "shard $SHARD/$SHARD_TOTAL lines ${start}-${end} -> $JOB_SLICE" >&2
-  JOBS="$JOB_SLICE"
+JOBS="$ROOT/logs/prospective_v2_jobs.shard${SHARD}of${SHARD_TOTAL}.tsv"
+if [ "$SHARD_TOTAL" -eq 1 ]; then
+  JOBS="$ROOT/logs/prospective_v2_jobs.tsv"
 fi
 echo "max_parallel=$MAX_PARALLEL log_dir=$LOG_DIR shard=${SHARD}/${SHARD_TOTAL}" >&2
 

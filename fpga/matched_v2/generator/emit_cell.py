@@ -54,11 +54,20 @@ def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | N
     path.write_text("@0\n" + "\n".join(lines) + "\n")
 
 
-def emit_word_hex_svh(out_dir: Path, hex_path: Path, repo_root: Path) -> None:
-    """Repo-relative readmemh path (Yosys cwd = run checkout root)."""
+def emit_word_hex_svh(
+    out_dir: Path,
+    hex_path: Path,
+    repo_root: Path,
+    *,
+    yosys_cwd_is_gen_dir: bool = False,
+) -> None:
+    """readmemh path for OOC Yosys (cwd = worktree root or gen_dir for RAM styles)."""
     svh = out_dir / "word_hex.svh"
-    rel_hex = hex_path.resolve().relative_to(repo_root.resolve()).as_posix()
-    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{rel_hex}"\n')
+    if yosys_cwd_is_gen_dir:
+        svh.write_text(f'`define MATCHED_V2_WORD_HEX "{hex_path.name}"\n')
+    else:
+        rel_hex = hex_path.resolve().relative_to(repo_root.resolve()).as_posix()
+        svh.write_text(f'`define MATCHED_V2_WORD_HEX "{rel_hex}"\n')
 
 
 def patch_logic_hex_paths(text: str, out_dir: Path, p: int, repo_root: Path) -> str:
@@ -102,7 +111,12 @@ def emit_one_cell(
     hex_path = out_dir / f"weight_words_P{p}.hex"
     write_hex_words(words, p, hex_path, store_bits=store_word_bits(p=p, family=family))
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
-    emit_word_hex_svh(out_dir, hex_path, repo_root)
+    emit_word_hex_svh(
+        out_dir,
+        hex_path,
+        repo_root,
+        yosys_cwd_is_gen_dir=(family in ("bram", "lutram")),
+    )
 
     meta = {
         "package": "WP02",
