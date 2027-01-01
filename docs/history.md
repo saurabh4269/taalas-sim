@@ -893,6 +893,10 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 
 Amendment **`082200Z`** pins scorer that excludes **051500Z** `pre_amendment_target_cells` (P8 BRAM s7) from confirmatory H1/H2. **P64 LUTRAM s7** `nextpnr_exit_125` was wrong **fbg676** chipdb (**L-189**), not OOM; solo rerun routed on **tsbg484** → gated. Shard-0 sweep restarted `PARALLEL_JOBS=2` at **`d1941a0a`**.
 
+## 2027-01-01 — Nextpnr attestation: log-only inject + S0 resume (agent E)
+
+Tightened `inject_toolchain_verification`: refuses without on-disk `nextpnr.log`; stamps `nextpnr_log_sha256`; scorer accepts committed `nextpnr_log_commit` only when SHA matches. All **8** gated-but-unattested cells are **shard B** (`SHARD_INDEX=1`); shard **1**/**100T** republish from logs. Shard **A** sweep restarted (`PARALLEL_JOBS=2`). **Simulated:** `eval/test_matched_v2_nextpnr_attestation.py`.
+
 ## 2027-01-01 — B2Q nextpnr device hard gate + audit (agent E)
 
 Extended `toolchain_parity.py`: cohort profiles for **200T** scored vs **100T** replication; import/scorer/publish reject chipdb sha or `nextpnr.log` device mismatches; `toolchain_verification.nextpnr_log_device` stamped at publish/import (**ADR-130**, amendment **`084500Z`**, scorer **`7bddfecf…`**). `audit_b2q_device_gate.py` + `backfill_b2q_toolchain_verification.py`. **200T** gated audit **6/14** pass full device gate (8 shard-imported cells lack retained log attestation until re-import). **PR #184** **30/30** pass chipdb sha; **0/30** pass nextpnr attestation until republication. S0 shard-0 sweep **in progress** (**14/30** `gate_ok`).

@@ -759,6 +759,7 @@
   "toolchain_verification": {
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
+    "nextpnr_log_sha256": "bff296307286130fdddac09d8939e62cf1841d5806b62ba05c6fcbda8840051c",
     "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P64__seed7/geometry_reuse_corrected_v1_P64_bram_s7"
   }
 }
