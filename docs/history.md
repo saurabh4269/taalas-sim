@@ -1201,4 +1201,4 @@ Applied Codex weak-reject layout/content checklist (mapping algorithm, evidence 
 
 ## 2027-01-01 — PR **#178**: merge **`main`** **`b1416414`** + prospective v2 paper fold
 
-Merged **`origin/main`** (**#167**, **#191** on **`b1416414`**) into **`cursor/codex-evidence-audit-track-c-7dba`**. Manuscript: frozen primary **H1** fail (**0/32**, **0/8** DEG_Z boundary) disclosed prediction–reference mismatch; **H2** **10/10**; supplementary WP02-matched T16 seed-7 triplet table (**bram** **7/10**, SPQ P64 packing threat). **ADR-149**, **L-215**.
+Merged **`origin/main`** (**#167**, **#191** on **`b1416414`**) into **`cursor/codex-evidence-audit-track-c-7dba`**. Manuscript: frozen primary **H1** fail (**0/32**, **0/8** DEG_Z boundary) disclosed prediction–reference mismatch; **H2** **10/10**; supplementary WP02-matched T16 seed-7 triplet table (**bram** **7/10**, SPQ P64 packing threat). **Measured:** anon body **8/8**; `lint_paper_numbers` ok. **ADR-151**, **L-216**.
