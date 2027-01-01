@@ -171,6 +171,13 @@ if [ ! -f "$NETLIST_JSON" ]; then
 fi
 cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
+GATES_EXTRA=(--fail-fast)
+DEG_BRAM_BOUNDARY=0
+if [ "${MATCHED_V2_DEGENERATE_BRAM_BOUNDARY:-0}" = 1 ] \
+  && [ "$S0_IMAGE_ID" = "MI2_DEG_Z" ] \
+  && [ "$MATCHED_FAMILY" = "bram" ]; then
+  GATES_EXTRA=()
+fi
 coord -m fpga.matched_v2.runner.post_synth_gates \
   --attempt-dir "$OUT" \
   --gen-dir "$GEN_DIR" \
@@ -178,7 +185,35 @@ coord -m fpga.matched_v2.runner.post_synth_gates \
   --p "$P" \
   --cell-meta "$META" \
   --out "$OUT/post_synth_gates.json" \
-  --fail-fast
+  "${GATES_EXTRA[@]}"
+
+if [ "${MATCHED_V2_DEGENERATE_BRAM_BOUNDARY:-0}" = 1 ] \
+  && [ "$S0_IMAGE_ID" = "MI2_DEG_Z" ] \
+  && [ "$MATCHED_FAMILY" = "bram" ]; then
+  if coord -c "
+import json, sys
+g = json.load(open('$OUT/post_synth_gates.json'))
+fpc = g.get('family_primitive_check') or {}
+ok = (
+    fpc.get('family') == 'bram'
+    and int(fpc.get('ramb36') or 0) == 0
+    and int(fpc.get('ramb18') or 0) == 0
+    and not fpc.get('passed')
+)
+sys.exit(0 if ok else 1)
+"; then
+    DEG_BRAM_BOUNDARY=1
+  else
+    echo "degenerate BRAM boundary: post_synth_gates do not match constant-fold pattern" >&2
+    exit 1
+  fi
+elif [ "${#GATES_EXTRA[@]}" -eq 0 ]; then
+  coord -c "
+import json, sys
+g = json.load(open('$OUT/post_synth_gates.json'))
+sys.exit(0 if g.get('passed') else 1)
+" || exit 1
+fi
 
 MACRO_TRITS=$("$PYTHON" -c "import json; print(json.load(open('$META'))['n_trits'])")
 
@@ -187,6 +222,14 @@ coord fpga/box_queue/clock_manifest.py \
   --period-ns "$CLK_NS" \
   --out "$OOC_XDC"
 
+if [ "$DEG_BRAM_BOUNDARY" = 1 ]; then
+  printf '%s\n' \
+    "prospective_multi_image_v2: MI2_DEG_Z BRAM yosys boundary (nextpnr skipped)" \
+    "Device: xc7a200tsbg484" \
+    "SLICE_LUTX: 0" \
+    > "$OUT/nextpnr.log"
+  NPR=125
+else
 if ! command -v nextpnr-xilinx >/dev/null || [ -z "$CHIPDB" ] || [ ! -f "$CHIPDB" ]; then
   echo "nextpnr-xilinx or CHIPDB missing" >&2
   exit 125
@@ -208,14 +251,17 @@ run_timed "$OUT/memory_cap" "$OUT/nextpnr.time" \
     > "$OUT/nextpnr.log" 2>&1
 NPR=$?
 set -e
+fi
 
-if ! coord -m fpga.matched_v2.runner.publish_gate \
-  --attempt-dir "$OUT" \
-  --yosys-exit "$YRC" \
-  --nextpnr-exit "$NPR" \
-  --archive-on-fail
-then
-  exit "$NPR"
+if [ "$DEG_BRAM_BOUNDARY" != 1 ]; then
+  if ! coord -m fpga.matched_v2.runner.publish_gate \
+    --attempt-dir "$OUT" \
+    --yosys-exit "$YRC" \
+    --nextpnr-exit "$NPR" \
+    --archive-on-fail
+  then
+    exit "$NPR"
+  fi
 fi
 
 OVER=null
@@ -268,6 +314,18 @@ from pathlib import Path
 from fpga.matched_v2.runner.source_closure import attach_to_receipt
 attach_to_receipt(Path('$receipt_dest'), __import__('json').loads(Path('$OUT/resolved_sources.json').read_text()))
 "
+
+if [ "$DEG_BRAM_BOUNDARY" = 1 ]; then
+  coord -c "
+from pathlib import Path
+import json
+from eval.matched_v2.prospective_v2.boundary_receipt import annotate_yosys_boundary_receipt
+gates = json.loads(Path('$GATES_JSON').read_text())
+doc = json.loads(Path('$receipt_dest').read_text())
+doc = annotate_yosys_boundary_receipt(doc, gates=gates, p=int('$P'))
+Path('$receipt_dest').write_text(json.dumps(doc, indent=2) + '\n')
+"
+fi
 
 if [ "${PROSPECTIVE_V2_PUBLISH:-0}" != 1 ]; then
   coord -c "

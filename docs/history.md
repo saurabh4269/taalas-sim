@@ -1051,6 +1051,12 @@ Coordinator **tmux `prospective-v2-missing-s1`** (`ONLY_MISSING` + `launch_prosp
 
 [Routing shard 3](bc-170bedc3-050a-5b23-a25b-110b08a4cc93) gated **`MI2_SPQ/P8/s7/dist`**, **`MI2_SPQ/P8/s7/bram`**, **`MI2_SPQ/P8/s7/init_p`** → remote ledger **28/50**. One real failure each on **`MI2_SPQ/P64/s7/logic_inferred`** (`loaded_memory_parts empty` at publish), **`MI2_SPQ/P8/s7/init_s`**, **`MI2_SPQ/P8/s7/logic_inferred`**, **`MI2_SYN_BLK/P64/s7/bram`** (intervention threshold **not** reached). Coordinator: **`loaded_memory.py`** LOGIC **`.sv`** fallback fingerprint (**L-204**); manifest verifier tolerates manifest cells already gated while other gaps route on non-S5–S9 shards.
 
+<<<<<<< HEAD
 ## 2027-01-01 — Resume shard S8 P64 LOGIC (+3 gated)
 
 Routing shard (**bc-5b0d**, branch `cursor/prospective-multi-image-v2-d574`) parallel nextpnr for **`MI2_B0K`**, **`MI2_B3Q`**, **`MI2_SPQ`** **`P64`/`logic_inferred`/`s7`** (~**3** min wall each). First attempt failed pre-nextpnr (`safetensors` missing on cloud VM); **no** `routing_attempt_failed` rows. Publish fix **L-205** (`readmemh` path resolve); archive **`61dbfc05`**, **`492a6d5a`**, **`f1b0c126`** on `cursor/prospective-v2-receipt-archive`; ledger **`857cac74`** (+ SPQ row on **`117f3973`**). Remote ledger **41/50**.
+=======
+## 2027-01-01 — Integrity: S7 invalidations, DEG_Z logic duplicate, B3Q archive gap
+
+**S7:** six **`invalid_failure_record`** rows (misleading **`routing_attempt_failed`**, amendment **`164500Z`**). **`MI2_DEG_Z/P64/s7/logic_inferred`:** ledger canonical **`3ff2dd6f…`** (16:26:21Z); superseded **`7eea83f…`** under **`superseded_gated_receipts/…/manifest.json`**; archive HEAD already canonical; **route metrics match** (5296/7930/0 LUT/FF/BRAM, fmax **141.94** MHz). **`duplicate_qualified_archive_report.json`:** six cells with >1 qualified archive hash; **no route metric material diffs**. **`MI2_B3Q/P8/s7/bram`:** ledger **`929cd63c…`** without archive bytes (**ADR-145** disclosure **`b3q_p8_bram_archive_integrity_2027-01-01.json`**; recovery run **`a70b9333…`** differs).
+>>>>>>> 0043a290 (Prospective v2 integrity: S7 invalidations, duplicate receipts, B3Q gap)

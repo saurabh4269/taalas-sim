@@ -1,0 +1,32 @@
+[
+  {
+    "correction_id": "2027-01-01T16:16:55Z",
+    "cell_key": "MI2_SPQ/P8/s7/bram",
+    "reason": "Misleading routing_attempt_failed: nextpnr succeeded; failure was duplicate publish/ledger conflict after cell was already gated (receipt_sha256 27f27015… at 16:13:20Z). Shard S7 (bc-594e9afd)."
+  },
+  {
+    "correction_id": "2027-01-01T16:15:20Z",
+    "cell_key": "MI2_SPQ/P8/s7/init_s",
+    "reason": "Publish-stage failure (no receipt json in receipt_publish), not a nextpnr miss; cell later gated at 16:23:46Z. Shard S7."
+  },
+  {
+    "correction_id": "2027-01-01T16:15:24Z",
+    "cell_key": "MI2_SPQ/P8/s7/logic_inferred",
+    "reason": "Publish-stage failure (no receipt in receipt_publish), not a documented nextpnr exit-1 miss with standalone routing log. Shard S7."
+  },
+  {
+    "correction_id": "2027-01-01T16:15:27Z",
+    "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+    "reason": "Publish-stage failure before receipt publish; cell gated at 16:19:19Z with legal nextpnr receipt. Shard S7."
+  },
+  {
+    "correction_id": "2027-01-01T16:26:31Z",
+    "cell_key": "MI2_DEG_Z/P8/s7/bram",
+    "reason": "Misclassified as routing_attempt_failed: Yosys-stage degenerate BRAM boundary (constant-fold RAMB=0); superseded by yosys_boundary gate receipt per amendment 2027-01-01T16:45:00Z."
+  },
+  {
+    "correction_id": "2027-01-01T16:27:14Z",
+    "cell_key": "MI2_DEG_Z/P8/s7/bram",
+    "reason": "Duplicate publish-stage failure on same boundary cell; superseded by yosys_boundary gate receipt per amendment 2027-01-01T16:45:00Z."
+  }
+]

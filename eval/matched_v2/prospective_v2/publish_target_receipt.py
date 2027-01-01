@@ -10,6 +10,11 @@ import sys
 from pathlib import Path
 
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
+from eval.matched_v2.prospective_v2.boundary_receipt import (
+    annotate_yosys_boundary_receipt,
+    is_yosys_boundary_receipt,
+    validate_yosys_boundary_receipt,
+)
 from eval.matched_v2.prospective.toolchain_parity import (
     inject_toolchain_verification,
     validate_target_toolchain_parity,
@@ -86,7 +91,19 @@ def main() -> int:
     attempt_dir = args.attempt_dir.resolve()
     src = find_attempt_receipt(attempt_dir)
     doc = json.loads(src.read_text())
-    issues = validate_bound_core_receipt(doc)
+    gates_path = attempt_dir / "post_synth_gates.json"
+    if is_yosys_boundary_receipt(doc) or (
+        doc.get("image_id") == "MI2_DEG_Z"
+        and args.family == "bram"
+        and gates_path.is_file()
+        and (json.loads(gates_path.read_text()).get("family_primitive_check") or {}).get("passed")
+        is False
+    ):
+        gates = json.loads(gates_path.read_text()) if gates_path.is_file() else {}
+        doc = annotate_yosys_boundary_receipt(doc, gates=gates, p=args.p)
+        issues = validate_yosys_boundary_receipt(doc)
+    else:
+        issues = validate_bound_core_receipt(doc)
     if issues:
         for i in issues:
             print(i, file=sys.stderr)

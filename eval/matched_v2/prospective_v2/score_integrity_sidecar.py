@@ -8,6 +8,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from eval.matched_v2.prospective_v2.duplicate_qualified_receipts import (
+    scan_archive_duplicate_qualified,
+)
+from eval.matched_v2.prospective_v2.constants import ROOT
 from eval.matched_v2.prospective_v2.hash_ledger import reroute_integrity_records
 from eval.matched_v2.prospective_v2.receipt_archive_paths import parse_cell_key
 from eval.matched_v2.prospective_v2.receipt_io import prediction_key
@@ -71,6 +75,41 @@ def annotate_score(doc: dict[str, Any]) -> dict[str, Any]:
         "results/matched_v2/prospective_v2/seals/"
         "prospective_multi_image_v2_protocol_amendment_2027-01-01T150000Z.json"
     )
+    dup_report = scan_archive_duplicate_qualified()
+    doc["duplicate_qualified_receipts"] = dup_report
+    doc["duplicate_qualified_route_determinism"] = [
+        {
+            "cell_key": row["cell_key"],
+            "canonical_receipt_sha256": row.get("canonical_receipt_sha256"),
+            "variant_count": row.get("variant_count"),
+            "route_metrics_materially_differ": row.get(
+                "route_metrics_materially_differ"
+            ),
+        }
+        for row in dup_report
+    ]
+    doc["duplicate_qualified_disclosure"] = {
+        "MI2_DEG_Z/P64/s7/logic_inferred": {
+            "canonical_receipt_sha256": "3ff2dd6f14705d5f0cb3d5fb189e9e48b28619bba99aea1e198e3ab4860f0e32",
+            "superseded_receipt_sha256": "7eea83f611f1c736064b8a9ad07dd35d966b100751f7251f1cc6cc85b091a9d2",
+            "manifest": (
+                "results/matched_v2/prospective_v2/superseded_gated_receipts/"
+                "MI2_DEG_Z/P64/s7/logic_inferred/manifest.json"
+            ),
+            "route_metrics_materially_differ": False,
+            "note": (
+                "Parallel qualified routes; packed triplet and fmax match; "
+                "ledger first-gated hash retained on archive branch HEAD."
+            ),
+        }
+    }
+    b3q_gap = (
+        ROOT
+        / "results/matched_v2/prospective_v2/seals/"
+        "b3q_p8_bram_archive_integrity_2027-01-01.json"
+    )
+    if b3q_gap.is_file():
+        doc["b3q_p8_bram_archive_integrity"] = json.loads(b3q_gap.read_text())
     return doc
 
 

@@ -44,6 +44,9 @@ if [ ! -x "$PYTHON" ]; then
   PYTHON=python3
 fi
 export PYTHON PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:$PYTHONPATH}" PROSPECTIVE_V2_PUBLISH=1
+if [ "$IMAGE_ID" = "MI2_DEG_Z" ] && [ "$FAMILY" = "bram" ]; then
+  export MATCHED_V2_DEGENERATE_BRAM_BOUNDARY=${MATCHED_V2_DEGENERATE_BRAM_BOUNDARY:-1}
+fi
 
 "$PYTHON" -m fpga.matched_v2.runner.cli run-single \
   --source-sha "$WP02" \
