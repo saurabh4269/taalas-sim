@@ -78,6 +78,7 @@ def vivado_run_dirs(root: Path, manifest_base: str, directive: str) -> list[Path
 
 
 def load_vivado_run(run_dir: Path) -> dict[str, Any] | None:
+    run_dir = run_dir.resolve()
     report_dir = run_dir / "reports"
     util_p = report_dir / "util.rpt"
     timing_p = report_dir / "timing_summary.rpt"

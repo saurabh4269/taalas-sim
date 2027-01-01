@@ -66,6 +66,10 @@ run_historical_matrix() {
   local images=${CROSSCHECK_IMAGES:-T16 PR16}
   local p_list=${CROSSCHECK_P_WIDTHS:-16}
   local families=(INIT-P INIT-S LOGIC LUTRAM BRAM)
+  if [ -n "${CROSSCHECK_FAMILIES:-}" ]; then
+    # shellcheck disable=SC2206
+    families=($CROSSCHECK_FAMILIES)
+  fi
   local directives=(Default ExtraNetDelay_high SpreadLogic_high)
 
   for image in $images; do
@@ -83,13 +87,21 @@ run_historical_matrix() {
           local suffix="d${idx}"
           local log=$LOG_DIR/${emit_image}_${storage}_P${p}_${suffix}.log
           echo "=== Vivado $image $storage P=$p directive=$directive ==="
-          if [ -f "$RUN_ROOT/ooc_${emit_image}_${slug}_P${p}_${suffix}"*/reports/util.rpt ]; then
-            echo "skip existing ${image} ${storage} P${p} ${directive}"
-            continue
+          if [ "${CROSSCHECK_FORCE:-0}" != 1 ]; then
+            if find "$RUN_ROOT" -maxdepth 1 -type d -name "ooc_${emit_image}_${slug}_P${p}_${suffix}_*" \
+              -exec test -f '{}/reports/util.rpt' \; -print -quit 2>/dev/null | grep -q .; then
+              echo "skip existing ${image} ${storage} P${p} ${directive}"
+              continue
+            fi
           fi
-          vivado -mode batch -source tools/vivado_ooc_impl.tcl -tclargs "$manifest" "$directive" "$suffix" >"$log" 2>&1 || {
-            echo "WARN: Vivado failed ${image} ${storage} P${p} ${directive} (see $log)"
-          }
+          local run_dir=""
+          if ! vivado -mode batch -source tools/vivado_ooc_impl.tcl -tclargs "$manifest" "$directive" "$suffix" >"$log" 2>&1; then
+            echo "WARN: Vivado failed ${image} ${storage} P${p} ${directive} (see $log)" >&2
+            run_dir=$(find "$RUN_ROOT" -maxdepth 1 -type d -name "ooc_${emit_image}_${slug}_P${p}_${suffix}_*" 2>/dev/null | tail -1)
+            python3 fpga/vivado/log_crosscheck_failure.py \
+              --log "$log" --image "$image" --storage "$storage" --p "$p" --directive "$directive" \
+              ${run_dir:+--run-dir "$run_dir"} || true
+          fi
         done
       done
     done

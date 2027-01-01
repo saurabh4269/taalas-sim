@@ -95,9 +95,15 @@ module weight_unit_p #(
 
     generate
         if (STYLE == 0) begin : g_lut
+`ifdef WEIGHT_STORAGE_USE_GEN_INIT_P
+            weight_init_p_read_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
+                .clk(clk), .word_addr(rom_addr), .trit_pack(trit_pack)
+            );
+`else
             weight_storage_lut_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)
             );
+`endif
         end else if (STYLE == 1) begin : g_dist
             weight_storage_dist_p #(.P(P), .DEPTH(DEPTH), .ADDR_W(ADDR_W)) u_rom (
                 .clk(clk), .base_addr(rom_addr), .trit_pack(trit_pack)

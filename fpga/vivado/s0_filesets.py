@@ -186,16 +186,28 @@ def p_storage_ooc_sources(
         vlist.append(P_GEN / f"weight_lut_read_P{p}.sv")
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     elif style_key == "init_p":
-        defines.append("WEIGHT_STORAGE_USE_GEN_LUT")
+        defines.append("WEIGHT_STORAGE_USE_GEN_INIT_P")
         vlist.append(P_GEN / f"weight_init_p_P{p}.sv")
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     elif style_key == "init_s":
         defines.append("WEIGHT_STORAGE_USE_GEN_INIT_S")
-        vlist.append(P_GEN / f"weight_init_s_read_P{p}.sv")
-        vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
+        vlist.extend(
+            [
+                P_GEN / f"weight_init_s_P{p}.sv",
+                P_GEN / f"weight_init_s_read_P{p}.sv",
+                P_GEN / f"weight_const_fold_P{p}.sv",
+                gen_top,
+            ]
+        )
     elif style_key == "logic_inferred":
         defines.append("WEIGHT_STORAGE_USE_GEN_LOGIC")
-        vlist.extend([P_GEN / f"weight_logic_inferred_P{p}.sv", gen_top])
+        vlist.extend(
+            [
+                P_GEN / f"weight_logic_inferred_P{p}.sv",
+                P_GEN / f"weight_logic_trit_read_P{p}.sv",
+                gen_top,
+            ]
+        )
     else:
         vlist.extend([P_GEN / f"weight_const_fold_P{p}.sv", gen_top])
     word_hex = P_GEN / f"weight_words_P{p}.hex"

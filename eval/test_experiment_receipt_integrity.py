@@ -260,7 +260,10 @@ def test_distinct_vivado_filesets_init_p_init_s_free() -> None:
     assert "weight_init_s_read_P8.sv" in s_sources
     assert "weight_lut_read_P8.sv" not in s_sources
     assert "weight_free_read_p.sv" in f_sources
-    assert "WEIGHT_STORAGE_USE_GEN_LUT" in init_p["verilog_defines"]
+    assert "WEIGHT_STORAGE_USE_GEN_INIT_P" in init_p["verilog_defines"]
+    assert "weight_init_s_P8.sv" in s_sources
+    logic = p_storage_ooc_sources("LOGIC", 8)
+    assert "weight_logic_trit_read_P8.sv" in {Path(p).name for p in logic["sources_verilog"]}
     assert "WEIGHT_STORAGE_USE_GEN_INIT_S" in init_s["verilog_defines"]
     assert init_p["verilog_defines"] != init_s["verilog_defines"]
     assert free["top"] == "p_storage_free_P8"
