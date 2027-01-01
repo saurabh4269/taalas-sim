@@ -59,6 +59,10 @@ Prior shards completed with no active routing. Owner-launched **five** shards co
 | S8 | `bc-3a43876b` | dist P64; init_p P8/P64 (6 cells) |
 | S9 | `bc-9581471e` | init_s P8/P64 SPQ, SYN_BLK, DEG_Z (4 cells) |
 
+### Coordinator reporting (cloud)
+
+Poll only (`scripts/wait_score_prospective_v2_at_50.sh`). **No periodic status.** Report to owner only when: **(a)** **50/50** scoring finished (H1/H2, `MI2_DEG_Z` boundary, supplementary WP02); **(b)** bogus `routing_attempt_failed` or other integrity break (`logs/prospective_v2_integrity_alert.txt`); **(c)** ≥3 real failures on one cell (`logs/prospective_v2_intervention_required.txt`).
+
 ### Disclosure-only amendments (after seal)
 
 Post-freeze operational fixes are recorded beside the frozen seals, not by rewriting them:
