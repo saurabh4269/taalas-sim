@@ -6,11 +6,12 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#150** merge **`main`** `1ea08a6` / **#188**: WP11 100T score **H1 24/24** **H2 6/6** ready for **`main`**).**
-**Last updated: 2027-01-01 (PR **#188** on **`main`**: ADR-138 keep acceptance **`0a5d430`**; prototype **`bfaa8c9`** campaign-only — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
+**Last updated: 2027-01-01 (PR **#150** merge **`main`** `86bf27f` incl. **#167** LUTRAM + WP11 100T **H1 24/24** **H2 6/6**).**
+**Last updated: 2027-01-01 (PR **#167** on **`main`**: LUTRAM **6+1** receipts byte-frozen; **ADR-144**).**
 **Last updated: 2027-01-01 (100T B2Q **30/30** + T16 reference **30/30**; exploratory score byte-identical in `device_replication/score/`).**
 **Last updated: 2027-01-01 (WP11 bound device **30/30** @ `0a5d430`, `device=xc7a100t-csg324-1`).**
-**Last updated: 2027-01-01 (PR **#171** **`8a515164`**: INIT-S **26/26** bound; **ADR-139**).**
+**Last updated: 2027-01-01 (PR **#188**: ADR-138 keep acceptance **`0a5d430`**; prototype **`bfaa8c9`** campaign-only).**
+**Last updated: 2027-01-01 (PR **#171**: INIT-S **26/26** bound; **ADR-139**).**
 **Last updated: 2027-01-01 (WP09 **#181**: `loaded_memory` gates; **ADR-137**).**
 **Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`**; **40/40** sim matrix. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
