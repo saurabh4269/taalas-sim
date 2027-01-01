@@ -1,0 +1,25 @@
+{
+  "schema": "prospective-multi-image-v2-loaded-memory-audit",
+  "image_id": "MI2_B3Q",
+  "family": "lutram",
+  "p": 64,
+  "seed": 7,
+  "loaded_memory_parts": [
+    {
+      "role": "readmemh_hex",
+      "expected_sha256": "050c266fa551438fa65a52523b45b903e92a6852da3387b20122e6931036b555",
+      "observed_sha256": "050c266fa551438fa65a52523b45b903e92a6852da3387b20122e6931036b555",
+      "match": true
+    }
+  ],
+  "archived_memory_files": [
+    {
+      "role": "readmemh_hex",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_B3Q/lutram/P64/s7/readmemh_hex__weight_words_P64.hex",
+      "sha256": "050c266fa551438fa65a52523b45b903e92a6852da3387b20122e6931036b555",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_B3Q_OP_lutram_P64__seed7/prospective_multi_image_v2_MI2_B3Q_P64_lutram_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_B3Q_P64_lutram_s7/weight_words_P64.hex"
+    }
+  ],
+  "gate_ok": true,
+  "attempt_id": "prospective_multi_image_v2_MI2_B3Q_P64_lutram_s7"
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "prospective-multi-image-v2-loaded-memory-audit",
+  "image_id": "MI2_B0K",
+  "family": "logic",
+  "p": 8,
+  "seed": 7,
+  "loaded_memory_parts": [
+    {
+      "role": "logic_bank0_hex",
+      "expected_sha256": "91074b2bf2e0d331f7d6d8220b7edd0f999fcf4afa9f1b7fd8ffba94e6c34662",
+      "observed_sha256": "91074b2bf2e0d331f7d6d8220b7edd0f999fcf4afa9f1b7fd8ffba94e6c34662",
+      "match": true
+    },
+    {
+      "role": "logic_bank1_hex",
+      "expected_sha256": "539684e182887296e338558969819b09aab86b75f9126feb8a19af5a84ddbd36",
+      "observed_sha256": "539684e182887296e338558969819b09aab86b75f9126feb8a19af5a84ddbd36",
+      "match": true
+    }
+  ],
+  "archived_memory_files": [
+    {
+      "role": "logic_bank0_hex",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_B0K/logic/P8/s7/logic_bank0_hex__weight_words_P8_logic_bank0.hex",
+      "sha256": "91074b2bf2e0d331f7d6d8220b7edd0f999fcf4afa9f1b7fd8ffba94e6c34662",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_B0K_OP_logic_P8__seed7/prospective_multi_image_v2_MI2_B0K_P8_logic_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_B0K_P8_logic_s7/weight_words_P8_logic_bank0.hex"
+    },
+    {
+      "role": "logic_bank1_hex",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_B0K/logic/P8/s7/logic_bank1_hex__weight_words_P8_logic_bank1.hex",
+      "sha256": "539684e182887296e338558969819b09aab86b75f9126feb8a19af5a84ddbd36",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_B0K_OP_logic_P8__seed7/prospective_multi_image_v2_MI2_B0K_P8_logic_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_B0K_P8_logic_s7/weight_words_P8_logic_bank1.hex"
+    },
+    {
+      "role": "weight_words_P8",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_B0K/logic/P8/s7/weight_words_P8__weight_words_P8.hex",
+      "sha256": "fed4be18039de3c58b0faf192dd4c06b0ec3dedeb85649f36a2495ebb0f32bfd",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_B0K_OP_logic_P8__seed7/prospective_multi_image_v2_MI2_B0K_P8_logic_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_B0K_P8_logic_s7/weight_words_P8.hex"
+    }
+  ],
+  "gate_ok": true,
+  "attempt_id": "prospective_multi_image_v2_MI2_B0K_P8_logic_s7"
+}

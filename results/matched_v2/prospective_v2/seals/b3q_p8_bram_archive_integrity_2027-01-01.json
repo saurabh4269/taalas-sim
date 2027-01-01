@@ -1,0 +1,11 @@
+{
+  "cell_key": "MI2_B3Q/P8/s7/bram",
+  "ledger_receipt_sha256": "929cd63c8611c45f193b12c9cb8ed87833c22f4bf76a94d954c143b3716a4555",
+  "ledger_recorded_at_utc": "2027-01-01T16:16:54Z",
+  "archive_branch_status": "no_commit_at_canonical_live_path",
+  "coordinator_rerun_qualified_sha256": "a70b9333c9de528a0a89b34d0590e76e3a797e87789b80c9c21f3576d9c6b001",
+  "coordinator_rerun_at_utc": "2027-01-01T16:42:52Z",
+  "bytes_for_ledger_hash_recovered": false,
+  "adr_145_disclosure": "Ledger row committed from shard S7 publish (c29394ad) without a matching cursor/prospective-v2-receipt-archive push. Coordinator recovery run produced a different qualified receipt hash; canonical ledger hash retained; archive remains outstanding until bytes matching 929cd63c… are located or a formal ledger correction is approved.",
+  "canonical_rule_doc": "docs/matched_v2/prospective_v2_canonical_gated_receipt.md"
+}

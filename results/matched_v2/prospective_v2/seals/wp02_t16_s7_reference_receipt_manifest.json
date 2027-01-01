@@ -1,0 +1,21 @@
+{
+  "schema": "wp02-t16-s7-reference-receipt-manifest-v1",
+  "label": "SUPPLEMENTARY/post-hoc WP02 @ 0a5d430 matched T16 seed-7 reference bundle",
+  "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "provenance": {
+    "init_p": "origin/cursor/geometry-reuse-v1-d574 (published flat core receipts)",
+    "other_styles": "origin/cursor/geometry-reuse-v1-d574 and origin/main (identical paths for P8/P64 s7)"
+  },
+  "receipts": [
+    "results/matched_v2/core/bram/P8/s7/T16/p_storage_P8_bram_s7.json",
+    "results/matched_v2/core/bram/P64/s7/T16/p_storage_P64_bram_s7.json",
+    "results/matched_v2/core/lutram/P8/s7/T16/p_storage_P8_dist_s7.json",
+    "results/matched_v2/core/lutram/P64/s7/T16/p_storage_P64_dist_s7.json",
+    "results/matched_v2/core/init_p/P8/s7/T16/p_storage_P8_init_p_s7.json",
+    "results/matched_v2/core/init_p/P64/s7/T16/p_storage_P64_init_p_s7.json",
+    "results/matched_v2/core/init_s/P8/s7/T16/p_storage_P8_init_s_s7.json",
+    "results/matched_v2/core/init_s/P64/s7/T16/p_storage_P64_init_s_s7.json",
+    "results/matched_v2/core/logic/P8/s7/T16/p_storage_P8_logic_inferred_s7.json",
+    "results/matched_v2/core/logic/P64/s7/T16/p_storage_P64_logic_inferred_s7.json"
+  ]
+}

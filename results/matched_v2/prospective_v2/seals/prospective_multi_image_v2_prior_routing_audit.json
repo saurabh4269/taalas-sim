@@ -1,0 +1,116 @@
+{
+  "schema": "prospective-multi-image-v2-prior-routing-audit",
+  "created_at_utc": "2027-01-01T11:28:09Z",
+  "git_head": "dfa43380992a091dad0c9e6b92da3a5f823d088d",
+  "search_paths": [
+    "results/matched_v2",
+    "results/p_storage",
+    "fpga/matched_v2/runner",
+    "sealed"
+  ],
+  "prior_routed_single_image_holdouts": {
+    "b0_q": {
+      "note": "Used in geometry-reuse v1 / Track C; excluded from v2 holdout slots.",
+      "pickaxe_hits": [
+        {
+          "commit": "748752ea349189f533f62e19181a98b1096f9a3e",
+          "subject": "04:46:39 +0000 WP09: WP04 manifest loader and intervention receipt gate",
+          "query": "b0_q"
+        },
+        {
+          "commit": "15e3c434413ce792b6507b886c9c4e719909f89f",
+          "subject": "03:20:04 +0000 Keep synth closure artifacts inside worktree for bound paths.",
+          "query": "b0_q"
+        },
+        {
+          "commit": "8661311b60d81f8f818b84d53f4da3934785753b",
+          "subject": "17:11:22 +0000 Add matched_v2 aligned RTL, generator, and WP01-checked sim.",
+          "query": "b0_q"
+        },
+        {
+          "commit": "a31a6d4d95375e3da945bbe74916bd3826b8c9d0",
+          "subject": "17:02:42 +0000 WP04: preregister histogram-preserving OP coefficient intervention",
+          "query": "b0_q"
+        }
+      ]
+    },
+    "b1_q": {
+      "note": "Used in geometry-reuse v1 / Track C; excluded from v2 holdout slots.",
+      "pickaxe_hits": [
+        {
+          "commit": "8661311b60d81f8f818b84d53f4da3934785753b",
+          "subject": "17:11:22 +0000 Add matched_v2 aligned RTL, generator, and WP01-checked sim.",
+          "query": "b1_q"
+        },
+        {
+          "commit": "274e0c88ab35fd6ba53380ab154a4d976f9d7625",
+          "subject": "01:05:51 +0530 Prospective_v1 phase-2 EDA: PR16 seed 29 through P=32. (#112)",
+          "query": "b1_q"
+        }
+      ]
+    },
+    "b2_q": {
+      "note": "Used in geometry-reuse v1 / Track C; excluded from v2 holdout slots.",
+      "pickaxe_hits": [
+        {
+          "commit": "15e3c434413ce792b6507b886c9c4e719909f89f",
+          "subject": "03:20:04 +0000 Keep synth closure artifacts inside worktree for bound paths.",
+          "query": "b2_q"
+        }
+      ]
+    }
+  },
+  "v2_holdout_images": {
+    "MI2_B0K": {
+      "projection": "b0_k",
+      "pickaxe_hits": [],
+      "declared_unrouted_prior_to_v2": true
+    },
+    "MI2_B3Q": {
+      "projection": "b3_q",
+      "pickaxe_hits": [],
+      "declared_unrouted_prior_to_v2": true
+    },
+    "MI2_SPQ": {
+      "projection": "b0_q",
+      "pickaxe_hits": [
+        {
+          "commit": "748752ea349189f533f62e19181a98b1096f9a3e",
+          "subject": "04:46:39 +0000 WP09: WP04 manifest loader and intervention receipt gate",
+          "query": "b0_q"
+        },
+        {
+          "commit": "15e3c434413ce792b6507b886c9c4e719909f89f",
+          "subject": "03:20:04 +0000 Keep synth closure artifacts inside worktree for bound paths.",
+          "query": "b0_q"
+        },
+        {
+          "commit": "8661311b60d81f8f818b84d53f4da3934785753b",
+          "subject": "17:11:22 +0000 Add matched_v2 aligned RTL, generator, and WP01-checked sim.",
+          "query": "b0_q"
+        },
+        {
+          "commit": "a31a6d4d95375e3da945bbe74916bd3826b8c9d0",
+          "subject": "17:02:42 +0000 WP04: preregister histogram-preserving OP coefficient intervention",
+          "query": "b0_q"
+        }
+      ],
+      "declared_unrouted_prior_to_v2": false
+    },
+    "MI2_SYN_BLK": {
+      "projection": "synthetic_block8",
+      "pickaxe_hits": [],
+      "declared_unrouted_prior_to_v2": true
+    },
+    "MI2_DEG_Z": {
+      "projection": "degenerate_zero",
+      "pickaxe_hits": [],
+      "declared_unrouted_prior_to_v2": true
+    }
+  },
+  "second_checkpoint": {
+    "status": "absent_in_repo",
+    "note": "No alternate HF checkpoint beyond model/checkpoint and model/checkpoint_sparse.",
+    "hf_lookup_performed": false
+  }
+}
