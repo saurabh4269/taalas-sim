@@ -118,7 +118,8 @@ def run_cell(
     env.update(base_env)
     coord_python = repo_root / ".venv" / "bin" / "python"
     if coord_python.is_file():
-        env["PYTHON"] = str(coord_python.resolve())
+        # Do not .resolve(): a symlink into /usr/bin would drop the venv site-packages.
+        env["PYTHON"] = str(coord_python)
     elif "PYTHON" not in env:
         env["PYTHON"] = sys.executable
     env["PYTHONPATH"] = str(repo_root.resolve())
