@@ -8,7 +8,7 @@
 
 **Intervention (WP09, separate path):** `eval/matched_v2/validate_intervention_receipts.py` / `intervention_validation.py` enforce WP04 loaded-memory digests for `rearranged_synthetic` treatments (must differ from T16 P8 control `word_hex.svh` and match rearranged packed/scheduled hashes). Not part of the T16 core predictions seal; intervention receipts **fail** until fixed (INIT-S rearranged gate vs memory mismatch per **L-169**).
 
-`validate_core_receipts.py` and `build_predictions_seal.py` **require** bound `resolved_sources` **and** a qualified routed outcome (`terminal_status: qualified`, legal route, nonzero routed LUTX, routed fmax, yosys/nextpnr exit 0, `wp02_acceptance_sha: 0a5d430…`) before indexing receipts for finalize. Draft status: `held_pending_bound_rerun` (`seal_held: true`).
+`validate_core_receipts.py` and `build_predictions_seal.py` **require** bound `resolved_sources` **and** a qualified routed outcome (`terminal_status: qualified`, legal route, nonzero routed LUTX, routed fmax, yosys/nextpnr exit 0, `wp02_acceptance_sha: 0a5d430…`) before indexing receipts for finalize. **2027-01-01:** **30/30** bound receipts vendored; draft `seal_held` cleared; frozen predictions `predictions_sha256` **`d998a49fbf13606df6a5b3cb11b5ca65f74e95984674adcd9b5ee6b5cb133995`** (`geometry_reuse_corrected_v1_predictions.json`).
 
 **Scope (not in scope for WP10 predictions):** This holdout tests **implementation-cost transfer** on packed nextpnr resources for WP02-pinned matched_v2 OOC builds. It does **not** assert functional MAC equivalence, **EXT2** FASM patch verification (audit §5: zero feature writes ≠ hardware proof), or Track **C** blind-pool / integrity-gate universals (audit §8).
 
@@ -20,9 +20,9 @@
 | INIT-P | **6/6** | [PR #173](https://github.com/saurabh4269/taalas-sim/pull/173) `cursor/fccm-single-slot-shadow-init-p-3fc7` @ `59e8083` | **0** issues × **6**; P8 LUTX **2225**, P64 **6706** (same as provisional) |
 | INIT-S | **6/6** | [PR #171](https://github.com/saurabh4269/taalas-sim/pull/171) `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90` @ `1cae766` | **0** issues × **6**; P8 LUTX **1483**, P64 **5936** (same as provisional) |
 | LUTRAM (`dist`) | **6/6** | [PR #167](https://github.com/saurabh4269/taalas-sim/pull/167) `cursor/fccm-matched-v2-shadow-lutram-single-slot-c183` @ `490aefcb` | **0** issues × **6**; P8 LUTX **1363** / FFX **1225**; P64 LUTX **5937** / FFX **8051**; **128** dist RAM (`RAM256X1S`); P64 s13/s29 **new** (no provisional). **Caveat:** runner `assert_clean_tree` ignores dirty `weight_words*.hex` basenames and `.matched_v2_gen/` only — RTL/`emit_ooc` digests in `resolved_sources` still gate WP02 closure. |
-| BRAM | 0/6 bound | [PR #172](https://github.com/saurabh4269/taalas-sim/pull/172) | Provisional flats only @ `ffcbc9d`; bound rerun pending |
+| BRAM | **6/6** | [PR #172](https://github.com/saurabh4269/taalas-sim/pull/172) `cursor/fccm-matched-v2-shadow-bram` @ `4bfb0eb` | **0** issues × **6**; P8 LUTX **780** / FFX **1208** / **1.0** RAMB36; P64 **5298** / **7922** / **2.0**; routed fmax sample P8 s7 **216.5** MHz |
 
-**Overall: 24/30.** Machine-readable: [`bound_core_reference_progress.json`](../../results/matched_v2/prospective/bound_core_reference_progress.json). **Seal remains held** until **30/30** (BRAM only).
+**Overall: 30/30.** Machine-readable: [`bound_core_reference_progress.json`](../../results/matched_v2/prospective/bound_core_reference_progress.json). B2Q targets: `fpga/p_storage/run_geometry_reuse_corrected_sweep.sh` → `results/matched_v2/prospective/runs/`.
 
 ## Two-series policy
 
@@ -58,6 +58,9 @@ make geometry-reuse-corrected-predictions-draft
 
 # Stage 2b freeze (after 30/30 WP02-pinned T16 core receipts)
 make geometry-reuse-corrected-predictions
+
+# Stage 3 B2Q target grid (30 corners; requires frozen predictions seal)
+make geometry-reuse-corrected-target-sweep
 
 # Scoring (after target receipts)
 PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py

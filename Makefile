@@ -55,6 +55,9 @@ geometry-reuse-corrected-predictions-draft:
 geometry-reuse-corrected-predictions:
 	PYTHONPATH=. python3 eval/matched_v2/prospective/build_predictions_seal.py --finalize-draft
 
+geometry-reuse-corrected-target-sweep:
+	bash fpga/p_storage/run_geometry_reuse_corrected_sweep.sh
+
 geometry-reuse-corrected-score:
 	PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py
 

@@ -1,14 +1,11 @@
 {
   "schema": "taalas-matched-v2-bound-core-progress-v1",
   "cohort": "geometry_reuse_corrected_v1",
-  "seal_held": true,
-  "seal_hold_until": "30/30 bound T16 reference cells",
-  "updated_at_utc": "2027-01-01T04:20:00Z",
-  "bound_count": 24,
+  "seal_held": false,
+  "predictions_sha256": "d998a49fbf13606df6a5b3cb11b5ca65f74e95984674adcd9b5ee6b5cb133995",
+  "updated_at_utc": "2027-01-01T04:39:12Z",
+  "bound_count": 30,
   "target_count": 30,
-  "provisional_flats_superseded_for_logic": true,
-  "provisional_flats_superseded_for_init_p": true,
-  "provisional_flats_superseded_for_init_s": true,
   "validator": {
     "script_ref": "eval/matched_v2/prospective/source_closure.py:validate_bound_core_receipt",
     "validated_by": "agent_e_orchestration",
@@ -16,42 +13,79 @@
     "geometry_reuse_validator_sha": "5d7a012fcdc9a8d681b8a2bfcea4c54fc52e6ca7"
   },
   "families": {
-    "logic": {
-      "storage_style": "logic_inferred",
-      "core_family": "logic",
+    "bram": {
+      "storage_style": "bram",
+      "core_family": "bram",
       "status": "bound_complete",
       "bound": 6,
       "expected": 6,
       "delivery": {
-        "pr": 170,
-        "branch": "cursor/fccm-matched-v2-wp02-acceptance-logic-4250",
-        "git_sha": "50a83c06ce71660de2955f8d814387e1c00eb51b",
+        "pr": 172,
+        "branch": "cursor/fccm-matched-v2-shadow-bram",
+        "git_sha": "4bfb0eb88c506e997f6ff6df58bf60a0d3c80311",
         "validation_issues_per_receipt": 0
       },
       "packed_triplet_summary": {
-        "P8": {"slice_lutx": 1719, "slice_ffx": 1235, "ramb36_equiv": 0.0},
-        "P64": {"slice_lutx": 6197, "slice_ffx": 8058, "ramb36_equiv": 0.0},
-        "matches_provisional_flats": true
+        "P8": [
+          780,
+          1208,
+          1.0
+        ],
+        "P64": [
+          5298,
+          7922,
+          2.0
+        ]
       },
       "receipt_paths": [
-        "results/matched_v2/core/logic/P8/s7/T16/p_storage_P8_logic_inferred_s7.json",
-        "results/matched_v2/core/logic/P8/s13/T16/p_storage_P8_logic_inferred_s13.json",
-        "results/matched_v2/core/logic/P8/s29/T16/p_storage_P8_logic_inferred_s29.json",
-        "results/matched_v2/core/logic/P64/s7/T16/p_storage_P64_logic_inferred_s7.json",
-        "results/matched_v2/core/logic/P64/s13/T16/p_storage_P64_logic_inferred_s13.json",
-        "results/matched_v2/core/logic/P64/s29/T16/p_storage_P64_logic_inferred_s29.json"
+        "results/matched_v2/core/bram/P8/s7/T16/p_storage_P8_bram_s7.json",
+        "results/matched_v2/core/bram/P8/s13/T16/p_storage_P8_bram_s13.json",
+        "results/matched_v2/core/bram/P8/s29/T16/p_storage_P8_bram_s29.json",
+        "results/matched_v2/core/bram/P64/s7/T16/p_storage_P64_bram_s7.json",
+        "results/matched_v2/core/bram/P64/s13/T16/p_storage_P64_bram_s13.json",
+        "results/matched_v2/core/bram/P64/s29/T16/p_storage_P64_bram_s29.json"
       ]
     },
-    "bram": {
-      "storage_style": "bram",
-      "core_family": "bram",
-      "status": "provisional_only",
-      "bound": 0,
+    "lutram": {
+      "storage_style": "dist",
+      "core_family": "lutram",
+      "status": "bound_complete",
+      "bound": 6,
       "expected": 6,
-      "provisional_ref": {
-        "pr": 172,
-        "git_sha": "ffcbc9d",
-        "note": "pre-bound flats present; bound rerun pending"
+      "delivery": {
+        "pr": 167,
+        "branch": "cursor/fccm-matched-v2-shadow-lutram-single-slot-c183",
+        "git_sha": "490aefcb6c11e2cbda076ac05939249fe4da45b7",
+        "validation_issues_per_receipt": 0
+      },
+      "packed_triplet_summary": {
+        "P8": [
+          1363,
+          1225,
+          0.0
+        ],
+        "P64": [
+          5937,
+          8051,
+          0.0
+        ]
+      },
+      "receipt_paths": [
+        "results/matched_v2/core/lutram/P8/s7/T16/p_storage_P8_dist_s7.json",
+        "results/matched_v2/core/lutram/P8/s13/T16/p_storage_P8_dist_s13.json",
+        "results/matched_v2/core/lutram/P8/s29/T16/p_storage_P8_dist_s29.json",
+        "results/matched_v2/core/lutram/P64/s7/T16/p_storage_P64_dist_s7.json",
+        "results/matched_v2/core/lutram/P64/s13/T16/p_storage_P64_dist_s13.json",
+        "results/matched_v2/core/lutram/P64/s29/T16/p_storage_P64_dist_s29.json"
+      ],
+      "clean_tree_allowlist_review": {
+        "runner_module": "fpga/matched_v2/runner/source_closure.py",
+        "at_git_sha": "490aefcb6c11e2cbda076ac05939249fe4da45b7",
+        "allowed_dirty": [
+          "basename weight_words.hex or weight_words_P*.hex",
+          "paths under .matched_v2_gen/"
+        ],
+        "verdict": "RTL/generator digests pinned in resolved_sources."
       }
     },
     "init_p": {
@@ -67,9 +101,16 @@
         "validation_issues_per_receipt": 0
       },
       "packed_triplet_summary": {
-        "P8": {"slice_lutx": 2225, "slice_ffx": 1235, "ramb36_equiv": 0.0},
-        "P64": {"slice_lutx": 6706, "slice_ffx": 8058, "ramb36_equiv": 0.0},
-        "matches_provisional_flats": true
+        "P8": [
+          2225,
+          1235,
+          0.0
+        ],
+        "P64": [
+          6706,
+          8058,
+          0.0
+        ]
       },
       "receipt_paths": [
         "results/matched_v2/core/init_p/P8/s7/T16/p_storage_P8_init_p_s7.json",
@@ -93,9 +134,16 @@
         "validation_issues_per_receipt": 0
       },
       "packed_triplet_summary": {
-        "P8": {"slice_lutx": 1483, "slice_ffx": 1235, "ramb36_equiv": 0.0},
-        "P64": {"slice_lutx": 5936, "slice_ffx": 8058, "ramb36_equiv": 0.0},
-        "matches_provisional_flats": true
+        "P8": [
+          1483,
+          1235,
+          0.0
+        ],
+        "P64": [
+          5936,
+          8058,
+          0.0
+        ]
       },
       "receipt_paths": [
         "results/matched_v2/core/init_s/P8/s7/T16/p_storage_P8_init_s_s7.json",
@@ -106,46 +154,42 @@
         "results/matched_v2/core/init_s/P64/s29/T16/p_storage_P64_init_s_s29.json"
       ]
     },
-    "lutram": {
-      "storage_style": "dist",
-      "core_family": "lutram",
+    "logic": {
+      "storage_style": "logic_inferred",
+      "core_family": "logic",
       "status": "bound_complete",
       "bound": 6,
       "expected": 6,
       "delivery": {
-        "pr": 167,
-        "branch": "cursor/fccm-matched-v2-shadow-lutram-single-slot-c183",
-        "git_sha": "490aefcb6c11e2cbda076ac05939249fe4da45b7",
+        "pr": 170,
+        "branch": "cursor/fccm-matched-v2-wp02-acceptance-logic-4250",
+        "git_sha": "50a83c06ce71660de2955f8d814387e1c00eb51b",
         "validation_issues_per_receipt": 0
       },
       "packed_triplet_summary": {
-        "P8": {"slice_lutx": 1363, "slice_ffx": 1225, "ramb36_equiv": 0.0},
-        "P64": {"slice_lutx": 5937, "slice_ffx": 8051, "ramb36_equiv": 0.0},
-        "yosys_RAM256X1S": 128,
-        "matches_provisional_flats": "P8/P64 s7 only; P64 s13/s29 first bound (no provisional flat)"
+        "P8": [
+          1719,
+          1235,
+          0.0
+        ],
+        "P64": [
+          6197,
+          8058,
+          0.0
+        ]
       },
       "receipt_paths": [
-        "results/matched_v2/core/lutram/P8/s7/T16/p_storage_P8_dist_s7.json",
-        "results/matched_v2/core/lutram/P8/s13/T16/p_storage_P8_dist_s13.json",
-        "results/matched_v2/core/lutram/P8/s29/T16/p_storage_P8_dist_s29.json",
-        "results/matched_v2/core/lutram/P64/s7/T16/p_storage_P64_dist_s7.json",
-        "results/matched_v2/core/lutram/P64/s13/T16/p_storage_P64_dist_s13.json",
-        "results/matched_v2/core/lutram/P64/s29/T16/p_storage_P64_dist_s29.json"
-      ],
-      "clean_tree_allowlist_review": {
-        "runner_module": "fpga/matched_v2/runner/source_closure.py",
-        "at_git_sha": "490aefcb6c11e2cbda076ac05939249fe4da45b7",
-        "allowed_dirty": [
-          "basename weight_words.hex or weight_words_P*.hex",
-          "paths under .matched_v2_gen/"
-        ],
-        "verdict": "RTL and emit_ooc digests still pinned in resolved_sources; allowlist does not exempt fpga/matched_v2/rtl/*. sv or generator sources. Re-review before finalize if runner changes."
-      }
+        "results/matched_v2/core/logic/P8/s7/T16/p_storage_P8_logic_inferred_s7.json",
+        "results/matched_v2/core/logic/P8/s13/T16/p_storage_P8_logic_inferred_s13.json",
+        "results/matched_v2/core/logic/P8/s29/T16/p_storage_P8_logic_inferred_s29.json",
+        "results/matched_v2/core/logic/P64/s7/T16/p_storage_P64_logic_inferred_s7.json",
+        "results/matched_v2/core/logic/P64/s13/T16/p_storage_P64_logic_inferred_s13.json",
+        "results/matched_v2/core/logic/P64/s29/T16/p_storage_P64_logic_inferred_s29.json"
+      ]
     }
   },
   "notes": [
-    "Receipts live on family PR branches until merged into geometry-reuse PR #144.",
-    "Predictions finalize remains blocked (draft seal_held) until 30/30 pass validate_bound_core_receipt.",
-    "Only BRAM (PR #172) remains; provisional at ffcbc9d until bound rerun."
+    "All 30 bound T16 receipts vendored under results/matched_v2/core/ on PR #144.",
+    "Predictions seal finalized; B2Q targets dispatch to results/matched_v2/prospective/runs/."
   ]
 }
