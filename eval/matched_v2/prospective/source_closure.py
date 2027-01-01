@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
 from typing import Any
 
 # WP02 acceptance record artifact_sha256 (single-slot @ 0a5d430).
@@ -22,6 +20,8 @@ FORBIDDEN_CHECKOUT_MARKERS = (
     "taalas-sim-exec",
     "/agent/repos/taalas-sim-wp03",
 )
+
+WP02_ACCEPTANCE_SHA = "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
 
 
 def resolved_sources_blob(doc: dict[str, Any]) -> dict[str, Any] | None:
@@ -157,4 +157,83 @@ def validate_bound_resolved_sources(doc: dict[str, Any]) -> list[str]:
         elif fpc is not None and fpc is not True:
             issues.append("family_primitive_check must pass")
 
+    return issues
+
+
+def _wp02_acceptance_sha(doc: dict[str, Any]) -> str | None:
+    val = doc.get("wp02_acceptance_sha")
+    if isinstance(val, str) and val:
+        return val
+    inputs = doc.get("inputs") or {}
+    val = inputs.get("wp02_acceptance_sha")
+    if isinstance(val, str) and val:
+        return val
+    rs = resolved_sources_blob(doc)
+    if isinstance(rs, dict):
+        val = rs.get("wp02_acceptance_sha")
+        if isinstance(val, str) and val:
+            return val
+    return None
+
+
+def _stage_exit_code(doc: dict[str, Any], stage: str) -> int | None:
+    stages = doc.get("stages")
+    if isinstance(stages, dict):
+        block = stages.get(stage)
+        if isinstance(block, dict) and "exit_code" in block:
+            try:
+                return int(block["exit_code"])
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
+def validate_qualified_routed_outcome(doc: dict[str, Any]) -> list[str]:
+    """WP03 proof receipts must be legally routed successes, not source-only stubs."""
+    issues: list[str] = []
+    terminal = doc.get("terminal_status")
+    if terminal != "qualified":
+        issues.append(
+            f"terminal_status must be 'qualified' (got {terminal!r})"
+        )
+    if doc.get("route_completed") is not True:
+        issues.append("route_completed (top-level) must be true")
+    res = doc.get("resources") or {}
+    rb = res.get("routed_physical_bels") or {}
+    wo = res.get("wire_overuse")
+    if wo is None:
+        wo = rb.get("wire_overuse")
+    if wo not in (0, 0.0):
+        issues.append(f"wire_overuse expected 0, got {wo!r}")
+    lutx = rb.get("slice_lutx")
+    if not isinstance(lutx, (int, float)) or lutx <= 0:
+        issues.append(f"routed slice_lutx must be > 0 (got {lutx!r})")
+    fmax = res.get("routed_fmax_mhz")
+    if fmax is None:
+        issues.append("resources.routed_fmax_mhz missing")
+    elif not isinstance(fmax, (int, float)) or fmax <= 0:
+        issues.append(f"resources.routed_fmax_mhz must be positive (got {fmax!r})")
+    yosys_x = _stage_exit_code(doc, "synthesis")
+    if yosys_x != 0:
+        issues.append(f"yosys exit_code expected 0 (stages.synthesis.exit_code={yosys_x!r})")
+    nxp_x = _stage_exit_code(doc, "routing")
+    if nxp_x != 0:
+        issues.append(
+            f"nextpnr exit_code expected 0 (stages.routing.exit_code={nxp_x!r})"
+        )
+    top_exit = doc.get("exit_code")
+    if top_exit is not None and top_exit != 0:
+        issues.append(f"top-level exit_code expected 0, got {top_exit!r}")
+    sha = _wp02_acceptance_sha(doc)
+    if sha != WP02_ACCEPTANCE_SHA:
+        issues.append(
+            f"wp02_acceptance_sha expected {WP02_ACCEPTANCE_SHA}, got {sha!r}"
+        )
+    return issues
+
+
+def validate_bound_core_receipt(doc: dict[str, Any]) -> list[str]:
+    """Source closure plus qualified routed outcome (WP10 finalize gate)."""
+    issues = validate_qualified_routed_outcome(doc)
+    issues.extend(validate_bound_resolved_sources(doc))
     return issues
