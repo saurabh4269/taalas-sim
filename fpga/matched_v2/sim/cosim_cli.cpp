@@ -142,10 +142,21 @@ int main(int argc, char** argv) {
             top->req_last = last;
             top->req_valid = 1;
             tick(1);
-            while (!top->req_ready) tick(1);
-            top->req_valid = 0;
-            tick(1);
-            printf("OK\n");
+            int guard = 0;
+            while (!top->req_ready) {
+                tick(1);
+                if (++guard > 500000) {
+                    top->req_valid = 0;
+                    printf("ERR req_ready_timeout\n");
+                    fflush(stdout);
+                    break;
+                }
+            }
+            if (top->req_ready) {
+                top->req_valid = 0;
+                tick(1);
+                printf("OK\n");
+            }
         } else if (!strcmp(cmd, "POLL")) {
             int mx = 32;
             sscanf(line, "POLL %d", &mx);

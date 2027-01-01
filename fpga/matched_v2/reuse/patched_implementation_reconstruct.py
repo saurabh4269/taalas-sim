@@ -229,13 +229,36 @@ def install_fasm2bels_probe(root: Path | None = None) -> dict[str, Any]:
                 "status": "clone_failed",
                 "error": (exc.stderr or exc.stdout or str(exc))[-2000:],
             }
+    conda_bin = src / "env" / "conda" / "bin" / "conda"
+    if not conda_bin.is_file():
+        mini = shutil.which("micromamba") or shutil.which("mamba")
+        if mini:
+            conda_bin = Path(mini)
+    if conda_bin.is_file():
+        for channel in (
+            "https://repo.anaconda.com/pkgs/main",
+            "https://repo.anaconda.com/pkgs/r",
+        ):
+            subprocess.run(
+                [
+                    str(conda_bin),
+                    "tos",
+                    "accept",
+                    "--override-channels",
+                    "--channel",
+                    channel,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
     try:
         proc = subprocess.run(
             ["make", "env"],
             cwd=str(src),
             capture_output=True,
             text=True,
-            timeout=300,
+            timeout=1800,
         )
         log_lines.append(proc.stdout or "")
         log_lines.append(proc.stderr or "")
@@ -511,6 +534,7 @@ def independent_b2q_patch(
     swap_lhs_pair: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     """Encode B2Q logical words → patched FASM → merged routed.json (no donor route)."""
+    work.mkdir(parents=True, exist_ok=True)
     tpl_path = work / f"template_{family}_P{p}_s{seed}.json"
     tpl, init_p_cal6, init_p_cal5, init_p_cal_rep = _resolve_template_and_calib(
         parent_run, family=family
@@ -646,6 +670,7 @@ def init_p_swapped_literals_negative(
     init_p_cal5: Any,
 ) -> dict[str, Any]:
     """Swap two distinct encoded FASM literals (INIT-P pin_perm path)."""
+    work.mkdir(parents=True, exist_ok=True)
     parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
     encoded = _encode_target_words(
         family="init_p",

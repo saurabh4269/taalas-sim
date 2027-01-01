@@ -183,8 +183,11 @@ def trit_mismatch_words(
 ) -> int:
     from fpga.p_storage.layout import trit_at_packed_word
 
+    if len(words_a) < depth or len(words_b) < depth:
+        raise ValueError(
+            f"word list shorter than depth={depth}: len(a)={len(words_a)} len(b)={len(words_b)}"
+        )
     mm = 0
-    depth = min(depth, len(words_a), len(words_b))
 
     def _code(words: list[int], addr: int, lane: int) -> int:
         try:

@@ -108,7 +108,9 @@ def _timing_rebuild_oracle(*, family: str, p: int, seed: int) -> dict[str, Any]:
     }
 
 
-def _run_verilator_smoke(gen_dir: Path, *, family: str, p: int) -> dict[str, Any]:
+def _run_verilator_smoke(
+    gen_dir: Path, *, family: str, p: int, storage_words: list[int] | None = None
+) -> dict[str, Any]:
     import shutil
 
     if shutil.which("verilator") is None:
@@ -122,21 +124,38 @@ def _run_verilator_smoke(gen_dir: Path, *, family: str, p: int) -> dict[str, Any
     from fpga.matched_v2.sim.cosim_build import build as build_cosim  # noqa: WPS433
     from fpga.matched_v2.sim.cosim_build import sha256_file  # noqa: WPS433
 
+    from fpga.matched_v2.reuse.run_patched_implementation_sim import _prepare_sim_dir  # noqa: WPS433
+
     t0 = time.perf_counter()
+    sim_dir = gen_dir
+    if storage_words is not None:
+        sim_dir = gen_dir.parent / f"{gen_dir.name}_patched_decode_sim"
+        _prepare_sim_dir(
+            storage_words=storage_words,
+            sim_dir=sim_dir,
+            family=family,
+            p=p,
+            meta_template=gen_dir,
+        )
     try:
-        exe = build_cosim(cell_dir=gen_dir.resolve(), family=family, p=p)
+        exe = build_cosim(cell_dir=sim_dir.resolve(), family=family, p=p)
         rep = oracle_cosim.run_scoreboard_suite(
             exe=exe,
-            cell_cwd=gen_dir,
+            cell_cwd=sim_dir,
             image="b2q",
             p=p,
             exhaustive=False,
             max_txn=32,
         )
-        ok = not rep["mismatches"] and rep["pending"] == 0 and rep["mac_mismatches"] == 0
+        ok = bool(rep.get("pass"))
         return {
             "label": "simulated",
-            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions)",
+            "method": (
+                "cosim_cli + oracle scoreboard (32 B2Q transactions); "
+                "DUT storage from independent patched FASM decode"
+                if storage_words is not None
+                else "cosim_cli + oracle scoreboard (32 B2Q transactions)"
+            ),
             "exit_code": 0 if ok else 1,
             "pass": ok,
             "wall_s": round(time.perf_counter() - t0, 3),
@@ -417,7 +436,9 @@ def run_case(
         "nonzero_fasm_writes": neg_writes,
     }
 
-    steps["functional_sim"] = _run_verilator_smoke(oracle_gen, family=family, p=p)
+    steps["functional_sim"] = _run_verilator_smoke(
+        oracle_gen, family=family, p=p, storage_words=words[: len(target_words)]
+    )
 
     steps["incremental_update_timing"] = {
         "label": "measured_wall-clock",
