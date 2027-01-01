@@ -241,7 +241,9 @@ def main() -> int:
                 {"path": rel, "reason": "bound_validation", "issues": bound_issues}
             )
             continue
-        tool_issues = validate_target_toolchain_parity(doc, toolchain_ref)
+        tool_issues = validate_target_toolchain_parity(
+            doc, toolchain_ref, receipt_path=path
+        )
         if tool_issues:
             invalid.append(
                 {"path": rel, "reason": "toolchain_parity", "issues": tool_issues}

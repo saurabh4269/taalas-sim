@@ -808,5 +808,10 @@
     }
   },
   "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "terminal_status": "qualified"
+  "terminal_status": "qualified",
+  "toolchain_verification": {
+    "nextpnr_log_device": "xc7a200tsbg484",
+    "evidence": "nextpnr_log_parse",
+    "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_logic_P8__seed7/geometry_reuse_corrected_v1_P8_logic_s7"
+  }
 }

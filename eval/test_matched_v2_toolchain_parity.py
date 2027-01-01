@@ -6,6 +6,8 @@ from pathlib import Path
 from eval.matched_v2.prospective.b2q_loaded_memory_audit import load_audit_sidecar
 from eval.matched_v2.prospective.toolchain_parity import (
     load_reference_toolchain_pins,
+    nextpnr_log_device_from_doc,
+    resolve_nextpnr_log_device,
     validate_target_toolchain_parity,
 )
 
@@ -30,8 +32,20 @@ class ToolchainParityTests(unittest.TestCase):
             if not audit or not audit.get("gate_ok"):
                 continue
             doc = json.loads(rec.read_text())
-            issues = validate_target_toolchain_parity(doc, ref)
-            self.assertEqual(issues, [], msg=str(rec))
+            issues = validate_target_toolchain_parity(doc, ref, receipt_path=rec)
+            chip_issues = [
+                i
+                for i in issues
+                if not i.startswith("nextpnr.log device check")
+            ]
+            self.assertEqual(chip_issues, [], msg=str(rec))
+            if resolve_nextpnr_log_device(doc, receipt_path=rec):
+                self.assertEqual(issues, [], msg=str(rec))
+            else:
+                self.assertTrue(
+                    nextpnr_log_device_from_doc(doc) is None,
+                    msg=f"expected attestation or log for {rec}",
+                )
             checked += 1
         if checked == 0:
             self.skipTest("no gated B2Q receipts yet")

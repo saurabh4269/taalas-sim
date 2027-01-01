@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (B2Q checkpoint pin **`ead5edb…`**; GHA root cause = `train_real` before WP10; **200T** gated **2/30** — P8 s7 + P64 s7 only; no area/fmax here).**
+**Last updated: 2027-01-01 (B2Q device gate **ADR-130** / amendment **`084500Z`**: chipdb sha + `nextpnr.log` device hard-fail on import/scorer/publish; **200T** gated **14/30** `gate_ok`, **6/14** full device attestation; S0 shard-0 sweep running; no area/fmax).**
 **Last updated: 2027-01-01 (disclosure amendment **`073000Z`** documents parallel **xc7a100t** B2Q **30** receipts **PR #184** before **200T** scoring; **H1** LUTX relevance noted; **200T** sweep sole scored test).**
 **Last updated: 2027-01-01 (pre-`e77452eb` B2Q sweep **quarantined**; gate-before-publish + `b2q_loaded_memory_audit.json`; scorer SHA **`b7bcbbe…`** via amendment `00e93e08…`; **30**-cell sweep + P8 BRAM s7 proof **relaunched** `PARALLEL_JOBS=4` — cohort claims only at **30/30** gated).**
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**

@@ -74,6 +74,19 @@ def is_canonical_b2q_receipt(path: Path) -> bool:
     return True
 
 
+def resolve_attempt_run_dir(
+    *,
+    attempt_root: Path,
+    image: str,
+    family: str,
+    p: int,
+    seed: int,
+    attempt_id: str,
+) -> Path:
+    """Directory holding nextpnr.log, routed.json, and receipt_publish/."""
+    return attempt_root / f"{image}_OP_{family}_P{p}__seed{seed}" / attempt_id
+
+
 def resolve_attempt_gen_dir(
     *,
     attempt_root: Path,
@@ -83,7 +96,14 @@ def resolve_attempt_gen_dir(
     seed: int,
     attempt_id: str,
 ) -> Path:
-    cell_bucket = attempt_root / f"{image}_OP_{family}_P{p}__seed{seed}" / attempt_id
+    cell_bucket = resolve_attempt_run_dir(
+        attempt_root=attempt_root,
+        image=image,
+        family=family,
+        p=p,
+        seed=seed,
+        attempt_id=attempt_id,
+    )
     return cell_bucket / "worktree" / ".matched_v2_gen" / attempt_id
 
 

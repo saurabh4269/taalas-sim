@@ -12,6 +12,7 @@ from pathlib import Path
 from eval.matched_v2.prospective.b2q_loaded_memory_audit import (
     build_audit_record,
     resolve_attempt_gen_dir,
+    resolve_attempt_run_dir,
     write_audit_sidecar,
 )
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
@@ -20,6 +21,7 @@ from eval.matched_v2.prospective.target_loaded_memory_gate import (
     validate_b2q_target_loaded_memory,
 )
 from eval.matched_v2.prospective.toolchain_parity import (
+    inject_toolchain_verification,
     load_reference_toolchain_pins,
     validate_target_toolchain_parity,
 )
@@ -102,6 +104,14 @@ def main() -> int:
             print(i, file=sys.stderr)
         return 4
 
+    run_dir = resolve_attempt_run_dir(
+        attempt_root=attempt_root,
+        image=args.image,
+        family=args.family,
+        p=args.p,
+        seed=args.seed,
+        attempt_id=args.attempt_id,
+    )
     gen_dir = resolve_attempt_gen_dir(
         attempt_root=attempt_root,
         image=args.image,
@@ -120,7 +130,11 @@ def main() -> int:
         for i in ckpt_issues:
             print(i, file=sys.stderr)
         return 5
-    tool_issues = validate_target_toolchain_parity(doc, load_reference_toolchain_pins())
+    tool_issues = validate_target_toolchain_parity(
+        doc,
+        load_reference_toolchain_pins(),
+        attempt_dir=run_dir,
+    )
     if tool_issues:
         for i in tool_issues:
             print(i, file=sys.stderr)
@@ -157,7 +171,11 @@ def main() -> int:
     )
     rel_dir.mkdir(parents=True, exist_ok=True)
     dest = rel_dir / f"p_storage_P{args.p}_{style}_s{args.seed}_geometry_reuse_corrected_v1.json"
-    shutil.copy2(src, dest)
+    stamped, stamp_err = inject_toolchain_verification(doc, attempt_dir=run_dir)
+    if stamp_err:
+        print(stamp_err, file=sys.stderr)
+        return 5
+    dest.write_text(json.dumps(stamped, indent=2) + "\n")
     write_audit_sidecar(dest, audit_record)
     print(str(dest.relative_to(ROOT)))
     return 0

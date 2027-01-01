@@ -36,6 +36,7 @@ from eval.matched_v2.prospective.target_loaded_memory_gate import (
     _audit_roles_for,
 )
 from eval.matched_v2.prospective.toolchain_parity import (
+    inject_toolchain_verification,
     load_reference_toolchain_pins,
     validate_target_toolchain_parity,
 )
@@ -128,6 +129,10 @@ def import_tree(*, src: Path, dest_root: Path, dry_run: bool) -> int:
             seen_cells.add(cell_key)
 
             rel, canon = _dest_paths(doc)
+            doc, stamp_err = inject_toolchain_verification(doc, receipt_path=receipt_path)
+            if stamp_err:
+                issues_total.append(f"{rel}/{canon}: {stamp_err}")
+                continue
             dest_dir = dest_root / rel
             dest_receipt = dest_dir / canon
             dest_audit = audit_sidecar_path(dest_receipt)
@@ -136,7 +141,9 @@ def import_tree(*, src: Path, dest_root: Path, dry_run: bool) -> int:
             if bound_issues:
                 issues_total.append(f"{rel}/{canon}: bound_validation: {bound_issues}")
                 continue
-            tool_issues = validate_target_toolchain_parity(doc, toolchain_ref)
+            tool_issues = validate_target_toolchain_parity(
+                doc, toolchain_ref, receipt_path=receipt_path
+            )
             if tool_issues:
                 issues_total.append(f"{rel}/{canon}: toolchain_parity: {tool_issues}")
                 continue
@@ -158,7 +165,7 @@ def import_tree(*, src: Path, dest_root: Path, dry_run: bool) -> int:
                 src_receipt = receipt_path.resolve()
                 dst_receipt = dest_receipt.resolve()
                 if src_receipt != dst_receipt:
-                    shutil.copy2(receipt_path, dest_receipt)
+                    dest_receipt.write_text(json.dumps(doc, indent=2) + "\n")
                 record = dict(audit)
                 record.setdefault("seed", seed)
                 write_audit_sidecar(dest_receipt, record)
