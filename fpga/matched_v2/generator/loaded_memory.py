@@ -44,7 +44,17 @@ def _resolve_hex_path(gen_dir: Path, ref: str) -> Path:
     p = Path(ref)
     if p.is_absolute():
         return p
-    return gen_dir / p.name if "/" not in ref else gen_dir / ref
+    if "/" not in ref:
+        return gen_dir / ref
+    # logic_inferred readmemh strings are repo-relative from the bound worktree root.
+    worktree_root = gen_dir.parent.parent if gen_dir.parent.name == ".matched_v2_gen" else gen_dir
+    candidate = (worktree_root / ref).resolve()
+    if candidate.is_file():
+        return candidate
+    by_name = gen_dir / p.name
+    if by_name.is_file():
+        return by_name
+    return candidate
 
 
 def _readmemh_targets(gen_dir: Path, sv_path: Path) -> list[Path]:

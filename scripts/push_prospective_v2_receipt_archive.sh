@@ -103,7 +103,7 @@ done
 attempt=0
 max=8
 until [ "$attempt" -ge "$max" ]; do
-  if git -C "$WT" push origin "$ARCHIVE_BRANCH"; then
+  if git -C "$WT" push origin "HEAD:$ARCHIVE_BRANCH"; then
     echo "pushed ${#keys[@]} cell(s) to origin/$ARCHIVE_BRANCH"
     exit "$failed"
   fi
