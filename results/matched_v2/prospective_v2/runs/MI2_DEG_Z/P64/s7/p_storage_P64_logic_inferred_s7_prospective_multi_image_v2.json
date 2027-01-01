@@ -8,14 +8,14 @@
   "image_id": "MI2_DEG_Z",
   "image_sha256": null,
   "logical_trits_sha256": null,
-  "attempt_id": "p_sweep_ooc_P64_logic_inferred::seed7::a0e278c40fcc",
+  "attempt_id": "p_sweep_ooc_P64_logic_inferred::seed7::a05a5de48422",
   "parent_attempt_id": null,
   "partition": "development",
   "source_partition": null,
   "fit_eligible": true,
   "fit_rejection_reason": null,
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T16:19:50Z",
+  "created_at_utc": "2027-01-01T16:26:20Z",
   "seed": {
     "implementation": 7
   },
@@ -117,9 +117,6 @@
     },
     "git_dirty": false,
     "git_dirty_paths": [
-      "fpga/matched_v2/generator/loaded_memory.py",
-      "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_gated_hash_ledger.json",
-      "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_gated_hash_ledger.json.sha256",
       "logs/",
       "results/matched_v2/prospective_v2/memory_archives/",
       "results/matched_v2/prospective_v2/runs/",
@@ -301,7 +298,7 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "717494293c8b437f799cfbb75cd7bdaceffb40de"
+    "git_head": "536db2888455d81c2a350ec9ca64637a8fca5529"
   },
   "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "clock": {
@@ -328,16 +325,16 @@
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 15,
-      "peak_rss_kib": 194396
+      "wall_s": 10,
+      "peak_rss_kib": 195220
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 187,
-      "peak_rss_kib": 2383332
+      "wall_s": 99,
+      "peak_rss_kib": 2383696
     },
     "timing": {
       "status": "pass",
@@ -348,12 +345,12 @@
   },
   "timing": {
     "synthesis": {
-      "wall_s": 15,
-      "peak_rss_kib": 194396
+      "wall_s": 10,
+      "peak_rss_kib": 195220
     },
     "nextpnr": {
-      "wall_s": 187,
-      "peak_rss_kib": 2383332
+      "wall_s": 99,
+      "peak_rss_kib": 2383696
     }
   },
   "resources": {
@@ -793,7 +790,7 @@
   "toolchain_verification": {
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
-    "nextpnr_log_sha256": "0e26ec1b4f137ebf83e0145c2c2ab46f9dbc52eb6b3b05f5aefc6e14a705450d",
+    "nextpnr_log_sha256": "3bd1580bd1675db52c3dd56304cdf28d4a79d022ab34c08620116568505a8689",
     "attempt_dir": "results/matched_v2/prospective_v2/runs/_attempts/MI2_DEG_Z_OP_logic_P64__seed7/prospective_multi_image_v2_MI2_DEG_Z_P64_logic_s7",
     "nextpnr_log_commit": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log"
   },
