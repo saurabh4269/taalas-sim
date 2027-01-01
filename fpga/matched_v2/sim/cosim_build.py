@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -32,7 +33,11 @@ def build(
     depth_words = depth_words or int(meta["depth_words"])
     addr_w = addr_w or int(meta["addr_w"])
     tag = f"P{p}_{family}_aw{addr_w}_d{depth_words}"
-    mdir = OBJ / tag
+    if family in ("bram", "lutram"):
+        cid = hashlib.sha256(str(cell_dir.resolve()).encode()).hexdigest()[:12]
+        mdir = OBJ / f"{tag}_{cid}"
+    else:
+        mdir = OBJ / tag
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
     inc_dirs: list[str] = []
     if family in ("bram", "lutram"):

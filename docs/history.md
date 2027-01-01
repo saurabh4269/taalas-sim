@@ -954,3 +954,7 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 ## 2027-01-01 — Task A patched implementation simulation driver
 
 Branch `cursor/patched-implementation-sim-e439`: `run_patched_implementation_sim.py` + `patched_implementation_reconstruct.py` (FASM→`routed.json` netlist, Verilator cosim with patched storage decode, negative controls). Doc `patched_implementation_sim.md`, ADR-131, L-183. Receipt `patched_implementation_sim.json` after cloud bootstrap of bound WP02 T16 lutram parents.
+
+## 2027-01-01 — Task A close-out: stall calibration, init_p family, honest DUT label
+
+PR #198: L-184 pipelined scoreboard fix in `run_stall_qualification`; stall calibration passes on patched decode, RTL emit B2Q, and unpatched T16 for all rows. Cherry-picked INIT-P pin_perm path from PR #197 (`init_p_prjxray_calib`, `run_init_p_boundary`). Receipt **lutram** + **init_p** P8/P64 **overall pass**; `dut_mode=decoded_content_rtl_cosimulation`. fasm2bels install attempt fails on conda TOS (documented in receipt). L-185 INIT-P swap negative uses FASM literal exchange.

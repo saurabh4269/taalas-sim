@@ -8,7 +8,7 @@ from typing import Any
 
 from fpga.init_decode import _parse_init_value
 from fpga.p_storage.explicit_init import init_p_leaf_init, init_s_plane_init
-from fpga.p_storage.layout import trit_at_word, word_depth
+from fpga.p_storage.layout import coeffs_from_packed_words, trit_at_word, word_depth
 
 _INIT_P_CELL = re.compile(r"u_p(\d+)_g(\d+)\$(LUT6|LUT5)$")
 
@@ -71,13 +71,14 @@ def encode_fasm_values_from_words(
     depth = len(words)
     out: dict[str, str] = {}
     if fam == "init_p":
+        coeffs = coeffs_from_packed_words(words, p, n_trits)
         groups: dict[tuple[int, int], int] = {}
         for ent in template_entries:
             slot = ent["slot"]
             if slot.get("half") != "LUT6":
                 continue
             lane, grp = int(slot["lane"]), int(slot["group"])
-            groups[(lane, grp)] = init_p_leaf_init(words, p, n_trits, lane, grp)
+            groups[(lane, grp)] = init_p_leaf_init(coeffs, p, n_trits, lane, grp)
         for ent in template_entries:
             slot = ent["slot"]
             lhs = ent["lhs"]

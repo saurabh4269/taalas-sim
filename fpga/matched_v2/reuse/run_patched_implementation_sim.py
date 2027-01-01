@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Task A: simulate patched LUTRAM/BRAM implementation vs logical golden (simulated).
+"""Task A: decoded-content RTL co-simulation vs logical golden (simulated).
 
-Netlist reconstruction applies independent B2Q coefficient FASM to the parent
-nextpnr ``routed.json`` (fasm2bels not required). Verilator exercises the synth
-``matched_weight_unit`` pipeline with storage loaded from patched post-route decode.
+Independent B2Q FASM is merged into parent ``routed.json`` (**measured_eda** decode).
+Verilator runs synth ``matched_weight_unit`` with **storage** from that decode — this
+checks decoded coefficient content + RTL behavior, **not** patched fabric interconnect.
+Optional ``fasm2bels`` gate-level reconstruction is attempted separately when installed.
 """
 
 from __future__ import annotations
@@ -28,10 +29,13 @@ from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E4
 from eval.matched_v2.oracle.checkpoint import load_b2_q  # noqa: E402
 from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed  # noqa: E402
 from fpga.matched_v2.reuse.patched_implementation_reconstruct import (  # noqa: E402
+    attempt_fasm2bels_netlist,
     ensure_parent_route,
     independent_b2q_patch,
+    init_p_swapped_literals_negative,
     logical_oracle_words,
     parent_template_words,
+    _resolve_template_and_calib,
 )
 from fpga.matched_v2.sim import oracle_cosim  # noqa: E402
 
@@ -46,12 +50,22 @@ def _write_words_hex(path: Path, words: list[int], *, p: int) -> None:
     path.write_text("\n".join(f"{w & mask:0{width}x}" for w in words) + "\n")
 
 
+def _words_to_trit_coeffs(words: list[int], *, p: int, depth_words: int) -> list[int]:
+    coeffs = [0] * (depth_words * p)
+    for w in range(depth_words):
+        for lane in range(p):
+            coeffs[w * p + lane] = (int(words[w]) >> (2 * lane)) & 3
+    return coeffs
+
+
 def _prepare_sim_dir(
     *,
     oracle_gen: Path,
     storage_words: list[int],
     sim_dir: Path,
+    family: str,
     p: int,
+    n_trits: int = 16384,
 ) -> Path:
     sim_dir.mkdir(parents=True, exist_ok=True)
     for name in ("cell_meta.json", "weight_words.hex"):
@@ -59,19 +73,25 @@ def _prepare_sim_dir(
         if src.is_file():
             shutil.copy2(src, sim_dir / name)
     _write_words_hex(sim_dir / "weight_words.hex", storage_words, p=p)
-    wh = sim_dir / "word_hex.svh"
-    wh.write_text(f'`define MATCHED_V2_WORD_HEX "{(sim_dir / "weight_words.hex").resolve()}"\n')
+    if family == "init_p":
+        from fpga.p_storage.explicit_init import emit_init_p_read_sv
+
+        depth = len(storage_words)
+        coeffs = _words_to_trit_coeffs(storage_words, p=p, depth_words=depth)
+        (sim_dir / f"weight_init_p_P{p}.sv").write_text(
+            emit_init_p_read_sv(coeffs, p, n_trits, depth_label="N_TRITS")
+        )
+    else:
+        wh = sim_dir / "word_hex.svh"
+        wh.write_text(
+            f'`define MATCHED_V2_WORD_HEX "{(sim_dir / "weight_words.hex").resolve()}"\n'
+        )
     return sim_dir
 
 
 def _build_cosim_exe(*, sim_dir: Path, family: str, p: int) -> Path:
     from fpga.matched_v2.sim.cosim_build import build as build_cosim  # noqa: WPS433
 
-    tag = f"P{p}_{family}"
-    mdir = ROOT / "runs" / "matched_v2_cosim" / f"{tag}_patched_impl"
-    if mdir.is_dir():
-        shutil.rmtree(mdir)
-    # cosim_build uses OBJ / tag; temporarily build then move if needed — call build directly.
     return build_cosim(cell_dir=sim_dir.resolve(), family=family, p=p)
 
 
@@ -106,6 +126,34 @@ def _scoreboard_only(
         "ok": ok,
         "n_transactions": len(txs),
         "mismatch_count": len(sb.mismatches),
+    }
+
+
+def _stall_check(
+    *,
+    exe: Path,
+    sim_dir: Path,
+    image: str,
+    p: int,
+    label: str,
+) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    stall = oracle_cosim.run_stall_qualification(
+        exe=exe,
+        cell_cwd=sim_dir,
+        image=image,
+        p=p,
+    )
+    return {
+        "label": "simulated",
+        "storage_source": label,
+        "golden_image": image,
+        "wall_s": round(time.perf_counter() - t0, 3),
+        "pass": bool(stall.get("ok")),
+        "burst_mismatch_count": stall.get("burst_mismatch_count"),
+        "violations": stall.get("violations"),
+        "scoreboard_mismatches": len(stall.get("scoreboard_mismatches") or []),
+        "pending": stall.get("pending"),
     }
 
 
@@ -194,11 +242,17 @@ def run_width_case(
     fast: bool,
 ) -> dict[str, Any]:
     case: dict[str, Any] = {"family": family, "p": p, "seed": seed, "target_image": "B2Q"}
+    case["dut_mode"] = "decoded_content_rtl_cosimulation"
     coverage = {
         "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
-        "interconnect_timing": "not simulated (synth matched_weight_unit RTL control path)",
+        "what_is_simulated": (
+            "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; "
+            "not placed-and-routed fabric netlist"
+        ),
+        "interconnect_timing": "not simulated",
         "storage_image": "patched post-route primitive decode loaded via word_hex",
-        "golden_model": "B2Q logical checkpoint OP layout + Scoreboard MAC/trit contract",
+        "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+        "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
     }
     case["coverage"] = coverage
 
@@ -228,6 +282,7 @@ def run_width_case(
         oracle_gen=oracle_gen,
         storage_words=patched_words,
         sim_dir=sim_positive,
+        family=family,
         p=p,
     )
 
@@ -238,34 +293,65 @@ def run_width_case(
         flip_words[0] ^= 1
     neg_flip_dir = work / "sim_neg_flip"
     _prepare_sim_dir(
-        oracle_gen=oracle_gen, storage_words=flip_words, sim_dir=neg_flip_dir, p=p
+        oracle_gen=oracle_gen,
+        storage_words=flip_words,
+        sim_dir=neg_flip_dir,
+        family=family,
+        p=p,
     )
     neg_rows["neg_flip_coeff_bit"] = _scoreboard_only(p=p, words=flip_words, n_txn=512)
 
-    # (2) swapped site assignments in patch map
-    patch_swap = independent_b2q_patch(
-        family=family,
-        p=p,
-        seed=seed,
-        parent_run=parent,
-        target_words=target_words,
-        work=work / "swap_lhs_map",
-        swap_apply_cell_targets_for_first_two_lhs=True,
-    )
-    swap_fail = not patch_swap["decode_ok"] or patch_swap["decode_trit_mismatch_16384"] > 0
-    neg_rows["neg_swapped_patch_sites"] = {
-        "label": "measured_eda",
-        "decode_ok": patch_swap["decode_ok"],
-        "decode_trit_mismatch_16384": patch_swap["decode_trit_mismatch_16384"],
-        "pass": swap_fail,
-        "note": "swap two coefficient template LHS bindings before encode; patched decode must diverge",
-    }
+    # (2) swapped coefficients — LUTRAM: mis-apply cell map; INIT-P: swap FASM literals
+    if family == "init_p":
+        _tpl, cal6, cal5, _ = _resolve_template_and_calib(parent, family=family)
+        swap_row = init_p_swapped_literals_negative(
+            p=p,
+            parent_run=parent,
+            target_words=target_words,
+            work=work / "swap_lhs_map",
+            entries=list(_tpl["entries"]),
+            init_p_cal6=cal6,
+            init_p_cal5=cal5,
+        )
+        neg_rows["neg_swapped_patch_sites"] = {
+            **swap_row,
+            "note": "INIT-P: swap distinct encoded FASM literals (pin_perm calibrated merge)",
+        }
+    else:
+        patch_swap = independent_b2q_patch(
+            family=family,
+            p=p,
+            seed=seed,
+            parent_run=parent,
+            target_words=target_words,
+            work=work / "swap_lhs_map",
+            swap_apply_cell_targets_for_first_two_lhs=True,
+        )
+        swap_fail = not patch_swap["decode_ok"] or patch_swap["decode_trit_mismatch_16384"] > 0
+        swap_meta = patch_swap.get("swap_apply_meta") or {}
+        neg_rows["neg_swapped_patch_sites"] = {
+            "label": "measured_eda",
+            "decode_ok": patch_swap["decode_ok"],
+            "decode_trit_mismatch_16384": patch_swap["decode_trit_mismatch_16384"],
+            "pass": swap_fail,
+            "lhs_pair": [swap_meta.get("lhs_a"), swap_meta.get("lhs_b")],
+            "cells": [swap_meta.get("cell_a"), swap_meta.get("cell_b")],
+            "encoded_literals": {
+                "a": swap_meta.get("encoded_a"),
+                "b": swap_meta.get("encoded_b"),
+            },
+            "note": "distinct INIT literals swapped between apply-cell targets; decode must diverge",
+        }
 
     # (3) unpatched parent template weights
     t16_words = parent_template_words(family=family, p=p, parent_run=parent, depth_words=depth)
     neg_unpatched_dir = work / "sim_neg_unpatched"
     _prepare_sim_dir(
-        oracle_gen=oracle_gen, storage_words=t16_words, sim_dir=neg_unpatched_dir, p=p
+        oracle_gen=oracle_gen,
+        storage_words=t16_words,
+        sim_dir=neg_unpatched_dir,
+        family=family,
+        p=p,
     )
     neg_rows["neg_unpatched_template"] = _scoreboard_only(p=p, words=t16_words, n_txn=512)
 
@@ -278,16 +364,95 @@ def run_width_case(
 
     case["negative_controls"] = neg_rows
 
-    tag = f"patched_{family}_P{p}_s{seed}"
-    exe = _build_cosim_exe(sim_dir=sim_positive, family=family, p=p)
+    exe_patched = _build_cosim_exe(sim_dir=sim_positive, family=family, p=p)
     case["positive_simulation"] = _run_dut_cosim(
-        exe=exe,
+        exe=exe_patched,
         sim_dir=sim_positive,
         family=family,
         p=p,
         exhaustive=not fast,
         stall_suite=True,
     )
+
+    sim_rtl_b2q = work / "sim_rtl_emit_b2q"
+    _prepare_sim_dir(
+        oracle_gen=oracle_gen,
+        storage_words=target_words,
+        sim_dir=sim_rtl_b2q,
+        family=family,
+        p=p,
+    )
+    exe_rtl = _build_cosim_exe(sim_dir=sim_rtl_b2q, family=family, p=p)
+    sim_unpatched = work / "sim_unpatched_t16"
+    _prepare_sim_dir(
+        oracle_gen=oracle_gen,
+        storage_words=t16_words,
+        sim_dir=sim_unpatched,
+        family=family,
+        p=p,
+    )
+    exe_t16 = _build_cosim_exe(sim_dir=sim_unpatched, family=family, p=p)
+    stall_cal = {
+        "patched_decode_b2q_golden": _stall_check(
+            exe=exe_patched,
+            sim_dir=sim_positive,
+            image="b2q",
+            p=p,
+            label="patched post-route decode",
+        ),
+        "rtl_emit_b2q_no_patch": _stall_check(
+            exe=exe_rtl,
+            sim_dir=sim_rtl_b2q,
+            image="b2q",
+            p=p,
+            label="emit_cell B2Q weight_words.hex",
+        ),
+        "unpatched_parent_t16": _stall_check(
+            exe=exe_t16,
+            sim_dir=sim_unpatched,
+            image="t16",
+            p=p,
+            label="parent route decode T16 template",
+        ),
+    }
+    cal_rows = {k: v for k, v in stall_cal.items() if isinstance(v, dict)}
+    bursts = {k: v["burst_mismatch_count"] for k, v in cal_rows.items()}
+    all_pass_cal = all(v["pass"] for v in cal_rows.values())
+    if all_pass_cal:
+        stall_cal["diagnosis"] = (
+            "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 "
+            "(L-184 pipelined scoreboard fix)"
+        )
+    elif bursts and len(set(bursts.values())) == 1 and next(iter(bursts.values())):
+        stall_cal["diagnosis"] = (
+            "L-184 cosim/scoreboard: shared burst_mismatch_count across all three "
+            "storage sources — failure not patching-specific"
+        )
+    else:
+        stall_cal["diagnosis"] = (
+            "stall outcomes differ across calibration configs; see per-row pass/burst"
+        )
+    case["stall_calibration"] = stall_cal
+
+    f2b = attempt_fasm2bels_netlist(
+        patched_fasm=Path(patch["patched_fasm"]),
+        work=work / "fasm2bels",
+    )
+    f2b["exhaustive_mac_gate_level"] = {
+        "label": "simulated",
+        "status": "skipped",
+        "reason": "no gate-level netlist",
+    }
+    if f2b.get("status") == "ok":
+        f2b["exhaustive_mac_gate_level"] = {
+            "label": "simulated",
+            "status": "not_run",
+            "reason": (
+                "fasm2bels verilog produced; unisim/Verilator fabric MAC suite not wired in this driver"
+            ),
+            "verilog_bytes": f2b.get("verilog_bytes"),
+        }
+    case["fasm2bels_attempt"] = f2b
 
     pos_ok = all(v.get("pass") for v in case["positive_simulation"].values())
     neg_ok = all(v.get("negative_control_pass") for v in neg_rows.values())
@@ -307,7 +472,7 @@ def run_width_case(
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--families", default="lutram")
+    ap.add_argument("--families", default="lutram,init_p")
     ap.add_argument("--ps", default="8,64")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--bootstrap-parent", action="store_true")

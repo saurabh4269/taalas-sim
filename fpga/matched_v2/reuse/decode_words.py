@@ -181,11 +181,14 @@ def trit_mismatch_words(
     p: int,
     depth: int,
 ) -> int:
-    from fpga.p_storage.layout import trit_at_word
+    from fpga.p_storage.layout import trit_at_packed_word
 
     mm = 0
+    depth = min(depth, len(words_a), len(words_b))
     for addr in range(depth):
         for lane in range(p):
-            if trit_at_word(words_a, p, addr, lane) != trit_at_word(words_b, p, addr, lane):
+            if trit_at_packed_word(words_a, p, addr, lane) != trit_at_packed_word(
+                words_b, p, addr, lane
+            ):
                 mm += 1
     return mm

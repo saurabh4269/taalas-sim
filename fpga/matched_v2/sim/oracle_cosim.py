@@ -16,7 +16,12 @@ if str(ROOT) not in sys.path:
 from eval.matched_v2.oracle.accumulate import SIGNED_A8_PROBE, contribution_op  # noqa: E402
 from eval.matched_v2.oracle.checkpoint import load_b2_q, load_pr16_b1_q, load_t16_b0_q  # noqa: E402
 from eval.matched_v2.oracle.codec import trits_from_word  # noqa: E402
-from eval.matched_v2.oracle.scoreboard import DutResponse, Scoreboard  # noqa: E402
+from eval.matched_v2.oracle.scoreboard import (  # noqa: E402
+    DutResponse,
+    Mismatch,
+    Scoreboard,
+)
+from eval.matched_v2.oracle.transactions import WeightTransaction  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
 
 
@@ -175,6 +180,23 @@ def _observe_rsp_parts(sb: Scoreboard, parts: list[str], p: int) -> None:
     )
 
 
+def _pipeline_rsp_observe(
+    sb: Scoreboard,
+    parts: list[str],
+    p: int,
+    inflight: list[tuple[WeightTransaction, int]],
+) -> None:
+    """Scoreboard observe for pipelined accepts (L-184)."""
+    if not inflight:
+        sb.mismatches.append(
+            Mismatch("ordering", "response without prior accept", int(parts[2]))
+        )
+        return
+    tx, act = inflight.pop(0)
+    sb.accept_request(tx, (act,))
+    _observe_rsp_parts(sb, parts, p)
+
+
 def run_stall_qualification(
     *,
     exe: Path,
@@ -214,26 +236,34 @@ def run_stall_qualification(
     sb_burst.expect_stream(sample[:burst_n])
     _setreq(proc, sample[0], SIGNED_A8_PROBE[0])
     _cmd(proc, "REQVAL 1")
-    issued = 0
     guard = 0
-    while issued < burst_n and guard < burst_n * 20:
+    # L-184: pipelined DUT may accept multiple reqs before first rsp; queue then scoreboard.
+    inflight_burst: list[tuple[WeightTransaction, int]] = []
+    act_index = 0
+    while act_index < burst_n and guard < burst_n * 20:
         guard += 1
         accepted, rsp_p = _beat(proc, 1)
-        if accepted:
-            act = SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)]
-            sb_burst.accept_request(sample[issued], (act,))
-            issued += 1
-            if issued < burst_n:
-                _setreq(proc, sample[issued], SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)])
         if rsp_p:
-            _observe_rsp_parts(sb_burst, rsp_p, p)
+            _pipeline_rsp_observe(sb_burst, rsp_p, p, inflight_burst)
+        if accepted and act_index < burst_n:
+            tx = sample[act_index]
+            act = SIGNED_A8_PROBE[act_index % len(SIGNED_A8_PROBE)]
+            inflight_burst.append((tx, act))
+            act_index += 1
+            if act_index < burst_n:
+                _setreq(
+                    proc,
+                    sample[act_index],
+                    SIGNED_A8_PROBE[act_index % len(SIGNED_A8_PROBE)],
+                )
+    issued = act_index
     _cmd(proc, "REQVAL 0")
     guard = 0
-    while sb_burst.pending and guard < burst_n * 80:
+    while (sb_burst.pending or inflight_burst) and guard < burst_n * 80:
         guard += 1
         _, rsp_p = _beat(proc, 1)
         if rsp_p:
-            _observe_rsp_parts(sb_burst, rsp_p, p)
+            _pipeline_rsp_observe(sb_burst, rsp_p, p, inflight_burst)
     sb_burst.drain_complete()
     burst_mismatch_count = len(sb_burst.mismatches)
 
@@ -263,6 +293,7 @@ def run_stall_qualification(
     req_on = False
     ii_ready_beats = 0
     ii_accepts = 0
+    inflight: list[tuple[WeightTransaction, int]] = []
     max_cycles = len(sample) * 40 + 500
     for cyc in range(max_cycles):
         if rng.randint(0, 4095) == 0:
@@ -273,6 +304,7 @@ def run_stall_qualification(
             if len(peek) > 2 and int(peek[2]) != 0:
                 violations.append("rsp_valid_after_reset")
             sb.mismatches.clear()
+            inflight.clear()
             sb.after_reset(response_seen=False)
             sb.expect_stream(sample[next_i:])
         if not req_on and next_i < len(sample):
@@ -284,29 +316,29 @@ def run_stall_qualification(
         if rr == 1 and req_on and next_i < len(sample):
             ii_ready_beats += 1
         accepted, rsp_p = _beat(proc, rr)
+        if rsp_p:
+            _pipeline_rsp_observe(sb, rsp_p, p, inflight)
+            if rr == 1:
+                ii_accepts += 1
         if accepted and req_on and next_i < len(sample):
             act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
             act_i += 1
-            sb.accept_request(sample[next_i], (act,))
+            inflight.append((sample[next_i], act))
             next_i += 1
-        if rsp_p:
-            _observe_rsp_parts(sb, rsp_p, p)
-            if rr == 1:
-                ii_accepts += 1
             if next_i < len(sample):
                 _setreq(proc, sample[next_i], SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)])
             else:
                 _cmd(proc, "REQVAL 0")
                 req_on = False
-        if next_i >= len(sample) and not sb.pending:
+        if next_i >= len(sample) and not sb.pending and not inflight:
             break
     else:
         violations.append("sim_cycle_limit")
 
-    while sb.pending:
+    while sb.pending or inflight:
         _, rsp_p = _beat(proc, 1)
         if rsp_p:
-            _observe_rsp_parts(sb, rsp_p, p)
+            _pipeline_rsp_observe(sb, rsp_p, p, inflight)
         else:
             violations.append("drain_stuck")
             break
@@ -323,7 +355,14 @@ def run_stall_qualification(
     proc.stdin.flush()
     proc.wait(timeout=180)
 
-    ok = not violations and hold_failures == 0 and not sb.mismatches and sb.drain_complete()
+    ok = (
+        not violations
+        and hold_failures == 0
+        and burst_mismatch_count == 0
+        and not sb.mismatches
+        and sb_burst.drain_complete()
+        and sb.drain_complete()
+    )
     return {
         "ok": ok,
         "violations": violations,
