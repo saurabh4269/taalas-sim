@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 from fpga.matched_v2.generator.emit_ooc import (
@@ -13,9 +12,9 @@ from fpga.matched_v2.generator.emit_ooc import (
     verilator_defines,
 )
 from fpga.matched_v2.generator.families import ALL_FAMILIES, STYLE_LOGIC
-from fpga.matched_v2.generator.images import load_image_codes, load_scheduled_codes_file
-from fpga.matched_v2.generator.manifest import build_manifest
+from fpga.matched_v2.generator.images import load_image_codes
 from fpga.matched_v2.generator.loaded_memory import fingerprint_loaded_memory
+from fpga.matched_v2.generator.manifest import build_manifest
 from fpga.matched_v2.generator.op_layout import (
     build_op_layout,
     build_op_layout_from_op_stream,
@@ -72,6 +71,25 @@ def patch_logic_hex_paths(text: str, out_dir: Path, p: int) -> str:
     return text
 
 
+def _load_scheduled_op_stream(path: Path, *, intervention_variant: str | None) -> list[int]:
+    from eval.matched_v2.intervention.manifest_io import (  # noqa: WPS433
+        default_manifest_path,
+        load_manifest,
+        variant_record,
+        verify_scheduled_codes_file,
+    )
+
+    path = path.resolve()
+    if intervention_variant:
+        rec = variant_record(load_manifest(default_manifest_path(ROOT)), intervention_variant)
+        return verify_scheduled_codes_file(
+            path, expected_sha256=str(rec["scheduled_stream_sha256"])
+        )
+    from eval.matched_v2.intervention.manifest_io import read_scheduled_codes  # noqa: WPS433
+
+    return read_scheduled_codes(path)
+
+
 def emit_one_cell(
     *,
     image: str,
@@ -89,7 +107,9 @@ def emit_one_cell(
 
     image_id, codes, i_ext, j_ext = load_image_codes(image)
     if scheduled_codes_file is not None:
-        op_stream = load_scheduled_codes_file(scheduled_codes_file)
+        op_stream = _load_scheduled_op_stream(
+            scheduled_codes_file, intervention_variant=intervention_variant
+        )
         layout = build_op_layout_from_op_stream(
             image_id, op_stream, i_extent=i_ext, j_extent=j_ext, p=p
         )

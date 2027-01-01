@@ -106,9 +106,7 @@ class OpLayout:
 
     @property
     def n_trits(self) -> int:
-        if self.rowmajor_codes:
-            return len(self.rowmajor_codes)
-        return len(self.op_stream)
+        return len(self.rowmajor_codes) or len(self.op_stream)
 
     @property
     def depth_words(self) -> int:
@@ -148,7 +146,7 @@ def build_op_layout_from_op_stream(
     j_extent: int,
     p: int,
 ) -> OpLayout:
-    """WP09 intervention: layout from a pre-scheduled OP stream file."""
+    """WP09: layout from frozen S0 OP-scheduled bytes (WP04 manifest)."""
     stream = [int(c) & 3 for c in op_stream]
     if len(stream) % p != 0:
         raise ValueError(f"scheduled stream length {len(stream)} not divisible by P={p}")

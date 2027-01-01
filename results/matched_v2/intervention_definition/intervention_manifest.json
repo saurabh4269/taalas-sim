@@ -29,7 +29,8 @@
       },
       "artifacts": {
         "t16_p8_op_original.codes": "results/matched_v2/intervention_definition/t16_p8_op_original.codes",
-        "t16_p8_op_original_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_packed.hex"
+        "t16_p8_op_original_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_packed.hex",
+        "t16_p8_op_original_weight_words_P8.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_weight_words_P8.hex"
       }
     },
     "rearranged_synthetic": {
@@ -45,7 +46,8 @@
       "changed_positions_vs_original": 10515,
       "artifacts": {
         "t16_p8_op_rearranged_synthetic.codes": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes",
-        "t16_p8_op_rearranged_synthetic_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex"
+        "t16_p8_op_rearranged_synthetic_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex",
+        "t16_p8_op_rearranged_synthetic_weight_words_P8.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_weight_words_P8.hex"
       }
     }
   },
@@ -70,5 +72,29 @@
     "p": 8,
     "seed": 7,
     "note": "Five cells at implementation gate WP09; no EDA before preregistration commit."
+  },
+  "wp02_generator_binding": {
+    "schema": "matched_v2_intervention_generator_binding_v1",
+    "intervention_id": "histogram_preserving_regularity_v1",
+    "layout": "S0_OP_scheduled_flat",
+    "coefficient_indexing": "index = word*P + lane; word = g*I+i; lane k = code(W[i,g*P+k])",
+    "p": 8,
+    "n_coefficients": 16384,
+    "do_not": [
+      "Rebuild rearranged_synthetic by sorting row-major checkpoint trits then OP-mapping",
+      "Apply histogram_preserving_lane_sort in the generator for WP09 cells",
+      "Use t16_trits() / coeff_stream_linear row-major alone without S0 OP scheduling"
+    ],
+    "wp09_rearranged_cells": {
+      "intervention_variant": "rearranged_synthetic",
+      "scheduled_codes_artifact_key_suffix": ".codes",
+      "digest_field": "scheduled_stream_sha256",
+      "init_emit_input": "Use loaded scheduled stream as coeffs for emit_init_* (word*P+lane indexing)",
+      "packed_word_digest_field": "packed_words_sha256"
+    },
+    "wp09_reference_cells": {
+      "intervention_variant": "original",
+      "may_use": "checkpoint OP schedule via WP02 build_op_layout OR frozen original .codes"
+    }
   }
 }
