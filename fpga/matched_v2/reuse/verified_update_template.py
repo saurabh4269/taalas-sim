@@ -84,40 +84,73 @@ def extract_template_cells_only(parent_run: Path, *, family: str) -> dict[str, A
     }
 
 
+_BRAM_FASM_PARAM = re.compile(r"\.(INITP?_[0-9A-F]+)", re.I)
+
+
+def _bram_fasm_keys_by_tile(pmap: dict[str, str]) -> dict[str, list[tuple[str, str]]]:
+    """TILE → [(lhs, INIT_xx|INITP_xx), …] preserving RAMB18_Y0/Y1 duplicates."""
+    by_tile: dict[str, list[tuple[str, str]]] = {}
+    for lhs in sorted(pmap):
+        if "INIT" not in lhs.upper():
+            continue
+        m = _BRAM_FASM_PARAM.search(lhs)
+        if not m:
+            continue
+        tile = lhs.split(".", 1)[0]
+        pname = m.group(1).upper()
+        by_tile.setdefault(tile, []).append((normalize_fasm_lhs(lhs), pname))
+    return by_tile
+
+
 def _bram_template_entries(
     parent_doc: dict[str, Any],
     pmap: dict[str, str],
 ) -> list[TemplateEntry]:
-    """Map RAMB36 INIT_xx FASM literals to (mod, cell, param) from parent route only."""
-    claimed: set[str] = set()
-    entries: list[TemplateEntry] = []
-    for mod, cn, cell in sorted(
+    """Map RAMB36 INIT/INITP FASM features to (mod, cell, param) by prjxray name (not Yosys literal)."""
+    by_tile = _bram_fasm_keys_by_tile(pmap)
+    if not by_tile:
+        raise ValueError("no RAMB coefficient FASM keys in parent routed.fasm")
+    cells = sorted(
         _iter_coeff_cells(parent_doc, family="bram", init_p_lut6_only=False),
         key=_coeff_cell_sort_key,
-    ):
+    )
+    entries: list[TemplateEntry] = []
+    claimed_lhs: set[str] = set()
+    for mod, cn, cell in cells:
         params = cell.get("parameters") or {}
-        for param_name in sorted(params):
-            if not str(param_name).upper().startswith("INIT"):
+        param_by_upper = {
+            str(k).upper(): str(k)
+            for k in params
+            if str(k).upper().startswith("INIT")
+        }
+        want = set(param_by_upper)
+
+        def _tile_overlap(t: str) -> int:
+            return sum(1 for _, pn in by_tile[t] if pn in want)
+
+        tile = max(by_tile.keys(), key=_tile_overlap)
+        fasm_for_tile = by_tile[tile]
+        if len(cells) == 1:
+            alt = [t for t, pairs in by_tile.items() if _tile_overlap(t) >= len(pairs) - 2]
+            if alt:
+                tile = max(alt, key=_tile_overlap)
+                fasm_for_tile = by_tile[tile]
+        for lhs, pname_upper in fasm_for_tile:
+            if lhs in claimed_lhs:
                 continue
-            raw = params[param_name]
-            try:
-                pint = init_bitstring_to_int(raw)
-            except (ValueError, TypeError):
+            if pname_upper not in param_by_upper:
                 continue
-            cands = [
-                lhs
-                for lhs, val in pmap.items()
-                if lhs not in claimed and _parse_fasm_literal(val) == pint
-            ]
-            if not cands:
-                raise ValueError(f"no parent fasm lhs for bram {cn} {param_name}")
-            lhs = sorted(cands)[0]
-            claimed.add(lhs)
-            slot: dict[str, Any] = {
-                "family": "bram",
-                "init_param": str(param_name),
-            }
-            entries.append(TemplateEntry(lhs=normalize_fasm_lhs(lhs), mod=mod, cell=cn, slot=slot))
+            claimed_lhs.add(lhs)
+            entries.append(
+                TemplateEntry(
+                    lhs=lhs,
+                    mod=mod,
+                    cell=cn,
+                    slot={"family": "bram", "init_param": param_by_upper[pname_upper]},
+                )
+            )
+    if not entries:
+        raise ValueError("no parent fasm lhs for bram (RAMB18 split vs RAMB36 json)")
     return entries
 
 
@@ -137,7 +170,7 @@ def extract_template(parent_run: Path, *, family: str) -> dict[str, Any]:
             "family": family,
             "parent_run": str(parent_run),
             "n_coeff_sites": len(entries),
-            "lhs_map_method": "parent INIT_xx literal match (no donor)",
+            "lhs_map_method": "parent RAMB tile INIT_xx/INITP_xx feature name (no donor)",
             "entries": [asdict(e) for e in entries],
         }
     if fam == "lutram":

@@ -6,11 +6,22 @@ Addresses the non-circularity objection: coefficient bits are derived from the *
 **Receipt:** `results/matched_v2/reuse/committed/verified_independent_update.json`  
 **Pass/fail table:** [verified_independent_update_table.md](verified_independent_update_table.md)
 
-## Results — TASK B BRAM + INIT-S (2027-01-01, in progress)
+## Results — TASK B BRAM + INIT-S (2027-01-01, measured_eda)
 
 Driver: `fpga/matched_v2/reuse/run_verified_independent_bram_init_s.sh`  
 Receipt: `results/matched_v2/reuse/committed/verified_independent_update_bram_init_s.json`  
-EXT2-style families **bram** (RAMB36 `INIT_xx`/`INITP_xx` FASM) and **init_s** (LUT6 planes) at **P8** and **P64**, seed **7**: parent-only template, Yosys readmemh closure for BRAM encode (`bram_yosys_init.py`), swapped-site negative control added.
+Table: [verified_independent_update_table_bram_init_s.md](verified_independent_update_table_bram_init_s.md)
+
+Bound WP02 T16 parents @ **`0a5d430`**, target **B2Q**, seed **7**:
+
+| family | P | FASM writes | Independent decode (trits / 16384) | Claim |
+|--------|--:|------------:|-------------------------------------|--------|
+| **bram** | 8 | **144** | **687** mismatch | FASM patch + negative controls pass; decode blocked by RAMB18 duplicate-param merge (L-183) |
+| **bram** | 64 | **144** | **172** mismatch | Same |
+| **init_s** | 8 | **0** (deferred) | **1410** mismatch | Routed.json INIT patch only (`lhs_map_deferred`) |
+| **init_s** | 64 | **0** (deferred) | **213** mismatch | Same |
+
+Verilator smoke: **unverified** on cloud VM (exit **77**). BRAM encode uses Yosys readmemh closure (`bram_yosys_init.py`).
 
 ## Results (2027-01-01, B2Q, seed 7, bound WP02 @ `0a5d430`)
 
