@@ -50,3 +50,15 @@ Each attempt directory holds `status_summary.json`, `implementation_closure.json
 Receipts: label `fix_candidate_shadow`; `wp02_candidate_sha` field on each published receipt. Attempt ids prefixed `fix_shadow_*`. Deltas vs `a270789` pre-acceptance shadow: [`fix_candidate_shadow_summary.json`](../results/matched_v2/core/logic/fix_candidate_shadow_summary.json).
 
 If the gate accepts a WP02 SHA whose `matched_weight_unit.sv` is byte-identical to this pin, these shadow receipts carry over.
+
+---
+
+## WP02 single-slot candidate (`single_slot_shadow`)
+
+**Pin:** `codex/wp02-single-slot` @ `5ac4cf63f32954251e6b462a64df86587f4fdaa5` (supersedes `1266d14`). **OOC wrapper:** `emit_ooc.py` uses **`[15:0]`** `req_tag`/`rsp_tag` matching RTL `TAG_W=16`; `req_tag[14:0]` shift (corrected vs archived `a270789` shadow receipts that used **`[7:0]`** tags). Wrapper hash recorded in each `implementation_closure.json` under `ooc_wrapper.ooc_emit_ooc_py_sha256`.
+
+| Scope | Cells | Terminal |
+|---|---:|---|
+| Core + WP08 P16 + WP09 | 29 | 29 qualified |
+
+Deltas vs **`a270789`** pre-acceptance shadow and vs **`1266d14`** fix candidate: [`single_slot_shadow_summary.json`](../results/matched_v2/core/logic/single_slot_shadow_summary.json). Attempt ids `slot_shadow_*`; receipt label `single_slot_shadow` + `wp02_candidate_sha`.
