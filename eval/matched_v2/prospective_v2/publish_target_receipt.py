@@ -21,6 +21,7 @@ from eval.matched_v2.prospective_v2.memory_archive import (
     build_audit_record,
     write_audit_sidecar,
 )
+from eval.matched_v2.prospective_v2.hash_ledger import append_gated_hashes
 from eval.matched_v2.prospective_v2.receipt_io import canonical_receipt_name
 from fpga.matched_v2.generator.loaded_memory import fingerprint_loaded_memory
 
@@ -163,6 +164,17 @@ def main() -> int:
     if not audit.get("gate_ok"):
         print("memory archive gate_ok false", file=sys.stderr)
         return 5
+
+    added, ledger_key = append_gated_hashes(
+        image_id=args.image_id,
+        p=args.p,
+        seed=args.seed,
+        style=style,
+        receipt_path=dest,
+        nextpnr_log_path=commit_path,
+    )
+    if added:
+        print(f"ledger_append {ledger_key}", file=sys.stderr)
     print(str(dest.relative_to(ROOT)))
     return 0
 

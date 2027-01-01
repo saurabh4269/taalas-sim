@@ -1,0 +1,110 @@
+"""Blinded hash-only ledger for gated prospective_multi_image_v2 target receipts."""
+
+from __future__ import annotations
+
+import fcntl
+import hashlib
+import json
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterator
+
+from eval.matched_v2.prospective_v2.constants import COHORT, GATED_HASH_LEDGER_PATH, ROOT
+
+LOCK_PATH = GATED_HASH_LEDGER_PATH.with_suffix(".lock")
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_sha256_sidecar(path: Path) -> str:
+    digest = sha256_file(path)
+    path.with_suffix(path.suffix + ".sha256").write_text(digest + "\n")
+    return digest
+
+
+def cell_key(*, image_id: str, p: int, seed: int, style: str) -> str:
+    return f"{image_id}/P{p}/s{seed}/{style}"
+
+
+def _empty_ledger() -> dict[str, Any]:
+    return {
+        "cohort": COHORT,
+        "purpose": (
+            "Hash-only continuity ledger after each gated target publish "
+            "(receipt + nextpnr.log sha256). No P&R metrics — blinded until 50/50."
+        ),
+        "entries": [],
+    }
+
+
+def load_ledger(path: Path = GATED_HASH_LEDGER_PATH) -> dict[str, Any]:
+    if not path.is_file():
+        return _empty_ledger()
+    doc = json.loads(path.read_text())
+    if doc.get("cohort") != COHORT:
+        raise ValueError(f"unexpected cohort in {path}")
+    return doc
+
+
+@contextmanager
+def ledger_lock(path: Path = GATED_HASH_LEDGER_PATH) -> Iterator[None]:
+    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK_PATH.open("w") as lock_f:
+        fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_f.fileno(), fcntl.LOCK_UN)
+
+
+def append_gated_hashes(
+    *,
+    image_id: str,
+    p: int,
+    seed: int,
+    style: str,
+    receipt_path: Path,
+    nextpnr_log_path: Path,
+    ledger_path: Path = GATED_HASH_LEDGER_PATH,
+) -> tuple[bool, str]:
+    """Append one entry. Returns (added_new, cell_key). Idempotent on same hashes."""
+    key = cell_key(image_id=image_id, p=p, seed=seed, style=style)
+    receipt_rel = str(receipt_path.resolve().relative_to(ROOT))
+    log_rel = str(nextpnr_log_path.resolve().relative_to(ROOT))
+    receipt_sha = sha256_file(receipt_path)
+    log_sha = sha256_file(nextpnr_log_path)
+
+    with ledger_lock(ledger_path):
+        doc = load_ledger(ledger_path)
+        entries = doc.setdefault("entries", [])
+        for row in entries:
+            if row.get("cell_key") == key:
+                if (
+                    row.get("receipt_sha256") == receipt_sha
+                    and row.get("nextpnr_log_sha256") == log_sha
+                ):
+                    return False, key
+                raise ValueError(
+                    f"ledger cell_key {key} already recorded with different hashes"
+                )
+        entries.append(
+            {
+                "cell_key": key,
+                "receipt_path": receipt_rel,
+                "receipt_sha256": receipt_sha,
+                "nextpnr_log_path": log_rel,
+                "nextpnr_log_sha256": log_sha,
+                "recorded_at_utc": datetime.now(timezone.utc).strftime(
+                    "%Y-%m-%dT%H:%M:%SZ"
+                ),
+            }
+        )
+        entries.sort(key=lambda r: r["cell_key"])
+        doc["entry_count"] = len(entries)
+        ledger_path.parent.mkdir(parents=True, exist_ok=True)
+        ledger_path.write_text(json.dumps(doc, indent=2) + "\n")
+        write_sha256_sidecar(ledger_path)
+    return True, key

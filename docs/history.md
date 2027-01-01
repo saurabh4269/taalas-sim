@@ -1002,3 +1002,7 @@ Disclosure-only amendment for WP02-bound runner fixes after preregistration seal
 ## 2027-01-01 — Prospective multi-image v2 stage-2 routing started (**#191**, seal **`796ca554`**)
 
 After seal push **`796ca554`**, cloud VM launched **50** bound cells (`scripts/launch_prospective_v2_50.sh`, `MAX_PARALLEL=4`, WP02 **`0a5d430`**, `xc7a200tsbg484`, ADR-130 `toolchain_parity` + `publish_target_receipt.py` memory archives). Seals verified byte-identical to **`796ca554`**; scorer pin **`5824116d…`** unchanged. **Blinded** until **50/50** gated target receipts; no `score.py` on partial cohort.
+
+## 2027-01-01 — Prospective v2 gated hash ledger (**ADR-142**, **#191**)
+
+VM-only routing artifacts mitigated: each successful publish appends receipt + `.nextpnr.log` SHA256 to `prospective_multi_image_v2_gated_hash_ledger.json` (no metrics); `scripts/commit_prospective_v2_gated_ledger.sh` commits after each new row. At **50/50**, `scripts/commit_prospective_v2_routing_artifacts.sh` bulk-commits receipts, audits, `.nextpnr.log`, and `memory_archives/` (not `logs/` or `_attempts/`).

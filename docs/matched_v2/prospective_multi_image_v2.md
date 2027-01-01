@@ -45,7 +45,7 @@ Artifacts:
 
 ## Stage 2 (routing in flight)
 
-Driver: `fpga/matched_v2/runner/run_prospective_v2_cell.sh`, batch `scripts/launch_prospective_v2_50.sh` (`MAX_PARALLEL` defaults to **4** on this cloud SKU; optional `SHARD`/`SHARD_TOTAL` for a second VM). Blinded until **50/50** gated + memory archives, then pinned `score.py` only.
+Driver: `fpga/matched_v2/runner/run_prospective_v2_cell.sh`, batch `scripts/launch_prospective_v2_50.sh` (`MAX_PARALLEL` defaults to **4** on this cloud SKU — saturates **4 vCPU**; measured nextpnr peak **~2.27 GiB**/cell so RAM is not the limiter at 4-wide; optional `SHARD`/`SHARD_TOTAL` for a second VM). After each gated publish, **hash-only** continuity ledger (`prospective_multi_image_v2_gated_hash_ledger.json`, **ADR-142**); full receipts/archives committed at **50/50** via `scripts/commit_prospective_v2_routing_artifacts.sh`. Blinded until **50/50** gated + memory archives, then pinned `score.py` only.
 
 ### Disclosure-only amendments (after seal)
 

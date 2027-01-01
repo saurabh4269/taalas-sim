@@ -53,10 +53,18 @@ export PYTHON PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:$PYTHONPATH}" PROSPECTIVE_V
   --out-root "$OUT_ROOT"
 
 attempt_dir="$OUT_ROOT/${IMAGE_ID}_OP_${FAMILY}_P${P}__seed${SEED}/$ATTEMPT_ID"
-"$PYTHON" eval/matched_v2/prospective_v2/publish_target_receipt.py \
+pub_out=$("$PYTHON" eval/matched_v2/prospective_v2/publish_target_receipt.py \
   --attempt-dir "$attempt_dir" \
   --attempt-id "$ATTEMPT_ID" \
   --image-id "$IMAGE_ID" \
   --family "$FAMILY" \
   --p "$P" \
-  --seed "$SEED"
+  --seed "$SEED" 2>&1) || { echo "$pub_out" >&2; exit 1; }
+echo "$pub_out" >&2
+if [ "${PROSPECTIVE_V2_LEDGER_COMMIT:-1}" = 1 ]; then
+  if echo "$pub_out" | grep -q 'ledger_append '; then
+    key=$(echo "$pub_out" | sed -n 's/.*ledger_append //p' | head -1)
+    bash "$REPO_ROOT/scripts/commit_prospective_v2_gated_ledger.sh" \
+      "prospective v2: ledger gated ${key}"
+  fi
+fi

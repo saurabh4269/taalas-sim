@@ -30,6 +30,7 @@ ARCHIVE_ROOT = ROOT / "results/matched_v2/prospective_v2/memory_archives"
 PROTOCOL_PATH = SEALS_DIR / "prospective_multi_image_v2_protocol.json"
 PREDICTIONS_PATH = SEALS_DIR / "prospective_multi_image_v2_predictions.json"
 PRIOR_ROUTING_PATH = SEALS_DIR / "prospective_multi_image_v2_prior_routing_audit.json"
+GATED_HASH_LEDGER_PATH = SEALS_DIR / "prospective_multi_image_v2_gated_hash_ledger.json"
 ANALYSIS_SCRIPT = ROOT / "eval/matched_v2/prospective_v2/score.py"
 
 PLANNED_CELLS = len(WIDTHS_P) * len(STORAGE_STYLES) * 5  # five holdout images × grid

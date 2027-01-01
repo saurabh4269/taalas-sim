@@ -198,3 +198,4 @@ Format: symptom, cause, fix. Add new items at the bottom.
 | L-192 | WP09 bound run loaded worktree `generate.py` via `-m` | Cwd prepended to `sys.path` | Coordinator `python -m fpga.matched_v2.generator.generate` |
 | L-193 | `source_closure` refused coordinator-absolute manifest paths | Generator wrote abs paths | `COORDINATOR_ROOT` remap in `source_closure.py` |
 | L-194 | `--timing-allow-fail` legal routes marked failed on nextpnr exit 1 | publish_gate required exit 0 | Qualify when `wire_overuse=0` and legal routing checks pass |
+| L-195 | Long prospective v2 routing left gated receipts only on cloud VM disk | No per-cell git continuity until 50/50 bulk commit | **ADR-142:** append receipt + `.nextpnr.log` SHA256 to committed `prospective_multi_image_v2_gated_hash_ledger.json` after each publish; bulk-commit artifacts at **50/50** (`scripts/commit_prospective_v2_routing_artifacts.sh`) |
