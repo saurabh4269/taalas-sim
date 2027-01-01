@@ -36,11 +36,22 @@ RTL = ROOT / "fpga" / "matched_v2" / "rtl"
 SHARED_RTL = ROOT / "fpga" / "rtl"
 
 
-def write_hex_words(words: list[int], p: int, path: Path) -> None:
-    width = 2 * p
+def store_word_bits(*, p: int, family: str) -> int:
+    wword = 2 * p
+    if family == "bram":
+        return 9 if wword < 9 else wword
+    if family == "lutram":
+        return 32 if wword < 32 else wword
+    return wword
+
+
+def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | None = None) -> None:
+    width = store_bits or (2 * p)
+    payload_mask = (1 << (2 * p)) - 1
     hexw = max(1, (width + 3) // 4)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(f"{w & ((1 << width) - 1):0{hexw}X}" for w in words) + "\n")
+    lines = [f"{w & payload_mask:0{hexw}X}" for w in words]
+    path.write_text("@0\n" + "\n".join(lines) + "\n")
 
 
 def emit_word_hex_svh(out_dir: Path, hex_path: Path, repo_root: Path) -> None:
@@ -89,7 +100,7 @@ def emit_one_cell(
     op_stream = list(layout.op_stream)
     words = list(layout.words)
     hex_path = out_dir / f"weight_words_P{p}.hex"
-    write_hex_words(words, p, hex_path)
+    write_hex_words(words, p, hex_path, store_bits=store_word_bits(p=p, family=family))
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
     emit_word_hex_svh(out_dir, hex_path, repo_root)
 
@@ -129,6 +140,15 @@ def emit_one_cell(
         n_trits=layout.n_trits,
     )
     (out_dir / f"top_{family}_P{p}.sv").write_text(top_sv)
+    dyn_sv = emit_ooc_top_sv(
+        family=family,
+        p=p,
+        depth_words=layout.depth_words,
+        addr_w=layout.addr_w,
+        n_trits=layout.n_trits,
+        dynamic_rsp_ready=True,
+    )
+    (out_dir / f"top_{family}_P{p}_dynready.sv").write_text(dyn_sv)
 
     manifest = build_manifest(
         family=family,
@@ -139,6 +159,7 @@ def emit_one_cell(
         synth_defs=synth_defines(family),
         repo_root=repo_root,
     )
+    manifest["generated"].append(str(out_dir / f"top_{family}_P{p}_dynready.sv"))
     manifest_path = out_dir / "synthesis_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
@@ -147,7 +168,7 @@ def emit_one_cell(
     meta["manifest"] = manifest_path.relative_to(repo_root).as_posix()
     meta["primitive_audit"] = {
         "bram": "RAMB18E1/RAMB36E1 via (* ram_style = block *) aligned packed ROM",
-        "lutram": "distributed RAM via (* ram_style = distributed *) + optional combinational read",
+        "lutram": "distributed RAM via (* ram_style = distributed *) — registered read only (matched_v2)",
         "init_p": "explicit LUT6_2 with per-lane INIT (WEIGHT_STORAGE_YOSYS_PRIM for synth)",
         "init_s": "explicit LUT6 per plane (2 leaves per lane per 64-word group)",
         "logic": "readmemh + (* rom_style = logic *) or case ROM (no coefficient LUT primitives)",

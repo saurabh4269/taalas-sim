@@ -19,6 +19,8 @@ fpga/gen/weight_rom_lut.sv
 fpga/gen/p_storage/
 fpga/gen/obj/
 results/stage_receipts/
+results/matched_v2/synth/cells/
+results/matched_v2/synth/**/yosys.log
 results/matched_v2/prototype_decision/baseline_cells/
 results/matched_v2/prototype_decision/bound_cells/
 fpga/matched_v2/formal/sim.out
