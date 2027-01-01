@@ -2,6 +2,14 @@
 
 **Last updated:** 2027-01-01 (UTC)
 
+## Seal hold (WP03 bound closure)
+
+**Predictions finalize is held** per Codex evidence audit [PR #177](https://github.com/saurabh4269/taalas-sim/pull/177) and [codex_audit_receipts_20270101.md](audits/codex_audit_receipts_20270101.md). Pre-WP03 core receipts cannot prove which RTL was synthesized (foreign absolute paths, no `matched_weight_unit.sv` digest in closure). **All 30** T16 reference cells must rerun under the WP03 bound runner with `resolved_sources` (per-file SHA-256, clean tree, tool/chipdb digests, no tag resize, family primitive gate). Receipts landed before that rerun are **provisional** only.
+
+`validate_core_receipts.py` and `build_predictions_seal.py` **require** bound `resolved_sources` before indexing receipts for finalize. Draft status: `held_pending_bound_rerun` (`seal_held: true`).
+
+**Scope (not in scope for WP10 predictions):** This holdout tests **implementation-cost transfer** on packed nextpnr resources for WP02-pinned matched_v2 OOC builds. It does **not** assert functional MAC equivalence, **EXT2** FASM patch verification (audit §5: zero feature writes ≠ hardware proof), or Track **C** blind-pool / integrity-gate universals (audit §8).
+
 ## Two-series policy
 
 | Series | Architecture | Protocol | Predictions | Target EDA |
@@ -16,7 +24,7 @@ Numerical predictions from the historical architecture **must not** be transferr
 1. **By 1 Jan 06:00 IST** — Commit immutable **protocol** (hypotheses, B2Q eligibility, grid P8/P64 × five families × seeds 7/13/29, baselines, exclusions, corrected-reference rule, analysis script hash). **No numerical predictions** in this commit.
 2a. **Before source receipts land** — Commit **predictions draft** (`geometry_reuse_corrected_v1_predictions_draft.json` + `draft_skeleton_sha256`) pinning WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`**, B2Q holdout bytes, and **30** keyed rows with expected `results/matched_v2/core/<family>/P<P>/s<seed>/T16/` paths (**no `predicted` triplets**).
 
-2b. **After corrected T16 reference receipts exist** — One-step finalize: `make geometry-reuse-corrected-predictions` writes frozen predictions seal (exact packed metrics from WP02-pinned receipts only; seed-7 fallback for non-LOGIC documented per row).
+2b. **After 30/30 bound T16 reference receipts pass `validate_core_receipts.py`** — Clear `seal_held`, then `make geometry-reuse-corrected-predictions` writes frozen predictions seal (exact packed metrics from WP02-pinned **bound** receipts only; seed-7 fallback for non-LOGIC documented per row).
 3. **Only then** — Dispatch corrected B2Q implementation jobs into `results/matched_v2/prospective/runs/`.
 
 ## Holdout image

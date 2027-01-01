@@ -1,10 +1,22 @@
 {
   "schema": "taalas-matched-v2-prospective-predictions-v1",
   "phase": "predictions",
-  "status": "pending_source_observations",
+  "status": "held_pending_bound_rerun",
   "cohort": "geometry_reuse_corrected_v1",
-  "draft_created_at_utc": "2027-01-01T02:44:53Z",
-  "finalize_step": "Run: make geometry-reuse-corrected-predictions (build_predictions_seal.py --finalize-draft) after 30/30 WP02-pinned T16 core receipts exist; commits geometry_reuse_corrected_v1_predictions.json + .sha256 only.",
+  "draft_created_at_utc": "2027-01-01T03:14:23Z",
+  "seal_held": true,
+  "seal_hold_reason": "Codex evidence audit (PR #177, docs/matched_v2/audits/codex_audit_receipts_20270101.md): pre-WP03 receipts cannot prove which RTL was synthesized; predictions freeze blocked until 30/30 T16 cells rerun under WP03 bound runner (resolved_sources).",
+  "provisional_receipts_note": "Any core p_storage receipts committed before bound reruns are provisional source observations only and must not finalize predictions.",
+  "bound_runner_requirements": {
+    "resolved_sources_required": true,
+    "matched_weight_unit_sv_sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+    "emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+    "paths_within_run_checkout": true,
+    "tag_resize_forbidden": true,
+    "family_primitive_check_required": true
+  },
+  "outcomes_scope": "Packed routed resource transfer (LUTX/FFX/BRAM) on WP02-pinned matched_v2 OOC builds only; not functional MAC equivalence, not EXT2 FASM patch verification, and not Track C blind-pool integrity claims.",
+  "finalize_step": "HOLD: after 30/30 WP03-bound T16 core receipts pass validate_core_receipts.py (resolved_sources), run make geometry-reuse-corrected-predictions (build_predictions_seal.py --finalize-draft).",
   "protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
   "protocol_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
   "wp02_acceptance": {
@@ -277,6 +289,6 @@
     }
   ],
   "required_source_receipt_count": 30,
-  "draft_skeleton_sha256": "9f8c90aa443af0fab6c2c1517d76d43437d622018ad795b3ad32b7bacb6b30b5",
+  "draft_skeleton_sha256": "2a515f6265cec8a101ab5898767b68179341c26c0f7753a353a2e48f079dc457",
   "predictions_sha256": null
 }

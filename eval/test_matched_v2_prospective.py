@@ -43,7 +43,8 @@ class MatchedV2ProspectiveTests(unittest.TestCase):
         doc = build_draft_document(
             ROOT, load_protocol(), load_wp02_acceptance_record()
         )
-        self.assertEqual(doc["status"], "pending_source_observations")
+        self.assertEqual(doc["status"], "held_pending_bound_rerun")
+        self.assertTrue(doc["seal_held"])
         self.assertEqual(len(doc["prediction_rows"]), 30)
         self.assertIsNone(doc["predictions_sha256"])
         self.assertEqual(
@@ -51,6 +52,44 @@ class MatchedV2ProspectiveTests(unittest.TestCase):
         )
         for row in doc["prediction_rows"]:
             self.assertNotIn("predicted", row)
+
+
+    def test_bound_resolved_sources_validation(self) -> None:
+        from eval.matched_v2.prospective.source_closure import (
+            EMIT_OOC_PY_SHA256,
+            MATCHED_WEIGHT_UNIT_SHA256,
+            MATCHED_WEIGHT_UNIT_REL,
+            EMIT_OOC_REL,
+            validate_bound_resolved_sources,
+        )
+
+        good_rs = {
+            "run_checkout_root": "/agent/repos/taalas-sim",
+            "clean_tree": True,
+            "files": [
+                {"path": MATCHED_WEIGHT_UNIT_REL, "sha256": MATCHED_WEIGHT_UNIT_SHA256},
+                {"path": EMIT_OOC_REL, "sha256": EMIT_OOC_PY_SHA256},
+            ],
+            "tools": {
+                "yosys": {"sha256": "a" * 64},
+                "nextpnr_xilinx": {"sha256": "b" * 64},
+                "chipdb": {"sha256": "c" * 64},
+            },
+            "gates": {
+                "tag_resize_detected": False,
+                "family_primitive_check": {"passed": True},
+            },
+        }
+        self.assertEqual(validate_bound_resolved_sources({"resolved_sources": good_rs}), [])
+        bad = dict(good_rs)
+        bad["files"] = [
+            {
+                "abs_path": "/agent/repos/taalas-sim-wp03/fpga/matched_v2/rtl/matched_weight_unit.sv",
+                "sha256": MATCHED_WEIGHT_UNIT_SHA256,
+            }
+        ]
+        issues = validate_bound_resolved_sources({"resolved_sources": bad})
+        self.assertTrue(any("foreign" in i or "missing" in i for i in issues))
 
 
 if __name__ == "__main__":
