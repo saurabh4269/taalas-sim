@@ -1,0 +1,64 @@
+{
+  "cells": [
+    {
+      "cell": "bram P8 s7",
+      "slice_lutx": 780,
+      "slice_ffx": 1208,
+      "ramb36": 1.0,
+      "routed_fmax_mhz": 216.5,
+      "attempts": 1,
+      "delta_lutx": 0,
+      "delta_fmax_mhz": 0.0
+    },
+    {
+      "cell": "bram P8 s13",
+      "slice_lutx": 780,
+      "slice_ffx": 1208,
+      "ramb36": 1.0,
+      "routed_fmax_mhz": 217.86,
+      "attempts": 1,
+      "delta_lutx": 0,
+      "delta_fmax_mhz": 0.0
+    },
+    {
+      "cell": "bram P8 s29",
+      "slice_lutx": 780,
+      "slice_ffx": 1208,
+      "ramb36": 1.0,
+      "routed_fmax_mhz": 232.29,
+      "attempts": 1,
+      "delta_lutx": 0,
+      "delta_fmax_mhz": 0.0
+    },
+    {
+      "cell": "bram P64 s7",
+      "slice_lutx": 5298,
+      "slice_ffx": 7922,
+      "ramb36": 2.0,
+      "routed_fmax_mhz": 138.68,
+      "attempts": 1,
+      "delta_lutx": 0,
+      "delta_fmax_mhz": 0.0
+    },
+    {
+      "cell": "bram P64 s13",
+      "slice_lutx": 5298,
+      "slice_ffx": 7922,
+      "ramb36": 2.0,
+      "routed_fmax_mhz": 129.37,
+      "attempts": 1,
+      "delta_lutx": 0,
+      "delta_fmax_mhz": 0.0
+    },
+    {
+      "cell": "bram P64 s29",
+      "slice_lutx": 5298,
+      "slice_ffx": 7922,
+      "ramb36": 2.0,
+      "routed_fmax_mhz": 148.65,
+      "attempts": 1,
+      "delta_lutx": 0,
+      "delta_fmax_mhz": 0.0
+    }
+  ]
+}
