@@ -28,3 +28,6 @@ eval/lint_paper_numbers.py
 eval/lint_track_c_anon_pages.py
 eval/lint_track_c_manifest.py
 results/matched_v2/reuse/committed/
+results/matched_v2/prospective_v2/score/
+results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_score.json
+results/matched_v2/prospective_v2/seals/spq_p64_bram_ramb36_packed_triplet_disclosure_2027-01-01T180000Z.json

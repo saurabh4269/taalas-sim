@@ -1,7 +1,9 @@
 \section{Discussion}
 % evidence-label: projected
 Three implementation properties stay deliberately separate because audit evidence showed they do not
-covary: B2Q can repeat post-route packed triplets for explicit-storage families while
+covary: B2Q can repeat post-route packed triplets on one image pair while v2 primary H1 failed on a
+frozen \texttt{t16\_clean\_v1} vs WP02 reference mismatch; post-hoc WP02-matched geometry shows broad
+INIT/LUTRAM reuse with bounded BRAM exceptions (\S\ref{sec:prospective-v2});
 \texttt{logic\_inferred} still tracks coefficient content; LUTRAM, INIT-S, and BRAM pass the scored
 independent-verify pipeline; INIT-P passes FASM decode and negative controls (\emph{measured\_eda}) with
 per-LUT pin permutation while pipeline smoke remains red until receipt regen (\#192);
