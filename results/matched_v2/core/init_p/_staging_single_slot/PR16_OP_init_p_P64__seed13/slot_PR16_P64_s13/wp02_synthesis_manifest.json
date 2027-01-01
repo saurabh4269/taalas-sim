@@ -1,0 +1,32 @@
+{
+  "schema": "matched_v2_synthesis_manifest_v1",
+  "family": "init_p",
+  "p": 64,
+  "layout": "S0_OP",
+  "n_trits": 16384,
+  "depth_words": 256,
+  "addr_w": 8,
+  "generated": [
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_single_slot/PR16_OP_init_p_P64__seed13/slot_PR16_P64_s13/gen/top_init_p_P64.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_single_slot/PR16_OP_init_p_P64__seed13/slot_PR16_P64_s13/gen/weight_init_p_P64.sv"
+  ],
+  "rtl": [
+    "/agent/repos/taalas-sim-wp03/fpga/matched_v2/rtl/matched_weight_unit.sv",
+    "/agent/repos/taalas-sim-wp03/fpga/matched_v2/rtl/matched_weight_storage.sv",
+    "/agent/repos/taalas-sim-wp03/fpga/rtl/lut6_trit_cell.sv",
+    "/agent/repos/taalas-sim-wp03/fpga/rtl/ternary_mac_p.sv"
+  ],
+  "include_dirs": [
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_single_slot/PR16_OP_init_p_P64__seed13/slot_PR16_P64_s13/gen"
+  ],
+  "verilator_defines": [
+    "-DMATCHED_V2_SIM",
+    "-DWEIGHT_STORAGE_YOSYS_PRIM"
+  ],
+  "synthesis_defines": [
+    "-DMATCHED_V2_OOC",
+    "-DWEIGHT_STORAGE_YOSYS_OOC",
+    "-DWEIGHT_STORAGE_YOSYS_PRIM"
+  ],
+  "ooc_top_module": "matched_v2_init_p_P64"
+}

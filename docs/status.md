@@ -8,7 +8,8 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#178**: merge **`main`** **`b1416414`**; prospective v2 in manuscript — primary H1 **0/32** + DEG_Z boundary **0/8** (frozen `t16_clean_v1` predictions vs WP02 **`0a5d430`** targets); H2 **10/10**; supplementary `dist`/`init_s`/`init_p` **10/10**, `bram` **7/10** @ score **`6f9d3650`**; anon body **8/8**; **ADR-151**).**
+**Last updated: 2027-01-01 (PR **#178**: merge **`main`** **`0fec5841`**; prospective v2 in manuscript — primary H1 **0/32** + DEG_Z boundary **0/8** (frozen `t16_clean_v1` predictions vs WP02 **`0a5d430`** targets); H2 **10/10**; supplementary `dist`/`init_s`/`init_p` **10/10**, `bram` **7/10** @ score **`6f9d3650`**; anon body **8/8**; **ADR-151**).**
+**Last updated: 2027-01-01 (PR **#173** on **`main`**: INIT-P bound **29/29** `matched_v2_accepted` — **ADR-170**).**
 **Last updated: 2027-01-01 (PR **#178**: Codex rescore + evidence matrix in anon export; nested `results/matched_v2/reuse/committed/` mirror; **ADR-148**).**
 **Last updated: 2027-01-01 (PR **#167** merge **`origin/main`** **`1ea08a6d`** post **#188** WP02 prototype; **ADR-138** decided keep **`0a5d430`**; LUTRAM **6+1** receipts byte-frozen — **ADR-144**).**
 **Last updated: 2027-01-01 (PR **#167** merge **`8a515164`** **#171** INIT-S; **ADR-143**).**
