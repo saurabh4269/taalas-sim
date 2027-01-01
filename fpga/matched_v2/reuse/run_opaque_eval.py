@@ -26,6 +26,7 @@ from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal
 from fpga.matched_v2.reuse.fasm_physical_decode import verify_physical_fasm_reuse
 from fpga.matched_v2.reuse.opaque_artifacts import (
     artifact_bundle,
+    slice_ffx_from_receipt,
     slice_lutx_from_receipt,
     timing_proof_from_run,
 )
@@ -320,7 +321,9 @@ def evaluate_family(family: str, *, route: bool) -> dict[str, Any]:
         out["area_compare"] = {
             "label": "measured_eda",
             "opaque_t16_slice_lutx": slice_lutx_from_receipt(parent_run),
+            "opaque_t16_slice_ffx": slice_ffx_from_receipt(parent_run),
             "wp02_ext2_t16_slice_lutx": slice_lutx_from_receipt(wp02) if wp02 else None,
+            "wp02_ext2_t16_slice_ffx": slice_ffx_from_receipt(wp02) if wp02 else None,
         }
 
     reuse_rows: dict[str, Any] = {}

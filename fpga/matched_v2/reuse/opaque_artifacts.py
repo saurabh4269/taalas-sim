@@ -78,7 +78,7 @@ def artifact_bundle(run_dir: Path) -> dict[str, Any]:
     }
 
 
-def slice_lutx_from_receipt(run_dir: Path) -> int | None:
+def _resource_from_receipt(run_dir: Path, key: str) -> int | None:
     pub = run_dir / "receipt_publish"
     if not pub.is_dir():
         return None
@@ -87,7 +87,16 @@ def slice_lutx_from_receipt(run_dir: Path) -> int | None:
             doc = json.loads(rp.read_text())
         except (OSError, json.JSONDecodeError):
             continue
-        lutx = (doc.get("resources") or {}).get("slice_lutx")
-        if lutx is not None:
-            return int(lutx)
+        val = (doc.get("resources") or {}).get(key)
+        if val is not None:
+            return int(val)
     return None
+
+
+def slice_lutx_from_receipt(run_dir: Path) -> int | None:
+    return _resource_from_receipt(run_dir, "slice_lutx")
+
+
+def slice_ffx_from_receipt(run_dir: Path) -> int | None:
+    """Slice FFX from published receipt (`resources.ff` on matched_v2 receipts)."""
+    return _resource_from_receipt(run_dir, "ff")
