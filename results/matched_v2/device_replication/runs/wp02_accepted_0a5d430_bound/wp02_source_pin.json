@@ -1,5 +1,5 @@
 {
-  "candidate_label": "matched_v2_accepted bound (rtl_commit 0a5d430)",
+  "candidate_label": "matched_v2_accepted (rtl_commit 0a5d430)",
   "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "bound_runner": "run_bound_cell_device.sh",
   "evidence_closure": "resolved_sources",

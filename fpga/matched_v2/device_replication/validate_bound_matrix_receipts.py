@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import eval.matched_v2.prospective.source_closure as source_closure
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
 
 
@@ -42,6 +43,8 @@ def main() -> int:
         "validated": len(summary) - failed,
         "failed": failed,
         "total": len(summary),
+        "validator_module": str(Path(source_closure.__file__).resolve()),
+        "validate_bound_core_receipt": "eval.matched_v2.prospective.source_closure.validate_bound_core_receipt",
         "cells": rows,
     }
     args.out.write_text(json.dumps(report, indent=2) + "\n")

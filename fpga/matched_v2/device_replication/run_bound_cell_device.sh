@@ -60,7 +60,10 @@ if [ ! -x "$PYTHON" ] 2>/dev/null && [ -x "$COORDINATOR_ROOT/$PYTHON" ]; then
   PYTHON="$COORDINATOR_ROOT/$PYTHON"
 fi
 CHIPDB=${CHIPDB:-}
-XDC_TEMPLATE="${DEVICE_XDC_TEMPLATE:-$COORDINATOR_ROOT/fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc}"
+ROUTE_DEVICE=${ROUTE_DEVICE:-xc7a100t-csg324-1}
+RECEIPT_DEVICE=${RECEIPT_DEVICE:-$ROUTE_DEVICE}
+RECEIPT_SERIES_ID=${RECEIPT_SERIES_ID:-wp11_xc7a100t_csg324}
+NEXYS_XDC_SRC="${DEVICE_XDC_TEMPLATE:-$COORDINATOR_ROOT/fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc}"
 FREQ_MHZ=$("$PYTHON" -c "print(1000.0/float('${CLK_NS%.*}'))")
 
 case "$MATCHED_FAMILY" in
@@ -110,6 +113,8 @@ assert_clean_tree(Path('$ROOT'))
 
 SYNTH_YS="$GEN_DIR/synth.ys"
 OOC_XDC="$GEN_DIR/ooc.xdc"
+XDC_TEMPLATE="$GEN_DIR/p_storage_nexys_a7_ooc.xdc"
+cp -f "$NEXYS_XDC_SRC" "$XDC_TEMPLATE"
 
 "$PYTHON" -m fpga.matched_v2.generator.write_synth_ys \
   --manifest "$MANIFEST" \
@@ -222,8 +227,12 @@ coord fpga/p_storage/write_receipt.py \
   --partition "$PARTITION" \
   --macro-trits "$MACRO_TRITS" \
   --experiment-id "matched_v2" \
+  --device "$RECEIPT_DEVICE" \
+  --series-id "$RECEIPT_SERIES_ID" \
+  --inputs-root "$ROOT" \
   --synth-exit "$YRC" \
   --nextpnr-exit "$NPR" \
+  --force-overwrite \
   "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
 
 GATES_JSON="$OUT/post_synth_gates.json"
@@ -239,6 +248,21 @@ coord -m fpga.matched_v2.runner.source_closure \
   --gates-json "$GATES_JSON" \
   --chipdb "$CHIPDB" \
   --out "$OUT/resolved_sources.json"
+
+coord -c "
+import json
+from pathlib import Path
+root = Path('$OUT/resolved_sources.json')
+doc = json.loads(root.read_text())
+doc['routing_device'] = '$RECEIPT_DEVICE'
+log = Path('$OUT/nextpnr.log').read_text(errors='replace') if Path('$OUT/nextpnr.log').is_file() else ''
+import re
+m = re.search(r\"device '([^']+)'\", log)
+if m:
+    doc['nextpnr_device_from_log'] = m.group(1)
+doc['nextpnr_chipdb_cli'] = '$CHIPDB'
+root.write_text(json.dumps(doc, indent=2) + '\n')
+"
 
 coord -c "
 from pathlib import Path

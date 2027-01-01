@@ -3,6 +3,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$ROOT"
+unset WP11_OUT_ROOT
 
 WP02_SHA=0a5d4304530de95c5bf3864ae9bb1c7e67f97eea
 PROVISIONAL_ROOT=${PROVISIONAL_ARCHIVE:-$ROOT/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_provisional}

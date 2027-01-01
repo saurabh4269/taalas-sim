@@ -35,6 +35,8 @@ wp02_accepted_0a5d430_bound/**/*
 !wp02_accepted_0a5d430_bound/matrix_summary.json
 !wp02_accepted_0a5d430_bound/wp02_source_pin.json
 !wp02_accepted_0a5d430_bound/bound_vs_provisional.json
+!wp02_accepted_0a5d430_bound/bound_receipt_validation.json
+!wp02_accepted_0a5d430_bound/routing_proof.json
 !wp02_accepted_0a5d430_bound/**/candidate_label.txt
 !wp02_accepted_0a5d430_bound/**/cell_meta.json
 !wp02_accepted_0a5d430_bound/**/wp02_synthesis_manifest.json

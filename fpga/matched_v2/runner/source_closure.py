@@ -130,15 +130,12 @@ def collect_synthesis_files(
 
     if template.resolve().is_file():
         tpl = template.resolve()
-        if tpl.is_relative_to(checkout_root):
-            add(tpl)
-        else:
-            entries_extra.append(
-                _external_entry(
-                    tpl,
-                    logical_rel="fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc",
-                )
+        if not tpl.is_relative_to(checkout_root):
+            raise SystemExit(
+                f"constraint template must live under run checkout, not {tpl} "
+                f"(root={checkout_root}); copy into .matched_v2_gen before synthesis"
             )
+        add(tpl)
 
     return paths, entries_extra
 
@@ -275,6 +272,18 @@ def attach_to_receipt(receipt_path: Path, resolved: dict[str, Any]) -> None:
     inputs["wp02_acceptance_sha"] = sha
     inputs["git_head"] = sha
     inputs["git_dirty"] = False
+    inputs["git_dirty_paths"] = []
+    rs_tools = resolved.get("tools") if isinstance(resolved, dict) else None
+    chip = rs_tools.get("chipdb") if isinstance(rs_tools, dict) else None
+    if isinstance(chip, dict):
+        doc["routing_target"] = {
+            "device": resolved.get("routing_device") or "xc7a100t-csg324-1",
+            "chipdb_path": chip.get("path"),
+            "chipdb_sha256": chip.get("sha256"),
+        }
+    route_dev = resolved.get("routing_device")
+    if isinstance(route_dev, str) and route_dev:
+        doc["device"] = route_dev
     doc["inputs"] = inputs
     doc["git_sha"] = sha
     stages = doc.get("stages")

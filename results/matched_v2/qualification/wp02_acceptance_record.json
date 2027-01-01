@@ -78,8 +78,15 @@
       13,
       29
     ],
-    "matrix_summary": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/matrix_summary.json",
-    "wp02_source_pin": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/wp02_source_pin.json",
-    "note": "Fresh 30-cell run at 0a5d430; 5ac4cf6 receipts not carried over per rule"
+    "matrix_summary": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/matrix_summary.json",
+    "wp02_source_pin": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/wp02_source_pin.json",
+    "routing_proof": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/routing_proof.json",
+    "invalid_prior_bound_archive": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound_invalid_v966dcf4",
+    "nexys_xdc_template_sha256": "1d8e7c3682ff421dc4ad9b66010b5ab71872aba25b1f61c37b63e5db5db2c7ea",
+    "validator": {
+      "command": ".venv/bin/python fpga/matched_v2/device_replication/validate_bound_matrix_receipts.py --matrix-root results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound --out results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/bound_receipt_validation.json",
+      "module": "eval.matched_v2.prospective.source_closure.validate_bound_core_receipt"
+    },
+    "note": "2027-01-01 rerun: XDC copied into worktree .matched_v2_gen; device xc7a100t-csg324-1; 30/30 validate_bound_core_receipt"
   }
 }

@@ -1,21 +1,21 @@
 {
   "schema_version": "taalas-experiment-v2",
-  "series_id": "openxc7_sbg484_p_sweep",
+  "series_id": "wp11_xc7a100t_csg324",
   "experiment_id": "matched_v2",
   "configuration_id": "T16_OP_bram_P8",
-  "configuration_sha256": "ed3e8f1861bd111ce7c7bb004e4299b59c53f7bac54b6c98be46293b27767d4f",
-  "config_digest": "ed3e8f1861bd111ce7c7bb004e4299b59c53f7bac54b6c98be46293b27767d4f",
+  "configuration_sha256": "2f8dbb7a3273de64a081e50ce907fd11fcb6e6c2993c8af9fd2ecc6cefdd75b0",
+  "config_digest": "2f8dbb7a3273de64a081e50ce907fd11fcb6e6c2993c8af9fd2ecc6cefdd75b0",
   "image_id": "T16",
   "image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
   "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
-  "attempt_id": "T16_OP_bram_P8::seed29::749337444d71",
+  "attempt_id": "T16_OP_bram_P8::seed29::0367257acbcc",
   "parent_attempt_id": null,
   "partition": "calibration",
   "source_partition": null,
   "fit_eligible": true,
   "fit_rejection_reason": null,
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T03:49:40Z",
+  "created_at_utc": "2027-01-01T04:13:29Z",
   "seed": {
     "implementation": 29
   },
@@ -23,9 +23,9 @@
   "storage_style": "bram",
   "read_parallelism_p": 8,
   "macro_trits": 16384,
-  "device": "xc7a200t-sbg484-1",
+  "device": "xc7a100t-csg324-1",
   "label": "measured_eda",
-  "source": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_t16_bram_s29.json",
+  "source": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_t16_bram_s29.json",
   "inputs": {
     "kind": "input manifest",
     "host": "cursor",
@@ -116,215 +116,9 @@
       "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
     },
     "git_dirty": false,
-    "git_dirty_paths": [
-      "fpga/matched_v2/runner/run_cell.py",
-      "fpga/matched_v2/runner/run_matched_cell.sh",
-      "results/matched_v2/device_replication/runs/.gitignore",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed13/wp11_device_pr16_bram_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed13/wp11_device_pr16_bram_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed13/wp11_device_pr16_bram_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed13/wp11_device_pr16_bram_s13/receipt_publish/p_storage_P8_bram_s13_wp11_device_pr16_bram_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed13/wp11_device_pr16_bram_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed13/wp11_device_pr16_bram_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed29/wp11_device_pr16_bram_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed29/wp11_device_pr16_bram_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed29/wp11_device_pr16_bram_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed29/wp11_device_pr16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_pr16_bram_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed29/wp11_device_pr16_bram_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed29/wp11_device_pr16_bram_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed7/wp11_device_pr16_bram_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed7/wp11_device_pr16_bram_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed7/wp11_device_pr16_bram_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed7/wp11_device_pr16_bram_s7/receipt_publish/p_storage_P8_bram_s7_wp11_device_pr16_bram_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed7/wp11_device_pr16_bram_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_bram_P8__seed7/wp11_device_pr16_bram_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed13/wp11_device_pr16_init_p_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed13/wp11_device_pr16_init_p_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed13/wp11_device_pr16_init_p_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed13/wp11_device_pr16_init_p_s13/receipt_publish/p_storage_P8_init_p_s13_wp11_device_pr16_init_p_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed13/wp11_device_pr16_init_p_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed13/wp11_device_pr16_init_p_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed29/wp11_device_pr16_init_p_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed29/wp11_device_pr16_init_p_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed29/wp11_device_pr16_init_p_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed29/wp11_device_pr16_init_p_s29/receipt_publish/p_storage_P8_init_p_s29_wp11_device_pr16_init_p_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed29/wp11_device_pr16_init_p_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed29/wp11_device_pr16_init_p_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed7/wp11_device_pr16_init_p_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed7/wp11_device_pr16_init_p_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed7/wp11_device_pr16_init_p_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed7/wp11_device_pr16_init_p_s7/receipt_publish/p_storage_P8_init_p_s7_wp11_device_pr16_init_p_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed7/wp11_device_pr16_init_p_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_p_P8__seed7/wp11_device_pr16_init_p_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed13/wp11_device_pr16_init_s_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed13/wp11_device_pr16_init_s_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed13/wp11_device_pr16_init_s_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed13/wp11_device_pr16_init_s_s13/receipt_publish/p_storage_P8_init_s_s13_wp11_device_pr16_init_s_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed13/wp11_device_pr16_init_s_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed13/wp11_device_pr16_init_s_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed29/wp11_device_pr16_init_s_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed29/wp11_device_pr16_init_s_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed29/wp11_device_pr16_init_s_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed29/wp11_device_pr16_init_s_s29/receipt_publish/p_storage_P8_init_s_s29_wp11_device_pr16_init_s_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed29/wp11_device_pr16_init_s_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed29/wp11_device_pr16_init_s_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed7/wp11_device_pr16_init_s_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed7/wp11_device_pr16_init_s_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed7/wp11_device_pr16_init_s_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed7/wp11_device_pr16_init_s_s7/receipt_publish/p_storage_P8_init_s_s7_wp11_device_pr16_init_s_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed7/wp11_device_pr16_init_s_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_init_s_P8__seed7/wp11_device_pr16_init_s_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed13/wp11_device_pr16_logic_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed13/wp11_device_pr16_logic_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed13/wp11_device_pr16_logic_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed13/wp11_device_pr16_logic_s13/receipt_publish/p_storage_P8_logic_inferred_s13_wp11_device_pr16_logic_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed13/wp11_device_pr16_logic_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed13/wp11_device_pr16_logic_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed29/wp11_device_pr16_logic_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed29/wp11_device_pr16_logic_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed29/wp11_device_pr16_logic_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed29/wp11_device_pr16_logic_s29/receipt_publish/p_storage_P8_logic_inferred_s29_wp11_device_pr16_logic_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed29/wp11_device_pr16_logic_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed29/wp11_device_pr16_logic_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed7/wp11_device_pr16_logic_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed7/wp11_device_pr16_logic_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed7/wp11_device_pr16_logic_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed7/wp11_device_pr16_logic_s7/receipt_publish/p_storage_P8_logic_inferred_s7_wp11_device_pr16_logic_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed7/wp11_device_pr16_logic_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_logic_P8__seed7/wp11_device_pr16_logic_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed13/wp11_device_pr16_lutram_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed13/wp11_device_pr16_lutram_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed13/wp11_device_pr16_lutram_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed13/wp11_device_pr16_lutram_s13/receipt_publish/p_storage_P8_dist_s13_wp11_device_pr16_lutram_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed13/wp11_device_pr16_lutram_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed13/wp11_device_pr16_lutram_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed29/wp11_device_pr16_lutram_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed29/wp11_device_pr16_lutram_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed29/wp11_device_pr16_lutram_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed29/wp11_device_pr16_lutram_s29/receipt_publish/p_storage_P8_dist_s29_wp11_device_pr16_lutram_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed29/wp11_device_pr16_lutram_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed29/wp11_device_pr16_lutram_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed7/wp11_device_pr16_lutram_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed7/wp11_device_pr16_lutram_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed7/wp11_device_pr16_lutram_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed7/wp11_device_pr16_lutram_s7/receipt_publish/p_storage_P8_dist_s7_wp11_device_pr16_lutram_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed7/wp11_device_pr16_lutram_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/PR16_OP_lutram_P8__seed7/wp11_device_pr16_lutram_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed13/wp11_device_t16_bram_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed13/wp11_device_t16_bram_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed13/wp11_device_t16_bram_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed13/wp11_device_t16_bram_s13/receipt_publish/p_storage_P8_bram_s13_wp11_device_t16_bram_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed13/wp11_device_t16_bram_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed13/wp11_device_t16_bram_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_t16_bram_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed7/wp11_device_t16_bram_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed7/wp11_device_t16_bram_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed7/wp11_device_t16_bram_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed7/wp11_device_t16_bram_s7/receipt_publish/p_storage_P8_bram_s7_wp11_device_t16_bram_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed7/wp11_device_t16_bram_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed7/wp11_device_t16_bram_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/receipt_publish/p_storage_P8_init_p_s13_wp11_device_t16_init_p_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed29/wp11_device_t16_init_p_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed29/wp11_device_t16_init_p_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed29/wp11_device_t16_init_p_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed29/wp11_device_t16_init_p_s29/receipt_publish/p_storage_P8_init_p_s29_wp11_device_t16_init_p_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed29/wp11_device_t16_init_p_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed29/wp11_device_t16_init_p_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/receipt_publish/p_storage_P8_init_p_s7_wp11_device_t16_init_p_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed13/wp11_device_t16_init_s_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed13/wp11_device_t16_init_s_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed13/wp11_device_t16_init_s_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed13/wp11_device_t16_init_s_s13/receipt_publish/p_storage_P8_init_s_s13_wp11_device_t16_init_s_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed13/wp11_device_t16_init_s_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed13/wp11_device_t16_init_s_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/receipt_publish/p_storage_P8_init_s_s29_wp11_device_t16_init_s_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed7/wp11_device_t16_init_s_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed7/wp11_device_t16_init_s_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed7/wp11_device_t16_init_s_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed7/wp11_device_t16_init_s_s7/receipt_publish/p_storage_P8_init_s_s7_wp11_device_t16_init_s_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed7/wp11_device_t16_init_s_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_init_s_P8__seed7/wp11_device_t16_init_s_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed13/wp11_device_t16_logic_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed13/wp11_device_t16_logic_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed13/wp11_device_t16_logic_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed13/wp11_device_t16_logic_s13/receipt_publish/p_storage_P8_logic_inferred_s13_wp11_device_t16_logic_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed13/wp11_device_t16_logic_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed13/wp11_device_t16_logic_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed29/wp11_device_t16_logic_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed29/wp11_device_t16_logic_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed29/wp11_device_t16_logic_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed29/wp11_device_t16_logic_s29/receipt_publish/p_storage_P8_logic_inferred_s29_wp11_device_t16_logic_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed29/wp11_device_t16_logic_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed29/wp11_device_t16_logic_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/receipt_publish/p_storage_P8_logic_inferred_s7_wp11_device_t16_logic_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed13/wp11_device_t16_lutram_s13/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed13/wp11_device_t16_lutram_s13/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed13/wp11_device_t16_lutram_s13/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed13/wp11_device_t16_lutram_s13/receipt_publish/p_storage_P8_dist_s13_wp11_device_t16_lutram_s13.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed13/wp11_device_t16_lutram_s13/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed13/wp11_device_t16_lutram_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/receipt_publish/p_storage_P8_dist_s29_wp11_device_t16_lutram_s29.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed7/wp11_device_t16_lutram_s7/candidate_label.txt",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed7/wp11_device_t16_lutram_s7/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed7/wp11_device_t16_lutram_s7/gen/cell_meta.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed7/wp11_device_t16_lutram_s7/receipt_publish/p_storage_P8_dist_s7_wp11_device_t16_lutram_s7.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed7/wp11_device_t16_lutram_s7/status_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_lutram_P8__seed7/wp11_device_t16_lutram_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/matrix_summary.json",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/wp02_source_pin.json",
-      "results/matched_v2/runner_tests/acceptance/dev_skip/run_a/PILOT7_OP_bram_P8__seed7/dev_fixture_run_a/status_summary.json",
-      "results/matched_v2/runner_tests/acceptance/dev_skip/run_b/PILOT7_OP_bram_P8__seed7/dev_fixture_run_b/status_summary.json",
-      "results/matched_v2/runner_tests/acceptance/failure_retry/PILOT7_OP_bram_P8__seed7/failed_attempt/status_summary.json",
-      "results/matched_v2/runner_tests/acceptance/failure_retry/PILOT7_OP_bram_P8__seed7/retry_attempt/status_summary.json",
-      "results/matched_v2/runner_tests/acceptance/historical/p_storage_P8_bram_s7_t16_clean_v1/status_summary.json",
-      "results/matched_v2/runner_tests/acceptance/ledger.json",
-      "eval/matched_v2/prospective/",
-      "eval/test_matched_v2_runner_publish.py",
-      "fpga/matched_v2/device_replication/report_bound_vs_provisional.py",
-      "fpga/matched_v2/device_replication/run_bound_accepted_matrix.sh",
-      "fpga/matched_v2/device_replication/run_bound_cell_device.sh",
-      "fpga/matched_v2/device_replication/validate_bound_matrix_receipts.py",
-      "fpga/matched_v2/runner/post_synth_gates.py",
-      "fpga/matched_v2/runner/publish_gate.py",
-      "fpga/matched_v2/runner/run_bound_cell.sh",
-      "fpga/matched_v2/runner/run_matched_cell_bound.sh",
-      "fpga/matched_v2/runner/source_closure.py",
-      "fpga/matched_v2/runner/wp02_pin.py",
-      "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/",
-      "results/matched_v2/device_replication/runs/wp02_bound_smoke/"
-    ],
+    "git_dirty_paths": [],
     "resolved_sources": {
-      "run_checkout_root": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree",
+      "run_checkout_root": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree",
       "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
       "clean_tree": true,
       "git_dirty": false,
@@ -342,15 +136,23 @@
           "sha256": "ef0ee612663229c3ad38d049c30b41d31cc8ff55e253af3ce4d25142b715a9a9",
           "bytes": 1420,
           "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/ooc.xdc",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/ooc.xdc"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/ooc.xdc"
+        },
+        {
+          "path": ".matched_v2_gen/wp11_device_t16_bram_s29/p_storage_nexys_a7_ooc.xdc",
+          "present": true,
+          "sha256": "1d8e7c3682ff421dc4ad9b66010b5ab71872aba25b1f61c37b63e5db5db2c7ea",
+          "bytes": 1424,
+          "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/p_storage_nexys_a7_ooc.xdc",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/p_storage_nexys_a7_ooc.xdc"
         },
         {
           "path": ".matched_v2_gen/wp11_device_t16_bram_s29/synth.ys",
           "present": true,
-          "sha256": "8967864309ad9e45056b710947ed2c1e5af3232b5a9ff3371b07d8ccaf7f09f1",
-          "bytes": 4416,
+          "sha256": "4f9ac63527eeb859300c17566f55c60e1d6693424ae8897987f6f51e38303ded",
+          "bytes": 4332,
           "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/synth.ys",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/synth.ys"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/synth.ys"
         },
         {
           "path": ".matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8.sv",
@@ -358,7 +160,7 @@
           "sha256": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
           "bytes": 3223,
           "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8.sv",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8.sv"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8.sv"
         },
         {
           "path": ".matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8_dynready.sv",
@@ -366,7 +168,7 @@
           "sha256": "6e09dabf4f8271b953770643dae5e471d390d6214a85fe1d5a92a3f8644fb22e",
           "bytes": 3252,
           "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8_dynready.sv",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8_dynready.sv"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8_dynready.sv"
         },
         {
           "path": ".matched_v2_gen/wp11_device_t16_bram_s29/weight_words_P8.hex",
@@ -374,7 +176,7 @@
           "sha256": "3ef1c1a524d89b91d1a841c18cd4f979288327534bb20057843b22671912cacb",
           "bytes": 10243,
           "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/weight_words_P8.hex",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/weight_words_P8.hex"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/weight_words_P8.hex"
         },
         {
           "path": ".matched_v2_gen/wp11_device_t16_bram_s29/word_hex.svh",
@@ -382,7 +184,7 @@
           "sha256": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
           "bytes": 47,
           "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/word_hex.svh",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/word_hex.svh"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/word_hex.svh"
         },
         {
           "path": "fpga/matched_v2/generator/emit_cell.py",
@@ -390,7 +192,7 @@
           "sha256": "2cf944fc80151f609138f9fd9d9f1a1e56721e7fbe612a57d08c80cf27717e2d",
           "bytes": 6133,
           "rel_path": "fpga/matched_v2/generator/emit_cell.py",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/generator/emit_cell.py"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/generator/emit_cell.py"
         },
         {
           "path": "fpga/matched_v2/generator/emit_ooc.py",
@@ -398,7 +200,7 @@
           "sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
           "bytes": 4759,
           "rel_path": "fpga/matched_v2/generator/emit_ooc.py",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/generator/emit_ooc.py"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/generator/emit_ooc.py"
         },
         {
           "path": "fpga/matched_v2/rtl/matched_weight_storage.sv",
@@ -406,7 +208,7 @@
           "sha256": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
           "bytes": 3837,
           "rel_path": "fpga/matched_v2/rtl/matched_weight_storage.sv",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv"
         },
         {
           "path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
@@ -414,7 +216,7 @@
           "sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
           "bytes": 9570,
           "rel_path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv"
         },
         {
           "path": "fpga/rtl/lut6_trit_cell.sv",
@@ -422,7 +224,7 @@
           "sha256": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
           "bytes": 1503,
           "rel_path": "fpga/rtl/lut6_trit_cell.sv",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/rtl/lut6_trit_cell.sv"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/rtl/lut6_trit_cell.sv"
         },
         {
           "path": "fpga/rtl/ternary_mac_p.sv",
@@ -430,14 +232,7 @@
           "sha256": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
           "bytes": 2852,
           "rel_path": "fpga/rtl/ternary_mac_p.sv",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/rtl/ternary_mac_p.sv"
-        },
-        {
-          "path": "fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc",
-          "rel_path": "fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc",
-          "abs_path": "/agent/repos/taalas-sim/fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc",
-          "sha256": "1d8e7c3682ff421dc4ad9b66010b5ab71872aba25b1f61c37b63e5db5db2c7ea",
-          "external": true
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/rtl/ternary_mac_p.sv"
         }
       ],
       "tools": {
@@ -471,7 +266,10 @@
         "treatment_ne_control_digest": true,
         "passed": true,
         "issues": []
-      }
+      },
+      "routing_device": "xc7a100t-csg324-1",
+      "nextpnr_device_from_log": "xc7a100tcsg324",
+      "nextpnr_chipdb_cli": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a100tcsg324.bin"
     },
     "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
   },
@@ -491,7 +289,7 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "e492db03970352a50235ed5b3c3a205106b82b08"
+    "git_head": "966dcf4d059c8c57630e7d953a177e6196e38b09"
   },
   "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "clock": {
@@ -519,15 +317,15 @@
       "valid": true,
       "exit_code": 0,
       "wall_s": 4,
-      "peak_rss_kib": 142356
+      "peak_rss_kib": 142004
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 19,
-      "peak_rss_kib": 1159040
+      "wall_s": 21,
+      "peak_rss_kib": 1158872
     },
     "timing": {
       "status": "pass",
@@ -539,11 +337,11 @@
   "timing": {
     "synthesis": {
       "wall_s": 4,
-      "peak_rss_kib": 142356
+      "peak_rss_kib": 142004
     },
     "nextpnr": {
-      "wall_s": 19,
-      "peak_rss_kib": 1159040
+      "wall_s": 21,
+      "peak_rss_kib": 1158872
     }
   },
   "resources": {
@@ -663,7 +461,7 @@
       },
       "bel_census": {
         "label": "measured_eda",
-        "source": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/routed.json",
+        "source": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/routed.json",
         "physical_stage": "routed",
         "cells_with_bel": 2022,
         "occupied_lut_positions": 681,
@@ -755,7 +553,7 @@
     "configuration_id": "T16_OP_bram_P8",
     "experiment_id": "matched_v2",
     "strategy_id": "openxc7_ooc_default",
-    "device": "xc7a200t-sbg484-1",
+    "device": "xc7a100t-csg324-1",
     "read_parallelism_p": 8,
     "storage_style": "bram",
     "storage_realization": "BRAM",
@@ -814,9 +612,9 @@
     "top": "p_storage_bram_P8"
   },
   "git_dirty": true,
-  "_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_t16_bram_s29.json",
+  "_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_t16_bram_s29.json",
   "resolved_sources": {
-    "run_checkout_root": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree",
+    "run_checkout_root": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree",
     "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
     "clean_tree": true,
     "git_dirty": false,
@@ -834,15 +632,23 @@
         "sha256": "ef0ee612663229c3ad38d049c30b41d31cc8ff55e253af3ce4d25142b715a9a9",
         "bytes": 1420,
         "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/ooc.xdc",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/ooc.xdc"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/ooc.xdc"
+      },
+      {
+        "path": ".matched_v2_gen/wp11_device_t16_bram_s29/p_storage_nexys_a7_ooc.xdc",
+        "present": true,
+        "sha256": "1d8e7c3682ff421dc4ad9b66010b5ab71872aba25b1f61c37b63e5db5db2c7ea",
+        "bytes": 1424,
+        "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/p_storage_nexys_a7_ooc.xdc",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/p_storage_nexys_a7_ooc.xdc"
       },
       {
         "path": ".matched_v2_gen/wp11_device_t16_bram_s29/synth.ys",
         "present": true,
-        "sha256": "8967864309ad9e45056b710947ed2c1e5af3232b5a9ff3371b07d8ccaf7f09f1",
-        "bytes": 4416,
+        "sha256": "4f9ac63527eeb859300c17566f55c60e1d6693424ae8897987f6f51e38303ded",
+        "bytes": 4332,
         "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/synth.ys",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/synth.ys"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/synth.ys"
       },
       {
         "path": ".matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8.sv",
@@ -850,7 +656,7 @@
         "sha256": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
         "bytes": 3223,
         "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8.sv",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8.sv"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8.sv"
       },
       {
         "path": ".matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8_dynready.sv",
@@ -858,7 +664,7 @@
         "sha256": "6e09dabf4f8271b953770643dae5e471d390d6214a85fe1d5a92a3f8644fb22e",
         "bytes": 3252,
         "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8_dynready.sv",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8_dynready.sv"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/top_bram_P8_dynready.sv"
       },
       {
         "path": ".matched_v2_gen/wp11_device_t16_bram_s29/weight_words_P8.hex",
@@ -866,7 +672,7 @@
         "sha256": "3ef1c1a524d89b91d1a841c18cd4f979288327534bb20057843b22671912cacb",
         "bytes": 10243,
         "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/weight_words_P8.hex",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/weight_words_P8.hex"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/weight_words_P8.hex"
       },
       {
         "path": ".matched_v2_gen/wp11_device_t16_bram_s29/word_hex.svh",
@@ -874,7 +680,7 @@
         "sha256": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
         "bytes": 47,
         "rel_path": ".matched_v2_gen/wp11_device_t16_bram_s29/word_hex.svh",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/word_hex.svh"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/.matched_v2_gen/wp11_device_t16_bram_s29/word_hex.svh"
       },
       {
         "path": "fpga/matched_v2/generator/emit_cell.py",
@@ -882,7 +688,7 @@
         "sha256": "2cf944fc80151f609138f9fd9d9f1a1e56721e7fbe612a57d08c80cf27717e2d",
         "bytes": 6133,
         "rel_path": "fpga/matched_v2/generator/emit_cell.py",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/generator/emit_cell.py"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/generator/emit_cell.py"
       },
       {
         "path": "fpga/matched_v2/generator/emit_ooc.py",
@@ -890,7 +696,7 @@
         "sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
         "bytes": 4759,
         "rel_path": "fpga/matched_v2/generator/emit_ooc.py",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/generator/emit_ooc.py"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/generator/emit_ooc.py"
       },
       {
         "path": "fpga/matched_v2/rtl/matched_weight_storage.sv",
@@ -898,7 +704,7 @@
         "sha256": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
         "bytes": 3837,
         "rel_path": "fpga/matched_v2/rtl/matched_weight_storage.sv",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv"
       },
       {
         "path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
@@ -906,7 +712,7 @@
         "sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
         "bytes": 9570,
         "rel_path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv"
       },
       {
         "path": "fpga/rtl/lut6_trit_cell.sv",
@@ -914,7 +720,7 @@
         "sha256": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
         "bytes": 1503,
         "rel_path": "fpga/rtl/lut6_trit_cell.sv",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/rtl/lut6_trit_cell.sv"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/rtl/lut6_trit_cell.sv"
       },
       {
         "path": "fpga/rtl/ternary_mac_p.sv",
@@ -922,14 +728,7 @@
         "sha256": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
         "bytes": 2852,
         "rel_path": "fpga/rtl/ternary_mac_p.sv",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/rtl/ternary_mac_p.sv"
-      },
-      {
-        "path": "fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc",
-        "rel_path": "fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc",
-        "abs_path": "/agent/repos/taalas-sim/fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc",
-        "sha256": "1d8e7c3682ff421dc4ad9b66010b5ab71872aba25b1f61c37b63e5db5db2c7ea",
-        "external": true
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_accepted_0a5d430/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/worktree/fpga/rtl/ternary_mac_p.sv"
       }
     ],
     "tools": {
@@ -963,8 +762,16 @@
       "treatment_ne_control_digest": true,
       "passed": true,
       "issues": []
-    }
+    },
+    "routing_device": "xc7a100t-csg324-1",
+    "nextpnr_device_from_log": "xc7a100tcsg324",
+    "nextpnr_chipdb_cli": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a100tcsg324.bin"
   },
   "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "terminal_status": "qualified"
+  "terminal_status": "qualified",
+  "routing_target": {
+    "device": "xc7a100t-csg324-1",
+    "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a100tcsg324.bin",
+    "chipdb_sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00"
+  }
 }

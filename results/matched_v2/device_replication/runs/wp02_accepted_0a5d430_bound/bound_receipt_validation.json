@@ -2,6 +2,8 @@
   "validated": 30,
   "failed": 0,
   "total": 30,
+  "validator_module": "/agent/repos/taalas-sim/eval/matched_v2/prospective/source_closure.py",
+  "validate_bound_core_receipt": "eval.matched_v2.prospective.source_closure.validate_bound_core_receipt",
   "cells": [
     {
       "cell": "T16 bram s7",
