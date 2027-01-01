@@ -1,0 +1,67 @@
+[
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "lutram",
+    "seed": 7,
+    "top": "matched_v2_lutram_P8_dynready",
+    "nextpnr_exit": 125,
+    "wire_overuse": null,
+    "timing_met": false,
+    "fmax_mhz": null,
+    "cell_dir": "runs/matched_v2/nextpnr/t16_P8_lutram",
+    "label": "nextpnr_timed"
+  },
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "bram",
+    "seed": 7,
+    "top": "matched_v2_bram_P8_dynready",
+    "nextpnr_exit": 125,
+    "wire_overuse": null,
+    "timing_met": false,
+    "fmax_mhz": null,
+    "cell_dir": "runs/matched_v2/nextpnr/t16_P8_bram",
+    "label": "nextpnr_timed"
+  },
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "init_p",
+    "seed": 7,
+    "top": "matched_v2_init_p_P8_dynready",
+    "nextpnr_exit": 125,
+    "wire_overuse": null,
+    "timing_met": false,
+    "fmax_mhz": null,
+    "cell_dir": "runs/matched_v2/nextpnr/t16_P8_init_p",
+    "label": "nextpnr_timed"
+  },
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "init_s",
+    "seed": 7,
+    "top": "matched_v2_init_s_P8_dynready",
+    "nextpnr_exit": 125,
+    "wire_overuse": null,
+    "timing_met": false,
+    "fmax_mhz": null,
+    "cell_dir": "runs/matched_v2/nextpnr/t16_P8_init_s",
+    "label": "nextpnr_timed"
+  },
+  {
+    "image": "t16",
+    "p": 8,
+    "family": "logic",
+    "seed": 7,
+    "top": "matched_v2_logic_P8_dynready",
+    "nextpnr_exit": 125,
+    "wire_overuse": null,
+    "timing_met": false,
+    "fmax_mhz": null,
+    "cell_dir": "runs/matched_v2/nextpnr/t16_P8_logic",
+    "label": "nextpnr_timed"
+  }
+]
