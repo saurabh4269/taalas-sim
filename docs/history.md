@@ -892,3 +892,7 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 ## 2027-01-01 — Codex evidence audit applied to Track C draft (PR #177, ADR-124)
 
 Branch **`cursor/codex-evidence-audit-track-c-7dba`** from `main` **e0d3450**: vendored `docs/matched_v2/audits/codex_audit_receipts_20270101.md` (+ receipt pins from **PR #177** tip); retracted matched functional ranking, LOGIC intervention effect, Vivado **6**/**10** claims, EXT2 reuse savings; corrected T32 stage accounting (**90** attempts / **75** routed / **74** met / **59** scored); labeled historical `*_clean_v1` cohorts **historical linear-layout microbenchmarks**; `eval/track_c/claim_register_audit_20270101.py` → `paper/track_c/generated/track_c_claim_register_20270101.{md,json}` and docs copy. **No merge** (user instruction).
+
+## 2027-01-01 — PR **#178** anon-export CI (LaTeX `DF_max`)
+
+`table_tournament_populations.tex` reserve note used raw `DF_max` underscores; `eval/track_c/tournament.py` `_tex_plain()` escapes reservation narrative for text mode (fixes `anon-export` PDF rebuild).
