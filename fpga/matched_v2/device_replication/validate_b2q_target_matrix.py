@@ -93,6 +93,16 @@ def main() -> int:
                     row["op_stream_digest"] = audit.get("op_stream_digest")
                     row["audit_hex_digest"] = audit.get("hex_digest")
                     rec_val["gate_ok"] = audit.get("gate_ok")
+                if rp.is_file():
+                    mc = json.loads(rp.read_text()).get("b2q_memory_closure")
+                    if not mc:
+                        issues.append("missing b2q_memory_closure on receipt")
+                    elif not mc.get("target_loaded_memory_gate_ok"):
+                        issues.append("b2q_memory_closure.target_loaded_memory_gate_ok false")
+                    elif not mc.get("loaded_memory_sha256"):
+                        issues.append("missing loaded_memory_sha256")
+                    elif not mc.get("model_checkpoint_sha256"):
+                        issues.append("missing model_checkpoint_sha256 in b2q_memory_closure")
 
                 ok = not issues
                 row["ok"] = ok

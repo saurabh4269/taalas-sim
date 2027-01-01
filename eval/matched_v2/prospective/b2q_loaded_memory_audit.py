@@ -65,6 +65,7 @@ def build_audit_record(
             }
         )
     op_expected = B2Q_OP_STREAM_DIGEST.get(p)
+    gate_ok = all(row["match"] for row in parts_out) and cell_meta.get("op_stream_digest") == op_expected
     return {
         "p": p,
         "family": fam,
@@ -73,9 +74,9 @@ def build_audit_record(
         "op_stream_digest": cell_meta.get("op_stream_digest"),
         "op_stream_audit_expected": op_expected,
         "op_stream_match": cell_meta.get("op_stream_digest") == op_expected,
+        "loaded_memory_sha256": fp.get("loaded_memory_sha256"),
         "loaded_memory_parts": parts_out,
-        "gate_ok": all(row["match"] for row in parts_out)
-        and cell_meta.get("op_stream_digest") == op_expected,
+        "gate_ok": gate_ok,
     }
 
 

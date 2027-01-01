@@ -13,6 +13,10 @@ from fpga.p_storage.memory import B2Q_LOGICAL_TRITS_SHA256
 ROOT = Path(__file__).resolve().parents[3]
 T16_REFERENCE_PATH = ROOT / "results/matched_v2/prospective/t16_loaded_memory_reference.json"
 
+# PR #144: coordinator emit before this commit dropped @0 readmemh markers / padding (invalid B2Q bytes).
+GEOMETRY_PR144_EMIT_GATE_MIN_COMMIT = "e77452eb90e48b9ff239d048431d76f14dbc4ba8"
+GEOMETRY_PR144_IMPORT_REF = "28992aac"
+
 # Codex audit 2027-01-01 (WP02-format scheduled stream; raw hex file bytes).
 B2Q_OP_STREAM_DIGEST: dict[int, str] = {
     8: "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",

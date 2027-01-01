@@ -14,6 +14,7 @@ from eval.matched_v2.prospective.b2q_loaded_memory_audit import (
     resolve_attempt_gen_dir,
     write_audit_sidecar,
 )
+from eval.matched_v2.prospective.b2q_memory_closure import attach_memory_closure_to_receipt
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
 from eval.matched_v2.prospective.target_loaded_memory_gate import (
     t16_part_digests_for,
@@ -93,6 +94,7 @@ def main() -> int:
     )
     audit_record["attempt_id"] = args.attempt_id
     audit_record["git_head_at_publish"] = doc.get("inputs", {}).get("git_head")
+    audit_record["target_loaded_memory_gate_issues"] = gate_issues
 
     style = STYLE_MAP[args.family]
     rel_dir = (
@@ -104,7 +106,13 @@ def main() -> int:
     )
     rel_dir.mkdir(parents=True, exist_ok=True)
     dest = rel_dir / f"p_storage_P{args.p}_{style}_s{args.seed}_geometry_reuse_corrected_v1.json"
-    shutil.copy2(src, dest)
+    published = attach_memory_closure_to_receipt(
+        json.loads(src.read_text()),
+        audit_record=audit_record,
+        gate_issues=gate_issues,
+        repo_root=ROOT,
+    )
+    dest.write_text(json.dumps(published, indent=2) + "\n")
     write_audit_sidecar(dest, audit_record)
     print(str(dest.relative_to(ROOT)))
     return 0
