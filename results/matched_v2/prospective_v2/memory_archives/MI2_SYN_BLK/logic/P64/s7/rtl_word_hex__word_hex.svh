@@ -1,0 +1,1 @@
+`define MATCHED_V2_WORD_HEX ".matched_v2_gen/prospective_multi_image_v2_MI2_SYN_BLK_P64_logic_s7/weight_words_P64.hex"

@@ -1,0 +1,764 @@
+{
+  "schema": "taalas-matched-v2-prospective-predictions-v2",
+  "phase": "predictions",
+  "status": "frozen",
+  "cohort": "prospective_multi_image_v2",
+  "created_at_utc": "2027-01-01T11:28:09Z",
+  "created_before_target_eda": true,
+  "protocol_sha256": "d07f246b65f9e650595444beb65fd6bf5638b97d410737d1d494314fbe70050c",
+  "protocol_path": "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_protocol.json",
+  "prediction_rows": [
+    {
+      "key": "MI2_B0K|P8|bram|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 1114,
+        "slice_ffx": 1156,
+        "ramb36_equiv": 1.0
+      },
+      "reference_receipt": "results/p_storage_P8_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B0K|P8|dist|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2055,
+        "slice_ffx": 1173,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B0K|P8|init_p|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 4062,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B0K|P8|init_s|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2575,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B0K|P8|logic_inferred|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_B0K|P64|bram|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 7656,
+        "slice_ffx": 7876,
+        "ramb36_equiv": 2.0
+      },
+      "reference_receipt": "results/p_storage_P64_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B0K|P64|dist|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 8469,
+        "slice_ffx": 8005,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B0K|P64|init_p|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 11085,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B0K|P64|init_s|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 9542,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B0K|P64|logic_inferred|s7",
+      "image_id": "MI2_B0K",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_B3Q|P8|bram|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 1114,
+        "slice_ffx": 1156,
+        "ramb36_equiv": 1.0
+      },
+      "reference_receipt": "results/p_storage_P8_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B3Q|P8|dist|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2055,
+        "slice_ffx": 1173,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B3Q|P8|init_p|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 4062,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B3Q|P8|init_s|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2575,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B3Q|P8|logic_inferred|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_B3Q|P64|bram|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 7656,
+        "slice_ffx": 7876,
+        "ramb36_equiv": 2.0
+      },
+      "reference_receipt": "results/p_storage_P64_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B3Q|P64|dist|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 8469,
+        "slice_ffx": 8005,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B3Q|P64|init_p|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 11085,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B3Q|P64|init_s|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 9542,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_B3Q|P64|logic_inferred|s7",
+      "image_id": "MI2_B3Q",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_SPQ|P8|bram|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 1114,
+        "slice_ffx": 1156,
+        "ramb36_equiv": 1.0
+      },
+      "reference_receipt": "results/p_storage_P8_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SPQ|P8|dist|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2055,
+        "slice_ffx": 1173,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SPQ|P8|init_p|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 4062,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SPQ|P8|init_s|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2575,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SPQ|P8|logic_inferred|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_SPQ|P64|bram|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 7656,
+        "slice_ffx": 7876,
+        "ramb36_equiv": 2.0
+      },
+      "reference_receipt": "results/p_storage_P64_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SPQ|P64|dist|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 8469,
+        "slice_ffx": 8005,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SPQ|P64|init_p|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 11085,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SPQ|P64|init_s|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 9542,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SPQ|P64|logic_inferred|s7",
+      "image_id": "MI2_SPQ",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_SYN_BLK|P8|bram|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 1114,
+        "slice_ffx": 1156,
+        "ramb36_equiv": 1.0
+      },
+      "reference_receipt": "results/p_storage_P8_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SYN_BLK|P8|dist|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2055,
+        "slice_ffx": 1173,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SYN_BLK|P8|init_p|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 4062,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SYN_BLK|P8|init_s|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2575,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SYN_BLK|P8|logic_inferred|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_SYN_BLK|P64|bram|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 7656,
+        "slice_ffx": 7876,
+        "ramb36_equiv": 2.0
+      },
+      "reference_receipt": "results/p_storage_P64_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SYN_BLK|P64|dist|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 8469,
+        "slice_ffx": 8005,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SYN_BLK|P64|init_p|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 11085,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SYN_BLK|P64|init_s|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 9542,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_SYN_BLK|P64|logic_inferred|s7",
+      "image_id": "MI2_SYN_BLK",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_DEG_Z|P8|bram|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 8,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 1114,
+        "slice_ffx": 1156,
+        "ramb36_equiv": 1.0
+      },
+      "reference_receipt": "results/p_storage_P8_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_DEG_Z|P8|dist|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 8,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2055,
+        "slice_ffx": 1173,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_DEG_Z|P8|init_p|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 8,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 4062,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_DEG_Z|P8|init_s|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 8,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 2575,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_DEG_Z|P8|logic_inferred|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 8,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P8_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 3247,
+        "slice_ffx": 1204,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "MI2_DEG_Z|P64|bram|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 64,
+      "storage_style": "bram",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 7656,
+        "slice_ffx": 7876,
+        "ramb36_equiv": 2.0
+      },
+      "reference_receipt": "results/p_storage_P64_bram_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_DEG_Z|P64|dist|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 64,
+      "storage_style": "dist",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 8469,
+        "slice_ffx": 8005,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_dist_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_DEG_Z|P64|init_p|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 64,
+      "storage_style": "init_p",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 11085,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_p_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_DEG_Z|P64|init_s|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 64,
+      "storage_style": "init_s",
+      "implementation_seed": 7,
+      "prediction_rule": "copy_t16_packed_triplet_non_logic",
+      "predicted": {
+        "slice_lutx": 9542,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_init_s_s7_t16_clean_v1.json"
+    },
+    {
+      "key": "MI2_DEG_Z|P64|logic_inferred|s7",
+      "image_id": "MI2_DEG_Z",
+      "read_parallelism_p": 64,
+      "storage_style": "logic_inferred",
+      "implementation_seed": 7,
+      "prediction_rule": "t16_baseline_must_differ_logic",
+      "predicted": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      },
+      "reference_receipt": "results/p_storage_P64_logic_inferred_s7_t16_clean_v1.json",
+      "h2_reference_baseline": {
+        "slice_lutx": 10256,
+        "slice_ffx": 8260,
+        "ramb36_equiv": 0.0
+      }
+    }
+  ],
+  "row_count": 50,
+  "predictions_sha256": "8d3079422966a3121c53acf0c9e812ce9ebde769483ea50e091a0d6b364ff226"
+}

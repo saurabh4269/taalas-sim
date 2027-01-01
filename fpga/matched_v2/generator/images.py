@@ -46,6 +46,15 @@ def load_image_codes(
     key = image.upper().replace("-", "_")
     if key == "B2_Q":
         key = B2Q_IMAGE_ID
+    if key.startswith("MI2_"):
+        from eval.matched_v2.prospective_v2.constants import I_EXTENT, J_EXTENT, N_TRITS
+        from eval.matched_v2.prospective_v2.images import resolve_codes, spec_by_id
+
+        spec = spec_by_id(key)
+        codes = resolve_codes(spec)
+        if len(codes) != N_TRITS:
+            raise SystemExit(f"{key} length {len(codes)} != {N_TRITS}")
+        return key, codes, I_EXTENT, J_EXTENT
     if key not in _IMAGES:
         raise SystemExit(f"unknown image {image!r}; use {', '.join(_IMAGES)}")
     loader, i_ext, j_ext, n = _IMAGES[key]

@@ -1,0 +1,317 @@
+{
+  "cells": [
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/init_s",
+      "canonical_receipt_sha256": "61a324a1bb982c641a75b881e8f08583182caa1d62ec73a49506e9da696a76c5",
+      "variant_count": 2,
+      "receipt_sha256s": [
+        "53d36d27c819c2ea98bc713fb80269113dbfb5b71c1d023f5c8b44f41437cc28",
+        "61a324a1bb982c641a75b881e8f08583182caa1d62ec73a49506e9da696a76c5"
+      ],
+      "route_metrics_materially_differ": false,
+      "variants": [
+        {
+          "receipt_sha256": "61a324a1bb982c641a75b881e8f08583182caa1d62ec73a49506e9da696a76c5",
+          "git_commits": [
+            "50a8a9d5789524aa3c667152c2d7864b257462bf"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              5936,
+              8058,
+              0.0
+            ],
+            "routed_fmax_mhz": 153.42,
+            "attempt_id": "p_sweep_ooc_P64_init_s::seed7::4b9ea2987d11",
+            "created_at_utc": "2027-01-01T16:04:15Z"
+          }
+        },
+        {
+          "receipt_sha256": "53d36d27c819c2ea98bc713fb80269113dbfb5b71c1d023f5c8b44f41437cc28",
+          "git_commits": [
+            "2eabd8d1b7bfb0bef848d32a31fe82476b62604a"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              5936,
+              8058,
+              0.0
+            ],
+            "routed_fmax_mhz": 153.42,
+            "attempt_id": "p_sweep_ooc_P64_init_s::seed7::66eecf52a735",
+            "created_at_utc": "2027-01-01T12:28:42Z"
+          }
+        }
+      ]
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/logic_inferred",
+      "canonical_receipt_sha256": "3ff2dd6f14705d5f0cb3d5fb189e9e48b28619bba99aea1e198e3ab4860f0e32",
+      "variant_count": 2,
+      "receipt_sha256s": [
+        "3ff2dd6f14705d5f0cb3d5fb189e9e48b28619bba99aea1e198e3ab4860f0e32",
+        "7eea83f611f1c736064b8a9ad07dd35d966b100751f7251f1cc6cc85b091a9d2"
+      ],
+      "route_metrics_materially_differ": false,
+      "variants": [
+        {
+          "receipt_sha256": "3ff2dd6f14705d5f0cb3d5fb189e9e48b28619bba99aea1e198e3ab4860f0e32",
+          "git_commits": [
+            "6686148aaed3175caeae98f59397c2b90a9bbd95"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              5296,
+              7930,
+              0.0
+            ],
+            "routed_fmax_mhz": 141.94,
+            "attempt_id": "p_sweep_ooc_P64_logic_inferred::seed7::a05a5de48422",
+            "created_at_utc": "2027-01-01T16:26:20Z"
+          }
+        },
+        {
+          "receipt_sha256": "7eea83f611f1c736064b8a9ad07dd35d966b100751f7251f1cc6cc85b091a9d2",
+          "git_commits": [
+            "b38a25a27dbd8855fffa5647bd79e5aeaf4245eb"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              5296,
+              7930,
+              0.0
+            ],
+            "routed_fmax_mhz": 141.94,
+            "attempt_id": "p_sweep_ooc_P64_logic_inferred::seed7::a0e278c40fcc",
+            "created_at_utc": "2027-01-01T16:19:50Z"
+          }
+        }
+      ]
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/init_p",
+      "canonical_receipt_sha256": "ba0f9f4715c3003a4f4505f0e0e3efe3eb1025a8c825cfd86ba828f8c771fcea",
+      "variant_count": 2,
+      "receipt_sha256s": [
+        "ba0f9f4715c3003a4f4505f0e0e3efe3eb1025a8c825cfd86ba828f8c771fcea",
+        "d40e50c3ca7f1d8c8d3f5a965eeca4500b6b5d06dacea818c2fc55d2191c3a78"
+      ],
+      "route_metrics_materially_differ": false,
+      "variants": [
+        {
+          "receipt_sha256": "d40e50c3ca7f1d8c8d3f5a965eeca4500b6b5d06dacea818c2fc55d2191c3a78",
+          "git_commits": [
+            "3792afc7c3c0e1c9f221abfcbbe94d3e6f96ac35"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              6706,
+              8058,
+              0.0
+            ],
+            "routed_fmax_mhz": 152.86,
+            "attempt_id": "p_sweep_ooc_P64_init_p::seed7::813ce57a4e22",
+            "created_at_utc": "2027-01-01T16:32:11Z"
+          }
+        },
+        {
+          "receipt_sha256": "ba0f9f4715c3003a4f4505f0e0e3efe3eb1025a8c825cfd86ba828f8c771fcea",
+          "git_commits": [
+            "f3aac1fd94689b952cb02e46ca66af2180da2b6d"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              6706,
+              8058,
+              0.0
+            ],
+            "routed_fmax_mhz": 152.86,
+            "attempt_id": "p_sweep_ooc_P64_init_p::seed7::e12b39b1ad1d",
+            "created_at_utc": "2027-01-01T16:31:12Z"
+          }
+        }
+      ]
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/init_s",
+      "canonical_receipt_sha256": "81fd4abe92676e2506a7166f1dbe8373d1cab829349f9063aced0c6eb9a2ae27",
+      "variant_count": 2,
+      "receipt_sha256s": [
+        "81fd4abe92676e2506a7166f1dbe8373d1cab829349f9063aced0c6eb9a2ae27",
+        "b1bf362f0917737a9953920453e292194d86ec14888e763d262f57c3e77b2683"
+      ],
+      "route_metrics_materially_differ": false,
+      "variants": [
+        {
+          "receipt_sha256": "81fd4abe92676e2506a7166f1dbe8373d1cab829349f9063aced0c6eb9a2ae27",
+          "git_commits": [
+            "b1c794116215a017b324390ff7390323183c1f69"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              5936,
+              8058,
+              0.0
+            ],
+            "routed_fmax_mhz": 153.42,
+            "attempt_id": "p_sweep_ooc_P64_init_s::seed7::78ef81d7ba59",
+            "created_at_utc": "2027-01-01T16:34:25Z"
+          }
+        },
+        {
+          "receipt_sha256": "b1bf362f0917737a9953920453e292194d86ec14888e763d262f57c3e77b2683",
+          "git_commits": [
+            "871b49496c154b32aeae25d3730e63c6d849b397"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              5936,
+              8058,
+              0.0
+            ],
+            "routed_fmax_mhz": 153.42,
+            "attempt_id": "p_sweep_ooc_P64_init_s::seed7::0de9496315d0",
+            "created_at_utc": "2027-01-01T16:27:45Z"
+          }
+        }
+      ]
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/dist",
+      "canonical_receipt_sha256": "e89a041f9a02af015be15839c2096515a2bdd45c1c51fc6841d11daa2ba02020",
+      "variant_count": 2,
+      "receipt_sha256s": [
+        "65cdd7e177e79bf6008fae45bb465d59502be7721e898f04105cd3b203dc4cb1",
+        "e89a041f9a02af015be15839c2096515a2bdd45c1c51fc6841d11daa2ba02020"
+      ],
+      "route_metrics_materially_differ": false,
+      "variants": [
+        {
+          "receipt_sha256": "e89a041f9a02af015be15839c2096515a2bdd45c1c51fc6841d11daa2ba02020",
+          "git_commits": [
+            "e54a46ed7964bf919a7e8cd5ea726bddbd6f20c9"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              1363,
+              1225,
+              0.0
+            ],
+            "routed_fmax_mhz": 174.92,
+            "attempt_id": "p_sweep_ooc_P8_dist::seed7::755c1e0c9005",
+            "created_at_utc": "2027-01-01T16:27:57Z"
+          }
+        },
+        {
+          "receipt_sha256": "65cdd7e177e79bf6008fae45bb465d59502be7721e898f04105cd3b203dc4cb1",
+          "git_commits": [
+            "c2cfdbb7369b55bb6c0d7f59739caa40e429611f"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              1363,
+              1225,
+              0.0
+            ],
+            "routed_fmax_mhz": 174.92,
+            "attempt_id": "p_sweep_ooc_P8_dist::seed7::b0acecc03c1f",
+            "created_at_utc": "2027-01-01T12:37:02Z"
+          }
+        }
+      ]
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/init_p",
+      "canonical_receipt_sha256": null,
+      "variant_count": 2,
+      "receipt_sha256s": [
+        "3e7eaac125a8902c7a5cf712b22ab6d8bce90deb7dfcb24203c56312bc6f6794",
+        "5697277f27706621dfbb59583e5261e4b1114ed6dfa5521f770f9a8d658fb2a3"
+      ],
+      "route_metrics_materially_differ": false,
+      "variants": [
+        {
+          "receipt_sha256": "3e7eaac125a8902c7a5cf712b22ab6d8bce90deb7dfcb24203c56312bc6f6794",
+          "git_commits": [
+            "079fd3a1db7eba73290e1edb5d7c66280f415587"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              2225,
+              1235,
+              0.0
+            ],
+            "routed_fmax_mhz": 145.52,
+            "attempt_id": "p_sweep_ooc_P8_init_p::seed7::98c1cb844c9d",
+            "created_at_utc": "2027-01-01T16:29:08Z"
+          }
+        },
+        {
+          "receipt_sha256": "5697277f27706621dfbb59583e5261e4b1114ed6dfa5521f770f9a8d658fb2a3",
+          "git_commits": [
+            "7825760cd350038247fc1780dc7f7f784b09c61d"
+          ],
+          "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.json",
+          "metrics": {
+            "terminal_status": "qualified",
+            "route_completed": true,
+            "wire_overuse": 0,
+            "packed_triplet": [
+              2225,
+              1235,
+              0.0
+            ],
+            "routed_fmax_mhz": 145.52,
+            "attempt_id": "p_sweep_ooc_P8_init_p::seed7::e77a3a5338b4",
+            "created_at_utc": "2027-01-01T16:28:44Z"
+          }
+        }
+      ]
+    }
+  ],
+  "cell_count": 6
+}

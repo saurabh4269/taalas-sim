@@ -1,0 +1,25 @@
+{
+  "schema": "prospective-multi-image-v2-loaded-memory-audit",
+  "image_id": "MI2_SYN_BLK",
+  "family": "bram",
+  "p": 64,
+  "seed": 7,
+  "loaded_memory_parts": [
+    {
+      "role": "readmemh_hex",
+      "expected_sha256": "a016a83eb9289d89fe6eca635aacd4e923591f8d30c36f96c001ab26dbb54adc",
+      "observed_sha256": "a016a83eb9289d89fe6eca635aacd4e923591f8d30c36f96c001ab26dbb54adc",
+      "match": true
+    }
+  ],
+  "archived_memory_files": [
+    {
+      "role": "readmemh_hex",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_SYN_BLK/bram/P64/s7/readmemh_hex__weight_words_P64.hex",
+      "sha256": "a016a83eb9289d89fe6eca635aacd4e923591f8d30c36f96c001ab26dbb54adc",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SYN_BLK_OP_bram_P64__seed7/prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7/weight_words_P64.hex"
+    }
+  ],
+  "gate_ok": true,
+  "attempt_id": "prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7"
+}

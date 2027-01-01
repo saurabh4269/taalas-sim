@@ -1,0 +1,19 @@
+{
+  "package": "WP02",
+  "image": "PR16",
+  "p": 32,
+  "family": "init_p",
+  "n_trits": 16384,
+  "depth_words": 512,
+  "addr_w": 9,
+  "layout": "S0_OP",
+  "rowmajor_logical_digest": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
+  "op_stream_digest": "82a3e99b9af61b2f29db1c22d900ee1b8cc4c8497b2e50f76724e4da2472db51",
+  "word_digest": "81453951eb501c1ec8a1269d38ae32f7c53df70b2febf5156c852c68e3e6c199",
+  "source_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P32__seed29/acc_PR16_P32_s29/gen",
+  "init_p_leaves": 512,
+  "init_s_leaves": 512,
+  "manifest": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P32__seed29/acc_PR16_P32_s29/gen/synthesis_manifest.json",
+  "primitive_audit": "explicit LUT6_2 with per-lane INIT (WEIGHT_STORAGE_YOSYS_PRIM for synth)"
+}

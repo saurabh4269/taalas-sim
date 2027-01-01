@@ -1,0 +1,31 @@
+{
+  "schema": "prospective-multi-image-v2-loaded-memory-audit",
+  "image_id": "MI2_DEG_Z",
+  "family": "init_p",
+  "p": 64,
+  "seed": 7,
+  "loaded_memory_parts": [
+    {
+      "role": "init_p_literals",
+      "expected_sha256": "b4dd24cb095c5177d38acdf5a2f03d86c6c80bbb208f0685f49120c485b58468",
+      "observed_sha256": "b4dd24cb095c5177d38acdf5a2f03d86c6c80bbb208f0685f49120c485b58468",
+      "match": true
+    }
+  ],
+  "archived_memory_files": [
+    {
+      "role": "init_p_literals",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_DEG_Z/init_p/P64/s7/init_p_literals__weight_init_p_P64.sv",
+      "sha256": "82c7d8ec64290c343f3cbde9080e224a275f84da83ce31a16fb50576aa4c3c76",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_DEG_Z_OP_init_p_P64__seed7/prospective_multi_image_v2_MI2_DEG_Z_P64_init_p_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_DEG_Z_P64_init_p_s7/weight_init_p_P64.sv"
+    },
+    {
+      "role": "weight_words_P64",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_DEG_Z/init_p/P64/s7/weight_words_P64__weight_words_P64.hex",
+      "sha256": "6521952ac6f4d43ed9d7d89521ac299b24b903481f5bf51d6454e5848ba403e1",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_DEG_Z_OP_init_p_P64__seed7/prospective_multi_image_v2_MI2_DEG_Z_P64_init_p_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_DEG_Z_P64_init_p_s7/weight_words_P64.hex"
+    }
+  ],
+  "gate_ok": true,
+  "attempt_id": "prospective_multi_image_v2_MI2_DEG_Z_P64_init_p_s7"
+}
