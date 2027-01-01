@@ -1,10 +1,14 @@
 {
-  "shadow_label": "pre-acceptance shadow",
+  "shadow_label": "fix_candidate_shadow",
   "implementation_closure": {
-    "label": "pre-acceptance shadow",
-    "rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-    "generator_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-    "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+    "label": "fix_candidate_shadow",
+    "rtl_commit": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "generator_commit": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "runner_commit": "fda3e113eb86a0b6cc8ac6129f098693903f9b9a9",
+    "wp02_branch": "codex/wp02-init-rom-replay",
+    "wp02_parent": "8095c4c4d0a7e38e45c70143725f9a4f3dcf849f",
+    "baseline_rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "matched_weight_unit_note": "only matched_weight_unit.sv differs from 8095c4c parent",
     "constraints": {
       "path": "fpga/constraints/p_storage_ooc.xdc",
       "sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
@@ -12,7 +16,7 @@
       "part": "xc7a200tsbg484-1"
     },
     "toolchain_openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
-    "chipdb_sha256": null
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
   },
   "cell_id": "T16_OP_lutram_P64::seed13",
   "terminal_status": "qualified",
@@ -28,16 +32,15 @@
     "attempt_label": "matched_v2_v1",
     "emit_image": "t16",
     "closure": "matched_v2",
-    "candidate_label": "pre-acceptance shadow"
+    "candidate_label": "fix_candidate_shadow"
   },
   "wall_time_s": {
     "yosys": 15,
-    "nextpnr": 265,
-    "total": 280
+    "nextpnr": 240
   },
   "peak_rss_kib": {
-    "yosys": 200664,
-    "nextpnr": 2454396
+    "yosys": 200588,
+    "nextpnr": 2454548
   },
   "toolchain": {
     "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
@@ -52,6 +55,7 @@
   "timing_evidence": "nextpnr_timed",
   "routed_fmax_mhz": 134.28,
   "route_legal": true,
+  "slice_lutx": 8270,
   "primitive_census": {
     "slice_lutx": 8270,
     "slice_lutx_label": "measured_eda",
@@ -169,7 +173,7 @@
       },
       "bel_census": {
         "label": "measured_eda",
-        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/T16_OP_lutram_P64__seed13/shadow_T16_OP_lutram_P64_seed13/routed.json",
+        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/T16_OP_lutram_P64__seed13/fix_T16_OP_lutram_P64_seed13/routed.json",
         "physical_stage": "routed",
         "cells_with_bel": 16680,
         "occupied_lut_positions": 7507,
@@ -215,5 +219,15 @@
   },
   "physical_census": {},
   "occupied_sites_digest": null,
-  "bel_list_digest": null
+  "bel_list_digest": null,
+  "comparison_vs_a270789": {
+    "baseline_label": "pre-acceptance shadow",
+    "baseline_rtl": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "baseline_fmax_mhz": 134.28,
+    "candidate_fmax_mhz": 134.28,
+    "delta_fmax_mhz": 0.0,
+    "baseline_slice_lutx": 8270,
+    "candidate_slice_lutx": 8270,
+    "delta_slice_lutx": 0
+  }
 }
