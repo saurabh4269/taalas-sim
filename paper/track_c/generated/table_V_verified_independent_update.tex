@@ -5,12 +5,11 @@ Family & $P$ & Writes & $\Delta$non-INIT & Decode & Smoke \\
 \midrule
 \texttt{lutram} & 8 & 512 & 0 & 0/16384 & pass \\
 \texttt{lutram} & 64 & 512 & 0 & 0/16384 & pass \\
-\texttt{init\_p} & 8 & 512 & 0 & 0/16384 & pass$^\dagger$ \\
-\texttt{init\_p} & 64 & 512 & 0 & 0/16384 & pass$^\dagger$ \\
+\texttt{init\_p} & 8 & 512 & 0 & 0/16384 & fail$^\ddagger$ \\
+\texttt{init\_p} & 64 & 512 & 0 & 0/16384 & fail$^\ddagger$ \\
 \texttt{init\_s} & 8 & 512 & 0 & 0/16384 & pass \\
 \texttt{init\_s} & 64 & 512 & 0 & 0/16384 & pass \\
 \texttt{bram} & 8 & 136 & 0 & 0/16384 & pass \\
 \texttt{bram} & 64 & 144 & 0 & 0/16384 & pass \\
 \bottomrule
 \end{tabular}
-{\footnotesize B2Q, seed~7, bound\_wp02 @ \texttt{0a5d430}; decode \emph{measured\_eda}; smoke \emph{simulated} where shown. $^\dagger$Full patched-path cosim in Table~\ref{tab:patched-impl-sim}. \texttt{bram} $P{=}64$: dual RAMB36 RW72 (\textbf{288} coeff.\ sites). \texttt{logic\_inferred}: not a fixed-template INIT patch target.}

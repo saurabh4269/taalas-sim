@@ -1,0 +1,23 @@
+{
+  "wp02_sha": "bfaa8c9fd979547c6488d31fec908bd5f2688f19",
+  "image": "t16",
+  "p": 8,
+  "families": [
+    {
+      "family": "lutram",
+      "passed": true,
+      "errors": 0,
+      "accepted": 128,
+      "drained": 128,
+      "lost_rsp_pulse": false,
+      "trace": {
+        "wp02_sha": "bfaa8c9fd979547c6488d31fec908bd5f2688f19",
+        "hypothesis": "continuous_req_valid_without_rsp_valid_gate",
+        "lesson": "L-167",
+        "stdout_tail": "continuous_stress: errors=0 accepted=128 drained=128 lost_pulse=0\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/continuous_req_stress_tb.sv:214: Verilog $finish\n",
+        "counterexample": null
+      }
+    }
+  ],
+  "verdict": "refuted_on_stress"
+}

@@ -1,10 +1,9 @@
 % PR #199 incremental_benefit_measure.json; LUTRAM B2Q seed 7; measured wall-clock (3 reps)
 \begin{tabular}{@{}r r r r r r@{}}
 \toprule
-$P$ & Full rebuild (s) & Incremental (s) & Template (s) & Peak RSS (GiB) & Break-even \\
+$P$ & Full (s) & Incr.\ (s) & Tmpl.\ (s) & RSS & BE \\
 \midrule
-8 & 73.3 & 0.51 & 75.9 & 2.27 & 2 \\
-64 & 261.3 & 2.66 & 295.0 & 2.41 & 2 \\
+8 & 73.3 & 0.51 & 75.9 & 2.16 & 2 \\
+64 & 261.3 & 2.66 & 295.0 & 2.30 & 2 \\
 \bottomrule
 \end{tabular}
-{\footnotesize Mean of three repetitions, same cloud VM, openXC7 \texttt{68a64b2}, \texttt{xc7a200tsbg484}; full = synth+place+route+FASM; incremental = encode+patch+decode+verify (excl.\ neg.\ controls/sim); bitstream generation excluded for both; descriptive only---one family/seed/image, no extrapolation.}

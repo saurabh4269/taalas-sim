@@ -5,6 +5,8 @@
 Fig.~\ref{fig:matched-ooc} fixes the matched envelope: pluggable immutable coefficient
 realization $\rightarrow$ \texttt{weight\_unit\_p} (II{=}1 streaming read) $\rightarrow$
 \texttt{ternary\_mac\_p} at $10$\,ns OOC (\textbf{architectural} schematic).
+$P$ denotes the number of parallel ternary lanes processed per MAC cycle in
+\texttt{ternary\_mac\_p}.
 Five fit-eligible realizations---INIT-P, INIT-S, LOGIC, LUTRAM (\texttt{dist}), and
 BRAM---share one RTL contract; FREE is diagnostic-only.
 Historical \texttt{*\_clean\_v1} cohorts use row-major linear-layout packing
@@ -17,14 +19,14 @@ Historical \texttt{*\_clean\_v1} cohorts remain row-major linear-layout microben
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig1_matched_datapath.png}
+\includegraphics[width=\linewidth]{generated/figures/track_c_fig1_matched_datapath.png}
 \caption{Matched storage-plus-MAC OOC envelope (\texttt{weight\_unit\_p} + \texttt{ternary\_mac\_p}). \textbf{Architectural}, not measured.}
 \label{fig:matched-ooc}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_experimental_contract.png}
+\includegraphics[width=\linewidth]{generated/figures/track_c_experimental_contract.png}
 \caption{Pinned openXC7 flow and \texttt{taalas-experiment-v2} receipt attestation (\textbf{descriptive} schematic; tool pins \emph{measured\_eda} per manifest).}
 \label{fig:experimental-contract}
 \end{figure}
@@ -55,7 +57,8 @@ seeds $\{7,13,29\}$.
 calibration/holdout stamps on T2/T16/T32 historical receipts follow S0 partition policy
 (artifact manifest).
 Historical exact-path functional tests on T16 at $P{\in}\{8,32,64\}$ recorded \textbf{13} failures
-and \textbf{2} aborts in \textbf{15} cells (\emph{measured\_eda}; coverage only, not a MAC ranking).
+and \textbf{2} aborts in \textbf{15} cells (\emph{simulated} coverage inventory on tested RTL revision
+\texttt{0a5d430}; not a cross-family MAC equivalence certificate).
 \textbf{Attestation limits.} Receipt hashes authenticate recorded source lists; audit
 found configuration mismatches on early matched-v2 receipts---we score only cells with
 committed manifests and disclosed amendment rules (\S\ref{sec:evidence-audit}).

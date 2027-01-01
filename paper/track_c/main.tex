@@ -32,17 +32,19 @@ Mumbai, India}}
 Can ternary coefficients change on a fixed Artix-7 placement without rerouting?
 On matched openXC7 macros we separate packed-inventory invariance, routing invariance, and
 functional checks (\textbf{historical linear-layout} receipts; not cross-family MAC equivalence).
-Independent verify on holdout image \textbf{B2Q} shows all four coefficient-storage families
-(\texttt{lutram}, \texttt{init\_p}, \texttt{init\_s}, \texttt{bram}) pass non-circular FASM update at
-$P{\in}\{8,64\}$ (seed~7): unchanged non-INIT FASM ($\mathrm{symdiff}{=}0$), independent decode
-\textbf{0}/\textbf{16384} (\emph{measured\_eda}), and negative controls; \texttt{init\_s}/\texttt{bram}
-also pass Verilator smoke (\emph{simulated}, not \texttt{fasm2bels}).
-INIT families patch \textbf{512} lines; \texttt{bram} patches \textbf{136}/\textbf{144} lines
-($P{=}8$/64; dual RAMB36 RW72 at $P{=}64$).
-INIT-P requires per-LUT pin-permutation recovery (global INIT perm matches \textbf{7}/\textbf{512} sites).
+Independent verify on holdout image \textbf{B2Q} (seed~7) shows \texttt{lutram}, \texttt{init\_s}, and
+\texttt{bram} pass the scored update pipeline at $P{\in}\{8,64\}$ ($\mathrm{symdiff}{=}0$, decode
+\textbf{0}/\textbf{16384}, negatives; \emph{measured\_eda}; Verilator smoke \emph{simulated}).
+\texttt{init\_p} passes patch, decode, and negatives (\emph{measured\_eda}) but pipeline smoke fails
+(exit \textbf{77}; combined receipt \texttt{overall\_pass=false} pending \#192 regen).
+Separate decoded-content RTL cosimulation (\#198) passes for \texttt{lutram} and \texttt{init\_p}
+(\emph{simulated}, not gate-level).
+INIT-P requires per-LUT pin-permutation recovery (naïve global INIT perm matches \textbf{7}/\textbf{512}
+at $P{=}8$ and \textbf{3}/\textbf{512} at $P{=}64$, identity merge).
 \texttt{logic\_inferred} is the expected non-reusable case under coefficient change.
 Patched \texttt{lutram} and \texttt{init\_p} pass decoded-content RTL cosimulation at both widths
-(exhaustive MAC, stall calibration; \emph{simulated}---not gate-level; \texttt{fasm2bels} unavailable on cloud VM).
+(lane-0 arithmetic plus all tags/trits, stall calibration; \emph{simulated}---not gate-level;
+\texttt{fasm2bels} unavailable on cloud VM).
 Prospective inventory reuse on one T16/B2Q pair yields \textbf{eight} explicit-storage
 family$\times$width comparisons (four families at $P{\in}\{8,64\}$, three seeds each) with exact
 packed-triplet matches; \texttt{logic\_inferred} differs on \textbf{two} widths with uniform
@@ -124,20 +126,26 @@ Amendment chronology (five sealed edits, one in-place protocol change) and confi
 archived in the anonymized export; we report amended-primary rollups alongside effective
 family$\times$width comparisons so readers can separate confirmatory cells from seed replays.
 
-\begin{table}[t]
+\begin{table}[!t]
 \centering
 \caption{Prospective inventory rollup (200T primary; \emph{measured\_eda}). No binomial CIs over seeds.}
 \label{tab:prospective-inventory}
-{\footnotesize\input{generated/table_prospective_inventory.tex}}
+\resizebox{\columnwidth}{!}{%
+{\footnotesize\input{generated/table_prospective_inventory.tex}}%
+}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[!t]
 \centering
-\caption{B2Q vs.\ frozen T16 predictions at $P=8$ and $P=64$ (seeds 7/13/29; reported measured\_eda).
-200T primary cohort; 100T exploratory column in table footnote\textsuperscript{a}. Eight effective
-non-logic family$\times$width comparisons per device; H2 logic rows descriptive only.}
+\caption{B2Q vs.\ frozen T16 predictions at $P=8$ and $P=64$ (seeds 7/13/29; \emph{measured\_eda}).
+200T primary; 100T exploratory\textsuperscript{a}. Eight effective non-logic family$\times$width
+comparisons per device.}
 \label{tab:b2q-geometry-reuse}
-{\footnotesize\input{generated/table_b2q_geometry_reuse.tex}}
+\resizebox{\columnwidth}{!}{%
+{\footnotesize\input{generated/table_b2q_geometry_reuse.tex}}%
+}
+\par\vspace{0.6ex}
+{\footnotesize\textsuperscript{a}Exploratory 100T device; criteria match 200T (artifact JSON).}
 \end{table}
 
 \input{sections/pc_prospective_formal.tex}
@@ -145,17 +153,6 @@ non-logic family$\times$width comparisons per device; H2 logic rows descriptive 
 \input{sections/pc_page5_reuse_boundary.tex}
 
 \input{sections/ext2_weight_swap_placeholder.tex}
-
-\subsection{Ridge blind comparator (non-headline)}
-Grouped ridge v2\_selected ($\lambda{=}1.0$, six structural features) forecasts routed inventories on
-holdout partitions; errors are \emph{projected} against \emph{measured\_eda} receipts.
-
-\begin{table}[t]
-\centering
-\caption{T2 width holdout MAE (\emph{projected} vs.\ \emph{measured\_eda}; $n{=}30$).}
-\label{tab:blind}
-{\footnotesize\input{generated/table_blind_holdout_errors.tex}}
-\end{table}
 
 \section{Prototype cost and historical cohort notes}
 \label{sec:cohort-notes}
@@ -169,42 +166,11 @@ legal-beat handling versus acceptance---not an alternate coefficient packing sto
 On \textbf{30} bound T16 core cells (five families $\times$ $P{\in}\{8,64\}$ $\times$ seeds
 $\{7,13,29\}$), prototype minus acceptance reports pooled $\Delta\mathrm{SLICE\_LUTX}{=}+22.5$
 (\emph{measured\_eda} post-route BELs), $\Delta\mathrm{SLICE\_FFX}{=}+2$, and mean
-$\Delta f_{\max}{=}-17.9$\,MHz (\emph{measured\_eda}, \texttt{nextpnr\_timed}) --- a documented
+$\Delta f_{\max}{=}-17.85$\,MHz (\emph{measured\_eda}, \texttt{nextpnr\_timed}) --- a documented
 limitation, not the production baseline.
-
-\textbf{Historical sweep (non-headline).} Descriptive $\mathrm{DF}_{\max}$ uses RAMB36-equiv./\textbf{365} DS180 capacity.
-Fig.~\ref{fig:track-c-crossover} summarizes T2 seed~7 census; a blind nine-scenario tournament uses
-\textbf{12} workload groups (\textbf{9} PRIMARY fit-disjoint calibration-holdout pairs plus
-\textbf{3} retrospective groups with overlapping T16 calibration at $P{\in}\{8,32,64\}$) and shows
-\texttt{always\_bram} ties a calibrated ridge mapper at 100\,MHz / 0\% modeled BRAM preconsume
-(\emph{measured\_eda}).
-Ridge blind MAE \textbf{324.9} routed \texttt{SLICE\_LUTX} / \textbf{13.53}\,MHz $f_{\max}$
-(\emph{projected} on \emph{measured\_eda} observations, $n{=}30$ T2 width holdout) and calibration
-pool \textbf{64} rows (\textbf{57}-row balanced-seed sensitivity in artifact) are non-headline.
-T32 sealed cohort: \textbf{90} attempted implementations, \textbf{75} routed,
-\textbf{74} \texttt{timing\_met}, \textbf{59} scored blind MAE rows (\textbf{15} LOGIC pruned,
-\textbf{15} FREE excluded; \emph{measured\_eda} stage accounting).
-Pooled \textbf{1305} LUTX / \textbf{28.8}\,MHz MAE on those \textbf{59} scored rows uses the
-ce734aa freeze (\emph{projected} vs.\ \emph{measured\_eda} observations).
-
-\subsection{Seed variance on PILOT7}
-$P\in\{8,16,32\}$ replications at seeds $\{7,13,29\}$ show identical packed resource columns but
-nextpnr-timed $f_{\max}$ swings (Fig.~\ref{fig:seed-var}; \emph{measured\_eda}), reinforcing that
-inventory-based reuse claims must be separated from timing claims.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\linewidth]{generated/figures/track_c_seed_fmax_variance.png}
-\caption{PILOT7 \emph{measured\_eda}: \texttt{nextpnr\_timed} $f_{\max}$ variance (seeds 7/13/29; packed LUT columns identical).}
-\label{fig:seed-var}
-\end{figure}
-
-\begin{table}[t]
-\centering
-\caption{100\,MHz / 0\% BRAM tournament snapshot (\emph{measured\_eda} holdout; \emph{projected} mapper).}
-\label{tab:tournament-summary}
-{\footnotesize\input{generated/table_tournament_summary.tex}}
-\end{table}
+Historical T2/T32 mapper sweeps and tournament tables are indexed in the anonymized export (non-headline).
+Grouped-ridge calibration pools use \textbf{64} production rows and \textbf{57} balanced-seed sensitivity rows (artifact).
+Descriptive $\mathrm{DF}_{\max}$ census uses RAMB36-equiv./\textbf{365} capacity (7-series docs~\cite{amd7series_docs}).
 
 \input{sections/reproducibility.tex}
 
@@ -214,14 +180,13 @@ inventory-based reuse claims must be separated from timing claims.
 
 \input{sections/pc_discussion.tex}
 
-\input{sections/pc_pending_reserved.tex}
-
 \section{Conclusion}
 % evidence-label: projected
 Coefficient swaps on Artix-7 ternary macros decompose into inventory, routing, and functional claims.
 Prospective B2Q shows explicit-storage packed inventories can repeat across one image pair while
-\texttt{logic\_inferred} tracks coefficient content; independent verify closes all four INIT/BRAM storage families on B2Q at $P{\in}\{8,64\}$ with
-coefficient-only frame deltas; decoded-content cosimulation passes for \texttt{lutram}/\texttt{init\_p} (\emph{simulated});
+\texttt{logic\_inferred} tracks coefficient content; independent verify closes LUTRAM, INIT-S, and BRAM FASM updates on B2Q at $P{\in}\{8,64\}$; INIT-P closes
+decode/patch/negatives (\emph{measured\_eda}) with functional evidence from decoded-content cosimulation
+(\emph{simulated}); coefficient-only frame deltas where scored;
 gate-level \texttt{fasm2bels} fabric sim remains open; \texttt{logic\_inferred}
 remains outside the fixed-template patch model.
 Anonymized exports bundle scored receipts, amendment chronology, and deferred tables.
@@ -232,7 +197,6 @@ Anonymized exports bundle scored receipts, amendment chronology, and deferred ta
 Omitted for double-blind review except FCCM-required AI-use disclosure: generative AI tools
 assisted RTL glue, evaluation scripts, and manuscript drafting; authors checked headline quantitative
 claims against archived receipts or simulations where those receipts exist.
-\textcolor{red!70!black}{\textbf{[Owner sign-off pending on final FCCM 2027 AI disclosure wording.]}}
 \else
 The author used AI coding assistants for RTL glue, evaluation scripts, and manuscript drafting,
 with headline claims checked against receipts and simulations.

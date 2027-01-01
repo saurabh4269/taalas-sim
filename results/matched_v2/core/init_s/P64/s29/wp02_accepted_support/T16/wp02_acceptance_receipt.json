@@ -1,0 +1,26 @@
+{
+  "closure": {
+    "label": "matched_v2_accepted",
+    "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "generator_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "runner_commit": "fda3e11",
+    "wp04_manifest_commit": "a31a6d4",
+    "device": "xc7a200tsbg484-1",
+    "constraint": "OOC 10 ns",
+    "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "ooc_wrapper": {
+      "ooc_tag_w": 16,
+      "ooc_emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+      "ooc_generated_top_sha256": "0f86bbe9d13685454d2d826aadf8aa358a4430c016649cd389fbeed4280a5cfc",
+      "expected_emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca"
+    },
+    "generated_synthesis_sources_sha256": {
+      "top_init_s_P64.sv": "8cc1390dbde15fe6ac161ebbb3bb2846008368e2bae727b71da3c7074bb35f8c",
+      "weight_init_s_P64.sv": "40e398f5b2f5ef0d7163bcd911816df6e66c8aba73fbeb3a754d9e67f2d0b622",
+      "top_init_s_P64_dynready.sv": "d262a72e96e4e9544d6dbeb7065d95f996e8d6e5509bd64c4b474712dd8232b0"
+    }
+  },
+  "status": "qualified"
+}

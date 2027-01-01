@@ -1,0 +1,26 @@
+{
+  "receipt_label": "single_slot_shadow",
+  "wp02_candidate_sha": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+  "wp02_candidate_branch": "codex/wp02-single-slot",
+  "supersedes_wp02_sha": "1266d14bad106f6367b400dde8422bce7d3ae787",
+  "rtl_commit": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+  "matched_weight_unit_sv_source": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+  "generator_commit": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+  "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+  "exec_worktree_sha": "446831f06ba0c6acd8bbc48886b9a14a4c884328",
+  "constraints": {
+    "period_ns": 10,
+    "label": "OOC_100MHz",
+    "part": "xc7a200tsbg484-1"
+  },
+  "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+  "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+  "matrix_base_commit": "e0d34505ea9853bd16bb12bd456c32ce278e00d8",
+  "ooc_wrapper": {
+    "ooc_emit_ooc_py_sha256": "2279071eaec1626540871e7c81678d1f003981ca370360d61216718a929581db",
+    "ooc_tag_width_bits": 16,
+    "rtl_tag_w_default": 16,
+    "a270789_shadow_wrapper_emit_ooc_sha256": "9ab3aec6d40d3a84472f04526321cdb6af1fe9817c8621ddc27640bd7a7c0bac",
+    "a270789_shadow_note": "Archived pre-acceptance shadow used [7:0] req_tag/rsp_tag in emit_ooc while matched_weight_unit.sv TAG_W=16; this run uses [15:0] and req_tag[14:0] shift."
+  }
+}

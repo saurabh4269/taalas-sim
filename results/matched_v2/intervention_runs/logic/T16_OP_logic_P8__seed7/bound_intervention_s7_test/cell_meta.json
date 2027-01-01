@@ -1,0 +1,14 @@
+{
+  "package": "WP09_intervention",
+  "image": "T16",
+  "intervention": "histogram_preserving_lane_sort_within_64_word_blocks",
+  "variant": "rearranged_synthetic",
+  "p": 8,
+  "family": "logic",
+  "n_trits": 16384,
+  "layout": "S0_OP",
+  "op_stream_digest": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+  "word_digest": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+  "source_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7_test/worktree/.matched_v2_gen/bound_intervention_s7_test"
+}

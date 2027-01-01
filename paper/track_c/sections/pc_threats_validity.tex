@@ -9,10 +9,9 @@ vendor Vivado STA is not a headline comparator in this draft.
 \item \textbf{One image pair in v1.} Prospective H1/H2 effective comparisons use only T16/B2Q at
 $P{\in}\{8,64\}$; holdout generalization to other character images is \emph{unverified}.
 \item \textbf{Seed-to-seed $f_{\max}$ spread (8d).} Identical packed inventories and netlist digests can
-still move \emph{measured\_eda} \texttt{nextpnr\_timed} timing: bound T16 \texttt{logic\_inferred}
-$P{=}8$ reports \textbf{142.78}\,MHz at implementation seed~7 versus \textbf{$\sim$172.56}\,MHz when
-place-and-route is mistakenly rerun at seed~11 on the same digest---not a routing change.
-PILOT7 replication (Fig.~\ref{fig:seed-var}) shows the same LUT columns with seed-driven $f_{\max}$ swings.
+still move \emph{measured\_eda} \texttt{nextpnr\_timed} estimates: bound T16 \texttt{logic\_inferred}
+$P{=}8$ reports \textbf{142.78}\,MHz at seed~7 versus \textbf{$\sim$172.56}\,MHz when place-and-route
+is rerun at seed~11 on the same digest (clock net \texttt{\$iopadmap\$clk}; post-route tool estimate).
 Inventory reuse claims stay separate from timing closure.
 \item \textbf{WP02 prototype drift.} Acceptance RTL remains \texttt{0a5d430} (\texttt{S0\_OP} emit); the
 evaluated prototype changes \texttt{matched\_weight\_unit} error/stalling behavior, not packing mode

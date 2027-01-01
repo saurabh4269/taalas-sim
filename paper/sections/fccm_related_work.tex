@@ -26,13 +26,6 @@ without a storage-family allocation study across LUT, LUTRAM, and
 BRAM~\cite{tridgell2019}.
 Table-Lookup MAC embeds quantised products in soft-logic tables and reports
 routing-limited scaling on small CNNs~\cite{tlmac}.
-Recent LLM-oriented FPGA work (LUT-LLM, LEAF, LL-ViT, BitLogic, DWN) shifts
-layers toward memory-based or LUT-native compute while weights remain
-programmable or retrained~\cite{lutllm,leaf,llvit,bitlogic,dwn}.
-GateGPT, ZyboGPT, and Baked-Weights are open repositories that map small
-transformers to Xilinx fabric; they do not publish a preregistered resource
-predictor for heterogeneous immutable
-storage~\cite{gategpt,zybogpt,bakedweights}.
 Sekertzis and Dimitrakopoulos partition synaptic weight \emph{bits} between BRAM
 and LUTs for SNNs using a heuristic mapper---directly adjacent to our question,
 but on spiking models, without ternary LLM projection geometry or blind
@@ -55,10 +48,16 @@ Prior art establishes (i)~ternary LLM quantization, (ii)~LUT-as-neuron and
 table-lookup MAC arithmetic, (iii)~ROM-resident or hardwired weights at ASIC
 scale, and (iv)~memory-fed FPGA LLM accelerators.
 \input{../track_c/sections/related_work_additions}
+Our novelty is not throughput ranking: we document \emph{where} coefficient-only
+mapping fails on matched slices, a non-circular INIT-P pin-permutation recovery
+path, and a validation boundary between packed inventory, FASM/init patching, and
+decoded-content functional checks.
 
-\begin{table}[t]
+\begin{table}[!t]
 \centering
-\caption{Table~I: Ternary storage families and coefficient content sensitivity (\emph{descriptive}).}
+\caption{Ternary storage families and coefficient content sensitivity (\emph{descriptive}).}
 \label{tab:family-taxonomy}
-{\small\input{../track_c/generated/table_I_storage_families.tex}}
+\resizebox{\columnwidth}{!}{%
+\input{../track_c/generated/table_I_storage_families.tex}%
+}
 \end{table}

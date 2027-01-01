@@ -1,0 +1,29 @@
+{
+  "wp02_sha": "ef77d4dd2c8ec529bcc8cc4b2c429725b5c4c22b",
+  "image": "t16",
+  "p": 8,
+  "families": [
+    {
+      "family": "logic",
+      "passed": false,
+      "errors": 304,
+      "accepted": 128,
+      "drained": 128,
+      "lost_rsp_pulse": false,
+      "trace": {
+        "wp02_sha": "ef77d4dd2c8ec529bcc8cc4b2c429725b5c4c22b",
+        "hypothesis": "continuous_req_valid_without_rsp_valid_gate",
+        "lesson": "L-167",
+        "stdout_tail": "CEX payload_op tag=57348 expect_tag=57348 rsp_trits=0202 expect_trits=4001\ncontinuous_stress: errors=304 accepted=128 drained=128 lost_pulse=0\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/continuous_req_stress_tb.sv:201: Verilog $finish\n",
+        "counterexample": {
+          "errors": 304,
+          "accepted": 128,
+          "drained": 128,
+          "lost_rsp_pulse": false,
+          "note": "rsp_valid deasserted while rsp_ready=0 before handshake \u2014 completed response dropped"
+        }
+      }
+    }
+  ],
+  "verdict": "fail_defect_confirmed"
+}

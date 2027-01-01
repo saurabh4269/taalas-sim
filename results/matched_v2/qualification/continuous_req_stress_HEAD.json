@@ -1,0 +1,19 @@
+{
+  "wp02_sha": "HEAD",
+  "image": "t16",
+  "p": 8,
+  "families": [
+    {
+      "family": "lutram",
+      "passed": false,
+      "errors": -1,
+      "accepted": 0,
+      "drained": 0,
+      "lost_rsp_pulse": false,
+      "trace": {
+        "build": "ude \"word_hex.svh\"\n      |          ^~~~~~~~~~~~~~\n        ... Looked in:\n             word_hex.svh\n             word_hex.svh.v\n             word_hex.svh.sv\n             /agent/repos/taalas-sim/runs/matched_v2/qualification_continuous_stress/t16_P8_lutram/word_hex.svh\n             /agent/repos/taalas-sim/runs/matched_v2/qualification_continuous_stress/t16_P8_lutram/word_hex.svh.v\n             /agent/repos/taalas-sim/runs/matched_v2/qualification_continuous_stress/t16_P8_lutram/word_hex.svh.sv\n%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv:55:10: Cannot find include file: word_hex.svh\n   55 | `include \"word_hex.svh\"\n      |          ^~~~~~~~~~~~~~\n%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv:25:23: Define or directive not defined: '`MATCHED_V2_WORD_HEX'\n                                                                                   : ... Suggested alternative: '`MATCHED_V2_USE_WORD_HEX'\n   25 |     initial $readmemh(`MATCHED_V2_WORD_HEX, mem);\n      |                       ^~~~~~~~~~~~~~~~~~~~\n%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv:25:43: syntax error, unexpected ',', expecting TYPE-IDENTIFIER\n   25 |     initial $readmemh(`MATCHED_V2_WORD_HEX, mem);\n      |                                           ^\n%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv:56:23: Define or directive not defined: '`MATCHED_V2_WORD_HEX'\n                                                                                   : ... Suggested alternative: '`MATCHED_V2_USE_WORD_HEX'\n   56 |     initial $readmemh(`MATCHED_V2_WORD_HEX, mem);\n      |                       ^~~~~~~~~~~~~~~~~~~~\n%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv:56:43: syntax error, unexpected ',', expecting TYPE-IDENTIFIER\n   56 |     initial $readmemh(`MATCHED_V2_WORD_HEX, mem);\n      |                                           ^\n%Error: Exiting due to 7 error(s)\n"
+      }
+    }
+  ],
+  "verdict": "fail_defect_confirmed"
+}

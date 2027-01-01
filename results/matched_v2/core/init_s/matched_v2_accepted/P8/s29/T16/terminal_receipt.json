@@ -1,0 +1,58 @@
+{
+  "label": "matched_v2_accepted",
+  "status": "qualified",
+  "classification": null,
+  "cell_id": "T16_OP_init_s_P8::seed29",
+  "attempt_count": 1,
+  "implementation_closure": {
+    "label": "matched_v2_accepted",
+    "campaign": "matched_v2_accepted",
+    "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "runner_commit": "fda3e11",
+    "wp04_manifest_commit": "a31a6d4",
+    "device": "xc7a200tsbg484-1",
+    "constraint": "OOC 10 ns",
+    "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "ooc_wrapper": {
+      "ooc_tag_w": 16,
+      "ooc_emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+      "ooc_generated_top_sha256": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826"
+    },
+    "generated_synthesis_sources_sha256": {
+      "fpga/matched_v2/generator/emit_ooc.py": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+      "fpga/matched_v2/generator/emit_cell.py": "5c88c5f74c7b9823a911c8bd1d799b2e98ae81533504a2b9371b2115a0b988c4",
+      "fpga/matched_v2/generator/images.py": "29bee9e173f0bcc607435330d383d1d410f787d38acb9cd41c135c4c2559a0fa",
+      "fpga/matched_v2/generator/op_layout.py": "ab0e3ef06420937a3b1211da3ccd91eaad23720937d2f5352ae5b2a8cdb4d34d",
+      "fpga/matched_v2/generator/write_synth_ys.py": "bfdde9e4be98fcbf77676624aae58460f94b73b7c3a5ab4483d40eaf92f90e3d",
+      "fpga/matched_v2/rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d"
+    }
+  },
+  "wall_s": {
+    "yosys": 5,
+    "nextpnr": 39,
+    "total": 44
+  },
+  "peak_rss_kib": 2248108,
+  "nextpnr_timed_fmax_mhz": 185.98,
+  "legal_route": true,
+  "measured_eda": {
+    "cells_by_type": {
+      "INV": 363,
+      "LUT2": 10,
+      "LUT3": 4,
+      "LUT4": 277,
+      "LUT5": 52,
+      "LUT6": 720,
+      "FDRE": 1235,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "lut_cells_yosys": 1063,
+    "ff": 1235,
+    "weight_init_leaves": 512
+  }
+}

@@ -25,4 +25,6 @@ tools/track_c_anon_pdf_checks.py
 tools/prune_export_results.sh
 tools/compute_fit_anchor_pool_hash.py
 eval/lint_paper_numbers.py
+eval/lint_track_c_anon_pages.py
 eval/lint_track_c_manifest.py
+results/matched_v2/reuse/committed/

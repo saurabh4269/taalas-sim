@@ -1,0 +1,28 @@
+{
+  "compared_at_utc": "2027-01-01T04:35:00Z",
+  "control_receipt": "results/matched_v2/core/logic/P8/s7/T16/p_storage_P8_logic_inferred_s7.json",
+  "wp09_bound_attempt": "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7",
+  "loaded_hex_sha256_from_resolved_sources": {
+    "weight_words_P8.hex": {
+      "wp09_intervention": "565d5a46573f1af873b585b8c8bf424a0a5c8b50b05bac5af9e30f7b7b7b0c83",
+      "t16_p8_s7_control": "3ef1c1a524d89b91d1a841c18cd4f979288327534bb20057843b22671912cacb",
+      "equal": false
+    },
+    "weight_words_P8_logic_bank0.hex": {
+      "wp09_intervention": "c65591551901c562b187b2fc21ab629fff1e7e74b54da375f6a3fbf4ae89028c",
+      "t16_p8_s7_control": "7d421b37928fe32444f0a6fe7f33c37f44d576b5055f23f2b8a7ff1f082b3608",
+      "equal": false
+    },
+    "weight_words_P8_logic_bank1.hex": {
+      "wp09_intervention": "230c2425d1fd5a82be9d36e2209b17a49b0d8b7ab765dd893d45f005e97b4771",
+      "t16_p8_s7_control": "3ffd3519b55558e8ea21a7a02877067cb0641d3ee6dad880024f2b3035bdd4f1",
+      "equal": false
+    }
+  },
+  "op_stream_digest": {
+    "wp09_cell_meta": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+    "control_t16_p8_rom": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
+    "equal": false
+  },
+  "on_disk_verified": true
+}
