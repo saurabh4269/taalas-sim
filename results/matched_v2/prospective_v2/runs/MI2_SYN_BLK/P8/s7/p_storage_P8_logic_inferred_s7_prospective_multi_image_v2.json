@@ -8,14 +8,14 @@
   "image_id": "MI2_SYN_BLK",
   "image_sha256": null,
   "logical_trits_sha256": null,
-  "attempt_id": "p_sweep_ooc_P8_logic_inferred::seed7::7dd3671fb2da",
+  "attempt_id": "p_sweep_ooc_P8_logic_inferred::seed7::d3079ee0bee8",
   "parent_attempt_id": null,
   "partition": "development",
   "source_partition": null,
   "fit_eligible": true,
   "fit_rejection_reason": null,
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T16:33:27Z",
+  "created_at_utc": "2027-01-01T17:07:44Z",
   "seed": {
     "implementation": 7
   },
@@ -117,7 +117,6 @@
     },
     "git_dirty": false,
     "git_dirty_paths": [
-      "fpga/matched_v2/generator/loaded_memory.py",
       "logs/",
       "results/matched_v2/prospective_v2/memory_archives/",
       "results/matched_v2/prospective_v2/runs/",
@@ -315,7 +314,7 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "c6f4474084c145ea2f368aa38c17ddb8e2d82291"
+    "git_head": "0deabf83485901db1c2e116b926ff67058cf87c1"
   },
   "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "clock": {
@@ -343,15 +342,15 @@
       "valid": true,
       "exit_code": 0,
       "wall_s": 5,
-      "peak_rss_kib": 142712
+      "peak_rss_kib": 142640
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 42,
-      "peak_rss_kib": 2248876
+      "wall_s": 39,
+      "peak_rss_kib": 2249100
     },
     "timing": {
       "status": "pass",
@@ -363,11 +362,11 @@
   "timing": {
     "synthesis": {
       "wall_s": 5,
-      "peak_rss_kib": 142712
+      "peak_rss_kib": 142640
     },
     "nextpnr": {
-      "wall_s": 42,
-      "peak_rss_kib": 2248876
+      "wall_s": 39,
+      "peak_rss_kib": 2249100
     }
   },
   "resources": {
@@ -825,7 +824,7 @@
   "toolchain_verification": {
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
-    "nextpnr_log_sha256": "aa46431981d22d3bd2e8cc2e31642f50cb1d1e010e03a9b73f003a7981c04b68",
+    "nextpnr_log_sha256": "963573ee104322e65fe7d53e845b3117fff6a1f647e1b775c03705992bcda033",
     "attempt_dir": "results/matched_v2/prospective_v2/runs/_attempts/MI2_SYN_BLK_OP_logic_P8__seed7/prospective_multi_image_v2_MI2_SYN_BLK_P8_logic_s7",
     "nextpnr_log_commit": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log"
   },
