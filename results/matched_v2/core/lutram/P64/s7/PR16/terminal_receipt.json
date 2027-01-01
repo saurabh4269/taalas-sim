@@ -1,0 +1,236 @@
+{
+  "shadow_label": "single_slot_shadow",
+  "implementation_closure": {
+    "label": "single_slot_shadow",
+    "rtl_commit": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+    "generator_commit": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+    "runner_commit": "fda3e1137eb86a0b6cc8ac6129f098693903f9b9a9",
+    "wp02_branch": "codex/wp02-single-slot",
+    "ooc_wrapper": {
+      "tag_w_rtl": 16,
+      "emit_ooc_py_sha256": "9ab3aec6d40d3a84472f04526321cdb6af1fe9817c8621ddc27640bd7a7c0bac",
+      "matched_weight_storage_sv_sha256": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+      "matched_weight_unit_sv_sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+      "write_synth_ys_sha256": "4cf18dddd74434a76338778044f97016ac3bbacc6d09fccf139afae23e5b8791",
+      "note": "Generator+OOC top from GEN_ROOT @ rtl_commit (TAG_W=16). Runner stages weight_words.hex into worktree root for 5ac4cf6 readmemh; write_synth_ys uses absolute netlist.json path (wp03-compatible patch on GEN worktree).",
+      "prior_shadow_caveat": "LUTRAM receipts at a270789/1266d14 on branches #155/#164 used wp03 fda3e11 emit_ooc with 8-bit req_tag/rsp_tag vs TAG_W=16 RTL \u2014 not bit-exact OOC closure."
+    },
+    "constraints": {
+      "path": "fpga/constraints/p_storage_ooc.xdc",
+      "sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
+      "period_ns": 10.0,
+      "part": "xc7a200tsbg484-1"
+    },
+    "toolchain_openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+  },
+  "cell_id": "PR16_OP_lutram_P64::seed7",
+  "terminal_status": "qualified",
+  "terminal_classification": null,
+  "scientific_inputs": {
+    "series": "matched_v2_core",
+    "cell_id": "PR16_OP_lutram_P64::seed7",
+    "image_id": "PR16",
+    "storage_family": "lutram",
+    "read_parallelism_p": 64,
+    "implementation_seed": 7,
+    "legacy_style": "dist",
+    "attempt_label": "matched_v2_v1",
+    "emit_image": "pr16",
+    "closure": "matched_v2",
+    "candidate_label": "single_slot_shadow"
+  },
+  "wall_time_s": {
+    "yosys": 13,
+    "nextpnr": 169
+  },
+  "peak_rss_kib": {
+    "yosys": 190080,
+    "nextpnr": 2412356
+  },
+  "routed_fmax_mhz": 134.97,
+  "route_legal": true,
+  "slice_lutx": 5944,
+  "primitive_census": {
+    "slice_lutx": 5944,
+    "slice_lutx_label": "measured_eda",
+    "lut6_2": null,
+    "weight_init_leaves": 0,
+    "expected_weight_init_leaves": null,
+    "lut6_total_yosys": 226,
+    "lut6_2_total_yosys": 0,
+    "datapath_gate_ok": true,
+    "lut_cells_yosys": 2646,
+    "lut_cells_yosys_label": "measured_eda",
+    "ff": 8051,
+    "ff_label": "measured_eda",
+    "ramb36_equiv": null,
+    "ramb36_equiv_label": "measured_eda",
+    "carry4": 8,
+    "preroute_fmax_mhz": 148.57,
+    "preroute_fmax_mhz_label": "preroute_estimate",
+    "routed_fmax_mhz": 134.97,
+    "routed_fmax_mhz_label": "nextpnr_timed",
+    "wire_overuse": 0,
+    "wire_overuse_label": "measured_eda",
+    "architecture_failures": 0,
+    "cells_by_type": {
+      "INV": 2729,
+      "LUT2": 53,
+      "LUT3": 32,
+      "LUT4": 2198,
+      "LUT5": 137,
+      "LUT6": 226,
+      "FDRE": 8051,
+      "RAM256X1S": 128,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "cells_parse": "text-0.62",
+    "distributed_ram_cells": null,
+    "distributed_ram_cells_label": "not_applicable",
+    "srl_cells": null,
+    "srl_cells_label": "not_applicable",
+    "yosys_synth_cells": {
+      "cells_by_type": {
+        "INV": 2729,
+        "LUT2": 53,
+        "LUT3": 32,
+        "LUT4": 2198,
+        "LUT5": 137,
+        "LUT6": 226,
+        "FDRE": 8051,
+        "RAM256X1S": 128,
+        "CARRY4": 8,
+        "BUFG": 1,
+        "IBUF": 3,
+        "OBUF": 8
+      },
+      "cells_by_type_label": "measured_eda",
+      "cells_parse": "text-0.62",
+      "lut_cells": 2646,
+      "ff": 8051,
+      "ramb36e1": null,
+      "ramb18e1": null,
+      "dsp48e1": null,
+      "carry4": 8,
+      "muxf7": null,
+      "muxf8": null,
+      "note": "Pre-route Yosys synthesis cell inventory; not a placed BEL census."
+    },
+    "routed_physical_bels": {
+      "label": "measured_eda",
+      "physical_stage": "routed",
+      "slice_lutx": 5944,
+      "slice_lutx_label": "measured_eda",
+      "slice_ffx": 8051,
+      "slice_ffx_label": "measured_eda",
+      "carry4": 8,
+      "muxf7": null,
+      "muxf8": null,
+      "ramb18e1": 0,
+      "ramb36e1": 0,
+      "dsp48e1": 0,
+      "ramd": null,
+      "occupied_lut_positions": 5289,
+      "occupied_slices": 4297,
+      "cells_with_bel": 14412,
+      "wire_overuse": 0,
+      "wire_overuse_label": "measured_eda",
+      "utilisation_log": {
+        "SLICE_LUTX": {
+          "used": 5944,
+          "avail": 134600
+        },
+        "SLICE_FFX": {
+          "used": 8051,
+          "avail": 269200
+        },
+        "CARRY4": {
+          "used": 8,
+          "avail": 33650
+        },
+        "DSP48E1": {
+          "used": 0,
+          "avail": 740
+        },
+        "RAMB18E1": {
+          "used": 0,
+          "avail": 730
+        },
+        "RAMB36E1": {
+          "used": 0,
+          "avail": 365
+        }
+      },
+      "bel_census": {
+        "label": "measured_eda",
+        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/single_slot_shadow_work/runs/PR16_OP_lutram_P64__seed7/single_PR16_OP_lutram_P64_seed7/routed.json",
+        "physical_stage": "routed",
+        "cells_with_bel": 14412,
+        "occupied_lut_positions": 5289,
+        "occupied_slices": 4297,
+        "slice_ffx_bel": 3363,
+        "carry4_bel": 8,
+        "muxf7_bel": null,
+        "muxf8_bel": null,
+        "ramd_bel": null,
+        "ramb18e1_sites": null,
+        "ramb36e1_sites": null,
+        "dsp48e1_sites": null,
+        "overutilized": null,
+        "routed_cell_types": {
+          "SELMUX2_1": 384,
+          "SLICE_LUTX": 5944,
+          "CARRY4": 8,
+          "PAD": 11,
+          "SLICE_FFX": 8051,
+          "PSEUDO_VCC": 1,
+          "PSEUDO_GND": 1,
+          "IOB33_INBUF_EN": 3,
+          "IOB33_OUTBUF": 8,
+          "BUFGCTRL": 1
+        },
+        "note": "BEL census from NEXTPNR_BEL on routed --write JSON. occupied_lut_positions counts distinct SLICE/A-D halves (A5/A6 share one half). SLICE_LUTX in the log counts packed logical cells and may exceed occupied_lut_positions."
+      },
+      "note": "BEL census from NEXTPNR_BEL on routed --write JSON. occupied_lut_positions counts distinct SLICE/A-D halves (A5/A6 share one half). SLICE_LUTX in the log counts packed logical cells and may exceed occupied_lut_positions."
+    },
+    "critical_path_breakdown": {
+      "label": "measured_eda",
+      "clock_id": "$iopadmap$clk",
+      "logic_delay_ns": 1.17,
+      "routing_delay_ns": 6.23,
+      "total_delay_ns": 7.4,
+      "routing_share_pct": 84.19,
+      "hop_count": 5,
+      "startpoint": "u_unit.$auto$ff.cc:337:slice$40550.Q",
+      "endpoint": "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.$auto$ff.cc:337:slice$34463.D",
+      "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
+      "cp_owner": "routing-heavy"
+    }
+  },
+  "physical_census": {},
+  "comparison_vs_a270789": {
+    "baseline_label": "pre-acceptance shadow",
+    "baseline_rtl": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "baseline_fmax_mhz": 143.49,
+    "candidate_fmax_mhz": 134.97,
+    "delta_fmax_mhz": -8.52000000000001,
+    "baseline_slice_lutx": 8270,
+    "candidate_slice_lutx": 5944,
+    "delta_slice_lutx": -2326
+  },
+  "comparison_vs_1266d14": {
+    "baseline_label": "fix_candidate_shadow",
+    "baseline_rtl": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "baseline_fmax_mhz": 143.49,
+    "candidate_fmax_mhz": 134.97,
+    "delta_fmax_mhz": -8.52000000000001,
+    "baseline_slice_lutx": 8270,
+    "candidate_slice_lutx": 5944,
+    "delta_slice_lutx": -2326
+  }
+}

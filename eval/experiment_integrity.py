@@ -319,15 +319,25 @@ def apply_integrity_fields(
     cfg_id = str(doc.get("configuration_id") or f"p_sweep_ooc_P{p}_{style}")
     run_path = out_dir or (Path(doc["_run_dir"]) if doc.get("_run_dir") else None)
     syn_manifest: dict[str, Any] | None = None
+    yosys_sources: list[dict[str, Any]] | None = None
     if run_path is not None:
         from fpga.p_storage.synthesis_manifest import (  # noqa: WPS433
             assert_sources_match_manifest,
             load_manifest,
         )
 
-        syn_manifest = load_manifest(run_path / "synthesis_manifest.json")
-        if syn_manifest:
+        for name in ("synthesis_manifest.json", "wp02_synthesis_manifest.json"):
+            syn_manifest = load_manifest(run_path / name)
+            if syn_manifest:
+                break
+        if syn_manifest and syn_manifest.get("kind") == "yosys_synthesis_manifest":
             assert_sources_match_manifest(syn_manifest, root=root)
+            yosys_sources = syn_manifest.get("sources")
+        synth_ys = run_path / "synth.ys"
+        if not yosys_sources and synth_ys.is_file():
+            from fpga.p_storage.synthesis_manifest import parse_verilog_paths_from_synth_ys  # noqa: WPS433
+
+            yosys_sources = parse_verilog_paths_from_synth_ys(synth_ys, root=root)
     payload = configuration_payload(
         style=style,
         p=p,
@@ -338,7 +348,7 @@ def apply_integrity_fields(
         experiment_id=str(doc.get("experiment_id") or "E01"),
         configuration_id=cfg_id,
         root=root,
-        yosys_sources=syn_manifest.get("sources") if syn_manifest else None,
+        yosys_sources=yosys_sources,
     )
     digest = configuration_digest(payload)
     doc["configuration_sha256"] = digest

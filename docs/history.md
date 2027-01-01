@@ -908,7 +908,7 @@ WP05 confirmed `ef77d4d` fails `python3 -m eval.matched_v2.qualification.continu
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
-## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-124)
+## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-132)
 
 Branch `cursor/matched-v2-evidence-closure-e3a2` (**#179**): WP02 worktree at `0a5d4304530…`; `publish_gate` refuses receipts on failed yosys/nextpnr/route; qualified receipts pass PR **#144** `validate_bound_core_receipt`. **Measured_eda** proof T16 P8 `logic` seed **7**: **1719** `SLICE_LUTX`, **142.78** MHz nextpnr-timed (LUTX matches LOGIC agent pin; fmax gap vs ~172 MHz unverified). Root cause of earlier nextpnr exit **1**: netlist JSON path (`GEN_DIR` vs `OUT`, **L-169**). **Simulated:** `eval/test_matched_v2_runner_publish.py`, `eval/test_matched_v2_prospective.py`.
 
@@ -941,6 +941,14 @@ Ported `emit_ooc.py` fix from **`6d3a52b`** / **`2695791ee42873f8f78767280a7fa6a
 
 Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner **freezes** acceptance RTL; document scoped limitations **L-179**–**L-182** (**ADR-129**) in `wp02.md` and `wp02_acceptance_record.json`. PR **#175** closes L-171/L-172 test bugs (**40/40** sim). Prototype **(1)+(3)** on `cursor/wp02-fatal-tag-illegal-read-222f` only (no merge).
 
+## 2027-01-01 — PR **#167** merge `main` post **#146** (`dfa4338`)
+
+Merged **`origin/main`** at **`dfa43380992a091dad0c9e6b92da3a5f823d088d`** (WP03 **#146**). Took **`main`** for `eval/matched_v2/prospective/*` validators and geometry seal protocol; union ADRs **ADR-131**–**ADR-138**. LUTRAM **7** receipt JSON **sha256** verified unchanged.
+
+## 2027-01-01 — PR **#167** merge `main` post **#170** (`fd9239f`)
+
+Took **`main`** LOGIC T16 **6/6** flats (`attempt_id` **2e4f014ac5c5**, clean tree) and full bound runner stack (**#170**/**#147**/**#145**). Dropped branch LOGIC duplicates (**8947aacbb75a**, `git_dirty`). LUTRAM T16 **6/6** + WP09 lutram **1/1** receipt JSON **sha256** unchanged.
+
 ## 2027-01-01 — Bound remaining 23 matched_v2_accepted LOGIC cells
 
 Cloud VM: `run_bound_cell.sh` with `IMAGE=PR16|T16`, `OUT_ROOT` per image (`core/.../PR16`, replication `P16/logic/s*/T16`), plus `run_bound_intervention_cell.sh` (rearranged `.codes`, `MATCHED_SKIP_GENERATE`, manifest re-home under WP02 worktree). Flat exports + `provisional_unbound/`; summary `bound_logic_remaining_summary.json`. With prior T16 P8/P64 batch → **29/29** after PR **#181** memory gate (LOGIC WP09 flat passes `validate_intervention_receipts` + `validate_bound_core_receipt`).
@@ -963,6 +971,10 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 
 Cherry-picked **`cc04e109`** (PR **#181**); reran LOGIC `rearranged_synthetic` WP09 at WP02 **`0a5d430`**. Flat `intervention_runs/logic/T16_OP_logic_P8__seed7/p_storage_P8_logic_inferred_s7.json` (`word_hex.svh` **62af2fee…** ≠ control **22478b26…**; `weight_words_P8.hex` **e04a1c39…**). Prior bound archived under `invalid_wp09_pre_memory_gate/`.
 
+## 2027-01-01 — PR **#167**: LUTRAM bound core **6/6** + WP09 LUTRAM **1/1**
+
+Cloud VM **`run_bound_cell.sh`** @ WP02 **`0a5d430`**: **6** LUTRAM T16 cells (P8/P64 × seeds 7/13/29); flat receipts under `results/matched_v2/core/lutram/…/T16/p_storage_*.json`; provisionals under `provisional_unbound/`. WP09 **`rearranged_synthetic`** T16 lutram P8 s7 → `intervention_runs/lutram/T16_P8_s7_rearranged/p_storage_P8_dist_s7_bound_lutram_wp09.json` (invalid pre-gate archive under `invalid_wp09_original_rom/`).
+
 ## 2027-01-01 — `matched_v2_accepted` bound scope 20/20 (PR **#171**)
 
 Cloud VM: **`run_bound_accepted_cell.py`** / **`run_bound_cell.sh`** with `SERIES` + `IMAGE=PR16|T16`, WP09 `--scheduled-codes-file` (coordinator-side generator), `source_closure` manifest remap via `COORDINATOR_ROOT`. **20/20** cells pass `validate_bound_core_receipt` (9× PR16, 3× T16 P32, 7× WP08 replication, 1× WP09 intervention). Prior unbound `p_storage` moved to `provisional_unbound/` per cell. WP09 checks: treatment `op_stream_digest` ≠ control; `word_digest` matches rearranged manifest. Log: `/home/ubuntu/taalas-ws/matched-v2-bound-accepted.log`.
@@ -983,13 +995,25 @@ Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*
 
 Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL **`5ac4cf6`** (**26/26** qualified including WP09 intervention; `TAG_W=16` OOC). WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** — carry-over **denied** (OOC top differs from acceptance `emit_ooc.py`); **6/6** T16 INIT-S core cells (P8/P64 × seeds 7/13/29) rerun and published flat at `results/matched_v2/core/init_s/.../T16/p_storage_P*_init_s_s*.json` with `inputs.git_head` pinned to acceptance. Validator: `validate_core_receipts.py --dry-run-finalize` → **6** canonical receipts (24/30 families pending). Docs: `docs/matched_v2/shadow_init_s.md`.
 
+## 2027-01-01 — WP09 bound proof published (PR **#181**)
+
+Cloud bound `run_bound_accepted_cell.py T16 8 7 matched_v2_intervention` qualified on attempt **a1** (~47 s wall, peak RSS ~2.2 GiB): `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (INIT-S campaign receipt body **`7f17ff42…`** retained on PR **#171**). Passes `validate_intervention_receipts.py` with loaded-memory gates and `runner_attestation` at generator **`5b477da`**.
+
+## 2027-01-01 — WP09 canonical loaded-memory gate (PR **#181**, **L-185**)
+
+Folded `generator/loaded_memory.py`: fingerprint INIT/readmemh payloads, regenerated-control compare in `post_synth_gates.py`, receipt `image_sha256` from `loaded_memory_sha256`. Manifest `loaded_memory_sha256` pins for init_s_P8 (`4ccb469c…` / `8a876510…`).
+
 ## 2027-01-01 — WP09 intervention loader + receipt gate (WP04/WP09, **L-185**)
 
-Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses WP04 `eval/matched_v2/intervention/manifest_io.load_variant_scheduled_stream()` (stream **`6e4f0c74b285…`**, packed **`e04a1c396bf4…`**) for `emit_init_*` and copies frozen `t16_p8_op_rearranged_synthetic_packed.hex`. Prior receipts archived under `intervention_runs/init_s/invalid_wp09_original_rom/`. **Proof receipt** passes `validate_intervention_receipts.py` and `eval/test_matched_v2_intervention.py`: `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (`word_hex.svh` **`62af2feed2f5…`** ≠ control **`22478b261783…`**; treatment `weight_init_s` **`7ad4dc92…`** vs control **`ddb2a79c…`**).
+Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses WP04 `eval/matched_v2/intervention/manifest_io.load_variant_scheduled_stream()` (stream **`6e4f0c74b285…`**, packed **`e04a1c396bf4…`**) for `emit_init_*` and copies frozen `t16_p8_op_rearranged_synthetic_packed.hex`. Prior receipts archived under `intervention_runs/init_s/invalid_wp09_original_rom/`. **Proof receipt** passes `validate_intervention_receipts.py` and `eval/test_matched_v2_intervention.py`: `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json`.
+
+## 2027-01-01 — PR **#181** retarget **`main`** after **#146** merge **`dfa4338`**
+
+Merged **`origin/main`** into `cursor/wp09-intervention-memory-gate-e3a2`; kept **`main`** runner/WP02/WP04 closures; retained WP09 loaded-memory generator, proof receipt, and `runner_attestation`.
 
 ## 2027-01-01 — Merge `origin/main` into PR **#170** (WP02 **#147**, WP04 **#145**)
 
-Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** not merged.
+Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** merged to **`main`** as **`fd9239f`**.
 
 ## 2027-01-01 — Prospective multi-image v2 preregistration (agent E)
 
@@ -1066,3 +1090,27 @@ Closed **`MI2_DEG_Z/P8/s7/bram`** and **`MI2_DEG_Z/P64/s7/bram`** with preregist
 ## 2027-01-01 — Prospective v2 integrity + supplementary (frozen primary untouched)
 
 Owner accepted frozen primary at **`6f9d3650`**. **No `score.py` / no re-score.** **`MI2_SPQ/P64/s7/bram`:** nextpnr reports **3× RAMB18E1, 0× RAMB36E1** at LUT/FF **5298/7922** (not identical packing vs **2× RAMB36** on other images); frozen primary **`ramb36_equiv=0.0`** from **`packed_triplet`** (counts **`ramb36e1` only**). Sidecar discloses **`ramb36_equiv_post_hoc=1.5`**. **`h1_boundary_degenerate.count=8`** vs sidecar **`all_mi2_deg_z_scored_rows=10`**: **8** = H1 boundary non-logic; **+2** = **`MI2_DEG_Z` `logic_inferred`**. **DEG_Z bram:** ledger utilization amendment **`180000Z`** (synth-only, not routed). WP02 supplementary: vendored **10** WP02 **`0a5d430`** T16 s7 core receipts; **50/50** reference **`ok`**. POST-HOC table: `prospective_multi_image_v2_posthoc_observed_geometry.json`.
+
+## 2027-01-01 — PR **#171** merge to **`main`** (**`8a515164`**)
+
+INIT-S shadow campaign (**#171**) landed on **`main`** atop WP03 **#146** and WP09 **#181** closures. **ADR-139**.
+
+## 2027-01-01 — WP02 prototype decision evidence (2 Jan pull-forward, ADR-138)
+
+Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner replays **30** T16 core cells at **`bfaa8c9`** into `results/matched_v2/prototype_decision/` with prototype pin overrides on `validate_bound_core_receipt`; baseline **`0a5d430`** from the same runner. **Measured_eda / nextpnr_timed:** prototype **30/30** qualified; pooled ΔLUTX **+22.5**, ΔFFX **+2**, mean Δfmax **−17.9 MHz**. **Simulated:** Icarus formal audit **PASS**. Report: [matched_v2/wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **No merge** of prototype into acceptance seal.
+
+## 2027-01-01 — ADR-138 **decided**: keep `0a5d430`; prototype campaign-only
+
+Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. PR **#188** merged to **`main`** as **`1ea08a6d`**.
+
+## 2027-01-01 — PR **#167** merge `main` post **#188** (`1ea08a6d`)
+
+Merged **`origin/main`** at **`1ea08a6dd09594d887ab49e5f40ade4fcae919db`**. Took **`main`** WP02 prototype decision docs/evidence; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-144**.
+
+## 2027-01-01 — PR **#167** merge `main` post **#171** (`8a515164`)
+
+Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipts and runner/docs closures; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-143**.
+
+## 2027-01-01 — PR **#191** merge-prep: `main` into prospective multi-image v2
+
+Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained. Runner merge keeps **`MATCHED_V2_DEGENERATE_BRAM_BOUNDARY`** plus main **`CONTROL_GEN_DIR`** / **`PROTOTYPE_RTL`** paths.

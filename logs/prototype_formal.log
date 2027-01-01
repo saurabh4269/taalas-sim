@@ -1,0 +1,24 @@
+{
+  "package": "WP02",
+  "image": "T16",
+  "p": 8,
+  "family": "lutram",
+  "n_trits": 16384,
+  "depth_words": 2048,
+  "addr_w": 11,
+  "layout": "S0_OP",
+  "rowmajor_logical_digest": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+  "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
+  "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
+  "source_commit": "9758805c5da383461dbd9242dfbd61afd2c905d8",
+  "private_out_dir": "runs/matched_v2_audit/t16_P8_lutram",
+  "init_p_leaves": 512,
+  "init_s_leaves": 512,
+  "manifest": "runs/matched_v2_audit/t16_P8_lutram/synthesis_manifest.json",
+  "primitive_audit": "distributed RAM via (* ram_style = distributed *) + optional combinational read"
+}
+PASS fatal_corner: BEEF fatal error code 2
+fatal_corner_tb.sv:74: $finish called at 95000 (1ps)
+PASS illegal_read_probe: OOB error code 1, legal beat clean, no payload X
+illegal_read_probe_tb.sv:104: $finish called at 1285000 (1ps)
+audit formal-ish probes: OK

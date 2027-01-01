@@ -1,0 +1,135 @@
+{
+  "schema_version": "matched-v2-evidence-v1",
+  "created_at_utc": "2027-01-01T02:21:40Z",
+  "series": "matched_v2_core",
+  "cell_id": "T16_OP_init_s_P64::seed13",
+  "attempt_id": "single_slot::matched_v2_core::T16_OP_init_s_P64::seed13",
+  "source_git_sha": "5ac4cf6",
+  "scientific_inputs": {
+    "series": "matched_v2_core",
+    "cell_id": "T16_OP_init_s_P64::seed13",
+    "image_id": "T16",
+    "storage_family": "init_s",
+    "read_parallelism_p": 64,
+    "implementation_seed": 13,
+    "legacy_style": "init_s",
+    "attempt_label": "matched_v2_v1",
+    "emit_image": "t16",
+    "closure": "matched_v2",
+    "candidate_label": null
+  },
+  "paths": {
+    "attempt_dir": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13",
+    "worktree_root": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/worktree"
+  },
+  "device": {
+    "part": "xc7a200tsbg484-1",
+    "clock_ns": 10.0,
+    "constraint_label": "OOC_100MHz"
+  },
+  "toolchain": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+    "chipdb": {
+      "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+      "sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+    }
+  },
+  "stages": [
+    {
+      "name": "yosys",
+      "exit_code": 0,
+      "wall_s": 11,
+      "peak_rss_kib": 198596,
+      "time_log": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/yosys.time"
+    },
+    {
+      "name": "nextpnr",
+      "exit_code": 0,
+      "wall_s": 126,
+      "peak_rss_kib": 2421476,
+      "time_log": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/nextpnr.time"
+    }
+  ],
+  "terminal_status": "qualified",
+  "terminal_classification": null,
+  "integrity_checks": [
+    {
+      "check": "cell_meta_json",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/cell_meta.json"
+    },
+    {
+      "check": "wp02_synthesis_manifest",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/wp02_synthesis_manifest.json"
+    },
+    {
+      "check": "op_stream_digest",
+      "ok": true
+    },
+    {
+      "check": "word_digest",
+      "ok": true
+    },
+    {
+      "check": "netlist_json",
+      "ok": true
+    },
+    {
+      "check": "legal_routing",
+      "ok": true,
+      "detail": "overutilized=None"
+    },
+    {
+      "check": "nextpnr_log_present",
+      "ok": true
+    },
+    {
+      "check": "receipt_seed",
+      "ok": true,
+      "detail": "receipt=13"
+    }
+  ],
+  "artifact_index": {
+    "routed.json": {
+      "path": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/routed.json",
+      "sha256": "45a0f51e73d1111afb3251078dea4c2a9c80afb59d98d1d01846fbcbda35b18c",
+      "bytes": 35191176
+    },
+    "routed.fasm": {
+      "path": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/routed.fasm",
+      "sha256": "c517b473c90ae0cc5053dc48b14020cda89b7f136af5c7816fc9be19290fc5ff",
+      "bytes": 9065536
+    },
+    "netlist.json": {
+      "path": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/netlist.json",
+      "sha256": "7f3a7b2aec0e758c59c4e894f9d4ba1fdd155236e6e827caa982899fe4556d26",
+      "bytes": 22361394
+    }
+  },
+  "receipt_path": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/receipt_publish/p_storage_P64_init_s_s13_single_slot__matched_v2_core__T16_OP_init_s_P64__seed13.json",
+  "raw_archive": null,
+  "wp02_cell_meta": {
+    "package": "WP02",
+    "image": "T16",
+    "p": 64,
+    "family": "init_s",
+    "n_trits": 16384,
+    "depth_words": 256,
+    "addr_w": 8,
+    "layout": "S0_OP",
+    "rowmajor_logical_digest": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+    "op_stream_digest": "a1dea1eadf2ee50a48deb922841abfc3270124e55b14e40dbf3a79ff0743d2fa",
+    "word_digest": "a2080c0020c14dd486b3921121e60bf40e44d29e861df3fda22f434fd45a25f3",
+    "source_commit": "5ac4cf6",
+    "private_out_dir": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/gen",
+    "init_p_leaves": 512,
+    "init_s_leaves": 512,
+    "manifest": "/agent/repos/taalas-sim/.shadow_staging_single_slot/matched_v2_core/T16_OP_init_s_P64__seed13/single_slot::matched_v2_core::T16_OP_init_s_P64::seed13/gen/synthesis_manifest.json",
+    "primitive_audit": "explicit LUT6 per plane (2 leaves per lane per 64-word group)"
+  },
+  "receipt_sha256": "49f635664b3f1b445ec2a9a13a1a6586743a912a32e582b910c64242fb091ab4",
+  "finished_at_utc": "2027-01-01T02:24:42Z"
+}
