@@ -994,3 +994,7 @@ Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manife
 ## 2027-01-01 — Prospective multi-image v2 preregistration (agent E)
 
 Branch `cursor/prospective-multi-image-v2-d574` off **`main`**: **ADR-137** cohort `prospective_multi_image_v2` — five holdout images (trained `b0_k`/`b3_q`, sparse `b0_q`, synthetic block, degenerate zero), **50**-cell grid, T16 `t16_clean_v1` copy predictions, frozen scorer `eval/matched_v2/prospective_v2/score.py` validated on synthetic pass/fail fixtures; prior-routing git pickaxe audit; mandatory memory-file archive rule. Seals under `results/matched_v2/prospective_v2/seals/`. **No** target EDA. **Simulated:** `eval/test_prospective_multi_image_v2.py`.
+
+## 2027-01-01 — Prospective multi-image v2 stage-2 routing started (**#191**, seal **`796ca554`**)
+
+After seal push **`796ca554`**, cloud VM launched **50** bound cells (`scripts/launch_prospective_v2_50.sh`, `MAX_PARALLEL=4`, WP02 **`0a5d430`**, `xc7a200tsbg484`, ADR-130 `toolchain_parity` + `publish_target_receipt.py` memory archives). Seals verified byte-identical to **`796ca554`**; scorer pin **`5824116d…`** unchanged. **Blinded** until **50/50** gated target receipts; no `score.py` on partial cohort.
