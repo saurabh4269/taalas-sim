@@ -105,22 +105,36 @@ def validate_timing_allowed(attempt_dir: Path, *, require_complete_route: bool =
     return checks
 
 
+def _receipt_json_candidates(attempt_dir: Path) -> list[Path]:
+    publish = attempt_dir / "receipt_publish"
+    if publish.is_dir():
+        published = sorted(publish.glob("p_storage_*.json"))
+        if published:
+            return published
+    out: list[Path] = []
+    for rec in sorted(attempt_dir.rglob("p_storage_*.json")):
+        parts = rec.as_posix()
+        if "/sealed/" in parts or "/worktree/sealed/" in parts:
+            continue
+        if rec.name == "status_summary.json":
+            continue
+        out.append(rec)
+    return out
+
+
 def validate_seed_in_logs(attempt_dir: Path, expected_seed: int) -> list[dict[str, Any]]:
     log = attempt_dir / "nextpnr.log"
     if not log.is_file():
         return [_check("seed_log", False, "no nextpnr.log")]
     text = log.read_text(errors="replace")
-    # nextpnr command line is not always echoed; check receipt if present.
-    for rec in attempt_dir.rglob("*.json"):
-        if rec.name == "status_summary.json":
+    # Prefer receipt_publish; never read vendored sealed/* receipts under worktree.
+    for rec in _receipt_json_candidates(attempt_dir):
+        try:
+            data = json.loads(rec.read_text())
+            got = int(data.get("seed", {}).get("implementation", -1))
+            return [_check("receipt_seed", got == expected_seed, f"receipt={got} path={rec.name}")]
+        except (json.JSONDecodeError, TypeError, ValueError):
             continue
-        if "p_storage_P" in rec.name:
-            try:
-                data = json.loads(rec.read_text())
-                got = int(data.get("seed", {}).get("implementation", -1))
-                return [_check("receipt_seed", got == expected_seed, f"receipt={got}")]
-            except (json.JSONDecodeError, TypeError, ValueError):
-                pass
     m = re.search(r"--seed\s+(\d+)", text)
     if m:
         return [_check("nextpnr_seed_flag", int(m.group(1)) == expected_seed)]

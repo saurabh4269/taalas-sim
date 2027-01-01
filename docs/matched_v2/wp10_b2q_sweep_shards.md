@@ -31,3 +31,20 @@ setsid nohup /usr/bin/time -v -o logs/b2q_shard1.time \
 Job order in the driver (30 lines): seeds **7,13,29** × P **8,64** × families **bram,lutram,init_p,init_s,logic**. Skips cells that already have `gate_ok` audit sidecars under `results/matched_v2/prospective/runs/B2Q/`.
 
 Do not merge area/fmax into cohort scoring until **30/30** gated; report **gated count** only during sweep.
+
+## Merging shard PRs (coordinator on `cursor/geometry-reuse-v1-d574`)
+
+After `cursor/b2q-sweep-shard1` / `shard2` land into the integration branch:
+
+```bash
+git merge origin/cursor/b2q-sweep-shard1   # repeat per shard
+PYTHONPATH=. python3 eval/matched_v2/prospective/import_shard_b2q_receipts.py \
+  --src results/matched_v2/prospective/runs
+PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py
+```
+
+`import_shard_b2q_receipts.py` re-runs `validate_bound_core_receipt`, pinned checkpoint SHA,
+and audit-sidecar digest checks (`gate_ok` + per-role audit matches). Cohort H1/H2 scores only when
+`target_receipts_gated == 30` (`awaiting_all_gated_targets` until then). Failed routes stay out of
+`runs/B2Q` (no `gate_ok` publish); the scorer lists them under `invalid_targets` if a non-gated
+receipt is present.
