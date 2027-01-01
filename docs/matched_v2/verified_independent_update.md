@@ -4,7 +4,8 @@ Addresses the non-circularity objection: coefficient bits are derived from the *
 
 **Driver:** `fpga/matched_v2/reuse/run_verified_independent_update.py`  
 **Receipt:** `results/matched_v2/reuse/committed/verified_independent_update.json`  
-**Pass/fail table:** [verified_independent_update_table.md](verified_independent_update_table.md)
+**Pass/fail table:** [verified_independent_update_table.md](verified_independent_update_table.md)  
+**Legacy vs template (same oracle words):** [legacy_vs_template_update.md](legacy_vs_template_update.md)
 
 ## Results (2027-01-01, B2Q, seed 7, bound WP02 @ `0a5d430`)
 
