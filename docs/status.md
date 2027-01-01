@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#171** merge `main` through **`fd9239f`**: WP02/WP04 + LOGIC **29/29** from **`#170`**; INIT-S bound **26/26** + WP09 `loaded_memory_sha256` via manifest; stale WP09 → `invalid_wp09_original_rom/`).**
+**Last updated: 2027-01-01 (PR **#171** @ **`fd9239f`**: INIT-S bound **26/26** + WP09 `loaded_memory_sha256`; LOGIC **29/29** from **`#170`**; bound intervention receipt bytes unchanged **7f17ff42…**).**
 **Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); **40/40** sim matrix on `main`. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**

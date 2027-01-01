@@ -1,0 +1,120 @@
+{
+  "schema_version": "matched-v2-evidence-v1",
+  "created_at_utc": "2027-01-01T04:46:51Z",
+  "series": "matched_v2_intervention",
+  "cell_id": "T16_OP_logic_P8::seed7",
+  "attempt_id": "bound_intervention_s7",
+  "source_git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "scientific_inputs": {
+    "series": "matched_v2_intervention",
+    "cell_id": "T16_OP_logic_P8::seed7",
+    "image_id": "T16",
+    "storage_family": "logic",
+    "read_parallelism_p": 8,
+    "implementation_seed": 7,
+    "legacy_style": "logic_inferred",
+    "attempt_label": "bound_intervention_s7",
+    "emit_image": "t16",
+    "closure": "matched_v2",
+    "candidate_label": null
+  },
+  "paths": {
+    "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7",
+    "worktree_root": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree"
+  },
+  "device": {
+    "part": "xc7a200tsbg484-1",
+    "clock_ns": 10.0,
+    "constraint_label": "OOC_100MHz"
+  },
+  "toolchain": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+    "chipdb": {
+      "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+      "sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+    }
+  },
+  "stages": [
+    {
+      "name": "yosys",
+      "exit_code": 0,
+      "wall_s": 5,
+      "peak_rss_kib": 170144,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/yosys.time"
+    },
+    {
+      "name": "nextpnr",
+      "exit_code": 1,
+      "wall_s": 28,
+      "peak_rss_kib": 2251756,
+      "time_log": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/nextpnr.time"
+    }
+  ],
+  "terminal_status": "failed",
+  "terminal_classification": "nextpnr_exit_1",
+  "integrity_checks": [
+    {
+      "check": "cell_meta_json",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/cell_meta.json"
+    },
+    {
+      "check": "wp02_synthesis_manifest",
+      "ok": true,
+      "detail": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/wp02_synthesis_manifest.json"
+    },
+    {
+      "check": "op_stream_digest",
+      "ok": true
+    },
+    {
+      "check": "word_digest",
+      "ok": true
+    },
+    {
+      "check": "netlist_json",
+      "ok": true
+    },
+    {
+      "check": "legal_routing",
+      "ok": true,
+      "detail": "overutilized=None"
+    },
+    {
+      "check": "nextpnr_log_present",
+      "ok": true
+    },
+    {
+      "check": "receipt_seed",
+      "ok": true,
+      "detail": "receipt=7"
+    }
+  ],
+  "artifact_index": {
+    "routed.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/routed.json",
+      "sha256": "21fc985f6eff95d531f24f8ef71d897927a2130bb932cc84e4b048c93ed6535e",
+      "bytes": 6185674
+    },
+    "routed.fasm": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/routed.fasm",
+      "sha256": "414a5671820f592ccbdbe5225132ecc6b19245d210c5d779209caba3179c626b",
+      "bytes": 1558782
+    },
+    "netlist.json": {
+      "path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/netlist.json",
+      "sha256": "52781b964dac1899a4e7f38ab56d913fa2957d85db9b924e0fe55367544db1a9",
+      "bytes": 12256032
+    }
+  },
+  "receipt_path": null,
+  "raw_archive": null,
+  "intervention": {
+    "intervention_id": "histogram_preserving_regularity_v1",
+    "variant": "rearranged_synthetic",
+    "manifest": "results/matched_v2/intervention_definition/intervention_manifest.json"
+  },
+  "finished_at_utc": "2027-01-01T04:47:29Z"
+}

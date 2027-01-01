@@ -905,34 +905,6 @@ WP05 confirmed `ef77d4d` fails `python3 -m eval.matched_v2.qualification.continu
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
-## 2027-01-01 — `matched_v2_accepted` bound scope 20/20 (PR **#171**)
-
-Cloud VM: **`run_bound_accepted_cell.py`** / **`run_bound_cell.sh`** with `SERIES` + `IMAGE=PR16|T16`, WP09 `--scheduled-codes-file` (coordinator-side generator), `source_closure` manifest remap via `COORDINATOR_ROOT`. **20/20** cells pass `validate_bound_core_receipt` (9× PR16, 3× T16 P32, 7× WP08 replication, 1× WP09 intervention). Prior unbound `p_storage` moved to `provisional_unbound/` per cell. WP09 checks: treatment `op_stream_digest` ≠ control; `word_digest` matches rearranged manifest. Log: `/home/ubuntu/taalas-ws/matched-v2-bound-accepted.log`.
-
-## 2027-01-01 — Bound INIT-S T16 core rerun (PR **#171** / evidence **#179**)
-
-Cloud VM: **`run_bound_cell.sh`** @ WP02 `0a5d4304530de95c5bf3864ae9bb1c7e67f97eea` for **6** cells (`init_s`, P8/P64 × seeds 7/13/29). All **qualified** on first attempt; `validate_bound_core_receipt` **[]** per cell. Routed BELs unchanged vs provisional unbound receipts (LUTX deltas **0**); fmax deltas **0** vs prior flat publish. Provisionals archived under `T16/provisional_unbound/`. Summary: `results/matched_v2/core/init_s/bound_rerun_summary.json`. One aborted parallel wave (missing `.venv` `PYTHON`) preserved under `results/matched_v2/runner_tests/bound_cells/`.
-
-## 2027-01-01 — `matched_v2_accepted` INIT-S batch started (PR **#171**)
-
-Cloud VM: detached **`matched_v2_accepted`** campaign at RTL **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (**26** cells: 18 core + 7 WP08 replication + WP09 intervention). Generator: `--scheduled-codes-file` for WP04 rearranged stream (`c841bf5`); `write_synth_ys` absolute `netlist.json`. Orchestration: `/tmp/shadow_run_matched_v2_accepted.py`, `/tmp/matched_v2_accepted_batch.sh`; summary `results/matched_v2/core/init_s/matched_v2_accepted/campaign_summary.json`. **unverified** until batch completes.
-
-## 2027-01-01 — Canonical T16 publish dirs (agent E / validator #144)
-
-Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*/T16/`: **only** `p_storage_P{P}_{style}_s{seed}.json` at WP02 acceptance `0a5d430…` remains in `T16/`; acceptance run support → `wp02_accepted_support/T16/`; removed stray `*_shadow*` publish JSON from `T16/`. `validate_core_receipts.py` aligned with PR **#144** (`_shadow` filter + warning on shadow siblings).
-
-## 2027-01-01 — INIT-S shadow: `single_slot_shadow` + WP02 acceptance T16 receipts
-
-Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL **`5ac4cf6`** (**26/26** qualified including WP09 intervention; `TAG_W=16` OOC). WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** — carry-over **denied** (OOC top differs from acceptance `emit_ooc.py`); **6/6** T16 INIT-S core cells (P8/P64 × seeds 7/13/29) rerun and published flat at `results/matched_v2/core/init_s/.../T16/p_storage_P*_init_s_s*.json` with `inputs.git_head` pinned to acceptance. Validator: `validate_core_receipts.py --dry-run-finalize` → **6** canonical receipts (24/30 families pending). Docs: `docs/matched_v2/shadow_init_s.md`.
-
-## 2027-01-01 — WP09 loaded-memory gate + bound rerun (PR **#171**)
-
-Codex/PR **#177** §3: prior WP09 intervention receipts equated **trained** `image_logical_digest` to treatment while `word_hex.svh` shells matched control. Added `fpga/matched_v2/generator/loaded_memory.py` (INIT / readmemh fingerprint), control ref gen in `run_matched_cell.sh`, and `post_synth_gates` `treatment_ne_control_loaded_memory`. Invalidated prior publishes → `results/matched_v2/intervention_runs/init_s/invalid_wp09_original_rom/`. Bound rerun: T16 P8 INIT-S `rearranged_synthetic` **qualified**; control loaded `4ccb469c…` vs treatment `8a876510…` (WP04 packed `e04a1c39…`, stream `6e4f0c74…`). **Simulated:** `fpga/matched_v2/generator/test_loaded_memory_wp09.py`.
-
-## 2027-01-01 — PR **#171** merge `origin/main` (WP02 **#147**, WP04 **#145**)
-
-Merged **`main`** into `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90`: WP02 generator/RTL at acceptance **`0a5d430`**, WP04 `eval/matched_v2/intervention/` + frozen `intervention_definition/` from main; retained INIT-S bound campaign receipts and **`loaded_memory.py`** gate (**ADR-130**). Bound receipt JSON bytes unchanged.
-
 ## 2026-12-31 — WP02 L-167 rsp skid iteration (PR **#147**, base **2350e89**)
 
 Continued on critical-path RC **2350e89**: experimented with **2-entry rsp fifo / output register** and handshake-clear presentations in `matched_weight_unit.sv`. Root issue under pre-edge BEAT scoring: updating `rsp_*` on `rsp_valid&&rsp_ready` while `mac_out_valid` still reflects the retiring beat causes double-counted handshakes; clear-on-fire without a skid loses completions (**86/128** drained, timeout). WIP commit: rsp clears on handshake and loads only when `!rsp_valid`; stress TB keeps pre-`posedge` `rsp_valid&&rsp_ready` check; `continuous_req_stress.py` tolerates `TIMEOUT` display lines. Acceptance (**0** errors, all **40** configs, matrix+synth gate) **open** — background worker on **2-entry skid**.
@@ -960,10 +932,6 @@ Ported `emit_ooc.py` fix from **`6d3a52b`** / **`2695791ee42873f8f78767280a7fa6a
 ## 2027-01-01 — WP02 Codex adversarial RTL audit (PR **#176**, frozen `0a5d430`)
 
 Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner **freezes** acceptance RTL; document scoped limitations **L-179**–**L-182** (**ADR-129**) in `wp02.md` and `wp02_acceptance_record.json`. PR **#175** closes L-171/L-172 test bugs (**40/40** sim). Prototype **(1)+(3)** on `cursor/wp02-fatal-tag-illegal-read-222f` only (no merge).
-
-## 2027-01-01 — PR **#171** merge `origin/main` (through **`fd9239f`**)
-
-Merged **`main`** (WP02 LOGIC **#170**, WP09 manifest pins) into `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90`. **From `main`:** intervention manifest `loaded_memory_sha256`, `post_synth_gates.intervention_memory_gates`, LOGIC **29/29** bound tooling. **From branch:** INIT-S **bound** campaign receipts (bytes unchanged; T16 P8 intervention SHA **7f17ff42…**), `generator/loaded_memory.py`, invalid archive `invalid_wp09_original_rom/`. **Simulated:** CI-equivalent eval tests + WP09 unit tests on cloud VM.
 
 ## 2027-01-01 — Bound remaining 23 matched_v2_accepted LOGIC cells
 
