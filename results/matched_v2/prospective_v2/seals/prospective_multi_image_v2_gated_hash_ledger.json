@@ -250,6 +250,14 @@
       "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
       "nextpnr_log_sha256": "5ba8dd6b6cc3468dcf16ff7b42312b2a55e3b3145c01f8bbbf36fb7d487ea27b",
       "recorded_at_utc": "2027-01-01T12:35:06Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "4a15c810764a6921f068818f225857df74a40553bfcd7f7519b19088221e769c",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "b4849c78af37508a0f59c686dffddfca04b7b7ed27c2b58efca7e00ced7250e1",
+      "recorded_at_utc": "2027-01-01T16:22:39Z"
     }
   ],
   "entry_count": 31,
