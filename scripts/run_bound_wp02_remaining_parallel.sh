@@ -87,7 +87,11 @@ done
 for SEED in 1 2 3 5 7 11 13 17 23 29; do
   echo "wp08 $SEED" >>"$LOG_DIR/jobs.list"
 done
-echo "wp09" >>"$LOG_DIR/jobs.list"
+if [ "${RUN_WP09:-0}" = 1 ]; then
+  echo "wp09" >>"$LOG_DIR/jobs.list"
+else
+  echo "=== WP09 intervention skipped (RUN_WP09=0, on hold) ===" >>"$LOG_DIR/skip_wp09.txt"
+fi
 
 run_job() {
   set -- "$@"

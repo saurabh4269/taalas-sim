@@ -1,7 +1,7 @@
 {
   "campaign": "bound_logic_remaining_wp02",
   "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "qualified": 23,
+  "qualified": 22,
   "total": 23,
   "cells": [
     {
@@ -12,6 +12,7 @@
       "attempt_id": "bound_pr16_p8_s7",
       "flat_receipt": "results/matched_v2/core/logic/P8/s7/PR16/p_storage_P8_logic_inferred_s7.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P8/s7/PR16/PR16_OP_logic_P8__seed7/bound_pr16_p8_s7"
     },
@@ -23,6 +24,7 @@
       "attempt_id": "bound_pr16_p8_s13",
       "flat_receipt": "results/matched_v2/core/logic/P8/s13/PR16/p_storage_P8_logic_inferred_s13.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P8/s13/PR16/PR16_OP_logic_P8__seed13/bound_pr16_p8_s13"
     },
@@ -34,6 +36,7 @@
       "attempt_id": "bound_pr16_p8_s29",
       "flat_receipt": "results/matched_v2/core/logic/P8/s29/PR16/p_storage_P8_logic_inferred_s29.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P8/s29/PR16/PR16_OP_logic_P8__seed29/bound_pr16_p8_s29"
     },
@@ -45,6 +48,7 @@
       "attempt_id": "bound_pr16_p32_s7",
       "flat_receipt": "results/matched_v2/core/logic/P32/s7/PR16/p_storage_P32_logic_inferred_s7.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/bound_pr16_p32_s7"
     },
@@ -56,6 +60,7 @@
       "attempt_id": "bound_pr16_p32_s13",
       "flat_receipt": "results/matched_v2/core/logic/P32/s13/PR16/p_storage_P32_logic_inferred_s13.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/bound_pr16_p32_s13"
     },
@@ -67,6 +72,7 @@
       "attempt_id": "bound_pr16_p32_s29",
       "flat_receipt": "results/matched_v2/core/logic/P32/s29/PR16/p_storage_P32_logic_inferred_s29.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/bound_pr16_p32_s29"
     },
@@ -78,6 +84,7 @@
       "attempt_id": "bound_pr16_p64_s7",
       "flat_receipt": "results/matched_v2/core/logic/P64/s7/PR16/p_storage_P64_logic_inferred_s7.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P64/s7/PR16/PR16_OP_logic_P64__seed7/bound_pr16_p64_s7"
     },
@@ -89,6 +96,7 @@
       "attempt_id": "bound_pr16_p64_s13",
       "flat_receipt": "results/matched_v2/core/logic/P64/s13/PR16/p_storage_P64_logic_inferred_s13.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P64/s13/PR16/PR16_OP_logic_P64__seed13/bound_pr16_p64_s13"
     },
@@ -100,6 +108,7 @@
       "attempt_id": "bound_pr16_p64_s29",
       "flat_receipt": "results/matched_v2/core/logic/P64/s29/PR16/p_storage_P64_logic_inferred_s29.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P64/s29/PR16/PR16_OP_logic_P64__seed29/bound_pr16_p64_s29"
     },
@@ -111,6 +120,7 @@
       "attempt_id": "bound_t16_p32_s7",
       "flat_receipt": "results/matched_v2/core/logic/P32/s7/T16/p_storage_P32_logic_inferred_s7.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/bound_t16_p32_s7"
     },
@@ -122,6 +132,7 @@
       "attempt_id": "bound_t16_p32_s13",
       "flat_receipt": "results/matched_v2/core/logic/P32/s13/T16/p_storage_P32_logic_inferred_s13.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/bound_t16_p32_s13"
     },
@@ -133,6 +144,7 @@
       "attempt_id": "bound_t16_p32_s29",
       "flat_receipt": "results/matched_v2/core/logic/P32/s29/T16/p_storage_P32_logic_inferred_s29.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/bound_t16_p32_s29"
     },
@@ -144,6 +156,7 @@
       "attempt_id": "bound_t16_p16_s1",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s1/T16/p_storage_P16_logic_inferred_s1.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/bound_t16_p16_s1"
     },
@@ -155,6 +168,7 @@
       "attempt_id": "bound_t16_p16_s2",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s2/T16/p_storage_P16_logic_inferred_s2.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/bound_t16_p16_s2"
     },
@@ -166,6 +180,7 @@
       "attempt_id": "bound_t16_p16_s3",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s3/T16/p_storage_P16_logic_inferred_s3.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/bound_t16_p16_s3"
     },
@@ -177,6 +192,7 @@
       "attempt_id": "bound_t16_p16_s5",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s5/T16/p_storage_P16_logic_inferred_s5.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/bound_t16_p16_s5"
     },
@@ -188,6 +204,7 @@
       "attempt_id": "bound_t16_p16_s7",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s7/T16/p_storage_P16_logic_inferred_s7.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/bound_t16_p16_s7"
     },
@@ -199,6 +216,7 @@
       "attempt_id": "bound_t16_p16_s11",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s11/T16/p_storage_P16_logic_inferred_s11.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/bound_t16_p16_s11"
     },
@@ -210,6 +228,7 @@
       "attempt_id": "bound_t16_p16_s13",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s13/T16/p_storage_P16_logic_inferred_s13.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/bound_t16_p16_s13"
     },
@@ -221,6 +240,7 @@
       "attempt_id": "bound_t16_p16_s17",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s17/T16/p_storage_P16_logic_inferred_s17.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/bound_t16_p16_s17"
     },
@@ -232,6 +252,7 @@
       "attempt_id": "bound_t16_p16_s23",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s23/T16/p_storage_P16_logic_inferred_s23.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/bound_t16_p16_s23"
     },
@@ -243,6 +264,7 @@
       "attempt_id": "bound_t16_p16_s29",
       "flat_receipt": "results/matched_v2/replication/P16/logic/s29/T16/p_storage_P16_logic_inferred_s29.json",
       "validate_issues": [],
+      "on_hold": false,
       "ok": true,
       "attempt_path": "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/bound_t16_p16_s29"
     },
@@ -252,10 +274,12 @@
       "p": 8,
       "seed": 7,
       "attempt_id": "bound_intervention_s7",
-      "flat_receipt": "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/p_storage_P8_logic_inferred_s7.json",
+      "flat_receipt": null,
       "validate_issues": [],
-      "ok": true,
-      "attempt_path": "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7"
+      "on_hold": true,
+      "ok": false,
+      "attempt_path": "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7",
+      "hold_reason": "WP09 bound publish on hold (2027-01-01): orchestrator review; do not rerun until cleared. Bound attempt retained under bound_intervention_s7/."
     }
   ]
 }
