@@ -29,8 +29,26 @@ PY
 MAX_PARALLEL=${MAX_PARALLEL:-4}
 echo "max_parallel=$MAX_PARALLEL log_dir=$LOG_DIR" >&2
 
+style_for_family() {
+  case "$1" in
+    bram) echo bram ;;
+    lutram) echo dist ;;
+    init_p) echo init_p ;;
+    init_s) echo init_s ;;
+    logic) echo logic_inferred ;;
+    *) echo "$1" ;;
+  esac
+}
+
 run_one() {
   local image=$1 fam=$2 p=$3 seed=$4
+  local style
+  style=$(style_for_family "$fam")
+  local published="$ROOT/results/matched_v2/prospective_v2/runs/${image}/P${p}/s${seed}/p_storage_P${p}_${style}_s${seed}_prospective_multi_image_v2.json"
+  if [ -f "$published" ]; then
+    echo "skip published $published" >&2
+    return 0
+  fi
   local tag="${image}_P${p}_${fam}_s${seed}"
   local log="$LOG_DIR/${tag}.log"
   local tlog="$LOG_DIR/${tag}.time"
