@@ -166,10 +166,17 @@
     {
       "cell_key": "MI2_DEG_Z/P8/s7/dist",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+<<<<<<< Updated upstream
       "receipt_sha256": "1b40a91090581aff304708a952740b1b91197d8fa5a73f1afaf32a6f7a21b0a2",
       "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log",
       "nextpnr_log_sha256": "6e6c21752b667170a05c1f982e1e11eaec9c81ead077813d8295b9a807d7a6e8",
       "recorded_at_utc": "2027-01-01T16:27:57Z"
+=======
+      "receipt_sha256": "e69a4507df674b383f3a595d48987e5b66ae7c7bd3356296f33c7d4cadce1855",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "37d9eb568de3555446f3e23de5f1477c9af99ee2db158d367c7444baac7c54be",
+      "recorded_at_utc": "2027-01-01T16:27:59Z"
+>>>>>>> Stashed changes
     },
     {
       "cell_key": "MI2_DEG_Z/P8/s7/init_p",
@@ -292,6 +299,14 @@
       "recorded_at_utc": "2027-01-01T12:35:06Z"
     },
     {
+      "cell_key": "MI2_SYN_BLK/P8/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "e89a041f9a02af015be15839c2096515a2bdd45c1c51fc6841d11daa2ba02020",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "0972695737bad1b220d2401b924b6667d71f657bde87b3b6d2118562a562287e",
+      "recorded_at_utc": "2027-01-01T16:27:58Z"
+    },
+    {
       "cell_key": "MI2_SYN_BLK/P8/s7/init_s",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
       "receipt_sha256": "4a15c810764a6921f068818f225857df74a40553bfcd7f7519b19088221e769c",
@@ -300,7 +315,11 @@
       "recorded_at_utc": "2027-01-01T16:22:39Z"
     }
   ],
+<<<<<<< Updated upstream
   "entry_count": 37,
+=======
+  "entry_count": 36,
+>>>>>>> Stashed changes
   "corrections": [
     {
       "correction_id": "2027-01-01T12:30:00Z",
