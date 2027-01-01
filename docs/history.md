@@ -994,3 +994,7 @@ Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses W
 ## 2027-01-01 — Merge `origin/main` into PR **#170** (WP02 **#147**, WP04 **#145**)
 
 Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** not merged.
+
+## 2027-01-01 — PR **#173** merge `origin/main` (incl. **#170** / **fd9239f**)
+
+Twice merged `main` into `cursor/fccm-single-slot-shadow-init-p-3fc7`: WP02 generator/RTL @ **`0a5d430…`**, WP04 `eval/matched_v2/intervention/` + `wp09_emit.py`, bound runner scripts from **`main`**. INIT-P bound receipt bytes unchanged (WP09 json sha256 **`2c97603c…`**); `publish_bound_accepted_23.py` → **23/23** qualified. HEAD **`d1bd102`**.
