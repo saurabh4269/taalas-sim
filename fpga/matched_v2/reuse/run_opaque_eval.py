@@ -459,15 +459,22 @@ def main() -> int:
     args = ap.parse_args()
     os.environ.setdefault("WP03_SOURCE_SHA", "")
     families = [x.strip() for x in args.families.split(",") if x.strip()]
-    report: dict[str, Any] = {
-        "schema": "matched_v2_opaque_eval_v1",
-        "p": P,
-        "seed": SEED,
-        "targets": list(TARGETS),
-        "families": {},
-        "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "label": "measured_eda",
-    }
+    committed_path = COMMITTED / f"opaque_eval_P{P}_s{SEED}.json"
+    if len(families) < len(FAMILIES) and committed_path.is_file():
+        report = json.loads(committed_path.read_text())
+        report["recorded_at_utc"] = datetime.now(timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+    else:
+        report = {
+            "schema": "matched_v2_opaque_eval_v1",
+            "p": P,
+            "seed": SEED,
+            "targets": list(TARGETS),
+            "families": {},
+            "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "label": "measured_eda",
+        }
     t0 = time.perf_counter()
     all_ok = True
     for fam in families:
