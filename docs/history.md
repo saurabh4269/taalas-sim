@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Published **6/6** LOGIC + **4** BRAM canonical `p_storage_*.json` under `results/matched_v2/core/.../T16/` at WP02 `0a5d430`; moved `single_slot_shadow` terminal/experiment trees to `shadow_publish/`. Validator `validate_core_receipts.py` @ `3d423d1`: LOGIC keys OK, dry-run finalize **18/30** rows still missing (dist/init families).
 
+## 2026-01-01 — LUTRAM T16 bound core receipts (WP10 prospective seal)
+
+Six core cells (lutram, T16, P∈{8,64}, seeds 7/13/29) rerun with PR **#179** runner @ `cursor/matched-v2-evidence-closure-e3a2` (`run_bound_cell.sh`, detached worktree **`0a5d430`**). Validator `validate_bound_core_receipt` (PR **#144** `source_closure.py`). **6/6** qualified after hex staging + `openxc7-cloud.sh` export in batch driver (first parallel wave failed exit **125** CHIPDB missing — archived under `results/matched_v2/runner_tests/bound_lutram_chipdb_fail_archive/`). Canonical flats: `results/matched_v2/core/lutram/P*/s*/T16/p_storage_P*_dist_s*.json`; prior provisionals → `provisional_unbound/`. LUTX **1363** (P8) and **5937** (P64) match prior flats; routed fmax unchanged vs provisional where present (P64 s13/s29 were new publishes).
+
 ## 2026-01-01 — WP02 acceptance `0a5d430` + LUTRAM carry-over rule (ADR-129)
 
 Recorded acceptance at `results/matched_v2/qualification/wp02_acceptance_record.json` (PR **#147**, `emit_ooc.py` `37436edc…`, unit RTL `986ed8b2…`). Added `eval/matched_v2/wp02_carryover.py` and interim audit `results/matched_v2/qualification/single_slot_wp02_carryover_audit.json`: **0/16** in-flight `single_slot_shadow` @ `5ac4cf6` cells byte-match acceptance codegen (tops/`_dynready` manifest). Shadow batch continues for delta tables; final matrix reruns at `0a5d430` as `matched_v2_accepted` (**unverified** until batch completes).
