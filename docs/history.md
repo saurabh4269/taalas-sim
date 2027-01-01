@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — WP10 bound LOGIC 6/6 recorded (agent E)
+
+**PR #170** branch `cursor/fccm-matched-v2-wp02-acceptance-logic-4250` @ **`50a83c0`**: six published `p_storage_*logic*` receipts under `results/matched_v2/core/logic/…/T16/`. Re-validated with `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each; packed LUTX **1719** (P8) / **6197** (P64) unchanged vs provisional flats. Progress tracker **`bound_core_reference_progress.json`**: **6/30** bound; four other families rerunning; **seal still held**.
+
 ## 2027-01-01 — WP10 qualified-route gate on bound receipts (agent E)
 
 Hardened `source_closure.py` with `validate_qualified_routed_outcome` (`terminal_status: qualified`, legal route, routed LUTX/fmax, yosys/nextpnr exit 0, `wp02_acceptance_sha: 0a5d430…`) so WP03 proof receipts cannot pass on source digests alone after failed nextpnr. Negative fixture `eval/matched_v2/prospective/fixtures/bound_receipt_failed_route.json`. Seal still **held**. **Simulated:** `eval/test_matched_v2_prospective.py`.

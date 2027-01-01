@@ -10,6 +10,15 @@
 
 **Scope (not in scope for WP10 predictions):** This holdout tests **implementation-cost transfer** on packed nextpnr resources for WP02-pinned matched_v2 OOC builds. It does **not** assert functional MAC equivalence, **EXT2** FASM patch verification (audit §5: zero feature writes ≠ hardware proof), or Track **C** blind-pool / integrity-gate universals (audit §8).
 
+## Bound reference progress (2027-01-01)
+
+| Family | Bound | Source | Notes |
+|--------|------:|--------|--------|
+| LOGIC | **6/6** | [PR #170](https://github.com/saurabh4269/taalas-sim/pull/170) `cursor/fccm-matched-v2-wp02-acceptance-logic-4250` @ `50a83c0` | `validate_bound_core_receipt` (**#144** `5d7a012`) **0** issues × **6**; P8 LUTX **1719**, P64 **6197** (same as provisional) |
+| BRAM, INIT-P, INIT-S, LUTRAM | 0/6 each | rerunning | — |
+
+**Overall: 6/30.** Machine-readable: [`bound_core_reference_progress.json`](../../results/matched_v2/prospective/bound_core_reference_progress.json). **Seal remains held** until **30/30**.
+
 ## Two-series policy
 
 | Series | Architecture | Protocol | Predictions | Target EDA |
