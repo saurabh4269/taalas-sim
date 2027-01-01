@@ -916,3 +916,7 @@ Continued on critical-path RC **2350e89**: experimented with **2-entry rsp fifo 
 ## 2027-01-01 — WP02 generated ROM stalls and response latency
 
 Reproduced the L-167 payload failure at `8095c4c`. Applied [ADR-126](decisions.md) locally and verified the cause by disabling replay alone in a temporary copy. The pre-edge stress harness and scoreboards were unchanged. [Simulation results and open qualification failures](fpga-flow.md#wp02-stall-replay-2027-01-01) cover the original RTL, patched RTL and control. Synthesis remains unverified for this patch.
+
+## 2027-01-01 — WP02 acceptance CI green (PR **#147**, `7cbab38`)
+
+Branch `cursor/fccm-matched-v2-wp02`: acceptance anchor **`5cd2a1a`** (240/240 continuous stress, 40/40 matrix **simulated**); doc pointer commit **`7cbab38`**. GitHub **9/9** checks **success** on `7cbab38`; merge awaits owner (ADR-026).
