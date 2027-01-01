@@ -5,6 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from fpga.p_storage.memory import (  # extraction only — not OP packing
+    B2Q_I,
+    B2Q_IMAGE_ID,
+    B2Q_J,
+    B2Q_N,
     PR16_I,
     PR16_IMAGE_ID,
     PR16_J,
