@@ -92,6 +92,14 @@
       "recorded_at_utc": "2027-01-01T12:24:19Z"
     },
     {
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "929cd63c8611c45f193b12c9cb8ed87833c22f4bf76a94d954c143b3716a4555",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "f2f5a3662567216bde5cd84930eed197350f8e3d9ecda388e45dddcf8bd0bbf4",
+      "recorded_at_utc": "2027-01-01T16:16:54Z"
+    },
+    {
       "cell_key": "MI2_B3Q/P8/s7/dist",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
       "receipt_sha256": "f060ce24b141d777cac6a5fe7fe4024a08ee6e3c833087cd13d1c801da356ea0",
@@ -228,7 +236,7 @@
       "recorded_at_utc": "2027-01-01T12:35:06Z"
     }
   ],
-  "entry_count": 28,
+  "entry_count": 29,
   "corrections": [
     {
       "correction_id": "2027-01-01T12:30:00Z",
@@ -515,6 +523,15 @@
       "exit_code": 1,
       "summary": "  \"receipt_path\": null,   \"raw_archive\": null,   \"finished_at_utc\": \"2027-01-01T16:15:27Z\" } no receipt json in /agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SYN_BLK_OP_bram_P64__seed7/prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7/receipt_publish ",
       "log_path": "logs/prospective_v2_routing/MI2_SYN_BLK_P64_bram_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:16:55Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SPQ/P8/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_bram_s7",
+      "exit_code": 1,
+      "summary": "    \"image\": \"MI2_SPQ\",     \"p\": 8,     \"family\": \"bram\",     \"n_trits\": 16384,     \"depth_words\": 2048,     \"addr_w\": 11,     \"layout\": \"S0_OP\",     \"rowmajor_logical_digest\": \"4b49b736e6db7003a04a00bd6707ff0e098695d732e9636512e08e63d2a7922c\",     \"op_stream_digest\": \"f51305e152832a6981484aceec507b24bb35069ab5681e3d940984ab2962a49a\",     \"word_digest\": \"73d31f53841179f4e988af24899c493c43defe62e0adcb42c535b98f49d4cd20\",     \"source_commit\": \"0a5d4304530de95c5bf3864ae9bb1c7e67f97eea\",     \"privat",
+      "log_path": "results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_bram_P8__seed7/prospective_multi_image_v2_MI2_SPQ_P8_bram_s7/nextpnr.log"
     }
   ]
 }
