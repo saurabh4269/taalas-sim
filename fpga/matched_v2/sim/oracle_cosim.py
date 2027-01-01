@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.matched_v2.oracle.accumulate import SIGNED_A8_PROBE, contribution_op  # noqa: E402
-from eval.matched_v2.oracle.checkpoint import load_pr16_b1_q, load_t16_b0_q  # noqa: E402
+from eval.matched_v2.oracle.checkpoint import load_b2_q, load_pr16_b1_q, load_t16_b0_q  # noqa: E402
 from eval.matched_v2.oracle.codec import trits_from_word  # noqa: E402
 from eval.matched_v2.oracle.scoreboard import DutResponse, Scoreboard  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
@@ -50,7 +50,12 @@ def run_scoreboard_suite(
     ckpt = ROOT / "model" / "checkpoint"
     if not ckpt.is_dir():
         raise SystemExit("checkpoint missing")
-    pw = load_t16_b0_q(ckpt) if image == "t16" else load_pr16_b1_q(ckpt)
+    if image == "t16":
+        pw = load_t16_b0_q(ckpt)
+    elif image == "b2q":
+        pw = load_b2_q(ckpt)
+    else:
+        pw = load_pr16_b1_q(ckpt)
     txs = list(iter_op_transactions(pw, p))
     if not exhaustive:
         txs = txs[:64] + txs[-4:] + [txs[len(txs) // 2]]
@@ -179,7 +184,12 @@ def run_stall_qualification(
     seed: int = 0xA11CE,
 ) -> dict:
     ckpt = ROOT / "model" / "checkpoint"
-    pw = load_t16_b0_q(ckpt) if image == "t16" else load_pr16_b1_q(ckpt)
+    if image == "t16":
+        pw = load_t16_b0_q(ckpt)
+    elif image == "b2q":
+        pw = load_b2_q(ckpt)
+    else:
+        pw = load_pr16_b1_q(ckpt)
     txs = list(iter_op_transactions(pw, p))
     sample = txs[: min(256, len(txs))]
     if len(sample) < 32:
@@ -359,7 +369,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", type=Path, required=True)
     ap.add_argument("--cell-dir", type=Path, required=True)
-    ap.add_argument("--image", choices=("t16", "pr16"), required=True)
+    ap.add_argument("--image", choices=("t16", "pr16", "b2q"), required=True)
     ap.add_argument("--p", type=int, required=True)
     ap.add_argument("--exhaustive", action="store_true")
     ap.add_argument("--latency-only", action="store_true")

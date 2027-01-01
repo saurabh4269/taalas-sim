@@ -1,0 +1,175 @@
+{
+  "recorded_at_utc": "2027-01-01T12:49:38Z",
+  "rows": [
+    {
+      "coverage": {
+        "golden_model": "B2Q logical checkpoint OP layout + Scoreboard MAC/trit contract",
+        "interconnect_timing": "not simulated (synth matched_weight_unit RTL control path)",
+        "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+        "storage_image": "patched post-route primitive decode loaded via word_hex"
+      },
+      "family": "lutram",
+      "labels_summary": {
+        "negative_controls_decode": "measured_eda",
+        "negative_controls_scoreboard": "simulated",
+        "positive_simulation": "simulated",
+        "reconstruction": "measured_eda"
+      },
+      "negative_controls": {
+        "neg_flip_coeff_bit": {
+          "label": "simulated",
+          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mismatch_count": 1,
+          "n_transactions": 512,
+          "negative_control_pass": true,
+          "ok": false
+        },
+        "neg_swapped_patch_sites": {
+          "decode_ok": false,
+          "decode_trit_mismatch_16384": 16384,
+          "label": "measured_eda",
+          "negative_control_pass": true,
+          "note": "swap two coefficient template LHS bindings before encode; patched decode must diverge",
+          "pass": true
+        },
+        "neg_unpatched_template": {
+          "label": "simulated",
+          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mismatch_count": 512,
+          "n_transactions": 512,
+          "negative_control_pass": true,
+          "ok": false
+        }
+      },
+      "overall_pass": false,
+      "p": 8,
+      "positive_simulation": {
+        "exhaustive_mac_scoreboard": {
+          "label": "simulated",
+          "mac_mismatches": 0,
+          "mismatch_count": 0,
+          "n_vectors": "all legal op transactions",
+          "pass": true,
+          "pending": 0,
+          "wall_s": 2.758
+        },
+        "stall_backpressure_reset": {
+          "burst_mismatch_count": 9,
+          "label": "simulated",
+          "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+          "pass": false,
+          "sample_txns": 256,
+          "violations": [],
+          "wall_s": 0.605
+        }
+      },
+      "reconstruction": {
+        "apply_cell_target_swap": false,
+        "decode_ok": true,
+        "decode_trit_mismatch_16384": 0,
+        "fasm2bels_probe": {
+          "available": false,
+          "label": "derived",
+          "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+        },
+        "init_fields_applied": 512,
+        "label": "measured_eda",
+        "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+        "noninit_symdiff": 0,
+        "nonzero_fasm_writes": 512,
+        "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/patched_lutram_P8_s7.fasm",
+        "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/patched_routed_lutram_P8_s7.json",
+        "patched_storage_word_digest_words": 2048,
+        "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/template_lutram_P8_s7.json"
+      },
+      "seed": 7,
+      "target_image": "B2Q"
+    },
+    {
+      "coverage": {
+        "golden_model": "B2Q logical checkpoint OP layout + Scoreboard MAC/trit contract",
+        "interconnect_timing": "not simulated (synth matched_weight_unit RTL control path)",
+        "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+        "storage_image": "patched post-route primitive decode loaded via word_hex"
+      },
+      "family": "lutram",
+      "labels_summary": {
+        "negative_controls_decode": "measured_eda",
+        "negative_controls_scoreboard": "simulated",
+        "positive_simulation": "simulated",
+        "reconstruction": "measured_eda"
+      },
+      "negative_controls": {
+        "neg_flip_coeff_bit": {
+          "label": "simulated",
+          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mismatch_count": 1,
+          "n_transactions": 256,
+          "negative_control_pass": true,
+          "ok": false
+        },
+        "neg_swapped_patch_sites": {
+          "decode_ok": true,
+          "decode_trit_mismatch_16384": 0,
+          "label": "measured_eda",
+          "negative_control_pass": false,
+          "note": "swap two coefficient template LHS bindings before encode; patched decode must diverge",
+          "pass": false
+        },
+        "neg_unpatched_template": {
+          "label": "simulated",
+          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mismatch_count": 256,
+          "n_transactions": 256,
+          "negative_control_pass": true,
+          "ok": false
+        }
+      },
+      "overall_pass": false,
+      "p": 64,
+      "positive_simulation": {
+        "exhaustive_mac_scoreboard": {
+          "label": "simulated",
+          "mac_mismatches": 0,
+          "mismatch_count": 0,
+          "n_vectors": "all legal op transactions",
+          "pass": true,
+          "pending": 0,
+          "wall_s": 0.026
+        },
+        "stall_backpressure_reset": {
+          "burst_mismatch_count": 9,
+          "label": "simulated",
+          "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+          "pass": false,
+          "sample_txns": 256,
+          "violations": [],
+          "wall_s": 0.027
+        }
+      },
+      "reconstruction": {
+        "apply_cell_target_swap": false,
+        "decode_ok": true,
+        "decode_trit_mismatch_16384": 0,
+        "fasm2bels_probe": {
+          "available": false,
+          "label": "derived",
+          "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+        },
+        "init_fields_applied": 512,
+        "label": "measured_eda",
+        "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+        "noninit_symdiff": 0,
+        "nonzero_fasm_writes": 512,
+        "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/patched_lutram_P64_s7.fasm",
+        "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/patched_routed_lutram_P64_s7.json",
+        "patched_storage_word_digest_words": 256,
+        "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/template_lutram_P64_s7.json"
+      },
+      "seed": 7,
+      "target_image": "B2Q"
+    }
+  ],
+  "schema": "matched_v2_patched_implementation_sim_v1",
+  "task": "A_patched_implementation_simulation"
+}

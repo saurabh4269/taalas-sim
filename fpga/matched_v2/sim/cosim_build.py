@@ -34,8 +34,10 @@ def build(
     tag = f"P{p}_{family}_aw{addr_w}_d{depth_words}"
     mdir = OBJ / tag
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
+    inc_dirs: list[str] = []
     if family in ("bram", "lutram"):
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
+        inc_dirs.append(str(cell_dir.resolve()))
     sv = [
         SIM / "matched_cosim_top.sv",
         RTL / "matched_weight_unit.sv",
@@ -70,6 +72,7 @@ def build(
         str(mdir),
         "--top-module",
         "matched_cosim_top",
+        *[f"-I{d}" for d in inc_dirs],
         *[str(Path(x).resolve()) for x in sv],
         str((SIM / "cosim_cli.cpp").resolve()),
     ]

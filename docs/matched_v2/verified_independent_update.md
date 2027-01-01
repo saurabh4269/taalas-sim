@@ -14,7 +14,9 @@ Addresses the non-circularity objection: coefficient bits are derived from the *
 | **lutram** | 64 | **pass** (0/16384); **512** writes; incremental **~10.6 s** | Same |
 | **init_p** | 8 | **fail** — parent-only prjxray LHS map blocked (Yosys INIT ≠ post-route FASM literals); routed-json encode decode **1410** word mismatches | **Restricted:** no FASM claim for INIT-P until BEL→LHS calibration lands |
 
-Functional check: **simulated** Verilator smoke on independent `emit_cell` B2Q gen (32 vectors), not fasm2bels post-impl netlist.
+Functional check (legacy driver): **simulated** Verilator smoke on independent `emit_cell` B2Q gen (32 vectors), not fasm2bels post-impl netlist.
+
+**Task A (patched implementation):** `run_patched_implementation_sim.py` — storage from patched FASM→`routed.json` decode, exhaustive/st stall cosim; see [patched_implementation_sim.md](patched_implementation_sim.md).
 
 ## init_p synth fingerprint vs identical non-INIT FASM
 
