@@ -78,15 +78,37 @@ def iter_jobs() -> Iterator[CellJob]:
     yield CellJob("matched_v2_intervention", "T16", 8, 7, intervention=True)
 
 
+def toolchain_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    env = dict(base or os.environ)
+    env["PATH"] = "/usr/bin:/bin:" + env.get("PATH", "")
+    openxc7 = RUN_ROOT / "env/openxc7.sh"
+    if openxc7.is_file():
+        proc = subprocess.run(
+            [
+                "bash",
+                "-lc",
+                f"source '{openxc7}' && "
+                "export CHIPDB=\"${ARTIX7_CHIPDB}/xc7a200tsbg484.bin\" && "
+                "printf '%s\\n' \"$PATH\" \"$CHIPDB\"",
+            ],
+            cwd=str(RUN_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        lines = [ln for ln in (proc.stdout or "").splitlines() if ln.strip()]
+        if len(lines) >= 2:
+            env["PATH"] = lines[-2]
+            env["CHIPDB"] = lines[-1]
+    yosys = "/home/ubuntu/taalas-ws/yosys-nix/bin"
+    if Path(yosys).is_dir():
+        env["PATH"] = f"{yosys}:{env['PATH']}"
+    os.environ.update({k: env[k] for k in ("PATH", "CHIPDB") if k in env})
+    return env
+
+
 def load_env() -> None:
-    os.environ["PATH"] = "/usr/bin:/bin:" + os.environ.get("PATH", "")
-    env_sh = Path("/tmp/accepted_bram_env.sh")
-    if env_sh.is_file():
-        for line in env_sh.read_text().splitlines():
-            line = line.strip()
-            if line.startswith("export "):
-                key, _, val = line[7:].partition("=")
-                os.environ[key] = val.strip('"').strip("'")
+    toolchain_env()
 
 
 def sha256_file(path: Path) -> str:
@@ -320,8 +342,7 @@ def run_job(job: CellJob, manifest: dict[str, Any]) -> dict[str, Any]:
     label = LABEL
     if job.intervention:
         label = f"{LABEL}; WP09 rearranged_synthetic"
-    env = os.environ.copy()
-    env["PATH"] = "/usr/bin:/bin:" + env.get("PATH", "")
+    env = toolchain_env()
     env["PYTHONPATH"] = str(RUN_ROOT)
     if job.intervention:
         env["MATCHED_INTERVENTION_HEX"] = str(INTERVENTION_HEX)

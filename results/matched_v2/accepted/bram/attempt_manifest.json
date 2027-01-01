@@ -20,5 +20,8 @@
       "attempt_id": "accepted_T16_P64_s29",
       "classification": "infra_chipdb_env_miss"
     }
+  ],
+  "batch_notes": [
+    "2027-01-01: reset manifest after tmux CHIPDB env miss on batch v1; archived under archive_failures/*__accepted_matched_v2_*"
   ]
 }
