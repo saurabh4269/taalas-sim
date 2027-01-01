@@ -8,14 +8,14 @@
   "image_id": "MI2_SPQ",
   "image_sha256": null,
   "logical_trits_sha256": null,
-  "attempt_id": "p_sweep_ooc_P64_init_s::seed7::0de9496315d0",
+  "attempt_id": "p_sweep_ooc_P64_init_s::seed7::78ef81d7ba59",
   "parent_attempt_id": null,
   "partition": "development",
   "source_partition": null,
   "fit_eligible": true,
   "fit_rejection_reason": null,
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T16:27:45Z",
+  "created_at_utc": "2027-01-01T16:34:25Z",
   "seed": {
     "implementation": 7
   },
@@ -145,8 +145,8 @@
         {
           "path": ".matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7/synth.ys",
           "present": true,
-          "sha256": "1475588f5e040439b516bc37b7cfea89a059787c5ff3c22e64a41164176116e4",
-          "bytes": 4779,
+          "sha256": "449fe5c7d197fb55feb0780af03a78af3a8b326a16d89997fe54ab97dd311a55",
+          "bytes": 4679,
           "rel_path": ".matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7/synth.ys",
           "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_init_s_P64__seed7/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7/synth.ys"
         },
@@ -299,7 +299,7 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "536db2888455d81c2a350ec9ca64637a8fca5529"
+    "git_head": "6e8a45cbfa81a30d9333ce5b8b7a0d7c57b67305"
   },
   "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "clock": {
@@ -326,16 +326,16 @@
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 12,
-      "peak_rss_kib": 206136
+      "wall_s": 11,
+      "peak_rss_kib": 205756
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 172,
-      "peak_rss_kib": 2424984
+      "wall_s": 131,
+      "peak_rss_kib": 2425336
     },
     "timing": {
       "status": "pass",
@@ -346,12 +346,12 @@
   },
   "timing": {
     "synthesis": {
-      "wall_s": 12,
-      "peak_rss_kib": 206136
+      "wall_s": 11,
+      "peak_rss_kib": 205756
     },
     "nextpnr": {
-      "wall_s": 172,
-      "peak_rss_kib": 2424984
+      "wall_s": 131,
+      "peak_rss_kib": 2425336
     }
   },
   "resources": {
@@ -651,8 +651,8 @@
       {
         "path": ".matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7/synth.ys",
         "present": true,
-        "sha256": "1475588f5e040439b516bc37b7cfea89a059787c5ff3c22e64a41164176116e4",
-        "bytes": 4779,
+        "sha256": "449fe5c7d197fb55feb0780af03a78af3a8b326a16d89997fe54ab97dd311a55",
+        "bytes": 4679,
         "rel_path": ".matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7/synth.ys",
         "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_init_s_P64__seed7/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7/synth.ys"
       },
@@ -792,7 +792,7 @@
   "toolchain_verification": {
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
-    "nextpnr_log_sha256": "b5c661226dddb7f71c1ad15206b513a79856cc3b84f18ba12880b5faa1a62bf6",
+    "nextpnr_log_sha256": "64cc69b6277342da97122fe7d3684cb9fb54e9a9dcf907889c591bc4d73926b8",
     "attempt_dir": "results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_init_s_P64__seed7/prospective_multi_image_v2_MI2_SPQ_P64_init_s_s7",
     "nextpnr_log_commit": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.nextpnr.log"
   },
