@@ -235,3 +235,4 @@ Format: symptom, cause, fix. Add new items at the bottom.
 | L-220 | Agent reported **30/30** `validate_bound_core_receipt` while orchestrator got **0/30** | Validator drift; XDC `external` abs_path | Same gate command; XDC in worktree; `--inputs-root worktree` |
 | L-221 | B2Q device `write_synth_ys.py: unrecognized --repo-root` | `python -m` from worktree shadowed coordinator modules | `coord -m …` for generator helpers |
 | L-222 | `ci` push runs failed in **0**\,s with **0** jobs; PR **#178** lacked `t32-freeze-replay`/`test` checks | `push` used both `branches` and `branches-ignore` (invalid) | Negated branch pattern in `ci.yml`; use `sys.executable` + `PYTHONPATH` in prospective v2 subprocess tests |
+| L-223 | `anon-export` leak scan: **450+** `agent_repos` hits in mirrored v2 `*.nextpnr.log` | `scrub_anon_mirror.py` skipped `.log` while manifest added `prospective_v2/runs/` | Scrub `.log` text like other receipts (**ADR-114**) |

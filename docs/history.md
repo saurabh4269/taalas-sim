@@ -1253,6 +1253,10 @@ Per owner box note `codex_rescore_0102.md`: INIT-P stall **fail/fail/pass**; out
 
 **`916bf529`**: fix invalid `branches`+`branches-ignore` in `ci.yml` (**L-222**). **`eval/test_prospective_multi_image_v2.py`**: child processes use `sys.executable` and `PYTHONPATH` so `ci` `test` job subprocess gates see the venv.
 
+## 2027-01-02 — PR **#178**: anon-export scrub for v2 `nextpnr.log` paths
+
+**L-223:** mirror manifest `results/matched_v2/prospective_v2/runs/` left Cloud Agent `/agent/repos/…` in unstripped `.log` files; add `.log` to `scrub_anon_mirror.py` text suffixes.
+
 ## 2027-01-01 — PR **#150** merge **`origin/main`** (**`0fec584`**, **#173**)
 
 After **`d194361`** CI green, **`main`** advanced with **#173** INIT-P shadow. Device ADRs **151**/**152**; 100T score (**H1 24/24**, **H2 6/6**).
