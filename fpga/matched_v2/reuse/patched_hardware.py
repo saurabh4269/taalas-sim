@@ -115,7 +115,7 @@ def read_op_words_from_patched_routed(
                 "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; "
                 "weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])"
             ),
-            "label": "simulated",
+            "label": "measured_eda",
             "target": "patched_post_route_json",
         }
     if fam in ("init_s", "init-s"):

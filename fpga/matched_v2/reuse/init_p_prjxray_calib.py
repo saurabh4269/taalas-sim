@@ -15,8 +15,17 @@ from fpga.init_decode import _parse_init_value
 from fpga.matched_v2.reuse.fasm_coefficient import coefficient_map_from_fasm, normalize_fasm_lhs
 from fpga.matched_v2.reuse.fasm_physical_decode import (
     _coeff_cell_sort_key,
+    _init_param_from_int,
     _iter_coeff_cells,
     _parse_fasm_literal,
+)
+from fpga.matched_v2.reuse.init_p_lut_pin_perm import (
+    LutPinMap,
+    fasm_half_to_yosys_half,
+    init_from_cell_parameters,
+    merged_fasm_from_halves,
+    merged_yosys_from_fasm,
+    pin_map_from_attributes,
 )
 from fpga.matched_v2.reuse.verified_update_template import TemplateEntry, _INIT_P_CELL
 
@@ -134,9 +143,18 @@ def _load_tilegrid_site_index() -> dict[str, tuple[str, str]] | None:
             if not str(site_name).startswith("SLICE_"):
                 continue
             by_type.setdefault(str(site_type), []).append(str(site_name))
-        for site_type, names in by_type.items():
-            for idx, site_name in enumerate(sorted(names)):
-                out[site_name] = (tile_name, f"{site_type}_X{idx}")
+        type_set = set(by_type)
+        if type_set == {"SLICEL"} and len(by_type.get("SLICEL", [])) == 1:
+            out[by_type["SLICEL"][0]] = (tile_name, "SLICEL_X0")
+        elif "SLICEM" in type_set and "SLICEL" in type_set:
+            for site_name in by_type.get("SLICEM", []):
+                out[site_name] = (tile_name, "SLICEM_X0")
+            for site_name in by_type.get("SLICEL", []):
+                out[site_name] = (tile_name, "SLICEL_X1")
+        else:
+            for site_type, names in by_type.items():
+                for idx, site_name in enumerate(sorted(names)):
+                    out[site_name] = (tile_name, f"{site_type}_X{idx}")
     return out
 
 
@@ -315,13 +333,117 @@ def discover_global_perm(
 
 @dataclass
 class InitPCalib:
-    """Per-width LUT INIT conversion learned from the parent route template."""
+    """INIT conversion learned from the parent route template only."""
 
     width: int
-    yosys_to_fasm: Callable[[int], int]
-    fasm_to_yosys: Callable[[int], int]
     method: str
     label: str = "measured_eda"
+    pin_by_lhs: dict[str, tuple[LutPinMap, LutPinMap]] | None = None
+    yosys_to_fasm: Callable[[int], int] | None = None
+    fasm_to_yosys: Callable[[int], int] | None = None
+
+    def yosys_halves_to_fasm64(self, lhs: str, y6: int, y5: int) -> int:
+        if self.method == "pin_perm" and self.pin_by_lhs and lhs in self.pin_by_lhs:
+            m6, m5 = self.pin_by_lhs[lhs]
+            return merged_fasm_from_halves(
+                yosys_lut6_init=y6,
+                yosys_lut5_init=y5,
+                pin_map_lut6=m6,
+                pin_map_lut5=m5,
+            )
+        mask = (1 << self.width) - 1
+        merged = ((y6 & ((1 << 32) - 1)) << 32) | (y5 & ((1 << 32) - 1))
+        if self.yosys_to_fasm is not None:
+            return self.yosys_to_fasm(merged)
+        return merged & mask
+
+    def fasm64_to_yosys_params(
+        self, lhs: str, fasm64: int
+    ) -> tuple[int, int]:
+        if self.method == "pin_perm" and self.pin_by_lhs and lhs in self.pin_by_lhs:
+            m6, m5 = self.pin_by_lhs[lhs]
+            return merged_yosys_from_fasm(fasm64, pin_map_lut6=m6, pin_map_lut5=m5)
+        if self.fasm_to_yosys is not None:
+            merged = self.fasm_to_yosys(fasm64)
+            mask = (1 << 32) - 1
+            return (merged >> 32) & mask, merged & mask
+        mask = (1 << 32) - 1
+        return (fasm64 >> 32) & mask, fasm64 & mask
+
+
+def build_pin_perm_calib(
+    parent_doc: dict[str, Any],
+    fasm_map: dict[str, str],
+) -> tuple[InitPCalib | None, dict[str, Any]]:
+    """Verify nextpnr pin permutation explains every parent coeff ALUT INIT."""
+    site_index = _load_tilegrid_site_index()
+    by_lhs: dict[str, dict[str, Any]] = {}
+    missing = 0
+    for mod, cn, cell in sorted(
+        _iter_coeff_cells(parent_doc, family="init_p", init_p_lut6_only=False),
+        key=_coeff_cell_sort_key,
+    ):
+        bel = _attr_bel(cell) or ""
+        lhs = lhs_for_cell_bel(bel=bel, parent_fasm_map=fasm_map, site_index=site_index)
+        if not lhs or lhs not in fasm_map:
+            missing += 1
+            continue
+        half = "LUT6" if "$LUT6" in cn else "LUT5" if "$LUT5" in cn else ""
+        if not half:
+            continue
+        by_lhs.setdefault(lhs, {})[half] = cell
+
+    pin_by_lhs: dict[str, tuple[LutPinMap, LutPinMap]] = {}
+    failures: list[dict[str, Any]] = []
+    n_ok = 0
+    for lhs, halves in by_lhs.items():
+        if "LUT6" not in halves or "LUT5" not in halves:
+            missing += 1
+            continue
+        m6 = pin_map_from_attributes(halves["LUT6"].get("attributes") or {})
+        m5 = pin_map_from_attributes(halves["LUT5"].get("attributes") or {})
+        y6 = init_from_cell_parameters(halves["LUT6"]) or 0
+        y5 = init_from_cell_parameters(halves["LUT5"]) or 0
+        if not m6 or not m5:
+            missing += 1
+            failures.append({"lhs": lhs, "reason": "pin_map_parse"})
+            continue
+        pred = merged_fasm_from_halves(
+            yosys_lut6_init=y6,
+            yosys_lut5_init=y5,
+            pin_map_lut6=m6,
+            pin_map_lut5=m5,
+        )
+        fasm_val = _parse_fasm_literal(fasm_map[lhs])
+        if pred != fasm_val:
+            failures.append(
+                {
+                    "lhs": lhs,
+                    "reason": "init_mismatch",
+                    "pred": hex(pred),
+                    "fasm": hex(fasm_val),
+                }
+            )
+            continue
+        pin_by_lhs[lhs] = (m6, m5)
+        n_ok += 1
+
+    report = {
+        "label": "measured_eda",
+        "method": "pin_perm",
+        "n_sites": n_ok + len(failures),
+        "n_match": n_ok,
+        "n_fail": len(failures),
+        "missing_lhs": missing,
+        "failure_sample": failures[:8],
+        "pass": len(failures) == 0 and n_ok > 0,
+    }
+    if len(failures) > 0 or n_ok == 0:
+        return None, report
+    return (
+        InitPCalib(width=64, method="pin_perm", pin_by_lhs=pin_by_lhs),
+        report,
+    )
 
 
 def calibrate_from_parent(
@@ -332,24 +454,30 @@ def calibrate_from_parent(
     parent_doc = json.loads((parent_run / "routed.json").read_text())
     fasm_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
     pairs = collect_yosys_fasm_pairs(parent_doc, fasm_map)
+    lut_pairs = [p for p in pairs if p.get("half") == "LUT6_2"]
+    pin_calib, pin_rep = build_pin_perm_calib(parent_doc, fasm_map)
     report: dict[str, Any] = {
         "label": "measured_eda",
         "parent_run": str(parent_run),
         "n_pairs": sum(1 for p in pairs if "yosys_init" in p),
         "missing_lhs": next((p["_missing_lhs"] for p in pairs if "_missing_lhs" in p), 0),
+        "lut6_2_equal_count_naive_merge": sum(1 for p in lut_pairs if p.get("equal")),
+        "lut6_2_mismatch_count_naive_merge": sum(1 for p in lut_pairs if not p.get("equal")),
+        "pin_perm": pin_rep,
     }
-    lut_pairs = [p for p in pairs if p.get("half") == "LUT6_2"]
-    report["lut6_2_equal_count"] = sum(1 for p in lut_pairs if p.get("equal"))
-    report["lut6_2_mismatch_count"] = sum(1 for p in lut_pairs if not p.get("equal"))
+    lut_perm = discover_global_perm(lut_pairs, width=64)
+    report["lut6_2_global_bit_perm"] = lut_perm
+    if pin_calib is not None:
+        return pin_calib, pin_calib, report
 
     def _mk(perm_info: dict[str, Any] | None, width: int) -> InitPCalib | None:
         if perm_info is None:
             if lut_pairs and all(p.get("equal") for p in lut_pairs):
                 return InitPCalib(
                     width=width,
+                    method="identity",
                     yosys_to_fasm=lambda v, w=width: v & ((1 << w) - 1),
                     fasm_to_yosys=lambda v, w=width: v & ((1 << w) - 1),
-                    method="identity",
                 )
             return None
         perm = perm_info["perm_src_to_dst"]
@@ -363,13 +491,11 @@ def calibrate_from_parent(
 
         return InitPCalib(
             width=width,
+            method="global_bit_perm",
             yosys_to_fasm=y2f,
             fasm_to_yosys=f2y,
-            method="global_bit_perm",
         )
 
-    lut_perm = discover_global_perm(lut_pairs, width=64)
-    report["lut6_2_perm"] = lut_perm
     calib = _mk(lut_perm, 64)
     return calib, calib, report
 
@@ -386,7 +512,9 @@ def yosys_literal_to_fasm_value(
     width = calib.width if calib else 64
     mask = (1 << width) - 1
     y = yosys_int & mask
-    if calib and calib.method != "identity":
+    if calib and calib.method == "identity":
+        fasm_int = y
+    elif calib and calib.yosys_to_fasm is not None:
         fasm_int = calib.yosys_to_fasm(y)
     else:
         fasm_int = y
@@ -404,7 +532,9 @@ def fasm_literal_to_yosys_param(
     fasm_int = _parse_fasm_literal(fasm_value)
     width = calib.width if calib else 64
     mask = (1 << width) - 1
-    if calib and calib.method != "identity":
+    if calib and calib.method == "identity":
+        yosys_int = fasm_int & mask
+    elif calib and calib.fasm_to_yosys is not None:
         yosys_int = calib.fasm_to_yosys(fasm_int) & mask
     else:
         yosys_int = fasm_int & mask
@@ -426,23 +556,81 @@ def apply_calibrated_fasm_to_routed_init_p(
     from fpga.matched_v2.reuse.fasm_coefficient import coefficient_map_from_fasm
 
     pmap = coefficient_map_from_fasm(patched_fasm)
-    half_by_lhs = {
-        e["lhs"]: e["slot"].get("half")
-        for e in template_entries
-        if e.get("lhs")
-    }
+    half_by_cell: dict[tuple[str, str], str] = {}
+    lhs_by_lane_grp: dict[tuple[int, int], str] = {}
+    for e in template_entries:
+        lhs = e.get("lhs")
+        if not lhs:
+            continue
+        mod, cn = e["mod"], e["cell"]
+        half_by_cell[(mod, cn)] = e["slot"].get("half", "")
+        if e["slot"].get("half") == "LUT6":
+            lhs_by_lane_grp[(int(e["slot"]["lane"]), int(e["slot"]["group"]))] = lhs
+
+    del lhs_to_cell
     doc = copy.deepcopy(parent_doc)
     applied = 0
-    for lhs, (mod, cn) in lhs_to_cell.items():
-        if lhs not in pmap:
+    calib = calib_lut6 or calib_lut5
+    for e in template_entries:
+        lhs = e.get("lhs")
+        if not lhs or lhs not in pmap:
             continue
-        half = half_by_lhs.get(lhs)
-        calib = calib_lut6 if half == "LUT6" else calib_lut5 if half == "LUT5" else None
-        val = fasm_literal_to_yosys_param(pmap[lhs], calib=calib)
+        mod, cn = e["mod"], e["cell"]
+        half = half_by_cell.get((mod, cn))
+        fasm64 = _parse_fasm_literal(pmap[lhs])
+        if calib and calib.method == "pin_perm":
+            y6, y5 = calib.fasm64_to_yosys_params(lhs, fasm64)
+            yval = y6 if half == "LUT6" else y5 if half == "LUT5" else None
+            if yval is None:
+                continue
+            val = f"{(yval & ((1 << 32) - 1)):032b}"
+        else:
+            c = calib_lut6 if half == "LUT6" else calib_lut5 if half == "LUT5" else None
+            val = fasm_literal_to_yosys_param(pmap[lhs], calib=c)
         cell = doc["modules"][mod]["cells"][cn]
         cell.setdefault("parameters", {})["INIT"] = val
         applied += 1
     return doc, applied
+
+
+def encode_init_p_fasm_from_words(
+    *,
+    words: list[int],
+    p: int,
+    n_trits: int,
+    template_entries: list[dict[str, Any]],
+    parent_fasm_map: dict[str, str],
+    calib: InitPCalib,
+) -> dict[str, str]:
+    """One prjxray INIT line per physical ALUT site."""
+    from fpga.matched_v2.reuse.verified_update_encode import _format_fasm_literal
+    from fpga.p_storage.explicit_init import init_p_leaf_init
+    from fpga.p_storage.layout import coeffs_from_packed_words
+
+    coeffs = coeffs_from_packed_words(words, p, n_trits)
+    groups: dict[tuple[int, int], int] = {}
+    lhs_for_pair: dict[tuple[int, int], str] = {}
+    for ent in template_entries:
+        lhs = ent.get("lhs")
+        if not lhs:
+            continue
+        lane, grp = int(ent["slot"]["lane"]), int(ent["slot"]["group"])
+        if ent["slot"].get("half") == "LUT6":
+            groups[(lane, grp)] = init_p_leaf_init(coeffs, p, n_trits, lane, grp)
+            lhs_for_pair[(lane, grp)] = lhs
+
+    out: dict[str, str] = {}
+    mask32 = (1 << 32) - 1
+    for (lane, grp), merged in groups.items():
+        lhs = lhs_for_pair.get((lane, grp))
+        if not lhs:
+            continue
+        y6 = (merged >> 32) & mask32
+        y5 = merged & mask32
+        fasm64 = calib.yosys_halves_to_fasm64(lhs, y6, y5)
+        sample = parent_fasm_map.get(lhs, "64'h0")
+        out[lhs] = _format_fasm_literal(fasm64, sample)
+    return out
 
 
 def extract_init_p_template_bel(

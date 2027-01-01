@@ -939,9 +939,13 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda / simulated:** `run_init_p_boundary.py` on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. `init_p_prjxray_calib.py`: **tilegrid.json** BEL→prjxray LHS **1024/1024** (fixes slice-XY false match). Merged Yosys `LUT6_2` INIT vs `routed.fasm` **6/486** equal; global 64-bit permutation **not** found. Naïve Yosys literals written to FASM with BEL map: **486** INIT writes, non-INIT symdiff **0**; **simulated** decode **1375** trit mismatches + **27** illegal slots (vs ADR-130 **0** writes / **1410** mismatches on literal-map path). Receipt `init_p_boundary_P8_s7.json`; write-up `init_p_update_boundary.md`. ADR-131, L-183.
 
+## 2027-01-01 — INIT-P verified independent FASM (pin permutation + packed-word fix)
+
+**Measured_eda:** Task F closure on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. Per-LUT `X_ORIG_PORT_*` pin permutation (`init_p_lut_pin_perm.py`) → **512/512** template identity vs parent `routed.fasm`; `coeffs_from_packed_words` before `init_p_leaf_init` (L-184); FASM patch **512** writes, non-INIT symdiff **0**; independent decode **0/16384** trits; flip-bit and swapped-site negatives pass. `run_init_p_boundary.py` + `run_verified_independent_update.py` receipts updated. ADR-132; `init_p_update_boundary.md` success table. **P64** init_p parent route not in cloud checkout.
+
 ## 2027-01-01 — Independent verified cross-stream update (lutram pass, INIT-P blocked)
 
-**Measured_eda / simulated:** `run_verified_independent_update.py` on bound WP02 @ **`0a5d430`**, target **B2Q** seed **7**. **LUTRAM** P8/P64: logical oracle from `emit_cell` only; **512** nonzero coefficient FASM writes; patched-parent decode **0/16384** trits vs packed oracle; negative control via corrupt `words[0]` re-encode; Verilator smoke **pass**. **INIT-P** P8: parent-only prjxray LHS map fails (Yosys INIT ≠ FASM); FASM step **deferred**; decode **not** certified. Receipt `verified_independent_update.json`, table `verified_independent_update_table.md`.
+**Measured_eda / simulated:** `run_verified_independent_update.py` on bound WP02 @ **`0a5d430`**, target **B2Q** seed **7**. **LUTRAM** P8/P64: logical oracle from `emit_cell` only; **512** nonzero coefficient FASM writes; patched-parent decode **0/16384** trits vs packed oracle; negative control via corrupt `words[0]` re-encode; Verilator smoke **pass**. **INIT-P** P8 (superseded same day): initial literal-map failure; resolved via BEL LHS + pin-perm (ADR-132).
 
 ## 2026-01-01 — INIT-P Verilator smoke fix (PR **#183** follow-up)
 

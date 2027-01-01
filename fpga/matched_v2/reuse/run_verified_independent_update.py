@@ -175,7 +175,13 @@ def run_case(
 
         tpl = extract_init_p_template_bel(parent_run)
         init_p_cal6, init_p_cal5, cal_rep = calibrate_from_parent(parent_run)
-        bel_lhs_ok = tpl["n_lhs_mapped"] > 0 and tpl.get("n_lhs_missing", 0) == 0 and init_p_cal6 and init_p_cal5
+        pin_ok = bool((cal_rep.get("pin_perm") or {}).get("pass"))
+        bel_lhs_ok = (
+            tpl["n_lhs_mapped"] > 0
+            and init_p_cal6 is not None
+            and init_p_cal5 is not None
+            and pin_ok
+        )
         if bel_lhs_ok:
             steps["template_mapping"] = {
                 "pass": True,
@@ -329,22 +335,46 @@ def run_case(
     neg_writes = 0
     if not use_routed_json_decode and lhs_to_cell:
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-        enc_neg = encode_fasm_values_from_words(
-            family=family,
-            words=corrupt_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-            parent_fasm_map=parent_map,
-        )
+        if family == "init_p" and init_p_cal6:
+            from fpga.matched_v2.reuse.run_init_p_boundary import _encode_init_p_calibrated
+
+            enc_neg = _encode_init_p_calibrated(
+                words=corrupt_words,
+                p=p,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+                calib_lut6=init_p_cal6,
+                calib_lut5=init_p_cal5,
+            )
+        else:
+            enc_neg = encode_fasm_values_from_words(
+                family=family,
+                words=corrupt_words,
+                p=p,
+                n_trits=N_TRITS,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+            )
         neg_lines, neg_writes = apply_encoded_literals_to_parent_fasm(
             (parent_run / "routed.fasm").read_text().splitlines(), enc_neg
         )
         neg_fasm = work / f"patched_negative_{family}.fasm"
         neg_fasm.write_text("\n".join(neg_lines) + "\n")
-        merged_neg, _ = apply_patched_fasm_to_routed_doc(
-            parent_doc, patched_fasm=neg_fasm, lhs_to_cell=lhs_to_cell
-        )
+        if family == "init_p" and init_p_cal6 and init_p_cal5:
+            from fpga.matched_v2.reuse.init_p_prjxray_calib import apply_calibrated_fasm_to_routed_init_p
+
+            merged_neg, _ = apply_calibrated_fasm_to_routed_init_p(
+                parent_doc,
+                patched_fasm=neg_fasm,
+                lhs_to_cell=lhs_to_cell,
+                template_entries=tpl["entries"],
+                calib_lut6=init_p_cal6,
+                calib_lut5=init_p_cal5,
+            )
+        else:
+            merged_neg, _ = apply_patched_fasm_to_routed_doc(
+                parent_doc, patched_fasm=neg_fasm, lhs_to_cell=lhs_to_cell
+            )
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
             tmp.write(json.dumps(merged_neg))
             mp = Path(tmp.name)

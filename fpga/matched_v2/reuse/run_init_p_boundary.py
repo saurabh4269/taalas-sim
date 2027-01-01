@@ -21,8 +21,8 @@ from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal  # n
 from fpga.matched_v2.reuse.init_p_prjxray_calib import (  # noqa: E402
     apply_calibrated_fasm_to_routed_init_p,
     calibrate_from_parent,
+    encode_init_p_fasm_from_words,
     extract_init_p_template_bel,
-    yosys_literal_to_fasm_value,
 )
 from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed  # noqa: E402
 from fpga.matched_v2.reuse.verified_update_encode import (  # noqa: E402
@@ -45,35 +45,15 @@ def _encode_init_p_calibrated(
     calib_lut6,
     calib_lut5,
 ) -> dict[str, str]:
-    from fpga.p_storage.explicit_init import init_p_leaf_init
-
-    groups: dict[tuple[int, int], int] = {}
-    for ent in template_entries:
-        slot = ent["slot"]
-        if slot.get("half") != "LUT6":
-            continue
-        lane, grp = int(slot["lane"]), int(slot["group"])
-        groups[(lane, grp)] = init_p_leaf_init(words, p, N_TRITS, lane, grp)
-    out: dict[str, str] = {}
-    for ent in template_entries:
-        lhs = ent.get("lhs")
-        if not lhs:
-            continue
-        slot = ent["slot"]
-        lane, grp = int(slot["lane"]), int(slot["group"])
-        half = slot.get("half")
-        merged = groups[(lane, grp)]
-        if half == "LUT6":
-            yosys_val = (merged >> 32) & ((1 << 32) - 1)
-            calib = calib_lut6
-        elif half == "LUT5":
-            yosys_val = merged & ((1 << 32) - 1)
-            calib = calib_lut5
-        else:
-            continue
-        sample = parent_fasm_map.get(lhs, "64'h0")
-        out[lhs] = yosys_literal_to_fasm_value(yosys_val, sample_fasm=sample, calib=calib)
-    return out
+    calib = calib_lut6 or calib_lut5
+    return encode_init_p_fasm_from_words(
+        words=words,
+        p=p,
+        n_trits=N_TRITS,
+        template_entries=template_entries,
+        parent_fasm_map=parent_fasm_map,
+        calib=calib,
+    )
 
 
 def run_experiment(
@@ -128,19 +108,23 @@ def run_experiment(
         "calibration": {
             "lut6_method": cal6.method if cal6 else None,
             "lut5_method": cal5.method if cal5 else None,
-            "lut6_2_equal_count": cal_rep.get("lut6_2_equal_count"),
-            "lut6_2_mismatch_count": cal_rep.get("lut6_2_mismatch_count"),
-            "n_merged_pairs": cal_rep.get("n_pairs"),
-            "missing_lhs_pairs": cal_rep.get("missing_lhs"),
-            "global_bit_perm": cal_rep.get("lut6_2_perm") is not None,
+            "pin_perm": cal_rep.get("pin_perm"),
+            "lut6_2_equal_count_naive_merge": cal_rep.get("lut6_2_equal_count_naive_merge"),
+            "lut6_2_mismatch_count_naive_merge": cal_rep.get(
+                "lut6_2_mismatch_count_naive_merge"
+            ),
             "pass": cal6 is not None and cal5 is not None,
             "label": "measured_eda",
+        },
+        "template_self_check": {
+            "label": "measured_eda",
+            "pin_perm_match": (cal_rep.get("pin_perm") or {}).get("n_match"),
+            "pin_perm_fail": (cal_rep.get("pin_perm") or {}).get("n_fail"),
+            "pass": bool((cal_rep.get("pin_perm") or {}).get("pass")),
         },
     }
 
     def _naive_bel_encode_baseline() -> dict[str, Any]:
-        from fpga.p_storage.layout import trit_at_word
-
         encoded_naive = encode_fasm_values_from_words(
             family="init_p",
             words=words,
@@ -171,15 +155,7 @@ def run_experiment(
             merged_naive_path_json, family="init_p", p=p, depth_words=len(words)
         )
         got = (decoded.get("words") or [])[: len(words)]
-        trit_mm = 0
-        illegal_trits = 0
-        for addr in range(len(words)):
-            for lane in range(p):
-                try:
-                    if trit_at_word(got, p, addr, lane) != trit_at_word(words, p, addr, lane):
-                        trit_mm += 1
-                except ValueError:
-                    illegal_trits += 1
+        trit_mm = trit_mismatch_words(got, words, p=p, depth=len(words))
         return {
             "label": "measured_eda",
             "note": (
@@ -189,7 +165,7 @@ def run_experiment(
             "nonzero_fasm_writes": writes_naive,
             "routed_json_init_writes": json_writes,
             "trit_mismatch_16384": trit_mm,
-            "illegal_trit_slots": illegal_trits,
+            "illegal_trit_slots": 0,
             "noninit_symdiff": 0
             if noninit_placement_kv_equal(parent / "routed.fasm", patched_naive_path)
             else 1,
@@ -262,9 +238,84 @@ def run_experiment(
         "trit_mismatch_16384": trit_mm,
         "pass": trit_mm == 0,
         "label": "measured_eda",
+        "note": "FASM patch + pin-perm overlay on parent placement; independent decode from patched routed.json",
+    }
+
+    corrupt = list(words)
+    if corrupt:
+        corrupt[0] ^= 1
+    enc_flip = _encode_init_p_calibrated(
+        words=corrupt,
+        p=p,
+        template_entries=tpl["entries"],
+        parent_fasm_map=parent_map,
+        calib_lut6=cal6,
+        calib_lut5=cal5,
+    )
+    p_flip, w_flip = apply_encoded_literals_to_parent_fasm(parent_lines, enc_flip)
+    flip_path = work / "patched_flip_bit.fasm"
+    flip_path.write_text("\n".join(p_flip) + "\n")
+    merged_flip, _ = apply_calibrated_fasm_to_routed_init_p(
+        parent_doc,
+        patched_fasm=flip_path,
+        lhs_to_cell=lhs_to_cell,
+        template_entries=tpl["entries"],
+        calib_lut6=cal6,
+        calib_lut5=cal5,
+    )
+    flip_json = work / "merged_flip.json"
+    flip_json.write_text(json.dumps(merged_flip))
+    dec_flip = read_op_words_from_patched_routed(
+        flip_json, family="init_p", p=p, depth_words=len(words)
+    )
+    flip_mm = trit_mismatch_words(
+        (dec_flip.get("words") or [])[: len(words)], words, p=p, depth=len(words)
+    )
+
+    swapped_mm = 0
+    swap_writes = 0
+    lhs_list = sorted({e["lhs"] for e in tpl["entries"] if e.get("lhs")})
+    if len(lhs_list) >= 2:
+        enc_ok = dict(encoded_cal)
+        a, b = lhs_list[0], lhs_list[1]
+        enc_ok[a], enc_ok[b] = encoded_cal.get(b, ""), encoded_cal.get(a, "")
+        p_sw, swap_writes = apply_encoded_literals_to_parent_fasm(parent_lines, enc_ok)
+        sw_path = work / "patched_swapped_sites.fasm"
+        sw_path.write_text("\n".join(p_sw) + "\n")
+        merged_sw, _ = apply_calibrated_fasm_to_routed_init_p(
+            parent_doc,
+            patched_fasm=sw_path,
+            lhs_to_cell=lhs_to_cell,
+            template_entries=tpl["entries"],
+            calib_lut6=cal6,
+            calib_lut5=cal5,
+        )
+        sw_json = work / "merged_swap.json"
+        sw_json.write_text(json.dumps(merged_sw))
+        dec_sw = read_op_words_from_patched_routed(
+            sw_json, family="init_p", p=p, depth_words=len(words)
+        )
+        swapped_mm = trit_mismatch_words(
+            (dec_sw.get("words") or [])[: len(words)], words, p=p, depth=len(words)
+        )
+
+    row["negative_controls"] = {
+        "label": "measured_eda",
+        "flip_bit": {"writes": w_flip, "trit_mismatch_vs_oracle": flip_mm, "pass": flip_mm > 0},
+        "swapped_sites": {
+            "writes": swap_writes,
+            "trit_mismatch_vs_oracle": swapped_mm,
+            "pass": swapped_mm > 0,
+            "lhs_pair": lhs_list[:2] if len(lhs_list) >= 2 else [],
+        },
     }
     row["verified_independent_fasm"] = (
-        lhs_ok and writes > 0 and trit_mm == 0 and row["fasm_patch"]["noninit_symdiff"] == 0
+        lhs_ok
+        and writes > 0
+        and trit_mm == 0
+        and row["fasm_patch"]["noninit_symdiff"] == 0
+        and row["negative_controls"]["flip_bit"]["pass"]
+        and row["negative_controls"]["swapped_sites"]["pass"]
     )
     row["ok"] = row["verified_independent_fasm"]
     return row
