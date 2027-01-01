@@ -5,7 +5,7 @@
   "runner_branch": "cursor/matched-v2-evidence-closure-e3a2",
   "runner_tip": "2598777be945b48a4d3a96f1dd7f23e37bb862d4",
   "validator": "eval/matched_v2/prospective/source_closure.py::validate_bound_core_receipt",
-  "coord_commit": "7269631f32776e61f461124734fa61ccfa82d8d3",
+  "coord_commit": "e7ad175d7953c103edb9e1d8cefd060694b57f51",
   "cells": [
     {
       "cell": "T16 P8 s7",
