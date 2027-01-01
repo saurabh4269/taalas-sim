@@ -885,18 +885,30 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
-## 2026-01-01 — T16 core flat receipts for WP10 (agent E)
-
-Published **6/6** LOGIC + **4** BRAM canonical `p_storage_*.json` under `results/matched_v2/core/.../T16/` at WP02 `0a5d430`; moved `single_slot_shadow` terminal/experiment trees to `shadow_publish/`. Validator `validate_core_receipts.py` @ `3d423d1`: LOGIC keys OK, dry-run finalize **18/30** rows still missing (dist/init families).
-
-## 2026-01-01 — LUTRAM T16 bound core receipts (WP10 prospective seal)
-
-Six core cells (lutram, T16, P∈{8,64}, seeds 7/13/29) rerun with PR **#179** runner @ `cursor/matched-v2-evidence-closure-e3a2` (`run_bound_cell.sh`, detached worktree **`0a5d430`**). Validator `validate_bound_core_receipt` (PR **#144** `source_closure.py`). **6/6** qualified after hex staging + `openxc7-cloud.sh` export in batch driver (first parallel wave failed exit **125** CHIPDB missing — archived under `results/matched_v2/runner_tests/bound_lutram_chipdb_fail_archive/`). Canonical flats: `results/matched_v2/core/lutram/P*/s*/T16/p_storage_P*_dist_s*.json`; prior provisionals → `provisional_unbound/`. LUTX **1363** (P8) and **5937** (P64) match prior flats; routed fmax unchanged vs provisional where present (P64 s13/s29 were new publishes).
-
-## 2026-01-01 — WP02 acceptance `0a5d430` + LUTRAM carry-over rule (ADR-129)
-
-Recorded acceptance at `results/matched_v2/qualification/wp02_acceptance_record.json` (PR **#147**, `emit_ooc.py` `37436edc…`, unit RTL `986ed8b2…`). Added `eval/matched_v2/wp02_carryover.py` and interim audit `results/matched_v2/qualification/single_slot_wp02_carryover_audit.json`: **0/16** in-flight `single_slot_shadow` @ `5ac4cf6` cells byte-match acceptance codegen (tops/`_dynready` manifest). Shadow batch continues for delta tables; final matrix reruns at `0a5d430` as `matched_v2_accepted` (**unverified** until batch completes).
-
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
+
+## 2027-01-01 — `matched_v2_accepted` bound scope 20/20 (PR **#171**)
+
+Cloud VM: **`run_bound_accepted_cell.py`** / **`run_bound_cell.sh`** with `SERIES` + `IMAGE=PR16|T16`, WP09 `--scheduled-codes-file` (coordinator-side generator), `source_closure` manifest remap via `COORDINATOR_ROOT`. **20/20** cells pass `validate_bound_core_receipt` (9× PR16, 3× T16 P32, 7× WP08 replication, 1× WP09 intervention). Prior unbound `p_storage` moved to `provisional_unbound/` per cell. WP09 checks: treatment `op_stream_digest` ≠ control; `word_digest` matches rearranged manifest. Log: `/home/ubuntu/taalas-ws/matched-v2-bound-accepted.log`.
+
+## 2027-01-01 — Bound INIT-S T16 core rerun (PR **#171** / evidence **#179**)
+
+Cloud VM: **`run_bound_cell.sh`** @ WP02 `0a5d4304530de95c5bf3864ae9bb1c7e67f97eea` for **6** cells (`init_s`, P8/P64 × seeds 7/13/29). All **qualified** on first attempt; `validate_bound_core_receipt` **[]** per cell. Routed BELs unchanged vs provisional unbound receipts (LUTX deltas **0**); fmax deltas **0** vs prior flat publish. Provisionals archived under `T16/provisional_unbound/`. Summary: `results/matched_v2/core/init_s/bound_rerun_summary.json`. One aborted parallel wave (missing `.venv` `PYTHON`) preserved under `results/matched_v2/runner_tests/bound_cells/`.
+
+## 2027-01-01 — `matched_v2_accepted` INIT-S batch started (PR **#171**)
+
+Cloud VM: detached **`matched_v2_accepted`** campaign at RTL **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (**26** cells: 18 core + 7 WP08 replication + WP09 intervention). Generator: `--scheduled-codes-file` for WP04 rearranged stream (`c841bf5`); `write_synth_ys` absolute `netlist.json`. Orchestration: `/tmp/shadow_run_matched_v2_accepted.py`, `/tmp/matched_v2_accepted_batch.sh`; summary `results/matched_v2/core/init_s/matched_v2_accepted/campaign_summary.json`. **unverified** until batch completes.
+
+## 2027-01-01 — Canonical T16 publish dirs (agent E / validator #144)
+
+Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*/T16/`: **only** `p_storage_P{P}_{style}_s{seed}.json` at WP02 acceptance `0a5d430…` remains in `T16/`; acceptance run support → `wp02_accepted_support/T16/`; removed stray `*_shadow*` publish JSON from `T16/`. `validate_core_receipts.py` aligned with PR **#144** (`_shadow` filter + warning on shadow siblings).
+
+## 2027-01-01 — INIT-S shadow: `single_slot_shadow` + WP02 acceptance T16 receipts
+
+Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL **`5ac4cf6`** (**26/26** qualified including WP09 intervention; `TAG_W=16` OOC). WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** — carry-over **denied** (OOC top differs from acceptance `emit_ooc.py`); **6/6** T16 INIT-S core cells (P8/P64 × seeds 7/13/29) rerun and published flat at `results/matched_v2/core/init_s/.../T16/p_storage_P*_init_s_s*.json` with `inputs.git_head` pinned to acceptance. Validator: `validate_core_receipts.py --dry-run-finalize` → **6** canonical receipts (24/30 families pending). Docs: `docs/matched_v2/shadow_init_s.md`.
+
+## 2027-01-01 — WP09 intervention loader + receipt gate (WP04/WP09, **L-185**)
+
+Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses WP04 `eval/matched_v2/intervention/manifest_io.load_variant_scheduled_stream()` (stream **`6e4f0c74b285…`**, packed **`e04a1c396bf4…`**) for `emit_init_*` and copies frozen `t16_p8_op_rearranged_synthetic_packed.hex`. Prior receipts archived under `intervention_runs/init_s/invalid_wp09_original_rom/`. **Proof receipt** passes `validate_intervention_receipts.py` and `eval/test_matched_v2_intervention.py`: `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (`word_hex.svh` **`62af2feed2f5…`** ≠ control **`22478b261783…`**; treatment `weight_init_s` **`7ad4dc92…`** vs control **`ddb2a79c…`**).

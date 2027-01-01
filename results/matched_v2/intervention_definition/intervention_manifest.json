@@ -1,0 +1,82 @@
+{
+  "series": "matched_v2",
+  "intervention_id": "histogram_preserving_regularity_v1",
+  "label": "histogram_preserving_lane_sort_within_64_word_blocks",
+  "git_base_commit": "e0d34505ea9853bd16bb12bd456c32ce278e00d8",
+  "checkpoint": {
+    "path": "model/checkpoint",
+    "model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900"
+  },
+  "image": {
+    "image_id": "T16",
+    "projection": "b0_q",
+    "schedule": "output_parallel",
+    "p": 8,
+    "i_dim": 128,
+    "j_dim": 128,
+    "n_coefficients": 16384
+  },
+  "variants": {
+    "original": {
+      "role": "trained_primary_checkpoint",
+      "scheduled_stream_sha256": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
+      "packed_words_sha256": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
+      "init_payloads": {
+        "nominal_init_p_leaves": 512,
+        "distinct_init_p_payloads": 512,
+        "nominal_init_s_leaves": 512,
+        "distinct_init_s_payloads": 512
+      },
+      "artifacts": {
+        "t16_p8_op_original.codes": "results/matched_v2/intervention_definition/t16_p8_op_original.codes",
+        "t16_p8_op_original_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_packed.hex"
+      },
+      "loaded_memory_sha256": {
+        "init_s_P8": "ee6e03811ccd7fb9fc8a6922322f16f05e78a911e944c686f9589c7da77b1c82",
+        "lutram_P8": "ad208a95a0e118f936a5ed0b5ed2b758a1559f418ddd70ed8d1e5747e918495b"
+      }
+    },
+    "rearranged_synthetic": {
+      "role": "controlled_diagnostic_no_trained_model_claim",
+      "scheduled_stream_sha256": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+      "packed_words_sha256": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+      "init_payloads": {
+        "nominal_init_p_leaves": 512,
+        "distinct_init_p_payloads": 73,
+        "nominal_init_s_leaves": 512,
+        "distinct_init_s_payloads": 196
+      },
+      "changed_positions_vs_original": 10515,
+      "artifacts": {
+        "t16_p8_op_rearranged_synthetic.codes": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes",
+        "t16_p8_op_rearranged_synthetic_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex"
+      },
+      "loaded_memory_sha256": {
+        "init_s_P8": "6ea955f2d2336edb43e760b27a34deffd42f175276a9dd32508d0ddc7352bac2",
+        "lutram_P8": "cc70fd3edc05ee8d7dc1511f4c9b66185203be2420e0897124bee62c92132ab6"
+      }
+    }
+  },
+  "transformation": {
+    "block_words": 64,
+    "per_lane_sort": "ascending unsigned ternary code within each 64-word OP block",
+    "preserves": [
+      "total coefficient count",
+      "global code histogram",
+      "per-block per-lane histogram",
+      "memory width depth and OP access schedule"
+    ]
+  },
+  "implementation_plan": {
+    "families": [
+      "bram",
+      "lutram",
+      "init_p",
+      "init_s",
+      "logic"
+    ],
+    "p": 8,
+    "seed": 7,
+    "note": "Five cells at implementation gate WP09; no EDA before preregistration commit."
+  }
+}

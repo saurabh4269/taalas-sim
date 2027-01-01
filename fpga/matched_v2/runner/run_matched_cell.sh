@@ -77,12 +77,24 @@ if [ -n "$SOURCE_GIT_SHA" ]; then
   HEAD_ARG=(--source-commit "$SOURCE_GIT_SHA")
 fi
 
-"$PYTHON" -m fpga.matched_v2.generator.generate \
-  --image "$MATCHED_IMAGE" \
-  --p "$P" \
-  --family "$MATCHED_FAMILY" \
-  --out-dir "$GEN_DIR" \
-  "${HEAD_ARG[@]}"
+GEN_EXTRA=()
+if [ -n "${MATCHED_SCHEDULED_CODES_FILE:-}" ]; then
+  GEN_EXTRA+=(--scheduled-codes-file "$MATCHED_SCHEDULED_CODES_FILE")
+fi
+if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
+  GEN_EXTRA+=(--intervention-variant "$MATCHED_INTERVENTION_VARIANT")
+fi
+
+(
+  cd "$COORDINATOR_ROOT"
+  PYTHONPATH="$COORDINATOR_ROOT" "$PYTHON" -m fpga.matched_v2.generator.generate \
+    --image "$MATCHED_IMAGE" \
+    --p "$P" \
+    --family "$MATCHED_FAMILY" \
+    --out-dir "$GEN_DIR" \
+    "${HEAD_ARG[@]}" \
+    "${GEN_EXTRA[@]+"${GEN_EXTRA[@]}"}"
+)
 
 MANIFEST="$GEN_DIR/synthesis_manifest.json"
 META="$GEN_DIR/cell_meta.json"
@@ -152,7 +164,9 @@ cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
 coord -m fpga.matched_v2.runner.post_synth_gates \
   --attempt-dir "$OUT" \
+  --gen-dir "$GEN_DIR" \
   --family "$MATCHED_FAMILY" \
+  --p "$P" \
   --cell-meta "$META" \
   --out "$OUT/post_synth_gates.json" \
   --fail-fast

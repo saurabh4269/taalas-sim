@@ -108,6 +108,10 @@ def run_cell(
         )
         if cell.candidate_label:
             base_env["CANDIDATE_LABEL"] = cell.candidate_label
+        if cell.scheduled_codes_file:
+            base_env["MATCHED_SCHEDULED_CODES_FILE"] = str(cell.scheduled_codes_file.resolve())
+        if cell.intervention_variant:
+            base_env["MATCHED_INTERVENTION_VARIANT"] = cell.intervention_variant
     else:
         base_env.update(
             {

@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (WP09 LUTRAM `rearranged_synthetic` **1/1** bound @ **`0a5d430`** after **`cc04e109`**; passes `validate_intervention_receipts` + `validate_bound_core_receipt`; invalid pre-gate receipt under `intervention_runs/lutram/invalid_wp09_original_rom/`).**
 **Last updated: 2026-01-01 (LUTRAM T16 core **6/6** WP02-bound receipts @ **`0a5d430`** via PR **#179** runner (`run_bound_cell.sh`); `validate_bound_core_receipt` **0** issues each; CHIPDB parallel fail archived under `results/matched_v2/runner_tests/bound_lutram_chipdb_fail_archive/`; provisional flats moved to `provisional_unbound/`).**
 **Last updated: 2026-01-01 (WP02 acceptance **`0a5d430`** PR **#147**; LUTRAM `single_slot_shadow` @ `5ac4cf6` in flight — carry-over **0/N** vs acceptance codegen per [matched_v2/wp02_acceptance_carryover.md](matched_v2/wp02_acceptance_carryover.md); final matrix reruns at acceptance tip **unverified**).**
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**

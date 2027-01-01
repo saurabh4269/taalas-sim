@@ -53,16 +53,29 @@ def main(argv: list[str] | None = None) -> int:
         help="private output directory for this configuration",
     )
     ap.add_argument("--source-commit", default=None, help="scientific source SHA (default: HEAD)")
+    ap.add_argument(
+        "--scheduled-codes-file",
+        type=Path,
+        default=None,
+        help="WP09 frozen OP-scheduled coefficient stream (.codes)",
+    )
+    ap.add_argument(
+        "--intervention-variant",
+        default=None,
+        help="WP09 intervention label (e.g. rearranged_synthetic)",
+    )
     args = ap.parse_args(argv)
 
-    repo_root = _repo_root(args.out_dir)
+    synth_root = _repo_root(args.out_dir)
     meta = emit_one_cell(
         image=args.image,
         p=args.p,
         family=args.family,
         out_dir=args.out_dir,
         source_commit=args.source_commit or _git_head(),
-        repo_root=repo_root,
+        scheduled_codes_file=args.scheduled_codes_file,
+        intervention_variant=args.intervention_variant,
+        repo_root=synth_root,
     )
     print(json.dumps(meta, indent=2))
     return 0

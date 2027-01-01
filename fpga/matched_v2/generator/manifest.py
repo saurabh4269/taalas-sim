@@ -40,10 +40,10 @@ def build_manifest(
         gen_files.extend([out_dir / "word_hex.svh", out_dir / f"weight_words_P{p}.hex"])
 
     static = [
-        RTL / "matched_weight_unit.sv",
-        RTL / "matched_weight_storage.sv",
-        SHARED / "lut6_trit_cell.sv",
-        SHARED / "ternary_mac_p.sv",
+        repo_root / "fpga/matched_v2/rtl/matched_weight_unit.sv",
+        repo_root / "fpga/matched_v2/rtl/matched_weight_storage.sv",
+        repo_root / "fpga/rtl/lut6_trit_cell.sv",
+        repo_root / "fpga/rtl/ternary_mac_p.sv",
     ]
 
     return {
