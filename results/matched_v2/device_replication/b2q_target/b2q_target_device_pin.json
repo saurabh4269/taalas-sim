@@ -1,0 +1,13 @@
+{
+  "candidate_label": "measured_eda / nextpnr_timed",
+  "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "b2q_flow_ref": "cursor/geometry-reuse-v1-d574 @ 28992aac (prospective B2Q scripts + gate digests)",
+  "bound_runner": "run_b2q_bound_cell_device.sh",
+  "device": "xc7a100t-csg324-1",
+  "chipdb_sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00",
+  "nexys_xdc_sha256": "1d8e7c3682ff421dc4ad9b66010b5ab71872aba25b1f61c37b63e5db5db2c7ea",
+  "runs_root": "results/matched_v2/device_replication/b2q_target",
+  "attempts_root": "results/matched_v2/device_replication/runs/b2q_target_100t",
+  "validated": 30,
+  "scoring": "device_replication only (no 200T prediction score)"
+}

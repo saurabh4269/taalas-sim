@@ -37,6 +37,7 @@ SHARED_RTL = ROOT / "fpga" / "rtl"
 
 
 def store_word_bits(*, p: int, family: str) -> int:
+    """WP02 on-disk readmemh width (0a5d430 emit_cell.py); must match bound synthesis cwd=gen_dir."""
     wword = 2 * p
     if family == "bram":
         return 9 if wword < 9 else wword
@@ -45,8 +46,15 @@ def store_word_bits(*, p: int, family: str) -> int:
     return wword
 
 
-def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | None = None) -> None:
-    width = store_bits or (2 * p)
+def write_hex_words(
+    words: list[int],
+    p: int,
+    path: Path,
+    *,
+    family: str,
+    store_bits: int | None = None,
+) -> None:
+    width = store_bits if store_bits is not None else store_word_bits(p=p, family=family)
     payload_mask = (1 << (2 * p)) - 1
     hexw = max(1, (width + 3) // 4)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,16 +62,15 @@ def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | N
     path.write_text("@0\n" + "\n".join(lines) + "\n")
 
 
-def emit_word_hex_svh(out_dir: Path, hex_path: Path) -> None:
-    """Absolute path so Yosys readmemh works regardless of cwd."""
+def emit_word_hex_svh(out_dir: Path) -> None:
+    """WP02: literal weight_words.hex (Yosys cwd = private gen_dir)."""
     svh = out_dir / "word_hex.svh"
-    abs_hex = hex_path.resolve().as_posix()
-    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{abs_hex}"\n')
+    svh.write_text('`define MATCHED_V2_WORD_HEX "weight_words.hex"\n')
 
 
-def patch_logic_hex_paths(text: str, out_dir: Path, p: int) -> str:
-    """Point readmemh paths at the private output directory."""
-    priv = out_dir.as_posix()
+def patch_logic_hex_paths(text: str, out_dir: Path, p: int, repo_root: Path) -> str:
+    """Point readmemh paths at the private output directory (repo-relative)."""
+    priv = out_dir.resolve().relative_to(repo_root.resolve()).as_posix()
     text = text.replace(f"fpga/gen/p_storage/weight_words_P{p}.hex", f"{priv}/weight_words_P{p}.hex")
     for bi in range(8):
         old = f"fpga/gen/p_storage/weight_words_P{p}_logic_bank{bi}.hex"
@@ -79,6 +86,7 @@ def emit_one_cell(
     family: str,
     out_dir: Path,
     source_commit: str,
+    repo_root: Path | None = None,
 ) -> dict:
     if family not in ALL_FAMILIES:
         raise SystemExit(f"unknown family {family!r}")
@@ -90,15 +98,18 @@ def emit_one_cell(
     if layout.n_trits != MATCHED_N_TRITS:
         raise SystemExit(f"expected N={MATCHED_N_TRITS}, got {layout.n_trits}")
 
+    repo_root = (repo_root or ROOT).resolve()
     out_dir = out_dir.resolve()
+    if not out_dir.is_relative_to(repo_root):
+        raise SystemExit(f"out_dir must be inside repo_root {repo_root}, got {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     op_stream = list(layout.op_stream)
     words = list(layout.words)
     hex_path = out_dir / f"weight_words_P{p}.hex"
-    write_hex_words(words, p, hex_path, store_bits=store_word_bits(p=p, family=family))
+    write_hex_words(words, p, hex_path, family=family)
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
-    emit_word_hex_svh(out_dir, hex_path)
+    emit_word_hex_svh(out_dir)
 
     meta = {
         "package": "WP02",
@@ -113,7 +124,7 @@ def emit_one_cell(
         "op_stream_digest": digest_scheduled_op_stream_canonical(op_stream),
         "word_digest": digest_words_canonical(words, p),
         "source_commit": source_commit,
-        "private_out_dir": str(out_dir),
+        "private_out_dir": out_dir.relative_to(repo_root).as_posix(),
     }
 
     if family == STYLE_LOGIC:
@@ -122,7 +133,7 @@ def emit_one_cell(
     gen_init_p = emit_init_p_read_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
     gen_init_s = emit_init_s_read_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
     gen_logic = emit_logic_inferred_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
-    gen_logic = patch_logic_hex_paths(gen_logic, out_dir, p)
+    gen_logic = patch_logic_hex_paths(gen_logic, out_dir, p, repo_root)
 
     (out_dir / f"weight_init_p_P{p}.sv").write_text(gen_init_p)
     (out_dir / f"weight_init_s_P{p}.sv").write_text(gen_init_s)
@@ -144,16 +155,17 @@ def emit_one_cell(
         layout=layout,
         verilator_defs=verilator_defines(family),
         synth_defs=synth_defines(family),
+        repo_root=repo_root,
     )
     manifest_path = out_dir / "synthesis_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
     meta["init_p_leaves"] = expected_init_p_leaves(p, layout.depth_words)
     meta["init_s_leaves"] = expected_init_s_leaves(p, layout.depth_words)
-    meta["manifest"] = str(manifest_path)
+    meta["manifest"] = manifest_path.relative_to(repo_root).as_posix()
     meta["primitive_audit"] = {
         "bram": "RAMB18E1/RAMB36E1 via (* ram_style = block *) aligned packed ROM",
-        "lutram": "distributed RAM via (* ram_style = distributed *) — registered read only (matched_v2)",
+        "lutram": "distributed RAM via (* ram_style = distributed *) + optional combinational read",
         "init_p": "explicit LUT6_2 with per-lane INIT (WEIGHT_STORAGE_YOSYS_PRIM for synth)",
         "init_s": "explicit LUT6 per plane (2 leaves per lane per 64-word group)",
         "logic": "readmemh + (* rom_style = logic *) or case ROM (no coefficient LUT primitives)",

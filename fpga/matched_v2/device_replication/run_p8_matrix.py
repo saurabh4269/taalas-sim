@@ -70,6 +70,7 @@ def run_one(
     row["candidate_label"] = ev.get("candidate_label")
     row["receipt_path"] = ev.get("receipt_path")
     row["status_summary"] = str(summary)
+    row["source_sha"] = source_sha
     return row
 
 

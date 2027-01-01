@@ -83,8 +83,12 @@ def build_receipt(
     wire_overuse: int | None = None,
     failure_class: str | None = None,
     macro_trits: int | None = None,
+    device: str = "xc7a200t-sbg484-1",
+    series_id: str = "openxc7_sbg484_p_sweep",
+    inputs_root: Path | None = None,
 ) -> dict[str, Any]:
     out_dir = Path(out_dir)
+    manifest_root = (inputs_root or ROOT).resolve()
     cells, parse_how = load_cells(out_dir)
     lut_cells = sum(cells.get(c, 0) for c in LUT_CELLS)
     ff = sum(cells.get(c, 0) for c in FF_CELLS)
@@ -223,7 +227,7 @@ def build_receipt(
 
     receipt: dict[str, Any] = {
         "schema_version": SCHEMA_V2,
-        "series_id": "openxc7_sbg484_p_sweep",
+        "series_id": series_id,
         "experiment_id": experiment_id,
         "configuration_id": cfg_id,
         "configuration_sha256": None,
@@ -244,10 +248,10 @@ def build_receipt(
         "storage_style": style,
         "read_parallelism_p": p,
         "macro_trits": macro_n,
-        "device": "xc7a200t-sbg484-1",
+        "device": device,
         "label": run_label,
         "source": rel_source,
-        "inputs": enrich_inputs_manifest(input_manifest(ROOT)),
+        "inputs": enrich_inputs_manifest(input_manifest(manifest_root), root=manifest_root),
         "tools": (_tools := tool_binaries_record()),
         "git_sha": _tools.get("git_head"),
         "clock": {
@@ -355,6 +359,14 @@ def main() -> None:
         action="store_true",
         help="Allow replacing an existing receipt path (default: immutable attempts)",
     )
+    ap.add_argument("--device", default="xc7a200t-sbg484-1")
+    ap.add_argument("--series-id", default="openxc7_sbg484_p_sweep")
+    ap.add_argument(
+        "--inputs-root",
+        type=Path,
+        default=None,
+        help="Git root for inputs manifest (bound worktree; default: repo root)",
+    )
     args = ap.parse_args()
     if not args.force_overwrite:
         assert_receipt_dest_unused(args.dest)
@@ -378,6 +390,9 @@ def main() -> None:
         wire_overuse=args.wire_overuse,
         failure_class=args.failure_class,
         macro_trits=args.macro_trits,
+        device=args.device,
+        series_id=args.series_id,
+        inputs_root=args.inputs_root,
     )
     args.dest.parent.mkdir(parents=True, exist_ok=True)
     args.dest.write_text(json.dumps(doc, indent=2) + "\n")

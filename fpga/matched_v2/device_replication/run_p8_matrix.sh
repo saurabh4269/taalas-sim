@@ -15,6 +15,7 @@ export OPENXC7_ENV="${OPENXC7_ENV:-$ROOT/env/openxc7.sh}"
 export PYTHON="${PYTHON:-$ROOT/.venv/bin/python3}"
 
 SOURCE_SHA=${WP02_SOURCE_SHA:-a2707890601b85bfd9ed3d2ec113faa1e48fdaf1}
+SOURCE_SHA=$(cd "$ROOT" && git rev-parse "${SOURCE_SHA}^{commit}" 2>/dev/null || echo "$SOURCE_SHA")
 OUT_ROOT=${WP11_OUT_ROOT:-$ROOT/results/matched_v2/device_replication/runs/wp02_preaccept}
 CANDIDATE_LABEL=${CANDIDATE_LABEL:-pre-acceptance candidate}
 SEEDS=${WP11_SEEDS:-7 13 29}
