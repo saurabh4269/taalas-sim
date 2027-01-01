@@ -25,6 +25,9 @@ UNIT_SHA = "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d"
 INTERVENTION_HEX = (
     RUN_ROOT / "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex"
 )
+INTERVENTION_CODES = (
+    REPO / "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes"
+)
 MANIFEST_PATH = REPO / "results/matched_v2/accepted/bram/attempt_manifest.json"
 ARCHIVE_ROOT = REPO / "results/matched_v2/accepted/bram/archive_failures"
 PROGRESS = REPO / "results/matched_v2/accepted/bram/batch_progress.jsonl"
@@ -316,6 +319,22 @@ def run_job(job: CellJob, manifest: dict[str, Any]) -> dict[str, Any]:
             "skipped": True,
             "qualified_attempt_id": cell_m.get("qualified_attempt_id"),
         }
+    if job.intervention:
+        canon = job.publish_dir() / "p_storage_P8_bram_s7_matched_v2_accepted__intervention.json"
+        if canon.is_file():
+            cell_m["terminal_status"] = "qualified"
+            cell_m["qualified_attempt_id"] = "bound_bram_intervention_P8_s7"
+            cell_m["attempts"].append(
+                {
+                    "attempt_id": "bound_bram_intervention_P8_s7",
+                    "attempt_index": 1,
+                    "terminal_status": "qualified",
+                    "source": "wp09_bound_intervention_publish",
+                    "receipt_path": str(canon.relative_to(REPO)),
+                }
+            )
+            save_manifest(manifest)
+            return {"cell_id": job.cell_id, "terminal_status": "qualified", "precached": True}
     cache_key = (job.image_id, job.p, job.seed)
     precached = PRECACHED.get(cache_key)
     if precached:
@@ -344,31 +363,41 @@ def run_job(job: CellJob, manifest: dict[str, Any]) -> dict[str, Any]:
         label = f"{LABEL}; WP09 rearranged_synthetic"
     env = toolchain_env()
     env["PYTHONPATH"] = str(RUN_ROOT)
+    cmd = [
+        sys.executable,
+        "-m",
+        "fpga.matched_v2.runner.cli",
+        "run-single",
+        "--source-sha",
+        ACCEPT_SHA,
+        "--image",
+        job.image_id,
+        "--family",
+        "bram",
+        "--p",
+        str(job.p),
+        "--seed",
+        str(job.seed),
+        "--series",
+        job.series,
+        "--candidate-label",
+        label,
+        "--out-root",
+        str(RUN_ATTEMPTS),
+        "--attempt-id",
+        attempt_id,
+    ]
     if job.intervention:
-        env["MATCHED_INTERVENTION_HEX"] = str(INTERVENTION_HEX)
+        cmd.extend(
+            [
+                "--intervention-variant",
+                "rearranged_synthetic",
+                "--scheduled-codes-file",
+                str(INTERVENTION_CODES),
+            ]
+        )
     subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "fpga.matched_v2.runner.cli",
-            "run-single",
-            "--source-sha",
-            ACCEPT_SHA,
-            "--image",
-            job.image_id,
-            "--family",
-            "bram",
-            "--p",
-            str(job.p),
-            "--seed",
-            str(job.seed),
-            "--candidate-label",
-            label,
-            "--out-root",
-            str(RUN_ATTEMPTS),
-            "--attempt-id",
-            attempt_id,
-        ],
+        cmd,
         cwd=RUN_ROOT,
         env=env,
         check=False,

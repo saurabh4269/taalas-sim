@@ -885,6 +885,10 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2027-01-01 — WP09 BRAM intervention bound @ rearranged_synthetic (PR **#172**)
+
+Applied WP09 gate from **cc04e109** (PR **#181**): `load_variant_scheduled_stream`, WP04 packed hex sidecar, `validate_intervention_receipts` + `validate_bound_core_receipt` (**[]**). T16 P8 s7 BRAM intervention receipt: `results/matched_v2/intervention_runs/bram/T16_P8_s7_rearranged_synthetic/p_storage_P8_bram_s7_matched_v2_accepted__intervention.json`. Manifest extended with `bram_P8` `loaded_memory_sha256` for control/treatment.
+
 ## 2027-01-01 — T16 core BRAM bound rerun **6/6 qualified** (prospective seal, PR **#172**)
 
 Runner PR **#179** (`run_bound_cell.sh`, SOURCE_SHA **0a5d430**) with worktree workaround: stage `weight_words.hex` at checkout root + allow in `assert_clean_tree`. All six cells **P8/P64 × s7/13/29** published flat at `results/matched_v2/core/bram/…/T16/p_storage_P*_bram_s*.json`; prior provisional JSON moved to `T16/provisional_unbound/`. Each receipt: `validate_bound_core_receipt` → **[]**; **Δ LUTX 0** vs provisional on every cell. Cloud wall: P8 ~48 s, P64 ~3–4 min nextpnr each (openXC7 on cloud agent VM).
