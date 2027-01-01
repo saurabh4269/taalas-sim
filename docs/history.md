@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — WP10 qualified-route gate on bound receipts (agent E)
+
+Hardened `source_closure.py` with `validate_qualified_routed_outcome` (`terminal_status: qualified`, legal route, routed LUTX/fmax, yosys/nextpnr exit 0, `wp02_acceptance_sha: 0a5d430…`) so WP03 proof receipts cannot pass on source digests alone after failed nextpnr. Negative fixture `eval/matched_v2/prospective/fixtures/bound_receipt_failed_route.json`. Seal still **held**. **Simulated:** `eval/test_matched_v2_prospective.py`.
+
 ## 2027-01-01 — WP10 predictions seal hold + bound-source validator (agent E)
 
 Codex evidence audit **PR #177** (`docs/matched_v2/audits/codex_audit_receipts_20270101.md`): legacy core receipts cannot prove synthesized RTL (foreign checkout paths). Predictions **seal held** (`draft` status `held_pending_bound_rerun`, `seal_held: true`); **24** provisional flats; require **30/30** T16 rerun under WP03 `resolved_sources`. Added `eval/matched_v2/prospective/source_closure.py`; `validate_core_receipts.py` and `build_predictions_seal.py` require bound closure (WP02 `matched_weight_unit.sv` / `emit_ooc.py` digests, clean tree, tool/chipdb, no tag resize, family primitive gate). **Simulated:** `eval/test_matched_v2_prospective.py`. **No** finalize / **no** B2Q target receipts.

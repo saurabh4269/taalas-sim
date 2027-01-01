@@ -6,7 +6,7 @@
 
 **Predictions finalize is held** per Codex evidence audit [PR #177](https://github.com/saurabh4269/taalas-sim/pull/177) and [codex_audit_receipts_20270101.md](audits/codex_audit_receipts_20270101.md). Pre-WP03 core receipts cannot prove which RTL was synthesized (foreign absolute paths, no `matched_weight_unit.sv` digest in closure). **All 30** T16 reference cells must rerun under the WP03 bound runner with `resolved_sources` (per-file SHA-256, clean tree, tool/chipdb digests, no tag resize, family primitive gate). Receipts landed before that rerun are **provisional** only.
 
-`validate_core_receipts.py` and `build_predictions_seal.py` **require** bound `resolved_sources` before indexing receipts for finalize. Draft status: `held_pending_bound_rerun` (`seal_held: true`).
+`validate_core_receipts.py` and `build_predictions_seal.py` **require** bound `resolved_sources` **and** a qualified routed outcome (`terminal_status: qualified`, legal route, nonzero routed LUTX, routed fmax, yosys/nextpnr exit 0, `wp02_acceptance_sha: 0a5d430…`) before indexing receipts for finalize. Draft status: `held_pending_bound_rerun` (`seal_held: true`).
 
 **Scope (not in scope for WP10 predictions):** This holdout tests **implementation-cost transfer** on packed nextpnr resources for WP02-pinned matched_v2 OOC builds. It does **not** assert functional MAC equivalence, **EXT2** FASM patch verification (audit §5: zero feature writes ≠ hardware proof), or Track **C** blind-pool / integrity-gate universals (audit §8).
 
