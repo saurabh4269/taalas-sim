@@ -7,10 +7,13 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 STORAGE_TO_STYLE = {
     "INIT-P": "init_p",
@@ -20,6 +23,7 @@ STORAGE_TO_STYLE = {
     "BRAM": "bram",
 }
 PLACEMENT_DIRECTIVES = ("Default", "ExtraNetDelay_high", "SpreadLogic_high")
+PLACEMENT_DIRECTIVE_RUN_SUFFIX = ("d0", "d1", "d2")
 OPENXC7_SEEDS = (7, 13, 29)
 
 
@@ -63,10 +67,13 @@ def load_openxc7(path: Path) -> dict[str, Any] | None:
     }
 
 
-def vivado_run_dirs(root: Path, manifest_slug: str, directive: str) -> list[Path]:
-    slug = directive.lower()
-    slug = re.sub(r"[^a-z0-9]+", "_", slug).strip("_")
-    pat = f"{manifest_slug}_{slug}_*"
+def vivado_run_dirs(root: Path, manifest_base: str, directive: str) -> list[Path]:
+    try:
+        idx = PLACEMENT_DIRECTIVES.index(directive)
+        run_suffix = PLACEMENT_DIRECTIVE_RUN_SUFFIX[idx]
+    except ValueError:
+        run_suffix = re.sub(r"[^a-z0-9]+", "_", directive.lower()).strip("_")
+    pat = f"{manifest_base}_{run_suffix}_*"
     return sorted(root.glob(pat), key=lambda p: p.stat().st_mtime)
 
 
@@ -129,29 +136,42 @@ def build(
         for p in p_widths:
             for storage in STORAGE_TO_STYLE:
                 mslug = manifest_slug(image, storage, p)
-                mname = mslug.replace(".json", "")
+                manifest_base = mslug.replace(".json", "")
                 vivado_by_directive: dict[str, Any] = {}
                 for directive in PLACEMENT_DIRECTIVES:
-                    candidates = vivado_run_dirs(vivado_runs_root, mname, directive)
-                    if not candidates:
+                    candidates = vivado_run_dirs(vivado_runs_root, manifest_base, directive)
+                    completed = [
+                        pth
+                        for pth in candidates
+                        if (pth / "reports" / "util.rpt").is_file()
+                        and (pth / "reports" / "timing_summary.rpt").is_file()
+                    ]
+                    if not completed:
                         failures.append(
                             {
-                                "kind": "missing_vivado_run",
+                                "kind": "missing_vivado_run"
+                                if not candidates
+                                else "incomplete_vivado_reports",
                                 "image_id": image,
                                 "storage": storage,
                                 "p": p,
                                 "place_directive": directive,
+                                **(
+                                    {"run_dir": str(candidates[-1].relative_to(ROOT))}
+                                    if candidates
+                                    else {}
+                                ),
                             }
                         )
                         continue
-                    row = load_vivado_run(candidates[-1])
+                    row = load_vivado_run(completed[-1])
                     if row:
                         vivado_by_directive[directive] = row
                     else:
                         failures.append(
                             {
                                 "kind": "incomplete_vivado_reports",
-                                "run_dir": str(candidates[-1].relative_to(ROOT)),
+                                "run_dir": str(completed[-1].relative_to(ROOT)),
                             }
                         )
 
