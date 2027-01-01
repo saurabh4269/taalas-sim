@@ -893,6 +893,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 **Simulated:** `fpga/matched_v2/sim/test_full_matrix.py` — **40/40** (5 families × P8/16/32/64 × T16/PR16), exhaustive legal words + WP01 `eval/matched_v2/oracle` scoreboard (stalls, reset, bubbles, -128/127 activations); latency **6** cycles all probe addresses per config (`runs/matched_v2/matrix/sim_matrix_results.json`). **Measured EDA:** openXC7 Nix **68a64b21…** on Cursor VM (`fpga/cloud_nexys_toolchain_install.sh`); `fpga/matched_v2/sim/run_synth_matrix.py` — **20/20** OOC synth cells (`results/matched_v2/synth/synth_matrix_results.json`); LUTRAM **RAM256X1S** at P8; BRAM **RAMB36E1**; INIT-P **512× LUT6_2**; LOGIC LUT counts image-dependent (readmemh content). Docs: `docs/matched_v2/wp02.md`.
 
+## 2027-01-01 — 100T exploratory B2Q vs T16 score (post 200T seal `8911dea5`)
+
+After geometry PR **#144** sealed 200T scorer (**H1 23/23**, **H2 6/6**), routed **T16** `geometry_reuse_corrected_v1` reference **30/30** on **`xc7a100t-csg324-1`** (`t16_reference/`, ADR-130 bound publish). Exploratory score (`score_b2q_vs_t16_100t_exploratory.py`, not preregistered): **H1 24/24** exact packed triplets, **H2 6/6** logic any-difference vs same-cell B2Q receipts; **0** mismatches.
+
 ## 2027-01-01 — B2Q device: log-derived toolchain attestation (PR #144 `4ef0deb2`)
 
 Merged `toolchain_parity.py` hard gate; republished **30/30** `device_replication/b2q_target` receipts from attempt `nextpnr.log` via `republish_b2q_device_targets.py` (`toolchain_verification.nextpnr_log_device=xc7a100tcsg324`, evidence `nextpnr_log_parse`); **30/30** attested, **0** reruns (all logs present).

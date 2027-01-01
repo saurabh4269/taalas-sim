@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (100T exploratory score vs T16 reference: **H1 24/24** exact packed triplets, **H2 6/6** logic any-difference — `score/b2q_vs_t16_100t_exploratory.json`; T16 reference **30/30** @ `0a5d430` in `t16_reference/`).**
 **Last updated: 2027-01-01 (B2Q device **30/30**: receipts carry `b2q_memory_closure` + `loaded_memory_sha256` (PR #144 emitter/gate **`e77452eb+`**, Codex audit digests, checkpoint sha); `memory_closure_report.json`; no 200T prediction score / no unblind metrics in PR prose).**
 **Last updated: 2027-01-01 (WP11 bound device matrix **30/30** @ `0a5d430`: Nexys XDC in worktree gen dir, `inputs.git_dirty_paths=[]`, `device=xc7a100t-csg324-1`; **30/30** `validate_bound_core_receipt`; invalid `966dcf4` archive; `wp02_accepted_0a5d430_bound/`).**
 **Last updated: 2026-12-31 (WP03 PR **#146**: matched_v2 runner wired to WP02 manifests; T16 P8 pre-acceptance **5/5** families `measured_eda`/`nextpnr_timed`; 300-cell seed-expansion estimates at **43 s/cell**; no matrix sweep launched).**
