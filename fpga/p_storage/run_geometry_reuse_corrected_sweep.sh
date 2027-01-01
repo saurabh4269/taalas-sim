@@ -8,6 +8,9 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
+echo "INVALID: legacy p_storage B2Q driver quarantined (Codex audit PR #144 @ 1e7b2a8b)." >&2
+echo "Use fpga/matched_v2/runner/run_prospective_b2q_cell.sh or run_geometry_reuse_corrected_bound_sweep.sh." >&2
+exit 4
 export PYTHON=${PYTHON:-python3}
 
 PRED_SEAL="$ROOT/results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_predictions.json"

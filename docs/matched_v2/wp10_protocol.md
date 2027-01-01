@@ -22,7 +22,7 @@
 | LUTRAM (`dist`) | **6/6** | [PR #167](https://github.com/saurabh4269/taalas-sim/pull/167) `cursor/fccm-matched-v2-shadow-lutram-single-slot-c183` @ `490aefcb` | **0** issues × **6**; P8 LUTX **1363** / FFX **1225**; P64 LUTX **5937** / FFX **8051**; **128** dist RAM (`RAM256X1S`); P64 s13/s29 **new** (no provisional). **Caveat:** runner `assert_clean_tree` ignores dirty `weight_words*.hex` basenames and `.matched_v2_gen/` only — RTL/`emit_ooc` digests in `resolved_sources` still gate WP02 closure. |
 | BRAM | **6/6** | [PR #172](https://github.com/saurabh4269/taalas-sim/pull/172) `cursor/fccm-matched-v2-shadow-bram` @ `4bfb0eb` | **0** issues × **6**; P8 LUTX **780** / FFX **1208** / **1.0** RAMB36; P64 **5298** / **7922** / **2.0**; routed fmax sample P8 s7 **216.5** MHz |
 
-**Overall: 30/30.** Machine-readable: [`bound_core_reference_progress.json`](../../results/matched_v2/prospective/bound_core_reference_progress.json). B2Q targets: `fpga/p_storage/run_geometry_reuse_corrected_sweep.sh` → `results/matched_v2/prospective/runs/`.
+**Overall: 30/30.** Machine-readable: [`bound_core_reference_progress.json`](../../results/matched_v2/prospective/bound_core_reference_progress.json). B2Q targets: `fpga/matched_v2/runner/run_prospective_b2q_cell.sh` (bound WP02 runner) → `results/matched_v2/prospective/runs/B2Q/…`. Legacy `run_geometry_reuse_corrected_sweep.sh` is **invalid** (quarantined under `runs/_invalid_b2q_batch_legacy_p_storage_20270101/`).
 
 ## Two-series policy
 
@@ -59,7 +59,7 @@ make geometry-reuse-corrected-predictions-draft
 # Stage 2b freeze (after 30/30 WP02-pinned T16 core receipts)
 make geometry-reuse-corrected-predictions
 
-# Stage 3 B2Q target grid (30 corners; requires frozen predictions seal)
+# Stage 3 B2Q target grid (30 corners; bound matched_v2 runner)
 make geometry-reuse-corrected-target-sweep
 
 # Scoring (after target receipts)

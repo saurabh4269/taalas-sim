@@ -12,9 +12,12 @@ INTERVENTION_MANIFEST_PATH = (
     ROOT / "results/matched_v2/intervention_definition/intervention_manifest.json"
 )
 
-# Bound T16 P8 init_s s7 control `word_hex.svh` digest (receipt resolved_sources).
-CONTROL_WORD_HEX_SVH_SHA256 = (
-    "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f"
+# WP09 loaded-memory envelope digests (init_s P8; word_hex.svh is shared macro — do not gate on it).
+INIT_S_CONTROL_LOADED_MEMORY_SHA256 = (
+    "4ccb469c8ca1c737861c144cfae10068bac505b5270724b83ca6b882a65127ec"
+)
+INIT_S_TREATMENT_LOADED_MEMORY_SHA256 = (
+    "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022"
 )
 
 MEMORY_BASENAME_SUFFIXES = (".svh", ".hex", ".sv")
@@ -159,23 +162,17 @@ def validate_intervention_loaded_memory(
 
     digests = [e.get("sha256") for e in mem_entries if e.get("sha256")]
     gates = _gates(doc) or {}
+    loaded_env = (rs.get("gates") or {}).get("loaded_memory_sha256")
+    if not loaded_env:
+        loaded_env = gates.get("loaded_memory_sha256")
 
-    word_hex_digests = [
-        e.get("sha256")
-        for e in mem_entries
-        if _basename(str(e.get("path") or e.get("rel_path") or "")) == "word_hex.svh"
-    ]
-    if word_hex_digests and all(d == CONTROL_WORD_HEX_SVH_SHA256 for d in word_hex_digests):
+    if loaded_env == INIT_S_CONTROL_LOADED_MEMORY_SHA256:
         issues.append(
-            "word_hex.svh sha256 matches T16 P8 init_s s7 control "
-            f"({CONTROL_WORD_HEX_SVH_SHA256}) but variant is rearranged_synthetic"
+            "loaded_memory_sha256 matches INIT-S control trained OP "
+            f"({INIT_S_CONTROL_LOADED_MEMORY_SHA256}) but variant is rearranged_synthetic"
         )
-        if gates.get("treatment_ne_control_digest") is True:
-            issues.append(
-                "gates.treatment_ne_control_digest=true contradicts control-identical word_hex.svh"
-            )
-
     has_rearranged_packed = treat_packed in digests
+    has_treatment_loaded = loaded_env == INIT_S_TREATMENT_LOADED_MEMORY_SHA256
     has_rearranged_sched = bool(treat_sched and treat_sched in digests)
     if orig_packed in digests:
         issues.append(
@@ -187,15 +184,16 @@ def validate_intervention_loaded_memory(
             f"loaded memory matches original scheduled stream ({orig_sched}) not treatment "
             f"({treat_sched})"
         )
-    if not has_rearranged_packed and not has_rearranged_sched:
+    if not has_rearranged_packed and not has_rearranged_sched and not has_treatment_loaded:
         issues.append(
             f"no loaded-memory sha256 matches WP04 rearranged image "
-            f"(packed={treat_packed}, scheduled={treat_sched}); "
-            f"resolved_sources digests={[d for d in digests if d]}"
+            f"(packed={treat_packed}, scheduled={treat_sched}, "
+            f"treatment_loaded_memory={INIT_S_TREATMENT_LOADED_MEMORY_SHA256}); "
+            f"resolved_sources digests={[d for d in digests if d]}, loaded_memory_sha256={loaded_env!r}"
         )
 
     if gates.get("treatment_ne_control_digest") is True and not (
-        has_rearranged_packed or has_rearranged_sched
+        has_rearranged_packed or has_rearranged_sched or has_treatment_loaded
     ):
         issues.append(
             "gates.treatment_ne_control_digest=true but loaded-memory digests do not "
