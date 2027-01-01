@@ -3,19 +3,19 @@
   "series_id": "openxc7_sbg484_p_sweep",
   "experiment_id": "matched_v2",
   "configuration_id": "B2Q_OP_logic_P8",
-  "configuration_sha256": "f84df9c1853d2d5dc4d1d453276a7d89360cd6631e1e4ecd765dabbbc711e1f4",
-  "config_digest": "f84df9c1853d2d5dc4d1d453276a7d89360cd6631e1e4ecd765dabbbc711e1f4",
+  "configuration_sha256": "31a4502e8d3970e7131e8f39327e239d3afda1da6138548d0bee98e82c0c1354",
+  "config_digest": "31a4502e8d3970e7131e8f39327e239d3afda1da6138548d0bee98e82c0c1354",
   "image_id": "B2Q",
   "image_sha256": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
   "logical_trits_sha256": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
-  "attempt_id": "B2Q_OP_logic_P8::seed7::7b6bd573ab86",
+  "attempt_id": "B2Q_OP_logic_P8::seed7::651b47528c7e",
   "parent_attempt_id": null,
   "partition": "holdout_content",
   "source_partition": null,
   "fit_eligible": false,
   "fit_rejection_reason": "holdout_partition",
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T08:05:41Z",
+  "created_at_utc": "2027-01-01T05:31:39Z",
   "seed": {
     "implementation": 7
   },
@@ -30,10 +30,6 @@
     "kind": "input manifest",
     "host": "cursor",
     "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-    "pinned_primary_model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
-    "primary_checkpoint_model_path": "model/checkpoint/model.safetensors",
-    "primary_checkpoint_model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
-    "primary_checkpoint_model_bytes": 2653424,
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -121,9 +117,14 @@
     },
     "git_dirty": false,
     "git_dirty_paths": [
+      ".matched_v2_gen/",
       "logs/",
+      "results/matched_v2/prospective/b2q_loaded_memory_audit_report.json",
       "results/matched_v2/prospective/runs/B2Q/",
-      "results/matched_v2/prospective/runs/_attempts/"
+      "results/matched_v2/prospective/runs/_attempts/",
+      "results/matched_v2/prospective/runs/_invalid_b2q_batch_no_wp02_hex_emit_20270101/B2Q_published_runs_ead4b3b5/",
+      "results/matched_v2/prospective/runs/_invalid_b2q_batch_no_wp02_hex_emit_20270101/_attempts_partial/",
+      "results/matched_v2/prospective/score/"
     ],
     "resolved_sources": {
       "run_checkout_root": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_logic_P8__seed7/geometry_reuse_corrected_v1_P8_logic_s7/worktree",
@@ -308,7 +309,7 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "a0cf6f74c01ca0499217d306185f3a551dade775"
+    "git_head": "28992aac4ab623bc19622d2f3c9fb14588df659f"
   },
   "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "clock": {
@@ -335,16 +336,16 @@
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 12,
-      "peak_rss_kib": 277612
+      "wall_s": 6,
+      "peak_rss_kib": 279056
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 73,
-      "peak_rss_kib": 2253140
+      "wall_s": 31,
+      "peak_rss_kib": 2252976
     },
     "timing": {
       "status": "pass",
@@ -355,12 +356,12 @@
   },
   "timing": {
     "synthesis": {
-      "wall_s": 12,
-      "peak_rss_kib": 277612
+      "wall_s": 6,
+      "peak_rss_kib": 279056
     },
     "nextpnr": {
-      "wall_s": 73,
-      "peak_rss_kib": 2253140
+      "wall_s": 31,
+      "peak_rss_kib": 2252976
     }
   },
   "resources": {
@@ -613,27 +614,31 @@
       },
       {
         "path": "fpga/gen/p_storage/weight_logic_inferred_P8.sv",
-        "present": false,
-        "sha256": null
+        "present": true,
+        "sha256": "ad738020f9e6308185a1a637f9feafb10bef1ccb581fdaa89224fb425eb2e25b",
+        "bytes": 1155
       },
       {
         "path": "fpga/gen/p_storage/weight_logic_trit_read_P8.sv",
-        "present": false,
-        "sha256": null
+        "present": true,
+        "sha256": "e308ab2c34435e671cca62d6d1ca5bc6c4995af39032e14fdd1a8a3640122bb1",
+        "bytes": 1178
       },
       {
         "path": "fpga/gen/p_storage/weight_const_fold_P8.sv",
-        "present": false,
-        "sha256": null
+        "present": true,
+        "sha256": "f01364ebe76e4cf62d4b4e4f424dbff0bac3c2e7ce743ec3c6d1c1580d9b36d9",
+        "bytes": 579319
       },
       {
         "path": "fpga/gen/p_storage/top_logic_inferred_P8.sv",
-        "present": false,
-        "sha256": null
+        "present": true,
+        "sha256": "38b8b07b6e09ad0b25e99d6c6af34b3718f90ecb931fea8a288b7fb67084f437",
+        "bytes": 2913
       }
     ],
-    "emit_style": null,
-    "top": null
+    "emit_style": "logic_inferred",
+    "top": "p_storage_logic_inferred_P8"
   },
   "git_dirty": true,
   "_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_logic_P8__seed7/geometry_reuse_corrected_v1_P8_logic_s7/receipt_publish/p_storage_P8_logic_inferred_s7_geometry_reuse_corrected_v1_P8_logic_s7.json",

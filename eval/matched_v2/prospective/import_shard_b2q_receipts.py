@@ -155,12 +155,15 @@ def import_tree(*, src: Path, dest_root: Path, dry_run: bool) -> int:
 
             if not dry_run:
                 dest_dir.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(receipt_path, dest_receipt)
+                src_receipt = receipt_path.resolve()
+                dst_receipt = dest_receipt.resolve()
+                if src_receipt != dst_receipt:
+                    shutil.copy2(receipt_path, dest_receipt)
                 record = dict(audit)
                 record.setdefault("seed", seed)
                 write_audit_sidecar(dest_receipt, record)
                 legacy = dest_dir / LEGACY_AUDIT_SIDECAR
-                if legacy.is_file() and legacy != audit_path:
+                if legacy.is_file() and legacy.resolve() != audit_path.resolve():
                     legacy.unlink(missing_ok=True)
             imported += 1
             print(f"ok {rel}/{canon} ({fam} P{p} s{seed})")

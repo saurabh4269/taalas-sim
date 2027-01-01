@@ -1,6 +1,6 @@
 {
   "p": 64,
-  "family": "init_p",
+  "family": "bram",
   "image": "B2Q",
   "checkpoint_model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
   "checkpoint_model_bytes": 2653424,
@@ -9,8 +9,16 @@
   "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
   "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
   "op_stream_match": true,
-  "loaded_memory_parts": [],
+  "loaded_memory_parts": [
+    {
+      "role": "weight_words",
+      "expected_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+      "observed_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+      "match": true
+    }
+  ],
   "gate_ok": true,
-  "attempt_id": "geometry_reuse_corrected_v1_P64_init_p_s7",
-  "git_head_at_publish": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+  "attempt_id": "geometry_reuse_corrected_v1_P64_bram_s29",
+  "git_head_at_publish": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "seed": 29
 }
