@@ -1,0 +1,192 @@
+{
+  "label": "fix_candidate_shadow",
+  "rtl_commit": "1266d14",
+  "baseline_rtl": "a270789",
+  "cells": 26,
+  "qualified": 25,
+  "skipped": 1,
+  "rows": [
+    {
+      "cell": "PR16_OP_init_s_P32::seed13",
+      "status": "qualified",
+      "delta_fmax": 1.0900000000000034,
+      "delta_lut": 1134,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P32/s13/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P32::seed13",
+      "status": "qualified",
+      "delta_fmax": 1.0900000000000034,
+      "delta_lut": 1134,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P32/s13/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "PR16_OP_init_s_P32::seed29",
+      "status": "qualified",
+      "delta_fmax": -5.6299999999999955,
+      "delta_lut": 1134,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P32/s29/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P32::seed29",
+      "status": "qualified",
+      "delta_fmax": -5.6299999999999955,
+      "delta_lut": 1134,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P32/s29/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "PR16_OP_init_s_P32::seed7",
+      "status": "qualified",
+      "delta_fmax": -20.169999999999987,
+      "delta_lut": 1134,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P32/s7/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P32::seed7",
+      "status": "qualified",
+      "delta_fmax": -20.169999999999987,
+      "delta_lut": 1134,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P32/s7/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "PR16_OP_init_s_P64::seed13",
+      "status": "qualified",
+      "delta_fmax": 17.61,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P64/s13/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed13",
+      "status": "qualified",
+      "delta_fmax": 17.61,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P64/s13/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "PR16_OP_init_s_P64::seed29",
+      "status": "qualified",
+      "delta_fmax": -40.32000000000001,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P64/s29/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed29",
+      "status": "qualified",
+      "delta_fmax": -40.32000000000001,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P64/s29/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "PR16_OP_init_s_P64::seed7",
+      "status": "qualified",
+      "delta_fmax": 11.569999999999993,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P64/s7/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed7",
+      "status": "qualified",
+      "delta_fmax": 11.569999999999993,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P64/s7/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "PR16_OP_init_s_P8::seed13",
+      "status": "qualified",
+      "delta_fmax": -51.110000000000014,
+      "delta_lut": 316,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P8/s13/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P8::seed13",
+      "status": "qualified",
+      "delta_fmax": -51.110000000000014,
+      "delta_lut": 316,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P8/s13/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "PR16_OP_init_s_P8::seed29",
+      "status": "qualified",
+      "delta_fmax": -40.22999999999999,
+      "delta_lut": 316,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P8/s29/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P8::seed29",
+      "status": "qualified",
+      "delta_fmax": -40.22999999999999,
+      "delta_lut": 316,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P8/s29/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "PR16_OP_init_s_P8::seed7",
+      "status": "qualified",
+      "delta_fmax": -26.899999999999977,
+      "delta_lut": 316,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P8/s7/PR16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P8::seed7",
+      "status": "qualified",
+      "delta_fmax": -26.899999999999977,
+      "delta_lut": 316,
+      "path": "results/matched_v2/core/init_s/fix_candidate_shadow/P8/s7/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P8::seed7_rearranged_synthetic",
+      "status": "skipped",
+      "delta_fmax": null,
+      "delta_lut": null,
+      "path": "results/matched_v2/intervention_runs/init_s/fix_candidate_shadow/rearranged_synthetic/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed1",
+      "status": "qualified",
+      "delta_fmax": -12.299999999999997,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/replication/P64/init_s/fix_candidate_shadow/s1/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed11",
+      "status": "qualified",
+      "delta_fmax": 13.289999999999992,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/replication/P64/init_s/fix_candidate_shadow/s11/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed17",
+      "status": "qualified",
+      "delta_fmax": -21.939999999999984,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/replication/P64/init_s/fix_candidate_shadow/s17/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed2",
+      "status": "qualified",
+      "delta_fmax": 27.590000000000003,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/replication/P64/init_s/fix_candidate_shadow/s2/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed23",
+      "status": "qualified",
+      "delta_fmax": -12.370000000000005,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/replication/P64/init_s/fix_candidate_shadow/s23/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed3",
+      "status": "qualified",
+      "delta_fmax": 8.970000000000013,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/replication/P64/init_s/fix_candidate_shadow/s3/T16/terminal_receipt.json"
+    },
+    {
+      "cell": "T16_OP_init_s_P64::seed5",
+      "status": "qualified",
+      "delta_fmax": 9.760000000000005,
+      "delta_lut": 2225,
+      "path": "results/matched_v2/replication/P64/init_s/fix_candidate_shadow/s5/T16/terminal_receipt.json"
+    }
+  ]
+}

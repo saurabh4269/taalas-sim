@@ -1,0 +1,20 @@
+{
+  "tag_resize_detected": false,
+  "tag_resize_ok": true,
+  "tag_w_elaborated_16": true,
+  "family_primitive_check": {
+    "family": "init_s",
+    "ramb18": 0,
+    "ramb36": 0,
+    "distributed_ram": 0,
+    "expect": "n/a (non-RAM family)",
+    "passed": true
+  },
+  "loaded_memory_sha256": "6ea955f2d2336edb43e760b27a34deffd42f175276a9dd32508d0ddc7352bac2",
+  "treatment_ne_control_digest": true,
+  "passed": true,
+  "issues": [],
+  "control_loaded_memory_sha256": "ee6e03811ccd7fb9fc8a6922322f16f05e78a911e944c686f9589c7da77b1c82",
+  "wp09_manifest_op_stream_ok": true,
+  "wp09_manifest_word_digest_ok": true
+}

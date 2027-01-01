@@ -6,6 +6,6 @@
   "stall_qualification": "pass",
   "continuous_req_stress": "pass",
   "latency_cycles": 6,
-  "adr": "ADR-131",
+  "adr": "ADR-138",
   "decision": "keep_0a5d430"
 }

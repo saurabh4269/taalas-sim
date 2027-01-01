@@ -46,7 +46,7 @@
       }
     ],
     "prototype_evaluated_alternative": {
-      "adr": "ADR-131",
+      "adr": "ADR-138",
       "rtl_sha": "bfaa8c9fd979547c6488d31fec908bd5f2688f19",
       "decision": "campaign_only_not_acceptance",
       "measured_eda_nextpnr_timed_delta_vs_acceptance": {

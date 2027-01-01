@@ -45,7 +45,7 @@ Machine-readable: `results/matched_v2/prototype_decision/prototype_vs_frozen_del
 | `fpga/matched_v2/sim/test_full_matrix.py` (40 configs + continuous stress) | Acceptance unit @ **`0a5d430`** (worktree-pinned) | **40/40** T16+PR16 in `wp02_sim_matrix_summary.json` |
 | `continuous_req_stress` spot-check (T16 P8 lutram) | Worktree @ `bfaa8c9` | **0** errors / **128** drained (`wp02_stress_lutram_p8_sample.json`) |
 
-## Decision (orchestrator, 2027-01-01) — **ADR-131 decided**
+## Decision (orchestrator, 2027-01-01) — **ADR-138 decided**
 
 **Keep acceptance at `0a5d430`.** Prototype `bfaa8c9` remains **campaign-only** (evaluated alternative: **+22.5** ΔLUTX mean, **−17.9 MHz** mean fmax, labels **measured_eda** / **nextpnr_timed**). Document as **limitation / threat-to-validity**: acceptance RTL does not implement prototype fatal-tag / legal-only RAM read behavior; Codex audit findings **1–2** stay **out of acceptance scope** per `wp02_acceptance_record.json` until a future owner re-seal.
 

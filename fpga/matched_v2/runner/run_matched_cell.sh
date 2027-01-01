@@ -30,6 +30,8 @@ mkdir -p "$GEN_DIR" "$OUT"
 RECEIPT_DIR="$OUT/receipt_publish"
 mkdir -p "$RECEIPT_DIR"
 export RECEIPT_DIR
+export MATCHED_V2_RUNNER_RUN_ID="${IMPLEMENTATION_ATTEMPT}"
+export MATCHED_V2_GENERATOR_COMMIT="$(coord -c 'import subprocess; print(subprocess.check_output([\"git\",\"rev-parse\",\"HEAD\"], text=True).strip())' 2>/dev/null || true)"
 
 MEMCAP_KIB=${MEMCAP_KIB:-9437184}
 MEMCAP=("$ROOT/fpga/box_queue/run_memcap.sh" "$MEMCAP_KIB")
@@ -55,6 +57,12 @@ if [ -n "${OPENXC7_ENV:-}" ] && [ -f "$OPENXC7_ENV" ]; then
 elif [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
   source "$ROOT/env/openxc7.sh"
+fi
+# fpga/constraints/p_storage_ooc.xdc is Nexys Video (SBG484); package chipdb must match.
+if [ -n "${ARTIX7_CHIPDB:-}" ] && [ -f "$ARTIX7_CHIPDB/xc7a200tsbg484.bin" ]; then
+  export CHIPDB="$ARTIX7_CHIPDB/xc7a200tsbg484.bin"
+elif [ -n "${ARTIX7_CHIPDB:-}" ] && [ -f "$ARTIX7_CHIPDB/xc7a200tsbg484-1.bin" ]; then
+  export CHIPDB="$ARTIX7_CHIPDB/xc7a200tsbg484-1.bin"
 fi
 CHIPDB=${CHIPDB:-}
 XDC_TEMPLATE="$ROOT/fpga/constraints/p_storage_ooc.xdc"
@@ -83,6 +91,9 @@ if [ -n "${MATCHED_SCHEDULED_CODES_FILE:-}" ]; then
 fi
 if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
   GEN_EXTRA+=(--intervention-variant "$MATCHED_INTERVENTION_VARIANT")
+fi
+if [ -n "${MATCHED_IMAGE_CODES_FILE:-}" ]; then
+  GEN_EXTRA+=(--image-codes-file "$MATCHED_IMAGE_CODES_FILE")
 fi
 
 if [ "${MATCHED_SKIP_GENERATE:-0}" = 1 ] && [ -f "$GEN_DIR/synthesis_manifest.json" ] && [ -f "$GEN_DIR/cell_meta.json" ]; then
@@ -176,9 +187,14 @@ if [ ! -f "$NETLIST_JSON" ]; then
 fi
 cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
+GATES_CONTROL_ARG=()
+if [ -n "${CONTROL_GEN_DIR:-}" ]; then
+  GATES_CONTROL_ARG=(--control-gen-dir "$CONTROL_GEN_DIR")
+fi
 coord -m fpga.matched_v2.runner.post_synth_gates \
   --attempt-dir "$OUT" \
   --gen-dir "$GEN_DIR" \
+  "${GATES_CONTROL_ARG[@]+"${GATES_CONTROL_ARG[@]}"}" \
   --family "$MATCHED_FAMILY" \
   --p "$P" \
   --cell-meta "$META" \
@@ -256,6 +272,10 @@ coord fpga/p_storage/write_receipt.py \
   "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
 
 GATES_JSON="$OUT/post_synth_gates.json"
+SC_ARGS=()
+if [ "${PROTOTYPE_RTL:-0}" = "1" ]; then
+  SC_ARGS+=(--prototype-rtl)
+fi
 coord -m fpga.matched_v2.runner.source_closure \
   --checkout-root "$ROOT" \
   --gen-dir "$GEN_DIR" \
@@ -266,7 +286,8 @@ coord -m fpga.matched_v2.runner.source_closure \
   --p "$P" \
   --gates-json "$GATES_JSON" \
   --chipdb "$CHIPDB" \
-  --out "$OUT/resolved_sources.json"
+  --out "$OUT/resolved_sources.json" \
+  "${SC_ARGS[@]}"
 
 coord -c "
 from pathlib import Path
