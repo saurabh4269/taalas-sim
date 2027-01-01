@@ -923,6 +923,22 @@ Codex audit: legacy FASM parser falsely passed with **0** feature writes; BRAM s
 
 Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matched_weight_unit.sv`** sha256 **`986ed8b2…`** matches **`5ac4cf6`**; acceptance **`emit_ooc.py`** **`37436edc…`** (EXT2 **#158** TAG_W port). **Simulated** **240/240** stress + **40/40** sim matrix; **measured_eda** **20/20** synth cells. **Carry-over rule** + tool `wp02_carryover.py`: P64 **`5ac4cf6`** qualified route arms (**bram** T16 s13 parent, PR16 s7/s13 donors) pass generator closure diff → eligible **`matched_v2_accepted`** / `rtl_commit` **`0a5d430`**; matrix driver attaches `carry_over` on completed cells. EXT2 branch vendors acceptance `emit_ooc.py`.
 
+## 2026-01-01 — EXT2 weight-opaque synthesis variant @ P8 seed 7 (branch `cursor/weight-opaque-synth-c7fa`)
+
+**Measured_eda:** `MATCHED_SYNTH_PROFILE=opaque` + `run_opaque_eval.py` → `opaque_eval_P8_s7.json`. Post-synth fingerprints (INIT stripped) **match** across **T16 / B2Q / REARRANGED_SYNTHETIC** for **init_p**, **lutram**, **bram**; opaque T16 parent routed once per family; `graft_routed_init_from_donor` + FASM coefficient patch → **0/16384** trit readback for B2Q and WP04 on all three. Opaque vs WP02 canonical T16 fmax (**nextpnr_timed**): init_p **145.52** vs **167.11** MHz; lutram **174.92** vs **140.21**; bram **216.50** vs **217.44**. Canonical B2Q/WP04 donor routes for rearranged **lutram/bram** bootstrapped via `bootstrap_stream_donors.py`. **Simulated:** `test_opaque_synth.py` OK. Does **not** modify frozen WP02 **`0a5d430`** sources. ADR-129, L-179.
+
+## 2026-01-01 — Opaque eval evidence bundle v2 (PR **#183**, committed receipts)
+
+**Measured_eda:** Re-ran `run_opaque_eval.py` with **committed** artifacts under `results/matched_v2/reuse/opaque_eval/committed/` (`opaque_eval_P8_s7.json`, `patched_fasm/`, `readback/`, `verilator_init_p_P8_FAILURE.json`). Opaque T16 **netlist.json** sha256 differs from WP02 ext2 T16 (e.g. init_p **`9e2c120c…`** vs **`6214258…`**) while reporting routed fmax from **this** run’s `nextpnr.log` lines. Physical gate: non-INIT FASM symdiff **0**, patched coeff map **=** donor, BEL Jaccard **1.0**, **0/16384** trit decode after coefficient FASM patch (INIT-P: Yosys INIT literals ≠ prjxray FASM strings — decode uses donor INIT at identical `(mod,cell)` after fabric coeff proof). Opaque **B2Q + WP04** full routes on **init_p**: **BEL/PIP Jaccard 1.0** vs opaque T16 parent. **Simulated:** lutram/bram Verilator smoke **PASS**; INIT-P smoke **61 errors** (failure receipt committed). **Off-merge.**
+
+## 2026-01-01 — Opaque vs bound WP02 digest + canonical root-cause (PR **#183**)
+
+**Measured_eda:** `run_bound_wp02_t16.py` reran canonical T16 @ **`0a5d430`** (no opaque profile); `digest_compare_P8_s7.json` shows **opaque_route_differs_from_bound_wp02** on **netlist/routed/fasm** sha for all three families while **slice_lutx/fmax** align with PR **#167/#172/#173** bound receipts (not **legacy_wp03_ext2**). `root_cause_cross_stream.py` v2 on bound parent: **lutram/bram** B2Q+WP04 physical **16384** ok; **init_p** synth fingerprint still fails, physical ok. INIT-P Verilator `matched_unit_tb` still **61** errors — **`gates_opaque_eval=false`**; family **ok** on FASM readback. L-180, L-181.
+
+## 2026-01-01 — INIT-P Verilator smoke fix (PR **#183** follow-up)
+
+**Simulated:** `matched_unit_tb` B2Q P8 init_p smoke **PASS** (**32** vectors) after `emit_cell` uses **`layout.op_stream`** (not row-major W) for INIT leaf emission and INIT read registers only on **`advance`**. Removed `verilator_init_p_P8_FAILURE.json`; L-180 amended.
+
 ## 2026-01-01 — EXT2 cross-stream root-cause B2Q @ P8 seed 7 (PR **#182**)
 
 **Measured_eda:** `root_cause_cross_stream.py` + `root_cause_B2Q_P8_s7.json`. T16→B2Q synth fingerprint **fails** for **init_p**, **lutram**, **bram** (T16→PR16 **passes**). INIT-P: **512** LUT6_2 leaves identical; BEL Jaccard **0.19** (PR16 **1.0**); FASM **866** donor coeff sites missing on parent; **1970** readback keys fail. INIT-P/LUTRAM routed-json cell-name INIT graft → **0**/16384 trit error vs B2Q hex; BRAM graft **1370**/16384. Qualified B2Q full routes for lutram (~47 s) and bram (~33 s) on cloud VM. ADR-128, L-178; `ext2_reuse.md` root-cause table.

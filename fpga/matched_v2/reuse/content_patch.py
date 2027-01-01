@@ -148,6 +148,51 @@ def content_maps_equal(doc_a: dict[str, Any], doc_b: dict[str, Any]) -> tuple[bo
     return not mismatches, mismatches
 
 
+def graft_routed_init_from_donor(
+    parent_routed: dict[str, Any],
+    donor_routed: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Copy all INIT/parameters from donor onto parent cells with matching (mod, name)."""
+    patched = copy.deepcopy(parent_routed)
+    grafted = 0
+    fields = 0
+    for mod, mdata in (donor_routed.get("modules") or {}).items():
+        if not isinstance(mdata, dict):
+            continue
+        for cn, dcell in (mdata.get("cells") or {}).items():
+            if not isinstance(dcell, dict):
+                continue
+            dparams = dcell.get("parameters") or dcell.get("attributes") or {}
+            if not isinstance(dparams, dict):
+                continue
+            content = {
+                k: copy.deepcopy(v)
+                for k, v in dparams.items()
+                if is_content_parameter(str(k))
+            }
+            if not content:
+                continue
+            pmod = (patched.get("modules") or {}).get(mod) or {}
+            pcells = pmod.get("cells") or {}
+            pcell = pcells.get(cn)
+            if not isinstance(pcell, dict):
+                continue
+            params = pcell.setdefault("parameters", {})
+            if not isinstance(params, dict):
+                params = {}
+                pcell["parameters"] = params
+            for k, v in content.items():
+                params[k] = copy.deepcopy(v)
+                fields += 1
+            grafted += 1
+    report = {
+        "method": "graft_routed_init_by_cell_name",
+        "grafted_cells": grafted,
+        "grafted_init_fields": fields,
+    }
+    return patched, report
+
+
 def write_patched(path: Path, doc: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, indent=2) + "\n")

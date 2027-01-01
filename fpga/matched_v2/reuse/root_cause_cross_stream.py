@@ -29,6 +29,10 @@ from fpga.matched_v2.reuse.structural import (  # noqa: E402
     CROSS_IMAGE_EXCLUDE_CELLS,
     fingerprints_match,
 )
+from fpga.matched_v2.reuse.bound_wp02_routes import bound_t16_attempt_dir  # noqa: E402
+from fpga.matched_v2.reuse.fasm_physical_decode import verify_physical_fasm_reuse  # noqa: E402
+from fpga.matched_v2.reuse.fasm_coefficient import patch_parent_fasm_from_donor_coefficients  # noqa: E402
+from fpga.matched_v2.generator.images import REARRANGED_SYNTHETIC_IMAGE_ID  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import FEASIBILITY_SEED, attempt_dir_for, run_wp03_single  # noqa: E402
 from fpga.matched_v2.sim.analyze_synth_netlist import _count_json_doc  # noqa: E402
 from fpga.p_storage.layout import trit_at_word  # noqa: E402
@@ -219,15 +223,19 @@ def evaluate_family(
     p: int,
     seed: int,
     run_target_route: bool,
+    parent_source: str,
 ) -> dict[str, Any]:
-    parent_run = attempt_dir_for(
-        RESULTS / "eda_runs_wp03" / family,
-        "T16",
-        family,
-        f"ext2_t16_{family}_s{seed}",
-        p=p,
-        seed=seed,
-    )
+    if parent_source == "bound_wp02_0a5d430":
+        parent_run = bound_t16_attempt_dir(family, p=p, seed=seed)
+    else:
+        parent_run = attempt_dir_for(
+            RESULTS / "eda_runs_wp03" / family,
+            "T16",
+            family,
+            f"ext2_t16_{family}_s{seed}",
+            p=p,
+            seed=seed,
+        )
     donor_root = RESULTS / "eda_stream_targets" / family
     donor_run = attempt_dir_for(
         donor_root,
@@ -243,7 +251,9 @@ def evaluate_family(
         "p": p,
         "seed": seed,
         "parent_run": str(parent_run),
+        "parent_source": parent_source,
         "donor_run": str(donor_run),
+        "synth_profile": "canonical",
     }
     if run_target_route and not (donor_run / "routed.json").is_file():
         t0 = time.perf_counter()
@@ -259,6 +269,16 @@ def evaluate_family(
         )
         out["target_route"] = rep
         out["target_route_wall_s"] = round(time.perf_counter() - t0, 3)
+    if not (parent_run / "routed.json").is_file():
+        _failure_receipt(
+            RESULTS
+            / "stream_reuse_eval"
+            / f"root_cause_{family}_{target_image}_P{p}_s{seed}_MISSING_PARENT.json",
+            reason="missing_parent_route",
+            detail=out,
+        )
+        out["status"] = "failed"
+        return out
     if not (donor_run / "routed.json").is_file():
         _failure_receipt(
             RESULTS / "stream_reuse_eval" / f"root_cause_{family}_{target_image}_P{p}_s{seed}_FAILURE.json",
@@ -282,8 +302,28 @@ def evaluate_family(
     )
     out["readback"] = _fasm_and_trit_readback(parent_run, donor_run, family=family, p=p)
 
+    meta = json.loads((donor_run / "cell_meta.json").read_text())
+    depth = int(meta["depth_words"])
+    target_words = load_words_hex(donor_run / "gen" / "weight_words.hex")[:depth]
+    patched = parent_run.parent / f"_root_cause_patced_{target_image.lower()}.fasm"
+    patch_parent_fasm_from_donor_coefficients(
+        parent_run / "routed.fasm",
+        donor_run / "routed.fasm",
+        patched,
+    )
+    out["physical_fasm_reuse"] = verify_physical_fasm_reuse(
+        parent_run=parent_run,
+        donor_run=donor_run,
+        patched_fasm=patched,
+        family=family,
+        p=p,
+        depth_words=depth,
+        target_words=target_words,
+    )
+
     sm = out["synth_struct"]["fingerprints_match_excl_init"]
-    ok = sm and bool(out["readback"]["fasm_target_readback_ok"])
+    phys = bool(out["physical_fasm_reuse"].get("ok"))
+    ok = sm and bool(out["readback"]["fasm_target_readback_ok"]) and phys
     out["in_place_reuse_ok"] = ok
     out["status"] = "ok" if ok else "failure_receipt"
     if not ok:
@@ -304,33 +344,52 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=FEASIBILITY_SEED)
     ap.add_argument("--run-target-routes", action="store_true")
     ap.add_argument(
+        "--parent-source",
+        choices=("bound_wp02_0a5d430", "legacy_wp03_ext2"),
+        default="bound_wp02_0a5d430",
+    )
+    ap.add_argument(
+        "--targets",
+        default="B2Q,REARRANGED_SYNTHETIC",
+        help="comma-separated target image ids",
+    )
+    ap.add_argument(
         "--families",
         default="init_p,lutram,bram",
         help="comma-separated",
     )
     args = ap.parse_args()
-    target = "B2Q"
+    targets = [x.strip() for x in args.targets.split(",") if x.strip()]
     rows: dict[str, Any] = {}
-    for fam in [x.strip() for x in args.families.split(",") if x.strip()]:
-        rows[fam] = evaluate_family(
-            family=fam,
-            target_image=target,
-            p=args.p,
-            seed=args.seed,
-            run_target_route=args.run_target_routes,
-        )
-    out_path = RESULTS / "stream_reuse_eval" / f"root_cause_{target}_P{args.p}_s{args.seed}.json"
+    for target in targets:
+        rows[target] = {}
+        for fam in [x.strip() for x in args.families.split(",") if x.strip()]:
+            rows[target][fam] = evaluate_family(
+                family=fam,
+                target_image=target,
+                p=args.p,
+                seed=args.seed,
+                run_target_route=args.run_target_routes,
+                parent_source=args.parent_source,
+            )
+    committed = RESULTS / "committed"
+    committed.mkdir(parents=True, exist_ok=True)
+    out_path = committed / f"root_cause_{args.parent_source}_P{args.p}_s{args.seed}.json"
     doc = {
-        "schema": "matched_v2_ext2_root_cause_v1",
+        "schema": "matched_v2_ext2_root_cause_v2",
         "label": "measured_eda",
-        "target_image": target,
+        "parent_source": args.parent_source,
+        "target_images": targets,
         "p": args.p,
         "seed": args.seed,
-        "families": rows,
+        "families_by_target": rows,
         "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     out_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({"wrote": str(out_path), "summary": {k: v.get("status") for k, v in rows.items()}}, indent=2))
+    summary = {
+        tgt: {fam: row.get("status") for fam, row in fams.items()} for tgt, fams in rows.items()
+    }
+    print(json.dumps({"wrote": str(out_path), "summary": summary}, indent=2))
 
 
 if __name__ == "__main__":

@@ -82,6 +82,7 @@ def emit_one_cell(
     family: str,
     out_dir: Path,
     source_commit: str,
+    synth_profile: str = "canonical",
 ) -> dict:
     if family not in ALL_FAMILIES:
         raise SystemExit(f"unknown family {family!r}")
@@ -120,14 +121,19 @@ def emit_one_cell(
         "word_digest": digest_words_canonical(words, p),
         "source_commit": source_commit,
         "private_out_dir": str(out_dir),
+        "synth_profile": synth_profile,
+        "synth_placeholder_weights": synth_profile == "opaque",
     }
 
     if family == STYLE_LOGIC:
         write_logic_bank_hex_files(words, p, out_dir)
 
-    gen_init_p = emit_init_p_read_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
-    gen_init_s = emit_init_s_read_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
-    gen_logic = emit_logic_inferred_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
+    # INIT leaves address packed OP words; hex/scoreboard use layout.words (C_OP), not row-major W.
+    coeff_len = len(layout.op_stream)
+    synth_coeffs = [0] * coeff_len if synth_profile == "opaque" else list(layout.op_stream)
+    gen_init_p = emit_init_p_read_sv(synth_coeffs, p, layout.n_trits, depth_label="N_TRITS")
+    gen_init_s = emit_init_s_read_sv(synth_coeffs, p, layout.n_trits, depth_label="N_TRITS")
+    gen_logic = emit_logic_inferred_sv(synth_coeffs, p, layout.n_trits, depth_label="N_TRITS")
     gen_logic = patch_logic_hex_paths(gen_logic, out_dir, p)
 
     (out_dir / f"weight_init_p_P{p}.sv").write_text(gen_init_p)
@@ -149,7 +155,8 @@ def emit_one_cell(
         out_dir=out_dir,
         layout=layout,
         verilator_defs=verilator_defines(family),
-        synth_defs=synth_defines(family),
+        synth_defs=synth_defines(family, synth_profile=synth_profile),
+        synth_profile=synth_profile,
     )
     manifest_path = out_dir / "synthesis_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")

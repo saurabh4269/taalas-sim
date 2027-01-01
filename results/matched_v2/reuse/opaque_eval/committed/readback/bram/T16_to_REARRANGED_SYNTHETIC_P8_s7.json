@@ -1,0 +1,85 @@
+{
+  "physical_fasm_reuse": {
+    "bel_jaccard_parent_vs_donor": 1.0,
+    "coeff_cells_updated_from_fasm": 2134,
+    "coeff_lhs_mapped": 0,
+    "decode_method": "patched_fasm_site_patch_no_reroute \u2192 routed.json INIT decode",
+    "decode_scoreboard": {
+      "label": "simulated",
+      "method": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+      "ok": true
+    },
+    "donor_canonical_artifacts": {
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7",
+      "netlist.json": {
+        "bytes": 11862175,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7/netlist.json",
+        "present": true,
+        "sha256": "f2309f2e704e22b02ff9648c848bd8a0274ea1caaa471e6a2b8fb2342e82ac91"
+      },
+      "nextpnr.log": {
+        "bytes": 218277,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7/nextpnr.log",
+        "present": true,
+        "sha256": "a26ae7c80382919d79e4d253d099fb7ca8b029a7db3c0aa5bf6d5560279d8abd"
+      },
+      "nextpnr.time": {
+        "bytes": 1587,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7/nextpnr.time",
+        "present": true,
+        "sha256": "c8d40749950b9c105de0b94de61ea17f0551d292eda1ddac94ef66d799043cb1"
+      },
+      "receipt_publish": {
+        "bytes": 14216,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7/receipt_publish/p_storage_P8_bram_s7_ext2_target_rearranged_synthetic_s7.json",
+        "present": true,
+        "sha256": "a491f5c539fe2c5f98ba60d3327bfeb60be7ed065ce75eb4fa9c099fe9c33235"
+      },
+      "routed.fasm": {
+        "bytes": 1284665,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7/routed.fasm",
+        "present": true,
+        "sha256": "dc93664b05cc586dfc0710b9eb4cd5091345bf6dd81b9f750023b7ffd0f88d38"
+      },
+      "routed.json": {
+        "bytes": 5002148,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7/routed.json",
+        "present": true,
+        "sha256": "aeb123137e1a44ef15bdfb2f52941110eab00c783a7d23c00c9b65d15a723c08"
+      },
+      "yosys.time": {
+        "bytes": 1052,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7/yosys.time",
+        "present": true,
+        "sha256": "1278064ce5b2ceb30325b4c5a13a27aff22a3e5e3ef3cc38b803dd277bde3526"
+      }
+    },
+    "fasm_patch_report": {
+      "donor_coefficient_keys": 1030,
+      "donor_keys_missing_on_parent": 0,
+      "keys_requiring_edit": 136,
+      "lines": 33959,
+      "parent_coefficient_keys": 1030,
+      "patched_init_feature_writes": 136,
+      "pr16_coefficient_readback_ok": true,
+      "readback_mismatch_count": 0,
+      "readback_mismatch_keys": [],
+      "readback_mismatch_keys_sample": [],
+      "target_coefficient_readback_ok": true
+    },
+    "graft_routed_init": {
+      "grafted_cells": 1989,
+      "grafted_init_fields": 2134,
+      "method": "graft_routed_init_by_cell_name"
+    },
+    "label": "measured_eda",
+    "method": "patched_fasm_site_patch_no_reroute",
+    "noninit_fasm_symdiff_parent_vs_patched": 0,
+    "noninit_placement_bits_match": true,
+    "ok": true,
+    "patched_fasm_coeff_map_matches_donor": true,
+    "trit_mismatch_16384_fasm_decode": 0,
+    "words_independent_patched_fasm": true
+  },
+  "readback_ok_physical": true
+}

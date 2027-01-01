@@ -1,7 +1,7 @@
 # EXT2 — Actual implementation reuse (feasibility)
 
 **Package:** `cursor/fccm-matched-v2-ext2`  
-**Last updated:** 2026-01-01 (PR #177 §5 evidence audit — FASM/scoreboard/timing/savings retracted)
+**Last updated:** 2026-01-01 (weight-opaque synth variant — struct match + graft reuse on opaque T16 parent; PR branch `cursor/weight-opaque-synth-c7fa`)
 
 ## Retractions (PR #177 §5, Codex evidence audit)
 
@@ -101,6 +101,22 @@ T16 parent reference @ seed 7: fmax **167.11 MHz**, full route wall **~50 s**. R
 **Readback interpretation:** FASM patch fails because coefficients are keyed by **fabric site**, not logical `u_p` name — partial overlap cannot exhaustively match donor map. **INIT-P / LUTRAM:** logical graft on shared routed cell names recovers **all 16384** trits, proving content fits the **same macro layout** but not the **parent physical binding**. **BRAM:** naive INIT graft does not update RAMB `INIT_xx` parameterization on the parent route; in-place reuse still blocked by synth/placement mismatch.
 
 **Weight-invariant reuse (measured control):** T16→PR16 **init_p / init_s / lutram / bram** @ seed 7 — struct match + BEL Jaccard **1.0** (`feasibility_report.json`). Cross-stream B2Q — **failure receipts** for all three storage families tested.
+
+### Weight-opaque synthesis boundary (variant, P8 seed 7)
+
+Separate from frozen WP02 **`0a5d430`** and the prospective B2Q sweep. `MATCHED_SYNTH_PROFILE=opaque` (`-DMATCHED_V2_WEIGHT_OPAQUE`): placeholder INIT in generated leaves, `keep_hierarchy` on storage modules, no `readmemh` weight bind during Yosys. Real `weight_words.hex` still emitted for readback oracle.
+
+| Family | Opaque synth fingerprint ≡ T16 / B2Q / WP04? | T16 opaque fmax (MHz) | Bound **0a5d430** T16 fmax (MHz) | Legacy **wp03** ext2 T16 fmax (MHz) | B2Q graft trit mm | WP04 graft trit mm |
+|--------|---------------------------------------------|----------------------|--------------------------------|-------------------------------|-------------------|---------------------|
+| **init_p** | **yes** (all three) | **145.52** | **145.52** (PR **#173**) | **167.11** | **0** / 16384 | **0** / 16384 |
+| **lutram** | **yes** | **174.92** | **174.92** (PR **#167**) | **140.21** | **0** / 16384 | **0** / 16384 |
+| **bram** | **yes** | **216.50** | **216.50** (PR **#172**) | **217.44** | **0** / 16384 | **0** / 16384 |
+
+**Digest audit:** `committed/digest_compare_P8_s7.json` — opaque T16 **netlist/routed/fasm** sha256 **≠** canonical reruns at **`0a5d430`** (`run_bound_wp02_t16.py`); verdict **`opaque_route_differs_from_bound_wp02`** (routes are **not** bound-receipt copies). **Canonical cross-stream parent:** `committed/root_cause_bound_wp02_0a5d430_P8_s7.json`.
+
+Route opaque T16 parent once per family; coefficient-only **FASM site patch** (no reroute) with **non-INIT symdiff = 0**; exhaustive post-route decode vs target `weight_words.hex`. **Committed record:** `results/matched_v2/reuse/opaque_eval/committed/opaque_eval_P8_s7.json` plus per-target `readback/` and `patched_fasm/` ( **`measured_eda`** ). Opaque T16 timing proof carries **own** `nextpnr.log` digest and **netlist.json** sha256 (not WP02 ext2 receipts). **INIT-P** opaque B2Q/WP04 full routes vs T16 parent: **BEL/PIP Jaccard 1.0** (init_p @ seed 7). Driver: `fpga/matched_v2/reuse/run_opaque_eval.py`; unit test `fpga/matched_v2/generator/test_opaque_synth.py`.
+
+**Functional:** 16384-trit post-route decode is authoritative. Verilator smoke: **lutram/bram PASS**; **init_p FAIL** (`verilator_init_p_P8_FAILURE.json`, **61** errors) — `rom_addr`/`cap_word` pipeline vs `matched_unit_tb` mem ref; **`gates_opaque_eval=false`**.
 
 ## Handoff
 

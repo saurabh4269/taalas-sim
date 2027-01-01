@@ -7,14 +7,16 @@ from fpga.matched_v2.generator.families import STYLE_INDEX
 MATCHED_N_TRITS = 16_384
 
 
-def synth_defines(family: str) -> list[str]:
+def synth_defines(family: str, *, synth_profile: str = "canonical") -> list[str]:
     defs = [
         "-DMATCHED_V2_OOC",
         "-DWEIGHT_STORAGE_YOSYS_OOC",
     ]
+    if synth_profile == "opaque":
+        defs.append("-DMATCHED_V2_WEIGHT_OPAQUE")
     if family in ("init_p", "init_s"):
         defs.append("-DWEIGHT_STORAGE_YOSYS_PRIM")
-    if family in ("bram", "lutram"):
+    if family in ("bram", "lutram") and synth_profile != "opaque":
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
     if family == "bram":
         defs.append("-DMATCHED_V2_FORCE_BLOCK_RAM")

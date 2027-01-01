@@ -172,3 +172,20 @@ def verify_words_against_hex(
         "n_words": len(got),
         "label": "measured_eda" if got == want else "derived",
     }
+
+
+def trit_mismatch_words(
+    words_a: list[int],
+    words_b: list[int],
+    *,
+    p: int,
+    depth: int,
+) -> int:
+    from fpga.p_storage.layout import trit_at_word
+
+    mm = 0
+    for addr in range(depth):
+        for lane in range(p):
+            if trit_at_word(words_a, p, addr, lane) != trit_at_word(words_b, p, addr, lane):
+                mm += 1
+    return mm

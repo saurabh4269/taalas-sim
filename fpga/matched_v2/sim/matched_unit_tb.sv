@@ -8,7 +8,12 @@ module matched_unit_tb #(
     parameter int ADDR_W = 11,
     parameter int ACT_W = 8,
     parameter int FAMILY = 0,
-    parameter int RSP_LAT = 12
+    parameter int RSP_LAT = 12,
+`ifdef MATCHED_V2_UNIT_SMOKE
+    parameter int RSP_GUARD_EXTRA = 24
+`else
+    parameter int RSP_GUARD_EXTRA = 0
+`endif
 ) (
     input  logic clk,
     output logic [31:0] errors
@@ -96,7 +101,7 @@ module matched_unit_tb #(
         begin
             guard = 0;
             rsp_ready = 1'b1;
-            while (guard < RSP_LAT + 32) begin
+            while (guard < RSP_LAT + 32 + RSP_GUARD_EXTRA) begin
                 @(posedge clk);
                 if (rsp_valid && rsp_ready) begin
                     if (rsp_error || fatal_error)
@@ -125,8 +130,13 @@ module matched_unit_tb #(
         rst_n = 1;
         repeat (2) @(posedge clk);
 
+`ifdef MATCHED_V2_UNIT_SMOKE
+        for (word = 0; word < 32; word = word + 1) begin
+            actv = $signed(8'(word[7:0])) - 8'sd16;
+`else
         for (word = 0; word < DEPTH_WORDS; word = word + 1) begin
             actv = $signed(8'($urandom_range(254, 0))) - 8'd127;
+`endif
             send_txn(word, actv);
             await_rsp(ref_op(word, actv), ref_trits(word));
         end
