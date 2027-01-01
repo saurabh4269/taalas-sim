@@ -211,6 +211,10 @@ Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr
 
 **2026-12-30 measured_eda:** **Seeds 7/29** — **29** receipts each; **seed 13** — **30** (`#116` **25** + **#120** P=64 five scoring families). Manifests: `write_sealed_manifest.py --attempt pr16_prospective_v1 --image-id PR16 --preregistered-manifest paper/track_c/preregistered/prospective_v1/manifest.json` → `c06735f6f38c8a17…` (seed **7**), `2525d0338d743050…` (seed **13**), `0b1b9d81120fb680…` (seed **29**). **P=64** batch wall **4789** s (`PARALLEL_JOBS=4`). Summary: [logs/prospective_v1_p64_summary.md](../logs/prospective_v1_p64_summary.md). Do not open preregistered prediction bytes under `paper/track_c/preregistered/prospective_v1/` during EDA.
 
+## Verified independent cross-stream update (matched_v2, 2027-01-01)
+
+Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Measured_eda:** BRAM **P8/P64** parent FASM self-check **0/16384** trits; independent B2Q patch+decode **0/16384**; incremental update **29.3** s (P8) / **20.1** s (P64) wall-clock (encode+patch+decode). P64 uses dual **`RAMB36`** **`READ_WIDTH_A=72`** decode/encode (**288** template coeff sites, L-185). Receipt: `results/matched_v2/reuse/committed/verified_independent_update_bram_init_s.json`.
+
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 
 Cloud VM: `yosys -p 'read_verilog -sv fpga/rtl/{uart_phy,taalas_counters,taalas_protocol_v2}.sv; hierarchy -check -top taalas_protocol_v2'` — exit **0**, wall ~120 s, Yosys **0.33** (`yosys -V`). Box Yosys **0.72** re-check via `fpga/yosys/check_nexys_elab.sh` remains **unverified** this pass. Evidence label: **simulated** (parse/elab only, not P&R).

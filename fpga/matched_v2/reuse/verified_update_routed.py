@@ -7,6 +7,7 @@ import copy
 from typing import Any
 
 from fpga.init_decode import _parse_init_value
+from fpga.matched_v2.reuse.bram_yosys_init import init_params_for_ramb_cells
 from fpga.matched_v2.reuse.fasm_physical_decode import _init_param_from_int
 from fpga.p_storage.explicit_init import init_p_leaf_init, init_s_plane_init
 from fpga.p_storage.layout import coeffs_from_packed_words, word_depth
@@ -53,13 +54,14 @@ def apply_words_to_routed_doc(
         return doc, updated
 
     if fam == "init_s":
+        coeffs = coeffs_from_packed_words(words, p, n_trits)
         dw = word_depth(n_trits, p)
         planes: dict[tuple[int, int, int], int] = {}
         for lane in range(p):
             for grp in range((dw + 63) // 64):
                 for plane in (0, 1):
                     planes[(lane, grp, plane)] = init_s_plane_init(
-                        words, p, n_trits, lane, grp, plane
+                        coeffs, p, n_trits, lane, grp, plane
                     )
         for ent in template_entries:
             slot = ent["slot"]
@@ -69,6 +71,23 @@ def apply_words_to_routed_doc(
             doc["modules"][mod]["cells"][cn].setdefault("parameters", {})["INIT"] = _init_param_from_int(
                 val, width=64
             )
+            updated += 1
+        return doc, updated
+
+    if fam == "bram":
+        cell_order = sorted({(ent["mod"], ent["cell"]) for ent in template_entries})
+        params_per_cell = init_params_for_ramb_cells(words, p=p, n_cells=max(len(cell_order), 1))
+        cell_params = {
+            cell_order[i]: params_per_cell[min(i, len(params_per_cell) - 1)]
+            for i in range(len(cell_order))
+        }
+        for ent in template_entries:
+            key = (ent["mod"], ent["cell"])
+            pname = str(ent["slot"]["init_param"])
+            val = cell_params[key].get(pname)
+            if val is None:
+                continue
+            doc["modules"][ent["mod"]]["cells"][ent["cell"]].setdefault("parameters", {})[pname] = val
             updated += 1
         return doc, updated
 

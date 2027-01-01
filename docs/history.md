@@ -935,25 +935,25 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda:** `run_bound_wp02_t16.py` reran canonical T16 @ **`0a5d430`** (no opaque profile); `digest_compare_P8_s7.json` shows **opaque_route_differs_from_bound_wp02** on **netlist/routed/fasm** sha for all three families while **slice_lutx/fmax** align with PR **#167/#172/#173** bound receipts (not **legacy_wp03_ext2**). `root_cause_cross_stream.py` v2 on bound parent: **lutram/bram** B2Q+WP04 physical **16384** ok; **init_p** synth fingerprint still fails, physical ok. INIT-P Verilator `matched_unit_tb` still **61** errors — **`gates_opaque_eval=false`**; family **ok** on FASM readback. L-180, L-181.
 
-## 2027-01-01 — Incremental benefit measurement Task C (LUTRAM P8/P64)
+## 2027-01-01 — INIT-S verified update: L-184 packed-word + LUT FASM (PR **#196**)
 
-**Measured_eda / measured_wall-clock:** Cloud VM openXC7 `68a64b2`, `xc7a200tsbg484`; `run_incremental_benefit_measure.py` ×3 reps. **LUTRAM** P8: template **75.904** s, full B2Q rebuild mean **73.333** s (peak RSS **~2.27** GiB), incremental mean **0.511** s (encode/patch/decode/verify), break-even **2**. P64: template **295.025** s, full rebuild **261.333** s (peak **~2.41** GiB), incremental **2.655** s, break-even **2**. Fixed `incremental_update_timing` split timers (L-183). Receipt `incremental_benefit_measure.json`, `docs/matched_v2/incremental_benefit_measure.md`. ADR-133.
+**Measured_eda / simulated:** Pulled INIT-P cross-stream fixes (`coeffs_from_packed_words`, `trit_at_packed_word`, `init_p_lut_pin_perm.py`). **INIT-S** P8/P64 seed **7**: parent FASM decoder self-check **0/16384**; B2Q patch **512** writes; independent decode **0/16384**; negative controls **pass**; Verilator smoke **pass** (`run_verilator.py` creates `runs/matched_v2_sim`). Receipt `verified_independent_update_bram_init_s.json` (**init_s** rows only). **BRAM:** no flat-stream encode bug; FASM decode still **3913/16384** (P8 self-check); P64 `calibrate_bram_yosys_perms` fails on **INITP_04** injective map.
 
-## 2027-01-01 — INIT-P independent update boundary (Task F, BEL map vs INIT calibration)
+## 2027-01-01 — TASK B: verified update pipeline for BRAM + INIT-S (restricted)
 
-**Measured_eda / simulated:** `run_init_p_boundary.py` on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. `init_p_prjxray_calib.py`: **tilegrid.json** BEL→prjxray LHS **1024/1024** (fixes slice-XY false match). Merged Yosys `LUT6_2` INIT vs `routed.fasm` **6/486** equal; global 64-bit permutation **not** found. Naïve Yosys literals written to FASM with BEL map: **486** INIT writes, non-INIT symdiff **0**; **simulated** decode **1375** trit mismatches + **27** illegal slots (vs ADR-130 **0** writes / **1410** mismatches on literal-map path). Receipt `init_p_boundary_P8_s7.json`; write-up `init_p_update_boundary.md`. ADR-131, L-183.
-
-## 2027-01-01 — Bound WP02 init_p P64 parent route + verified FASM replay
-
-**Measured_eda:** `run_bound_wp02_t16.py --p 64 --seed 7 --families init_p` at WP02 **`0a5d430`**, openXC7 `xc7a200tsbg484.bin`, `terminal_status=qualified`. `run_init_p_boundary.py` / `run_verified_independent_update.py`: pin-perm **512/512**, B2Q **0/16384** trit decode, distinct swapped-LHS negative. Receipts `init_p_boundary_P64_s7.json`, `bound_wp02_t16_P64_s7_summary.json`.
-
-## 2027-01-01 — INIT-P verified independent FASM (pin permutation + packed-word fix)
-
-**Measured_eda:** Task F closure on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. Per-LUT `X_ORIG_PORT_*` pin permutation (`init_p_lut_pin_perm.py`) → **512/512** template identity vs parent `routed.fasm`; `coeffs_from_packed_words` before `init_p_leaf_init` (L-184); FASM patch **512** writes, non-INIT symdiff **0**; independent decode **0/16384** trits; flip-bit and swapped-site negatives pass. `run_init_p_boundary.py` + `run_verified_independent_update.py` receipts updated. ADR-132; `init_p_update_boundary.md` success table. **P64** parent routed same day (summary receipt).
+**Code:** `bram_yosys_init.py` (Yosys `synth_xilinx` readmemh→RAMB INIT), `_bram_template_entries` (prjxray feature-name LHS), `init_s` in `_iter_coeff_cells`, swapped-site negative control, `run_verified_independent_bram_init_s.sh`. **Measured_eda:** bound T16 parents bootstrapped on cloud VM (`init_s`/`bram` **P8+P64**). **BRAM** P8/P64: template **144** LHS; FASM patch **144** writes; negative controls **pass**; independent decode **687** / **172** trits (RAMB18 Y0/Y1→RAMB36 merge — L-183). **INIT-S** P8/P64: FASM **deferred**; routed.json patch **1410** / **213** trits. Verilator smoke exit **77** (cloud VM). Receipt `verified_independent_update_bram_init_s.json`, table `verified_independent_update_table_bram_init_s.md`. **Simulated:** `test_verified_independent_update.py` (ival pack **pass**).
 
 ## 2027-01-01 — Independent verified cross-stream update (lutram pass, INIT-P blocked)
 
-**Measured_eda / simulated:** `run_verified_independent_update.py` on bound WP02 @ **`0a5d430`**, target **B2Q** seed **7**. **LUTRAM** P8/P64: logical oracle from `emit_cell` only; **512** nonzero coefficient FASM writes; patched-parent decode **0/16384** trits vs packed oracle; negative control via corrupt `words[0]` re-encode; Verilator smoke **pass**. **INIT-P** P8 (superseded same day): initial literal-map failure; resolved via BEL LHS + pin-perm (ADR-132).
+**Measured_eda / simulated:** `run_verified_independent_update.py` on bound WP02 @ **`0a5d430`**, target **B2Q** seed **7**. **LUTRAM** P8/P64: logical oracle from `emit_cell` only; **512** nonzero coefficient FASM writes; patched-parent decode **0/16384** trits vs packed oracle; negative control via corrupt `words[0]` re-encode; Verilator smoke **pass**. **INIT-P** P8: parent-only prjxray LHS map fails (Yosys INIT ≠ FASM); FASM step **deferred**; decode **not** certified. Receipt `verified_independent_update.json`, table `verified_independent_update_table.md`.
+
+## 2027-01-01 — BRAM verified independent update P8 pass (PR **#196**, L-185)
+
+**Measured_eda (cloud VM):** BRAM **P8** seed **7** bound_wp02 @ **0a5d430** — unpatched parent FASM self-check **0/16384** trits; B2Q independent oracle patch+decode **0/16384**; negative controls **pass**; incremental update **29.3** s (encode+patch+decode); Verilator smoke **pass** (32 vectors). Root fix: fabric-layout decode from Yosys `x`-interleaved INIT (`read_op_words_bram`), prjxray zip+subperm FASM calibration (subprocess Yosys gold), encode both 256-bit halves per INIT row. **BRAM P64** still **fail** (**10837/16384** self-check; **READ_WIDTH 72** / **2×** RAMB36). Receipt: `results/matched_v2/reuse/committed/verified_independent_update.json`.
+
+## 2027-01-01 — BRAM verified independent update P64 pass (PR **#196**, L-185)
+
+**Measured_eda (cloud VM):** BRAM **P64** seed **7** — dual **`RAMB36`** / **`READ_WIDTH_A=72`**: `_read_op_words_dual_ramb36_rw72` merge; `linear_nine_bit_from_fasm` **`addr_end = addr_beg + depth_words × n_sub - 1`** for 128-bit store; fingerprint pairing fixes swapped **BRAM_R** tiles; calibration schema **`bram_fasm_dual_rw72_v1`** (**288** perms / coeff sites). Unpatched parent FASM self-check **0/16384**; B2Q patch+decode **0/16384**; negatives (coeff flip + swapped-site) **pass**; incremental **20.1** s wall-clock. Verilator smoke **simulated** **pass**. Receipt: `verified_independent_update_bram_init_s.json` (4 rows with INIT-S + BRAM P8/P64).
 
 ## 2026-01-01 — INIT-P Verilator smoke fix (PR **#183** follow-up)
 
@@ -963,18 +963,6 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda:** `root_cause_cross_stream.py` + `root_cause_B2Q_P8_s7.json`. T16→B2Q synth fingerprint **fails** for **init_p**, **lutram**, **bram** (T16→PR16 **passes**). INIT-P: **512** LUT6_2 leaves identical; BEL Jaccard **0.19** (PR16 **1.0**); FASM **866** donor coeff sites missing on parent; **1970** readback keys fail. INIT-P/LUTRAM routed-json cell-name INIT graft → **0**/16384 trit error vs B2Q hex; BRAM graft **1370**/16384. Qualified B2Q full routes for lutram (~47 s) and bram (~33 s) on cloud VM. ADR-128, L-178; `ext2_reuse.md` root-cause table.
 
-## 2027-01-01 — Legacy vs template update receipt (B2Q LUTRAM)
-
-**Measured_eda:** `run_legacy_vs_template_compare.py` at **B2Q** seed **7** with the same logical oracle words for both arms. **LUTRAM** P8/P64: EXT2 donor-FASM patch vs template independent encode produce **identical** prjxray coefficient maps, **0/16384** decode, placement unchanged; template wall **0.16 s / 0.31 s** vs legacy **0.26 s / 1.43 s** on cloud VM. Receipt `legacy_vs_template_update.json`. PR **#193** → **#192**.
-
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
-
-## 2027-01-01 — Task A patched implementation simulation driver
-
-Branch `cursor/patched-implementation-sim-e439`: `run_patched_implementation_sim.py` + `patched_implementation_reconstruct.py` (FASM→`routed.json` netlist, Verilator cosim with patched storage decode, negative controls). Doc `patched_implementation_sim.md`, ADR-131, L-183. Receipt `patched_implementation_sim.json` after cloud bootstrap of bound WP02 T16 lutram parents.
-
-## 2027-01-01 — Task A close-out: stall calibration, init_p family, honest DUT label
-
-PR #198: L-184 pipelined scoreboard fix in `run_stall_qualification`; stall calibration passes on patched decode, RTL emit B2Q, and unpatched T16 for all rows. Cherry-picked INIT-P pin_perm path from PR #197 (`init_p_prjxray_calib`, `run_init_p_boundary`). Receipt **lutram** + **init_p** P8/P64 **overall pass**; `dut_mode=decoded_content_rtl_cosimulation`. fasm2bels install attempt fails on conda TOS (documented in receipt). L-185 INIT-P swap negative uses FASM literal exchange.

@@ -48,6 +48,7 @@ def main() -> int:
     if shutil.which("verilator") is None:
         print("verilator not found", file=sys.stderr)
         return 77
+    OBJ.mkdir(parents=True, exist_ok=True)
 
     cell = args.cell_dir.resolve()
     meta = json.loads((cell / "cell_meta.json").read_text())

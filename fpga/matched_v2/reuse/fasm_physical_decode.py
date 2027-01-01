@@ -19,6 +19,7 @@ from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_ro
 
 _INIT_P_COEFF = re.compile(r"u_p(\d+)_g(\d+)\$(LUT6|LUT5)$")
 _INIT_P_LUT6_ONLY = re.compile(r"u_p(\d+)_g(\d+)\$LUT6$")
+_INIT_S_COEFF = re.compile(r"u_s(\d+)_g(\d+)_p([01])$")
 _LUTRAM_COEFF = re.compile(r"RAMD")
 _BRAM_COEFF = re.compile(r"RAMB")
 
@@ -29,7 +30,8 @@ def _parse_fasm_literal(val: str) -> int:
         return 0
     if "b" in s and "'" in s:
         bits = s.split("b", 1)[1].replace("_", "")
-        return int(bits, 2)
+        bits = "".join("0" if ch in "xX" else ch for ch in bits if ch in "01xX")
+        return int(bits, 2) if bits else 0
     if "h" in s and "'" in s:
         return int(s.split("h", 1)[1].replace("_", ""), 16)
     if s.startswith("0x"):
@@ -41,6 +43,20 @@ def _init_param_from_int(v: int, *, width: int = 64) -> str:
     mask = (1 << width) - 1
     hx = f"{v & mask:0{width // 4}x}"
     return f"{width}'h{hx}"
+
+
+def _yosys_init_bits_from_fasm_literal(raw_val: str, *, width: int) -> str:
+    """Yosys `slice_init` bitstrings are prjxray ``N'b…`` literals, not ``format(int, N'b)``."""
+    s = raw_val.strip()
+    m = re.search(r"(\d+)'b([01_]+)", s, re.I)
+    if m:
+        bits = "".join("0" if ch in "xX" else ch for ch in m.group(2).replace("_", "") if ch in "01xX")
+        w = int(m.group(1))
+        if len(bits) < w:
+            bits = bits.zfill(w)
+        return bits[:w]
+    val = _parse_fasm_literal(s)
+    return format(val & ((1 << width) - 1), f"0{width}b")
 
 
 def _iter_coeff_cells(
@@ -68,9 +84,11 @@ def _iter_coeff_cells(
                     r"slice/ADDR([0-3])", cn
                 ):
                     yield str(mod), str(cn), cell
+            elif fam == "init_s" and _INIT_S_COEFF.search(suf):
+                yield str(mod), str(cn), cell
             elif fam == "bram" and _BRAM_COEFF.search(ctype):
                 params = cell.get("parameters") or {}
-                if any(k.startswith("INIT") for k in params):
+                if any(str(k).upper().startswith("INIT") for k in params):
                     yield str(mod), str(cn), cell
 
 
@@ -80,6 +98,9 @@ def _coeff_cell_sort_key(item: tuple[str, str, dict]) -> tuple:
     m = _INIT_P_COEFF.search(suf)
     if m:
         return (mod, int(m.group(1)), int(m.group(2)), m.group(3))
+    ms = _INIT_S_COEFF.search(suf)
+    if ms:
+        return (mod, int(ms.group(1)), int(ms.group(2)), int(ms.group(3)))
     return (mod, cn)
 
 
@@ -182,29 +203,57 @@ def build_lhs_to_cell_map(
     return out
 
 
+def _lhs_target_param(lhs: str, cn: str, params: dict[str, Any], meta: object) -> str:
+    if isinstance(meta, dict) and meta.get("init_param"):
+        return str(meta["init_param"])
+    feat = lhs.upper().split(".")[-1]
+    m = re.match(r"(INITP?_[0-9A-F]+)", feat)
+    if m:
+        cand = m.group(1)
+        for k in params:
+            if str(k).upper() == cand:
+                return str(k)
+        return cand
+    if "INITP" in lhs.upper():
+        return next((str(k) for k in params if str(k).upper().startswith("INITP")), "INITP_00")
+    return "INIT"
+
+
 def apply_patched_fasm_to_routed_doc(
     parent_doc: dict[str, Any],
     *,
     patched_fasm: Path,
-    lhs_to_cell: dict[str, tuple[str, str]],
+    lhs_to_cell: dict[str, tuple[str, str] | tuple[str, str, str] | tuple[str, str, dict[str, Any]]],
 ) -> tuple[dict[str, Any], int]:
     pmap = coefficient_map_from_fasm(patched_fasm)
     doc = copy.deepcopy(parent_doc)
     applied = 0
-    for lhs, (mod, cn) in lhs_to_cell.items():
+    for lhs, dest in lhs_to_cell.items():
         if lhs not in pmap:
             continue
+        if len(dest) == 3 and isinstance(dest[2], dict):
+            mod, cn, meta = dest  # type: ignore[misc]
+        elif len(dest) >= 3:
+            mod, cn, meta = dest[0], dest[1], {"init_param": dest[2]}  # type: ignore[misc]
+        else:
+            mod, cn = dest[0], dest[1]  # type: ignore[misc]
+            meta = {}
         val = _parse_fasm_literal(pmap[lhs])
         cell = doc["modules"][mod]["cells"][cn]
         params = cell.setdefault("parameters", {})
-        if "INITP" in lhs.upper():
-            key = next((k for k in params if str(k).startswith("INITP")), "INITP_00")
-            params[key] = _init_param_from_int(val, width=256 if "256" in lhs else 64)
+        raw_val = pmap[lhs]
+        width = 256 if "256" in raw_val else 64
+        if re.search(r"(\d+)'b", raw_val):
+            width = int(re.match(r"(\d+)'b", raw_val).group(1))  # type: ignore[union-attr]
+        key = _lhs_target_param(lhs, cn, params, meta)
+        if key.upper().startswith("INIT_") or key.upper().startswith("INITP_"):
+            params[key] = _yosys_init_bits_from_fasm_literal(raw_val, width=width)
+        elif re.search(r"slice/ADDR[0-3]", cn):
+            params["INIT"] = _yosys_init_bits_from_fasm_literal(raw_val, width=64)
+        elif "INITP" in lhs.upper():
+            params[key] = _init_param_from_int(val, width=width)
         else:
-            if re.search(r"slice/ADDR[0-3]", cn):
-                params["INIT"] = format(val & ((1 << 64) - 1), "064b")
-            else:
-                params["INIT"] = _init_param_from_int(val, width=64)
+            params["INIT"] = _init_param_from_int(val, width=64)
         applied += 1
     return doc, applied
 

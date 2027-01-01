@@ -7,6 +7,23 @@ Addresses the non-circularity objection: coefficient bits are derived from the *
 **Pass/fail table:** [verified_independent_update_table.md](verified_independent_update_table.md)  
 **Legacy vs template (same oracle words):** [legacy_vs_template_update.md](legacy_vs_template_update.md)
 
+## Results — TASK B BRAM + INIT-S (2027-01-01, measured_eda)
+
+Driver: `fpga/matched_v2/reuse/run_verified_independent_bram_init_s.sh`  
+Receipt: `results/matched_v2/reuse/committed/verified_independent_update_bram_init_s.json`  
+Table: [verified_independent_update_table_bram_init_s.md](verified_independent_update_table_bram_init_s.md)
+
+Bound WP02 T16 parents @ **`0a5d430`**, target **B2Q**, seed **7**:
+
+| family | P | FASM writes | Independent decode (trits / 16384) | Claim |
+|--------|--:|------------:|-------------------------------------|--------|
+| **init_s** | 8 | **512** | **0** mismatch | FASM-direct decode + pin perm (L-184); full receipt row **pass** |
+| **init_s** | 64 | **512** | **0** mismatch | Same |
+| **bram** | 8 | **144** | **0** (self-check + independent decode) | **pass** — fabric INIT decode + zip perm encode (L-185); **29.3** s incremental (**measured_wall-clock**) |
+| **bram** | 64 | **144** | **0** (self-check + independent decode) | **pass** — dual `RAMB36` RW72 + **288** coeff sites (`bram_fasm_dual_rw72_v1`); **20.1** s incremental (**measured_wall-clock**) |
+
+Verilator smoke: **simulated** **pass** on INIT-S and BRAM P8/P64 (32 vectors, cloud VM).
+
 ## Results (2027-01-01, B2Q, seed 7, bound WP02 @ `0a5d430`)
 
 | family | P | Independent FASM→decode | Claim |

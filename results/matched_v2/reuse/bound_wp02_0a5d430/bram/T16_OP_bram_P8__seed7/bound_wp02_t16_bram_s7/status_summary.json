@@ -1,6 +1,6 @@
 {
   "schema_version": "matched-v2-evidence-v1",
-  "created_at_utc": "2027-01-01T07:46:31Z",
+  "created_at_utc": "2027-01-01T12:22:54Z",
   "series": "matched_v2_core",
   "cell_id": "T16_OP_bram_P8::seed7",
   "attempt_id": "bound_wp02_t16_bram_s7",
@@ -16,7 +16,7 @@
     "attempt_label": "matched_v2_v1",
     "emit_image": "t16",
     "closure": "matched_v2",
-    "candidate_label": "WP02 bound T16 audit @ 0a5d4304530d"
+    "candidate_label": "verified-update template @ 0a5d4304530d"
   },
   "paths": {
     "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
@@ -41,14 +41,14 @@
       "name": "yosys",
       "exit_code": 0,
       "wall_s": 4,
-      "peak_rss_kib": 141948,
+      "peak_rss_kib": 142896,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7/yosys.time"
     },
     {
       "name": "nextpnr",
       "exit_code": 0,
-      "wall_s": 30,
-      "peak_rss_kib": 2248036,
+      "wall_s": 27,
+      "peak_rss_kib": 2248492,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7/nextpnr.time"
     }
   ],
@@ -132,7 +132,7 @@
     "manifest": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7/gen/synthesis_manifest.json",
     "primitive_audit": "RAMB18E1/RAMB36E1 via (* ram_style = block *) aligned packed ROM"
   },
-  "candidate_label": "WP02 bound T16 audit @ 0a5d4304530d",
-  "receipt_sha256": "420e601753588007209b1de7be84e9beb906f8524f4162fe25cf8b1ac720c804",
-  "finished_at_utc": "2027-01-01T07:47:10Z"
+  "candidate_label": "verified-update template @ 0a5d4304530d",
+  "receipt_sha256": "9f2584c3056f9c5cb252323c578b66afff22968cf6e21a3f564a2cdcc353f2f6",
+  "finished_at_utc": "2027-01-01T12:23:30Z"
 }
