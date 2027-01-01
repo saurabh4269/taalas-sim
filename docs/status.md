@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (Task A **decoded-content RTL cosim**: **lutram** + **init_p** P8/P64 all **pass** in `patched_implementation_sim.json`; ADR-134).**
 **Last updated: 2027-01-01 (INIT-P verified independent FASM P8+P64: pin-perm **512/512**; B2Q **0/16384** decode; bound WP02 P64 parent routed `qualified` @ `0a5d430` — ADR-132, [init_p_update_boundary.md](matched_v2/init_p_update_boundary.md)).**
 **Last updated: 2027-01-01 (Legacy vs template LUTRAM B2Q P8/P64: coefficient maps match EXT2 donor-FASM patch; template faster — `legacy_vs_template_update.json`).**
 **Last updated: 2027-01-01 (Task C incremental benefit: **LUTRAM** P8/P64 full rebuild vs incremental **3×** reps; break-even **2** updates — `incremental_benefit_measure.json`, ADR-133).**

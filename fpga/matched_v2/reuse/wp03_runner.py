@@ -113,7 +113,11 @@ def toolchain_env(sha: str | None = None) -> dict[str, str]:
     if YOSYS_NIX.joinpath("bin/yosys").is_file():
         env["PATH"] = f"{YOSYS_NIX}/bin:" + env.get("PATH", "")
     env["OPENXC7_ENV"] = str(wt / "env/openxc7.sh")
-    env["PYTHONPATH"] = str(EXT2_ROOT) + ":" + str(wt) + (
+    py_paths = [str(EXT2_ROOT), str(wt)]
+    venv_site = EXT2_ROOT / ".venv/lib/python3.12/site-packages"
+    if venv_site.is_dir():
+        py_paths.append(str(venv_site))
+    env["PYTHONPATH"] = ":".join(py_paths) + (
         ":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
     )
     # SBG484 OOC cohort (Nexys Video), not default FBG676 in openxc7.sh.

@@ -16,7 +16,9 @@ Addresses the non-circularity objection: coefficient bits are derived from the *
 | **init_p** | 8 | **pass** (0/16384); pin-perm **512/512**; **512** FASM writes | ADR-132; [init_p_update_boundary.md](init_p_update_boundary.md) |
 | **init_p** | 64 | **pass** (0/16384); pin-perm **512/512**; **512** FASM writes | Same |
 
-Functional check: **simulated** Verilator smoke on independent `emit_cell` B2Q gen (32 vectors), not fasm2bels post-impl netlist.
+Functional check (legacy driver): **simulated** Verilator smoke on independent `emit_cell` B2Q gen (32 vectors), not fasm2bels post-impl netlist.
+
+**Task A (patched implementation):** `run_patched_implementation_sim.py` — storage from patched FASM→`routed.json` decode, exhaustive/st stall cosim; see [patched_implementation_sim.md](patched_implementation_sim.md).
 
 ## init_p synth fingerprint vs identical non-INIT FASM
 
