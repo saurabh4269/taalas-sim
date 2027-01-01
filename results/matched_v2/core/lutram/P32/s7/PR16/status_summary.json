@@ -1,10 +1,10 @@
 {
   "schema_version": "matched-v2-evidence-v1",
-  "created_at_utc": "2026-12-31T19:20:38Z",
+  "created_at_utc": "2027-01-01T00:32:26Z",
   "series": "matched_v2_core",
   "cell_id": "PR16_OP_lutram_P32::seed7",
-  "attempt_id": "shadow_PR16_OP_lutram_P32_seed7",
-  "source_git_sha": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+  "attempt_id": "fix_PR16_OP_lutram_P32_seed7",
+  "source_git_sha": "1266d14bad106f6367b400dde8422bce7d3ae787",
   "scientific_inputs": {
     "series": "matched_v2_core",
     "cell_id": "PR16_OP_lutram_P32::seed7",
@@ -16,11 +16,11 @@
     "attempt_label": "matched_v2_v1",
     "emit_image": "pr16",
     "closure": "matched_v2",
-    "candidate_label": "pre-acceptance shadow"
+    "candidate_label": "fix_candidate_shadow"
   },
   "paths": {
-    "attempt_dir": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7",
-    "worktree_root": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/worktree"
+    "attempt_dir": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7",
+    "worktree_root": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/worktree"
   },
   "device": {
     "part": "xc7a200tsbg484-1",
@@ -40,16 +40,16 @@
     {
       "name": "yosys",
       "exit_code": 0,
-      "wall_s": 10,
-      "peak_rss_kib": 152764,
-      "time_log": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/yosys.time"
+      "wall_s": 9,
+      "peak_rss_kib": 152736,
+      "time_log": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/yosys.time"
     },
     {
       "name": "nextpnr",
       "exit_code": 0,
-      "wall_s": 108,
-      "peak_rss_kib": 2379232,
-      "time_log": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/nextpnr.time"
+      "wall_s": 81,
+      "peak_rss_kib": 2379336,
+      "time_log": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/nextpnr.time"
     }
   ],
   "terminal_status": "qualified",
@@ -58,12 +58,12 @@
     {
       "check": "cell_meta_json",
       "ok": true,
-      "detail": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/cell_meta.json"
+      "detail": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/cell_meta.json"
     },
     {
       "check": "wp02_synthesis_manifest",
       "ok": true,
-      "detail": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/wp02_synthesis_manifest.json"
+      "detail": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/wp02_synthesis_manifest.json"
     },
     {
       "check": "op_stream_digest",
@@ -94,22 +94,22 @@
   ],
   "artifact_index": {
     "routed.json": {
-      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/routed.json",
-      "sha256": "e478fdcf0417eb7761d7dba7302a3a85c8704556cb755b6f549b7ee85b66f12a",
-      "bytes": 22814572
+      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/routed.json",
+      "sha256": "87b11e158b4cc6f42cf86d4066cada4aba4610fbbfa468d69259d37dc2a5d674",
+      "bytes": 22821348
     },
     "routed.fasm": {
-      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/routed.fasm",
-      "sha256": "6912ca278ced4174d1c49859a4e3cfaf7ed2295526146c512fef9a15caf7e89f",
-      "bytes": 5679973
+      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/routed.fasm",
+      "sha256": "020ce0c515e06fe2252143f4f8d5913cae676be647ce353fa3ba9644b7871eb5",
+      "bytes": 5679993
     },
     "netlist.json": {
-      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/netlist.json",
-      "sha256": "7b48ade68edc4bcea2097c0fd2b73feee248ea3271f2e8a7079d342d50100978",
-      "bytes": 17625193
+      "path": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/netlist.json",
+      "sha256": "13ab3735e0fc418902597174f6beffb48ee816fe8efe4c2cbb9bed9933ed6992",
+      "bytes": 17626389
     }
   },
-  "receipt_path": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/receipt_publish/p_storage_P32_dist_s7_shadow_PR16_OP_lutram_P32_seed7.json",
+  "receipt_path": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/receipt_publish/p_storage_P32_dist_s7_fix_PR16_OP_lutram_P32_seed7.json",
   "raw_archive": null,
   "wp02_cell_meta": {
     "package": "WP02",
@@ -123,21 +123,25 @@
     "rowmajor_logical_digest": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
     "op_stream_digest": "82a3e99b9af61b2f29db1c22d900ee1b8cc4c8497b2e50f76724e4da2472db51",
     "word_digest": "81453951eb501c1ec8a1269d38ae32f7c53df70b2febf5156c852c68e3e6c199",
-    "source_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-    "private_out_dir": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/gen",
+    "source_commit": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "private_out_dir": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/gen",
     "init_p_leaves": 512,
     "init_s_leaves": 512,
-    "manifest": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/PR16_OP_lutram_P32__seed7/shadow_PR16_OP_lutram_P32_seed7/gen/synthesis_manifest.json",
+    "manifest": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P32__seed7/fix_PR16_OP_lutram_P32_seed7/gen/synthesis_manifest.json",
     "primitive_audit": "distributed RAM via (* ram_style = distributed *) + optional combinational read"
   },
-  "candidate_label": "pre-acceptance shadow",
-  "receipt_sha256": "238650783e1530cc69e127d69ec7baf21bc9972e922a701b03dbd1316bd7c485",
-  "finished_at_utc": "2026-12-31T19:23:07Z",
+  "candidate_label": "fix_candidate_shadow",
+  "receipt_sha256": "f779bf6bf3743254e1ce5e6a20ff1aeb7c80b270c6cfffb0fb26371c6f3affb9",
+  "finished_at_utc": "2027-01-01T00:34:24Z",
   "implementation_closure": {
-    "label": "pre-acceptance shadow",
-    "rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-    "generator_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-    "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+    "label": "fix_candidate_shadow",
+    "rtl_commit": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "generator_commit": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "runner_commit": "fda3e113eb86a0b6cc8ac6129f098693903f9b9a9",
+    "wp02_branch": "codex/wp02-init-rom-replay",
+    "wp02_parent": "8095c4c4d0a7e38e45c70143725f9a4f3dcf849f",
+    "baseline_rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "matched_weight_unit_note": "only matched_weight_unit.sv differs from 8095c4c parent",
     "constraints": {
       "path": "fpga/constraints/p_storage_ooc.xdc",
       "sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
@@ -145,7 +149,7 @@
       "part": "xc7a200tsbg484-1"
     },
     "toolchain_openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
-    "chipdb_sha256": null
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
   },
-  "shadow_label": "pre-acceptance shadow"
+  "shadow_label": "fix_candidate_shadow"
 }
