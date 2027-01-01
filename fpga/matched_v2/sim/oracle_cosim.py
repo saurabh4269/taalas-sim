@@ -44,6 +44,19 @@ def _cmd(proc: subprocess.Popen[str], line: str) -> list[str]:
     return proc.stdout.readline().strip().split()
 
 
+def _op_lanes_from_rsp(parts: list[str], p: int) -> list[int]:
+    """Parse P uint32 lanes concatenated as 8-hex-digit chunks at index 6."""
+    blob = parts[6]
+    need = 8 * p
+    if len(blob) < need:
+        raise ValueError(f"rsp op blob too short: {len(blob)} need {need}")
+    return [int(blob[8 * i : 8 * i + 8], 16) for i in range(p)]
+
+
+def _expected_partial_ops(trits: list[int], act: int, p: int) -> list[int]:
+    return [(int(trits[lane]) * int(act)) & 0xFFFFFFFF for lane in range(p)]
+
+
 def run_scoreboard_suite(
     *,
     exe: Path,
@@ -51,6 +64,7 @@ def run_scoreboard_suite(
     image: str,
     p: int,
     exhaustive: bool,
+    max_txn: int | None = None,
 ) -> dict:
     ckpt = ROOT / "model" / "checkpoint"
     if not ckpt.is_dir():
@@ -62,7 +76,9 @@ def run_scoreboard_suite(
     else:
         pw = load_pr16_b1_q(ckpt)
     txs = list(iter_op_transactions(pw, p))
-    if not exhaustive:
+    if max_txn is not None:
+        txs = txs[:max_txn]
+    elif not exhaustive:
         txs = txs[:64] + txs[-4:] + [txs[len(txs) // 2]]
 
     proc = _open_cosim(exe, cell_cwd)
@@ -72,7 +88,13 @@ def run_scoreboard_suite(
 
     act_i = 0
     mac_mismatches = 0
+    mid_stream_reset_events = 0
     for idx, tx in enumerate(txs):
+        if exhaustive and idx > 0 and idx % 47 == 0:
+            _cmd(proc, "RESET")
+            sb.after_reset(response_seen=False)
+            sb.expect_stream(txs[idx:])
+            mid_stream_reset_events += 1
         act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
         act_i += 1
         sb.accept_request(tx, (act,))
@@ -87,12 +109,13 @@ def run_scoreboard_suite(
         err = bool(int(parts[3]))
         fatal = bool(int(parts[4]))
         trit_word = int(parts[5], 16) & ((1 << (2 * p)) - 1)
-        op_lane0 = int(parts[6])
         if not err and not fatal:
             trits = trits_from_word(trit_word, p)
-            expect0 = contribution_op([trits[0]], act) & 0xFFFFFFFF
-            if (op_lane0 & 0xFFFFFFFF) != (expect0 & 0xFFFFFFFF):
-                mac_mismatches += 1
+            got_ops = _op_lanes_from_rsp(parts, p)
+            expect_ops = _expected_partial_ops(trits, act, p)
+            for lane in range(p):
+                if (got_ops[lane] & 0xFFFFFFFF) != expect_ops[lane]:
+                    mac_mismatches += 1
         sb.observe_response(
             DutResponse(
                 tag=tag,
@@ -119,6 +142,8 @@ def run_scoreboard_suite(
         "pending": len(sb.pending),
         "mismatches": [{"kind": m.kind, "detail": m.detail} for m in sb.mismatches],
         "mac_mismatches": mac_mismatches,
+        "mac_lanes_checked": p,
+        "mid_stream_reset_events": mid_stream_reset_events,
     }
 
 
@@ -293,6 +318,7 @@ def run_stall_qualification(
     req_on = False
     ii_ready_beats = 0
     ii_accepts = 0
+    mid_stream_reset_events = 0
     inflight: list[tuple[WeightTransaction, int]] = []
     max_cycles = len(sample) * 40 + 500
     for cyc in range(max_cycles):
@@ -307,6 +333,7 @@ def run_stall_qualification(
             inflight.clear()
             sb.after_reset(response_seen=False)
             sb.expect_stream(sample[next_i:])
+            mid_stream_reset_events += 1
         if not req_on and next_i < len(sample):
             act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
             _setreq(proc, sample[next_i], act)
@@ -374,6 +401,7 @@ def run_stall_qualification(
         "ii_accepts": ii_accepts,
         "ii_ready_beats": ii_ready_beats,
         "burst_mismatch_count": burst_mismatch_count,
+        "mid_stream_reset_events": mid_stream_reset_events,
         "seed": seed,
     }
 

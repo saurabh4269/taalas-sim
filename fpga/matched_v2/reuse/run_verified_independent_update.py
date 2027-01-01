@@ -109,29 +109,51 @@ def _timing_rebuild_oracle(*, family: str, p: int, seed: int) -> dict[str, Any]:
 
 
 def _run_verilator_smoke(gen_dir: Path, *, family: str, p: int) -> dict[str, Any]:
-    proc = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "fpga.matched_v2.sim.run_verilator",
-            "--cell-dir",
-            str(gen_dir),
-            "--family",
-            family,
-            "--p",
-            str(p),
-            "--smoke",
-        ],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-    )
-    return {
-        "label": "simulated",
-        "exit_code": proc.returncode,
-        "pass": proc.returncode == 0,
-        "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
-    }
+    import shutil
+
+    if shutil.which("verilator") is None:
+        return {
+            "label": "simulated",
+            "exit_code": 77,
+            "pass": False,
+            "note": "verilator not on PATH",
+        }
+    from fpga.matched_v2.sim import oracle_cosim  # noqa: WPS433
+    from fpga.matched_v2.sim.cosim_build import build as build_cosim  # noqa: WPS433
+    from fpga.matched_v2.sim.cosim_build import sha256_file  # noqa: WPS433
+
+    t0 = time.perf_counter()
+    try:
+        exe = build_cosim(cell_dir=gen_dir.resolve(), family=family, p=p)
+        rep = oracle_cosim.run_scoreboard_suite(
+            exe=exe,
+            cell_cwd=gen_dir,
+            image="b2q",
+            p=p,
+            exhaustive=False,
+            max_txn=32,
+        )
+        ok = not rep["mismatches"] and rep["pending"] == 0 and rep["mac_mismatches"] == 0
+        return {
+            "label": "simulated",
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions)",
+            "exit_code": 0 if ok else 1,
+            "pass": ok,
+            "wall_s": round(time.perf_counter() - t0, 3),
+            "cosim_binary_sha256": sha256_file(exe),
+            "mac_lanes_checked": rep.get("mac_lanes_checked"),
+            "mac_mismatches": rep.get("mac_mismatches"),
+            "mismatch_count": len(rep["mismatches"]),
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+        }
+    except subprocess.CalledProcessError as exc:
+        return {
+            "label": "simulated",
+            "exit_code": getattr(exc, "returncode", 1),
+            "pass": False,
+            "stderr_tail": (exc.stderr or str(exc))[-2000:] if hasattr(exc, "stderr") else str(exc),
+            "wall_s": round(time.perf_counter() - t0, 3),
+        }
 
 
 def run_case(

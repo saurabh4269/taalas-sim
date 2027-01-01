@@ -89,10 +89,45 @@ def _prepare_sim_dir(
     return sim_dir
 
 
-def _build_cosim_exe(*, sim_dir: Path, family: str, p: int) -> Path:
+def _build_cosim_exe(*, sim_dir: Path, family: str, p: int) -> tuple[Path, str]:
     from fpga.matched_v2.sim.cosim_build import build as build_cosim  # noqa: WPS433
+    from fpga.matched_v2.sim.cosim_build import sha256_file  # noqa: WPS433
 
-    return build_cosim(cell_dir=sim_dir.resolve(), family=family, p=p)
+    exe = build_cosim(cell_dir=sim_dir.resolve(), family=family, p=p)
+    return exe, sha256_file(exe)
+
+
+def _dut_negative_cosim(
+    *,
+    exe: Path,
+    sim_dir: Path,
+    p: int,
+    label: str,
+    n_txn: int = 512,
+) -> dict[str, Any]:
+    """Golden B2Q scoreboard vs DUT loaded with corrupted storage (simulated)."""
+    t0 = time.perf_counter()
+    rep = oracle_cosim.run_scoreboard_suite(
+        exe=exe,
+        cell_cwd=sim_dir,
+        image="b2q",
+        p=p,
+        exhaustive=False,
+        max_txn=n_txn,
+    )
+    detected = bool(rep["mismatches"] or rep["mac_mismatches"])
+    return {
+        "label": "simulated",
+        "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+        "storage_source": label,
+        "wall_s": round(time.perf_counter() - t0, 3),
+        "ok": not detected,
+        "detected": detected,
+        "n_transactions": n_txn,
+        "mismatch_count": len(rep["mismatches"]),
+        "mac_mismatches": rep["mac_mismatches"],
+        "mac_lanes_checked": rep.get("mac_lanes_checked"),
+    }
 
 
 def _scoreboard_only(
@@ -183,6 +218,8 @@ def _run_dut_cosim(
             "n_vectors": "all legal op transactions",
             "mismatch_count": len(rep["mismatches"]),
             "mac_mismatches": rep["mac_mismatches"],
+            "mac_lanes_checked": rep.get("mac_lanes_checked"),
+            "mid_stream_reset_events": rep.get("mid_stream_reset_events"),
             "pending": rep["pending"],
         }
     else:
@@ -226,6 +263,7 @@ def _run_dut_cosim(
             "pass": bool(stall.get("ok")),
             "violations": stall.get("violations"),
             "burst_mismatch_count": stall.get("burst_mismatch_count"),
+            "mid_stream_reset_events": stall.get("mid_stream_reset_events"),
             "sample_txns": stall.get("sample_txns"),
             "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
         }
@@ -287,6 +325,7 @@ def run_width_case(
     )
 
     neg_rows: dict[str, Any] = {}
+    neg_builds: dict[str, tuple[Path, Path]] = {}
     # (1) flipped coefficient bit
     flip_words = list(patched_words)
     if flip_words:
@@ -299,9 +338,11 @@ def run_width_case(
         family=family,
         p=p,
     )
-    neg_rows["neg_flip_coeff_bit"] = _scoreboard_only(p=p, words=flip_words, n_txn=512)
+    neg_builds["neg_flip_coeff_bit"] = (neg_flip_dir, Path())
 
-    # (2) swapped coefficients — LUTRAM: mis-apply cell map; INIT-P: swap FASM literals
+    # (2) swapped coefficients — LUTRAM: swap with decode impact probe; INIT-P: literal swap
+    neg_swap_dir = work / "sim_neg_swap"
+    swap_words_for_dut: list[int] | None = None
     if family == "init_p":
         _tpl, cal6, cal5, _ = _resolve_template_and_calib(parent, family=family)
         swap_row = init_p_swapped_literals_negative(
@@ -317,6 +358,13 @@ def run_width_case(
             **swap_row,
             "note": "INIT-P: swap distinct encoded FASM literals (pin_perm calibrated merge)",
         }
+        if swap_row.get("patched_routed_json") and not swap_row.get("decode_rejected"):
+            swap_words_for_dut = read_op_words_from_patched_routed(
+                Path(swap_row["patched_routed_json"]),
+                family=family,
+                p=p,
+                depth_words=depth,
+            ).get("words") or []
     else:
         patch_swap = independent_b2q_patch(
             family=family,
@@ -327,21 +375,43 @@ def run_width_case(
             work=work / "swap_lhs_map",
             swap_apply_cell_targets_for_first_two_lhs=True,
         )
-        swap_fail = not patch_swap["decode_ok"] or patch_swap["decode_trit_mismatch_16384"] > 0
+        trit_mm = patch_swap.get("decode_trit_mismatch_16384")
         swap_meta = patch_swap.get("swap_apply_meta") or {}
+        swap_detected = patch_swap.get("decode_rejected") or (
+            isinstance(trit_mm, int) and trit_mm > 0
+        )
         neg_rows["neg_swapped_patch_sites"] = {
             "label": "measured_eda",
             "decode_ok": patch_swap["decode_ok"],
-            "decode_trit_mismatch_16384": patch_swap["decode_trit_mismatch_16384"],
-            "pass": swap_fail,
+            "decode_rejected": patch_swap.get("decode_rejected"),
+            "decode_error": patch_swap.get("decode_error"),
+            "decode_trit_mismatch_16384": trit_mm,
+            "eda_negative_detected": swap_detected,
             "lhs_pair": [swap_meta.get("lhs_a"), swap_meta.get("lhs_b")],
             "cells": [swap_meta.get("cell_a"), swap_meta.get("cell_b")],
             "encoded_literals": {
                 "a": swap_meta.get("encoded_a"),
                 "b": swap_meta.get("encoded_b"),
             },
-            "note": "distinct INIT literals swapped between apply-cell targets; decode must diverge",
+            "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds",
         }
+        if not patch_swap.get("decode_rejected"):
+            swap_words_for_dut = read_op_words_from_patched_routed(
+                Path(patch_swap["patched_routed_json"]),
+                family=family,
+                p=p,
+                depth_words=depth,
+            ).get("words") or []
+
+    if swap_words_for_dut:
+        _prepare_sim_dir(
+            oracle_gen=oracle_gen,
+            storage_words=swap_words_for_dut,
+            sim_dir=neg_swap_dir,
+            family=family,
+            p=p,
+        )
+        neg_builds["neg_swapped_patch_sites"] = (neg_swap_dir, Path())
 
     # (3) unpatched parent template weights
     t16_words = parent_template_words(family=family, p=p, parent_run=parent, depth_words=depth)
@@ -353,18 +423,37 @@ def run_width_case(
         family=family,
         p=p,
     )
-    neg_rows["neg_unpatched_template"] = _scoreboard_only(p=p, words=t16_words, n_txn=512)
+    neg_builds["neg_unpatched_template"] = (neg_unpatched_dir, Path())
 
-    for key, row in neg_rows.items():
-        if key == "neg_swapped_patch_sites":
-            row["negative_control_pass"] = row.get("pass") is True
+    exe_patched, sha_patched = _build_cosim_exe(sim_dir=sim_positive, family=family, p=p)
+    cosim_binaries: dict[str, str] = {"patched_positive": sha_patched}
+    for neg_key, (ndir, _) in neg_builds.items():
+        neg_exe, neg_sha = _build_cosim_exe(sim_dir=ndir, family=family, p=p)
+        neg_builds[neg_key] = (ndir, neg_exe)
+        cosim_binaries[f"dut_{neg_key}"] = neg_sha
+        dut_row = _dut_negative_cosim(
+            exe=neg_exe, sim_dir=ndir, p=p, label=neg_key, n_txn=512
+        )
+        if neg_key in neg_rows:
+            neg_rows[neg_key]["dut_cosim"] = dut_row
         else:
-            row["negative_control_pass"] = row.get("ok") is False
-        row.setdefault("label", "simulated")
+            neg_rows[neg_key] = dut_row
+        neg_rows[neg_key]["negative_control_pass"] = dut_row["detected"]
+        neg_rows[neg_key].setdefault("label", "simulated")
+
+    if "neg_swapped_patch_sites" in neg_rows and "dut_cosim" not in neg_rows["neg_swapped_patch_sites"]:
+        eda_ok = neg_rows["neg_swapped_patch_sites"].get(
+            "eda_negative_detected", neg_rows["neg_swapped_patch_sites"].get("pass")
+        )
+        neg_rows["neg_swapped_patch_sites"]["negative_control_pass"] = bool(eda_ok)
+        neg_rows["neg_swapped_patch_sites"]["dut_cosim"] = {
+            "label": "simulated",
+            "status": "skipped",
+            "reason": "no decodable swapped words for RTL load",
+        }
 
     case["negative_controls"] = neg_rows
-
-    exe_patched = _build_cosim_exe(sim_dir=sim_positive, family=family, p=p)
+    case["cosim_binary_sha256"] = cosim_binaries
     case["positive_simulation"] = _run_dut_cosim(
         exe=exe_patched,
         sim_dir=sim_positive,
@@ -382,7 +471,8 @@ def run_width_case(
         family=family,
         p=p,
     )
-    exe_rtl = _build_cosim_exe(sim_dir=sim_rtl_b2q, family=family, p=p)
+    exe_rtl, sha_rtl = _build_cosim_exe(sim_dir=sim_rtl_b2q, family=family, p=p)
+    cosim_binaries["rtl_emit_b2q"] = sha_rtl
     sim_unpatched = work / "sim_unpatched_t16"
     _prepare_sim_dir(
         oracle_gen=oracle_gen,
@@ -391,7 +481,8 @@ def run_width_case(
         family=family,
         p=p,
     )
-    exe_t16 = _build_cosim_exe(sim_dir=sim_unpatched, family=family, p=p)
+    exe_t16, sha_t16 = _build_cosim_exe(sim_dir=sim_unpatched, family=family, p=p)
+    cosim_binaries["unpatched_parent_t16"] = sha_t16
     stall_cal = {
         "patched_decode_b2q_golden": _stall_check(
             exe=exe_patched,
@@ -418,6 +509,7 @@ def run_width_case(
     cal_rows = {k: v for k, v in stall_cal.items() if isinstance(v, dict)}
     bursts = {k: v["burst_mismatch_count"] for k, v in cal_rows.items()}
     all_pass_cal = all(v["pass"] for v in cal_rows.values())
+    stall_cal["all_calibration_pass"] = all_pass_cal
     if all_pass_cal:
         stall_cal["diagnosis"] = (
             "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 "
@@ -460,7 +552,7 @@ def run_width_case(
     stall_ok = case["positive_simulation"].get("stall_backpressure_reset", {}).get(
         "pass", True
     )
-    case["overall_pass"] = bool(pos_ok and neg_ok and decode_ok and stall_ok)
+    case["overall_pass"] = bool(pos_ok and neg_ok and decode_ok and stall_ok and all_pass_cal)
     case["labels_summary"] = {
         "reconstruction": "measured_eda",
         "positive_simulation": "simulated",

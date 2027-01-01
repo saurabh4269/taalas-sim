@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -61,7 +62,8 @@ def main() -> int:
 
     rtl, shared = resolve_rtl_dirs(WP02_MATRIX_SHA)
     tag = f"P{args.p}_{args.family}" + ("_smoke" if args.smoke else "")
-    mdir = OBJ / tag
+    cid = hashlib.sha256(str(cell.resolve()).encode()).hexdigest()[:12]
+    mdir = OBJ / f"{tag}_{cid}"
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
     inc_dirs: list[str] = []
     if args.family in ("bram", "lutram"):

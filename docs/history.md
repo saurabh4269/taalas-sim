@@ -972,6 +972,10 @@ Merged integration stack (local merge commits on cloud agent): **#197** INIT-P p
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
 
+## 2027-01-01 — Functional-evidence harness fix (Codex rescore)
+
+**Simulated:** Hardened Task A / verified-update cosim receipts: per-`cell_dir` Verilator builds with SHA-256 digests; all **P** `rsp_partial_op` lanes checked; mid-stream reset event counts; DUT-backed negative controls; `all_calibration_pass` gates `overall_pass`; LUTRAM swap reports `decode_rejected` vs true trit mismatch; fasm2bels pip attempt without conda (failure recorded). Emit-cell B2Q smoke **lutram/init_p** P8/P64 exhaustive MAC **0** mismatches (lanes **8** / **64**). Full patched-decode receipt regeneration requires bound T16 `routed.json` bootstrap on cloud openXC7 (artifacts not in git). ADR-146, L-199–L-203.
+
 ## 2027-01-01 — Verified update functional_sim rerun (PR **#192**)
 
 **Simulated:** Re-ran `run_verified_independent_update.py` for **lutram** + **init_p** P8/P64 seed **7** (Verilator smoke, L-184 cosim path). Updated `verified_independent_update.json` **functional_sim** rows; **BRAM/INIT-S** rows unchanged. **8/8** `overall_pass` with independent decode **0/16384** trits.

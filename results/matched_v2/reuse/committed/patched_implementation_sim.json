@@ -1,5 +1,86 @@
 {
-  "recorded_at_utc": "2027-01-01T13:21:24Z",
+  "eda_full_rerun": {
+    "label": "measured_eda",
+    "reason": "bound_wp02 T16 routed.json artifacts absent from git; cloud openXC7 toolchain install + bootstrap-parent required for patched-decode Task A rows",
+    "status": "pending",
+    "tmux": "patched-impl-harness waits on openxc7-cloud.sh then runs run_patched_implementation_sim --bootstrap-parent"
+  },
+  "harness_schema": "matched_v2_patched_implementation_sim_v2_harness_fix",
+  "harness_v2_emit_cell_smoke": [
+    {
+      "cosim_binary_sha256": "34509777da71bf704e4b91c85cd387e4c8142ba480100d36f6d611a2cc6e2430",
+      "exhaustive_mac": {
+        "mac_lanes_checked": 8,
+        "mac_mismatches": 0,
+        "mid_stream_reset_events": 43,
+        "pass": true
+      },
+      "family": "lutram",
+      "label": "simulated",
+      "mode": "emit_cell_b2q_golden_only",
+      "p": 8,
+      "stall_calibration_emit_only": {
+        "burst_mismatch_count": 0,
+        "mid_stream_reset_events": 0,
+        "pass": true
+      }
+    },
+    {
+      "cosim_binary_sha256": "e09bb2a302ca66980b098b9602f55f59900d7d0d48043c3b77ac987168aa1cea",
+      "exhaustive_mac": {
+        "mac_lanes_checked": 64,
+        "mac_mismatches": 0,
+        "mid_stream_reset_events": 5,
+        "pass": true
+      },
+      "family": "lutram",
+      "label": "simulated",
+      "mode": "emit_cell_b2q_golden_only",
+      "p": 64,
+      "stall_calibration_emit_only": {
+        "burst_mismatch_count": 0,
+        "mid_stream_reset_events": 1,
+        "pass": true
+      }
+    },
+    {
+      "cosim_binary_sha256": "6b9b4140171d3f3ffb35fab658656f7dbdeade5c8f22131f9d9a8c7cda16db20",
+      "exhaustive_mac": {
+        "mac_lanes_checked": 8,
+        "mac_mismatches": 0,
+        "mid_stream_reset_events": 43,
+        "pass": true
+      },
+      "family": "init_p",
+      "label": "simulated",
+      "mode": "emit_cell_b2q_golden_only",
+      "p": 8,
+      "stall_calibration_emit_only": {
+        "burst_mismatch_count": 0,
+        "mid_stream_reset_events": 0,
+        "pass": true
+      }
+    },
+    {
+      "cosim_binary_sha256": "d4e45fd456834c755a0569190ce7be412bc3bbd1424572995c0b2ee533aea7c5",
+      "exhaustive_mac": {
+        "mac_lanes_checked": 64,
+        "mac_mismatches": 0,
+        "mid_stream_reset_events": 5,
+        "pass": true
+      },
+      "family": "init_p",
+      "label": "simulated",
+      "mode": "emit_cell_b2q_golden_only",
+      "p": 64,
+      "stall_calibration_emit_only": {
+        "burst_mismatch_count": 0,
+        "mid_stream_reset_events": 1,
+        "pass": true
+      }
+    }
+  ],
+  "recorded_at_utc": "2027-01-01T16:10:08Z",
   "rows": [
     {
       "coverage": {
