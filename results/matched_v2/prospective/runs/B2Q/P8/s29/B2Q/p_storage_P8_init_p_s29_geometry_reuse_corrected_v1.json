@@ -759,5 +759,12 @@
     }
   },
   "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "terminal_status": "qualified"
+  "terminal_status": "qualified",
+  "toolchain_verification": {
+    "nextpnr_log_device": "xc7a200tsbg484",
+    "evidence": "nextpnr_log_parse",
+    "nextpnr_log_sha256": "cd8986dca2136f93069baa74619b3875e304ce23d1718b75dce3839d6a349662",
+    "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_init_p_P8__seed29/geometry_reuse_corrected_v1_P8_init_p_s29",
+    "nextpnr_log_commit": "results/matched_v2/prospective/runs/B2Q/P8/s29/B2Q/p_storage_P8_init_p_s29_geometry_reuse_corrected_v1.nextpnr.log"
+  }
 }

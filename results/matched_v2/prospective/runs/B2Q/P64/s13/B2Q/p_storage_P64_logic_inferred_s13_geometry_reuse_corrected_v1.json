@@ -771,5 +771,12 @@
     }
   },
   "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "terminal_status": "qualified"
+  "terminal_status": "qualified",
+  "toolchain_verification": {
+    "nextpnr_log_device": "xc7a200tsbg484",
+    "evidence": "nextpnr_log_parse",
+    "nextpnr_log_sha256": "e3a8dd454ffdca974ec8c45a2730efa3a75528b09607ee49fb3b0a311f41b4c9",
+    "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_logic_P64__seed13/geometry_reuse_corrected_v1_P64_logic_s13",
+    "nextpnr_log_commit": "results/matched_v2/prospective/runs/B2Q/P64/s13/B2Q/p_storage_P64_logic_inferred_s13_geometry_reuse_corrected_v1.nextpnr.log"
+  }
 }
