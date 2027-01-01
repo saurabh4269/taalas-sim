@@ -180,33 +180,34 @@ class MatchedV2ProspectiveTests(unittest.TestCase):
         runs = ROOT / "results/matched_v2/prospective/runs/B2Q"
         if not runs.is_dir():
             self.skipTest("no B2Q prospective runs tree")
-        audits = list(runs.rglob("b2q_loaded_memory_audit.json"))
-        gated = []
-        for path in audits:
-            audit = json.loads(path.read_text())
-            if not audit.get("gate_ok"):
+        from eval.matched_v2.prospective.b2q_loaded_memory_audit import load_audit_sidecar
+
+        gated_receipts = []
+        for rec in runs.rglob("p_storage_*_geometry_reuse_corrected_v1.json"):
+            if rec.name.count("_geometry_reuse_corrected_v1") > 1:
                 continue
-            gated.append(path.parent)
-        if not gated:
+            audit = load_audit_sidecar(rec)
+            if audit and audit.get("gate_ok"):
+                gated_receipts.append(rec)
+        if not gated_receipts:
             self.skipTest("no gated B2Q cells yet")
-        for cell_dir in gated:
-            audit = json.loads((cell_dir / "b2q_loaded_memory_audit.json").read_text())
+        for rec in gated_receipts:
+            audit = load_audit_sidecar(rec)
+            assert audit is not None
             if audit.get("checkpoint_model_sha256") is not None:
                 self.assertEqual(
-                    audit["checkpoint_model_sha256"], PRIMARY_MODEL_SHA256, cell_dir
+                    audit["checkpoint_model_sha256"], PRIMARY_MODEL_SHA256, rec
                 )
-            receipts = list(cell_dir.glob("p_storage_*.json"))
-            self.assertTrue(receipts, cell_dir)
-            doc = json.loads(receipts[0].read_text())
+            doc = json.loads(rec.read_text())
             inputs = doc.get("inputs") or {}
             top_sha = inputs.get("primary_checkpoint_model_sha256")
             if top_sha is not None:
-                self.assertEqual(top_sha, PRIMARY_MODEL_SHA256, cell_dir)
+                self.assertEqual(top_sha, PRIMARY_MODEL_SHA256, rec)
             rec_sha = None
             for row in inputs.get("files") or []:
                 if row.get("path") == "model/checkpoint/model.safetensors":
                     rec_sha = row.get("sha256")
-            self.assertEqual(rec_sha, PRIMARY_MODEL_SHA256, cell_dir)
+            self.assertEqual(rec_sha, PRIMARY_MODEL_SHA256, rec)
 
 
 if __name__ == "__main__":

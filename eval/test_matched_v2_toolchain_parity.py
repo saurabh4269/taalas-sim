@@ -3,6 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
+from eval.matched_v2.prospective.b2q_loaded_memory_audit import load_audit_sidecar
 from eval.matched_v2.prospective.toolchain_parity import (
     load_reference_toolchain_pins,
     validate_target_toolchain_parity,
@@ -22,14 +23,16 @@ class ToolchainParityTests(unittest.TestCase):
         ref = load_reference_toolchain_pins()
         runs = ROOT / "results/matched_v2/prospective/runs/B2Q"
         checked = 0
-        for audit in runs.rglob("b2q_loaded_memory_audit.json"):
-            if not json.loads(audit.read_text()).get("gate_ok"):
+        for rec in runs.rglob("p_storage_*_geometry_reuse_corrected_v1.json"):
+            if rec.name.count("_geometry_reuse_corrected_v1") > 1:
                 continue
-            for rec in audit.parent.glob("p_storage_*.json"):
-                doc = json.loads(rec.read_text())
-                issues = validate_target_toolchain_parity(doc, ref)
-                self.assertEqual(issues, [], msg=str(rec))
-                checked += 1
+            audit = load_audit_sidecar(rec)
+            if not audit or not audit.get("gate_ok"):
+                continue
+            doc = json.loads(rec.read_text())
+            issues = validate_target_toolchain_parity(doc, ref)
+            self.assertEqual(issues, [], msg=str(rec))
+            checked += 1
         if checked == 0:
             self.skipTest("no gated B2Q receipts yet")
 

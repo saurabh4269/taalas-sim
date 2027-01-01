@@ -25,6 +25,7 @@ from eval.matched_v2.prospective.geometry_reuse_protocol import (
     sha256_bytes,
 )
 from eval.matched_v2.prospective.b2q_loaded_memory_audit import (
+    audit_record_matches_receipt,
     collect_published_audit_report,
     load_audit_sidecar,
 )
@@ -250,6 +251,11 @@ def main() -> int:
                     "reason": "loaded_memory_gate",
                     "gate_ok": bool(audit and audit.get("gate_ok")),
                 }
+            )
+            continue
+        if not audit_record_matches_receipt(audit, doc):
+            invalid.append(
+                {"path": rel, "reason": "loaded_memory_audit_mismatch"}
             )
             continue
         if key is None or key not in pred_by_key:

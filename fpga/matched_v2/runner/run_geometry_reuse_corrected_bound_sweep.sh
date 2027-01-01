@@ -57,10 +57,11 @@ run_one() {
   esac
   local dest="$REPO_ROOT/results/matched_v2/prospective/runs/B2Q/P${p}/s${seed}/B2Q"
   local canon="p_storage_P${p}_${style}_s${seed}_geometry_reuse_corrected_v1.json"
-  if [ -f "$dest/$canon" ] && [ -f "$dest/b2q_loaded_memory_audit.json" ]; then
+  local audit="${canon%.json}.loaded_memory_audit.json"
+  if [ -f "$dest/$canon" ] && [ -f "$dest/$audit" ]; then
     if "$PYTHON" -c "
 import json,sys
-p='$dest/b2q_loaded_memory_audit.json'
+p='$dest/$audit'
 d=json.load(open(p))
 sys.exit(0 if d.get('gate_ok') else 1)
 " 2>/dev/null; then

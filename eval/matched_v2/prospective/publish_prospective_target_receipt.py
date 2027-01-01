@@ -138,7 +138,11 @@ def main() -> int:
             print(i, file=sys.stderr)
         return 5
     audit_record = build_audit_record(
-        gen_dir=gen_dir, family=args.family, p=args.p, cell_meta=cell_meta
+        gen_dir=gen_dir,
+        family=args.family,
+        p=args.p,
+        seed=args.seed,
+        cell_meta=cell_meta,
     )
     audit_record["attempt_id"] = args.attempt_id
     audit_record["git_head_at_publish"] = doc.get("inputs", {}).get("git_head")
