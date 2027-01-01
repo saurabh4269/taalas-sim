@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Persist toolchain_verification.nextpnr_log_device from local attempt nextpnr.log."""
+"""Re-stamp receipts from a real on-disk nextpnr.log only (no inferred attestation)."""
 
 from __future__ import annotations
 

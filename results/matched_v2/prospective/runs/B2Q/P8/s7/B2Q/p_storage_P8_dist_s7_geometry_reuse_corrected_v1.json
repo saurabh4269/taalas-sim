@@ -754,6 +754,7 @@
   "toolchain_verification": {
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
+    "nextpnr_log_sha256": "2a2dae57f270dfc316a62dfeb324c1dbf30488401910a37c3579e475d052e06d",
     "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_lutram_P8__seed7/geometry_reuse_corrected_v1_P8_lutram_s7"
   }
 }

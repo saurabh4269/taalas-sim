@@ -46,7 +46,9 @@ PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.
 `import_shard_b2q_receipts.py` re-runs `validate_bound_core_receipt`, pinned checkpoint SHA,
 **toolchain parity** (`resolved_sources.tools.chipdb` path+sha256 and
 `fpga/constraints/p_storage_ooc.xdc` sha256 must match all **30** T16 reference cores —
-`xc7a200tsbg484.bin`, not `fbg676`), and per-receipt audit checks (`{receipt_stem}.loaded_memory_audit.json`,
+`xc7a200tsbg484.bin`, not `fbg676`), **nextpnr device attestation** (parse `nextpnr.log` on
+publish/import; store `toolchain_verification.nextpnr_log_sha256`; optional
+`nextpnr_log_commit` for a git-tracked log — never stamp without a real log file), and per-receipt audit checks (`{receipt_stem}.loaded_memory_audit.json`,
 `gate_ok` + family/p/seed match). Prints `cohort gated X/30` via `verify_planned_gated_audits`.
 Shard agents: set `CHIPDB` / `ARTIX7_CHIPDB` to **tsbg484**; publish writes one **`.loaded_memory_audit.json` per receipt**, not shared `b2q_loaded_memory_audit.json`. Cohort H1/H2 scores only when
 `target_receipts_gated == 30` (`awaiting_all_gated_targets` until then). Failed routes stay out of

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -101,14 +102,31 @@ def attempt_dir_from_receipt(doc: dict[str, Any], receipt_path: Path) -> Path | 
     return None
 
 
-def nextpnr_log_device_from_doc(doc: dict[str, Any]) -> str | None:
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def parse_nextpnr_log_device_from_text(text: str) -> str | None:
+    m = NEXTPNR_DEVICE_LINE_RE.search(text[:4096])
+    return m.group(1) if m else None
+
+
+def committed_nextpnr_log_path(doc: dict[str, Any]) -> Path | None:
     tv = doc.get("toolchain_verification")
     if not isinstance(tv, dict):
         return None
-    if tv.get("evidence") != "nextpnr_log_parse":
+    rel = tv.get("nextpnr_log_commit")
+    if not isinstance(rel, str) or not rel:
         return None
-    dev = tv.get("nextpnr_log_device")
-    return dev if isinstance(dev, str) and dev else None
+    path = (ROOT / rel).resolve()
+    return path if path.is_file() else None
+
+
+def nextpnr_log_device_from_doc(doc: dict[str, Any]) -> str | None:
+    """Deprecated alias: always resolves via on-disk log proof."""
+    return resolve_nextpnr_log_device(doc)
 
 
 def inject_toolchain_verification(
@@ -117,27 +135,37 @@ def inject_toolchain_verification(
     attempt_dir: Path | None = None,
     receipt_path: Path | None = None,
 ) -> tuple[dict[str, Any], str | None]:
-    """Stamp ``toolchain_verification`` from nextpnr.log when missing."""
-    if nextpnr_log_device_from_doc(doc):
-        return doc, None
+    """Stamp ``toolchain_verification`` only by reading a real ``nextpnr.log`` file."""
     adir = attempt_dir
     if adir is None and receipt_path is not None:
         adir = attempt_dir_from_receipt(doc, receipt_path)
     if adir is None:
         return doc, "toolchain_verification: cannot resolve attempt_dir"
+    log_path = adir / "nextpnr.log"
+    if not log_path.is_file():
+        return doc, "toolchain_verification: nextpnr.log missing (refusing inferred attestation)"
     dev = parse_nextpnr_log_device(adir)
     if not dev:
         return doc, "toolchain_verification: nextpnr.log missing device line"
-    out = dict(doc)
-    out["toolchain_verification"] = {
+    log_sha = sha256_file(log_path)
+    tv = doc.get("toolchain_verification") if isinstance(doc.get("toolchain_verification"), dict) else {}
+    out_tv = {
         "nextpnr_log_device": dev,
         "evidence": "nextpnr_log_parse",
+        "nextpnr_log_sha256": log_sha,
         "attempt_dir": (
             str(adir.relative_to(ROOT))
             if str(adir).startswith(str(ROOT))
             else str(adir)
         ),
     }
+    commit_rel = tv.get("nextpnr_log_commit")
+    if isinstance(commit_rel, str) and commit_rel:
+        committed = (ROOT / commit_rel).resolve()
+        if committed.is_file() and sha256_file(committed) == log_sha:
+            out_tv["nextpnr_log_commit"] = commit_rel
+    out = dict(doc)
+    out["toolchain_verification"] = out_tv
     return out, None
 
 
@@ -147,23 +175,46 @@ def resolve_nextpnr_log_device(
     attempt_dir: Path | None = None,
     receipt_path: Path | None = None,
 ) -> str | None:
+    """Device line must be parsed from a real log (attempt dir or sha-pinned commit)."""
     adir = attempt_dir
     if adir is None and receipt_path is not None:
         adir = attempt_dir_from_receipt(doc, receipt_path)
+    candidates: list[Path] = []
     if adir is not None:
-        dev = parse_nextpnr_log_device(adir)
+        attempt_log = adir / "nextpnr.log"
+        if attempt_log.is_file():
+            candidates.append(attempt_log)
+    committed = committed_nextpnr_log_path(doc)
+    if committed is not None and committed not in candidates:
+        candidates.append(committed)
+    if not candidates:
+        return None
+    tv = doc.get("toolchain_verification")
+    expected_sha = (
+        tv.get("nextpnr_log_sha256")
+        if isinstance(tv, dict)
+        else None
+    )
+    for log_path in candidates:
+        actual_sha = sha256_file(log_path)
+        is_committed = committed is not None and log_path.resolve() == committed.resolve()
+        if is_committed:
+            if not (isinstance(expected_sha, str) and actual_sha == expected_sha):
+                continue
+        elif isinstance(expected_sha, str) and len(expected_sha) == 64:
+            if actual_sha != expected_sha:
+                continue
+        dev = parse_nextpnr_log_device_from_text(log_path.read_text(errors="replace"))
         if dev:
             return dev
-    return nextpnr_log_device_from_doc(doc)
+    return None
 
 
 def parse_nextpnr_log_device(attempt_dir: Path) -> str | None:
     log = attempt_dir / "nextpnr.log"
     if not log.is_file():
         return None
-    head = log.read_text(errors="replace")[:4096]
-    m = NEXTPNR_DEVICE_LINE_RE.search(head)
-    return m.group(1) if m else None
+    return parse_nextpnr_log_device_from_text(log.read_text(errors="replace"))
 
 
 def load_reference_toolchain_pins(
