@@ -1,0 +1,65 @@
+{
+  "label": "wp02_acceptance",
+  "git_head": "20a458889cea905f1ef91a648977807c9b7a423d",
+  "adr": [
+    "ADR-127",
+    "ADR-128"
+  ],
+  "ext2_ooc_tagw_port": {
+    "pr": 158,
+    "commits": [
+      "6d3a52b46cc591713f3d46333c3ecdeb7666d4dd",
+      "2695791ee42873f8f78767280a7fa6a16dd966e9"
+    ],
+    "lesson": "L-178"
+  },
+  "artifact_sha256": {
+    "fpga/matched_v2/rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+    "fpga/matched_v2/generator/emit_ooc.py": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca"
+  },
+  "simulated": {
+    "test_emit_ooc_tagw": "pass",
+    "stress_240": {
+      "git_head": "04b75966424c542d12b2e341557b04401c447f9c",
+      "passed_runs": 240,
+      "total_runs": 240,
+      "receipt": "results/matched_v2/qualification/wp02_stress_sweep_240_04b75966.json",
+      "note": "RTL unit unchanged at EXT2 port; stress not re-run this pass"
+    },
+    "full_matrix_40": {
+      "status": "pass",
+      "passed": 40,
+      "total": 40,
+      "wall_s": 1042.73,
+      "receipt": "runs/matched_v2/matrix/sim_matrix_results.json",
+      "summary": "results/matched_v2/qualification/wp02_sim_matrix_summary.json"
+    }
+  },
+  "measured_eda": {
+    "openxc7_pin": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "yosys": "0.72",
+    "synth_cells": 20,
+    "passed": 20,
+    "dynamic_ready_tops": true,
+    "wall_s": 415.04,
+    "peak_rss_kib": 308812,
+    "receipt": "results/matched_v2/synth/synth_matrix_results.json",
+    "log": "logs/wp02_synth_tagw.log"
+  },
+  "nextpnr_timed": {
+    "image": "t16",
+    "p": 8,
+    "seed": 7,
+    "families": 5,
+    "passed": 0,
+    "nextpnr_exit": 125,
+    "failure": "combinational loop req_ready <-> rsp_ready (dynamic-ready OOC integration)",
+    "receipt": "results/matched_v2/nextpnr/wp02_t16_P8_seed7.json"
+  },
+  "acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "logic_wp02_acceptance_carryover": {
+    "carried_from_single_slot_shadow": 0,
+    "rerun_at_acceptance": 29,
+    "note": "emit_ooc 37436edc != single_slot patch 2279071e; gen not byte-identical"
+  }
+}

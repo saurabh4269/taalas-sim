@@ -53,6 +53,14 @@ If the gate accepts a WP02 SHA whose `matched_weight_unit.sv` is byte-identical 
 
 ---
 
+## WP02 acceptance (`matched_v2_accepted`) — LOGIC T16 for prospective (WP10)
+
+**Acceptance SHA:** `0a5d4304530de95c5bf3864ae9bb1c7e67f97eea` (PR #147, `cursor/fccm-matched-v2-wp02`). Record: [`wp02_acceptance_record.json`](../results/matched_v2/qualification/wp02_acceptance_record.json).
+
+**Carry-over:** `single_slot_shadow` gen closure is **not** byte-identical to acceptance generator (`emit_ooc.py` **37436edc…** vs shadow patch **2279071e…**; dynready tops added at acceptance). **0/29** carry-over; see [`wp02_acceptance_carryover_logic.json`](../results/matched_v2/core/logic/wp02_acceptance_carryover_logic.json).
+
+**WP10 sealed predictions (agent E):** six T16 `taalas-experiment-v2` receipts at `results/matched_v2/core/logic/P{8,64}/s{7,13,29}/T16/p_storage_P*_logic_inferred_s*.json` with `inputs.git_head` = acceptance SHA. Publisher: `scripts/export_wp02_core_t16_receipt.py`. Summary: [`wp02_t16_core_export_summary.json`](../results/matched_v2/core/logic/wp02_t16_core_export_summary.json).
+
 ## WP02 single-slot candidate (`single_slot_shadow`)
 
 **Pin:** `codex/wp02-single-slot` @ `5ac4cf63f32954251e6b462a64df86587f4fdaa5` (supersedes `1266d14`). **OOC wrapper:** `emit_ooc.py` uses **`[15:0]`** `req_tag`/`rsp_tag` matching RTL `TAG_W=16`; `req_tag[14:0]` shift (corrected vs archived `a270789` shadow receipts that used **`[7:0]`** tags). Wrapper hash recorded in each `implementation_closure.json` under `ooc_wrapper.ooc_emit_ooc_py_sha256`.
