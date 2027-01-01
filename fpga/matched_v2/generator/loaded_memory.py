@@ -98,6 +98,8 @@ def fingerprint_loaded_memory(*, gen_dir: Path, family: str, p: int) -> dict[str
             hp = gen_dir / f"weight_words_P{p}_logic_bank{bi}.hex"
             if hp.is_file():
                 add(f"logic_bank{bi}_hex", hp, _digest_hex_file(hp))
+        if not parts and sv.is_file():
+            add("logic_inferred_sv", sv, _sha256_bytes(sv.read_bytes()))
     else:
         raise ValueError(f"unknown family {family!r}")
 

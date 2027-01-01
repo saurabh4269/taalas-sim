@@ -41,6 +41,7 @@ def main() -> int:
     missing = missing_keys()
     doc = load_ledger()
     n = len(doc.get("entries", []))
+    gated = {e["cell_key"] for e in doc.get("entries", [])}
     dup = {k for k in assigned if assigned.count(k) > 1}
     issues: list[str] = []
     if n >= PLANNED_CELLS:
@@ -48,14 +49,20 @@ def main() -> int:
         return 0
     if dup:
         issues.append(f"duplicate manifest keys: {sorted(dup)}")
+    if len(assigned) != 25:
+        issues.append(f"manifest assigns {len(assigned)} cells, expected 25 at launch")
     extra = set(assigned) - missing
-    if extra:
-        issues.append(f"manifest keys not in missing set: {sorted(extra)}")
+    not_gated_extra = extra - gated
+    if not_gated_extra:
+        issues.append(
+            f"manifest keys not missing and not gated: {sorted(not_gated_extra)}"
+        )
     uncovered = missing - set(assigned)
-    if uncovered:
-        issues.append(f"missing keys not in manifest: {sorted(uncovered)}")
-    if len(assigned) != len(missing):
-        issues.append(f"manifest count {len(assigned)} != missing {len(missing)}")
+    if uncovered and not issues:
+        print(
+            f"note: {len(uncovered)} missing keys outside S5–S9 manifest (other shards)",
+            file=sys.stderr,
+        )
     if issues:
         for i in issues:
             print(i, file=sys.stderr)

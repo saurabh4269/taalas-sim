@@ -95,11 +95,15 @@ def test_routing_shard_manifest_covers_missing_ledger_keys() -> None:
     import json
     from eval.matched_v2.prospective_v2.verify_routing_shard_manifest import DEFAULT_MANIFEST
 
+    from eval.matched_v2.prospective_v2.hash_ledger import load_ledger
+
     manifest = json.loads(DEFAULT_MANIFEST.read_text())
     assigned = [k for s in manifest["shards"] for k in s["cells"]]
     assert len(assigned) == len(set(assigned)) == 25
     missing = missing_keys()
-    assert set(assigned) == missing
+    gated = {e["cell_key"] for e in load_ledger().get("entries", [])}
+    for key in assigned:
+        assert key in missing or key in gated, key
 
 
 def test_scorer_sidecar_annotates_without_changing_verdicts() -> None:
