@@ -17,7 +17,7 @@
   "wp04_packed_hex_sidecar": "/agent/repos/taalas-sim/results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex",
   "init_p_leaves": 512,
   "init_s_leaves": 512,
-  "loaded_memory_sha256": "6ea955f2d2336edb43e760b27a34deffd42f175276a9dd32508d0ddc7352bac2",
+  "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
   "manifest": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/T16_OP_init_s_P8__seed7_rearranged_synthetic/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a3/worktree/.matched_v2_gen/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a3/synthesis_manifest.json",
   "primitive_audit": "explicit LUT6 per plane (2 leaves per lane per 64-word group)"
 }

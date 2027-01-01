@@ -6,8 +6,8 @@
   "configuration_sha256": "651c267eafc16f3404062d29faa8e7e6aa22420003367dcb0233fe54fc12bcb6",
   "config_digest": "651c267eafc16f3404062d29faa8e7e6aa22420003367dcb0233fe54fc12bcb6",
   "image_id": "T16",
-  "image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
-  "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+  "image_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
+  "logical_trits_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
   "attempt_id": "T16_OP_init_s_P8::seed7::6da3d28d6a3c",
   "parent_attempt_id": null,
   "partition": "calibration",
@@ -320,13 +320,16 @@
           "expect": "n/a (non-RAM family)",
           "passed": true
         },
-        "loaded_memory_sha256": "6ea955f2d2336edb43e760b27a34deffd42f175276a9dd32508d0ddc7352bac2",
+        "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
         "treatment_ne_control_digest": true,
         "passed": true,
         "issues": [],
-        "control_loaded_memory_sha256": "ee6e03811ccd7fb9fc8a6922322f16f05e78a911e944c686f9589c7da77b1c82",
+        "control_loaded_memory_sha256": "4ccb469c8ca1c737861c144cfae10068bac505b5270724b83ca6b882a65127ec",
         "wp09_manifest_op_stream_ok": true,
-        "wp09_manifest_word_digest_ok": true
+        "wp09_manifest_word_digest_ok": true,
+        "treatment_ne_control_loaded_memory": true,
+        "wp04_rearranged_word_digest_ok": true,
+        "wp04_rearranged_stream_digest_ok": true
       }
     },
     "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
@@ -839,16 +842,20 @@
         "expect": "n/a (non-RAM family)",
         "passed": true
       },
-      "loaded_memory_sha256": "6ea955f2d2336edb43e760b27a34deffd42f175276a9dd32508d0ddc7352bac2",
+      "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
       "treatment_ne_control_digest": true,
       "passed": true,
       "issues": [],
-      "control_loaded_memory_sha256": "ee6e03811ccd7fb9fc8a6922322f16f05e78a911e944c686f9589c7da77b1c82",
+      "control_loaded_memory_sha256": "4ccb469c8ca1c737861c144cfae10068bac505b5270724b83ca6b882a65127ec",
       "wp09_manifest_op_stream_ok": true,
-      "wp09_manifest_word_digest_ok": true
+      "wp09_manifest_word_digest_ok": true,
+      "treatment_ne_control_loaded_memory": true,
+      "wp04_rearranged_word_digest_ok": true,
+      "wp04_rearranged_stream_digest_ok": true
     }
   },
   "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "terminal_status": "qualified",
-  "intervention_variant": "rearranged_synthetic"
+  "intervention_variant": "rearranged_synthetic",
+  "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022"
 }
