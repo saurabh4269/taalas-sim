@@ -911,6 +911,10 @@ Branch `cursor/post-route-scoreboard-p64-c7fa` off EXT2 (PR **#158**): **LUTRAM*
 
 **Classification: infra** (`receipt_dest_already_exists`), not a place/route failure. `nextpnr` produced legal `routed.json` (`overutilized=null`); runner failed at `write_receipt.py` because `receipt_publish/p_storage_P64_bram_s7_parent.json` remained from an earlier smoke qualified run. Matrix relabelled `nextpnr_exit_1` via runner exit code. Archived under `…/parent/attempts/attempt_001_…/` + `results/matched_v2/reuse/p64_t16_bram_s7_parent_attempts.json` (prior **02:18** pass noted). **Attempt 2** qualified after archive (`measured_eda`).
 
+## 2026-01-01 — Cross-stream INIT-P reuse eval (B2Q + WP04 rearranged, P8 s7)
+
+Branch `cursor/nonzero-edit-stream-reuse-c7fa`: **B2Q** (`a2423158…` scheduled OP) and **REARRANGED_SYNTHETIC** (`6e4f0c74…`, 10515 OP positions) study images in `generator/images.py` + `wp04_rearrange.py`. **Measured_eda** target full routes qualified (~46 s wall, ~145.5 MHz fmax). T16-route FASM/json patch **failure receipts** — synthesis netlist not placement-equivalent to T16 parent (unlike T16→PR16); partial FASM overlap 992 sites, exhaustive readback fails. Report `stream_reuse_eval/P8_seed7_cross_stream_report.json`. **P64** deferred (no T16 P64 parent). ADR-127.
+
 ## 2026-01-01 — EXT2 evidence audit PR **#177** §5 (PR **#158**)
 
 Codex audit: legacy FASM parser falsely passed with **0** feature writes; BRAM scoreboard used donor hex closure; **152.79 MHz** is patched-netlist reroute not unchanged route; P8/P64 savings omitted verify/reroute. **Fix:** `fasm_coefficient.py`, gates in `reviewer_verify.py`, split timing + `end_to_end_reuse_s` in `run_feasibility.py`, retractions in `ext2_reuse.md`. **Measured_eda** nonzero P8 **INIT-P** seed **7**: **512** coefficient FASM writes, `pr16_coefficient_readback_ok`, `functional_ok` true (`feasibility_report.json`). **bram** `functional_ok` false until independent patched read. **Simulated:** `test_ext2_reuse.py` **11/11**. ADR-126, L-176.

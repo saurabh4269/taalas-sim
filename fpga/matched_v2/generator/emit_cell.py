@@ -13,7 +13,11 @@ from fpga.matched_v2.generator.emit_ooc import (
     verilator_defines,
 )
 from fpga.matched_v2.generator.families import ALL_FAMILIES, STYLE_LOGIC
-from fpga.matched_v2.generator.images import load_image_codes
+from fpga.matched_v2.generator.images import (
+    REARRANGED_SYNTHETIC_IMAGE_ID,
+    build_rearranged_op_layout,
+    load_image_codes,
+)
 from fpga.matched_v2.generator.manifest import build_manifest
 from fpga.matched_v2.generator.op_layout import (
     build_op_layout,
@@ -84,8 +88,11 @@ def emit_one_cell(
     if p not in (8, 16, 32, 64):
         raise SystemExit("matched_v2 WP02 supports P in 8,16,32,64")
 
-    image_id, codes, i_ext, j_ext = load_image_codes(image)
-    layout = build_op_layout(image_id, codes, i_extent=i_ext, j_extent=j_ext, p=p)
+    image_id, codes, i_ext, j_ext = load_image_codes(image, p=p)
+    if image_id == REARRANGED_SYNTHETIC_IMAGE_ID:
+        layout = build_rearranged_op_layout(p)
+    else:
+        layout = build_op_layout(image_id, codes, i_extent=i_ext, j_extent=j_ext, p=p)
     if layout.n_trits != MATCHED_N_TRITS:
         raise SystemExit(f"expected N={MATCHED_N_TRITS}, got {layout.n_trits}")
 

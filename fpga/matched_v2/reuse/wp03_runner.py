@@ -84,8 +84,8 @@ def _git_worktree_add(dest: Path, rev: str) -> None:
 
 
 def sync_matched_v2_generator_closure(coordinator: Path, runner_wt: Path) -> None:
-    """Overlay coordinator matched_v2 generator/rtl onto runner checkout (OOC TAG_W sync)."""
-    for part in ("generator", "rtl"):
+    """Overlay coordinator matched_v2 generator/rtl/runner onto runner checkout."""
+    for part in ("generator", "rtl", "runner"):
         src = coordinator / "fpga/matched_v2" / part
         dst = runner_wt / "fpga/matched_v2" / part
         if src.is_dir():
@@ -113,7 +113,9 @@ def toolchain_env(sha: str | None = None) -> dict[str, str]:
     if YOSYS_NIX.joinpath("bin/yosys").is_file():
         env["PATH"] = f"{YOSYS_NIX}/bin:" + env.get("PATH", "")
     env["OPENXC7_ENV"] = str(wt / "env/openxc7.sh")
-    env["PYTHONPATH"] = str(wt) + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["PYTHONPATH"] = str(EXT2_ROOT) + ":" + str(wt) + (
+        ":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+    )
     # SBG484 OOC cohort (Nexys Video), not default FBG676 in openxc7.sh.
     proc = subprocess.run(
         ["bash", "-lc", f"source {env['OPENXC7_ENV']} && echo $ARTIX7_CHIPDB"],
@@ -180,6 +182,7 @@ def run_wp03_single(
         "--out-root",
         str(out_abs),
     ]
+    env["COORDINATOR_ROOT"] = str(EXT2_ROOT.resolve())
     proc = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True)
     adir = attempt_dir_for(out_abs, image_id, family, attempt_id, p=p, seed=seed)
     summary_path = adir / "status_summary.json"

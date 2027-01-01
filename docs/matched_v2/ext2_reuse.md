@@ -73,6 +73,19 @@ python3 -m fpga.matched_v2.reuse.run_feasibility --report-only --families init_p
 
 Regenerate: `feasibility_report.json`. **Do not** treat pre-audit “reviewer OK” / savings table as authoritative; use post-audit `functional_ok`, `end_to_end_reuse_s`, and split timing fields.
 
+## Cross-stream reuse (B2Q, WP04 rearranged synthetic) — P8 seed 7
+
+**Measured_eda** target full routes + **failure receipts** for in-place T16-route patch (placement not equivalent to T16@seed7; unlike T16→PR16).
+
+| Target | `scheduled_op` digest (P8) | Full route wall (s) | fmax (MHz) | Netlist struct ≡ T16 parent | Coeff reuse on T16 route |
+|--------|----------------------------|---------------------|------------|-----------------------------|---------------------------|
+| **B2Q** (`b2_q`) | `a2423158…` | ~46 | ~145.5 | **no** | **failure** (FASM readback mismatch) |
+| **REARRANGED_SYNTHETIC** (WP04) | `6e4f0c74…` | ~46 | ~145.5 | **no** | **failure** |
+
+T16 parent reference @ seed 7: fmax **167.11 MHz**, full route wall **~50 s**. Report: `results/matched_v2/reuse/stream_reuse_eval/P8_seed7_cross_stream_report.json`. Driver: `fpga/matched_v2/reuse/run_stream_reuse_eval.py`.
+
+**P64:** not run — no qualified T16 INIT-P P64 parent artifact in tree at evaluation time.
+
 ## Handoff
 
 Orchestrator updates repo-wide status/history. **Do not merge** until orchestrator accepts.

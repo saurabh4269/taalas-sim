@@ -1,0 +1,10 @@
+{
+  "detail": {
+    "error": "structural fingerprint mismatch after excluding INIT; reuse would require re-place/re-route or SMatch-style matching"
+  },
+  "label": "measured_eda",
+  "reason": "json_patch_failed",
+  "recorded_at_utc": "2027-01-01T06:05:33Z",
+  "schema": "matched_v2_ext2_stream_reuse_failure_v1",
+  "status": "failed"
+}
