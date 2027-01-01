@@ -928,3 +928,7 @@ Replayed the hierarchical shadow flow locally on three revisions and isolated th
 ## 2027-01-01 — WP02 EXT2 OOC `TAG_W=16` (PR **#158** → PR **#147**)
 
 Ported `emit_ooc.py` fix from **`6d3a52b`** / **`2695791ee42873f8f78767280a7fa6a16dd966e9`**: `localparam TAG_W = 16`, full-width tag fields, `req_tag[TAG_W-2:0]` shift, `.TAG_W(TAG_W)` on the unit; added `test_emit_ooc_tagw.py` to `make test` (**simulated**). Regenerated **20/20** OOC synth cells (**measured_eda**, Yosys **0.72**, wall **415** s, peak RSS **308 812** KiB). Acceptance record pins SHA-256 of `matched_weight_unit.sv` and `emit_ooc.py` at `results/matched_v2/qualification/wp02_acceptance_record.json` (**ADR-128**, L-178). **nextpnr_timed** T16 P8 seed **7** (dynamic-ready tops): **5/5** exit **125** — combinational loop `req_ready`↔`rsp_ready` (STA blocked; route phase reached before timing failure). **Simulated:** fresh `test_full_matrix.py` **40/40** (wall **1043** s) at acceptance **`bb8a562`**.
+
+## 2027-01-01 — WP02 Codex adversarial RTL audit (PR **#176**, frozen `0a5d430`)
+
+Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner **freezes** acceptance RTL; document scoped limitations **L-179**–**L-182** (**ADR-129**) in `wp02.md` and `wp02_acceptance_record.json`. PR **#175** closes L-171/L-172 test bugs (**40/40** sim). Prototype **(1)+(3)** on `cursor/wp02-fatal-tag-illegal-read-222f` only (no merge).
