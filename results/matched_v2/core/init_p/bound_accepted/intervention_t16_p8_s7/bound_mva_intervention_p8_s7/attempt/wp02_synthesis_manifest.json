@@ -8,7 +8,8 @@
   "addr_w": 11,
   "generated": [
     ".matched_v2_gen/bound_mva_intervention_p8_s7/top_init_p_P8.sv",
-    ".matched_v2_gen/bound_mva_intervention_p8_s7/weight_init_p_P8.sv"
+    ".matched_v2_gen/bound_mva_intervention_p8_s7/weight_init_p_P8.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt/worktree/.matched_v2_gen/bound_mva_intervention_p8_s7/top_init_p_P8_dynready.sv"
   ],
   "rtl": [
     "fpga/matched_v2/rtl/matched_weight_unit.sv",

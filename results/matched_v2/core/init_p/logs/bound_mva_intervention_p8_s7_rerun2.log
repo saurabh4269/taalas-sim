@@ -1,0 +1,20 @@
+Preparing worktree (detached HEAD 0a5d430)
+HEAD is now at 0a5d430 WP02 acceptance record: tip SHA after 40/40 matrix closure.
+yosys: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)
+ERROR: File `/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt/worktree/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt/worktree/.matched_v2_gen/bound_mva_intervention_p8_s7/top_init_p_P8.sv' not found or is a directory
+yosys exit 1
+nextpnr exit 127
+missing netlist.json in attempt_dir
+route_completed is not true
+
+{
+  "scope": "intervention",
+  "attempt_id": "bound_mva_intervention_p8_s7",
+  "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt",
+  "runner_exit": 1,
+  "receipt_path": null,
+  "word_digest": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+  "loaded_memory_sha256": "e41e0e5be04bf8e788a623b4cfa6aea226da3ca0d16526917c23859cea379e29",
+  "stderr_tail": "yosys: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)\nERROR: File `/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt/worktree/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt/worktree/.matched_v2_gen/bound_mva_intervention_p8_s7/top_init_p_P8.sv' not found or is a directory\nyosys exit 1\nnextpnr exit 127\nmissing netlist.json in attempt_dir\nroute_completed is not true\n",
+  "terminal_status": "failed"
+}

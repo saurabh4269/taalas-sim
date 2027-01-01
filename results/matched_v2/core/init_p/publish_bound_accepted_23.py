@@ -200,7 +200,7 @@ def main() -> int:
         rows.append(publish_core("T16", p, s, "core_t16_p32", f"bound_mva_T16_P{p}_s{s}"))
     for p, s in WP08:
         rows.append(publish_core("T16", p, s, "wp08", f"bound_mva_wp08_P16_s{s}"))
-    hold_wp09 = os.environ.get("HOLD_WP09", "0") == "1"
+    hold_wp09 = os.environ.get("HOLD_WP09", "0") == "1"  # set HOLD_WP09=1 to skip WP09 publish
     if hold_wp09:
         dest = publish_dest("intervention", "T16", 8, 7)
         hold_intervention_publish(dest)

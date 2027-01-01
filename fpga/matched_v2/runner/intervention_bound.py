@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import subprocess
@@ -22,16 +21,13 @@ def main() -> int:
     ap.add_argument("--out-root", type=Path, required=True)
     ap.add_argument("--attempt-id", required=True)
     ap.add_argument("--family", default="init_p")
+    ap.add_argument("--intervention-variant", default="rearranged_synthetic")
     args = ap.parse_args()
     repo = args.repo.resolve()
     sys.path.insert(0, str(repo))
+    os.environ["COORDINATOR_ROOT"] = str(repo)
 
-    wp09_path = repo / "results/matched_v2/intervention_runs/init_p/shadow_intervention_wp09.py"
-    spec = importlib.util.spec_from_file_location("wp09", wp09_path)
-    assert spec and spec.loader
-    wp09 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(wp09)
-    wp09.RTL_SHA = WP02
+    from fpga.matched_v2.generator.emit_cell import emit_one_cell
 
     cell_dir = (args.out_root / "intervention_t16_p8_s7" / args.attempt_id).resolve()
     attempt_dir = (cell_dir / "attempt").resolve()
@@ -39,7 +35,15 @@ def main() -> int:
     subprocess.run(["git", "-C", str(repo), "worktree", "add", "--detach", "-f", str(wt), WP02], check=True)
     gen_dir = (wt / ".matched_v2_gen" / args.attempt_id).resolve()
     gen_dir.mkdir(parents=True, exist_ok=True)
-    wp09.emit_intervention_gen(gen_dir, wp09.load_rearranged_codes(), repo_root=wt)
+    os.environ["SYNTH_REPO_ROOT"] = str(wt)
+    meta = emit_one_cell(
+        image="t16",
+        p=8,
+        family=args.family,
+        out_dir=gen_dir,
+        source_commit=WP02,
+        intervention_variant=args.intervention_variant,
+    )
 
     openxc7 = repo / "env/openxc7.sh"
     if not openxc7.is_file():
@@ -81,15 +85,19 @@ def main() -> int:
         "attempt_dir": str(attempt_dir),
         "runner_exit": proc.returncode,
         "receipt_path": str(receipt_path) if receipt_path else None,
+        "word_digest": meta.get("word_digest"),
+        "loaded_memory_sha256": meta.get("loaded_memory_sha256"),
         "stderr_tail": (proc.stderr or "")[-3000:],
     }
     if proc.returncode == 0 and receipt_path and receipt_path.is_file():
-        sys.path.insert(0, str(repo))
         from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
+        from eval.matched_v2.intervention_validation import validate_intervention_receipt
 
         doc = json.loads(receipt_path.read_text())
         row["validate_bound"] = validate_bound_core_receipt(doc)
-        row["terminal_status"] = "qualified" if not row["validate_bound"] else "validate_failed"
+        row["validate_intervention"] = validate_intervention_receipt(doc, path=receipt_path)
+        ok = not row["validate_bound"] and not row["validate_intervention"]
+        row["terminal_status"] = "qualified" if ok else "validate_failed"
     else:
         row["terminal_status"] = "failed"
     (cell_dir / "bound_cell_summary.json").write_text(json.dumps(row, indent=2) + "\n")

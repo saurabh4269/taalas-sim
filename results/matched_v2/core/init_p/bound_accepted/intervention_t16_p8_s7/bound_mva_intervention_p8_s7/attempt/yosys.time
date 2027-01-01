@@ -1,20 +1,20 @@
 	Command being timed: "yosys -l /agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt/yosys.log -s /agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt/worktree/.matched_v2_gen/bound_mva_intervention_p8_s7/synth.ys"
-	User time (seconds): 6.55
-	System time (seconds): 0.45
-	Percent of CPU this job got: 112%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.21
+	User time (seconds): 6.65
+	System time (seconds): 0.51
+	Percent of CPU this job got: 109%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.56
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 153796
+	Maximum resident set size (kbytes): 152104
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 101894
-	Voluntary context switches: 168
-	Involuntary context switches: 74
+	Major (requiring I/O) page faults: 286
+	Minor (reclaiming a frame) page faults: 101890
+	Voluntary context switches: 527
+	Involuntary context switches: 50
 	Swaps: 0
-	File system inputs: 0
+	File system inputs: 52208
 	File system outputs: 29912
 	Socket messages sent: 0
 	Socket messages received: 0
