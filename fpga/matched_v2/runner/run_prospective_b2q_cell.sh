@@ -29,6 +29,10 @@ elif [ -z "${CHIPDB:-}" ] && [ -f /home/ubuntu/taalas-ws/openxc7-cloud.sh ]; the
   source /home/ubuntu/taalas-ws/openxc7-cloud.sh
   set +a
 fi
+# env/openxc7.sh defaults CHIPDB to fbg676; WP10 T16/B2Q cohort requires tsbg484 (L-187).
+if [ -n "${ARTIX7_CHIPDB:-}" ] && [ -f "$ARTIX7_CHIPDB/xc7a200tsbg484.bin" ]; then
+  export CHIPDB="$ARTIX7_CHIPDB/xc7a200tsbg484.bin"
+fi
 
 PRED="$REPO_ROOT/results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_predictions.json"
 if [ ! -f "$PRED" ]; then

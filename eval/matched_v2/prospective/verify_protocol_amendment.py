@@ -9,12 +9,24 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+SEALS_DIR = ROOT / "results/matched_v2/prospective/seals"
 DEFAULT_AMENDMENT = (
-    ROOT
-    / "results/matched_v2/prospective/seals"
-    / "geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json"
+    SEALS_DIR / "geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json"
 )
 DEFAULT_SIDECAR = DEFAULT_AMENDMENT.with_suffix(".sha256")
+
+
+def effective_analysis_script_amendment() -> Path | None:
+    """Newest frozen amendment that pins analysis_script_sha256."""
+    candidates: list[tuple[str, Path]] = []
+    for path in sorted(SEALS_DIR.glob("geometry_reuse_corrected_v1_protocol_amendment_*.json")):
+        body = json.loads(path.read_text())
+        if body.get("supersedes_field") == "analysis_script_sha256" and body.get("analysis_script"):
+            candidates.append((str(body.get("created_at_utc", "")), path))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda x: x[0])
+    return candidates[-1][1]
 
 
 def sha256_file(path: Path) -> str:
@@ -44,7 +56,9 @@ def verify_protocol_amendment(
         issues.append(
             f"amendment file sha256 {actual_file} != sidecar {expected_sidecar}"
         )
-    script_rel = body.get("analysis_script")
+    effective = effective_analysis_script_amendment()
+    pin = json.loads(effective.read_text()) if effective else body
+    script_rel = pin.get("analysis_script")
     if not script_rel:
         issues.append("amendment missing analysis_script")
         return issues
@@ -52,7 +66,7 @@ def verify_protocol_amendment(
     if not script_path.is_file():
         issues.append(f"analysis_script missing: {script_path}")
         return issues
-    expected_script = body.get("analysis_script_sha256")
+    expected_script = pin.get("analysis_script_sha256")
     actual_script = sha256_file(script_path)
     if expected_script != actual_script:
         issues.append(

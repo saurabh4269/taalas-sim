@@ -34,6 +34,9 @@ from eval.matched_v2.prospective.toolchain_parity import (
     load_reference_toolchain_pins,
     validate_target_toolchain_parity,
 )
+from eval.matched_v2.prospective.protocol_amendment_disclosure import (
+    pre_amendment_exploratory_keys,
+)
 from eval.matched_v2.prospective.verify_protocol_amendment import verify_protocol_amendment
 
 SCORE_DIR = ROOT / "results/matched_v2/prospective/score"
@@ -221,6 +224,7 @@ def main() -> int:
     assert_predictions_ordering(protocol, predictions)
     pred_by_key = {str(r["key"]): r for r in predictions["prediction_rows"]}
     toolchain_ref = load_reference_toolchain_pins()
+    exploratory_keys, exploratory_registry = pre_amendment_exploratory_keys()
 
     rows: list[dict[str, Any]] = []
     invalid: list[dict[str, Any]] = []
@@ -270,6 +274,12 @@ def main() -> int:
             storage_style=str(style),
         )
         row["receipt_path"] = rel
+        if key in exploratory_keys:
+            row["scoring_tier"] = "exploratory_pre_amendment"
+            row["confirmatory_eligible"] = False
+        else:
+            row["scoring_tier"] = "confirmatory"
+            row["confirmatory_eligible"] = True
         row["loaded_memory_audit"] = {
             part["role"]: {
                 "expected": part.get("expected_sha256"),
@@ -283,9 +293,26 @@ def main() -> int:
     planned = len(WIDTHS_P_CORRECTED) * len(STORAGE_STYLES) * len(IMPLEMENTATION_SEEDS)
     memory_audit = collect_published_audit_report(args.runs_root)
     all_gated = memory_audit.get("cells_gated", 0) == planned
-    cohort_rows = rows if all_gated and len(rows) == planned else []
-    h1 = [r for r in cohort_rows if r["hypothesis"] == "H1_non_logic_packed_reuse"]
-    h2 = [r for r in cohort_rows if r["hypothesis"] == "H2_logic_content_sensitive"]
+    exploratory_rows = [r for r in rows if r.get("key") in exploratory_keys]
+    confirmatory_rows_all = [r for r in rows if r.get("confirmatory_eligible")]
+    planned_confirmatory = planned - len(exploratory_keys)
+    cohort_rows = (
+        confirmatory_rows_all
+        if all_gated
+        and len(rows) == planned
+        and len(confirmatory_rows_all) == planned_confirmatory
+        else []
+    )
+    h1 = [
+        r
+        for r in cohort_rows
+        if r["hypothesis"] == "H1_non_logic_packed_reuse" and r.get("confirmatory_eligible")
+    ]
+    h2 = [
+        r
+        for r in cohort_rows
+        if r["hypothesis"] == "H2_logic_content_sensitive" and r.get("confirmatory_eligible")
+    ]
 
     if not rows:
         status = "awaiting_target_receipts"
@@ -308,7 +335,18 @@ def main() -> int:
         "target_receipts_gated": memory_audit.get("cells_gated", 0),
         "target_receipts_valid": len(rows),
         "target_receipts_invalid": len(invalid),
-        "cohort_hypothesis_scoring_eligible": all_gated and len(rows) == planned,
+        "cohort_hypothesis_scoring_eligible": all_gated
+        and len(rows) == planned
+        and len(confirmatory_rows_all) == planned_confirmatory,
+        "planned_confirmatory_cells": planned_confirmatory,
+        "exploratory_pre_amendment": {
+            "amendment": exploratory_registry[0]["amendment_path"]
+            if exploratory_registry
+            else None,
+            "cells": exploratory_registry,
+            "rows": exploratory_rows,
+            "excluded_from_h1_h2_confirmatory_counts": True,
+        },
         "logic_criterion_note": (
             "H2 (logic_inferred): eligible comparisons require observed packed triplets "
             "to differ from frozen predictions at the same (P, seed); exact match falsifies "
