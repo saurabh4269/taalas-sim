@@ -21,19 +21,18 @@ from fpga.matched_v2.generator.emit_cell import emit_one_cell  # noqa: E402
 from fpga.matched_v2.reuse.bound_wp02_routes import bound_t16_attempt_dir  # noqa: E402
 from fpga.matched_v2.reuse.decode_words import load_words_hex, trit_mismatch_words  # noqa: E402
 from fpga.matched_v2.reuse.fasm_coefficient import coefficient_map_from_fasm  # noqa: E402
-from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal  # noqa: E402
 from fpga.matched_v2.reuse.fasm_physical_decode import apply_patched_fasm_to_routed_doc  # noqa: E402
 from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed  # noqa: E402
 from fpga.matched_v2.reuse.verified_update_encode import (  # noqa: E402
     apply_encoded_literals_to_parent_fasm,
     encode_fasm_values_from_words,
 )
-from fpga.matched_v2.reuse.verified_update_routed import apply_words_to_routed_doc  # noqa: E402
 from fpga.matched_v2.reuse.verified_update_template import (  # noqa: E402
     extract_template,
     extract_template_cells_only,
     save_template,
 )
+from fpga.matched_v2.reuse.incremental_update_core import run_incremental_core  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import WP02_ACCEPTANCE_SHA, run_wp03_single  # noqa: E402
 COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
 N_TRITS = 16384
@@ -162,6 +161,7 @@ def run_case(
     }
     tpl_path = work / f"template_{family}_P{p}_s{seed}.json"
     use_routed_json_decode = False
+    t_tpl0 = time.perf_counter()
     try:
         tpl = extract_template(parent_run, family=family)
     except ValueError as exc:
@@ -176,6 +176,7 @@ def run_case(
             "path": str(tpl_path),
             "lhs_map_deferred": True,
             "note": str(exc),
+            "wall_s": round(time.perf_counter() - t_tpl0, 3),
         }
     else:
         steps["template_mapping"] = {
@@ -183,6 +184,7 @@ def run_case(
             "label": "measured_eda",
             "n_coeff_sites": tpl["n_coeff_sites"],
             "path": str(tpl_path),
+            "wall_s": round(time.perf_counter() - t_tpl0, 3),
         }
     save_template(tpl, tpl_path)
 
@@ -195,81 +197,44 @@ def run_case(
         "note": "B2Q OP layout + checkpoint; no donor routed netlist",
     }
 
-    t_inc0 = time.perf_counter()
-    parent_doc = json.loads((parent_run / "routed.json").read_text())
     patched_fasm = work / f"patched_{family}_P{p}_s{seed}.fasm"
     lhs_to_cell = {e["lhs"]: (e["mod"], e["cell"]) for e in tpl["entries"] if e.get("lhs")}
-    writes = 0
-    patch_wall = 0.0
-    n_applied = 0
-
+    inc = run_incremental_core(
+        family=family,
+        p=p,
+        parent_run=parent_run,
+        tpl=tpl,
+        target_words=target_words,
+        patched_fasm=patched_fasm,
+        use_routed_json_decode=use_routed_json_decode,
+    )
+    pd = inc["patch_detail"]
     if use_routed_json_decode:
-        t_patch0 = time.perf_counter()
-        merged, n_applied = apply_words_to_routed_doc(
-            parent_doc,
-            family=family,
-            words=target_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-        )
-        patch_wall = time.perf_counter() - t_patch0
-        patched_fasm.write_text((parent_run / "routed.fasm").read_text())
         steps["physical_patch"] = {
             "pass": False,
             "label": "measured_eda",
-            "nonzero_fasm_writes": 0,
-            "routed_json_init_writes": n_applied,
+            "nonzero_fasm_writes": pd.get("nonzero_fasm_writes", 0),
+            "routed_json_init_writes": pd.get("routed_json_init_writes", 0),
             "patched_fasm": str(patched_fasm),
+            "wall_s": inc["patch_s"],
             "note": "INIT-P: parent-only prjxray LHS map blocked (Yosys INIT ≠ FASM); FASM step deferred",
         }
     else:
-        parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-        encoded = encode_fasm_values_from_words(
-            family=family,
-            words=target_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-            parent_fasm_map=parent_map,
-        )
-        t_patch0 = time.perf_counter()
-        parent_lines = (parent_run / "routed.fasm").read_text().splitlines()
-        patched_lines, writes = apply_encoded_literals_to_parent_fasm(parent_lines, encoded)
-        patched_fasm.write_text("\n".join(patched_lines) + "\n")
-        patch_wall = time.perf_counter() - t_patch0
         steps["physical_patch"] = {
-            "pass": writes > 0,
+            "pass": pd.get("nonzero_fasm_writes", 0) > 0,
             "label": "measured_eda",
-            "nonzero_fasm_writes": writes,
+            "nonzero_fasm_writes": pd.get("nonzero_fasm_writes", 0),
             "patched_fasm": str(patched_fasm),
-            "noninit_symdiff": 0
-            if noninit_placement_kv_equal(parent_run / "routed.fasm", patched_fasm)
-            else 1,
-            "wall_s": round(patch_wall, 3),
+            "noninit_symdiff": pd.get("noninit_symdiff", 0),
+            "wall_s": inc["patch_s"],
         }
-        merged, n_applied = apply_patched_fasm_to_routed_doc(
-            parent_doc,
-            patched_fasm=patched_fasm,
-            lhs_to_cell=lhs_to_cell,
-        )
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
-        tmp.write(json.dumps(merged))
-        merged_path = Path(tmp.name)
-    try:
-        decoded = read_op_words_from_patched_routed(
-            merged_path, family=family, p=p, depth_words=len(target_words)
-        )
-    finally:
-        merged_path.unlink(missing_ok=True)
-
-    words = decoded.get("words") or []
-    trit_mm = trit_mismatch_words(words[: len(target_words)], target_words, p=p, depth=len(target_words))
+    trit_mm = inc["trit_mismatch_16384"]
     steps["independent_decode"] = {
-        "pass": trit_mm == 0 and bool(words),
+        "pass": inc["decode_pass"],
         "label": "measured_eda" if not use_routed_json_decode else "derived",
         "trit_mismatch_16384": trit_mm,
-        "decoder": decoded.get("method"),
+        "decoder": inc.get("decoder"),
+        "wall_s": inc["decode_s"],
         "note": "no target routed.json input to decoder"
         + ("; INIT-P routed.json encode pending FASM LHS map" if use_routed_json_decode else ""),
     }
@@ -280,6 +245,7 @@ def run_case(
     neg_detected = False
     neg_writes = 0
     if not use_routed_json_decode and lhs_to_cell:
+        parent_doc = json.loads((parent_run / "routed.json").read_text())
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
         enc_neg = encode_fasm_values_from_words(
             family=family,
@@ -321,8 +287,12 @@ def run_case(
 
     steps["incremental_update_timing"] = {
         "label": "measured_wall-clock",
-        "wall_s": round(time.perf_counter() - t_inc0, 3),
-        "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+        "wall_s": inc["wall_s"],
+        "encode_s": inc["encode_s"],
+        "patch_s": inc["patch_s"],
+        "decode_s": inc["decode_s"],
+        "verify_s": inc["verify_s"],
+        "note": "encode / patch FASM+JSON reconstruct / decode / oracle verify; excludes negative control and Verilator",
     }
 
     if run_rebuild_timing:

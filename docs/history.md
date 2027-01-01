@@ -935,6 +935,10 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda:** `run_bound_wp02_t16.py` reran canonical T16 @ **`0a5d430`** (no opaque profile); `digest_compare_P8_s7.json` shows **opaque_route_differs_from_bound_wp02** on **netlist/routed/fasm** sha for all three families while **slice_lutx/fmax** align with PR **#167/#172/#173** bound receipts (not **legacy_wp03_ext2**). `root_cause_cross_stream.py` v2 on bound parent: **lutram/bram** B2Q+WP04 physical **16384** ok; **init_p** synth fingerprint still fails, physical ok. INIT-P Verilator `matched_unit_tb` still **61** errors — **`gates_opaque_eval=false`**; family **ok** on FASM readback. L-180, L-181.
 
+## 2027-01-01 — Incremental benefit measurement Task C (LUTRAM P8/P64)
+
+**Measured_eda / measured_wall-clock:** Cloud VM openXC7 `68a64b2`, `xc7a200tsbg484`; `run_incremental_benefit_measure.py` ×3 reps. **LUTRAM** P8: template **75.904** s, full B2Q rebuild mean **73.333** s (peak RSS **~2.27** GiB), incremental mean **0.511** s (encode/patch/decode/verify), break-even **2**. P64: template **295.025** s, full rebuild **261.333** s (peak **~2.41** GiB), incremental **2.655** s, break-even **2**. Fixed `incremental_update_timing` split timers (L-183; old **10.754** s P64 included negative control). Receipt `incremental_benefit_measure.json`, `docs/matched_v2/incremental_benefit_measure.md`.
+
 ## 2027-01-01 — Independent verified cross-stream update (lutram pass, INIT-P blocked)
 
 **Measured_eda / simulated:** `run_verified_independent_update.py` on bound WP02 @ **`0a5d430`**, target **B2Q** seed **7**. **LUTRAM** P8/P64: logical oracle from `emit_cell` only; **512** nonzero coefficient FASM writes; patched-parent decode **0/16384** trits vs packed oracle; negative control via corrupt `words[0]` re-encode; Verilator smoke **pass**. **INIT-P** P8: parent-only prjxray LHS map fails (Yosys INIT ≠ FASM); FASM step **deferred**; decode **not** certified. Receipt `verified_independent_update.json`, table `verified_independent_update_table.md`.
