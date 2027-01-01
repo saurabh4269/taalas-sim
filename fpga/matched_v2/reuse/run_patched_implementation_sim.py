@@ -37,6 +37,11 @@ from fpga.matched_v2.reuse.patched_implementation_reconstruct import (  # noqa: 
     parent_template_words,
     _resolve_template_and_calib,
 )
+from fpga.matched_v2.reuse.patched_implementation_receipt import (  # noqa: E402
+    CALIBRATION_ARM_KEYS,
+    audit_overall_pass,
+    calibration_all_arms_pass,
+)
 from fpga.matched_v2.sim import oracle_cosim  # noqa: E402
 
 COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
@@ -535,10 +540,11 @@ def run_width_case(
             label="parent route decode T16 template",
         ),
     }
-    cal_rows = {k: v for k, v in stall_cal.items() if isinstance(v, dict)}
+    cal_rows = {k: stall_cal[k] for k in CALIBRATION_ARM_KEYS if isinstance(stall_cal.get(k), dict)}
     bursts = {k: v["burst_mismatch_count"] for k, v in cal_rows.items()}
-    all_pass_cal = all(v["pass"] for v in cal_rows.values())
+    all_pass_cal, arm_pass = calibration_all_arms_pass(stall_cal)
     stall_cal["all_calibration_pass"] = all_pass_cal
+    stall_cal["calibration_arm_pass"] = arm_pass
     if all_pass_cal:
         stall_cal["diagnosis"] = (
             "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 "
@@ -546,8 +552,10 @@ def run_width_case(
         )
     elif bursts and len(set(bursts.values())) == 1 and next(iter(bursts.values())):
         stall_cal["diagnosis"] = (
-            "L-184 cosim/scoreboard: shared burst_mismatch_count across all three "
-            "storage sources — failure not patching-specific"
+            "L-184/L-199 cosim: identical burst_mismatch_count on B2Q golden arms "
+            "(patched_decode + rtl_emit) — DUT/storage mismatch vs golden, not "
+            "patch-specific; fix per-cell cosim build + INIT-P storage from patched "
+            "decode (not generator cell_meta only)"
         )
     else:
         stall_cal["diagnosis"] = (
@@ -575,13 +583,7 @@ def run_width_case(
         }
     case["fasm2bels_attempt"] = f2b
 
-    pos_ok = all(v.get("pass") for v in case["positive_simulation"].values())
-    neg_ok = all(v.get("negative_control_pass") for v in neg_rows.values())
-    decode_ok = patch.get("decode_ok")
-    stall_ok = case["positive_simulation"].get("stall_backpressure_reset", {}).get(
-        "pass", True
-    )
-    case["overall_pass"] = bool(pos_ok and neg_ok and decode_ok and stall_ok and all_pass_cal)
+    case["overall_pass"], case["overall_pass_audit"] = audit_overall_pass(case)
     case["labels_summary"] = {
         "reconstruction": "measured_eda",
         "positive_simulation": "simulated",
@@ -641,6 +643,10 @@ def main() -> int:
             rows.append(_one(t))
 
     rows.sort(key=lambda r: (r["p"], r["family"]))
+    for row in rows:
+        computed, audit = audit_overall_pass(row)
+        row["overall_pass"] = computed
+        row["overall_pass_audit"] = audit
     t0_run = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     doc = {
         "schema": "matched_v2_patched_implementation_sim_v2_harness_fix",

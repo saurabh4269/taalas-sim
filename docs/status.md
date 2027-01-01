@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (Task A calibration gating: `overall_pass_audit` ANDs all three stall-cal arms; render uses arm pass not stale `all_calibration_pass`; cloud rerun **simulated** lutram/init_p P8/P64 all cal **pass/pass/pass**, exhaustive **mac_mm=0**).**
 **Last updated: 2027-01-01 (Codex rescore **#3** PR **#200**: ERROR/FATAL + pending-at-reset harness failures; DUT storage from **patched FASM decode** (not generator-only `cell_meta`); `trit_mismatch_words` length mismatch fails closed; WP03 `COORDINATOR_ROOT` for cloud bootstrap; cloud **measured_eda** patched-impl rerun **in flight** — ADR-147).**
 **Last updated: 2027-01-01 (PR **#192** integration @ **`main` `1ea08a6d`**; **R1** owns lutram/init_p **functional_sim** receipt — orchestrator merges **R1**/**R2**/**R3** child PRs as CI greens).**
 **Last updated: 2027-01-01 (PR **#192** `verified_independent_update.json`: **8/8** families P8/P64 seed **7** `overall_pass` after Verilator functional_sim rerun for **lutram** + **init_p**; decode **0/16384**).**

@@ -1,12 +1,12 @@
 {
   "eda_full_rerun": {
     "bootstrap_parent": true,
-    "completed_at_utc": "2027-01-01T22:41:07Z",
+    "completed_at_utc": "2027-01-01T22:52:33Z",
     "fast_smoke_vectors": false,
     "label": "measured_eda",
     "status": "completed"
   },
-  "recorded_at_utc": "2027-01-01T22:41:07Z",
+  "recorded_at_utc": "2027-01-01T22:52:33Z",
   "rows": [
     {
       "cosim_binary_sha256": {
@@ -72,7 +72,7 @@
           "negative_control_pass": true,
           "ok": false,
           "storage_source": "neg_flip_coeff_bit",
-          "wall_s": 0.047
+          "wall_s": 0.04
         },
         "neg_swapped_patch_sites": {
           "decode_error": null,
@@ -89,7 +89,7 @@
             "n_transactions": 2048,
             "ok": false,
             "storage_source": "neg_swapped_patch_sites",
-            "wall_s": 0.15
+            "wall_s": 0.136
           },
           "encoded_literals": {
             "a": 4418471632883549296,
@@ -119,10 +119,22 @@
           "negative_control_pass": true,
           "ok": false,
           "storage_source": "neg_unpatched_template",
-          "wall_s": 0.038
+          "wall_s": 0.048
         }
       },
       "overall_pass": true,
+      "overall_pass_audit": {
+        "decode_ok": true,
+        "negative_controls": true,
+        "positive_simulation": true,
+        "stall_backpressure_reset": true,
+        "stall_calibration_all": true,
+        "stall_calibration_arms": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        }
+      },
       "p": 8,
       "positive_simulation": {
         "exhaustive_mac_scoreboard": {
@@ -134,7 +146,7 @@
           "n_vectors": "all legal op transactions",
           "pass": true,
           "pending": 0,
-          "wall_s": 0.11
+          "wall_s": 0.159
         },
         "stall_backpressure_reset": {
           "burst_mismatch_count": 0,
@@ -144,7 +156,7 @@
           "pass": true,
           "sample_txns": 256,
           "violations": [],
-          "wall_s": 0.029
+          "wall_s": 0.034
         }
       },
       "reconstruction": {
@@ -193,6 +205,11 @@
       "seed": 7,
       "stall_calibration": {
         "all_calibration_pass": true,
+        "calibration_arm_pass": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        },
         "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
         "patched_decode_b2q_golden": {
           "burst_mismatch_count": 0,
@@ -203,7 +220,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "patched post-route decode",
           "violations": [],
-          "wall_s": 0.032
+          "wall_s": 0.031
         },
         "rtl_emit_b2q_no_patch": {
           "burst_mismatch_count": 0,
@@ -225,7 +242,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "parent route decode T16 template",
           "violations": [],
-          "wall_s": 0.028
+          "wall_s": 0.034
         }
       },
       "target_image": "B2Q"
@@ -294,7 +311,7 @@
           "negative_control_pass": true,
           "ok": false,
           "storage_source": "neg_flip_coeff_bit",
-          "wall_s": 0.044
+          "wall_s": 0.041
         },
         "neg_swapped_patch_sites": {
           "cells": [
@@ -321,7 +338,7 @@
             "n_transactions": 2048,
             "ok": false,
             "storage_source": "neg_swapped_patch_sites",
-            "wall_s": 42.585
+            "wall_s": 43.275
           },
           "eda_negative_detected": true,
           "encoded_literals": {
@@ -351,6 +368,18 @@
         }
       },
       "overall_pass": true,
+      "overall_pass_audit": {
+        "decode_ok": true,
+        "negative_controls": true,
+        "positive_simulation": true,
+        "stall_backpressure_reset": true,
+        "stall_calibration_all": true,
+        "stall_calibration_arms": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        }
+      },
       "p": 8,
       "positive_simulation": {
         "exhaustive_mac_scoreboard": {
@@ -362,7 +391,7 @@
           "n_vectors": "all legal op transactions",
           "pass": true,
           "pending": 0,
-          "wall_s": 0.124
+          "wall_s": 0.144
         },
         "stall_backpressure_reset": {
           "burst_mismatch_count": 0,
@@ -372,7 +401,7 @@
           "pass": true,
           "sample_txns": 256,
           "violations": [],
-          "wall_s": 0.031
+          "wall_s": 0.035
         }
       },
       "reconstruction": {
@@ -403,6 +432,11 @@
       "seed": 7,
       "stall_calibration": {
         "all_calibration_pass": true,
+        "calibration_arm_pass": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        },
         "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
         "patched_decode_b2q_golden": {
           "burst_mismatch_count": 0,
@@ -413,7 +447,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "patched post-route decode",
           "violations": [],
-          "wall_s": 0.047
+          "wall_s": 0.035
         },
         "rtl_emit_b2q_no_patch": {
           "burst_mismatch_count": 0,
@@ -424,7 +458,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "emit_cell B2Q weight_words.hex",
           "violations": [],
-          "wall_s": 0.037
+          "wall_s": 0.036
         },
         "unpatched_parent_t16": {
           "burst_mismatch_count": 0,
@@ -435,7 +469,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "parent route decode T16 template",
           "violations": [],
-          "wall_s": 0.041
+          "wall_s": 0.035
         }
       },
       "target_image": "B2Q"
@@ -504,7 +538,7 @@
           "negative_control_pass": true,
           "ok": false,
           "storage_source": "neg_flip_coeff_bit",
-          "wall_s": 0.041
+          "wall_s": 0.048
         },
         "neg_swapped_patch_sites": {
           "decode_error": null,
@@ -521,7 +555,7 @@
             "n_transactions": 256,
             "ok": false,
             "storage_source": "neg_swapped_patch_sites",
-            "wall_s": 0.037
+            "wall_s": 0.04
           },
           "encoded_literals": {
             "a": 228352110005365313,
@@ -551,10 +585,22 @@
           "negative_control_pass": true,
           "ok": false,
           "storage_source": "neg_unpatched_template",
-          "wall_s": 0.041
+          "wall_s": 0.036
         }
       },
       "overall_pass": true,
+      "overall_pass_audit": {
+        "decode_ok": true,
+        "negative_controls": true,
+        "positive_simulation": true,
+        "stall_backpressure_reset": true,
+        "stall_calibration_all": true,
+        "stall_calibration_arms": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        }
+      },
       "p": 64,
       "positive_simulation": {
         "exhaustive_mac_scoreboard": {
@@ -566,7 +612,7 @@
           "n_vectors": "all legal op transactions",
           "pass": true,
           "pending": 0,
-          "wall_s": 0.041
+          "wall_s": 0.036
         },
         "stall_backpressure_reset": {
           "burst_mismatch_count": 0,
@@ -576,7 +622,7 @@
           "pass": true,
           "sample_txns": 256,
           "violations": [],
-          "wall_s": 0.044
+          "wall_s": 0.038
         }
       },
       "reconstruction": {
@@ -625,6 +671,11 @@
       "seed": 7,
       "stall_calibration": {
         "all_calibration_pass": true,
+        "calibration_arm_pass": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        },
         "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
         "patched_decode_b2q_golden": {
           "burst_mismatch_count": 0,
@@ -635,7 +686,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "patched post-route decode",
           "violations": [],
-          "wall_s": 0.045
+          "wall_s": 0.047
         },
         "rtl_emit_b2q_no_patch": {
           "burst_mismatch_count": 0,
@@ -646,7 +697,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "emit_cell B2Q weight_words.hex",
           "violations": [],
-          "wall_s": 0.046
+          "wall_s": 0.039
         },
         "unpatched_parent_t16": {
           "burst_mismatch_count": 0,
@@ -657,7 +708,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "parent route decode T16 template",
           "violations": [],
-          "wall_s": 0.045
+          "wall_s": 0.038
         }
       },
       "target_image": "B2Q"
@@ -726,7 +777,7 @@
           "negative_control_pass": true,
           "ok": false,
           "storage_source": "neg_flip_coeff_bit",
-          "wall_s": 0.036
+          "wall_s": 0.037
         },
         "neg_swapped_patch_sites": {
           "cells": [
@@ -753,7 +804,7 @@
             "n_transactions": 256,
             "ok": false,
             "storage_source": "neg_swapped_patch_sites",
-            "wall_s": 3.024
+            "wall_s": 3.09
           },
           "eda_negative_detected": true,
           "encoded_literals": {
@@ -783,6 +834,18 @@
         }
       },
       "overall_pass": true,
+      "overall_pass_audit": {
+        "decode_ok": true,
+        "negative_controls": true,
+        "positive_simulation": true,
+        "stall_backpressure_reset": true,
+        "stall_calibration_all": true,
+        "stall_calibration_arms": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        }
+      },
       "p": 64,
       "positive_simulation": {
         "exhaustive_mac_scoreboard": {
@@ -794,7 +857,7 @@
           "n_vectors": "all legal op transactions",
           "pass": true,
           "pending": 0,
-          "wall_s": 0.033
+          "wall_s": 0.035
         },
         "stall_backpressure_reset": {
           "burst_mismatch_count": 0,
@@ -835,6 +898,11 @@
       "seed": 7,
       "stall_calibration": {
         "all_calibration_pass": true,
+        "calibration_arm_pass": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        },
         "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
         "patched_decode_b2q_golden": {
           "burst_mismatch_count": 0,
@@ -845,7 +913,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "patched post-route decode",
           "violations": [],
-          "wall_s": 0.041
+          "wall_s": 0.056
         },
         "rtl_emit_b2q_no_patch": {
           "burst_mismatch_count": 0,
@@ -856,7 +924,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "emit_cell B2Q weight_words.hex",
           "violations": [],
-          "wall_s": 0.052
+          "wall_s": 0.049
         },
         "unpatched_parent_t16": {
           "burst_mismatch_count": 0,
@@ -867,7 +935,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "parent route decode T16 template",
           "violations": [],
-          "wall_s": 0.053
+          "wall_s": 0.037
         }
       },
       "target_image": "B2Q"

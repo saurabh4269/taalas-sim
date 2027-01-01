@@ -7,6 +7,11 @@ import argparse
 import json
 from pathlib import Path
 
+from fpga.matched_v2.reuse.patched_implementation_receipt import (
+    CALIBRATION_ARM_KEYS,
+    calibration_all_arms_pass,
+)
+
 
 def _yn(ok: bool | None) -> str:
     if ok is None:
@@ -16,18 +21,14 @@ def _yn(ok: bool | None) -> str:
 
 def _stall_cal(row: dict) -> str:
     cal = row.get("stall_calibration") or {}
-    arms = []
-    for key in (
-        "patched_decode_b2q_golden",
-        "rtl_emit_b2q_no_patch",
-        "unpatched_parent_t16",
-    ):
+    arms: list[str] = []
+    for key in CALIBRATION_ARM_KEYS:
         sub = cal.get(key)
         if isinstance(sub, dict):
             arms.append("pass" if sub.get("pass") else "fail")
         else:
-            arms.append("?")
-    all_ok = cal.get("all_calibration_pass")
+            arms.append("missing")
+    all_ok, _ = calibration_all_arms_pass(cal)
     label = "pass" if all_ok else "**fail**"
     return f"{label} ({'/'.join(arms)})"
 
@@ -36,9 +37,10 @@ def _exhaustive(row: dict) -> str:
     pos = row.get("positive_simulation") or {}
     ex = pos.get("exhaustive_mac_scoreboard")
     if ex:
-        lanes = ex.get("mac_lanes_checked", "?")
+        lanes = ex.get("mac_lanes_checked", row.get("p"))
+        mac_mm = ex.get("mac_mismatches", 0)
         resets = ex.get("mid_stream_reset_events", 0)
-        return f"{_yn(ex.get('pass'))} simulated P={lanes} resets={resets}"
+        return f"{_yn(ex.get('pass'))} simulated P={lanes} mac_mm={mac_mm} resets={resets}"
     sm = pos.get("smoke_32_vectors")
     if sm:
         return f"{_yn(sm.get('pass'))} smoke"
