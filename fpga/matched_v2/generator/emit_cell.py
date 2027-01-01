@@ -55,14 +55,16 @@ def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | N
     path.write_text("@0\n" + "\n".join(lines) + "\n")
 
 
-def emit_word_hex_svh(out_dir: Path, hex_name: str) -> None:
+def emit_word_hex_svh(out_dir: Path, hex_path: Path, repo_root: Path) -> None:
+    """Repo-relative readmemh path (Yosys cwd = run checkout root)."""
     svh = out_dir / "word_hex.svh"
-    svh.write_text(f"`define MATCHED_V2_WORD_HEX \"{hex_name}\"\n")
+    rel_hex = hex_path.resolve().relative_to(repo_root.resolve()).as_posix()
+    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{rel_hex}"\n')
 
 
-def patch_logic_hex_paths(text: str, out_dir: Path, p: int) -> str:
-    """Point readmemh paths at the private output directory."""
-    priv = out_dir.as_posix()
+def patch_logic_hex_paths(text: str, out_dir: Path, p: int, repo_root: Path) -> str:
+    """Point readmemh paths at the private output directory (repo-relative)."""
+    priv = out_dir.resolve().relative_to(repo_root.resolve()).as_posix()
     text = text.replace(f"fpga/gen/p_storage/weight_words_P{p}.hex", f"{priv}/weight_words_P{p}.hex")
     for bi in range(8):
         old = f"fpga/gen/p_storage/weight_words_P{p}_logic_bank{bi}.hex"
@@ -99,6 +101,7 @@ def emit_one_cell(
     source_commit: str,
     scheduled_codes_file: Path | None = None,
     intervention_variant: str | None = None,
+    repo_root: Path | None = None,
 ) -> dict:
     if family not in ALL_FAMILIES:
         raise SystemExit(f"unknown family {family!r}")
@@ -118,7 +121,10 @@ def emit_one_cell(
     if layout.n_trits != MATCHED_N_TRITS:
         raise SystemExit(f"expected N={MATCHED_N_TRITS}, got {layout.n_trits}")
 
+    repo_root = (repo_root or ROOT).resolve()
     out_dir = out_dir.resolve()
+    if not out_dir.is_relative_to(repo_root):
+        raise SystemExit(f"out_dir must be inside repo_root {repo_root}, got {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     op_stream = list(layout.op_stream)
@@ -126,7 +132,7 @@ def emit_one_cell(
     hex_path = out_dir / f"weight_words_P{p}.hex"
     write_hex_words(words, p, hex_path, store_bits=store_word_bits(p=p, family=family))
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
-    emit_word_hex_svh(out_dir, "weight_words.hex")
+    emit_word_hex_svh(out_dir, hex_path, repo_root)
 
     meta = {
         "package": "WP02",
@@ -141,7 +147,7 @@ def emit_one_cell(
         "op_stream_digest": digest_scheduled_op_stream_canonical(op_stream),
         "word_digest": digest_words_canonical(words, p),
         "source_commit": source_commit,
-        "private_out_dir": str(out_dir),
+        "private_out_dir": out_dir.relative_to(repo_root).as_posix(),
     }
     if scheduled_codes_file is not None:
         meta["scheduled_codes_file"] = str(scheduled_codes_file.resolve())
@@ -154,7 +160,7 @@ def emit_one_cell(
     gen_init_p = emit_init_p_read_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
     gen_init_s = emit_init_s_read_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
     gen_logic = emit_logic_inferred_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
-    gen_logic = patch_logic_hex_paths(gen_logic, out_dir, p)
+    gen_logic = patch_logic_hex_paths(gen_logic, out_dir, p, repo_root)
 
     (out_dir / f"weight_init_p_P{p}.sv").write_text(gen_init_p)
     (out_dir / f"weight_init_s_P{p}.sv").write_text(gen_init_s)
@@ -185,6 +191,7 @@ def emit_one_cell(
         layout=layout,
         verilator_defs=verilator_defines(family),
         synth_defs=synth_defines(family),
+        repo_root=repo_root,
     )
     manifest["generated"].append(str(out_dir / f"top_{family}_P{p}_dynready.sv"))
     manifest_path = out_dir / "synthesis_manifest.json"
@@ -196,7 +203,7 @@ def emit_one_cell(
 
     meta["init_p_leaves"] = expected_init_p_leaves(p, layout.depth_words)
     meta["init_s_leaves"] = expected_init_s_leaves(p, layout.depth_words)
-    meta["manifest"] = str(manifest_path)
+    meta["manifest"] = manifest_path.relative_to(repo_root).as_posix()
     meta["primitive_audit"] = {
         "bram": "RAMB18E1/RAMB36E1 via (* ram_style = block *) aligned packed ROM",
         "lutram": "distributed RAM via (* ram_style = distributed *) — registered read only (matched_v2)",

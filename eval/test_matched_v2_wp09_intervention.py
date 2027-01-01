@@ -14,9 +14,16 @@ if str(ROOT) not in sys.path:
 
 INTERVENTION_MANIFEST = ROOT / "results/matched_v2/intervention_definition/intervention_manifest.json"
 CODES = ROOT / "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes"
+GEN_TMP_PARENT = ROOT / ".matched_v2_gen" / "_wp09_test_tmp"
 
 
 class Wp09InterventionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        GEN_TMP_PARENT.mkdir(parents=True, exist_ok=True)
+
+    def _tmp(self) -> tempfile.TemporaryDirectory[str]:
+        return tempfile.TemporaryDirectory(dir=GEN_TMP_PARENT)
     def test_rearranged_codes_change_loaded_init_s_rom(self) -> None:
         from eval.matched_v2.intervention.manifest_io import load_manifest, load_variant_scheduled_stream
         from eval.matched_v2.intervention.wp09_emit import emit_init_s_p8_from_scheduled_stream
@@ -26,7 +33,7 @@ class Wp09InterventionTests(unittest.TestCase):
         manifest = load_manifest(INTERVENTION_MANIFEST)
         stream = load_variant_scheduled_stream(ROOT, manifest, "rearranged_synthetic")
 
-        with tempfile.TemporaryDirectory() as td:
+        with self._tmp() as td:
             base = Path(td)
             c_out = base / "control"
             t_out = base / "treatment"
@@ -43,7 +50,7 @@ class Wp09InterventionTests(unittest.TestCase):
         from fpga.matched_v2.runner.post_synth_gates import run_gates
         from fpga.matched_v2.generator.emit_cell import emit_one_cell
 
-        with tempfile.TemporaryDirectory() as td:
+        with self._tmp() as td:
             gen = Path(td) / "gen"
             gen.mkdir()
             meta = emit_one_cell(
@@ -71,7 +78,7 @@ class Wp09InterventionTests(unittest.TestCase):
         manifest = load_manifest(INTERVENTION_MANIFEST)
         stream = load_variant_scheduled_stream(ROOT, manifest, "rearranged_synthetic")
 
-        with tempfile.TemporaryDirectory() as td:
+        with self._tmp() as td:
             gen = Path(td) / "gen"
             attempt = Path(td) / "attempt"
             attempt.mkdir()

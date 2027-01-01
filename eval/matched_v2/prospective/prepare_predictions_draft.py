@@ -64,14 +64,42 @@ def build_draft_document(
     body: dict[str, Any] = {
         "schema": "taalas-matched-v2-prospective-predictions-v1",
         "phase": "predictions",
-        "status": "pending_source_observations",
+        "status": "held_pending_bound_rerun",
         "cohort": CORRECTED_COHORT,
         "draft_created_at_utc": now,
+        "seal_held": True,
+        "seal_hold_reason": (
+            "Codex evidence audit (PR #177, docs/matched_v2/audits/"
+            "codex_audit_receipts_20270101.md): pre-WP03 receipts cannot prove "
+            "which RTL was synthesized; predictions freeze blocked until "
+            "30/30 T16 cells rerun under WP03 bound runner (resolved_sources)."
+        ),
+        "provisional_receipts_note": (
+            "Any core p_storage receipts committed before bound reruns are "
+            "provisional source observations only and must not finalize predictions."
+        ),
+        "bound_runner_requirements": {
+            "resolved_sources_required": True,
+            "matched_weight_unit_sv_sha256": wp02["artifact_sha256"][
+                "fpga/matched_v2/rtl/matched_weight_unit.sv"
+            ],
+            "emit_ooc_py_sha256": wp02["artifact_sha256"][
+                "fpga/matched_v2/generator/emit_ooc.py"
+            ],
+            "paths_within_run_checkout": True,
+            "tag_resize_forbidden": True,
+            "family_primitive_check_required": True,
+        },
+        "outcomes_scope": (
+            "Packed routed resource transfer (LUTX/FFX/BRAM) on WP02-pinned "
+            "matched_v2 OOC builds only; not functional MAC equivalence, not "
+            "EXT2 FASM patch verification, and not Track C blind-pool integrity claims."
+        ),
         "finalize_step": (
-            "Run: make geometry-reuse-corrected-predictions "
-            "(build_predictions_seal.py --finalize-draft) after "
-            "30/30 WP02-pinned T16 core receipts exist; commits "
-            "geometry_reuse_corrected_v1_predictions.json + .sha256 only."
+            "HOLD: after 30/30 WP03-bound T16 core receipts pass "
+            "validate_core_receipts.py (resolved_sources), run "
+            "make geometry-reuse-corrected-predictions "
+            "(build_predictions_seal.py --finalize-draft)."
         ),
         "protocol_sha256": protocol["protocol_sha256"],
         "protocol_path": str(PROTOCOL_PATH.relative_to(root)),
