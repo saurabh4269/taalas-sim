@@ -1,0 +1,56 @@
+{
+  "schema": "matched_v2_bitstream_frame_audit_summary_v1",
+  "label": "measured_eda",
+  "device": "xc7a200tsbg484-1",
+  "chipdb_sha256_prefix": "3de06982745b44f6",
+  "rows": [
+    {
+      "family": "bram",
+      "target": "B2Q",
+      "p": 8,
+      "seed": 7,
+      "differing_frame_lines": 128,
+      "frame_line_count_parent": 20230,
+      "all_deltas_init_or_bram_coeff_only": true,
+      "fasm_delta": {
+        "changed_fasm_keys": 136,
+        "init_or_bram_coeff_keys": 136,
+        "non_coeff_routing_key_sample": [],
+        "non_coeff_routing_keys": 0,
+        "noninit_placement_kv_equal": true
+      }
+    },
+    {
+      "family": "lutram",
+      "target": "B2Q",
+      "p": 8,
+      "seed": 7,
+      "differing_frame_lines": 36,
+      "frame_line_count_parent": 20230,
+      "all_deltas_init_or_bram_coeff_only": true,
+      "fasm_delta": {
+        "changed_fasm_keys": 512,
+        "init_or_bram_coeff_keys": 512,
+        "non_coeff_routing_key_sample": [],
+        "non_coeff_routing_keys": 0,
+        "noninit_placement_kv_equal": true
+      }
+    },
+    {
+      "family": "init_p",
+      "target": "B2Q",
+      "p": 8,
+      "seed": 7,
+      "differing_frame_lines": 68,
+      "frame_line_count_parent": 20230,
+      "all_deltas_init_or_bram_coeff_only": true,
+      "fasm_delta": {
+        "changed_fasm_keys": 512,
+        "init_or_bram_coeff_keys": 512,
+        "non_coeff_routing_key_sample": [],
+        "non_coeff_routing_keys": 0,
+        "noninit_placement_kv_equal": true
+      }
+    }
+  ]
+}

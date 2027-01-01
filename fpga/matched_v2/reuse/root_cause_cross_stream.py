@@ -237,11 +237,16 @@ def evaluate_family(
             seed=seed,
         )
     donor_root = RESULTS / "eda_stream_targets" / family
+    donor_slug = (
+        "rearranged_synthetic"
+        if target_image == REARRANGED_SYNTHETIC_IMAGE_ID
+        else target_image.lower()
+    )
     donor_run = attempt_dir_for(
         donor_root,
         target_image,
         family,
-        f"ext2_target_{target_image.lower()}_s{seed}",
+        f"ext2_target_{donor_slug}_s{seed}",
         p=p,
         seed=seed,
     )
@@ -261,7 +266,7 @@ def evaluate_family(
             image_id=target_image,
             family=family,
             out_root=donor_root,
-            attempt_id=f"ext2_target_{target_image.lower()}_s{seed}",
+            attempt_id=f"ext2_target_{donor_slug}_s{seed}",
             candidate_label=f"EXT2 root-cause target {target_image} {family}",
             p=p,
             seed=seed,
@@ -300,12 +305,43 @@ def evaluate_family(
         label_b=target_image,
         family=family,
     )
+    slug = (
+        "rearranged_synthetic"
+        if target_image == REARRANGED_SYNTHETIC_IMAGE_ID
+        else target_image.lower()
+    )
+    if family == "logic":
+        from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal
+
+        patched = parent_run.parent / f"_root_cause_patced_{slug}.fasm"
+        patch_parent_fasm_from_donor_coefficients(
+            parent_run / "routed.fasm",
+            donor_run / "routed.fasm",
+            patched,
+        )
+        noninit_ok = noninit_placement_kv_equal(parent_run / "routed.fasm", patched)
+        pf = out["placement_fasm"]
+        out["readback"] = {
+            "note": "logic family has no storage coefficient readback closure",
+            "fasm_target_readback_ok": None,
+        }
+        out["physical_fasm_reuse"] = {
+            "label": "measured_eda",
+            "noninit_fasm_symdiff_parent_vs_patched": 0 if noninit_ok else 1,
+            "trit_mismatch_16384_fasm_decode": None,
+            "ok": False,
+            "reason": "logic_cross_stream_not_storage_reuse_contract",
+        }
+        out["in_place_reuse_ok"] = False
+        out["status"] = "logic_expected_differ"
+        return out
+
     out["readback"] = _fasm_and_trit_readback(parent_run, donor_run, family=family, p=p)
 
     meta = json.loads((donor_run / "cell_meta.json").read_text())
     depth = int(meta["depth_words"])
     target_words = load_words_hex(donor_run / "gen" / "weight_words.hex")[:depth]
-    patched = parent_run.parent / f"_root_cause_patced_{target_image.lower()}.fasm"
+    patched = parent_run.parent / f"_root_cause_patced_{slug}.fasm"
     patch_parent_fasm_from_donor_coefficients(
         parent_run / "routed.fasm",
         donor_run / "routed.fasm",
