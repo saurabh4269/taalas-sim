@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (B2Q **30/30** gated + **30/30** device gate on **xc7a200tsbg484**; sealed scorer **`scored_cohort_complete`** — **H1** **23/23** exact, **H2** **6/6** content-sensitive; merge **#190** last five cells; amendment **`093000Z`** scorer pin; `results/matched_v2/prospective/score/geometry_reuse_corrected_v1_score.json`; P8 BRAM s7 exploratory excluded; no area/fmax).**
 **Last updated: 2027-01-01 (B2Q geometry-reuse shard **2** cloud agent: **5/5** shard-owned cells published with ADR-130 receipt + audit + `nextpnr.log` stamp; PR **`cursor/b2q-sweep-shard2`** into integration branch; coordinator parallel race on same five; no area/fmax).**
 **Last updated: 2027-01-01 (B2Q device gate **ADR-130** / amendment **`084500Z`**: chipdb sha + `nextpnr.log` device hard-fail on import/scorer/publish; **200T** gated **14/30** `gate_ok`, **6/14** full device attestation; S0 shard-0 sweep running; no area/fmax).**
 **Last updated: 2027-01-01 (disclosure amendment **`073000Z`** documents parallel **xc7a100t** B2Q **30** receipts **PR #184** before **200T** scoring; **H1** LUTX relevance noted; **200T** sweep sole scored test).**

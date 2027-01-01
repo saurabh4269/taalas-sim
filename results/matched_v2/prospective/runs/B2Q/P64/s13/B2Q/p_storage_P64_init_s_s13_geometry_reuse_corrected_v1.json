@@ -782,6 +782,7 @@
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
     "nextpnr_log_sha256": "9b2ad4036d654f14912175dbec4588e22292ce5a824c1e900c7220734c2d8514",
-    "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_init_s_P64__seed13/geometry_reuse_corrected_v1_P64_init_s_s13"
+    "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_init_s_P64__seed13/geometry_reuse_corrected_v1_P64_init_s_s13",
+    "nextpnr_log_commit": "results/matched_v2/prospective/runs/B2Q/P64/s13/B2Q/p_storage_P64_init_s_s13_geometry_reuse_corrected_v1.nextpnr.log"
   }
 }

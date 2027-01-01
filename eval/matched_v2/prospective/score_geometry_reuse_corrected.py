@@ -27,6 +27,7 @@ from eval.matched_v2.prospective.geometry_reuse_protocol import (
 from eval.matched_v2.prospective.b2q_loaded_memory_audit import (
     audit_record_matches_receipt,
     collect_published_audit_report,
+    is_canonical_b2q_receipt,
     load_audit_sidecar,
 )
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
@@ -126,6 +127,8 @@ def iter_target_receipts(runs_root: Path, image_id: str = HOLDOUT_IMAGE_ID) -> l
     if not runs_root.is_dir():
         return paths
     for path in sorted(runs_root.rglob("p_storage_*.json")):
+        if not is_canonical_b2q_receipt(path):
+            continue
         if _path_excluded(path):
             continue
         if f"/{image_id}/" not in str(path).replace("\\", "/"):
