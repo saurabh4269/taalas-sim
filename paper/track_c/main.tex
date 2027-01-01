@@ -31,9 +31,14 @@ BitNet-style frozen ternary coefficients remove off-chip weight traffic but forc
 \emph{physical} choice on FPGAs: block RAM, distributed RAM, dual-output LUT
 initialization (\texttt{LUT6\_2}), single-LUT initialization, inferred ROM logic, or
 combinatorial pseudo-random reads.
-We present a preregistered, matched openXC7/nextpnr out-of-context cohort on
-\texttt{xc7a200t-sbg484-1} that holds the streaming MAC contract fixed while varying
-only the weight realization.
+We present a preregistered openXC7/nextpnr out-of-context cohort on
+\texttt{xc7a200t-sbg484-1} on \textbf{historical linear-layout microbenchmarks}: the same
+checkpoint logical trit digest under row-major packed coefficients (\texttt{fpga/p\_storage/layout.py}),
+with integrated \texttt{weight\_unit\_p}+\texttt{ternary\_mac\_p} OOC tops.
+\textbf{We do not claim} matched MAC operand schedules or cross-family functional equivalence
+(exact-path exhaustive checks on the audited RTL revision: \textbf{0/15} passes at P8 across
+five families; \texttt{docs/matched\_v2/audits/codex\_audit\_receipts\_20270101.md} \S P0.1).
+Resource and timing comparisons below are \emph{observations of these particular builds}.
 Routed receipts (schema \texttt{taalas-experiment-v2}) separate Yosys inventories from
 \texttt{routed\_physical\_bels} and critical-path mechanism labels
 (\emph{measured\_eda}, nextpnr-timed---not board-measured).
@@ -54,8 +59,6 @@ Leave-one-image-size CV with per-fold selection reports T2-cal $\rightarrow$ T16
 $f_{\max}$ MAE \textbf{39.42}\,MHz ($\mathrm{SLICE\_LUTX}$ \textbf{1315.9}) and T16-cal
 $\rightarrow$ T2-cal $f_{\max}$ MAE \textbf{24.42}\,MHz---our stated limitation on blind
 size extrapolation.
-A prior \textbf{45}-row trim achieved lower T2 LUT blind MAE (\textbf{86.6}) but was not
-size-robust under LOO and is not the shipped checkpoint.
 Across \textbf{12} blind workload groups (\textbf{9} fit-disjoint under production calibration plus
 \textbf{3} retrospective T16 widths $P{\in}\{8,32,64\}$ that overlap fit; T2 $P{\in}\{4,16\}$,
 T16 $P{\in}\{4,16\}$, T32 $P{\in}\{4,8,16,32,64\}$) and nine BRAM-preconsume / $f_{\max}$
@@ -80,11 +83,12 @@ at git \texttt{ce734aa} on T2+T16 calibration only (zero T32 rows in the fit poo
 in CI). The frozen JSON (\texttt{bundle\_sha256} \texttt{ad7e0db31957ea02…}) was committed after
 measured receipts appeared on \texttt{main}, so blindness rests on reproducible replay, not on a
 timestamped preregistration; an earlier uncommitted \texttt{9ad4d4f…} hash is withdrawn.
-Scored against \textbf{90/90} nextpnr-timed receipts (\texttt{measured\_eda}): pooled LUT MAE
-\textbf{1305} and $f_{\max}$ MAE \textbf{28.8}\,MHz on \textbf{59} routed \texttt{timing\_met}
-rows (\textbf{projected} vs.\ observed), with \textbf{15} \texttt{logic\_inferred}
-\texttt{datapath\_pruned} and \textbf{1} \texttt{timing\_miss} excluded (large errors---size
-extrapolation from T2/T16).
+The sealed T32 cohort comprises \textbf{90} implementation attempts across seeds
+$\{7,13,29\}$; \textbf{75} routed, \textbf{74} report \texttt{timing\_met=true},
+\textbf{15} \texttt{logic\_inferred} stop at \texttt{datapath\_pruned}, \textbf{15}
+\texttt{free} are diagnostic-only, and \textbf{59} rows enter blind MAE
+(\texttt{measured\_eda} observations vs.\ \emph{projected} ce734aa freeze): pooled LUT MAE
+\textbf{1305} and $f_{\max}$ MAE \textbf{28.8}\,MHz (size extrapolation from T2/T16).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -98,19 +102,19 @@ DRAM-resident parameters.
 BitNet~b1.58 and mask-ROM accelerators instead freeze a ternary alphabet
 $\{-1,0,+1\}$ at compile time~\cite{bitnet}.
 Our companion mask-ROM flow (Ankhdjet, pinned in this repository) targets ASIC
-geometry~\cite{ankhdjet}; \textbf{this paper} asks the FPGA question that bit-exact ROM
-macros do not answer: \emph{given identical logical coefficients and MAC semantics,
-which slice-local storage family minimizes routed resource and timing risk on a
-commercial Artix-7?}
+geometry~\cite{ankhdjet}; \textbf{this paper} asks which slice-local storage family minimizes routed resource and
+timing risk on a commercial Artix-7 for \emph{fixed-checkpoint historical linear-layout}
+OOC macros (\texttt{measured\_eda}), without claiming OP-schedule or board-level functional
+parity across families.
 
 \textbf{Contributions.}
 \begin{enumerate}
-\item \textbf{Matched immutable storage benchmark (Track~C).}
+\item \textbf{Historical linear-layout storage microbenchmarks (Track~C).}
 Six production families---INIT-P, INIT-S, LOGIC, LUTRAM (\texttt{dist}), BRAM, plus
-diagnostic FREE---share one \texttt{weight\_unit\_p} streaming contract, one
-100\,MHz OOC clock cohort, and preregistered width grid
-$P\in\{4,8,16,32,64\}$ on \texttt{xc7a200t-sbg484-1} via openXC7 and nextpnr-xilinx
-(measured\_eda when receipts commit).
+diagnostic FREE---share one \texttt{weight\_unit\_p} streaming contract and one
+100\,MHz OOC clock cohort on \texttt{xc7a200t-sbg484-1} (openXC7, nextpnr-xilinx,
+\texttt{measured\_eda} when receipts commit). Coefficients use historical row-major packing;
+cross-family rankings are not matched functional experiments.
 \item \textbf{Structural-feature ridge predictor.}
 \texttt{eval/storage\_model.py} supplies geometry features; grouped ridge regressions map
 structural descriptors to normalised routed coordinates $(\mathrm{SLICE\_LUTX},
@@ -225,7 +229,9 @@ Table~\ref{tab:blind-compare}).
 
 \subsection{Blind evaluation}
 Holdout partitions (\texttt{holdout\_width} on T2; full \texttt{holdout\_size} grid on T16)
-enter \textbf{only} the blind scorer---never the ridge fit (ADR-085).
+enter \textbf{only} the blind scorer for the honest T2-only and LOO folds---not the
+\textbf{64}-row production multi-image fit, which includes \textbf{15} T16 calibration-width
+rows at $P\in\{8,32,64\}$ (ADR-085, ADR-115).
 Predictions are denormalised to physical units before MAE reporting (measured\_eda
 receipts, projected MAE aggregates).
 
@@ -239,12 +245,7 @@ Train T2-cal $\rightarrow$ test T16-holdout yields projected $f_{\max}$ MAE
 \textbf{39.42}\,MHz ($\mathrm{SLICE\_LUTX}$ \textbf{1315.9}); train T16-cal $\rightarrow$
 test T2-cal yields projected $f_{\max}$ MAE \textbf{24.42}\,MHz ($\mathrm{SLICE\_LUTX}$
 \textbf{893.9}; measured\_eda observations, ADR-099).
-An earlier seed-7-only \textbf{29}-row snapshot (ADR-098) reported harsher LOO errors
-(\textbf{51.99}\,MHz / \textbf{3150} LUT); multi-seed calibration and per-fold feature
-selection improved honest extrapolation at the cost of higher T2 width blind LUT MAE.
 We do not claim T2-only in-sample blind scores transfer to T16 without multi-image calibration.
-A \textbf{45}-row feature-selection trim briefly lowered T2 LUT blind MAE to \textbf{86.6}
-but failed size-robust LOO checks and is documented only as an ablation.
 
 \section{Automatic storage mapper}
 % evidence-label: measured
@@ -286,15 +287,18 @@ holdout under modeled congestion and timing floors (\S\ref{sec:tournament}).
 % evidence-label: measured
 All Track-C arms use Yosys~0.72 (measured\_eda tool versions in receipts) via
 \texttt{write\_synth\_ys.py}, nextpnr-xilinx with
-\texttt{xc7a200tsbg484.bin}, and \texttt{create\_clock} at $10$\,ns on \texttt{u\_unit.clk}
-(100\,MHz OOC cohort, measured\_eda receipts).
+\texttt{xc7a200tsbg484.bin}, and \texttt{create\_clock} at $10$\,ns on top-level
+\texttt{clk} (\texttt{fpga/constraints/p\_storage\_ooc.xdc}; 100\,MHz OOC cohort,
+measured\_eda receipts).
 Datapath gates (\texttt{verify\_ooc\_datapath.py}) and INIT digest gates run before
 route (simulated regressions plus measured\_eda receipts).
 
 \subsection{OOC macro scope (storage + MAC)}
 % evidence-label: measured
 \label{sec:setup-ooc-macro}
-Every \texttt{*\_clean\_v1} OOC cohort---PILOT7, T2, T16, and (when sealed) T32---uses
+Every historical \texttt{*\_clean\_v1} OOC cohort---PILOT7, T2, T16, and (when sealed) T32---uses
+linear-layout coefficient packing unless a footnote states otherwise
+(\textbf{historical linear-layout microbenchmarks}); each uses
 the same Yosys/nextpnr top \texttt{p\_storage\_\{family\}\_P\{p\}}: streaming
 \texttt{weight\_unit\_p} (selected storage style, II{=}1 ROM/MAC interface) plus
 \texttt{ternary\_mac\_p}, with activation beats on \texttt{req}/\texttt{rsp} and MAC
@@ -308,13 +312,6 @@ register to \texttt{u\_unit.u\_mac} (measured\_eda
 \texttt{critical\_path\_breakdown} in receipts).
 What remains absent is only surrounding chip logic (softmax, collectives, UART shell);
 that gap is separate from treating the OOC point as ``weights without MAC.''
-
-\subsection{Reproducibility}
-% evidence-label: measured
-Re-running measured place-and-route on a frozen post-synthesis netlist with the same
-device, package constraint, and nextpnr \emph{implementation seed}
-reproduced identical routed $f_{\max}$ and LUT inventories on repeated trials
-(measured\_eda reproducibility check on committed receipts).
 
 \subsection{Images and partitions}
 % evidence-label: measured_eda
@@ -339,7 +336,8 @@ five widths are the replayable freeze in
 (\texttt{bundle\_sha256} \texttt{ad7e0db31957ea020bca7852e792277768bf30cb0d3ab7a8c1dbb63cef18df00},
 fit anchor \texttt{ce734aa}, \textbf{ADR-101}). Fit uses T2+T16 calibration receipts only (no T32
 rows); the JSON landed on git after sealed measured receipts (\texttt{d26ba41})---blind scoring
-reloads the freeze without refit (\texttt{measured\_eda} \textbf{90/90} under
+reloads the freeze without refit (\texttt{measured\_eda}: \textbf{90} attempts,
+\textbf{75} routed, \textbf{74} \texttt{timing\_met}, \textbf{59} scored;
 \texttt{sealed/t32\_clean\_v1/seed\{7,13,29\}/}). T2 width holdout remains preregistered by S0
 \texttt{holdout\_width} partition policy; first \texttt{t2\_clean\_v1} measured receipts entered
 git at PR \textbf{\#84} (\texttt{972b98f}), with no committed tournament prediction file
@@ -415,14 +413,18 @@ abstaining, or infeasible recommendations count as loss~1.0 on workloads with a 
 Medians use identical evaluable-oracle denominators per scenario (T2/T32 seeds 7/13/29 only;
 Table~\ref{tab:tournament-summary}).
 
+{\footnotesize\input{generated/table_tournament_populations.tex}}
+
 Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper bounded loss and regret.
 In all nine scenarios the calibrated mapper did not demonstrate strictly lower median bounded
 loss than the strongest evaluated heuristic (measured\_eda); at 100\,MHz / 0\% BRAM mapper and
-\texttt{always\_bram} tie on median bounded loss and \textbf{0\%} median regret on all \textbf{12}
-workload groups (Table~\ref{tab:tournament-summary}; \texttt{measured\_eda}).
-Under matched seeds 7/13/29, median finite regret stays \textbf{0\%} at
-\texttt{target\_225mhz\_bram\_pre\_0pct} (prior all-seed aggregation had reported
-\textbf{7.4\%} at that scenario before seed matching; measured\_eda).
+\texttt{always\_bram} tie on median bounded loss and \textbf{0\%} median regret over
+\textbf{12} workload groups with evaluable oracles
+(Table~\ref{tab:tournament-summary}; \texttt{measured\_eda}).
+Denominators are scenario-specific: the PRIMARY fit-disjoint pool has
+\textbf{9} independent workloads; at \texttt{target\_225mhz\_bram\_pre\_0pct} only
+\textbf{2} PRIMARY groups carry evaluable oracles (\textbf{3} counting retrospective
+T16 calibration widths)---state $n$ next to each median in generated tables.
 Measured\_eda takeaway: extending holdout to T16/T32 does not establish mapper advantage over
 fixed BRAM under this objective; ties are not wins.
 
@@ -454,7 +456,10 @@ receipts (measured\_eda observations; projected model errors).}
 % evidence-label: measured_eda
 Image \textbf{T16} (\texttt{t16\_clean\_v1}, implementation seed~7) repeats the six-family grid at
 $P\in\{4,8,16,32,64\}$ with $N{=}16{,}384$ trits per macro.
-Every receipt is stamped \texttt{holdout\_size} and never enters the T2 ridge fit.
+Every receipt is stamped \texttt{holdout\_size}; it does not enter honest T2-only ridge
+fits or LOO train-T2/test-T16 folds, but \textbf{15} calibration-width T16 rows at
+$P\in\{8,32,64\}$ \emph{do} enter the production \textbf{64}-row multi-image fit
+(\S\ref{sec:model}).
 Table~\ref{tab:t16-fmax} summarises nextpnr-timed $f_{\max}$ (100\,MHz measured OOC).
 Measured on this cohort, BRAM reports the highest $f_{\max}$ at $P\in\{4,8,16,32\}$ and the fewest
 $\mathrm{SLICE\_LUTX}$ at every width; at $P{=}64$, \textbf{INIT-S}
@@ -589,6 +594,9 @@ attention collectives, and UART shell---so full-chip congestion may still reorde
 
 \textbf{Internal.} nextpnr timing is tool-reported (\emph{measured\_eda}), not
 board-measured; FREE and early \texttt{pilot7\_c6} receipts are excluded from fits.
+\textbf{Historical linear-layout} receipts (\S\ref{sec:setup-ooc-macro}) do not establish
+matched functional MAC equivalence across storage families (Codex audit 2027-01-01;
+\S\ref{sec:evidence-audit}).
 The tournament spans \textbf{12} workload groups (\textbf{9} fit-disjoint; \S\ref{sec:tournament});
 T16 and T32 size
 holdouts use implementation seeds 7 (T16) and 7/13/29 (T32) (\S\ref{sec:t16-blind},
@@ -605,6 +613,8 @@ rankings.
 \textbf{AI assistance.} Portions of RTL scaffolding, receipt tooling, and manuscript
 synthesis used large language model assistance under human review (disclosed in
 non-anonymous builds only).
+
+\input{sections/evidence_audit_retractions.tex}
 
 \section{Related work}
 % evidence-label: published
