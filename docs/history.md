@@ -1085,3 +1085,7 @@ Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner re
 
 Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. Merged **`origin/main`** (**#181** `4491f501`, then **#171** `8a515164`) into PR **#188** for mergeable status.
 
+## 2027-01-01 — Independent physical BRAM perm (Codex rescore fix #2)
+
+Branch `cursor/independent-physical-bram-probe-8ec6` (into `cursor/independent-verified-update-c7fa`): replaces parent-greedy `_learn_subseq_perm` with **zero-baseline one-hot FASM probes** through `linear_nine_bit_from_fasm` (prjxray Y0\|Y1 zip). Dual **RAMB36** tile pairing uses **tilegrid (X,Y)** order, not INIT fingerprint. Driver `run_independent_physical_verified_update.py` + receipt `independent_physical_verified_update.json`. **Simulated:** `test_bram_independent_perm.py` (**2** cases, ~**119** s wall on cloud VM). **Measured_eda:** parent `routed.fasm` absent on cloud VM without bootstrap — receipt rows **`unverified`** (**derived** label); box/bootstrap required for **0/16384** certification. ADR-146, L-191.
+

@@ -1,0 +1,60 @@
+{
+  "generated_at": "2027-01-01T16:08:46.533560+00:00",
+  "honesty": "Labels: measured_eda when parent routed.fasm present; derived when tools/artifacts missing. BRAM map is analytical prjxray bitMapping, not parent greedy subseq perm.",
+  "ready_table_md": "| family | P | map source | indep mismatches/16384 | permuted-lane | bytes-bound |\n| --- | ---: | --- | ---: | --- | --- |\n| bram | 8 | fasm_onehot_probes_zero_baseline_prjxray_zip | unverified | fail | no |\n| bram | 64 | fasm_onehot_probes_zero_baseline_prjxray_zip | unverified | fail | no |\n| init_p | 8 | X_ORIG_PORT_pin_perm | n/a | fail | no |\n| init_p | 64 | X_ORIG_PORT_pin_perm | n/a | fail | no |\n",
+  "rows": [
+    {
+      "bytes_bound": false,
+      "family": "bram",
+      "independent_decode_trit_mismatch_16384": "unverified",
+      "label": "derived",
+      "map_source": "fasm_onehot_probes_zero_baseline_prjxray_zip",
+      "p": 8,
+      "pass": false,
+      "permuted_lane_control": {
+        "label": "derived",
+        "pass": false
+      },
+      "reason": "missing template parent /agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+      "seed": 7
+    },
+    {
+      "bytes_bound": false,
+      "family": "bram",
+      "independent_decode_trit_mismatch_16384": "unverified",
+      "label": "derived",
+      "map_source": "fasm_onehot_probes_zero_baseline_prjxray_zip",
+      "p": 64,
+      "pass": false,
+      "permuted_lane_control": {
+        "label": "derived",
+        "pass": false
+      },
+      "reason": "missing template parent /agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
+      "seed": 7
+    },
+    {
+      "bytes_bound": false,
+      "family": "init_p",
+      "label": "derived",
+      "map_source": "X_ORIG_PORT_pin_perm",
+      "p": 8,
+      "pass": false,
+      "reason": "missing_parent_route",
+      "seed": 7
+    },
+    {
+      "bytes_bound": false,
+      "family": "init_p",
+      "label": "derived",
+      "map_source": "X_ORIG_PORT_pin_perm",
+      "p": 64,
+      "pass": false,
+      "reason": "missing_parent_route",
+      "seed": 7
+    }
+  ],
+  "schema": "independent_physical_verified_update_v1",
+  "template_parent_sha": "0a5d4304530d",
+  "wall_s": 0.0
+}
