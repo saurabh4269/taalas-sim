@@ -10,12 +10,15 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (merge **`9384cae1`** measured_eda Codex re-score receipts into PR **#192** integration).**
-**Last updated: 2027-01-01 (PR **#192** retarget **`main`**; verified-update **8/8** exhaustive B2Q cosim + stall calibration).**
+**Last updated: 2027-01-01 (PR **#192** merge **`origin/main`** **`7ab4cf76`** + **`9384cae1`** measured_eda receipts).**
+**Last updated: 2027-01-01 (PR **#192** verified-update **8/8** exhaustive B2Q cosim + stall calibration).**
 **Last updated: 2027-01-01 (Codex re-score cloud EDA **pass** @ **`9384cae1`**: `legacy_vs_template_update.json` + `incremental_benefit_measure.json` **measured_eda**; lutram B2Q **0/16384** P8/P64; Task C incremental **0.535** / **2.65** s vs rebuild **51.543** / **221.097** s).**
-**Last updated: 2027-01-01 (PR **#173** merge queue: `main` **b141641** incl. **#191** prospective v2; INIT-P **23/23** bound; receipt bytes unchanged).**
-**Last updated: 2027-01-01 (PR **#191** on `main`: prospective multi-image v2 **50/50** scored — **ADR-149**).**
+**Last updated: 2027-01-01 (PR **#150** on **`main`**: WP11 100T **H1 24/24** **H2 6/6**; B2Q/T16 reference **30/30** each).**
+**Last updated: 2027-01-01 (Codex re-score 3 fixed-template MI2: **bound_wp02** **8/8**; verify **18/24**; **ADR-150**).**
+**Last updated: 2027-01-01 (PR **#191** on `main`: prospective multi-image v2 **50/50** — **ADR-149**).**
+**Last updated: 2027-01-01 (PR **#173** on **`main`**: INIT-P **23/23** bound).**
 **Last updated: 2027-01-01 (PR **#171** on `main`: INIT-S **26/26**; **ADR-139**).**
+**Last updated: 2027-01-01 (PR **#167**: LUTRAM **6+1** byte-frozen; **ADR-144**).**
 **Last updated: 2027-01-01** — WP02 frozen **`0a5d430`** (**ADR-129**); **40/40** sim. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2027-01-01 (TASK B **INIT-S** + **BRAM** verified update — `verified_independent_update_bram_init_s.json`, ADR-145).**
 **Last updated: 2027-01-01 (Task A patched-impl cosim — `patched_implementation_sim.json`, ADR-144).**

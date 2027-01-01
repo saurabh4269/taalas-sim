@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -49,13 +48,56 @@ def _entry(path: Path, root: Path) -> dict[str, Any]:
     return row
 
 
-def _parse_hex_from_svh(svh: Path) -> list[Path]:
+def _external_entry(path: Path, *, logical_rel: str) -> dict[str, Any]:
+    path = path.resolve()
+    import hashlib
+
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    return {
+        "path": logical_rel,
+        "rel_path": logical_rel,
+        "abs_path": str(path),
+        "sha256": digest,
+        "external": True,
+    }
+
+
+def resolve_readmem_hex_path(hex_ref: str, *, gen_dir: Path, checkout_root: Path) -> Path:
+    hp = Path(hex_ref)
+    if hp.is_absolute():
+        return hp.resolve()
+    gen_cand = gen_dir / hp.name if hp.name == "weight_words.hex" else gen_dir / hp
+    if gen_cand.is_file():
+        return gen_cand.resolve()
+    return (checkout_root / hex_ref).resolve()
+
+
+def normalize_word_hex_svh(*, gen_dir: Path, checkout_root: Path, p: int) -> None:
+    """Record repo-relative hex path in word_hex.svh for resolved_sources."""
+    gen_dir = gen_dir.resolve()
+    checkout_root = checkout_root.resolve()
+    hex_path = gen_dir / f"weight_words_P{p}.hex"
+    if not hex_path.is_file():
+        return
+    rel = hex_path.relative_to(checkout_root).as_posix()
+    svh = gen_dir / "word_hex.svh"
+    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{rel}"\n')
+
+
+def storage_readmemh_uses_gen_cwd_hex(checkout_root: Path) -> bool:
+    storage = checkout_root / STORAGE_REL
+    if not storage.is_file():
+        return False
+    return 'readmemh("weight_words.hex"' in storage.read_text()
+
+
+def _parse_hex_from_svh(svh: Path, *, gen_dir: Path, checkout_root: Path) -> list[Path]:
     if not svh.is_file():
         return []
     m = re.search(r'`define\s+MATCHED_V2_WORD_HEX\s+"([^"]+)"', svh.read_text())
     if not m:
         return []
-    return [Path(m.group(1))]
+    return [resolve_readmem_hex_path(m.group(1), gen_dir=gen_dir, checkout_root=checkout_root)]
 
 
 def _logic_hex_files(gen_dir: Path, p: int) -> list[Path]:
@@ -76,10 +118,12 @@ def collect_synthesis_files(
     ooc_xdc: Path | None,
     family: str,
     p: int,
-) -> list[Path]:
+    constraint_template: Path | None = None,
+) -> tuple[list[Path], list[dict[str, Any]]]:
     checkout_root = checkout_root.resolve()
     gen_dir = gen_dir.resolve()
     paths: list[Path] = []
+    entries_extra: list[dict[str, Any]] = []
 
     def add(pth: Path) -> None:
         pth = pth.resolve()
@@ -98,31 +142,32 @@ def collect_synthesis_files(
     if family in ("bram", "lutram"):
         add(gen_dir / "word_hex.svh")
         add(gen_dir / f"weight_words_P{p}.hex")
-        for hp in _parse_hex_from_svh(gen_dir / "word_hex.svh"):
-            cand = hp if hp.is_absolute() else checkout_root / hp
-            add(cand)
+        for hp in _parse_hex_from_svh(gen_dir / "word_hex.svh", gen_dir=gen_dir, checkout_root=checkout_root):
+            add(hp)
     if family == "logic":
         for hp in _logic_hex_files(gen_dir, p):
             add(hp)
-    if family == "init_s":
-        add(gen_dir / f"weight_init_s_P{p}.sv")
-    if family == "init_p":
-        add(gen_dir / f"weight_init_p_P{p}.sv")
-    wh = gen_dir / f"weight_words_P{p}.hex"
-    if wh.is_file():
-        add(wh)
 
     add(checkout_root / MATCHED_UNIT_REL)
     add(checkout_root / EMIT_OOC_REL)
     add(checkout_root / STORAGE_REL)
     add(checkout_root / EMIT_CELL_REL)
     add(synth_ys.resolve())
-    template = checkout_root / "fpga" / "constraints" / "p_storage_ooc.xdc"
-    add(template)
+    default_template = checkout_root / "fpga" / "constraints" / "p_storage_ooc.xdc"
+    template = constraint_template or default_template
     if ooc_xdc and ooc_xdc.is_file():
         add(ooc_xdc.resolve())
 
-    return paths
+    if template.resolve().is_file():
+        tpl = template.resolve()
+        if not tpl.is_relative_to(checkout_root):
+            raise SystemExit(
+                f"constraint template must live under run checkout, not {tpl} "
+                f"(root={checkout_root}); copy into .matched_v2_gen before synthesis"
+            )
+        add(tpl)
+
+    return paths, entries_extra
 
 
 def tool_digests(*, chipdb: str | None) -> dict[str, Any]:
@@ -156,7 +201,6 @@ def tool_digests(*, chipdb: str | None) -> dict[str, Any]:
 def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_dir: Path) -> dict[str, Any]:
     """Store repo-relative paths only (no foreign absolute paths)."""
     checkout_root = checkout_root.resolve()
-    coord = Path(os.environ.get("COORDINATOR_ROOT", checkout_root)).resolve()
     gen_rel = _rel_under(gen_dir, checkout_root)
 
     def fix_list(items: list[str]) -> list[str]:
@@ -164,16 +208,7 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
         for raw in items:
             p = Path(raw)
             if p.is_absolute():
-                p = p.resolve()
-                if p.is_relative_to(checkout_root):
-                    out.append(p.relative_to(checkout_root).as_posix())
-                else:
-                    try:
-                        out.append(p.relative_to(coord).as_posix())
-                    except ValueError as exc:
-                        raise SystemExit(
-                            f"manifest path outside checkout and coordinator: {p}"
-                        ) from exc
+                out.append(_rel_under(p, checkout_root))
             elif str(raw).startswith(gen_dir.name) or raw.startswith(".matched_v2"):
                 out.append(f"{gen_rel}/{Path(raw).name}" if "/" not in raw else raw)
             else:
@@ -188,8 +223,6 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
 
 
 ALLOWED_DIRTY_PREFIXES = (".matched_v2_gen/",)
-# Ephemeral Yosys outputs in the worktree cwd (manifest paths live under .matched_v2_gen/).
-ALLOWED_DIRTY_EXACT = frozenset({"synth.v", "netlist.json"})
 
 
 def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
@@ -198,7 +231,6 @@ def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
         p
         for p in (git.get("git_dirty_paths") or [])
         if "__pycache__" not in p
-        and p not in ALLOWED_DIRTY_EXACT
         and not any(
             p.startswith(prefix) or p == prefix.rstrip("/")
             for prefix in ALLOWED_DIRTY_PREFIXES
@@ -225,6 +257,7 @@ def build_resolved_sources(
     p: int,
     gates: dict[str, Any],
     chipdb: str | None,
+    constraint_template: Path | None = None,
     prototype_rtl: bool = False,
 ) -> dict[str, Any]:
     checkout_root = checkout_root.resolve()
@@ -235,7 +268,7 @@ def build_resolved_sources(
         assert_wp02_rtl_generator_tree_or_exit(checkout_root)
         pin_sha = WP02_ACCEPTANCE_SHA
     git = assert_clean_tree(checkout_root)
-    files = collect_synthesis_files(
+    files, external_entries = collect_synthesis_files(
         checkout_root=checkout_root,
         gen_dir=gen_dir,
         manifest=manifest,
@@ -243,34 +276,10 @@ def build_resolved_sources(
         ooc_xdc=ooc_xdc,
         family=family,
         p=p,
+        constraint_template=constraint_template,
     )
     entries = [_entry(p, checkout_root) for p in sorted(files, key=lambda x: str(x))]
-    meta_path = gen_dir / "cell_meta.json"
-    if meta_path.is_file():
-        meta = json.loads(meta_path.read_text())
-        word_dig = meta.get("word_digest")
-        stream_dig = meta.get("op_stream_digest")
-        sched_file = meta.get("scheduled_codes_file")
-        if meta.get("intervention_variant") and word_dig:
-            for ent in entries:
-                base = Path(str(ent.get("path") or "")).name
-                if base == f"weight_words_P{p}.hex":
-                    ent["sha256"] = word_dig
-                    ent["digest_kind"] = "wp04_packed_words_sha256"
-            if stream_dig and sched_file:
-                codes_path = Path(sched_file)
-                if codes_path.is_file():
-                    entries.append(
-                        {
-                            "path": codes_path.name,
-                            "rel_path": codes_path.name,
-                            "sha256": stream_dig,
-                            "digest_kind": "wp04_scheduled_stream_sha256",
-                            "bytes": codes_path.stat().st_size,
-                            "manifest_provenance": str(codes_path.resolve()),
-                        }
-                    )
-        entries.sort(key=lambda e: str(e.get("path") or ""))
+    entries.extend(external_entries)
     return {
         "run_checkout_root": str(checkout_root),
         "wp02_acceptance_sha": pin_sha,
@@ -290,6 +299,8 @@ def attach_to_receipt(receipt_path: Path, resolved: dict[str, Any]) -> None:
     doc["resolved_sources"] = resolved
     doc["wp02_acceptance_sha"] = sha
     doc["terminal_status"] = "qualified"
+    if doc.get("route_completed") is not False:
+        doc["route_completed"] = True
     doc["exit_code"] = 0
     doc["raw_exit_code"] = 0
     inputs = dict(doc.get("inputs") or {})
@@ -297,6 +308,18 @@ def attach_to_receipt(receipt_path: Path, resolved: dict[str, Any]) -> None:
     inputs["wp02_acceptance_sha"] = sha
     inputs["git_head"] = sha
     inputs["git_dirty"] = False
+    inputs["git_dirty_paths"] = []
+    rs_tools = resolved.get("tools") if isinstance(resolved, dict) else None
+    chip = rs_tools.get("chipdb") if isinstance(rs_tools, dict) else None
+    if isinstance(chip, dict):
+        doc["routing_target"] = {
+            "device": resolved.get("routing_device") or "xc7a100t-csg324-1",
+            "chipdb_path": chip.get("path"),
+            "chipdb_sha256": chip.get("sha256"),
+        }
+    route_dev = resolved.get("routing_device")
+    if isinstance(route_dev, str) and route_dev:
+        doc["device"] = route_dev
     doc["inputs"] = inputs
     doc["git_sha"] = sha
     stages = doc.get("stages")
@@ -321,6 +344,7 @@ def main() -> int:
     ap.add_argument("--p", type=int, required=True)
     ap.add_argument("--gates-json", type=Path, required=True)
     ap.add_argument("--chipdb", default=None)
+    ap.add_argument("--constraint-template", type=Path, default=None)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--rewrite-manifest", type=Path, default=None)
     ap.add_argument("--prototype-rtl", action="store_true")
@@ -343,6 +367,7 @@ def main() -> int:
         p=args.p,
         gates=gates,
         chipdb=args.chipdb,
+        constraint_template=args.constraint_template,
         prototype_rtl=args.prototype_rtl,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)

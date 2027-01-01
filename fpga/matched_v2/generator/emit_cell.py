@@ -45,6 +45,7 @@ def _coordinator_root() -> Path:
 
 
 def store_word_bits(*, p: int, family: str) -> int:
+    """WP02 on-disk readmemh width (0a5d430 emit_cell.py); must match bound synthesis cwd=gen_dir."""
     wword = 2 * p
     if family == "bram":
         return 9 if wword < 9 else wword
@@ -53,8 +54,15 @@ def store_word_bits(*, p: int, family: str) -> int:
     return wword
 
 
-def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | None = None) -> None:
-    width = store_bits or (2 * p)
+def write_hex_words(
+    words: list[int],
+    p: int,
+    path: Path,
+    *,
+    family: str,
+    store_bits: int | None = None,
+) -> None:
+    width = store_bits if store_bits is not None else store_word_bits(p=p, family=family)
     payload_mask = (1 << (2 * p)) - 1
     hexw = max(1, (width + 3) // 4)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -64,13 +72,23 @@ def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | N
 
 def emit_word_hex_svh(
     out_dir: Path,
-    hex_name: str,
+    hex_name: str = "weight_words.hex",
+    hex_path: Path | None = None,
+    repo_root: Path | None = None,
     *,
+    yosys_cwd_gen: bool = False,
     packed_words_sha256: str | None = None,
     scheduled_stream_sha256: str | None = None,
 ) -> None:
+    """Emit readmemh path for Yosys cwd = gen dir (literal) or checkout root (repo-relative)."""
     svh = out_dir / "word_hex.svh"
-    lines = [f'`define MATCHED_V2_WORD_HEX "{hex_name}"']
+    if yosys_cwd_gen:
+        macro = "weight_words.hex"
+    elif hex_path is not None and repo_root is not None:
+        macro = hex_path.resolve().relative_to(repo_root.resolve()).as_posix()
+    else:
+        macro = hex_name
+    lines = [f'`define MATCHED_V2_WORD_HEX "{macro}"']
     if scheduled_stream_sha256:
         lines.append(f"// scheduled_stream_sha256 {scheduled_stream_sha256}")
     if packed_words_sha256:
@@ -190,12 +208,16 @@ def emit_one_cell(
             raise SystemExit(f"missing WP04 packed hex sidecar {sidecar}")
         shutil.copy2(sidecar, hex_path)
     else:
-        write_hex_words(words, p, hex_path, store_bits=store_word_bits(p=p, family=family))
+        write_hex_words(words, p, hex_path, family=family)
 
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
+    yosys_cwd_gen = family in ("bram", "lutram")
     emit_word_hex_svh(
         out_dir,
         "weight_words.hex",
+        hex_path,
+        repo_root,
+        yosys_cwd_gen=yosys_cwd_gen,
         packed_words_sha256=word_dig if intervention_variant else None,
         scheduled_stream_sha256=stream_dig if intervention_variant else None,
     )
@@ -282,7 +304,7 @@ def emit_one_cell(
     meta["manifest"] = str(manifest_path)
     meta["primitive_audit"] = {
         "bram": "RAMB18E1/RAMB36E1 via (* ram_style = block *) aligned packed ROM",
-        "lutram": "distributed RAM via (* ram_style = distributed *) — registered read only (matched_v2)",
+        "lutram": "distributed RAM via (* ram_style = distributed *) + optional combinational read",
         "init_p": "explicit LUT6_2 with per-lane INIT (WEIGHT_STORAGE_YOSYS_PRIM for synth)",
         "init_s": "explicit LUT6 per plane (2 leaves per lane per 64-word group)",
         "logic": "readmemh + (* rom_style = logic *) or case ROM (no coefficient LUT primitives)",

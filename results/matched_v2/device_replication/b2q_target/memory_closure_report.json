@@ -1,0 +1,1303 @@
+{
+  "schema": "b2q_device_memory_closure_report_v1",
+  "runs_root": "results/matched_v2/device_replication/b2q_target",
+  "cells_total": 30,
+  "target_loaded_memory_gate_ok": 30,
+  "validate_bound_core_receipt_ok": 30,
+  "note": "No fmax/LUT/area or prediction scoring in this report (200T prospective still sealed).",
+  "cells": [
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_bram_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "bram",
+      "p": 64,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "646f866d6a03ce9b2648436705be2ad46e1a37a8f84d3d4eb72684bdb7935aeb",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "observed_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_dist_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "dist",
+      "p": 64,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "16982359b6ae11da8309772e5a37daf42a060e59f4e695d4e50f3587930bb715",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "observed_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_init_p_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_p",
+      "p": 64,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "bd3ee72c73cd73436e7ffdce682f02df57ffaa291f7295676df6d15dc9b2ca64",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_init_s_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_s",
+      "p": 64,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "887520900b910a43610b710faa85ec34e6f2f83267f45a814d81823a7cab1e8c",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "logic_inferred",
+      "p": 64,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "3b50a9b4ff6b304c094f2a584bed9f0a9c88675a44f6a32cb2a36af8dc1e240c",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_bram_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "bram",
+      "p": 64,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "646f866d6a03ce9b2648436705be2ad46e1a37a8f84d3d4eb72684bdb7935aeb",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "observed_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_dist_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "dist",
+      "p": 64,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "16982359b6ae11da8309772e5a37daf42a060e59f4e695d4e50f3587930bb715",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "observed_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_init_p_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_p",
+      "p": 64,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "bd3ee72c73cd73436e7ffdce682f02df57ffaa291f7295676df6d15dc9b2ca64",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_init_s_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_s",
+      "p": 64,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "887520900b910a43610b710faa85ec34e6f2f83267f45a814d81823a7cab1e8c",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "logic_inferred",
+      "p": 64,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "3b50a9b4ff6b304c094f2a584bed9f0a9c88675a44f6a32cb2a36af8dc1e240c",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_bram_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "bram",
+      "p": 64,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "646f866d6a03ce9b2648436705be2ad46e1a37a8f84d3d4eb72684bdb7935aeb",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "observed_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_dist_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "dist",
+      "p": 64,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "16982359b6ae11da8309772e5a37daf42a060e59f4e695d4e50f3587930bb715",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "observed_sha256": "0c7b55ca7442d7bed894929b938a6a070c68ead406e8eacdc0fc0932dbd947c7",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_init_p_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_p",
+      "p": 64,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "bd3ee72c73cd73436e7ffdce682f02df57ffaa291f7295676df6d15dc9b2ca64",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_init_s_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_s",
+      "p": 64,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "887520900b910a43610b710faa85ec34e6f2f83267f45a814d81823a7cab1e8c",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "logic_inferred",
+      "p": 64,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "3b50a9b4ff6b304c094f2a584bed9f0a9c88675a44f6a32cb2a36af8dc1e240c",
+      "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_bram_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "bram",
+      "p": 8,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "001b027c6b78c719c1864c39072777857a0908b4c894b0d5fd42fcf8e203eb21",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b",
+          "observed_sha256": "09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_dist_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "dist",
+      "p": 8,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "fa73f64b1c5933cd07f7864564198e0922d055bb3d45f4f57e8bfa7f22d3a410",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "d6fcd9bb2537d0a908e99c962e1c678d6db18ac5cf1b0fefe5f2feebadf19154",
+          "observed_sha256": "d6fcd9bb2537d0a908e99c962e1c678d6db18ac5cf1b0fefe5f2feebadf19154",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_init_p_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_p",
+      "p": 8,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "eaf80b17130371136b98578ab4a341d6efc3b9a44f4db59e67cf9108a80af070",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_init_s_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_s",
+      "p": 8,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "17ce9a01175ef45ad5906edb7859e92bec4aa146e70c9dd034c99e9be7651c03",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "logic_inferred",
+      "p": 8,
+      "seed": 13,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "13a5aeaeaebca9f9c9e5154582d7f14dd50ad986a4075174f8665c14a6512d71",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "logic_bank0",
+          "expected_sha256": "cc7226a4db0040e1e7be0643b4439d1cd1d9f5613d21f6ebf07342a100a323fd",
+          "observed_sha256": "cc7226a4db0040e1e7be0643b4439d1cd1d9f5613d21f6ebf07342a100a323fd",
+          "match": true
+        },
+        {
+          "role": "logic_bank1",
+          "expected_sha256": "38eaf9953e16602f77a595a6764ca557b7d196d0128e7b197d402b3353d583c5",
+          "observed_sha256": "38eaf9953e16602f77a595a6764ca557b7d196d0128e7b197d402b3353d583c5",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_bram_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "bram",
+      "p": 8,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "001b027c6b78c719c1864c39072777857a0908b4c894b0d5fd42fcf8e203eb21",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b",
+          "observed_sha256": "09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_dist_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "dist",
+      "p": 8,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "fa73f64b1c5933cd07f7864564198e0922d055bb3d45f4f57e8bfa7f22d3a410",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "d6fcd9bb2537d0a908e99c962e1c678d6db18ac5cf1b0fefe5f2feebadf19154",
+          "observed_sha256": "d6fcd9bb2537d0a908e99c962e1c678d6db18ac5cf1b0fefe5f2feebadf19154",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_init_p_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_p",
+      "p": 8,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "eaf80b17130371136b98578ab4a341d6efc3b9a44f4db59e67cf9108a80af070",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_init_s_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_s",
+      "p": 8,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "17ce9a01175ef45ad5906edb7859e92bec4aa146e70c9dd034c99e9be7651c03",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "logic_inferred",
+      "p": 8,
+      "seed": 29,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "13a5aeaeaebca9f9c9e5154582d7f14dd50ad986a4075174f8665c14a6512d71",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "logic_bank0",
+          "expected_sha256": "cc7226a4db0040e1e7be0643b4439d1cd1d9f5613d21f6ebf07342a100a323fd",
+          "observed_sha256": "cc7226a4db0040e1e7be0643b4439d1cd1d9f5613d21f6ebf07342a100a323fd",
+          "match": true
+        },
+        {
+          "role": "logic_bank1",
+          "expected_sha256": "38eaf9953e16602f77a595a6764ca557b7d196d0128e7b197d402b3353d583c5",
+          "observed_sha256": "38eaf9953e16602f77a595a6764ca557b7d196d0128e7b197d402b3353d583c5",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_bram_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "bram",
+      "p": 8,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "001b027c6b78c719c1864c39072777857a0908b4c894b0d5fd42fcf8e203eb21",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b",
+          "observed_sha256": "09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_dist_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "dist",
+      "p": 8,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "fa73f64b1c5933cd07f7864564198e0922d055bb3d45f4f57e8bfa7f22d3a410",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "weight_words",
+          "expected_sha256": "d6fcd9bb2537d0a908e99c962e1c678d6db18ac5cf1b0fefe5f2feebadf19154",
+          "observed_sha256": "d6fcd9bb2537d0a908e99c962e1c678d6db18ac5cf1b0fefe5f2feebadf19154",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_init_p_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_p",
+      "p": 8,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "eaf80b17130371136b98578ab4a341d6efc3b9a44f4db59e67cf9108a80af070",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_init_s_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "init_s",
+      "p": 8,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "17ce9a01175ef45ad5906edb7859e92bec4aa146e70c9dd034c99e9be7651c03",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    },
+    {
+      "receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "image": "B2Q",
+      "family": "logic_inferred",
+      "p": 8,
+      "seed": 7,
+      "device": "xc7a100t-csg324-1",
+      "geometry_pr144_emitter_gate_minimum_valid_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8",
+      "geometry_pr144_selective_import_ref": "28992aac",
+      "coordinator_emitter_gate_module_sha256": [
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "sha256": "6ec25a136d119ed5959704ef18421b1e5e8d11cfc6c99bc08ee7ca7dd6bfc01a",
+          "present": true
+        },
+        {
+          "path": "fpga/matched_v2/generator/loaded_memory.py",
+          "sha256": "403663732b055caf3170c42e3a06333f5d7b3953fe70d0e0394faf292ebde6b3",
+          "present": true
+        },
+        {
+          "path": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+          "sha256": "be492189929b9b39b890c2621a33a35f8688d5f6af7c2f5d3211224e901e85cd",
+          "present": true
+        }
+      ],
+      "emitter_gate_meets_minimum": true,
+      "target_loaded_memory_gate_ok": true,
+      "target_loaded_memory_gate_issues": [],
+      "loaded_memory_sha256": "13a5aeaeaebca9f9c9e5154582d7f14dd50ad986a4075174f8665c14a6512d71",
+      "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+      "op_stream_match": true,
+      "audit_loaded_memory_parts": [
+        {
+          "role": "logic_bank0",
+          "expected_sha256": "cc7226a4db0040e1e7be0643b4439d1cd1d9f5613d21f6ebf07342a100a323fd",
+          "observed_sha256": "cc7226a4db0040e1e7be0643b4439d1cd1d9f5613d21f6ebf07342a100a323fd",
+          "match": true
+        },
+        {
+          "role": "logic_bank1",
+          "expected_sha256": "38eaf9953e16602f77a595a6764ca557b7d196d0128e7b197d402b3353d583c5",
+          "observed_sha256": "38eaf9953e16602f77a595a6764ca557b7d196d0128e7b197d402b3353d583c5",
+          "match": true
+        }
+      ],
+      "model_checkpoint_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+      "rtl_worktree_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "validate_bound_core_receipt_ok": true,
+      "validate_bound_core_receipt_issues": []
+    }
+  ]
+}

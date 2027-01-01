@@ -8,6 +8,10 @@ from eval.matched_v2.oracle.codec import trit_to_code
 from fpga.matched_v2.generator.op_layout import build_op_layout, coeff_stream_op_rowmajor
 from fpga.matched_v2.generator.wp04_rearrange import rearrange_op_stream_histogram_preserving
 from fpga.p_storage.memory import (  # extraction only — not OP packing
+    B2Q_I,
+    B2Q_IMAGE_ID,
+    B2Q_J,
+    B2Q_N,
     PR16_I,
     PR16_IMAGE_ID,
     PR16_J,

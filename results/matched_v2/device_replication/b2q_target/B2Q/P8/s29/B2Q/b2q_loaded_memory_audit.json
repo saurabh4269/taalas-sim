@@ -1,0 +1,29 @@
+{
+  "p": 8,
+  "family": "logic",
+  "image": "B2Q",
+  "rowmajor_logical_digest": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
+  "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+  "op_stream_audit_expected": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+  "op_stream_match": true,
+  "loaded_memory_sha256": "13a5aeaeaebca9f9c9e5154582d7f14dd50ad986a4075174f8665c14a6512d71",
+  "loaded_memory_parts": [
+    {
+      "role": "logic_bank0",
+      "expected_sha256": "cc7226a4db0040e1e7be0643b4439d1cd1d9f5613d21f6ebf07342a100a323fd",
+      "observed_sha256": "cc7226a4db0040e1e7be0643b4439d1cd1d9f5613d21f6ebf07342a100a323fd",
+      "match": true
+    },
+    {
+      "role": "logic_bank1",
+      "expected_sha256": "38eaf9953e16602f77a595a6764ca557b7d196d0128e7b197d402b3353d583c5",
+      "observed_sha256": "38eaf9953e16602f77a595a6764ca557b7d196d0128e7b197d402b3353d583c5",
+      "match": true
+    }
+  ],
+  "gate_ok": true,
+  "attempt_id": "geometry_reuse_corrected_v1_P8_logic_s29",
+  "git_head_at_publish": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "target_loaded_memory_gate_issues": [],
+  "geometry_pr144_coordinator_toolchain_commit": "e77452eb90e48b9ff239d048431d76f14dbc4ba8"
+}
