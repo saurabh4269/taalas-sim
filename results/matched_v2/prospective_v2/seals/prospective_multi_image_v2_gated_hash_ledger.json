@@ -358,6 +358,15 @@
       "exit_code": 0,
       "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
       "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_logic_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T15:46:00Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7",
+      "exit_code": 0,
+      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
+      "log_path": "logs/prospective_v2_routing/MI2_SYN_BLK_P64_bram_s7.log"
     }
   ]
 }
