@@ -939,6 +939,10 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Simulated:** `matched_unit_tb` B2Q P8 init_p smoke **PASS** (**32** vectors) after `emit_cell` uses **`layout.op_stream`** (not row-major W) for INIT leaf emission and INIT read registers only on **`advance`**. Removed `verilator_init_p_P8_FAILURE.json`; L-180 amended.
 
+## 2026-01-01 — Bound WP02 root-cause grid + frame audit (branch `cursor/bound-root-cause-grid-c7fa`)
+
+**Measured_eda:** Extended `root_cause_cross_stream` to `run_bound_root_cause_grid.py` (P8/P64 × seeds **7/13/29** × **bram/lutram/init_p/init_s/logic** × B2Q + REARRANGED_SYNTHETIC) on committed T16 parents @ **`0a5d430`** (chipdb **`3de06982…`**, **xc7a200tsbg484-1**); bootstrap only missing parents/donors (no rerun of existing P8 s7 storage parents). **P8 s7 slice** committed: storage families **BEL/PIP Jaccard 1.0**, **noninit symdiff 0**, **0/16384** decode; **init_p** synth fingerprint **fail** / physical **ok**. **Bitstream:** `bitstream_frame_audit.py` + `frame_audit_P8_s7_summary.json` — **128/36/68** differing `fasm2frames` lines (bram/lutram/init_p @ B2Q), all INIT/BRAM-coeff FASM deltas (**0** routing keys). Full **60-row** grid batch detached on cloud VM (**unverified** wall at commit time). L-182.
+
 ## 2026-01-01 — EXT2 cross-stream root-cause B2Q @ P8 seed 7 (PR **#182**)
 
 **Measured_eda:** `root_cause_cross_stream.py` + `root_cause_B2Q_P8_s7.json`. T16→B2Q synth fingerprint **fails** for **init_p**, **lutram**, **bram** (T16→PR16 **passes**). INIT-P: **512** LUT6_2 leaves identical; BEL Jaccard **0.19** (PR16 **1.0**); FASM **866** donor coeff sites missing on parent; **1970** readback keys fail. INIT-P/LUTRAM routed-json cell-name INIT graft → **0**/16384 trit error vs B2Q hex; BRAM graft **1370**/16384. Qualified B2Q full routes for lutram (~47 s) and bram (~33 s) on cloud VM. ADR-128, L-178; `ext2_reuse.md` root-cause table.

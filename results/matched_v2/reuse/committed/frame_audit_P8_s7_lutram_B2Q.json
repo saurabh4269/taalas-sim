@@ -1,0 +1,45 @@
+{
+  "all_deltas_init_or_bram_coeff_only": true,
+  "differing_frame_lines": 36,
+  "differing_frame_sample": [
+    {
+      "index": 7184,
+      "parent": "0x00401520 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0xFFFF0000,0x00000000,0x00000000,0x00000000,0x00000F0F",
+      "patched": "0x00401520 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0xFFFF0000,0x00000000,0x00000000,0x00000000,0x00000F0F"
+    },
+    {
+      "index": 7185,
+      "parent": "0x00401521 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0xFFFF0000,0x00000000,0x00000000,0x00000000,0x00000F0F",
+      "patched": "0x00401521 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0xFFFF0000,0x00000000,0x00000000,0x00000000,0x00000F0F"
+    },
+    {
+      "index": 7186,
+      "parent": "0x00401522 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000F0F",
+      "patched": "0x00401522 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000F0F"
+    },
+    {
+      "index": 7187,
+      "parent": "0x00401523 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000F0F",
+      "patched": "0x00401523 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000F0F"
+    },
+    {
+      "index": 7248,
+      "parent": "0x00401620 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0xFFFF0000,0x0000F0F0,0x00000F0F,0x00FF0000,0x33330F0F",
+      "patched": "0x00401620 0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0xFFFF0000,0x0000F0F0,0x00000F0F,0x00FF0000,0x33330F0F"
+    }
+  ],
+  "fasm_delta": {
+    "changed_fasm_keys": 512,
+    "init_or_bram_coeff_keys": 512,
+    "non_coeff_routing_key_sample": [],
+    "non_coeff_routing_keys": 0,
+    "noninit_placement_kv_equal": true
+  },
+  "frame_line_count_parent": 20230,
+  "frame_line_count_patched": 20230,
+  "label": "measured_eda",
+  "parent_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/routed.fasm",
+  "patched_fasm": "results/matched_v2/reuse/committed/frame_audit_P8_s7_lutram_B2Q/patched.fasm",
+  "recorded_at_utc": "2027-01-01T09:34:14Z",
+  "schema": "matched_v2_bitstream_frame_audit_v1"
+}
