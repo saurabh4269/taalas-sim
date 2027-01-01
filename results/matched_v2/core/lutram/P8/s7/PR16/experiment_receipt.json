@@ -8,14 +8,14 @@
   "image_id": "PR16",
   "image_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
   "logical_trits_sha256": "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f",
-  "attempt_id": "PR16_OP_lutram_P8::seed7::4b0137d40d3a",
+  "attempt_id": "PR16_OP_lutram_P8::seed7::a187314dfe6a",
   "parent_attempt_id": null,
   "partition": "holdout_content",
   "source_partition": null,
   "fit_eligible": false,
   "fit_rejection_reason": "holdout_partition",
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T00:30:29Z",
+  "created_at_utc": "2027-01-01T02:31:16Z",
   "seed": {
     "implementation": 7
   },
@@ -25,11 +25,11 @@
   "macro_trits": 16384,
   "device": "xc7a200t-sbg484-1",
   "label": "measured_eda",
-  "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P8__seed7/fix_PR16_OP_lutram_P8_seed7/receipt_publish/p_storage_P8_dist_s7_fix_PR16_OP_lutram_P8_seed7.json",
+  "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/single_slot_shadow_work/runs/PR16_OP_lutram_P8__seed7/single_PR16_OP_lutram_P8_seed7/receipt_publish/p_storage_P8_dist_s7_single_PR16_OP_lutram_P8_seed7.json",
   "inputs": {
     "kind": "input manifest",
     "host": "cursor",
-    "git_head": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "git_head": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
     "files": [
       {
         "path": "model/checkpoint/train_meta.json",
@@ -115,8 +115,10 @@
       "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
       "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
     },
-    "git_dirty": false,
-    "git_dirty_paths": []
+    "git_dirty": true,
+    "git_dirty_paths": [
+      "weight_words.hex"
+    ]
   },
   "tools": {
     "yosys": {
@@ -134,9 +136,9 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "1266d14bad106f6367b400dde8422bce7d3ae787"
+    "git_head": "5ac4cf63f32954251e6b462a64df86587f4fdaa5"
   },
-  "git_sha": "1266d14bad106f6367b400dde8422bce7d3ae787",
+  "git_sha": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
   "clock": {
     "period_ns": 10.0,
     "target_mhz": 100.0,
@@ -161,16 +163,16 @@
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 6,
-      "peak_rss_kib": 142432
+      "wall_s": 5,
+      "peak_rss_kib": 142772
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 47,
-      "peak_rss_kib": 2275964
+      "wall_s": 37,
+      "peak_rss_kib": 2269352
     },
     "timing": {
       "status": "pass",
@@ -181,46 +183,46 @@
   },
   "timing": {
     "synthesis": {
-      "wall_s": 6,
-      "peak_rss_kib": 142432
+      "wall_s": 5,
+      "peak_rss_kib": 142772
     },
     "nextpnr": {
-      "wall_s": 47,
-      "peak_rss_kib": 2275964
+      "wall_s": 37,
+      "peak_rss_kib": 2269352
     }
   },
   "resources": {
-    "slice_lutx": 1683,
+    "slice_lutx": 1363,
     "slice_lutx_label": "measured_eda",
     "lut6_2": null,
     "weight_init_leaves": 0,
     "expected_weight_init_leaves": null,
-    "lut6_total_yosys": 377,
+    "lut6_total_yosys": 64,
     "lut6_2_total_yosys": 0,
     "datapath_gate_ok": true,
-    "lut_cells_yosys": 728,
+    "lut_cells_yosys": 415,
     "lut_cells_yosys_label": "measured_eda",
-    "ff": 75,
+    "ff": 1225,
     "ff_label": "measured_eda",
     "ramb36_equiv": null,
     "ramb36_equiv_label": "measured_eda",
     "carry4": 8,
-    "preroute_fmax_mhz": 170.13,
+    "preroute_fmax_mhz": 217.63,
     "preroute_fmax_mhz_label": "preroute_estimate",
-    "routed_fmax_mhz": 140.21,
+    "routed_fmax_mhz": 164.58,
     "routed_fmax_mhz_label": "nextpnr_timed",
     "wire_overuse": 0,
     "wire_overuse_label": "measured_eda",
     "architecture_failures": 0,
     "cells_by_type": {
-      "INV": 386,
-      "LUT2": 20,
-      "LUT3": 16,
-      "LUT4": 275,
-      "LUT5": 40,
-      "LUT6": 377,
+      "INV": 379,
+      "LUT2": 21,
+      "LUT3": 14,
+      "LUT4": 274,
+      "LUT5": 42,
+      "LUT6": 64,
       "RAM256X1S": 128,
-      "FDRE": 75,
+      "FDRE": 1225,
       "CARRY4": 8,
       "BUFG": 1,
       "IBUF": 3,
@@ -234,14 +236,14 @@
     "srl_cells_label": "not_applicable",
     "yosys_synth_cells": {
       "cells_by_type": {
-        "INV": 386,
-        "LUT2": 20,
-        "LUT3": 16,
-        "LUT4": 275,
-        "LUT5": 40,
-        "LUT6": 377,
+        "INV": 379,
+        "LUT2": 21,
+        "LUT3": 14,
+        "LUT4": 274,
+        "LUT5": 42,
+        "LUT6": 64,
         "RAM256X1S": 128,
-        "FDRE": 75,
+        "FDRE": 1225,
         "CARRY4": 8,
         "BUFG": 1,
         "IBUF": 3,
@@ -249,8 +251,8 @@
       },
       "cells_by_type_label": "measured_eda",
       "cells_parse": "text-0.62",
-      "lut_cells": 728,
-      "ff": 75,
+      "lut_cells": 415,
+      "ff": 1225,
       "ramb36e1": null,
       "ramb18e1": null,
       "dsp48e1": null,
@@ -262,9 +264,9 @@
     "routed_physical_bels": {
       "label": "measured_eda",
       "physical_stage": "routed",
-      "slice_lutx": 1683,
+      "slice_lutx": 1363,
       "slice_lutx_label": "measured_eda",
-      "slice_ffx": 1167,
+      "slice_ffx": 1225,
       "slice_ffx_label": "measured_eda",
       "carry4": 8,
       "muxf7": null,
@@ -273,18 +275,18 @@
       "ramb36e1": 0,
       "dsp48e1": 0,
       "ramd": null,
-      "occupied_lut_positions": 1594,
-      "occupied_slices": 798,
-      "cells_with_bel": 3267,
+      "occupied_lut_positions": 1271,
+      "occupied_slices": 763,
+      "cells_with_bel": 3005,
       "wire_overuse": 0,
       "wire_overuse_label": "measured_eda",
       "utilisation_log": {
         "SLICE_LUTX": {
-          "used": 1683,
+          "used": 1363,
           "avail": 134600
         },
         "SLICE_FFX": {
-          "used": 1167,
+          "used": 1225,
           "avail": 269200
         },
         "CARRY4": {
@@ -306,12 +308,12 @@
       },
       "bel_census": {
         "label": "measured_eda",
-        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P8__seed7/fix_PR16_OP_lutram_P8_seed7/routed.json",
+        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/single_slot_shadow_work/runs/PR16_OP_lutram_P8__seed7/single_PR16_OP_lutram_P8_seed7/routed.json",
         "physical_stage": "routed",
-        "cells_with_bel": 3267,
-        "occupied_lut_positions": 1594,
-        "occupied_slices": 798,
-        "slice_ffx_bel": 629,
+        "cells_with_bel": 3005,
+        "occupied_lut_positions": 1271,
+        "occupied_slices": 763,
+        "slice_ffx_bel": 557,
         "carry4_bel": 8,
         "muxf7_bel": null,
         "muxf8_bel": null,
@@ -322,10 +324,10 @@
         "overutilized": null,
         "routed_cell_types": {
           "SELMUX2_1": 384,
-          "SLICE_LUTX": 1683,
+          "SLICE_LUTX": 1363,
           "CARRY4": 8,
           "PAD": 11,
-          "SLICE_FFX": 1167,
+          "SLICE_FFX": 1225,
           "PSEUDO_VCC": 1,
           "PSEUDO_GND": 1,
           "IOB33_INBUF_EN": 3,
@@ -339,29 +341,29 @@
     "critical_path_breakdown": {
       "label": "measured_eda",
       "clock_id": "$iopadmap$clk",
-      "logic_delay_ns": 1.39,
-      "routing_delay_ns": 5.74,
-      "total_delay_ns": 7.13,
-      "routing_share_pct": 80.5,
-      "hop_count": 7,
-      "startpoint": "u_unit.$auto$ff.cc:337:slice$4999.Q",
-      "endpoint": "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.133.genblk1.genblk1[0].genblk1.slice/ADDR0.DI1",
+      "logic_delay_ns": 1.36,
+      "routing_delay_ns": 4.71,
+      "total_delay_ns": 6.07,
+      "routing_share_pct": 77.59,
+      "hop_count": 6,
+      "startpoint": "u_unit.$auto$ff.cc:337:slice$5344.Q",
+      "endpoint": "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.231.genblk1.genblk1[0].genblk1.slice/ADDR2.DI1",
       "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
       "cp_owner": "routing-heavy"
     }
   },
   "route_analysis": {
     "router2_final": {
-      "iteration": 6,
-      "wires": 61468,
+      "iteration": 9,
+      "wires": 55790,
       "overused": 0,
       "overuse": 0,
       "archfail": 0
     },
     "router2_iterations": [
       {
-        "iteration": 6,
-        "wires": 61468,
+        "iteration": 9,
+        "wires": 55790,
         "overused": 0,
         "overuse": 0,
         "archfail": 0
@@ -370,21 +372,21 @@
     "clocks": [
       {
         "clock_id": "$iopadmap$clk",
-        "reported_fmax_mhz": 170.13,
+        "reported_fmax_mhz": 217.63,
         "timing_met": true,
         "constraint_mhz": 100.0,
         "report_kind": "per_clock"
       },
       {
         "clock_id": "$iopadmap$clk",
-        "reported_fmax_mhz": 140.21,
+        "reported_fmax_mhz": 164.58,
         "timing_met": true,
         "constraint_mhz": 100.0,
         "report_kind": "per_clock"
       },
       {
         "clock_id": "$iopadmap$clk",
-        "reported_fmax_mhz": 140.21,
+        "reported_fmax_mhz": 164.58,
         "timing_met": true,
         "constraint_mhz": 100.0,
         "report_kind": "per_clock"
@@ -454,6 +456,6 @@
     "emit_style": null,
     "top": null
   },
-  "git_dirty": false,
-  "_path": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/PR16_OP_lutram_P8__seed7/fix_PR16_OP_lutram_P8_seed7/receipt_publish/p_storage_P8_dist_s7_fix_PR16_OP_lutram_P8_seed7.json"
+  "git_dirty": true,
+  "_path": "/agent/repos/taalas-sim-wp03/results/matched_v2/single_slot_shadow_work/runs/PR16_OP_lutram_P8__seed7/single_PR16_OP_lutram_P8_seed7/receipt_publish/p_storage_P8_dist_s7_single_PR16_OP_lutram_P8_seed7.json"
 }
