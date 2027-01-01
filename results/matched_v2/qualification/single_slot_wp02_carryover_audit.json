@@ -1,0 +1,808 @@
+{
+  "audited": 16,
+  "carry_over_eligible": 0,
+  "require_rerun": 16,
+  "acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "rows": [
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P32/s13/PR16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "pr16",
+        "p": 32,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P32.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+            "candidate": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8"
+          },
+          {
+            "file": "top_lutram_P32_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+          "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+          "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P32.sv": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+          "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+        "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+        "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+        "cell_meta.json": "32fa8fec381467fe2635efcabfdad6ec7ca89643c9d7d7abd1b707d01c4e7ca1"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P32/s13/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 32,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P32.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+            "candidate": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8"
+          },
+          {
+            "file": "top_lutram_P32_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+          "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+          "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P32.sv": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+          "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+        "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+        "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+        "cell_meta.json": "e256a1e839e7471ae0f7e850683c92f76b09433e36c5e5e7f28c16e632b03f07"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P32/s29/PR16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "pr16",
+        "p": 32,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P32.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+            "candidate": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8"
+          },
+          {
+            "file": "top_lutram_P32_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+          "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+          "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P32.sv": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+          "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+        "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+        "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+        "cell_meta.json": "f70945b629c919e17966bdcec94f59a11f967fa763030b338f37f4171e99815a"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P32/s29/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 32,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P32.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+            "candidate": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8"
+          },
+          {
+            "file": "top_lutram_P32_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+          "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+          "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P32.sv": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+          "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+        "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+        "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+        "cell_meta.json": "e2c7a42791ef2638d89a1240238aa2e053460e3492bd811bfb0c262cfea1cd38"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P32/s7/PR16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "pr16",
+        "p": 32,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P32.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+            "candidate": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8"
+          },
+          {
+            "file": "top_lutram_P32_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+          "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+          "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P32.sv": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+          "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+        "weight_words.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+        "weight_words_P32.hex": "5e797d06d19fa6e61ecb80e273fa11443b0375b7578843b6d5793ab4611bbe35",
+        "cell_meta.json": "64f65cdc8b701ff83d951986d5d03e72da272ad7a3f9b57863ad5c853e86b088"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P32/s7/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 32,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P32.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+            "candidate": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8"
+          },
+          {
+            "file": "top_lutram_P32_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+          "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+          "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P32.sv": "5fa45d0540e01e44802c92314c470ade66c2cd68b987a30325a664c4a59b91d8",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+          "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P32.sv": "5fb2feb80d9f4893f4a4fb39ab6f4f8a13e47a2472a62c771dd266511cafb37d",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P32_dynready.sv": "906cb6475420943b514251fe7cfbc697ecf1ada44d81bc5273a7ebf1ebe04ff9",
+        "weight_words.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+        "weight_words_P32.hex": "7fb70d231cbb5322694950d78b8cbab5aa7161c1dbf74a676ed1f360fe4976b8",
+        "cell_meta.json": "32037b1b2197877d898c7a2e4ef4f936c335a049b3c35a68173a00d27f6572e2"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P64/s13/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 64,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P64.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+            "candidate": "bec37b23d870776b9980d20bc2cbefc0bbaa4230f19cf122f3a17be3459ccf9e"
+          },
+          {
+            "file": "top_lutram_P64_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P64.sv": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P64_dynready.sv": "929f3c793cd4c6e5e32aff69f1edc8f6e1435ca0cba038b2f41143d8520b781e",
+          "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+          "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P64.sv": "bec37b23d870776b9980d20bc2cbefc0bbaa4230f19cf122f3a17be3459ccf9e",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+          "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P64.sv": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P64_dynready.sv": "929f3c793cd4c6e5e32aff69f1edc8f6e1435ca0cba038b2f41143d8520b781e",
+        "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+        "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+        "cell_meta.json": "a68e3e211cf0978dbedf665fb354e0169b9b3fb728e3477685c5f89f9d298225"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P64/s29/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 64,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P64.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+            "candidate": "bec37b23d870776b9980d20bc2cbefc0bbaa4230f19cf122f3a17be3459ccf9e"
+          },
+          {
+            "file": "top_lutram_P64_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P64.sv": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P64_dynready.sv": "929f3c793cd4c6e5e32aff69f1edc8f6e1435ca0cba038b2f41143d8520b781e",
+          "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+          "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P64.sv": "bec37b23d870776b9980d20bc2cbefc0bbaa4230f19cf122f3a17be3459ccf9e",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+          "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P64.sv": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P64_dynready.sv": "929f3c793cd4c6e5e32aff69f1edc8f6e1435ca0cba038b2f41143d8520b781e",
+        "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+        "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+        "cell_meta.json": "b5fe7942af0807db9f0a0c4bf368da256f29b8978fbfd2d0d816bfb1aefd23b1"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P64/s7/PR16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "pr16",
+        "p": 64,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P64.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+            "candidate": "bec37b23d870776b9980d20bc2cbefc0bbaa4230f19cf122f3a17be3459ccf9e"
+          },
+          {
+            "file": "top_lutram_P64_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P64.sv": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P64_dynready.sv": "929f3c793cd4c6e5e32aff69f1edc8f6e1435ca0cba038b2f41143d8520b781e",
+          "weight_words.hex": "0481f3c5d065d06971e6184e405e3dbd990539dd92f3297a296e04e6633a4eff",
+          "weight_words_P64.hex": "0481f3c5d065d06971e6184e405e3dbd990539dd92f3297a296e04e6633a4eff"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P64.sv": "bec37b23d870776b9980d20bc2cbefc0bbaa4230f19cf122f3a17be3459ccf9e",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "0481f3c5d065d06971e6184e405e3dbd990539dd92f3297a296e04e6633a4eff",
+          "weight_words_P64.hex": "0481f3c5d065d06971e6184e405e3dbd990539dd92f3297a296e04e6633a4eff"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P64.sv": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P64_dynready.sv": "929f3c793cd4c6e5e32aff69f1edc8f6e1435ca0cba038b2f41143d8520b781e",
+        "weight_words.hex": "0481f3c5d065d06971e6184e405e3dbd990539dd92f3297a296e04e6633a4eff",
+        "weight_words_P64.hex": "0481f3c5d065d06971e6184e405e3dbd990539dd92f3297a296e04e6633a4eff",
+        "cell_meta.json": "516525397bf6d0a6c9daa5f0dabc2d46afc39cf4c638cb58b7110fe1ba9c1b59"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P64/s7/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 64,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P64.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+            "candidate": "bec37b23d870776b9980d20bc2cbefc0bbaa4230f19cf122f3a17be3459ccf9e"
+          },
+          {
+            "file": "top_lutram_P64_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P64.sv": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P64_dynready.sv": "929f3c793cd4c6e5e32aff69f1edc8f6e1435ca0cba038b2f41143d8520b781e",
+          "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+          "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P64.sv": "bec37b23d870776b9980d20bc2cbefc0bbaa4230f19cf122f3a17be3459ccf9e",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+          "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P64.sv": "d315704366ae5888d4478ad08fc7b17f244043dbb836049e3ab7f2a57c62921b",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P64_dynready.sv": "929f3c793cd4c6e5e32aff69f1edc8f6e1435ca0cba038b2f41143d8520b781e",
+        "weight_words.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+        "weight_words_P64.hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5",
+        "cell_meta.json": "b2feeb9ff5d63aee7cb892cfc4979693ac27cb0675ddbced6aab07d88a2f5b9c"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P8/s13/PR16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "pr16",
+        "p": 8,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P8.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+            "candidate": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d"
+          },
+          {
+            "file": "top_lutram_P8_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+          "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+          "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P8.sv": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+          "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+        "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+        "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+        "cell_meta.json": "37004dd6025a5c39138912189d095515819ae6c0d3573726ad6c58cc5f33dc5c"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P8/s13/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 8,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P8.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+            "candidate": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d"
+          },
+          {
+            "file": "top_lutram_P8_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+          "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+          "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P8.sv": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+          "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+        "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+        "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+        "cell_meta.json": "3ccfa5253e860fb73188574b2a4e6ba5de97311cbf11b1efe31ff232aa30f092"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P8/s29/PR16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "pr16",
+        "p": 8,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P8.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+            "candidate": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d"
+          },
+          {
+            "file": "top_lutram_P8_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+          "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+          "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P8.sv": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+          "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+        "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+        "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+        "cell_meta.json": "198a11d66fa4c0e4c0af88f0af5fa5f6caa0d9af12028ab17f999d9b1e86ac60"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P8/s29/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 8,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P8.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+            "candidate": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d"
+          },
+          {
+            "file": "top_lutram_P8_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+          "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+          "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P8.sv": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+          "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+        "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+        "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+        "cell_meta.json": "2fc13a80880ab2bbd2484a3c83c92ef32e49ed7b88ec06260202b946dd4ff070"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P8/s7/PR16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "pr16",
+        "p": 8,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P8.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+            "candidate": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d"
+          },
+          {
+            "file": "top_lutram_P8_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+          "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+          "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P8.sv": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+          "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+        "weight_words.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+        "weight_words_P8.hex": "99e8f0d405d6f6179aa8d51cfbe56730a90dbfdb9c56777e5e0c99afdd2108fc",
+        "cell_meta.json": "20a3e075eee9d613ceca719751a7883fae0a0a60cbd1a0953a96914557f86a2a"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    },
+    {
+      "terminal_receipt": "results/matched_v2/core/lutram/P8/s7/T16/terminal_receipt.json",
+      "shadow_label": "single_slot_shadow",
+      "candidate_rtl": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "cell": {
+        "image": "t16",
+        "p": 8,
+        "family": "lutram"
+      },
+      "wp02_acceptance_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "carry_over_eligible": false,
+      "comparison": {
+        "byte_identical": false,
+        "mismatches": [
+          {
+            "file": "top_lutram_P8.sv",
+            "reason": "sha256_mismatch",
+            "acceptance": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+            "candidate": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d"
+          },
+          {
+            "file": "top_lutram_P8_dynready.sv",
+            "reason": "missing_in_candidate"
+          }
+        ],
+        "acceptance_file_sha256": {
+          "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+          "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+          "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469"
+        },
+        "candidate_file_sha256": {
+          "top_lutram_P8.sv": "90ee1de2319a4dfea51c3ba659696ffeb864e3e6272330e6a69226c93fa6043d",
+          "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+          "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+          "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469"
+        }
+      },
+      "wp02_acceptance_codegen": {
+        "top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+        "word_hex.svh": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f",
+        "top_lutram_P8_dynready.sv": "0c797285ce12e06b4233639618eb0cea72af7871273a248868c39b580c7b5160",
+        "weight_words.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+        "weight_words_P8.hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469",
+        "cell_meta.json": "f9a93f855201a90d1fa81c159dde7fe5b07e1ff06a295a507de7c756a8128d81"
+      },
+      "relabel": null,
+      "required_action": "rerun measured_eda at acceptance git_head with acceptance generator"
+    }
+  ]
+}
