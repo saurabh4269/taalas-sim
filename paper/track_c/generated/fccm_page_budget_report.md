@@ -11,4 +11,4 @@ Source: [FCCM 2027 CFP](https://www.fccm.org/call-for-papers-2027/) — long pap
 
 **Overflow:** body exceeds FCCM long-paper budget by **2** page(s). Trim or restructure body content; do not count bibliography toward the 8-page cap.
 
-**measured_ci:** GitHub Actions `paper / track-c-anon` on commit `23c450c` (populations table in body, evidence-audit § present). `make lint-paper` fails with `TRACK_C_ENFORCE_BODY_PAGES=1` as intended.
+**measured_ci:** GitHub Actions `paper / track-c-anon` on commit `23c450c` (populations table in body, evidence-audit § present). `make lint-paper` fails with `TRACK_C_ENFORCE_BODY_PAGES=1` as intended. CI `anon-export` rebuild writes the same report with `TRACK_C_ENFORCE_BODY_PAGES=0` (ADR-125).
