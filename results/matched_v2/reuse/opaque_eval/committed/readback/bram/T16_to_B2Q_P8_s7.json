@@ -1,0 +1,85 @@
+{
+  "physical_fasm_reuse": {
+    "bel_jaccard_parent_vs_donor": 1.0,
+    "coeff_cells_updated_from_fasm": 2134,
+    "coeff_lhs_mapped": 0,
+    "decode_method": "patched_fasm_site_patch_no_reroute \u2192 routed.json INIT decode",
+    "decode_scoreboard": {
+      "label": "simulated",
+      "method": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+      "ok": true
+    },
+    "donor_canonical_artifacts": {
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7",
+      "netlist.json": {
+        "bytes": 11858401,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7/netlist.json",
+        "present": true,
+        "sha256": "703ec170c96e3049876e31ca7709d24ede0d446b2d5e8c66dcf9492c6420ea36"
+      },
+      "nextpnr.log": {
+        "bytes": 218243,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7/nextpnr.log",
+        "present": true,
+        "sha256": "019eaa5cc4a882e599deb89e10fa5e98762fae6768618de7be7989191b411863"
+      },
+      "nextpnr.time": {
+        "bytes": 1451,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7/nextpnr.time",
+        "present": true,
+        "sha256": "0ab09b4e9d628e4361bb519d16e21a3263cb6867fd2462de0918e320b49c5ded"
+      },
+      "receipt_publish": {
+        "bytes": 14063,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7/receipt_publish/p_storage_P8_bram_s7_ext2_target_b2q_s7.json",
+        "present": true,
+        "sha256": "a9254fc50428a810d59619fe45231108c5fd3054640a7fc904148635acfaccb4"
+      },
+      "routed.fasm": {
+        "bytes": 1284359,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7/routed.fasm",
+        "present": true,
+        "sha256": "41c47aa1a44d72c6089f7e2b5492d74fd16f20098da4bac6276d27d519506ce4"
+      },
+      "routed.json": {
+        "bytes": 4984808,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7/routed.json",
+        "present": true,
+        "sha256": "6578a6e82a9f95440c3fb4d4d3e9f4ac66995bd06e303e03632d2fe4e9ef343c"
+      },
+      "yosys.time": {
+        "bytes": 983,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7/yosys.time",
+        "present": true,
+        "sha256": "68ef97bd07d000e01a02dc32702db772f5c9fcabf550b9e7064e5cc31e05e29a"
+      }
+    },
+    "fasm_patch_report": {
+      "donor_coefficient_keys": 1030,
+      "donor_keys_missing_on_parent": 0,
+      "keys_requiring_edit": 136,
+      "lines": 33959,
+      "parent_coefficient_keys": 1030,
+      "patched_init_feature_writes": 136,
+      "pr16_coefficient_readback_ok": true,
+      "readback_mismatch_count": 0,
+      "readback_mismatch_keys": [],
+      "readback_mismatch_keys_sample": [],
+      "target_coefficient_readback_ok": true
+    },
+    "graft_routed_init": {
+      "grafted_cells": 1989,
+      "grafted_init_fields": 2134,
+      "method": "graft_routed_init_by_cell_name"
+    },
+    "label": "measured_eda",
+    "method": "patched_fasm_site_patch_no_reroute",
+    "noninit_fasm_symdiff_parent_vs_patched": 0,
+    "noninit_placement_bits_match": true,
+    "ok": true,
+    "patched_fasm_coeff_map_matches_donor": true,
+    "trit_mismatch_16384_fasm_decode": 0,
+    "words_independent_patched_fasm": true
+  },
+  "readback_ok_physical": true
+}

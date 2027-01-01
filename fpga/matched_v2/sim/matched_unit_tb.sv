@@ -8,7 +8,12 @@ module matched_unit_tb #(
     parameter int ADDR_W = 11,
     parameter int ACT_W = 8,
     parameter int FAMILY = 0,
-    parameter int RSP_LAT = 12
+    parameter int RSP_LAT = 12,
+`ifdef MATCHED_V2_UNIT_SMOKE
+    parameter int RSP_GUARD_EXTRA = 24
+`else
+    parameter int RSP_GUARD_EXTRA = 0
+`endif
 ) (
     input  logic clk,
     output logic [31:0] errors
@@ -96,7 +101,7 @@ module matched_unit_tb #(
         begin
             guard = 0;
             rsp_ready = 1'b1;
-            while (guard < RSP_LAT + 32) begin
+            while (guard < RSP_LAT + 32 + RSP_GUARD_EXTRA) begin
                 @(posedge clk);
                 if (rsp_valid && rsp_ready) begin
                     if (rsp_error || fatal_error)

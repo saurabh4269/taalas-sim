@@ -48,11 +48,20 @@ def main() -> int:
     addr_w = int(meta["addr_w"])
     n_trits = int(meta["n_trits"])
 
-    tag = f"P{args.p}_{args.family}"
+    tag = f"P{args.p}_{args.family}" + ("_smoke" if args.smoke else "")
     mdir = OBJ / tag
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
+    inc_dirs: list[str] = []
     if args.family in ("bram", "lutram"):
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
+        wh = cell / "word_hex.svh"
+        if not wh.is_file():
+            hex_path = cell / "weight_words.hex"
+            wh.write_text(
+                f'`define MATCHED_V2_WORD_HEX "{hex_path.resolve()}"\n',
+                encoding="utf-8",
+            )
+        inc_dirs.append(str(cell))
     if args.smoke:
         defs.append("-DMATCHED_V2_UNIT_SMOKE")
     # Simulation uses behavioral lut6_trit_cell / lut6_bit_plane, not Xilinx LUT6_2 cells.
@@ -92,10 +101,13 @@ def main() -> int:
         str(mdir),
         "--top-module",
         "matched_unit_tb",
+        *[f"-I{d}" for d in inc_dirs],
         *[str(p) for p in sv_files],
         str(SIM / "matched_unit_harness.cpp"),
     ]
 
+    if mdir.is_dir():
+        shutil.rmtree(mdir)
     subprocess.run(verilator, cwd=ROOT, check=True)
     built = mdir / "Vmatched_unit_tb"
     subprocess.run([str(built)], cwd=cell, check=True)

@@ -17,19 +17,24 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fpga.box_queue.route_log import analyze_nextpnr_log
+from eval.matched_v2.topology.fasm_adjudication import adjudicate_run_pair
 from fpga.matched_v2.generator.emit_cell import emit_one_cell
 from fpga.matched_v2.generator.images import REARRANGED_SYNTHETIC_IMAGE_ID
-from fpga.matched_v2.reuse.content_patch import graft_routed_init_from_donor, write_patched
-from fpga.matched_v2.reuse.decode_words import load_words_hex
+from fpga.matched_v2.reuse.decode_words import load_words_hex, trit_mismatch_words
 from fpga.matched_v2.reuse.fasm_coefficient import patch_parent_fasm_from_donor_coefficients
-from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed
+from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal
+from fpga.matched_v2.reuse.fasm_physical_decode import verify_physical_fasm_reuse
+from fpga.matched_v2.reuse.opaque_artifacts import (
+    artifact_bundle,
+    slice_lutx_from_receipt,
+    timing_proof_from_run,
+)
 from fpga.matched_v2.reuse.structural import CROSS_IMAGE_EXCLUDE_CELLS, fingerprints_match
 from fpga.matched_v2.reuse.wp03_runner import FEASIBILITY_SEED, run_wp03_single
 from fpga.matched_v2.runner.cell import EMIT_IMAGE
-from fpga.p_storage.layout import trit_at_word
 
 RESULTS = ROOT / "results" / "matched_v2" / "reuse" / "opaque_eval"
+COMMITTED = RESULTS / "committed"
 N_TRITS = 16384
 TARGETS = ("T16", "B2Q", "REARRANGED_SYNTHETIC")
 FAMILIES = ("init_p", "lutram", "bram")
@@ -52,15 +57,6 @@ def _failure(path: Path, reason: str, detail: dict[str, Any]) -> dict[str, Any]:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     return doc
-
-
-def _trit_mismatch(words_a: list[int], words_b: list[int], *, p: int, depth: int) -> int:
-    mm = 0
-    for addr in range(depth):
-        for lane in range(p):
-            if trit_at_word(words_a, p, addr, lane) != trit_at_word(words_b, p, addr, lane):
-                mm += 1
-    return mm
 
 
 def _run_yosys(gen_dir: Path, out_dir: Path) -> tuple[bool, str]:
@@ -114,30 +110,30 @@ def _emit_and_synth(
     return syn_out / "netlist.json"
 
 
-def _timing(run_dir: Path) -> dict[str, Any]:
-    log = run_dir / "nextpnr.log"
-    if not log.is_file():
-        return {"label": "unverified"}
-    analyzed = analyze_nextpnr_log(
-        log.read_text(errors="replace"),
-        target_mhz=100.0,
-        routed_json_path=run_dir / "routed.json",
-        exit_code=0,
-    )
-    rec: dict[str, Any] = {
-        "routed_fmax_mhz": analyzed.get("routed_fmax_mhz"),
-        "slice_lutx": analyzed.get("slice_lutx"),
-        "label": "nextpnr_timed",
-    }
-    if (run_dir / "status_summary.json").is_file():
-        stages = {
-            s["name"]: s
-            for s in json.loads((run_dir / "status_summary.json").read_text()).get("stages", [])
-        }
-        y, n = stages.get("yosys", {}).get("wall_s"), stages.get("nextpnr", {}).get("wall_s")
-        if y is not None and n is not None:
-            rec["full_route_wall_s"] = round(float(y) + float(n), 3)
-    return rec
+def _opaque_parent_run_dir(family: str) -> Path | None:
+    attempt = RESULTS / "eda_opaque" / f"T16_OP_{family}_P{P}__seed{SEED}" / f"opaque_parent_t16_s{SEED}"
+    if (attempt / "routed.json").is_file():
+        return attempt
+    return None
+
+
+def _opaque_full_run_dirs(family: str) -> dict[str, Path]:
+    root = RESULTS / "eda_opaque"
+    out: dict[str, Path] = {}
+    specs = [
+        ("T16", f"T16_OP_{family}_P{P}__seed{SEED}", f"opaque_parent_t16_s{SEED}"),
+        ("B2Q", f"B2Q_OP_{family}_P{P}__seed{SEED}", f"opaque_full_b2q_s{SEED}"),
+        (
+            REARRANGED_SYNTHETIC_IMAGE_ID,
+            f"{REARRANGED_SYNTHETIC_IMAGE_ID}_OP_{family}_P{P}__seed{SEED}",
+            f"opaque_full_rearranged_synthetic_s{SEED}",
+        ),
+    ]
+    for image_id, bucket, attempt_id in specs:
+        d = root / bucket / attempt_id
+        if (d / "routed.json").is_file():
+            out[image_id] = d
+    return out
 
 
 def _wp02_baseline_dir(family: str, image: str) -> Path | None:
@@ -154,6 +150,16 @@ def run_verilator_smoke(*, family: str, gen_dir: Path) -> dict[str, Any]:
     """Canonical full-rebuild B2Q cell: 32-vector Verilator smoke (simulated)."""
     if not (gen_dir / "cell_meta.json").is_file():
         return {"ok": False, "skipped": True, "reason": "missing_cell_meta"}
+    if family == "init_p":
+        meta = json.loads((gen_dir / "cell_meta.json").read_text())
+        emit_one_cell(
+            image=EMIT_IMAGE[meta["image"]],
+            p=P,
+            family=family,
+            out_dir=gen_dir,
+            source_commit=str(meta.get("source_commit") or "opaque_eval"),
+            synth_profile=str(meta.get("synth_profile") or "canonical"),
+        )
     cmd = [
         sys.executable,
         "-m",
@@ -224,35 +230,104 @@ def evaluate_family(family: str, *, route: bool) -> dict[str, Any]:
     out["opaque_fingerprints"] = fingerprints
     out["all_opaque_fingerprints_match"] = all(v["match_t16"] for v in fingerprints.values())
 
+    opaque_runs: dict[str, Path] = {}
     parent_run: Path | None = None
     if route:
         os.environ["MATCHED_SYNTH_PROFILE"] = "opaque"
-        rep = run_wp03_single(
-            image_id="T16",
-            family=family,
-            out_root=RESULTS / "eda_opaque",
-            attempt_id=f"opaque_parent_t16_s{SEED}",
-            candidate_label="EXT2 weight-opaque parent T16",
-            p=P,
-            seed=SEED,
-            source_sha=None,
-        )
-        out["parent_route"] = rep
-        parent_run = Path(rep.get("attempt_dir") or "")
-        if not (parent_run / "routed.json").is_file():
+        route_specs = [
+            ("T16", f"opaque_parent_t16_s{SEED}"),
+            ("B2Q", f"opaque_full_b2q_s{SEED}"),
+            (REARRANGED_SYNTHETIC_IMAGE_ID, f"opaque_full_rearranged_synthetic_s{SEED}"),
+        ]
+        for image_id, attempt_id in route_specs:
+            rep = run_wp03_single(
+                image_id=image_id,
+                family=family,
+                out_root=RESULTS / "eda_opaque",
+                attempt_id=attempt_id,
+                candidate_label=f"EXT2 weight-opaque full route {image_id}",
+                p=P,
+                seed=SEED,
+                source_sha=None,
+            )
+            run_dir = Path(rep.get("attempt_dir") or "")
+            opaque_runs[image_id] = run_dir
+            if image_id == "T16":
+                out["parent_route"] = rep
+                parent_run = run_dir
+        if not parent_run or not (parent_run / "routed.json").is_file():
             return _failure(
                 RESULTS / f"opaque_{family}_P{P}_s{SEED}_FAILURE.json",
                 "opaque_parent_route_missing_routed_json",
                 out,
             )
-        out["parent_route_qualified"] = rep.get("terminal_status") == "qualified"
+        out["opaque_route_artifacts"] = {
+            img: artifact_bundle(p) for img, p in opaque_runs.items() if p.is_dir()
+        }
+        placement: dict[str, Any] = {}
+        base = opaque_runs.get("T16")
+        if base and base.is_dir():
+            for img, other in opaque_runs.items():
+                if img == "T16" or not other.is_dir():
+                    continue
+                placement[img] = adjudicate_run_pair(
+                    t16_dir=base,
+                    pr16_dir=other,
+                    family=family,
+                    device="xc7a200t",
+                    seed=SEED,
+                )
+        out["opaque_placement_t16_vs"] = placement
+
+    if parent_run is None:
+        parent_run = _opaque_parent_run_dir(family)
+    if not opaque_runs and parent_run:
+        opaque_runs = _opaque_full_run_dirs(family)
+        if opaque_runs:
+            out["opaque_route_artifacts"] = {
+                img: artifact_bundle(p) for img, p in opaque_runs.items()
+            }
+            placement: dict[str, Any] = {}
+            base = opaque_runs.get("T16") or parent_run
+            for img, other in opaque_runs.items():
+                if img == "T16" or not other.is_dir():
+                    continue
+                placement[img] = adjudicate_run_pair(
+                    t16_dir=base,
+                    pr16_dir=other,
+                    family=family,
+                    device="xc7a200t",
+                    seed=SEED,
+                )
+            out["opaque_placement_t16_vs"] = placement
+
+    wp02 = _wp02_baseline_dir(family, "T16")
+    if parent_run:
+        opaque_timing = timing_proof_from_run(parent_run)
+        opaque_timing["artifacts"] = artifact_bundle(parent_run)
+        wp02_timing = timing_proof_from_run(wp02) if wp02 else None
+        if wp02 and wp02_timing is not None:
+            wp02_timing["artifacts"] = artifact_bundle(wp02)
+        out["timing_proof"] = {
+            "opaque_t16": opaque_timing,
+            "wp02_ext2_t16": wp02_timing,
+            "label": "measured_eda",
+            "note": (
+                "Opaque netlist.sha256 differs from WP02 ext2 T16; MHz may match other "
+                "bound-T16 receipts when slack-implied bound is placement-limited."
+            ),
+        }
+        out["area_compare"] = {
+            "label": "measured_eda",
+            "opaque_t16_slice_lutx": slice_lutx_from_receipt(parent_run),
+            "wp02_ext2_t16_slice_lutx": slice_lutx_from_receipt(wp02) if wp02 else None,
+        }
 
     reuse_rows: dict[str, Any] = {}
     reuse_failures: dict[str, Any] = {}
     for image in TARGETS:
         if image == "T16" or not parent_run:
             continue
-        patched_json = RESULTS / "patch_artifacts" / family / f"T16_to_{image}.json"
         donor_routed = _canonical_routed_json(family, image)
         if donor_routed is None:
             reuse_failures[image] = _failure(
@@ -261,42 +336,43 @@ def evaluate_family(family: str, *, route: bool) -> dict[str, Any]:
                 detail={"family": family, "image": image},
             )
             continue
-        parent_doc = json.loads((parent_run / "routed.json").read_text())
-        donor_doc = json.loads(donor_routed.read_text())
-        patched_doc, patch_rep = graft_routed_init_from_donor(parent_doc, donor_doc)
-        write_patched(patched_json, patched_doc)
-        fasm_rep: dict[str, Any] = {"skipped": True, "label": "unverified"}
-        donor_fasm = _canonical_routed_fasm(family, image)
-        if donor_fasm is not None:
-            fasm_rep = patch_parent_fasm_from_donor_coefficients(
-                parent_run / "routed.fasm",
-                donor_fasm,
-                patched_json.with_suffix(".fasm"),
-            )
+        donor_run = donor_routed.parent
+        patched_fasm = COMMITTED / "patched_fasm" / family / f"T16_to_{image}_P{P}_s{SEED}.fasm"
+        fasm_rep = patch_parent_fasm_from_donor_coefficients(
+            parent_run / "routed.fasm",
+            donor_run / "routed.fasm",
+            patched_fasm,
+        )
         meta_path = synth_work / image / "opaque" / "gen" / "cell_meta.json"
         meta = json.loads(meta_path.read_text())
         depth = int(meta["depth_words"])
         hex_path = synth_work / image / "opaque" / "gen" / "weight_words.hex"
         target_words = load_words_hex(hex_path)[:depth]
-        words_rep = read_op_words_from_patched_routed(
-            patched_json, family=family, p=P, depth_words=depth
+        physical = verify_physical_fasm_reuse(
+            parent_run=parent_run,
+            donor_run=donor_run,
+            patched_fasm=patched_fasm,
+            family=family,
+            p=P,
+            depth_words=depth,
+            target_words=target_words,
         )
-        decoded = words_rep.get("words") or []
-        trit_mm = _trit_mismatch(decoded[:depth], target_words, p=P, depth=depth)
+        physical["donor_canonical_artifacts"] = artifact_bundle(donor_run)
+        physical["fasm_patch_report"] = fasm_rep
+        physical["noninit_placement_bits_match"] = noninit_placement_kv_equal(
+            parent_run / "routed.fasm", patched_fasm
+        )
         row = {
-            "json_patch": patch_rep,
-            "fasm": fasm_rep,
-            "trit_mismatch_16384": trit_mm,
-            "readback_ok": trit_mm == 0
-            and (
-                fasm_rep.get("skipped")
-                or bool(fasm_rep.get("target_coefficient_readback_ok"))
-            ),
+            "physical_fasm_reuse": physical,
+            "readback_ok_physical": bool(physical.get("ok")),
         }
-        if trit_mm != 0:
+        readback_path = COMMITTED / "readback" / family / f"T16_to_{image}_P{P}_s{SEED}.json"
+        readback_path.parent.mkdir(parents=True, exist_ok=True)
+        readback_path.write_text(json.dumps(row, indent=2, sort_keys=True) + "\n")
+        if not physical.get("ok"):
             reuse_failures[image] = _failure(
-                RESULTS / f"opaque_{family}_{image}_P{P}_FAILURE.json",
-                "trit_readback_mismatch",
+                RESULTS / f"opaque_{family}_{image}_P{P}_physical_FAILURE.json",
+                "physical_fasm_reuse_failed",
                 row,
             )
             continue
@@ -306,22 +382,28 @@ def evaluate_family(family: str, *, route: bool) -> dict[str, Any]:
     if reuse_failures:
         out["reuse_failures"] = reuse_failures
 
-    wp02 = _wp02_baseline_dir(family, "T16")
-    if parent_run and wp02:
-        out["timing_compare"] = {
-            "opaque_parent": _timing(parent_run),
-            "wp02_canonical_t16": _timing(wp02),
-            "label": "measured_eda",
-        }
-
     sim_gen = synth_work / "B2Q" / "canonical" / "gen"
     if sim_gen.is_dir():
         try:
             out["verilator_smoke"] = run_verilator_smoke(family=family, gen_dir=sim_gen)
         except FileNotFoundError:
             out["verilator_smoke"] = {"ok": False, "skipped": True, "reason": "verilator_missing"}
+        if not out.get("verilator_smoke", {}).get("ok") and not out.get("verilator_smoke", {}).get(
+            "skipped"
+        ):
+            reuse_failures["verilator"] = _failure(
+                COMMITTED / f"verilator_{family}_P{P}_FAILURE.json",
+                "verilator_smoke_failed",
+                out["verilator_smoke"],
+            )
 
-    out["status"] = "ok" if not reuse_failures and reuse_rows else "failed"
+    out["status"] = (
+        "ok"
+        if not reuse_failures
+        and reuse_rows
+        and out.get("verilator_smoke", {}).get("ok")
+        else "failed"
+    )
     out["label"] = "measured_eda"
     return out
 
@@ -333,6 +415,13 @@ def _canonical_routed_json(family: str, image: str) -> Path | None:
         if routed.is_file():
             return routed
     return None
+
+
+def _write_committed_report(report: dict[str, Any]) -> Path:
+    COMMITTED.mkdir(parents=True, exist_ok=True)
+    out_path = COMMITTED / f"opaque_eval_P{P}_s{SEED}.json"
+    out_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    return out_path
 
 
 def _canonical_routed_fasm(family: str, image: str) -> Path | None:
@@ -396,10 +485,11 @@ def main() -> int:
 
     report["wall_s"] = round(time.perf_counter() - t0, 3)
     report["all_ok"] = all_ok
-    out_path = RESULTS / f"opaque_eval_P{P}_s{SEED}.json"
     RESULTS.mkdir(parents=True, exist_ok=True)
+    out_path = RESULTS / f"opaque_eval_P{P}_s{SEED}.json"
     out_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({"wrote": str(out_path), "all_ok": all_ok}, indent=2))
+    committed = _write_committed_report(report)
+    print(json.dumps({"wrote": str(out_path), "committed": str(committed), "all_ok": all_ok}, indent=2))
     return 0 if all_ok else 1
 
 

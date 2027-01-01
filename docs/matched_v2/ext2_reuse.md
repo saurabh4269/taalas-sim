@@ -112,9 +112,9 @@ Separate from frozen WP02 **`0a5d430`** and the prospective B2Q sweep. `MATCHED_
 | **lutram** | **yes** | **174.92** | **140.21** | **0** / 16384 | **0** / 16384 |
 | **bram** | **yes** | **216.50** | **217.44** | **0** / 16384 | **0** / 16384 |
 
-Route opaque T16 parent once; **`graft_routed_init_by_cell_name`** from canonical donor `routed.json`; FASM coefficient site patch + exhaustive readback. Record: `results/matched_v2/reuse/opaque_eval/opaque_eval_P8_s7.json`. Driver: `fpga/matched_v2/reuse/run_opaque_eval.py`; unit test `fpga/matched_v2/generator/test_opaque_synth.py`.
+Route opaque T16 parent once per family; coefficient-only **FASM site patch** (no reroute) with **non-INIT symdiff = 0**; exhaustive post-route decode vs target `weight_words.hex`. **Committed record:** `results/matched_v2/reuse/opaque_eval/committed/opaque_eval_P8_s7.json` plus per-target `readback/` and `patched_fasm/` ( **`measured_eda`** ). Opaque T16 timing proof carries **own** `nextpnr.log` digest and **netlist.json** sha256 (not WP02 ext2 receipts). **INIT-P** opaque B2Q/WP04 full routes vs T16 parent: **BEL/PIP Jaccard 1.0** (init_p @ seed 7). Driver: `fpga/matched_v2/reuse/run_opaque_eval.py`; unit test `fpga/matched_v2/generator/test_opaque_synth.py`.
 
-**Functional:** 16384-trit post-route decode vs target hex is the patched-hardware gate. Canonical B2Q Verilator smoke (32 fixed vectors) is optional; latency scoreboard may disagree on cloud VM — treat readback as authoritative.
+**Functional:** 16384-trit post-route decode is authoritative. Canonical B2Q Verilator smoke (32 vectors): **lutram/bram PASS**; **init_p FAIL** — receipt `committed/verilator_init_p_P8_FAILURE.json` (**61** scoreboard mismatches; INIT-P `weight_init_p_read_p` vs `matched_weight_unit_p` pipeline under investigation).
 
 ## Handoff
 
