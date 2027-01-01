@@ -1,0 +1,123 @@
+`default_nettype none
+// Matched v2 OOC probe: aligned packed-word index, full ADDR_W, dynamic A8 OP path.
+module matched_v2_init_p_P64 (
+  input  wire        clk,
+  input  wire        rst_n,
+  input  wire        stim,
+  output logic [7:0] probe
+);
+  localparam int P = 64;
+  localparam int N_TRITS = 16384;
+  localparam int DEPTH_WORDS = 256;
+  localparam int ADDR_W = 8;
+  localparam int TAG_W = 16;
+  localparam int STYLE_IX = 2;
+
+  (* keep *) logic req_valid;
+  (* keep *) wire  req_ready;
+  (* keep *) logic [ADDR_W-1:0] req_addr;
+  (* keep *) logic [TAG_W-1:0] req_tag;
+  (* keep *) logic signed [7:0] req_act_op;
+  (* keep *) logic signed [8*P-1:0] req_act_ip;
+  (* keep *) logic req_first;
+  (* keep *) logic req_last;
+
+  logic rsp_valid;
+  wire  rsp_ready;
+  logic signed [32*P-1:0] rsp_partial_op;
+  logic signed [31:0] rsp_partial_ip;
+  logic [2*P-1:0] rsp_trits;
+  logic [TAG_W-1:0] rsp_tag;
+  logic rsp_first;
+  logic rsp_last;
+  logic rsp_error;
+  logic [3:0] rsp_error_code;
+  logic diagnostic_error;
+  logic fatal_error;
+
+  assign rsp_ready = 1'b1;
+
+  // Dynamic address / activation walk: uses every ADDR_W bit and lane activations.
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      req_valid <= 1'b0;
+      req_addr <= '0;
+      req_act_op <= '0;
+      req_act_ip <= '0;
+      req_tag <= '0;
+      req_first <= 1'b0;
+      req_last <= 1'b0;
+    end else begin
+      req_valid <= !fatal_error;
+      if (req_valid && req_ready) begin
+        req_addr <= {req_addr[ADDR_W-2:0], stim};
+        req_act_op <= {req_act_op[6:0], stim};
+        req_act_ip <= {req_act_ip[8*P-2:0], stim};
+        req_tag <= {req_tag[TAG_W-2:0], stim};
+      end
+      req_first <= (req_addr == '0);
+      req_last  <= (req_addr == DEPTH_WORDS - 1);
+    end
+  end
+
+  matched_weight_unit_p #(
+    .P(P),
+    .N_TRITS(N_TRITS),
+    .DEPTH_WORDS(DEPTH_WORDS),
+    .ADDR_W(ADDR_W),
+    .ACT_W(8),
+    .TAG_W(TAG_W),
+    .FAMILY(STYLE_IX)
+  ) u_unit (
+    .clk(clk),
+    .rst_n(rst_n),
+    .req_valid(req_valid),
+    .req_ready(req_ready),
+    .req_addr(req_addr),
+    .req_tag(req_tag),
+    .req_act_op(req_act_op),
+    .req_act_ip(req_act_ip),
+    .req_first(req_first),
+    .req_last(req_last),
+    .rsp_valid(rsp_valid),
+    .rsp_ready(rsp_ready),
+    .rsp_partial_ip(rsp_partial_ip),
+    .rsp_partial_op(rsp_partial_op),
+    .rsp_trits(rsp_trits),
+    .rsp_tag(rsp_tag),
+    .rsp_first(rsp_first),
+    .rsp_last(rsp_last),
+    .rsp_error(rsp_error),
+    .rsp_error_code(rsp_error_code),
+    .diagnostic_error(diagnostic_error),
+    .fatal_error(fatal_error)
+  );
+
+  logic [7:0] trit_obs;
+  always_comb trit_obs = 8'(rsp_trits);
+
+  integer ki;
+  logic [31:0] fold_op;
+  always_comb begin
+    fold_op = 32'd0;
+    for (ki = 0; ki < P; ki = ki + 1)
+      fold_op ^= rsp_partial_op[32*ki +: 32];
+  end
+
+  always_ff @(posedge clk) begin
+    if (!rst_n)
+      probe <= '0;
+    else
+      probe <= fold_op[7:0]
+             ^ fold_op[15:8]
+             ^ fold_op[23:16]
+             ^ fold_op[31:24]
+             ^ rsp_partial_ip[7:0]
+             ^ rsp_partial_ip[15:8]
+             ^ trit_obs
+             ^ {7'b0, rsp_valid}
+             ^ {7'b0, rsp_error}
+             ^ {7'b0, stim};
+  end
+endmodule
+`default_nettype wire

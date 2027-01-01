@@ -1,9 +1,1 @@
-_staging/
-_staging_fix_candidate/
-_staging_single_slot/
-_staging_accepted_wp02/
-_staging_matched_v2_accepted/
-matched_v2_accepted/archived_failures/
-bound_rerun/T16_OP_init_p_*/
-bound_rerun/archived_failures/*/
-!bound_rerun/bound_publish_summary.json
+**/worktree/

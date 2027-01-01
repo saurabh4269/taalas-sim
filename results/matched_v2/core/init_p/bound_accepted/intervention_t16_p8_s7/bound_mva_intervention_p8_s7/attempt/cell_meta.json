@@ -1,0 +1,14 @@
+{
+  "package": "WP09_intervention",
+  "image": "T16",
+  "p": 8,
+  "family": "init_p",
+  "intervention_id": "histogram_preserving_regularity_v1",
+  "variant": "rearranged_synthetic",
+  "n_trits": 16384,
+  "op_stream_digest": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+  "word_digest": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+  "rowmajor_logical_digest": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
+  "source_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "init_p_leaves": 512
+}

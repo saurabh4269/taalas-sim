@@ -11,9 +11,9 @@
   "op_stream_digest": "0d3beec92e11dfe12834bee7e8fa50683a719d96204382809d11be2bf08b8878",
   "word_digest": "7608199f9dfe5d64b24ae9e6a820d9ad86ece6f5242aede5997e818c5dea02b4",
   "source_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/T16_OP_init_p_P32__seed7/acc_T16_P32_s7/gen",
+  "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/T16_OP_init_p_P32__seed7/bound_mva_T16_P32_s7/worktree/.matched_v2_gen/bound_mva_T16_P32_s7",
   "init_p_leaves": 512,
   "init_s_leaves": 512,
-  "manifest": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/T16_OP_init_p_P32__seed7/acc_T16_P32_s7/gen/synthesis_manifest.json",
+  "manifest": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/T16_OP_init_p_P32__seed7/bound_mva_T16_P32_s7/worktree/.matched_v2_gen/bound_mva_T16_P32_s7/synthesis_manifest.json",
   "primitive_audit": "explicit LUT6_2 with per-lane INIT (WEIGHT_STORAGE_YOSYS_PRIM for synth)"
 }

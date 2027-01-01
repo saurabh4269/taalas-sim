@@ -7,18 +7,18 @@
   "depth_words": 256,
   "addr_w": 8,
   "generated": [
-    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/.matched_v2_gen/acc_PR16_P64_s7/top_init_p_P64.sv",
-    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/.matched_v2_gen/acc_PR16_P64_s7/weight_init_p_P64.sv",
-    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/.matched_v2_gen/acc_PR16_P64_s7/top_init_p_P64_dynready.sv"
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P64__seed7/bound_mva_PR16_P64_s7/worktree/.matched_v2_gen/bound_mva_PR16_P64_s7/top_init_p_P64.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P64__seed7/bound_mva_PR16_P64_s7/worktree/.matched_v2_gen/bound_mva_PR16_P64_s7/weight_init_p_P64.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P64__seed7/bound_mva_PR16_P64_s7/worktree/.matched_v2_gen/bound_mva_PR16_P64_s7/top_init_p_P64_dynready.sv"
   ],
   "rtl": [
-    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv",
-    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv",
-    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/fpga/rtl/lut6_trit_cell.sv",
-    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/fpga/rtl/ternary_mac_p.sv"
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P64__seed7/bound_mva_PR16_P64_s7/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P64__seed7/bound_mva_PR16_P64_s7/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P64__seed7/bound_mva_PR16_P64_s7/worktree/fpga/rtl/lut6_trit_cell.sv",
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P64__seed7/bound_mva_PR16_P64_s7/worktree/fpga/rtl/ternary_mac_p.sv"
   ],
   "include_dirs": [
-    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/.matched_v2_gen/acc_PR16_P64_s7"
+    "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P64__seed7/bound_mva_PR16_P64_s7/worktree/.matched_v2_gen/bound_mva_PR16_P64_s7"
   ],
   "verilator_defines": [
     "-DMATCHED_V2_SIM",

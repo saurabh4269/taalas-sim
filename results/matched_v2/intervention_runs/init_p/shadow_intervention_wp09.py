@@ -38,8 +38,9 @@ def load_rearranged_codes() -> list[int]:
     return list(proc.stdout)
 
 
-def emit_intervention_gen(gen_dir: Path, codes: list[int]) -> None:
-    sys.path.insert(0, str(COORD))
+def emit_intervention_gen(gen_dir: Path, codes: list[int], repo_root: Path | None = None) -> None:
+    root = repo_root or COORD
+    sys.path.insert(0, str(root))
     from fpga.matched_v2.generator.emit_cell import emit_word_hex_svh, write_hex_words
     from fpga.matched_v2.generator.emit_ooc import MATCHED_N_TRITS, emit_ooc_top_sv, synth_defines, verilator_defines
     from fpga.matched_v2.generator.images import load_image_codes
@@ -75,7 +76,7 @@ def emit_intervention_gen(gen_dir: Path, codes: list[int]) -> None:
     words = list(layout.words)
     hex_path = gen_dir / f"weight_words_P{p}.hex"
     write_hex_words(words, p, hex_path)
-    emit_word_hex_svh(gen_dir, hex_path)
+    emit_word_hex_svh(gen_dir, hex_path, root)
     (gen_dir / f"weight_init_p_P{p}.sv").write_text(
         emit_init_p_read_sv(op_stream, p, layout.n_trits, depth_label="N_TRITS")
     )
@@ -88,14 +89,30 @@ def emit_intervention_gen(gen_dir: Path, codes: list[int]) -> None:
             n_trits=layout.n_trits,
         )
     )
-    manifest = build_manifest(
-        family=family,
-        p=p,
-        out_dir=gen_dir,
-        layout=layout,
-        verilator_defs=verilator_defines(family),
-        synth_defs=synth_defines(family),
-    )
+    gen_rel = gen_dir.resolve().relative_to(root.resolve()).as_posix()
+    manifest = {
+        "schema": "matched_v2_synthesis_manifest_v1",
+        "family": family,
+        "p": p,
+        "layout": "S0_OP",
+        "n_trits": layout.n_trits,
+        "depth_words": layout.depth_words,
+        "addr_w": layout.addr_w,
+        "generated": [
+            f"{gen_rel}/top_{family}_P{p}.sv",
+            f"{gen_rel}/weight_init_p_P{p}.sv",
+        ],
+        "rtl": [
+            "fpga/matched_v2/rtl/matched_weight_unit.sv",
+            "fpga/matched_v2/rtl/matched_weight_storage.sv",
+            "fpga/rtl/lut6_trit_cell.sv",
+            "fpga/rtl/ternary_mac_p.sv",
+        ],
+        "include_dirs": [gen_rel],
+        "verilator_defines": verilator_defines(family),
+        "synthesis_defines": synth_defines(family),
+        "ooc_top_module": f"matched_v2_{family}_P{p}",
+    }
     (gen_dir / "synthesis_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     meta = {
         "package": "WP09_intervention",

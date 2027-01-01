@@ -1,17 +1,7 @@
 {
   "schema": "matched_v2_accepted_terminal_v1",
   "scope": "intervention",
-  "label": "matched_v2_accepted",
   "terminal_status": "qualified",
-  "attempt_count": 1,
-  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/init_p/matched_v2_accepted/t16_p8_s7_rearranged_synthetic/attempt/receipt_publish/p_storage_P8_init_p_s7_matched_v2_accepted_intervention_s7.json",
-  "nextpnr_fmax_mhz": 145.52,
-  "legal_route": null,
-  "implementation_closure": {
-    "label": "matched_v2_accepted",
-    "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-    "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
-    "wp04_manifest_ref": "origin/cursor/fccm-matched-v2-wp04",
-    "ooc_top_sha256": "43e596d8d45ab5ea3c613bc36e5e8957fe56d33a02cbbbba7fc55fd3645ac1e6"
-  }
+  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/init_p/matched_v2_accepted/t16_p8_s7_rearranged_synthetic/p_storage_P8_init_p_s7_bound_mva_intervention_p8_s7.json",
+  "bound": true
 }

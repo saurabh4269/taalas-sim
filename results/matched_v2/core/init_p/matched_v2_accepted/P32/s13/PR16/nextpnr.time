@@ -1,21 +1,21 @@
-	Command being timed: "nextpnr-xilinx --xdc /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P32__seed13/acc_PR16_P32_s13/ooc.xdc --freq 100.0 --timing-allow-fail --placer static --router router2 --seed 13 --chipdb /nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin --json /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P32__seed13/acc_PR16_P32_s13/netlist.json --write /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P32__seed13/acc_PR16_P32_s13/routed.json --fasm /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P32__seed13/acc_PR16_P32_s13/routed.fasm"
-	User time (seconds): 108.21
-	System time (seconds): 5.66
-	Percent of CPU this job got: 112%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:40.90
+	Command being timed: "nextpnr-xilinx --xdc /agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P32__seed13/bound_mva_PR16_P32_s13/worktree/.matched_v2_gen/bound_mva_PR16_P32_s13/ooc.xdc --freq 100.0 --timing-allow-fail --placer static --router router2 --seed 13 --chipdb /nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin --json /agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P32__seed13/bound_mva_PR16_P32_s13/worktree/.matched_v2_gen/bound_mva_PR16_P32_s13/netlist.json --write /agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P32__seed13/bound_mva_PR16_P32_s13/routed.json --fasm /agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/PR16_OP_init_p_P32__seed13/bound_mva_PR16_P32_s13/routed.fasm"
+	User time (seconds): 108.82
+	System time (seconds): 9.64
+	Percent of CPU this job got: 105%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:52.03
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2350248
+	Maximum resident set size (kbytes): 2352892
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 1032820
-	Voluntary context switches: 18786
-	Involuntary context switches: 4759
+	Minor (reclaiming a frame) page faults: 1034094
+	Voluntary context switches: 15933
+	Involuntary context switches: 11388
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 50384
+	File system outputs: 52464
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
