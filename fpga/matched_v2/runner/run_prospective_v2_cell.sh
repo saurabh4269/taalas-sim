@@ -68,3 +68,9 @@ if [ "${PROSPECTIVE_V2_LEDGER_COMMIT:-1}" = 1 ]; then
       "prospective v2: ledger gated ${key}"
   fi
 fi
+if [ "${PROSPECTIVE_V2_ARCHIVE_PUSH:-1}" = 1 ]; then
+  style=$(case "$FAMILY" in bram) echo bram;; lutram) echo dist;; logic) echo logic_inferred;; *) echo "$FAMILY";; esac)
+  archive_key=$("$PYTHON" -c "from eval.matched_v2.prospective_v2.hash_ledger import cell_key; print(cell_key(image_id='$IMAGE_ID', p=$P, seed=$SEED, style='$style'))")
+  bash "$REPO_ROOT/scripts/push_prospective_v2_receipt_archive.sh" \
+    --cell-key "$archive_key" || echo "warning: receipt archive push failed for ${archive_key}" >&2
+fi
