@@ -18,6 +18,8 @@ generated/*
 !generated/table_patched_implementation_sim.tex
 !generated/table_frame_audit_summary.tex
 !generated/table_track_c_evidence_matrix.tex
+!generated/table_prospective_v2_primary.tex
+!generated/table_prospective_v2_supplementary.tex
 main.aux
 main.bbl
 main.blg

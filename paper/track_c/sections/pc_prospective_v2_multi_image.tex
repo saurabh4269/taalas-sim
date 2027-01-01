@@ -1,0 +1,55 @@
+\subsection{Prospective multi-image v2 (five holdout images, seed~7)}
+\label{sec:prospective-v2}
+% evidence-label: measured_eda
+
+Cohort \texttt{prospective\_multi\_image\_v2} scores \textbf{50}/\textbf{50} routed holdout cells
+(five MI2 images $\times$ five storage families $\times$ $P{\in}\{8,64\}$, seed~7 only;
+\emph{measured\_eda} \texttt{routed\_physical\_bels} unless noted).
+Predictions were frozen in \texttt{prospective\_multi\_image\_v2\_predictions.json} (score pipeline
+pinned at git \texttt{6f9d3650}).
+
+\textbf{Primary (frozen, preregistered).}
+We pre-registered H1 (non-\texttt{logic} and \texttt{MI2\_DEG\_Z} boundary rows) and H2
+(\texttt{logic\_inferred}) against those frozen predictions.
+\textbf{H1 failed}: \textbf{0}/\textbf{32} exact packed-triplet matches on non-\texttt{logic} cells and
+\textbf{0}/\textbf{8} on the disclosed \texttt{MI2\_DEG\_Z} boundary subset (Table~\ref{tab:prospective-v2-primary}).
+This is a \textbf{pre-registration design error}, not a routing surprise: frozen predictions were copied
+from historical linear-layout \texttt{t16\_clean\_v1} receipts, while holdout implementations were
+routed with matched-v2 WP02 closure at \texttt{0a5d430}; every non-\texttt{logic} row mismatches for that
+reason (\emph{measured\_eda}).
+\textbf{H2 passed}: \textbf{10}/\textbf{10} \texttt{logic\_inferred} cells differ from frozen predictions
+(image-sensitive ROM/LUT geometry, as intended).
+
+\textbf{Supplementary/post-hoc (not primary).}
+Separately, we compare each WP02-routed holdout to WP02-matched T16 seed~7 reference receipts
+(same \texttt{0a5d430} closure; \emph{measured\_eda})---labelled \textbf{SUPPLEMENTARY/post-hoc}, not part of the frozen H1/H2 test.
+\texttt{dist}, \texttt{init\_s}, and \texttt{init\_p} show \textbf{10}/\textbf{10} exact LUT/FF/RAMB triplets across all five images
+(including all-zero \texttt{MI2\_DEG\_Z}); \texttt{bram} shows \textbf{7}/\textbf{10}
+(Table~\ref{tab:prospective-v2-supplementary}).
+The three \texttt{bram} misses are explained, not hidden:
+\texttt{MI2\_DEG\_Z} $P{\in}\{8,64\}$ use \textbf{synth-only} Yosys boundary receipts (all-zero constant-folding removes BRAM---never post-route);
+\texttt{MI2\_SPQ} $P{=}64$ is a \textbf{real} weight-dependent packing difference at identical LUT/FF (\textbf{5298}/\textbf{7922}):
+nextpnr reports \textbf{3}$\times$\texttt{RAMB18E1}, \textbf{0}$\times$\texttt{RAMB36E1} versus \textbf{0}/\textbf{2} on the other images
+(disclosure seal \texttt{spq\_p64\_bram\_ramb36\_packed\_triplet\_disclosure\_2027-01-01T180000Z.json}).
+That caps blanket ``BRAM geometry reuse'' at $P{=}64$ across arbitrary coefficient images.
+\texttt{logic\_inferred} is \textbf{0}/\textbf{10} versus the T16 reference, as expected.
+
+\begin{table}[!t]
+\centering
+\caption{Prospective v2 \textbf{primary} frozen score (\emph{measured\_eda}; git \texttt{6f9d3650}).}
+\label{tab:prospective-v2-primary}
+{\footnotesize\input{generated/table_prospective_v2_primary.tex}}
+\par\vspace{0.5ex}
+{\footnotesize Predictions: \texttt{t16\_clean\_v1}; targets: WP02 @ \texttt{0a5d430}. Failure is the disclosed reference mismatch.}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Prospective v2 \textbf{SUPPLEMENTARY/post-hoc} vs.\ WP02 T16 seed~7 (\emph{measured\_eda}).}
+\label{tab:prospective-v2-supplementary}
+\resizebox{\columnwidth}{!}{%
+{\footnotesize\input{generated/table_prospective_v2_supplementary.tex}}%
+}
+\par\vspace{0.5ex}
+{\footnotesize Not scored in frozen H1/H2. \texttt{bram} misses: \texttt{DEG\_Z} synth-only; \texttt{SPQ} $P{=}64$ RAMB18 vs RAMB36 mix.}
+\end{table}

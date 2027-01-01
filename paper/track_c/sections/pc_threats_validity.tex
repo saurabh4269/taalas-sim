@@ -6,8 +6,14 @@
 (\texttt{nextpnr\_timed} on \texttt{u\_unit.clk}), not oscilloscope-measured on board.
 \item \textbf{Single toolchain.} All scored cells use openXC7-pinned Yosys/nextpnr on \texttt{xc7a200tsbg484-1};
 vendor Vivado STA is not a headline comparator in this draft.
-\item \textbf{One image pair in v1.} Prospective H1/H2 effective comparisons use only T16/B2Q at
-$P{\in}\{8,64\}$; holdout generalization to other character images is \emph{unverified}.
+\item \textbf{Prospective reference mismatch (v2 primary).} Frozen v2 predictions cited historical
+\texttt{t16\_clean\_v1} while targets used WP02 @ \texttt{0a5d430}; primary H1 \textbf{0}/\textbf{32} is therefore
+a preregistered design error, not evidence against post-hoc geometry reuse (\S\ref{sec:prospective-v2}).
+\item \textbf{BRAM triplet at $P{=}64$.} \texttt{MI2\_SPQ} holdout packs \textbf{3}$\times$\texttt{RAMB18E1}
+with \textbf{0}$\times$\texttt{RAMB36E1} at matched LUT/FF versus \textbf{2}$\times$\texttt{RAMB36E1} on sibling
+images (\emph{measured\_eda} nextpnr); limits cross-image BRAM reuse claims.
+\item \textbf{One image pair in v1.} Legacy B2Q/T16 comparisons use a single holdout pair at
+$P{\in}\{8,64\}$; five-image v2 extends images but not seeds beyond seed~7 in the primary rollup.
 \item \textbf{Seed-to-seed $f_{\max}$ spread (8d).} Identical packed inventories and netlist digests can
 still move \emph{measured\_eda} \texttt{nextpnr\_timed} estimates: bound T16 \texttt{logic\_inferred}
 $P{=}8$ reports \textbf{142.78}\,MHz at seed~7 versus \textbf{$\sim$172.56}\,MHz when place-and-route
