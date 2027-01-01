@@ -18,3 +18,13 @@ wp02_fix_1266d14/**/*
 !wp02_fix_1266d14/**/candidate_label.txt
 !wp02_fix_1266d14/**/cell_meta.json
 !wp02_fix_1266d14/**/wp02_synthesis_manifest.json
+wp02_single_slot_5ac4cf6/**/*
+!wp02_single_slot_5ac4cf6/**/status_summary.json
+!wp02_single_slot_5ac4cf6/**/receipt_publish/*.json
+!wp02_single_slot_5ac4cf6/matrix_summary.json
+!wp02_single_slot_5ac4cf6/matrix_analysis.md
+!wp02_single_slot_5ac4cf6/placement_metrics.json
+!wp02_single_slot_5ac4cf6/wp02_source_pin.json
+!wp02_single_slot_5ac4cf6/**/candidate_label.txt
+!wp02_single_slot_5ac4cf6/**/cell_meta.json
+!wp02_single_slot_5ac4cf6/**/wp02_synthesis_manifest.json
