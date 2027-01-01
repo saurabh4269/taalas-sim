@@ -40,6 +40,13 @@ RUN_LEGACY = Path(__file__).resolve().parent / "run_legacy_cell.sh"
 RUN_MATCHED = Path(__file__).resolve().parent / "run_matched_cell.sh"
 
 
+def _coordinator_root(repo_root: Path) -> Path:
+    raw = os.environ.get("COORDINATOR_ROOT")
+    if raw:
+        return Path(raw).resolve()
+    return repo_root.resolve()
+
+
 def run_cell(
     *,
     repo_root: Path,
@@ -100,9 +107,10 @@ def run_cell(
 
     script = RUN_MATCHED if cell.closure == CLOSURE_MATCHED_V2 else RUN_LEGACY
     env = os.environ.copy()
+    coordinator = _coordinator_root(repo_root)
     base_env = {
         "WORKTREE_ROOT": str(worktree),
-        "COORDINATOR_ROOT": str(repo_root.resolve()),
+        "COORDINATOR_ROOT": str(coordinator),
         "CELL_ATTEMPT_DIR": str(attempt_dir),
         "S0_IMAGE_ID": cell.image_id,
         "IMPLEMENTATION_SEED": str(cell.implementation_seed),
@@ -146,7 +154,10 @@ def run_cell(
         env["PYTHON"] = str(coord_python)
     elif "PYTHON" not in env:
         env["PYTHON"] = sys.executable
-    env["PYTHONPATH"] = str(repo_root.resolve())
+    py_path = f"{coordinator}:{repo_root.resolve()}"
+    if os.environ.get("PYTHONPATH"):
+        py_path = f"{py_path}:{os.environ['PYTHONPATH']}"
+    env["PYTHONPATH"] = py_path
     # Forward toolchain PATH from coordinator (openXC7 is not in the worktree).
     for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM"):
         if var in os.environ:
