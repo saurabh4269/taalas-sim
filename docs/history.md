@@ -1216,3 +1216,11 @@ Applied Codex weak-reject layout/content checklist (mapping algorithm, evidence 
 ## 2027-01-01 — PR **#178**: merge **`main`** **`b1416414`** + prospective v2 paper fold
 
 Merged **`origin/main`** (**#167**, **#191** on **`b1416414`**) into **`cursor/codex-evidence-audit-track-c-7dba`**. Manuscript: frozen primary **H1** fail (**0/32**, **0/8** DEG_Z boundary) disclosed prediction–reference mismatch; **H2** **10/10**; supplementary WP02-matched T16 seed-7 triplet table (**bram** **7/10**, SPQ P64 packing threat). **Measured:** anon body **8/8**; `lint_paper_numbers` ok. **ADR-151**, **L-216**.
+
+## 2027-01-01 — PR **#178**: Task C + legacy/template receipts (**#201** @ **`9384cae1`**)
+
+Folded equal-arm cloud campaign into **#178**: `incremental_benefit_measure.json` / [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md) (full **51.543** / **221.097**\,s vs incr.\ **0.535** / **2.65**\,s; template **3.267** / **14.853**\,s; break-even **1**; RSS rebuild **2.164**/**2.300**\,GiB vs incr.\ **0.105**/**0.324**\,GiB); packed all-lane **0**/16384 legacy and template **lutram** $P{\in}\{8,64\}$. Supersedes **#199** unequal-arm timings in paper Table incremental benefit. **ADR-146** amended.
+
+## 2027-01-02 — PR **#178**: Codex re-score 3 manuscript hygiene
+
+Per owner box note `codex_rescore_0102.md` (weak reject **4/5**, **25%**): INIT-P cosim Table IX stall **fail/fail/pass** (not full pass); patched-path negatives disclose oracle scoreboard without DUT; incremental timings use outer harness **0.572** / **2.872**\,s (not phase sums); drop cold break-even **1** claim; prospective v2 **48** routed + **2** synth-only, **bram** **7/8** routed + SPQ P64 **1.5** RAMB36-equiv.; H2 reference confound; §reuse-boundary $\mathrm{DF}_{\max}$ aligned with `attribution.py`; anon manifest adds prospective `seals/` + `runs/` and benefit docs; removed internal PR/pending prose from TeX. **Simulated:** `make -C paper/track_c anon`, `lint_track_c_anon_pages.py`, `lint_paper_numbers.py` (pending push).

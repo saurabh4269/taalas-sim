@@ -12,10 +12,11 @@ Functional correctness requires independent datapath checks; we do \textbf{not} 
 equivalence from inventory matches (audit register, \S\ref{sec:evidence-audit}).
 
 \textbf{Descriptive $\mathrm{DF}_{\max}$ (historical T2 census).}
-For width $P$ and storage family $f$, receipts report post-route \texttt{nextpnr\_timed} $f_{\max}$
-on \texttt{u\_unit.clk}; we summarize $\mathrm{DF}_{\max}(f)=\max_P f_{\max}(P,f)$ among routed
-T2 seed~7 cells, comparing RAMB36-equivalent BRAM use to device capacity \textbf{365}
-(7-series documentation~\cite{amd7series_docs}).
+For width $P$ and storage family $f$, post-route \texttt{nextpnr\_timed} $f_{\max}$ on
+\texttt{u\_unit.clk} and routed BEL inventories enter the three-coordinate fraction
+$\mathrm{DF}_{\max}$ in \S\ref{sec:model} (\texttt{eval/track\_c/attribution.py}: LUTX/\textbf{134{,}600},
+RAMB36-equiv./\textbf{365}, FFX/\textbf{269{,}200}~\cite{amd7series_docs}); we summarize
+$\mathrm{DF}_{\max}(f)=\max_P \mathrm{DF}_{\max}(P,f)$ among routed T2 seed~7 cells.
 
 \textbf{LUT-based coefficient patching vs.\ synthesis reclustering.}
 For INIT-P/INIT-S, coefficient edits flow through Yosys INIT clustering; on bound WP02

@@ -19,15 +19,15 @@ reach \textbf{512}/\textbf{512} template self-check (\emph{measured\_eda}).
 LUTRAM maps logical word indices to distributed-RAM INIT banks at fixed BEL sites without pin
 recovery (Table~\ref{tab:logical-physical-init}).
 
-\textbf{Independent verify (\#192, \#196, \#197).}
+\textbf{Independent verify (combined receipt + BRAM/INIT-S rows).}
 \texttt{lutram} and \texttt{init\_s} at $P{=}8$ and $P{=}64$ (seed~7) patch \textbf{512} INIT/FASM lines
 with $\mathrm{symdiff}{=}0$, decode \textbf{0}/\textbf{16384} (\emph{measured\_eda}), and pass thirty-two-vector
 pipeline Verilator smoke (\emph{simulated}; Table~\ref{tab:ext2-grid}).
 \texttt{init\_p} matches on patch/decode/negatives (\emph{measured\_eda}) with pin-permutation calibration
 (flip \textbf{1} trit; swapped distinct LHS pair \textbf{44} trits) but pipeline smoke \textbf{unsuccessful}
-(exit \textbf{77}; \texttt{overall\_pass=false} in the committed combined receipt until \#192 regen).
+(exit \textbf{77}; \texttt{overall\_pass=false} in the committed combined receipt).
 A retracted \textbf{1410}/\textbf{16384} scoreboard count was a packed-vs-flat indexing bug (L-184).
-\textbf{BRAM} (\#196 @ \texttt{56d9218b}): at $P{\in}\{8,64\}$, template self-check and independent
+\textbf{BRAM}: at $P{\in}\{8,64\}$, template self-check and independent
 \texttt{patched\_fasm\_direct} decode are each \textbf{0}/\textbf{16384} (\emph{measured\_eda});
 \textbf{136}/\textbf{144} coefficient FASM writes with $\mathrm{symdiff}{=}0$, flip and swapped-site
 negatives pass, and thirty-two-vector Verilator smoke passes (\emph{simulated}, not \texttt{fasm2bels}).
@@ -37,39 +37,43 @@ Table~\ref{tab:incremental-benefit}).
 \texttt{logic\_inferred} is excluded---coefficient change re-infers ROM/LUT structure rather than
 patching a fixed leaf template (\S\ref{sec:b2q-geometry-reuse}, H2).
 
-\textbf{Decoded-content RTL cosimulation (\#198).}
+\textbf{Decoded-content RTL cosimulation.}
 \texttt{lutram} and \texttt{init\_p} at $P{\in}\{8,64\}$: independent decode \textbf{16384}/\textbf{16384}
-pass, lane-0 arithmetic plus all tags/trits pass, stall/back-pressure with three-way calibration pass
-(\texttt{burst\_mismatch\_count}{=}0 after pipelined-oracle fix, L-184), and negative swap detection
-(LUTRAM distinct-site swap triggers rejection sentinel \textbf{16384}; INIT-P literal swap \textbf{44})
-(Table~\ref{tab:patched-impl-sim}; receipt \texttt{patched\_implementation\_sim.json}).
+pass, lane-0 arithmetic plus all tags/trits pass.
+\texttt{lutram} three-way stall calibration passes (\texttt{burst\_mismatch\_count}{=}0, L-184).
+\texttt{init\_p} stall calibration is \textbf{fail}/\textbf{fail}/\textbf{pass} across patched B2Q decode,
+RTL-emit B2Q, and unpatched T16 configs (Table~\ref{tab:patched-impl-sim};
+\texttt{patched\_implementation\_sim.json}).
+Swapped-site negatives: LUTRAM distinct-site swap triggers rejection sentinel \textbf{16384} (DUT path);
+INIT-P literal swap \textbf{44} (\emph{measured\_eda}).
+Flip and unpatched-template negatives use a WP01 oracle scoreboard on coefficient words (\textbf{no DUT}).
 Mode is \emph{simulated} \texttt{decoded\_content\_rtl\_cosimulation}---storage from patched primitive
 decode into Yosys \texttt{matched\_weight\_unit} RTL @ \texttt{0a5d430}, \textbf{not} placed-and-routed fabric.
 \texttt{fasm2bels} gate-level reconstruction was unavailable on the cloud VM (install failed; Conda
 channel TOS); post-route interconnect delay and board timing are \textbf{not} covered.
 LUTRAM, INIT-S, and BRAM pass the scored pipeline at both widths; INIT-P pipeline smoke remains
-\textbf{unsuccessful} while decoded-content cosimulation (\#198) passes separately.
+\textbf{unsuccessful} while partial decoded-content cosimulation passes decode/MAC but not INIT-P stall calibration.
 
-\textbf{Paired incremental benefit (\#199, \texttt{lutram}).}
+\textbf{Paired incremental benefit (\texttt{lutram}).}
 On the same anchor we compare a full B2Q synth/place/route/FASM rebuild against the verified
 incremental path (encode+patch+decode+verify, excluding negative controls and RTL smoke).
-Both endpoints stop at FASM---bitstream generation is excluded---on one family, one seed,
-and one cloud VM; ratios are descriptive and not extrapolated to other designs
-(Table~\ref{tab:incremental-benefit}).
-At $P{=}8$/$P{=}64$, mean full rebuild is \textbf{73.3}\,s/\textbf{261.3}\,s (mean peak RSS
-\textbf{2.164}/\textbf{2.300}\,GiB) versus incremental \textbf{0.51}\,s/\textbf{2.66}\,s; one-time
-template creation is \textbf{75.9}\,s/\textbf{295.0}\,s, yielding break-even at \textbf{2} target-image
-updates under $\lceil \mathrm{template}/(\mathrm{full}-\mathrm{incremental})\rceil$
-(\emph{measured\_wall-clock}, three repetitions).
-Timings are selected post-route phases (encode/patch/decode/FASM or full flow), excluding bitstream
-write for both arms.
+Both endpoints stop at FASM---bitstream generation is excluded---with \textbf{three equal-arm repetitions}
+on one cloud VM (\emph{measured\_eda}/\emph{measured\_wall-clock}; Table~\ref{tab:incremental-benefit};
+summary \texttt{docs/matched\_v2/incremental\_benefit\_table.md}).
+At $P{=}8$/$P{=}64$, mean full rebuild is \textbf{51.543}\,s/\textbf{221.097}\,s (mean peak RSS
+\textbf{2.164}/\textbf{2.300}\,GiB rebuild) versus incremental outer harness \textbf{0.572}\,s/\textbf{2.872}\,s
+(\textbf{0.105}/\textbf{0.324}\,GiB); one-time template map is \textbf{3.267}\,s/\textbf{14.853}\,s
+(\texttt{trit\_mismatch\_16384}{=}0 on every rep).
+We do not report a single cold-start break-even update count (the first incremental rep still amortizes template work).
+Timings are post-route phases (encode/patch/decode/FASM or full flow), excluding bitstream write for
+both arms; ratios are descriptive and not extrapolated to other designs.
 
-\textbf{Legacy vs.\ template encode (\#193).}
+\textbf{Legacy vs.\ template encode (packed checker).}
 On the same B2Q logical oracle, legacy patching copies coefficient INIT values from a donor
 full-route FASM map while the template path encodes from logical words plus a parent-only site
 template (no donor \texttt{routed.json} in encode).
-Both paths yield \textbf{0}/\textbf{16384} trit mismatches and unchanged placement for \texttt{lutram}
-$P{\in}\{8,64\}$ (Table~\ref{tab:legacy-vs-template}).
+A packed all-lane trit checker scores \textbf{0}/\textbf{16384} mismatches on \textbf{both} paths at
+$P{\in}\{8,64\}$ with unchanged placement (\emph{measured\_eda}; Table~\ref{tab:legacy-vs-template}).
 
 \begin{table}[!t]
 \centering
@@ -88,16 +92,16 @@ $P{\in}\{8,64\}$ (Table~\ref{tab:legacy-vs-template}).
 \label{tab:ext2-grid}
 {\footnotesize\input{generated/table_V_verified_independent_update.tex}}
 \par\vspace{0.5ex}
-{\footnotesize B2Q @ \texttt{0a5d430}; decode \emph{measured\_eda}; smoke \emph{simulated}. $^\ddagger$\texttt{init\_p} smoke unsuccessful (exit \textbf{77}); see Table~\ref{tab:patched-impl-sim} (\#198). \texttt{bram} $P{=}64$: dual RAMB36 RW72.}
+{\footnotesize B2Q @ \texttt{0a5d430}; decode \emph{measured\_eda}; smoke \emph{simulated}. $^\ddagger$\texttt{init\_p} smoke unsuccessful (exit \textbf{77}); cosim Table~\ref{tab:patched-impl-sim}. \texttt{bram} $P{=}64$: dual RAMB36 RW72.}
 \end{table}
 
 \begin{table}[!t]
 \centering
-\caption{Patched-path cosimulation (\emph{simulated}; \#198).}
+\caption{Patched-path cosimulation (\emph{simulated}).}
 \label{tab:patched-impl-sim}
 {\footnotesize\input{generated/table_patched_implementation_sim.tex}}
 \par\vspace{0.5ex}
-{\footnotesize Lane-0 arithmetic + all tags/trits; DUT RTL + patched decode. Neg.\ swap: LUTRAM sentinel \textbf{16384}; INIT-P \textbf{44} literal mismatches. Not gate-level (\texttt{fasm2bels} unavailable).}
+{\footnotesize Lane-0 arithmetic + all tags/trits; DUT RTL + patched decode. INIT-P stall: fail/fail/pass on three calibrations. Neg.\ swap: LUTRAM sentinel \textbf{16384}; INIT-P \textbf{44} literals; flip/unpatched via oracle scoreboard (no DUT). Not gate-level (\texttt{fasm2bels} unavailable).}
 \end{table}
 
 \begin{table}[!t]
@@ -108,7 +112,7 @@ $P{\in}\{8,64\}$ (Table~\ref{tab:legacy-vs-template}).
 {\footnotesize\input{generated/table_incremental_benefit_lutram.tex}}%
 }
 \par\vspace{0.5ex}
-{\footnotesize Mean of three reps.; RSS in GiB (mean peak). Descriptive---one family/seed/image.}
+{\footnotesize Three equal-arm reps.; incr.\ column is outer harness timer (not phase sums); RSS rebuild/incr.\ in GiB (mean peak). Receipt \texttt{incremental\_benefit\_measure.json}.}
 \end{table}
 
 \begin{table}[!t]

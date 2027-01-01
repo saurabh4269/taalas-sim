@@ -8,6 +8,8 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-02 (PR **#178**: Codex re-score 3 — INIT-P stall cal **fail/fail/pass**; incr.\ outer **0.572**/**2.872**\,s; v2 **48** routed + **2** synth-only; anon manifest prospective `seals/`+`runs/`; **L-218**).**
+**Last updated: 2027-01-01 (PR **#178**: Task C **#201** @ **`9384cae1`** — equal-arm incremental benefit + packed legacy/template checker; [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md); **ADR-146** amended).**
 **Last updated: 2027-01-01 (PR **#178**: merge **`main`** **`0fec5841`**; prospective v2 in manuscript — primary H1 **0/32** + DEG_Z boundary **0/8** (frozen `t16_clean_v1` predictions vs WP02 **`0a5d430`** targets); H2 **10/10**; supplementary `dist`/`init_s`/`init_p` **10/10**, `bram` **7/10** @ score **`6f9d3650`**; anon body **8/8**; **ADR-151**).**
 **Last updated: 2027-01-01 (PR **#173** on **`main`**: INIT-P bound **29/29** `matched_v2_accepted` — **ADR-170**).**
 **Last updated: 2027-01-01 (PR **#178**: Codex rescore + evidence matrix in anon export; nested `results/matched_v2/reuse/committed/` mirror; **ADR-148**).**

@@ -1,11 +1,11 @@
-% patched_implementation_sim.json PR #198; decoded_content_rtl_cosimulation
+% patched_implementation_sim.json; decoded_content_rtl_cosimulation
 \begin{tabular}{@{}l r l l l@{}}
 \toprule
 Family & $P$ & Decode 16384 & MAC+tags & Stall (3-way) \\
 \midrule
 \texttt{lutram} & 8 & pass & pass & pass \\
 \texttt{lutram} & 64 & pass & pass & pass \\
-\texttt{init\_p} & 8 & pass & pass & pass \\
-\texttt{init\_p} & 64 & pass & pass & pass \\
+\texttt{init\_p} & 8 & pass & pass & fail/fail/pass \\
+\texttt{init\_p} & 64 & pass & pass & fail/fail/pass \\
 \bottomrule
 \end{tabular}

@@ -35,22 +35,26 @@ functional checks (\textbf{historical linear-layout} receipts; not cross-family 
 Independent verify on holdout image \textbf{B2Q} (seed~7) shows \texttt{lutram}, \texttt{init\_s}, and
 \texttt{bram} pass the scored update pipeline at $P{\in}\{8,64\}$ ($\mathrm{symdiff}{=}0$, decode
 \textbf{0}/\textbf{16384}, negatives; \emph{measured\_eda}; Verilator smoke \emph{simulated}).
-\texttt{init\_p} passes patch, decode, and negatives (\emph{measured\_eda}) but pipeline smoke fails
-(exit \textbf{77}; combined receipt \texttt{overall\_pass=false} pending \#192 regen).
-Separate decoded-content RTL cosimulation (\#198) passes for \texttt{lutram} and \texttt{init\_p}
-(\emph{simulated}, not gate-level).
+\texttt{init\_p} passes patch, decode, and FASM negatives (\emph{measured\_eda}) but scored pipeline
+smoke fails (exit \textbf{77}; committed combined receipt \texttt{overall\_pass=false}).
+Decoded-content RTL cosimulation (\emph{simulated}, not gate-level) passes decode and MAC/tags for
+\texttt{lutram} and \texttt{init\_p}; INIT-P three-way stall calibration is \textbf{fail}/\textbf{fail}/\textbf{pass}
+(patched B2Q decode, RTL-emit B2Q, unpatched T16); two negatives use a WP01 oracle scoreboard without DUT.
 INIT-P requires per-LUT pin-permutation recovery (naïve global INIT perm matches \textbf{7}/\textbf{512}
 at $P{=}8$ and \textbf{3}/\textbf{512} at $P{=}64$, identity merge).
 \texttt{logic\_inferred} is the expected non-reusable case under coefficient change.
-Patched \texttt{lutram} and \texttt{init\_p} pass decoded-content RTL cosimulation at both widths
-(lane-0 arithmetic plus all tags/trits, stall calibration; \emph{simulated}---not gate-level;
-\texttt{fasm2bels} unavailable on cloud VM).
+Patched \texttt{lutram} passes full decoded-content checks including stall calibration;
+\texttt{fasm2bels} gate-level fabric sim was unavailable on the cloud VM.
 Prospective inventory reuse on one T16/B2Q pair yields \textbf{eight} explicit-storage
 family$\times$width comparisons (four families at $P{\in}\{8,64\}$, three seeds each) with exact
 packed-triplet matches; \texttt{logic\_inferred} differs on \textbf{two} widths with uniform
 $\Delta\mathrm{SLICE\_LUTX}{=}+86$ ($P{=}8$) and $+173$ ($P{=}64$) versus frozen T16 predictions
 (\emph{measured\_eda} routed BEL inventories).
-Preregistered five-image v2 (\texttt{6f9d3650}): primary H1 \textbf{failed} (\textbf{0}/\textbf{32}+boundary) due to frozen \texttt{t16\_clean\_v1} predictions vs WP02 targets; H2 \textbf{10}/\textbf{10}; post-hoc WP02-matched refs give \texttt{dist}/\texttt{init\_s}/\texttt{init\_p} \textbf{10}/\textbf{10}, \texttt{bram} \textbf{7}/\textbf{10} (\S\ref{sec:prospective-v2}).
+Preregistered five-image v2 (\texttt{6f9d3650}): \textbf{48} routed holdout cells plus \textbf{2} synth-only
+\texttt{bram} rows; primary H1 \textbf{failed} (\textbf{0}/\textbf{32}+boundary) on frozen \texttt{t16\_clean\_v1}
+vs WP02 targets; H2 shares that reference confound---post-hoc WP02 T16 refs give \texttt{logic\_inferred}
+\textbf{0}/\textbf{10} and routed \texttt{bram} \textbf{7}/\textbf{8} (\texttt{MI2\_SPQ} $P{=}64$ RAMB18 repack;
+\S\ref{sec:prospective-v2}).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -173,7 +177,8 @@ $\Delta f_{\max}{=}-17.85$\,MHz (\emph{measured\_eda}, \texttt{nextpnr\_timed}) 
 limitation, not the production baseline.
 Historical T2/T32 mapper sweeps and tournament tables are indexed in the anonymized export (non-headline).
 Grouped-ridge calibration pools use \textbf{64} production rows and \textbf{57} balanced-seed sensitivity rows (artifact).
-Descriptive $\mathrm{DF}_{\max}$ census uses RAMB36-equiv./\textbf{365} capacity (7-series docs~\cite{amd7series_docs}).
+Descriptive $\mathrm{DF}_{\max}$ uses the \S\ref{sec:model} three-coordinate census (LUTX/\textbf{134{,}600},
+RAMB36-equiv./\textbf{365}, FFX/\textbf{269{,}200}).
 
 \input{sections/reproducibility.tex}
 
@@ -188,8 +193,8 @@ Descriptive $\mathrm{DF}_{\max}$ census uses RAMB36-equiv./\textbf{365} capacity
 Coefficient swaps on Artix-7 ternary macros decompose into inventory, routing, and functional claims.
 Prospective B2Q shows explicit-storage packed inventories can repeat across one image pair while
 \texttt{logic\_inferred} tracks coefficient content; independent verify closes LUTRAM, INIT-S, and BRAM FASM updates on B2Q at $P{\in}\{8,64\}$; INIT-P closes
-decode/patch/negatives (\emph{measured\_eda}) with functional evidence from decoded-content cosimulation
-(\emph{simulated}); coefficient-only frame deltas where scored;
+decode/patch/negatives (\emph{measured\_eda}) with partial decoded-content cosimulation
+(decode/MAC yes; INIT-P stall calibration incomplete; \emph{simulated}); coefficient-only frame deltas where scored;
 gate-level \texttt{fasm2bels} fabric sim remains open; \texttt{logic\_inferred}
 remains outside the fixed-template patch model.
 Anonymized exports bundle scored receipts, amendment chronology, and deferred tables.
