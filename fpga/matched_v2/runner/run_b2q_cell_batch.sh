@@ -32,7 +32,11 @@ export REPO_ROOT PYTHON
 
 LIST=$(mktemp)
 trap 'rm -f "$LIST"' EXIT
-cat >"$LIST"
+if [ -n "${1:-}" ] && [ -f "$1" ]; then
+  cp "$1" "$LIST"
+else
+  cat >"$LIST"
+fi
 
 echo "B2Q cell batch: $(wc -l <"$LIST") cells PARALLEL_JOBS=$PARALLEL_JOBS"
 if command -v parallel >/dev/null 2>&1 && [ "$PARALLEL_JOBS" -gt 1 ]; then
