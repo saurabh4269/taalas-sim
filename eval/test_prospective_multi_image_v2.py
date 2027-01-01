@@ -53,6 +53,30 @@ def test_reroute_integrity_records_empty_after_b3q_restore() -> None:
     assert reroute_integrity_records() == []
 
 
+def test_frozen_score_py_matches_protocol_pin() -> None:
+    expected = "5824116d33cb7b0881a1418edced3d0af050d2523feba83d38b22a4b8622468b"
+    actual = hashlib.sha256(ANALYSIS_SCRIPT.read_bytes()).hexdigest()
+    assert actual == expected
+    proto = json.loads(PROTOCOL_PATH.read_text())
+    assert proto["analysis_script_sha256"] == expected
+
+
+def test_scorer_sidecar_annotates_without_changing_verdicts() -> None:
+    from eval.matched_v2.prospective_v2.score_integrity_sidecar import annotate_score
+
+    sample = {
+        "rows": [
+            {"key": "MI2_B0K|P8|bram|s7", "verdict": "h1_mismatch"},
+            {"key": "MI2_DEG_Z|P8|bram|s7", "image_id": "MI2_DEG_Z", "verdict": "h1_match"},
+        ]
+    }
+    out = annotate_score(dict(sample))
+    assert out["rows"][0]["verdict"] == "h1_mismatch"
+    assert out["prediction_reference_mismatch_disclosed"] is True
+    assert out["boundary_degenerate_image_id"] == "MI2_DEG_Z"
+    assert len(out["boundary_degenerate_rows"]) == 1
+
+
 def test_scorer_on_synthetic_fixtures() -> None:
     assert PROTOCOL_PATH.is_file()
     subprocess.check_call(

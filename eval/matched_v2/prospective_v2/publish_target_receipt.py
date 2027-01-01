@@ -61,6 +61,14 @@ def memory_files_to_archive(*, gen_dir: Path, family: str, p: int) -> list[tuple
     hex_main = gen_dir / f"weight_words_P{p}.hex"
     if hex_main.is_file() and not any(p[1] == hex_main for p in out):
         out.append((f"weight_words_P{p}", hex_main))
+    if family in ("init_p", "init_s", "logic"):
+        for candidate in (
+            gen_dir / f"weight_{'logic_inferred' if family == 'logic' else family}_P{p}.sv",
+            gen_dir / "matched_weight_unit.sv",
+            gen_dir / "word_hex.svh",
+        ):
+            if candidate.is_file() and not any(p[1] == candidate for p in out):
+                out.append((f"rtl_{candidate.stem}", candidate))
     return out
 
 

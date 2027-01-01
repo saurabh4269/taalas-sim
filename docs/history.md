@@ -1030,3 +1030,11 @@ Four-shard ledger/archive pushes queued full `ci` + `frozen-checkpoint` on every
 ## 2027-01-01 — Prospective v2 B3Q orphan retraction reversed (shard 2 restore)
 
 Shard 2 (**bc-15d5d346**) had gated receipts on-VM; archive push **`fc483ae4`** + ledger backfill **`b525c358`**. Verified: `cursor/prospective-v2-receipt-archive` receipt+log SHA256 **match** `prior_ledger_*` in `retract_orphan_ledger_row`. Appended `restore_original_receipt` + `supersede_reroute_disclosure`; amendment **`2027-01-01T14:00:00Z`** withdraws re-route wording; `ledger_publish_gate` **skips** ledger rows without local files so shards do not re-run EDA.
+
+## 2027-01-01 — Prospective v2 scorer pin + confound disclosure (**ADR-148**)
+
+Codex rescore blocked on `analysis_script_sha256` mismatch (`d3c7df51…` vs frozen **`5824116d…`**). Restored `eval/matched_v2/prospective_v2/score.py` from **`796ca554`**; moved reroute/`MI2_DEG_Z` boundary annotations to **`score_integrity_sidecar.py`**; amendment **`2027-01-01T15:00:00Z`**. Primary scoring still uses sealed **`t16_clean_v1`** predictions while targets run WP02 **`0a5d430`** — supplementary **`score_supplementary_wp02_matched_reference.py`** + [prospective_v2_prediction_reference_mismatch.md](matched_v2/prospective_v2_prediction_reference_mismatch.md). **`reconcile_gated_memory_archives.py`** + richer INIT/logic memory publish. **`eval/test_prospective_multi_image_v2.py`**: **6** passed. Routing **25/50** continues.
+
+## 2027-01-01 — Geometry #144 Table III + timing label (amendment **`100000Z`**)
+
+Scorer **`score_geometry_reuse_corrected.py`**: `table_iii.caption` **`2/2 primary + 1/1 exploratory`** (replaces erroneous **`2/3 exact`**); `timing_label` **`nextpnr_timed measured_eda (routed placement)`**; `scorer_history_disclosure` (original stub, **xc7a100t** before primary **200T**). Rescored **`geometry_reuse_corrected_v1_score.json`**.

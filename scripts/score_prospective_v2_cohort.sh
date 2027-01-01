@@ -24,5 +24,12 @@ print(' '.join(paths))
 # shellcheck disable=SC2086
 git checkout "origin/$ARCHIVE_BRANCH" -- $paths
 
-PYTHONPATH="$ROOT" python3 -m eval.matched_v2.prospective_v2.score --score-out "$OUT"
-echo "score written to $OUT"
+PRIMARY_OUT="${OUT%.json}_primary_frozen.json"
+PYTHONPATH="$ROOT" python3 -m eval.matched_v2.prospective_v2.score --score-out "$PRIMARY_OUT"
+PYTHONPATH="$ROOT" python3 -m eval.matched_v2.prospective_v2.reconcile_gated_memory_archives.py
+PYTHONPATH="$ROOT" python3 -m eval.matched_v2.prospective_v2.score_integrity_sidecar \
+  --score-in "$PRIMARY_OUT" --score-out "$OUT"
+PYTHONPATH="$ROOT" python3 -m eval.matched_v2.prospective_v2.score_supplementary_wp02_matched_reference \
+  --primary-score "$PRIMARY_OUT"
+echo "primary frozen score: $PRIMARY_OUT"
+echo "annotated score: $OUT"
