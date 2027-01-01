@@ -21,9 +21,16 @@ fi
 git commit -m "$MSG"
 
 attempt=0
-max=6
+max=8
 until [ "$attempt" -ge "$max" ]; do
-  if git pull --rebase origin "$BRANCH" && git push origin HEAD:"$BRANCH"; then
+  git fetch origin "$BRANCH"
+  if ! git rebase "origin/$BRANCH"; then
+    git rebase --abort 2>/dev/null || true
+    attempt=$((attempt + 1))
+    sleep $((2 ** attempt))
+    continue
+  fi
+  if git push origin HEAD:"$BRANCH"; then
     exit 0
   fi
   attempt=$((attempt + 1))

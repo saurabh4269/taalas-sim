@@ -86,4 +86,27 @@ while IFS=$'\t' read -r image fam p seed; do
   fi
 done <"$JOBS"
 wait
+
+if [ "${PROSPECTIVE_V2_EXTRA_PASS:-1}" = 1 ]; then
+  missing=0
+  while IFS=$'\t' read -r image fam p seed; do
+    style=$(style_for_family "$fam")
+    published="$ROOT/results/matched_v2/prospective_v2/runs/${image}/P${p}/s${seed}/p_storage_P${p}_${style}_s${seed}_prospective_multi_image_v2.json"
+    [ -f "$published" ] || missing=$((missing + 1))
+  done <"$JOBS"
+  if [ "$missing" -gt 0 ]; then
+    echo "extra pass: $missing cells still without gated receipt" >&2
+    : >>"$LOG_DIR/pids.txt"
+    running=0
+    while IFS=$'\t' read -r image fam p seed; do
+      run_one "$image" "$fam" "$p" "$seed"
+      running=$((running + 1))
+      if [ "$running" -ge "$MAX_PARALLEL" ]; then
+        wait -n 2>/dev/null || wait
+        running=$((running - 1))
+      fi
+    done <"$JOBS"
+    wait
+  fi
+fi
 echo "all cells finished; see $LOG_DIR" >&2
