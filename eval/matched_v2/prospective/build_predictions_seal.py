@@ -39,6 +39,8 @@ def iter_corrected_source_receipts(root: Path) -> Iterator[Path]:
     if not base.is_dir():
         return
     for path in sorted(base.rglob("p_storage_P*_*.json")):
+        if "_shadow" in path.name:
+            continue
         rel = path.relative_to(base)
         if len(rel.parts) < 5 or rel.parts[-2] != REFERENCE_IMAGE_ID:
             continue

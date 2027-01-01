@@ -46,6 +46,8 @@ def canonical_publish_receipts(root: Path) -> list[Path]:
         return []
     out: list[Path] = []
     for path in sorted(base.rglob("p_storage_P*_*.json")):
+        if "_shadow" in path.name:
+            continue
         rel = path.relative_to(base)
         parts = rel.parts
         if len(parts) < 5:
@@ -54,6 +56,18 @@ def canonical_publish_receipts(root: Path) -> list[Path]:
             continue
         out.append(path)
     return out
+
+
+def shadow_sibling_receipts(root: Path) -> list[Path]:
+    """Extra p_storage files co-located with canonical publish (relay to shadows)."""
+    base = root / "results/matched_v2/core"
+    if not base.is_dir():
+        return []
+    return sorted(
+        p
+        for p in base.rglob("p_storage_P*_*.json")
+        if "_shadow" in p.name and p.parent.name == REFERENCE_IMAGE_ID
+    )
 
 
 def validate_one(path: Path, wp02: dict[str, Any]) -> list[str]:
@@ -122,6 +136,16 @@ def main() -> int:
 
     paths = canonical_publish_receipts(args.root)
     print(f"canonical p_storage receipts under core: {len(paths)}")
+    extras = shadow_sibling_receipts(args.root)
+    if extras:
+        print(
+            f"WARNING: {len(extras)} *_shadow* p_storage files under …/T16/ "
+            f"(exclude from publish dir; wp02 pin often wrong):"
+        )
+        for p in extras[:12]:
+            print(f"  {p.relative_to(args.root)}")
+        if len(extras) > 12:
+            print(f"  … and {len(extras) - 12} more")
     all_issues: dict[str, list[str]] = {}
     for path in paths:
         rel = path.relative_to(args.root)
