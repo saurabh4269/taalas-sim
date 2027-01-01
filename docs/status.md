@@ -6,7 +6,8 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (Functional-evidence harness: per-cell cosim SHA, all-lane MAC, DUT negatives, stall `all_calibration_pass`; ADR-146. Emit-cell **simulated** smoke lutram/init_p P8/P64 exhaustive MAC **0**; full patched-decode receipt rerun pending bound T16 bootstrap on cloud VM).**
+**Last updated: 2027-01-01 (Functional-evidence harness PR **#200**: per-cell cosim SHA, all-lane MAC, DUT negatives, stall `all_calibration_pass`; ADR-146. Emit-cell **simulated** smoke lutram/init_p P8/P64 exhaustive MAC **0**; full patched-decode receipt rerun pending bound T16 bootstrap on cloud VM).**
+**Last updated: 2027-01-01 (PR **#192** integration @ **`main` `1ea08a6d`**; **R1** owns lutram/init_p **functional_sim** receipt — orchestrator merges **R1**/**R2**/**R3** child PRs as CI greens).**
 **Last updated: 2027-01-01 (PR **#192** `verified_independent_update.json`: **8/8** families P8/P64 seed **7** `overall_pass` after Verilator functional_sim rerun for **lutram** + **init_p**; decode **0/16384**).**
 **Last updated: 2027-01-01 (PR **#188** merge **`origin/main`** incl. **#171** **`8a515164`**; ADR-138 **decided**: keep WP02 acceptance **`0a5d430`**; prototype **`bfaa8c9`** campaign-only; sim matrix **40/40** @ acceptance — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
 **Last updated: 2027-01-01 (TASK B **INIT-S** + **BRAM** verified update **pass** — `verified_independent_update_bram_init_s.json`, ADR-145).**
