@@ -154,7 +154,9 @@ cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
 coord -m fpga.matched_v2.runner.post_synth_gates \
   --attempt-dir "$OUT" \
+  --gen-dir "$GEN_DIR" \
   --family "$MATCHED_FAMILY" \
+  --p "$P" \
   --cell-meta "$META" \
   --out "$OUT/post_synth_gates.json" \
   --fail-fast

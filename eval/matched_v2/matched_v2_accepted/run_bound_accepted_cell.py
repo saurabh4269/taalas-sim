@@ -79,6 +79,20 @@ def assert_wp09(cell: CellSpec, receipt: dict, meta: dict) -> None:
         raise SystemExit(
             f"WP09 word_digest mismatch (loaded banks): expected {expect_words}, got {meta.get('word_digest')}"
         )
+    family_key = f"init_s_P{cell.p}"
+    control_mem = (man["variants"]["original"].get("loaded_memory_sha256") or {}).get(family_key)
+    loaded_mem = meta.get("loaded_memory_sha256")
+    if not loaded_mem:
+        raise SystemExit("WP09 missing loaded_memory_sha256 in cell_meta")
+    if control_mem and loaded_mem == control_mem:
+        raise SystemExit(
+            f"WP09 treatment loaded_memory_sha256 equals control ({loaded_mem})"
+        )
+    expect_mem = (variant.get("loaded_memory_sha256") or {}).get(family_key)
+    if expect_mem and loaded_mem != expect_mem:
+        raise SystemExit(
+            f"WP09 loaded_memory_sha256 mismatch: expected {expect_mem}, got {loaded_mem}"
+        )
     control_stream = man["variants"]["original"]["scheduled_stream_sha256"]
     if meta.get("op_stream_digest") == control_stream:
         raise SystemExit("WP09 treatment stream digest equals control original")
@@ -214,7 +228,6 @@ def main() -> int:
     sched = None
     iv = None
     if series == "matched_v2_intervention":
-        sched = INTERVENTION_CODES
         iv = "rearranged_synthetic"
     cell = CellSpec(
         image_id=image,
