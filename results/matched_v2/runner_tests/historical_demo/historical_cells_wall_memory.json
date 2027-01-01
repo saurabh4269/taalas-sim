@@ -1,0 +1,38 @@
+[
+  {
+    "receipt": "p_storage_P8_bram_s7_pilot7_clean_v1",
+    "cell_id": "PILOT7_OP_bram_P8::seed7",
+    "terminal_status": "qualified",
+    "yosys_wall_s": null,
+    "yosys_peak_rss_kib": null,
+    "nextpnr_wall_s": null,
+    "nextpnr_peak_rss_kib": null
+  },
+  {
+    "receipt": "p_storage_P8_bram_s7_t16_clean_v1",
+    "cell_id": "T16_OP_bram_P8::seed7",
+    "terminal_status": "qualified",
+    "yosys_wall_s": null,
+    "yosys_peak_rss_kib": null,
+    "nextpnr_wall_s": null,
+    "nextpnr_peak_rss_kib": null
+  },
+  {
+    "receipt": "p_storage_P8_dist_s7_t16_clean_v1",
+    "cell_id": "T16_OP_lutram_P8::seed7",
+    "terminal_status": "qualified",
+    "yosys_wall_s": null,
+    "yosys_peak_rss_kib": null,
+    "nextpnr_wall_s": null,
+    "nextpnr_peak_rss_kib": null
+  },
+  {
+    "receipt": "p_storage_P8_init_p_s7_t16_clean_v1",
+    "cell_id": "T16_OP_init_p_P8::seed7",
+    "terminal_status": "qualified",
+    "yosys_wall_s": null,
+    "yosys_peak_rss_kib": null,
+    "nextpnr_wall_s": null,
+    "nextpnr_peak_rss_kib": null
+  }
+]

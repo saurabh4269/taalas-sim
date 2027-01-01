@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from eval.geometry_reuse_v1_lib import NON_LOGIC_STYLES, packed_triplet, prediction_key
+from eval.matched_v2.prospective.source_closure import validate_bound_resolved_sources
 from eval.matched_v2.prospective.geometry_reuse_protocol import (
     CORRECTED_COHORT,
     CORRECTED_REFERENCE_ATTEMPT_PLACEHOLDER,
@@ -39,6 +40,8 @@ def iter_corrected_source_receipts(root: Path) -> Iterator[Path]:
     if not base.is_dir():
         return
     for path in sorted(base.rglob("p_storage_P*_*.json")):
+        if "_shadow" in path.name:
+            continue
         rel = path.relative_to(base)
         if len(rel.parts) < 5 or rel.parts[-2] != REFERENCE_IMAGE_ID:
             continue
@@ -77,6 +80,8 @@ def index_corrected_sources(
     for path in iter_corrected_source_receipts(root):
         doc = json.loads(path.read_text())
         if not receipt_matches_wp02(doc, wp02):
+            continue
+        if validate_bound_resolved_sources(doc):
             continue
         coords = receipt_coordinates(path, doc)
         if coords is None:
@@ -143,8 +148,16 @@ def load_draft(path: Path = PREDICTIONS_DRAFT_PATH) -> dict[str, Any]:
     if not path.is_file():
         raise SystemExit(f"missing predictions draft {path}")
     doc = json.loads(path.read_text())
-    if doc.get("status") != "pending_source_observations":
-        raise SystemExit(f"draft status must be pending_source_observations ({doc.get('status')!r})")
+    allowed_draft_status = (
+        "pending_source_observations",
+        "held_pending_bound_rerun",
+    )
+    if doc.get("status") not in allowed_draft_status:
+        raise SystemExit(
+            f"draft status must be one of {allowed_draft_status} ({doc.get('status')!r})"
+        )
+    if doc.get("seal_held") is True and doc.get("status") == "held_pending_bound_rerun":
+        pass  # finalize still refused until seal_held cleared by orchestrator / WP03 reruns
     expected = doc.get("draft_skeleton_sha256")
     skeleton = dict(doc)
     skeleton.pop("draft_skeleton_sha256", None)
@@ -232,6 +245,11 @@ def main() -> int:
     protocol = load_protocol()
     wp02 = load_wp02_acceptance_record()
     draft = load_draft() if args.finalize_draft else None
+    if draft and draft.get("seal_held"):
+        raise SystemExit(
+            "predictions seal held: draft seal_held=true; rerun 30/30 T16 cells under "
+            "WP03 bound runner and clear hold before finalize"
+        )
     if draft and draft["protocol_sha256"] != protocol["protocol_sha256"]:
         raise SystemExit("draft protocol_sha256 does not match frozen protocol seal")
     try:
