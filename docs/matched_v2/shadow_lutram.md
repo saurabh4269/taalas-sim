@@ -52,3 +52,8 @@ Shadow runs ahead of the 2 Jan 18:00 IST gate. Receipts count toward the final m
 ## Failures
 
 None (29/29 qualified).
+
+
+---
+
+**Fix-candidate rerun (fix_candidate_shadow):** see [shadow_lutram_fix_candidate.md](shadow_lutram_fix_candidate.md) for WP02 `1266d14` receipts and deltas vs the `a270789` table above.

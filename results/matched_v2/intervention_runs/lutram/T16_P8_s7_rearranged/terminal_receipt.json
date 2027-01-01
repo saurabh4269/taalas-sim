@@ -1,10 +1,14 @@
 {
-  "shadow_label": "pre-acceptance shadow",
+  "shadow_label": "fix_candidate_shadow",
   "implementation_closure": {
-    "label": "pre-acceptance shadow",
-    "rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-    "generator_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
-    "runner_commit": "fda3e1137eb86a0b6cc8ac6129f098693903f9b9a9",
+    "label": "fix_candidate_shadow",
+    "rtl_commit": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "generator_commit": "1266d14bad106f6367b400dde8422bce7d3ae787",
+    "runner_commit": "fda3e113eb86a0b6cc8ac6129f098693903f9b9a9",
+    "wp02_branch": "codex/wp02-init-rom-replay",
+    "wp02_parent": "8095c4c4d0a7e38e45c70143725f9a4f3dcf849f",
+    "baseline_rtl_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "matched_weight_unit_note": "only matched_weight_unit.sv differs from 8095c4c parent",
     "constraints": {
       "path": "fpga/constraints/p_storage_ooc.xdc",
       "sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
@@ -14,13 +18,44 @@
     "toolchain_openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
     "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
   },
-  "cell_id": "T16_OP_lutram_P8::seed7::intervention_rearranged",
+  "cell_id": "T16_OP_lutram_P8::seed7",
   "terminal_status": "qualified",
   "terminal_classification": null,
-  "route_legal": true,
-  "routed_fmax_mhz": 140.21,
-  "timing_evidence": "nextpnr_timed",
+  "scientific_inputs": {
+    "series": "matched_v2_intervention",
+    "cell_id": "T16_OP_lutram_P8::seed7",
+    "image_id": "T16",
+    "storage_family": "lutram",
+    "read_parallelism_p": 8,
+    "implementation_seed": 7,
+    "legacy_style": "dist",
+    "attempt_label": "intervention_rearranged_v1",
+    "emit_image": "t16",
+    "closure": "matched_v2",
+    "candidate_label": "fix_candidate_shadow; rearranged_synthetic"
+  },
+  "wall_time_s": {
+    "yosys": 6,
+    "nextpnr": 47
+  },
+  "peak_rss_kib": {
+    "yosys": 142360,
+    "nextpnr": 2275804
+  },
+  "toolchain": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+    "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+    "chipdb": {
+      "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+      "sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+    }
+  },
   "eda_label": "measured_eda",
+  "timing_evidence": "nextpnr_timed",
+  "routed_fmax_mhz": 140.21,
+  "route_legal": true,
+  "slice_lutx": 1683,
   "primitive_census": {
     "slice_lutx": 1683,
     "slice_lutx_label": "measured_eda",
@@ -138,7 +173,7 @@
       },
       "bel_census": {
         "label": "measured_eda",
-        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/shadow_lutram_work/runs/T16_OP_lutram_P8__seed7/intervention_lutram_t16_p8_s7/routed.json",
+        "source": "/agent/repos/taalas-sim-wp03/results/matched_v2/fix_candidate_shadow_work/runs/T16_OP_lutram_P8__seed7/fix_candidate_intervention_lutram_t16_p8_s7/routed.json",
         "physical_stage": "routed",
         "cells_with_bel": 3267,
         "occupied_lut_positions": 1594,
@@ -185,12 +220,14 @@
   "physical_census": {},
   "occupied_sites_digest": null,
   "bel_list_digest": null,
-  "wall_time_s": {
-    "yosys": 6,
-    "nextpnr": 50
-  },
-  "peak_rss_kib": {
-    "yosys": 142472,
-    "nextpnr": 2275912
+  "comparison_vs_a270789": {
+    "baseline_label": "pre-acceptance shadow",
+    "baseline_rtl": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+    "baseline_fmax_mhz": 140.21,
+    "candidate_fmax_mhz": 140.21,
+    "delta_fmax_mhz": 0.0,
+    "baseline_slice_lutx": 1683,
+    "candidate_slice_lutx": 1683,
+    "delta_slice_lutx": 0
   }
 }
