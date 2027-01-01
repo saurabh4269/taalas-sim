@@ -1,6 +1,6 @@
 {
   "label": "wp02_acceptance",
-  "git_head": "20a458889cea905f1ef91a648977807c9b7a423d",
+  "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "adr": [
     "ADR-127",
     "ADR-128"
