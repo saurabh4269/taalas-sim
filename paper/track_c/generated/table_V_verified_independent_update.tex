@@ -1,11 +1,14 @@
-% PR #192 / verified_independent_update.json @ 2027-01-01; evidence: measured_eda + simulated
-\begin{tabular}{@{}l r r l r r@{}}
+% verified_independent_update.json + init_s receipts (@ 0107a1bf); measured_eda + simulated smoke
+\begin{tabular}{@{}l r r l r l@{}}
 \toprule
-Family & $P$ & INIT/FASM writes & Non-INIT $\Delta$ & Decode (trits) & Neg.\ ctrl \\
+Family & $P$ & Writes & $\Delta$non-INIT & Decode & Smoke \\
 \midrule
-\texttt{lutram} & 8 & 512 & 0 & 0/16384 & corr.\ detected \\
-\texttt{lutram} & 64 & 512 & 0 & 0/16384 & corr.\ detected \\
-\texttt{init\_p} & 8 & 0 (FASM deferred) & --- & 1410/16384 & no corr. \\
+\texttt{lutram} & 8 & 512 & 0 & 0/16384 & pass \\
+\texttt{lutram} & 64 & 512 & 0 & 0/16384 & pass \\
+\texttt{init\_p} & 8 & 512 & 0 & 0/16384 & --- \\
+\texttt{init\_p} & 64 & 512 & 0 & 0/16384 & --- \\
+\texttt{init\_s} & 8 & 512 & 0 & 0/16384 & pass \\
+\texttt{init\_s} & 64 & 512 & 0 & 0/16384 & pass \\
 \bottomrule
 \end{tabular}
-{\footnotesize B2Q holdout, seed~7, template parent bound\_wp02 @ \texttt{0a5d430}; independent decode does not read target routed.json.}
+{\footnotesize B2Q, seed~7, bound\_wp02 @ \texttt{0a5d430}; decode \emph{measured\_eda}; Verilator smoke \emph{simulated} where shown. \texttt{bram}: template encode only, independent decode not certified. \texttt{logic\_inferred}: not a fixed-template INIT patch target (inventory re-inference).}

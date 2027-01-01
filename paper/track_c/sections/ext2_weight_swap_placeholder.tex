@@ -6,37 +6,89 @@ We ask whether coefficient bits can be refreshed on a \emph{fixed} routed templa
 re-deriving them from the donor bitstream.
 Receipt \texttt{verified\_independent\_update.json} (2027-01-01, parent bound\_wp02 @
 \texttt{0a5d430}) scores template mapping, FASM/init patching, independent post-route decode,
-negative control, and Verilator smoke on image \textbf{B2Q} (anonymized export).
+negative control, and optional RTL smoke on image \textbf{B2Q} (anonymized export).
 
-\textbf{Independent verify (\#192).}
-\texttt{lutram} at $P{=}8$ and $P{=}64$ (seed~7): \textbf{512} INIT writes each, unchanged non-INIT FASM
-($\mathrm{symdiff}{=}0$), independent decode \textbf{0}/\textbf{16384} trit mismatches, corruption
-control detected (\emph{measured\_eda}).
-\texttt{init\_p} at $P{=}8$: \textbf{0} FASM writes (LHS map deferred), decode fallback
-\textbf{1410}/\textbf{16384} mismatches (\emph{measured\_eda}).
-\textbf{Functional smoke:} thirty-two-vector Verilator checks use separately generated RTL and
-independent \texttt{weight\_words.hex} goldens, not a \texttt{fasm2bels} netlist of the patched
-placement (\emph{simulated}).
+\textbf{Independent verify (\#192, \#196, \#197).}
+\texttt{lutram}, \texttt{init\_p}, and \texttt{init\_s} at $P{=}8$ and $P{=}64$ (seed~7) each patch
+\textbf{512} INIT/FASM coefficient lines with unchanged non-INIT FASM ($\mathrm{symdiff}{=}0$) and
+independent decode \textbf{0}/\textbf{16384} trit mismatches (\emph{measured\_eda}; Table~\ref{tab:ext2-grid}).
+\texttt{init\_s} rows also pass thirty-two-vector Verilator smoke on independently generated weight
+goldens (\emph{simulated}).
+INIT-P corruption controls detect a flipped packed word (\textbf{1} trit) and a swapped distinct-content
+LHS pair (\textbf{44} trits) when pin-permutation calibration is enabled (\emph{measured\_eda}).
+A retracted \textbf{1410}/\textbf{16384} scoreboard count was a packed-vs-flat indexing bug (L-184).
+\textbf{BRAM} has a parent template and encode path but independent FASM decode is \textbf{not} certified on
+this anchor; \texttt{logic\_inferred} is excluded---coefficient change re-infers ROM/LUT structure rather
+than patching a fixed leaf template (\S\ref{sec:b2q-geometry-reuse}, H2).
 
-\textbf{Legacy vs.\ template update (\#193).}
+\textbf{INIT-P pin-permutation calibration (Table~\ref{tab:init-p-pin-perm}).}
+nextpnr assigns a per-LUT physical input permutation (\texttt{X\_ORIG\_PORT\_*} on the template).
+Encoding target coefficients into \texttt{ALUT.INIT[63:0]} therefore permutes each 32-bit half through
+that map before LUT6\_2 merge; naïvely merging logical halves without pin recovery matches only
+\textbf{7}/\textbf{512} template sites at $P{=}8$, versus \textbf{512}/\textbf{512} after calibration.
+
+\textbf{Functional execution (\#198, \texttt{lutram}).}
+Storage loaded from patched post-route decode passes exhaustive in-order MAC and tag checks against the
+B2Q logical oracle in RTL co-simulation (\emph{simulated}).
+Stall/back-pressure suites and \texttt{fasm2bels} gate-level netlist reconstruction are not yet scored;
+thirty-two-vector smoke on separately generated RTL is orthogonal to the FASM decode gate.
+Only \texttt{bram} independent-verify decode remains open among explicit-storage families.
+
+\textbf{Paired incremental benefit (\#199, \texttt{lutram}).}
+On the same anchor we compare a full B2Q synth/place/route/FASM rebuild against the verified
+incremental path (encode+patch+decode+verify, excluding negative controls and RTL smoke).
+Both endpoints stop at FASM---bitstream generation is excluded for both---on one family, one seed,
+and one cloud VM; ratios are descriptive and not extrapolated to other designs
+(Table~\ref{tab:incremental-benefit}).
+At $P{=}8$/$P{=}64$, mean full rebuild is \textbf{73.3}\,s/\textbf{261.3}\,s (peak RSS
+\textbf{$\sim$2.27}/\textbf{2.41}\,GiB) versus incremental \textbf{0.51}\,s/\textbf{2.66}\,s; one-time
+template creation is \textbf{75.9}\,s/\textbf{295.0}\,s, yielding break-even at \textbf{2} target-image
+updates under $\lceil \mathrm{template}/(\mathrm{full}-\mathrm{incremental})\rceil$
+(\emph{measured\_wall-clock}, three repetitions).
+Earlier sub-phase-only timings (e.g.\ \textbf{0.16}/\textbf{0.31}\,s encode+patch snippets in
+Table~\ref{tab:legacy-vs-template}) omit route/FASM and are not headline benefit claims.
+
+\textbf{Legacy vs.\ template encode (\#193).}
 On the same B2Q logical oracle, legacy patching copies coefficient INIT values from a donor
 full-route FASM map while the template path encodes from logical words plus a parent-only site
 template (no donor \texttt{routed.json} in encode).
 Both paths yield \textbf{0}/\textbf{16384} trit mismatches and unchanged placement for \texttt{lutram}
-$P{\in}\{8,64\}$; scoped update-step wall times are \textbf{0.26}/\textbf{1.43}\,s (legacy) versus
-\textbf{0.16}/\textbf{0.31}\,s (template encode+patch) --- \emph{measured} update-step intervals only,
-not paired full place-and-route rebuilds.
+$P{\in}\{8,64\}$ (Table~\ref{tab:legacy-vs-template}).
 
 \begin{table}[t]
 \centering
-\caption{Verified independent update on B2Q (seed~7; \emph{measured\_eda} / \emph{simulated} smoke).}
+\caption{Verified independent update on B2Q (seed~7; \emph{measured\_eda}).}
 \label{tab:ext2-grid}
 {\footnotesize\input{generated/table_V_verified_independent_update.tex}}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Legacy donor-map vs.\ template encode+patch (\texttt{lutram}, B2Q; \emph{measured\_eda} wall).}
+\caption{INIT-P template calibration before B2Q patch (seed~7, $P{=}8$ parent; \emph{measured\_eda}).}
+\label{tab:init-p-pin-perm}
+{\footnotesize
+\begin{tabular}{@{}l r@{}}
+\toprule
+Check & Outcome \\
+\midrule
+BEL$\rightarrow$FASM LHS (coeff.\ sites) & 1024/1024 \\
+Per-LUT pin-perm vs.\ parent \texttt{routed.fasm} & 512/512 \\
+Naïve merged INIT (no pin perm) & 7/512 identity \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Paired rebuild vs.\ verified incremental update (\texttt{lutram}, B2Q, seed~7; \emph{measured\_wall-clock}).}
+\label{tab:incremental-benefit}
+{\footnotesize\input{generated/table_incremental_benefit_lutram.tex}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Legacy donor-map vs.\ template encode (\texttt{lutram}, B2Q; decode only---not full rebuild).}
 \label{tab:legacy-vs-template}
 {\footnotesize\input{generated/table_legacy_vs_template_update.tex}}
 \end{table}

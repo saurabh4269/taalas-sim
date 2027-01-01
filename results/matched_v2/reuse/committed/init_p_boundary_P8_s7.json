@@ -1,0 +1,72 @@
+{
+  "calibration": {
+    "label": "measured_eda",
+    "lut5_method": "pin_perm",
+    "lut6_2_equal_count_naive_merge": 7,
+    "lut6_2_mismatch_count_naive_merge": 505,
+    "lut6_method": "pin_perm",
+    "pass": true,
+    "pin_perm": {
+      "failure_sample": [],
+      "label": "measured_eda",
+      "method": "pin_perm",
+      "missing_lhs": 0,
+      "n_fail": 0,
+      "n_match": 512,
+      "n_sites": 512,
+      "pass": true
+    }
+  },
+  "family": "init_p",
+  "fasm_patch": {
+    "label": "measured_eda",
+    "noninit_symdiff": 0,
+    "nonzero_writes_calibrated": 512,
+    "nonzero_writes_naive": 512
+  },
+  "independent_decode": {
+    "label": "measured_eda",
+    "note": "FASM patch + pin-perm overlay on parent placement; independent decode from patched routed.json",
+    "pass": true,
+    "trit_mismatch_16384": 0
+  },
+  "label": "measured_eda",
+  "lhs_map": {
+    "method": "bel_to_fasm_lhs(template_parent)",
+    "n_coeff_sites": 1024,
+    "n_lhs_mapped": 1024,
+    "n_lhs_missing": 0,
+    "pass": true
+  },
+  "negative_controls": {
+    "flip_bit": {
+      "pass": true,
+      "trit_mismatch_vs_oracle": 1,
+      "writes": 512
+    },
+    "label": "measured_eda",
+    "swapped_sites": {
+      "lhs_pair": [
+        "CLBLL_L_X52Y108.SLICEL_X0.BLUT.INIT[63:0]",
+        "CLBLL_L_X52Y109.SLICEL_X0.ALUT.INIT[63:0]"
+      ],
+      "pair_init_distinct": true,
+      "pass": true,
+      "trit_mismatch_vs_oracle": 44,
+      "writes": 512
+    }
+  },
+  "ok": true,
+  "p": 8,
+  "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+  "seed": 7,
+  "target_image": "B2Q",
+  "template_parent_sha": "0a5d4304530d",
+  "template_self_check": {
+    "label": "measured_eda",
+    "pass": true,
+    "pin_perm_fail": 0,
+    "pin_perm_match": 512
+  },
+  "verified_independent_fasm": true
+}

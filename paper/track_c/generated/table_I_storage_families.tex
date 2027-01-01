@@ -3,7 +3,7 @@
 \toprule
 Family & Coeff.\ representation & Content-sensitivity source (\emph{descriptive}) \\
 \midrule
-INIT-P & \texttt{LUT6\_2} dual INIT & Yosys INIT packing / cluster boundaries \\
+INIT-P & \texttt{LUT6\_2} dual INIT & Per-LUT pin perm + packed-word expand for patch \\
 INIT-S & \texttt{LUT6} INIT & INIT string + leaf grouping \\
 LOGIC & \texttt{\$readmemh} ROM & Inferred LUT/ROM rewrite on coefficient change \\
 LUTRAM (\texttt{dist}) & Distributed RAM INIT & Primitive INIT + placement site \\

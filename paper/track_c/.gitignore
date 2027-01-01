@@ -14,6 +14,7 @@ generated/*
 !generated/table_V_verified_independent_update.tex
 !generated/table_VI_logical_to_physical_init.tex
 !generated/table_legacy_vs_template_update.tex
+!generated/table_incremental_benefit_lutram.tex
 !generated/table_frame_audit_summary.tex
 main.aux
 main.bbl

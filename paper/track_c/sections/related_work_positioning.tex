@@ -23,7 +23,8 @@ changes~\cite{finn,tridgell2019}.
 Our contribution is orthogonal: on matched openXC7 out-of-context ternary macros we
 characterize \textbf{when} coefficient swaps leave packed resource inventories and routing
 archives stable \emph{per storage family}---BRAM and distributed-ROM INIT paths often track
-coefficients, INIT-P can fail when Yosys reclusters dual-\texttt{LUT6\_2} INIT fields, and
+coefficients when maps are fixed; INIT-P and LUTRAM coefficient INIT patching on a placed template
+requires per-LUT physical pin recovery (not a single global INIT permutation), while
 LOGIC \texttt{\$readmemh} ROMs rewrite inferred LUT structure (Table~\ref{tab:family-taxonomy}).
 Open Yosys+nextpnr receipts anchor that boundary on Artix-7 but do not themselves provide
 SMatch- or TMAP-class incremental specialization for frozen ternary

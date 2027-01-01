@@ -17,8 +17,8 @@ Inventory reuse claims stay separate from timing closure.
 \item \textbf{WP02 prototype drift.} Acceptance RTL remains \texttt{0a5d430} (\texttt{S0\_OP} emit); the
 evaluated prototype changes \texttt{matched\_weight\_unit} error/stalling behavior, not packing mode
 (\S\ref{sec:cohort-notes}; pooled $\Delta$LUTX/$f_{\max}$ on bound cells).
-\item \textbf{Amendments and INIT-P mapping.} Prospective eligibility changed after EDA began; INIT-P
-lacks a closed parent-only FASM LHS map for independent verify.
+\item \textbf{Amendments and decoder hygiene.} Prospective eligibility changed after EDA began; INIT-P
+independent verify depends on packed-vs-flat coefficient indexing in scoreboards (L-184).
 \item \textbf{Historical linear layout.} Pre-matched-v2 cohorts do not establish cross-family functional
 equivalence; exact-path tests recorded \textbf{13} functional failures and \textbf{2} aborts in
 \textbf{15} T16 cells at $P{\in}\{8,32,64\}$ (\emph{simulated}; coverage inventory only).

@@ -940,3 +940,15 @@ Removed forced column breaks and duplicate census/Pareto/ridge tables; stripped 
 ## 2027-01-01 — FCCM consistency fact sheet (audit branch companion)
 
 Cloud agent on `cursor/fccm-consistency-facts-1c3c` (base `cursor/codex-evidence-audit-track-c-7dba`): added [docs/paper/fccm_consistency_facts.md](paper/fccm_consistency_facts.md) — eight Codex-audit items with path+commit sources (PILOT7/T2 margin table generator, B2Q `routed_physical_bels` vs “post-synth” prose, T32 **90/75/74/59**, tournament **9+3**, WP02 **`0a5d430`** vs **`bfaa8c9`**, exact-path **13+2** @ **`8e186da9`**, unlabeled/withdrawn numerics, WP03 **L-170** T16 P8 fmax **142.78** vs preroute **178.16** vs seed **~172**). **No** `.tex` edits. PR **#194** targets audit branch only.
+
+## 2027-01-01 — INIT-S verified update pass (PR **#178**, cite **#196** @ `0107a1bf`)
+
+\texttt{init\_s} joins \texttt{lutram}/\texttt{init\_p}: P8/P64, **512** FASM writes, decode **0/16384** (\emph{measured\_eda}), Verilator smoke **pass** (\emph{simulated}). Table~V and Sec.~V updated; \texttt{bram} decode still open; \texttt{logic\_inferred} non-reusable by design. **No merge**.
+
+## 2027-01-01 — Paired incremental benefit (PR **#178**, cite **#199**)
+
+Task C `incremental_benefit_measure.json` / `incremental_benefit_table.md`: LUTRAM B2Q seed **7**, **3** reps, same cloud VM, openXC7 **68a64b2**, \texttt{xc7a200tsbg484}. Full rebuild **73.3** / **261.3**\,s ($P{=}8$/64); incremental **0.51** / **2.66**\,s; template **75.9** / **295.0**\,s; break-even **2** updates; peak RSS **$\sim$2.27** / **2.41**\,GiB. Paper Table incremental benefit replaces sub-phase **0.16/0.31**\,s headlines. **No merge**.
+
+## 2027-01-01 — INIT-P verify pass + manuscript retract (PR **#178**, cite **#197**)
+
+Receipts `init_p_boundary_P{8,64}_s7.json` and merged `verified_independent_update.json` (LUTRAM + INIT-P rows): BEL→FASM **1024/1024**, pin-perm **512/512**, **512** INIT writes, decode **0/16384**, negative controls (flip **1** trit; swapped pair **44** trits, distinct INIT). Prior **1410** INIT-P decode count retracted as packed-vs-flat scoreboard bug (L-184). Track C TeX: abstract, reuse boundary, Sec.~V/VI, Table~V, threats/discussion/pending; pin-perm calibration table; **#198** LUTRAM exhaustive MAC co-sim **pass**, stall/`fasm2bels` pending. **Simulated:** `make -C paper/track_c anon`, paper lints. **No merge**.

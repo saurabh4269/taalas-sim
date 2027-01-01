@@ -11,17 +11,17 @@ were not universal on exploratory EXT2 patches (\S\ref{sec:ext2-results}).
 Functional correctness requires independent datapath checks; we do \textbf{not} infer MAC
 equivalence from inventory matches (audit register, \S\ref{sec:evidence-audit}).
 
-\textbf{INIT-P synthesis reclustering vs.\ routed non-INIT FASM.}
+\textbf{LUT-based coefficient patching vs.\ synthesis reclustering.}
 For INIT-P/INIT-S, coefficient edits flow through Yosys INIT clustering; on bound WP02
 parents a B2Q image swap can change only the \texttt{matched\_unit\_p} wrapper connectivity in the
 INIT-stripped structural fingerprint while \textbf{512} coefficient leaf sites remain fixed---so
 post-place \emph{non-INIT} FASM is often unchanged and only INIT coefficient lines move
 (\emph{measured\_eda}).
-Independent verify still fails INIT-P encoding because Yosys INIT literals do not match post-route
-FASM LHS symbols (\S\ref{sec:ext2-results}).
-BRAM/LUTRAM arms align with UpdateMEM-class \emph{post-route} memory init when maps are
-stable~\cite{amdupdatemem}; our open nextpnr path tests FASM/init-field patching without a
-vendor MMI file.
+Non-circular INIT-P FASM update closes when encode expands packed OP words and recovers each LUT's
+nextpnr input pin permutation on the parent template (\S\ref{sec:ext2-results}); this is distinct
+among RAM primitives; only \texttt{bram} independent decode remains uncertified on the scored anchor.
+LUTRAM aligns with UpdateMEM-class \emph{post-route} memory init when maps are
+stable~\cite{amdupdatemem}; our open nextpnr path tests FASM/init-field patching without a vendor MMI file.
 
 \textbf{Bitstream frame audit (B2Q $P{=}8$, seed~7).}
 Comparing parent T16 and patched B2Q bitstreams reports differing frame lines only in INIT/BRAM
@@ -33,7 +33,9 @@ coefficient regions; \texttt{noninit\_placement\_kv\_equal} is true and
 Legacy weight-sensitive B2Q patches failed closed on several families; the scored independent-verify
 protocol (Table~\ref{tab:ext2-grid}) separates template anchors from coefficient delivery through
 INIT or BRAM fields.
-We do \textbf{not} claim implementation-time savings of 37--46\,s or 136\,s (withdrawn narratives).
+Headline paired benefit uses measured full-rebuild vs incremental FASM endpoints on
+\texttt{lutram} only (\S\ref{sec:ext2-results}, Table~\ref{tab:incremental-benefit}).
+We do \textbf{not} claim withdrawn 37--46\,s / 136\,s savings or extrapolate ratios to other designs.
 SMatch-style structural P\&R reuse addresses RTL edits, not ternary coefficient swaps without
 policy changes~\cite{smatch2019}.
 

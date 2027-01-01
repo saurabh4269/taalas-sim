@@ -1,12 +1,12 @@
-% legacy_vs_template_update.json 2027-01-01; evidence: measured_eda
-\begin{tabular}{@{}l r r r r r@{}}
+% Legacy vs template decode equivalence; sub-phase wall in receipt only (not headline benefit)
+\begin{tabular}{@{}l r r l l@{}}
 \toprule
-$P$ & Path & Writes & Trits & Update wall (s) & Placement \\
+$P$ & Path & Writes & Trits & Placement \\
 \midrule
-8 & Legacy donor-map & 512 & 0/16384 & 0.26 & unchanged \\
-8 & Template encode+patch & 512 & 0/16384 & 0.16 & unchanged \\
-64 & Legacy donor-map & 512 & 0/16384 & 1.43 & unchanged \\
-64 & Template encode+patch & 512 & 0/16384 & 0.31 & unchanged \\
+8 & Legacy donor-map & 512 & 0/16384 & unchanged \\
+8 & Template encode+patch & 512 & 0/16384 & unchanged \\
+64 & Legacy donor-map & 512 & 0/16384 & unchanged \\
+64 & Template encode+patch & 512 & 0/16384 & unchanged \\
 \bottomrule
 \end{tabular}
-{\footnotesize B2Q \texttt{lutram}, seed~7; same logical oracle; scoped update-step wall only (not full rebuild).}
+{\footnotesize B2Q \texttt{lutram}, seed~7; sub-phase encode+patch intervals (\textbf{0.26}/\textbf{0.16}\,s at $P{=}8$, \textbf{1.43}/\textbf{0.31}\,s at $P{=}64$) omit route/FASM---see Table~\ref{tab:incremental-benefit}.}

@@ -32,11 +32,15 @@ Mumbai, India}}
 Can ternary coefficients change on a fixed Artix-7 placement without rerouting?
 On matched openXC7 macros we separate packed-inventory invariance, routing invariance, and
 functional checks (\textbf{historical linear-layout} receipts; not cross-family MAC equivalence).
-Independent verify on holdout image \textbf{B2Q} shows \texttt{lutram} accepts \textbf{512} INIT
-writes per width at $P{\in}\{8,64\}$ with unchanged non-INIT FASM, \textbf{0}/\textbf{16384} trit decode
-mismatches, and detected corruption controls; \texttt{init\_p} at $P{=}8$ fails the FASM path
-(\textbf{0} writes, \textbf{1410}/\textbf{16384} mismatches on JSON fallback; \emph{simulated} 32-vector
-smoke uses fresh RTL, not a patched netlist).
+Independent verify on holdout image \textbf{B2Q} shows \texttt{lutram}, \texttt{init\_p}, and
+\texttt{init\_s} each accept \textbf{512} coefficient INIT writes at $P{\in}\{8,64\}$ with unchanged
+non-INIT FASM ($\mathrm{symdiff}{=}0$) and independent decode \textbf{0}/\textbf{16384} trit
+mismatches (\emph{measured\_eda}); \texttt{init\_s} also passes Verilator smoke (\emph{simulated}).
+INIT-P requires per-LUT pin-permutation recovery (global INIT perm matches \textbf{7}/\textbf{512} sites).
+\texttt{bram} independent decode remains open; \texttt{logic\_inferred} is the expected non-reusable
+case under coefficient change.
+Patched \texttt{lutram} passes exhaustive decoded-content MAC/tag co-simulation (\emph{simulated});
+stall-suite and \texttt{fasm2bels} gate-level reconstruction remain in progress.
 Prospective inventory reuse on one T16/B2Q pair yields \textbf{eight} explicit-storage
 family$\times$width comparisons (four families at $P{\in}\{8,64\}$, three seeds each) with exact
 packed-triplet matches; \texttt{logic\_inferred} differs on \textbf{two} widths with uniform
@@ -64,8 +68,8 @@ We score routed packed inventory triplets on a holdout image against a frozen co
 rule, with storage-family sensitivity summarized in Table~\ref{tab:family-taxonomy}
 (\S\ref{sec:b2q-geometry-reuse}).
 \item \textbf{Physical update boundary (independent verify).}
-We report non-circular FASM/init patching, frame-level audits, and legacy-vs-template equivalence on
-B2Q, including a failed \texttt{init\_p} encoding boundary (\S\ref{sec:ext2-results}).
+We report non-circular FASM/init patching (including INIT-P with per-LUT pin permutation),
+frame-level audits, and legacy-vs-template equivalence on B2Q (\S\ref{sec:ext2-results}).
 \end{enumerate}
 \textbf{Non-goals:} We are not a predictor paper; a calibrated ridge mapper on historical cohorts
 appears only as a one-line baseline comparator (\S\ref{sec:cohort-notes}).
@@ -214,8 +218,9 @@ inventory-based reuse claims must be separated from timing claims.
 % evidence-label: projected
 Coefficient swaps on Artix-7 ternary macros decompose into inventory, routing, and functional claims.
 Prospective B2Q shows explicit-storage packed inventories can repeat across one image pair while
-\texttt{logic\_inferred} tracks coefficient content; independent verify shows LUTRAM INIT patching
-can close on B2Q with coefficient-only frame deltas while INIT-P encoding remains open.
+\texttt{logic\_inferred} tracks coefficient content; independent verify closes LUTRAM, INIT-P, and INIT-S INIT patching on B2Q with coefficient-only frame
+deltas; \texttt{bram} decode and full patched-netlist execution gates remain open; \texttt{logic\_inferred}
+remains outside the fixed-template patch model.
 Anonymized exports bundle scored receipts, amendment chronology, and deferred tables.
 
 \FloatBarrier

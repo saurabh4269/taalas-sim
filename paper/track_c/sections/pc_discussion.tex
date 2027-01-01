@@ -2,9 +2,12 @@
 % evidence-label: projected
 Three implementation properties stay deliberately separate because audit evidence showed they do not
 covary: B2Q can repeat post-route packed triplets for explicit-storage families while
-\texttt{logic\_inferred} still tracks coefficient content; LUTRAM can pass independent verify and
-coefficient-only frame audits while INIT-P remains blocked on Yosys/FASM literal mismatch; and
-historical exact-path tests fail functional closure even when Yosys inventories look legal.
+\texttt{logic\_inferred} still tracks coefficient content; LUTRAM, INIT-P, and INIT-S can pass
+independent verify and coefficient-only frame audits when decode tooling matches packed emit (INIT-P
+with per-LUT pin permutation);
+and historical exact-path tests fail functional closure even when Yosys inventories look legal.
+Patched \texttt{lutram} exhaustive MAC/tag co-simulation passes, but stall coverage and
+\texttt{fasm2bels} gate-level reconstruction are not yet receipt-backed.
 UpdateMEM-class flows assume a frozen memory map after place-and-route~\cite{amdupdatemem}; our
 open receipts characterize when FASM-level reuse is \emph{not} closed under a weight swap without
 claiming incremental P\&R hours saved (withdrawn speed narratives).
