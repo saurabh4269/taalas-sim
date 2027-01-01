@@ -9,8 +9,9 @@ Five fit-eligible realizations---INIT-P, INIT-S, LOGIC, LUTRAM (\texttt{dist}), 
 BRAM---share one RTL contract; FREE is diagnostic-only.
 Historical \texttt{*\_clean\_v1} cohorts use row-major linear-layout packing
 (\textbf{historical linear-layout microbenchmarks}; \label{sec:setup-ooc-macro}).
-Production matched-v2 B2Q/EXT2 paths pin checkpoint git \texttt{0a5d430}; an OP-packed
-prototype (WP02) is evaluated as an alternative limitation, not the default packing
+Production matched-v2 B2Q/physical-update paths pin checkpoint git \texttt{0a5d430} (default
+\texttt{S0\_OP} emit); a \textbf{single-slot} \texttt{weight\_unit\_p} prototype (WP02 branch)
+is evaluated only as a scheduling limitation against historical linear-layout cohorts
 (\S\ref{sec:cohort-notes}).
 
 \begin{figure}[t]
@@ -27,8 +28,7 @@ manifests, \texttt{routed\_physical\_bels}, and nextpnr-timed $f_{\max}$ (not
 board-measured).
 Integrity gates (\texttt{verify\_ooc\_datapath.py}) run before route; matched-v2 status
 JSON links receipts to configuration hashes (\emph{measured\_eda} where archived).
-Prospective seals and amendment chronology live under
-\texttt{results/matched\_v2/prospective/seals/} (artifact export).
+Prospective seals and amendment chronology ship in the anonymized export (artifact bundle).
 
 \subsection{Matched-v2 harness and cohort images}
 \textbf{Matched-v2 runner} (\texttt{fpga/matched\_v2/}) emits one OOC cell per
@@ -41,6 +41,8 @@ seeds $\{7,13,29\}$.
 \textbf{Partitions.} Prospective cells carry \texttt{geometry\_reuse\_corrected\_v1} tags;
 calibration/holdout stamps on T2/T16/T32 historical receipts follow S0 partition policy
 (artifact manifest).
+Historical exact-path functional tests on T16 at $P{\in}\{8,32,64\}$ recorded \textbf{13} failures
+and \textbf{2} aborts in \textbf{15} cells (\emph{measured\_eda}; coverage only, not a MAC ranking).
 \textbf{Attestation limits.} Receipt hashes authenticate recorded source lists; audit
 found configuration mismatches on early matched-v2 receipts---we score only cells with
 committed manifests and disclosed amendment rules (\S\ref{sec:evidence-audit}).

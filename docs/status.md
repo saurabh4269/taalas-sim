@@ -6,7 +6,8 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#178**: Codex PC reframe — implementation-study title; measured anon body **8**/8; SMatch/UpdateMEM/Table~I; B2Q+EXT2; ADR-128).**
+**Last updated: 2027-01-01 (PR **#178**: Codex rescore layout — anon body **5**/8; LUTRAM/INIT-P Table~IV–V (`verified_independent_update`); abstract leads update+B2Q effective comps; paths deferred to export; parallel PRs pending for consistency facts + related-work positioning).**
+**Last updated: 2027-01-01 (PR **#178**: Codex PC reframe — implementation-study title; SMatch/UpdateMEM/Table~I; B2Q+EXT2; ADR-128).**
 **Last updated: 2027-01-01 (PR **#178**: B2Q § + exploratory 100T H1 **24/24** / H2 **6/6** footnote, #184 @ `841d88c`; ADR-126).**
 **Last updated: 2027-01-01 (Fact sheet [paper/fccm_consistency_facts.md](paper/fccm_consistency_facts.md) on `cursor/fccm-consistency-facts-1c3c` → PR into audit branch: Table~III/IV margin PILOT7 vs T2 caption, B2Q post-route BEL vs post-synth prose, T32 denominators, tournament **9+3**, WP02 `0a5d430`/`bfaa8c9`, exact-path **0/15**, WP03 **L-170** fmax audit).**
 **Last updated: 2027-01-01 (Track C draft `cursor/codex-evidence-audit-track-c-7dba`: Codex audit **PR #177** applied — retractions in `evidence_audit_retractions.tex`; claim register `track_c_claim_register_20270101.*`; T32 **90/75/74/59**; tournament **12** workloads (**9** fit-disjoint primary); **ADR-124**; **no merge**).**
