@@ -92,7 +92,9 @@ def qualify_one(*, image: str, p: int, family: str, full_sim: bool, netlist: boo
                 "counterexample": r.counterexample,
             }
         )
-    for r in run_op_stream_directed(p=p, max_txns=None if full_sim or p <= 16 else 64):
+    for r in run_op_stream_directed(
+        image=image, p=p, max_txns=None if full_sim or p <= 16 else 64
+    ):
         report["checks"].append(
             {"name": r.name, "passed": r.passed, "label": r.label, "detail": r.detail}
         )
