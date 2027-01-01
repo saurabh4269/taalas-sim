@@ -1,0 +1,70 @@
+{
+  "label": "single_slot_shadow",
+  "status": "qualified",
+  "classification": null,
+  "cell_id": "T16_OP_init_s_P64::seed23",
+  "implementation_closure": {
+    "label": "single_slot_shadow",
+    "campaign": "single_slot_shadow",
+    "rtl_commit": "5ac4cf6",
+    "generator_commit": "a270789",
+    "runner_commit": "fda3e11",
+    "wp04_manifest_commit": "a31a6d4",
+    "device": "xc7a200tsbg484-1",
+    "constraint": "OOC 10 ns",
+    "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "ooc_wrapper": {
+      "ooc_tag_w": 16,
+      "ooc_emit_ooc_py_sha256": "9ab3aec6d40d3a84472f04526321cdb6af1fe9817c8621ddc27640bd7a7c0bac",
+      "ooc_generated_top_sha256": "9a0bedfec7fe8c9cb205c4e15e17d4d67bd95453597c427e53f24dfbb3f6b9b8",
+      "archived_baseline_a270789_ooc_tag_w": 8,
+      "note": "Archived pre-acceptance shadow (a270789) used 8-bit OOC req_tag; this campaign matches RTL TAG_W=16."
+    }
+  },
+  "wall_s": {
+    "yosys": 11,
+    "nextpnr": 122,
+    "total": 133
+  },
+  "peak_rss_kib": 2421412,
+  "delta_vs_baseline_a270789": {
+    "baseline_path": "/agent/repos/taalas-sim/results/matched_v2/replication/P64/init_s/s23/T16/terminal_receipt.json",
+    "baseline_fmax_mhz": 148.04,
+    "candidate_fmax_mhz": 150.51,
+    "delta_fmax_mhz": 2.469999999999999,
+    "baseline_lut_cells_yosys": 5492,
+    "candidate_lut_cells_yosys": 3285,
+    "delta_lut_cells_yosys": -2207
+  },
+  "delta_vs_baseline_1266d14": {
+    "baseline_path": "/agent/repos/taalas-sim/results/matched_v2/replication/P64/init_s/fix_candidate_shadow/s23/T16/terminal_receipt.json",
+    "baseline_fmax_mhz": 135.67,
+    "candidate_fmax_mhz": 150.51,
+    "delta_fmax_mhz": 14.840000000000003,
+    "baseline_lut_cells_yosys": 7717,
+    "candidate_lut_cells_yosys": 3285,
+    "delta_lut_cells_yosys": -4432
+  },
+  "measured_eda": {
+    "cells_by_type": {
+      "INV": 2601,
+      "LUT2": 44,
+      "LUT3": 32,
+      "LUT4": 2198,
+      "LUT5": 145,
+      "LUT6": 866,
+      "FDRE": 523,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "lut_cells_yosys": 3285,
+    "ff": 523,
+    "weight_init_leaves": 512
+  },
+  "nextpnr_timed_fmax_mhz": 150.51,
+  "legal_route": true
+}

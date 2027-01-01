@@ -943,11 +943,11 @@ Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner 
 
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (WP02 **#147**, WP04 **#145**, **#170**)
 
-Merged post-**#170** `main` into WP05 branch; kept **`main`** WP02/WP04/LOGIC-owned trees and sealed receipt bytes; retained WP05 qualification harness + post-merge pytest/**`run_matrix --p8-verdict --skip-netlist`**. **ADR-137**; harness **L-195**–**L-198**.
+Merged post-**#170** `main` into WP05 branch; kept **`main`** WP02/WP04/LOGIC-owned trees and sealed receipt bytes; retained WP05 qualification harness + post-merge pytest/**`run_matrix --p8-verdict --skip-netlist`**. **ADR-138**; harness **L-195**–**L-198**.
 
 ## 2027-01-01 — WP05 independent qualification on WP02 acceptance **`0a5d4304…`** (PR **#151**, **simulated**)
 
-Pinned **`WP02_RTL_SHA`** at acceptance tip; independent **`continuous_req_stress`** **120/120** (40 configs × seeds **41/7/99**); T16 P8 and full **40**-cell **`run_matrix`** **`functional_verdict=pass`** (latency **6**, inflight cosim). Receipts under `results/matched_v2/qualification/`; **ADR-137**. Harness fixes **L-195**–**L-198**.
+Pinned **`WP02_RTL_SHA`** at acceptance tip; independent **`continuous_req_stress`** **120/120** (40 configs × seeds **41/7/99**); T16 P8 and full **40**-cell **`run_matrix`** **`functional_verdict=pass`** (latency **6**, inflight cosim). Receipts under `results/matched_v2/qualification/`; **ADR-138**. Harness fixes **L-195**–**L-198**.
 
 ## 2027-01-01 — Bound remaining 23 matched_v2_accepted LOGIC cells
 
@@ -991,9 +991,33 @@ Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*
 
 Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL **`5ac4cf6`** (**26/26** qualified including WP09 intervention; `TAG_W=16` OOC). WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** — carry-over **denied** (OOC top differs from acceptance `emit_ooc.py`); **6/6** T16 INIT-S core cells (P8/P64 × seeds 7/13/29) rerun and published flat at `results/matched_v2/core/init_s/.../T16/p_storage_P*_init_s_s*.json` with `inputs.git_head` pinned to acceptance. Validator: `validate_core_receipts.py --dry-run-finalize` → **6** canonical receipts (24/30 families pending). Docs: `docs/matched_v2/shadow_init_s.md`.
 
+## 2027-01-01 — WP09 bound proof published (PR **#181**)
+
+Cloud bound `run_bound_accepted_cell.py T16 8 7 matched_v2_intervention` qualified on attempt **a1** (~47 s wall, peak RSS ~2.2 GiB): `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json`. Passes `validate_intervention_receipts.py` with loaded-memory gates and `runner_attestation` at generator **`5b477da`**.
+
+## 2027-01-01 — WP03 PR **#146** CI green after `main` merge
+
+Branch `cursor/fccm-matched-v2-wp03` at **`e8a72d6`**: **12/12** checks success (incl. `ci/test`).
+
+## 2027-01-01 — WP09 bound CHIPDB package fix (**L-187**, PR **#181**)
+
+Cloud bound run failed nextpnr on `R4` clk pin: OOC XDC targets `xc7a200tsbg484` while CHIPDB default was `xc7a200tfbg676`. `run_matched_cell.sh` and `fpga/install_openxc7.sh` now prefer SBG484; proof rerun pending.
+
+## 2027-01-01 — WP09 proof receipt archived (PR **#181**)
+
+Reverted hand-edited proof receipt (`57611e5`); moved pre–fingerprint-v2 artifacts to `intervention_runs/init_s/invalid_pre_fingerprint_v2/`. Added `runner_attestation` (run_id, generator_commit, receipt_body_sha256) on bound runner writes.
+
+## 2027-01-01 — WP09 canonical loaded-memory gate (PR **#181**, **L-185**)
+
+Folded INIT-S `generator/loaded_memory.py` (fb3fe9d): fingerprint INIT/readmemh payloads, regenerated-control compare in `post_synth_gates.py`, receipt `image_sha256` from `loaded_memory_sha256` not T16 logical digest. Added holdout `b2_q` image path (`--image-codes-file`, no checkpoint fallback). Manifest `loaded_memory_sha256` updated for init_s_P8 (`4ccb469c…` / `8a876510…`).
+
 ## 2027-01-01 — WP09 intervention loader + receipt gate (WP04/WP09, **L-185**)
 
-Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses WP04 `eval/matched_v2/intervention/manifest_io.load_variant_scheduled_stream()` (stream **`6e4f0c74b285…`**, packed **`e04a1c396bf4…`**) for `emit_init_*` and copies frozen `t16_p8_op_rearranged_synthetic_packed.hex`. Prior receipts archived under `intervention_runs/init_s/invalid_wp09_original_rom/`. **Proof receipt** passes `validate_intervention_receipts.py` and `eval/test_matched_v2_intervention.py`: `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (`word_hex.svh` **`62af2feed2f5…`** ≠ control **`22478b261783…`**; treatment `weight_init_s` **`7ad4dc92…`** vs control **`ddb2a79c…`**).
+Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses WP04 `eval/matched_v2/intervention/manifest_io.load_variant_scheduled_stream()` (stream **`6e4f0c74b285…`**, packed **`e04a1c396bf4…`**) for `emit_init_*` and copies frozen `t16_p8_op_rearranged_synthetic_packed.hex`. Prior receipts archived under `intervention_runs/init_s/invalid_wp09_original_rom/`. **Proof receipt** passes `validate_intervention_receipts.py` and `eval/test_matched_v2_intervention.py`: `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json`.
+
+## 2027-01-01 — PR **#181** retarget **`main`** after **#146** merge **`dfa4338`**
+
+Merged **`origin/main`** into `cursor/wp09-intervention-memory-gate-e3a2`; kept **`main`** runner/WP02/WP04 closures; retained WP09 loaded-memory generator, proof receipt, and `runner_attestation`.
 
 ## 2027-01-01 — Merge `origin/main` into PR **#170** (WP02 **#147**, WP04 **#145**)
 
@@ -1002,3 +1026,7 @@ Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manife
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (WP03 **#146**)
 
 Merged post-**#146** `main` (**`dfa4338`**) into WP05 branch; kept **`main`** WP03 runner/generator/ADR **131**–**136** and sealed receipts; WP05 gate renumbered **ADR-137** (collision with WP03 **ADR-132**).
+
+## 2027-01-01 — Merge `origin/main` into PR **#151** (WP09 **#181**)
+
+Merged post-**#181** `main` (**`4491f50`**) into WP05 branch; kept **`main`** **ADR-137** loaded-memory gate and runner closures; WP05 acceptance gate renumbered **ADR-138**.
