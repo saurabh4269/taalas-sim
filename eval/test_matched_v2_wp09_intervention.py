@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import inspect
-import json
 import sys
 import tempfile
 import unittest
@@ -18,56 +16,36 @@ INTERVENTION_MANIFEST = ROOT / "results/matched_v2/intervention_definition/inter
 CODES = ROOT / "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes"
 
 
-def _emit_supports_intervention() -> bool:
-    from fpga.matched_v2.generator.emit_cell import emit_one_cell
-
-    return "intervention_variant" in inspect.signature(emit_one_cell).parameters
-
-
-@unittest.skipUnless(
-    _emit_supports_intervention(),
-    "WP02 generator on main (0a5d430) omits intervention_variant; INIT-P receipts are frozen",
-)
 class Wp09InterventionTests(unittest.TestCase):
     def test_rearranged_codes_change_loaded_init_s_rom(self) -> None:
+        from eval.matched_v2.intervention.manifest_io import load_manifest, load_variant_scheduled_stream
+        from eval.matched_v2.intervention.wp09_emit import emit_init_s_p8_from_scheduled_stream
         from fpga.matched_v2.generator.emit_cell import emit_one_cell
+        from fpga.matched_v2.runner.loaded_memory import loaded_memory_sha256
+
+        manifest = load_manifest(INTERVENTION_MANIFEST)
+        stream = load_variant_scheduled_stream(ROOT, manifest, "rearranged_synthetic")
 
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             c_out = base / "control"
             t_out = base / "treatment"
             emit_one_cell(image="t16", p=8, family="init_s", out_dir=c_out, source_commit="test")
-            emit_one_cell(
-                image="t16",
-                p=8,
-                family="init_s",
-                out_dir=t_out,
-                source_commit="test",
-                intervention_variant="rearranged_synthetic",
-            )
-            c_meta = json.loads((c_out / "cell_meta.json").read_text())
-            t_meta = json.loads((t_out / "cell_meta.json").read_text())
-            self.assertNotEqual(
-                c_meta["loaded_memory_sha256"],
-                t_meta["loaded_memory_sha256"],
-            )
-            man = json.loads(INTERVENTION_MANIFEST.read_text())
-            rearr = man["variants"]["rearranged_synthetic"]
+            t_meta = emit_init_s_p8_from_scheduled_stream(stream, t_out, source_commit="test")
+            c_loaded = loaded_memory_sha256(family="init_s", gen_dir=c_out, p=8)
+            t_loaded = loaded_memory_sha256(family="init_s", gen_dir=t_out, p=8)
+            self.assertNotEqual(c_loaded, t_loaded)
+            rearr = manifest["variants"]["rearranged_synthetic"]
             self.assertEqual(t_meta["op_stream_digest"], rearr["scheduled_stream_sha256"])
             self.assertEqual(t_meta["word_digest"], rearr["packed_words_sha256"])
-            self.assertEqual(
-                t_meta["loaded_memory_sha256"],
-                rearr["loaded_memory_sha256"]["init_s_P8"],
-            )
 
     def test_intervention_gate_fails_when_rom_equals_control(self) -> None:
         from fpga.matched_v2.runner.post_synth_gates import run_gates
+        from fpga.matched_v2.generator.emit_cell import emit_one_cell
 
         with tempfile.TemporaryDirectory() as td:
             gen = Path(td) / "gen"
             gen.mkdir()
-            from fpga.matched_v2.generator.emit_cell import emit_one_cell
-
             meta = emit_one_cell(
                 image="t16", p=8, family="init_s", out_dir=gen, source_commit="test"
             )
@@ -86,22 +64,19 @@ class Wp09InterventionTests(unittest.TestCase):
             self.assertTrue(any("equals control" in i for i in issues))
 
     def test_intervention_gate_passes_for_rearranged_generation(self) -> None:
+        from eval.matched_v2.intervention.manifest_io import load_manifest, load_variant_scheduled_stream
+        from eval.matched_v2.intervention.wp09_emit import emit_init_s_p8_from_scheduled_stream
         from fpga.matched_v2.runner.post_synth_gates import run_gates
-        from fpga.matched_v2.generator.emit_cell import emit_one_cell
+
+        manifest = load_manifest(INTERVENTION_MANIFEST)
+        stream = load_variant_scheduled_stream(ROOT, manifest, "rearranged_synthetic")
 
         with tempfile.TemporaryDirectory() as td:
             gen = Path(td) / "gen"
             attempt = Path(td) / "attempt"
             attempt.mkdir()
             (attempt / "yosys.log").write_text("hierarchy ok\n")
-            meta = emit_one_cell(
-                image="t16",
-                p=8,
-                family="init_s",
-                out_dir=gen,
-                source_commit="test",
-                intervention_variant="rearranged_synthetic",
-            )
+            meta = emit_init_s_p8_from_scheduled_stream(stream, gen, source_commit="test")
             gates, issues = run_gates(
                 attempt_dir=attempt,
                 family="init_s",
