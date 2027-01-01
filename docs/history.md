@@ -896,6 +896,38 @@ Merged `codex/wp02-init-rom-replay` (`1266d14`): `matched_weight_unit.sv` replay
 
 **Simulated:** `fpga/matched_v2/sim/test_full_matrix.py` — **40/40** (5 families × P8/16/32/64 × T16/PR16), exhaustive legal words + WP01 `eval/matched_v2/oracle` scoreboard (stalls, reset, bubbles, -128/127 activations); latency **6** cycles all probe addresses per config (`runs/matched_v2/matrix/sim_matrix_results.json`). **Measured EDA:** openXC7 Nix **68a64b21…** on Cursor VM (`fpga/cloud_nexys_toolchain_install.sh`); `fpga/matched_v2/sim/run_synth_matrix.py` — **20/20** OOC synth cells (`results/matched_v2/synth/synth_matrix_results.json`); LUTRAM **RAM256X1S** at P8; BRAM **RAMB36E1**; INIT-P **512× LUT6_2**; LOGIC LUT counts image-dependent (readmemh content). Docs: `docs/matched_v2/wp02.md`.
 
+## 2027-01-01 — Merge `origin/main` into PR **#150** (`cursor/fccm-matched-v2-wp11-device`)
+
+Integrated **`main`** (WP02/#147, WP03/#146, prospective **#144** sealed scorer) with WP11 100T device replication (**#184**): preserved **byte-identical** `b2q_target/`, `t16_reference/`, exploratory score JSON; union ADRs **ADR-129**–**ADR-138** + **ADR-131**–**ADR-136** from **`main`**; exploratory score unchanged **H1 24/24**, **H2 6/6**.
+
+## 2027-01-01 — 100T exploratory B2Q vs T16 score (post 200T seal `8911dea5`)
+
+After geometry PR **#144** sealed 200T scorer (**H1 23/23**, **H2 6/6**), routed **T16** `geometry_reuse_corrected_v1` reference **30/30** on **`xc7a100t-csg324-1`** (`t16_reference/`, ADR-130 bound publish). Exploratory score (`score_b2q_vs_t16_100t_exploratory.py`, not preregistered): **H1 24/24** exact packed triplets, **H2 6/6** logic any-difference vs same-cell B2Q receipts; **0** mismatches.
+
+## 2027-01-01 — B2Q device: log-derived toolchain attestation (PR #144 `4ef0deb2`)
+
+Merged `toolchain_parity.py` hard gate; republished **30/30** `device_replication/b2q_target` receipts from attempt `nextpnr.log` via `republish_b2q_device_targets.py` (`toolchain_verification.nextpnr_log_device=xc7a100tcsg324`, evidence `nextpnr_log_parse`); **30/30** attested, **0** reruns (all logs present).
+
+## 2027-01-01 — B2Q device receipts: memory-closure fields (PR #144 `e77452eb+`)
+
+Enriched all **30** `device_replication/b2q_target` receipts with `b2q_memory_closure` + top-level `loaded_memory_sha256` (geometry emitter/gate pin **`e77452eb`**, import **`28992aac`**, Codex audit digests, `model/checkpoint/model.safetensors` sha). Report: `memory_closure_report.json`; backfill: `enrich_b2q_device_receipts.py`. **30/30** `target_loaded_memory_gate_ok` after gen-dir fingerprint refresh; no EDA rerun required.
+
+## 2027-01-01 — B2Q prospective target, XC7A100T device replication (`device_replication/b2q_target`)
+
+Second-device replication of geometry PR **#144** prospective B2Q test (scripts/digests from `cursor/geometry-reuse-v1-d574` @ **`28992aac`+**, wired via selective checkout + `run_b2q_bound_cell_device.sh`). Same **30** corners: **P8/P64** × five families × seeds **7/13/29** on **`xc7a100t-csg324-1`** with chipdb sha **`d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00`** and worktree Nexys XDC **`1d8e7c3682ff421d…`**. Label **`measured_eda` / `nextpnr_timed`**; every cell passes **`validate_bound_core_receipt`** and **`target_loaded_memory_gate`** (B2Q op-stream/hex digests, T16 rejection). Published under `results/matched_v2/device_replication/b2q_target/` (not scored vs 200T predictions). Proof cell P8 BRAM s7: `op_stream_digest` **`a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c`**, weight_words hex **`09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b`**. Batch validator: `{"validated":30,"failed":0,"total":30}`.
+
+## 2027-01-01 — WP11 bound device matrix closure fix (invalidate `966dcf4` batch)
+
+Orchestrator audit: prior **30/30 clean** claim was wrong — `validate_bound_core_receipt` (**#144** latest) failed on coordinator-absolute Nexys XDC in `resolved_sources.abs_path`, `inputs.git_dirty_paths` from coordinator `write_receipt`, and hardcoded `device=xc7a200t-sbg484-1` despite `xc7a100tcsg324.bin` chipdb. Fix: copy `p_storage_nexys_a7_ooc.xdc` (`1d8e7c36…`) into worktree `.matched_v2_gen`, `--inputs-root` worktree, empty `git_dirty_paths`, receipt `routing_target`. **Measured_eda:** rerun **30/30** qualified; validator `{"validated":30,"failed":0}`; archive `wp02_accepted_0a5d430_bound_invalid_v966dcf4/`. Routing proof: `routing_proof.json` (nextpnr log `xc7a100tcsg324`, chipdb sha `d7a971…`).
+
+## 2027-01-01 — WP11 bound device matrix @ 0a5d430 (PR #179 runner, superseded)
+
+**Measured_eda:** XC7A100T **30/30** qualified with `run_bound_cell_device.sh` (first bound batch at commit `966dcf4` — **failed** orchestrator `validate_bound_core_receipt`; see closure-fix entry above).
+
+## 2027-01-01 — WP02 acceptance pin + WP11 100T device matrix @ 0a5d430
+
+Recorded acceptance at **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (PR **#147**): `results/matched_v2/qualification/wp02_acceptance_record.json` (240/240 stress + 40/40 sim per record; 20/20 synth). **Measured_eda:** XC7A100T **30/30** qualified under `runs/wp02_accepted_0a5d430/` with label `matched_v2_accepted (rtl_commit 0a5d430)`. **Carry-over:** **0/30** from `5ac4cf6` single-slot matrix — generator `top_*_P8.sv` mismatch vs acceptance `emit_ooc.py` (`wp02_carryover_5ac4cf6.json`). Device runner fixes: Yosys `cwd=gen` for `readmemh`, coordinator paths for patch script + absolute `PYTHON` (L-179).
+
 ## 2026-12-31 — WP02 review gaps: stall qualification + INIT-S netlist proof (PR **#147**)
 
 **Simulated:** cosim `POLLSTALL`/`SNAP` (`rsp_first`/`rsp_last`); `oracle_cosim.py --stall-suite` per matrix cell (directed in-flight + randomized backpressure; no issue while `rsp_valid`); `test_full_matrix.py` requires `stall_qualification: pass`. **Measured EDA:** `analyze_synth_netlist.py` + `lut_breakdown` in `synth_matrix_results.json` — INIT-S **512** named `u_s*_g*_p*` leaves (688 LUT6 in `weight_init_s_read_p` incl. mux); T16 vs PR16 INIT-S storage fingerprint match at P8/P64; LOGIC ROM LUT6 content-dependent.
@@ -1209,18 +1241,14 @@ Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipt
 
 Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained. Runner merge keeps **`MATCHED_V2_DEGENERATE_BRAM_BOUNDARY`** plus main **`CONTROL_GEN_DIR`** / **`PROTOTYPE_RTL`** paths.
 
-## 2027-01-01 — Codex rescore trim on PR **#178** (`cursor/codex-evidence-audit-track-c-7dba`)
+## 2027-01-02 — PR **#178**: merge **`main`** **`7ab4cf76`** (**#150** 100T)
 
-Applied Codex weak-reject layout/content checklist (mapping algorithm, evidence matrix, INIT-P honesty, anon nested reuse receipts, `lint_track_c_anon_pages.py` enforcement in export rebuild). **Measured:** `main_anon.pdf` body **7**/8 before prospective v2 fold; **ADR-148**. Head **`15f1197b`** green CI.
-
-## 2027-01-01 — PR **#178**: merge **`main`** **`b1416414`** + prospective v2 paper fold
-
-Merged **`origin/main`** (**#167**, **#191** on **`b1416414`**) into **`cursor/codex-evidence-audit-track-c-7dba`**. Manuscript: frozen primary **H1** fail (**0/32**, **0/8** DEG_Z boundary) disclosed prediction–reference mismatch; **H2** **10/10**; supplementary WP02-matched T16 seed-7 triplet table (**bram** **7/10**, SPQ P64 packing threat). **Measured:** anon body **8/8**; `lint_paper_numbers` ok. **ADR-151**, **L-216**.
-
-## 2027-01-01 — PR **#178**: Task C + legacy/template receipts (**#201** @ **`9384cae1`**)
-
-Folded equal-arm cloud campaign into **#178**: `incremental_benefit_measure.json` / [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md) (full **51.543** / **221.097**\,s vs incr.\ **0.535** / **2.65**\,s; template **3.267** / **14.853**\,s; break-even **1**; RSS rebuild **2.164**/**2.300**\,GiB vs incr.\ **0.105**/**0.324**\,GiB); packed all-lane **0**/16384 legacy and template **lutram** $P{\in}\{8,64\}$. Supersedes **#199** unequal-arm timings in paper Table incremental benefit. **ADR-146** amended.
+Merged **`origin/main`** at **`7ab4cf76`** into **`cursor/codex-evidence-audit-track-c-7dba`** for mergeability after **#150** landed 100T device replication on **`main`**.
 
 ## 2027-01-02 — PR **#178**: Codex re-score 3 manuscript hygiene
 
-Per owner box note `codex_rescore_0102.md` (weak reject **4/5**, **25%**): INIT-P cosim Table IX stall **fail/fail/pass** (not full pass); patched-path negatives disclose oracle scoreboard without DUT; incremental timings use outer harness **0.572** / **2.872**\,s (not phase sums); drop cold break-even **1** claim; prospective v2 **48** routed + **2** synth-only, **bram** **7/8** routed + SPQ P64 **1.5** RAMB36-equiv.; H2 reference confound; §reuse-boundary $\mathrm{DF}_{\max}$ aligned with `attribution.py`; anon manifest adds prospective `seals/` + `runs/` and benefit docs; removed internal PR/pending prose from TeX. **Simulated:** `make -C paper/track_c anon`, `lint_track_c_anon_pages.py`, `lint_paper_numbers.py` (pending push).
+Per owner box note `codex_rescore_0102.md`: INIT-P stall **fail/fail/pass**; outer incremental **0.572**/**2.872**\,s; no cold break-even claim; v2 **48**+**2** synth-only; **ADR-148**/**ADR-153**. **Simulated:** `make -C paper/track_c anon`, lints.
+
+## 2027-01-01 — PR **#150** merge **`origin/main`** (**`0fec584`**, **#173**)
+
+After **`d194361`** CI green, **`main`** advanced with **#173** INIT-P shadow. Device ADRs **151**/**152**; 100T score (**H1 24/24**, **H2 6/6**).

@@ -8,19 +8,13 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-02 (PR **#178**: Codex re-score 3 — INIT-P stall cal **fail/fail/pass**; incr.\ outer **0.572**/**2.872**\,s; v2 **48** routed + **2** synth-only; anon manifest prospective `seals/`+`runs/`; **L-218**).**
-**Last updated: 2027-01-01 (PR **#178**: Task C **#201** @ **`9384cae1`** — equal-arm incremental benefit + packed legacy/template checker; [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md); **ADR-146** amended).**
-**Last updated: 2027-01-01 (PR **#178**: merge **`main`** **`0fec5841`**; prospective v2 in manuscript — primary H1 **0/32** + DEG_Z boundary **0/8** (frozen `t16_clean_v1` predictions vs WP02 **`0a5d430`** targets); H2 **10/10**; supplementary `dist`/`init_s`/`init_p` **10/10**, `bram` **7/10** @ score **`6f9d3650`**; anon body **8/8**; **ADR-151**).**
-**Last updated: 2027-01-01 (PR **#173** on **`main`**: INIT-P bound **29/29** `matched_v2_accepted` — **ADR-170**).**
-**Last updated: 2027-01-01 (PR **#178**: Codex rescore + evidence matrix in anon export; nested `results/matched_v2/reuse/committed/` mirror; **ADR-148**).**
-**Last updated: 2027-01-01 (PR **#167** merge **`origin/main`** **`1ea08a6d`** post **#188** WP02 prototype; **ADR-138** decided keep **`0a5d430`**; LUTRAM **6+1** receipts byte-frozen — **ADR-144**).**
-**Last updated: 2027-01-01 (PR **#167** merge **`8a515164`** **#171** INIT-S; **ADR-143**).**
-**Last updated: 2027-01-01 (PR **#188** on **`main`**: WP02 prototype **`bfaa8c9`** campaign-only — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
-**Last updated: 2027-01-01 (PR **#171** on **`main`**: INIT-S **26/26** bound; intervention **7f17ff42…** byte-identical; **ADR-139**).**
-**Last updated: 2027-01-01 (WP09 PR **#181** on **`main`**: `loaded_memory` fingerprint gates + `runner_attestation`; **L-185**–**L-187**).**
-**Last updated: 2027-01-01** — PR **#146** on **`main`** **`dfa4338`** (WP03 + **#170** LOGIC, **ADR-131**–**ADR-136**).
-**Last updated: 2027-01-01 (PR **#179**: hex under `.matched_v2_gen/` only; T16 P8 `init_s` **`routed_fmax_mhz` only** — **142.78** MHz; **L-186**).**
-**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); **40/40** sim matrix; Codex audit limitations **L-179**–**L-182** in `wp02.md`. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
+**Last updated: 2027-01-02 (PR **#178**: merge **`main`** **`7ab4cf76`** post **#150** 100T; Codex re-score 3 manuscript).**
+**Last updated: 2027-01-02 (PR **#178**: Codex re-score 3 — INIT-P stall cal **fail/fail/pass**; incr.\ outer **0.572**/**2.872**\,s; v2 **48** routed + **2** synth-only; **L-218**).**
+**Last updated: 2027-01-01 (PR **#150** merge **`main`** incl. **#173** INIT-P + WP11 100T **H1 24/24** **H2 6/6**).**
+**Last updated: 2027-01-01 (100T B2Q **30/30** + T16 reference **30/30**; exploratory score in `device_replication/score/`).**
+**Last updated: 2027-01-01 (PR **#178**: prospective v2 in manuscript; anon body **8/8**; **ADR-153**).**
+**Last updated: 2027-01-01 (WP11 bound device **30/30** @ `0a5d430`, `xc7a100t-csg324-1`).**
+**Last updated: 2027-01-01** — WP02 frozen **`0a5d430`**; **40/40** sim. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**
