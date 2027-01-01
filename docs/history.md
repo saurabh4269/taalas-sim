@@ -885,6 +885,10 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2026-01-01 — T16 core flat receipts for WP10 (agent E)
+
+Published **6/6** LOGIC + **4** BRAM canonical `p_storage_*.json` under `results/matched_v2/core/.../T16/` at WP02 `0a5d430`; moved `single_slot_shadow` terminal/experiment trees to `shadow_publish/`. Validator `validate_core_receipts.py` @ `3d423d1`: LOGIC keys OK, dry-run finalize **18/30** rows still missing (dist/init families).
+
 ## 2026-01-01 — WP02 acceptance `0a5d430` + LUTRAM carry-over rule (ADR-129)
 
 Recorded acceptance at `results/matched_v2/qualification/wp02_acceptance_record.json` (PR **#147**, `emit_ooc.py` `37436edc…`, unit RTL `986ed8b2…`). Added `eval/matched_v2/wp02_carryover.py` and interim audit `results/matched_v2/qualification/single_slot_wp02_carryover_audit.json`: **0/16** in-flight `single_slot_shadow` @ `5ac4cf6` cells byte-match acceptance codegen (tops/`_dynready` manifest). Shadow batch continues for delta tables; final matrix reruns at `0a5d430` as `matched_v2_accepted` (**unverified** until batch completes).

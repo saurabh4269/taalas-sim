@@ -36,4 +36,6 @@ python3 eval/matched_v2/wp02_carryover.py \
 
 While the shadow matrix on `5ac4cf6` was in flight, **0/16** completed cells passed carry-over (all `top_lutram_P*.sv` mismatches vs acceptance; acceptance manifest also includes `top_*_dynready.sv`, absent on `5ac4cf6` emit). Full report: [single_slot_wp02_carryover_audit.json](../../results/matched_v2/qualification/single_slot_wp02_carryover_audit.json).
 
-**Next:** finish `single_slot_shadow` for delta reporting vs `a270789` / `1266d14`, then run the LUTRAM matrix at `0a5d430` as `matched_v2_accepted`.
+**T16 core layout (agent E / PR #144):** under each `results/matched_v2/core/<family>/P*/s*/T16/` keep only canonical `p_storage_P<P>_<style>_s<seed>.json` with `inputs.git_head` `0a5d430…`. Shadow or duplicate publish artifacts live in `shadow_publish/` (see `scripts/t16_core_layout_cleanup.py`). Validate: `PYTHONPATH=. python3 eval/matched_v2/prospective/validate_core_receipts.py --dry-run-finalize`.
+
+**Next:** finish `single_slot_shadow` for delta reporting vs `a270789` / `1266d14`; remaining T16 families at `0a5d430` for geometry prospective (18/30 rows still open).
