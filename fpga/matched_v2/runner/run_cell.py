@@ -118,9 +118,12 @@ def run_cell(
         )
     env.update(base_env)
     # Forward toolchain PATH from coordinator (openXC7 is not in the worktree).
-    for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM"):
+    for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM", "PYTHON"):
         if var in os.environ:
             env[var] = os.environ[var]
+    venv_py = repo_root / ".venv" / "bin" / "python3"
+    if venv_py.is_file():
+        env["PYTHON"] = str(venv_py)
     openxc7 = repo_root / "env" / "openxc7.sh"
     if openxc7.is_file():
         env["OPENXC7_ENV"] = str(openxc7)

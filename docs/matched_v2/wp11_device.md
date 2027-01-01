@@ -86,4 +86,19 @@ Coordinator **`emit_ooc.py`** now sets **`TAG_W=16`** explicitly on `matched_wei
 
 PR [#166](https://github.com/saurabh4269/taalas-sim/pull/166) (stack). **Do not merge.**
 
-_Last updated: 2027-01-01 (single_slot_candidate 5ac4cf6 matrix; TAG_W OOC fix)._
+## WP02 acceptance @ 0a5d430 (2027-01-01 UTC)
+
+Official pin: **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** on `cursor/fccm-matched-v2-wp02` (PR **#147**). Qualification record: `results/matched_v2/qualification/wp02_acceptance_record.json`.
+
+| Artifact | sha256 |
+|---|---|
+| `fpga/matched_v2/rtl/matched_weight_unit.sv` | `986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d` (= single-slot `5ac4cf6`) |
+| `fpga/matched_v2/generator/emit_ooc.py` | `37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca` (EXT2 **#158** `TAG_W=16`; differs from per-branch coordinator patches) |
+
+**Simulated (acceptance record):** 240/240 stress, 40/40 sim matrix. **Measured EDA (acceptance record):** 20/20 synth cells regenerated.
+
+**100T device matrix:** **30/30 qualified** under `runs/wp02_accepted_0a5d430/`, label **`matched_v2_accepted (rtl_commit 0a5d430)`**. Runner: `run_accepted_matrix.sh` → `run_matched_cell_device.sh` (worktree RTL pin + coordinator generator).
+
+**Carry-over from `5ac4cf6`:** **0/30** — archived `top_*_P8.sv` from the single-slot matrix differs from acceptance generator output even when RTL hashes match; receipts **not** relabeled (`wp02_carryover_5ac4cf6.json`).
+
+_Last updated: 2027-01-01 (WP02 acceptance device matrix 30/30 @ 0a5d430)._

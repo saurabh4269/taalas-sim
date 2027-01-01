@@ -51,6 +51,13 @@ elif [ -f "$ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
   source "$ROOT/env/openxc7.sh"
 fi
+# openxc7 may set a repo-relative PYTHON; worktree cwd breaks that.
+if [ ! -x "$PYTHON" ] 2>/dev/null && [ -x "$COORDINATOR_ROOT/$PYTHON" ]; then
+  PYTHON="$COORDINATOR_ROOT/$PYTHON"
+fi
+if [ ! -x "$PYTHON" ] 2>/dev/null && [ -x "$COORDINATOR_ROOT/.venv/bin/python3" ]; then
+  PYTHON="$COORDINATOR_ROOT/.venv/bin/python3"
+fi
 CHIPDB=${CHIPDB:-}
 XDC_TEMPLATE="${XDC_TEMPLATE:-$COORDINATOR_ROOT/fpga/matched_v2/device_replication/constraints/p_storage_nexys_a7_ooc.xdc}"
 FREQ_MHZ=$("$PYTHON" -c "print(1000.0/float('${CLK_NS%.*}'))")
@@ -90,6 +97,7 @@ fi
 
 cp -f "$META" "$OUT/cell_meta.json"
 cp -f "$MANIFEST" "$OUT/wp02_synthesis_manifest.json"
+"$PYTHON" "$COORDINATOR_ROOT/fpga/matched_v2/device_replication/patch_synth_manifest_worktree.py" "$MANIFEST"
 if [ -n "$CANDIDATE_LABEL" ]; then
   printf '%s\n' "$CANDIDATE_LABEL" > "$OUT/candidate_label.txt"
 fi
@@ -106,9 +114,13 @@ if ! command -v yosys >/dev/null 2>&1; then
   exit 127
 fi
 
+# Yosys resolves $readmemh paths relative to the cwd; hex lives under GEN_DIR.
 set +e
-run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
-  yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+(
+  cd "$GEN_DIR"
+  run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
+    yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+)
 YRC=$?
 set -e
 if [ "$YRC" -ne 0 ]; then

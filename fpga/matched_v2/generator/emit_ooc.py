@@ -40,9 +40,16 @@ def emit_ooc_top_sv(
     depth_words: int,
     addr_w: int,
     n_trits: int,
+    dynamic_rsp_ready: bool = False,
 ) -> str:
     style_ix = STYLE_INDEX[family]
-    mod = f"matched_v2_{family}_P{p}"
+    suffix = "_dynready" if dynamic_rsp_ready else ""
+    mod = f"matched_v2_{family}_P{p}{suffix}"
+    rsp_ready_assign = (
+        "  assign rsp_ready = req_ready & ~fatal_error;\n"
+        if dynamic_rsp_ready
+        else "  assign rsp_ready = 1'b1;\n"
+    )
     return f"""`default_nettype none
 // Matched v2 OOC probe: aligned packed-word index, full ADDR_W, dynamic A8 OP path.
 module {mod} (
@@ -55,8 +62,8 @@ module {mod} (
   localparam int N_TRITS = {n_trits};
   localparam int DEPTH_WORDS = {depth_words};
   localparam int ADDR_W = {addr_w};
-  localparam int STYLE_IX = {style_ix};
   localparam int TAG_W = 16;
+  localparam int STYLE_IX = {style_ix};
 
   (* keep *) logic req_valid;
   (* keep *) wire  req_ready;
@@ -80,8 +87,7 @@ module {mod} (
   logic diagnostic_error;
   logic fatal_error;
 
-  assign rsp_ready = 1'b1;
-
+{rsp_ready_assign}
   // Dynamic address / activation walk: uses every ADDR_W bit and lane activations.
   always_ff @(posedge clk) begin
     if (!rst_n) begin

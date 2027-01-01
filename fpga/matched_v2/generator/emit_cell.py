@@ -54,11 +54,9 @@ def write_hex_words(words: list[int], p: int, path: Path, *, store_bits: int | N
     path.write_text("@0\n" + "\n".join(lines) + "\n")
 
 
-def emit_word_hex_svh(out_dir: Path, hex_path: Path) -> None:
-    """Absolute path so Yosys readmemh works regardless of cwd."""
+def emit_word_hex_svh(out_dir: Path, hex_name: str) -> None:
     svh = out_dir / "word_hex.svh"
-    abs_hex = hex_path.resolve().as_posix()
-    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{abs_hex}"\n')
+    svh.write_text(f"`define MATCHED_V2_WORD_HEX \"{hex_name}\"\n")
 
 
 def patch_logic_hex_paths(text: str, out_dir: Path, p: int) -> str:
@@ -98,7 +96,7 @@ def emit_one_cell(
     hex_path = out_dir / f"weight_words_P{p}.hex"
     write_hex_words(words, p, hex_path, store_bits=store_word_bits(p=p, family=family))
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
-    emit_word_hex_svh(out_dir, hex_path)
+    emit_word_hex_svh(out_dir, "weight_words.hex")
 
     meta = {
         "package": "WP02",
@@ -136,6 +134,15 @@ def emit_one_cell(
         n_trits=layout.n_trits,
     )
     (out_dir / f"top_{family}_P{p}.sv").write_text(top_sv)
+    dyn_sv = emit_ooc_top_sv(
+        family=family,
+        p=p,
+        depth_words=layout.depth_words,
+        addr_w=layout.addr_w,
+        n_trits=layout.n_trits,
+        dynamic_rsp_ready=True,
+    )
+    (out_dir / f"top_{family}_P{p}_dynready.sv").write_text(dyn_sv)
 
     manifest = build_manifest(
         family=family,
@@ -145,6 +152,7 @@ def emit_one_cell(
         verilator_defs=verilator_defines(family),
         synth_defs=synth_defines(family),
     )
+    manifest["generated"].append(str(out_dir / f"top_{family}_P{p}_dynready.sv"))
     manifest_path = out_dir / "synthesis_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
