@@ -12,7 +12,7 @@ Addresses the non-circularity objection: coefficient bits are derived from the *
 |--------|--:|-------------------------|--------|
 | **lutram** | 8 | **pass** (0/16384 trits); **512** nonzero INIT writes; incremental **~11.7 s** wall-clock | Full non-circular coefficient path |
 | **lutram** | 64 | **pass** (0/16384); **512** writes; incremental **~10.6 s** | Same |
-| **init_p** | 8 | **fail** — parent-only prjxray LHS map blocked (Yosys INIT ≠ post-route FASM literals); routed-json encode decode **1410** word mismatches | **Restricted:** no FASM claim for INIT-P until BEL→LHS calibration lands |
+| **init_p** | 8 | **fail** — BEL→FASM LHS **1024/1024** (tilegrid); Yosys↔FASM INIT calibration **6/486**; naïve FASM patch **1375** trit mismatches (**simulated** decode) | **Restricted:** no FASM claim; see [init_p_update_boundary.md](init_p_update_boundary.md) |
 
 Functional check: **simulated** Verilator smoke on independent `emit_cell` B2Q gen (32 vectors), not fasm2bels post-impl netlist.
 

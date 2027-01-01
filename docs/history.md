@@ -935,6 +935,10 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda:** `run_bound_wp02_t16.py` reran canonical T16 @ **`0a5d430`** (no opaque profile); `digest_compare_P8_s7.json` shows **opaque_route_differs_from_bound_wp02** on **netlist/routed/fasm** sha for all three families while **slice_lutx/fmax** align with PR **#167/#172/#173** bound receipts (not **legacy_wp03_ext2**). `root_cause_cross_stream.py` v2 on bound parent: **lutram/bram** B2Q+WP04 physical **16384** ok; **init_p** synth fingerprint still fails, physical ok. INIT-P Verilator `matched_unit_tb` still **61** errors — **`gates_opaque_eval=false`**; family **ok** on FASM readback. L-180, L-181.
 
+## 2027-01-01 — INIT-P independent update boundary (Task F, BEL map vs INIT calibration)
+
+**Measured_eda / simulated:** `run_init_p_boundary.py` on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. `init_p_prjxray_calib.py`: **tilegrid.json** BEL→prjxray LHS **1024/1024** (fixes slice-XY false match). Merged Yosys `LUT6_2` INIT vs `routed.fasm` **6/486** equal; global 64-bit permutation **not** found. Naïve Yosys literals written to FASM with BEL map: **486** INIT writes, non-INIT symdiff **0**; **simulated** decode **1375** trit mismatches + **27** illegal slots (vs ADR-130 **0** writes / **1410** mismatches on literal-map path). Receipt `init_p_boundary_P8_s7.json`; write-up `init_p_update_boundary.md`. ADR-131, L-183.
+
 ## 2027-01-01 — Independent verified cross-stream update (lutram pass, INIT-P blocked)
 
 **Measured_eda / simulated:** `run_verified_independent_update.py` on bound WP02 @ **`0a5d430`**, target **B2Q** seed **7**. **LUTRAM** P8/P64: logical oracle from `emit_cell` only; **512** nonzero coefficient FASM writes; patched-parent decode **0/16384** trits vs packed oracle; negative control via corrupt `words[0]` re-encode; Verilator smoke **pass**. **INIT-P** P8: parent-only prjxray LHS map fails (Yosys INIT ≠ FASM); FASM step **deferred**; decode **not** certified. Receipt `verified_independent_update.json`, table `verified_independent_update_table.md`.

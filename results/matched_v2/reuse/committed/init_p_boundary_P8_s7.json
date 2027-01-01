@@ -1,0 +1,46 @@
+{
+  "calibration": {
+    "global_bit_perm": false,
+    "label": "measured_eda",
+    "lut5_method": null,
+    "lut6_2_equal_count": 6,
+    "lut6_2_mismatch_count": 480,
+    "lut6_method": null,
+    "missing_lhs_pairs": 52,
+    "n_merged_pairs": 486,
+    "pass": false
+  },
+  "family": "init_p",
+  "label": "measured_eda",
+  "lhs_map": {
+    "method": "bel_to_fasm_lhs(template_parent)",
+    "n_coeff_sites": 1024,
+    "n_lhs_mapped": 1024,
+    "n_lhs_missing": 0,
+    "pass": true
+  },
+  "naive_yosys_as_fasm_baseline": {
+    "illegal_trit_slots": 27,
+    "label": "measured_eda",
+    "noninit_symdiff": 0,
+    "nonzero_fasm_writes": 486,
+    "note": "BEL-mapped template; Yosys INIT copied into prjxray FASM literals (no Yosys\u2194FASM calibration)",
+    "routed_json_init_writes": 486,
+    "trit_mismatch_16384": 1375
+  },
+  "ok": false,
+  "p": 8,
+  "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+  "prior_literal_map_baseline": {
+    "label": "measured_eda",
+    "nonzero_fasm_writes": 0,
+    "note": "INIT literal equality LHS map (L-182); routed-json oracle encode only",
+    "source": "results/matched_v2/reuse/committed/verified_independent_update.json",
+    "trit_mismatch_16384": 1410
+  },
+  "reason": "lhs_or_calibration_incomplete",
+  "seed": 7,
+  "target_image": "B2Q",
+  "template_parent_sha": "0a5d4304530d",
+  "verified_independent_fasm": false
+}

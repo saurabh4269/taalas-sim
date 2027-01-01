@@ -162,21 +162,45 @@ def run_case(
     }
     tpl_path = work / f"template_{family}_P{p}_s{seed}.json"
     use_routed_json_decode = False
+    init_p_cal6 = init_p_cal5 = None
     try:
         tpl = extract_template(parent_run, family=family)
     except ValueError as exc:
         if family != "init_p":
             raise
-        tpl = extract_template_cells_only(parent_run, family=family)
-        use_routed_json_decode = True
-        steps["template_mapping"] = {
-            "pass": tpl["n_coeff_sites"] > 0,
-            "label": "measured_eda",
-            "n_coeff_sites": tpl["n_coeff_sites"],
-            "path": str(tpl_path),
-            "lhs_map_deferred": True,
-            "note": str(exc),
-        }
+        from fpga.matched_v2.reuse.init_p_prjxray_calib import (
+            calibrate_from_parent,
+            extract_init_p_template_bel,
+        )
+
+        tpl = extract_init_p_template_bel(parent_run)
+        init_p_cal6, init_p_cal5, cal_rep = calibrate_from_parent(parent_run)
+        bel_lhs_ok = tpl["n_lhs_mapped"] > 0 and tpl.get("n_lhs_missing", 0) == 0 and init_p_cal6 and init_p_cal5
+        if bel_lhs_ok:
+            steps["template_mapping"] = {
+                "pass": True,
+                "label": "measured_eda",
+                "n_coeff_sites": tpl["n_coeff_sites"],
+                "n_lhs_mapped": tpl["n_lhs_mapped"],
+                "path": str(tpl_path),
+                "lhs_map_method": tpl.get("lhs_map_method"),
+                "init_p_calib_lut6": init_p_cal6.method,
+                "init_p_calib_lut5": init_p_cal5.method,
+                "note": f"fallback from init-literal map failure: {exc}",
+            }
+        else:
+            tpl = extract_template_cells_only(parent_run, family=family)
+            use_routed_json_decode = True
+            steps["template_mapping"] = {
+                "pass": tpl["n_coeff_sites"] > 0,
+                "label": "measured_eda",
+                "n_coeff_sites": tpl["n_coeff_sites"],
+                "path": str(tpl_path),
+                "lhs_map_deferred": True,
+                "bel_lhs_mapped": tpl.get("n_lhs_mapped"),
+                "calibration": cal_rep,
+                "note": str(exc),
+            }
     else:
         steps["template_mapping"] = {
             "pass": tpl["n_coeff_sites"] > 0,
@@ -225,14 +249,26 @@ def run_case(
         }
     else:
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-        encoded = encode_fasm_values_from_words(
-            family=family,
-            words=target_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-            parent_fasm_map=parent_map,
-        )
+        if family == "init_p" and init_p_cal6 and init_p_cal5:
+            from fpga.matched_v2.reuse.run_init_p_boundary import _encode_init_p_calibrated
+
+            encoded = _encode_init_p_calibrated(
+                words=target_words,
+                p=p,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+                calib_lut6=init_p_cal6,
+                calib_lut5=init_p_cal5,
+            )
+        else:
+            encoded = encode_fasm_values_from_words(
+                family=family,
+                words=target_words,
+                p=p,
+                n_trits=N_TRITS,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+            )
         t_patch0 = time.perf_counter()
         parent_lines = (parent_run / "routed.fasm").read_text().splitlines()
         patched_lines, writes = apply_encoded_literals_to_parent_fasm(parent_lines, encoded)
@@ -248,11 +284,23 @@ def run_case(
             else 1,
             "wall_s": round(patch_wall, 3),
         }
-        merged, n_applied = apply_patched_fasm_to_routed_doc(
-            parent_doc,
-            patched_fasm=patched_fasm,
-            lhs_to_cell=lhs_to_cell,
-        )
+        if family == "init_p" and init_p_cal6 and init_p_cal5:
+            from fpga.matched_v2.reuse.init_p_prjxray_calib import apply_calibrated_fasm_to_routed_init_p
+
+            merged, n_applied = apply_calibrated_fasm_to_routed_init_p(
+                parent_doc,
+                patched_fasm=patched_fasm,
+                lhs_to_cell=lhs_to_cell,
+                template_entries=tpl["entries"],
+                calib_lut6=init_p_cal6,
+                calib_lut5=init_p_cal5,
+            )
+        else:
+            merged, n_applied = apply_patched_fasm_to_routed_doc(
+                parent_doc,
+                patched_fasm=patched_fasm,
+                lhs_to_cell=lhs_to_cell,
+            )
     with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
         tmp.write(json.dumps(merged))
         merged_path = Path(tmp.name)
