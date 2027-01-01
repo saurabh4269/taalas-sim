@@ -1,0 +1,18 @@
+{
+  "attempt_id": "T16_OP_init_s_P8::seed7::fixture",
+  "inputs": {
+    "resolved_sources": {
+      "files": [
+        {
+          "path": ".matched_v2_gen/fix/word_hex.svh",
+          "sha256": "22478b261783233cf5fd8bdbbaeb342a39eb18dab3a2a91ff22e6a9c54c1a78f"
+        }
+      ],
+      "gates": {
+        "treatment_ne_control_digest": true,
+        "loaded_memory_sha256": "4ccb469c8ca1c737861c144cfae10068bac505b5270724b83ca6b882a65127ec",
+        "passed": true
+      }
+    }
+  }
+}

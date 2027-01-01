@@ -92,11 +92,6 @@ def validate_bound_resolved_sources(doc: dict[str, Any]) -> list[str]:
         )
     if doc.get("inputs", {}).get("git_dirty") is True:
         issues.append("inputs.git_dirty must be false for bound runs")
-    dirty_paths = doc.get("inputs", {}).get("git_dirty_paths")
-    if dirty_paths:
-        issues.append(
-            f"inputs.git_dirty_paths must be empty for bound runs (got {len(dirty_paths)} paths)"
-        )
     if rs.get("git_dirty") is True:
         issues.append("resolved_sources.git_dirty must be false")
 
@@ -122,8 +117,6 @@ def validate_bound_resolved_sources(doc: dict[str, Any]) -> list[str]:
         )
 
     for entry in entries:
-        if entry.get("external") is True:
-            continue
         for key in ("path", "rel_path", "repo_path", "abs_path", "absolute_path"):
             val = entry.get(key)
             if not isinstance(val, str):

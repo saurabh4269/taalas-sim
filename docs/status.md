@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (B2Q prospective **device replication** **30/30** on XC7A100T: `device_replication/b2q_target/`, `measured_eda`/`nextpnr_timed`, bound closure + loaded-memory gate + `validate_bound_core_receipt`; chipdb `d7a971…`, Nexys XDC `1d8e7c36…`; no 200T prediction score).**
 **Last updated: 2027-01-01 (WP11 bound device matrix **30/30** @ `0a5d430`: Nexys XDC in worktree gen dir, `inputs.git_dirty_paths=[]`, `device=xc7a100t-csg324-1`; **30/30** `validate_bound_core_receipt`; invalid `966dcf4` archive; `wp02_accepted_0a5d430_bound/`).**
 **Last updated: 2026-12-31 (WP03 PR **#146**: matched_v2 runner wired to WP02 manifests; T16 P8 pre-acceptance **5/5** families `measured_eda`/`nextpnr_timed`; 300-cell seed-expansion estimates at **43 s/cell**; no matrix sweep launched).**
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**

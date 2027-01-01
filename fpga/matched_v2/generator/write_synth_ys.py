@@ -25,7 +25,15 @@ from fpga.p_storage.write_synth_ys import (  # noqa: E402
 )
 
 
-def write_synth_script(*, man: dict, out_ys: Path) -> Path:
+def _resolve_source(path: str, repo_root: Path) -> str:
+    p = Path(path)
+    if p.is_absolute():
+        return str(p.resolve())
+    return str((repo_root / p).resolve())
+
+
+def write_synth_script(*, man: dict, out_ys: Path, repo_root: Path | None = None) -> Path:
+    repo_root = (repo_root or ROOT).resolve()
     family = man["family"]
     style_map = {
         "lutram": "dist",
@@ -38,12 +46,14 @@ def write_synth_script(*, man: dict, out_ys: Path) -> Path:
     defs = matched_synth_defines(family)
     read_cmd = _read_frontend(legacy_style, "read_verilog -sv")
     lib = _xilinx_lib_read_verilog()
-    inc = [f"-I{p}" for p in man.get("include_dirs", [])]
+    inc = [f"-I{_resolve_source(p, repo_root)}" for p in man.get("include_dirs", [])]
     define_flags = " ".join(defs)
     inc_flags = " ".join(inc)
     gen = [p for p in man["generated"] if Path(p).suffix.lower() in {".sv", ".svh", ".v"}]
     files = man["rtl"] + gen
-    read_files = "\n".join(f"{read_cmd} {define_flags} {inc_flags} {p}" for p in files)
+    read_files = "\n".join(
+        f"{read_cmd} {define_flags} {inc_flags} {_resolve_source(p, repo_root)}" for p in files
+    )
     top = man["ooc_top_module"]
     out_dir = out_ys.parent
     netlist_json = out_dir / "netlist.json"
@@ -85,9 +95,19 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--repo-root", type=Path, default=None)
     args = ap.parse_args()
     man = json.loads(args.manifest.read_text())
-    write_synth_script(man=man, out_ys=args.out)
+    root = args.repo_root
+    if root is None:
+        proc = __import__("subprocess").run(
+            ["git", "-C", str(args.manifest.parent), "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        root = Path(proc.stdout.strip()) if proc.returncode == 0 else ROOT
+    write_synth_script(man=man, out_ys=args.out, repo_root=root)
     print(f"wrote {args.out}")
     return 0
 
