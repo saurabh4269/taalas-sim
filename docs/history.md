@@ -986,3 +986,7 @@ Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manife
 ## 2027-01-01 — WP02 prototype decision evidence (2 Jan pull-forward, ADR-131)
 
 Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner replays **30** T16 core cells at **`bfaa8c9`** into `results/matched_v2/prototype_decision/` with prototype pin overrides on `validate_bound_core_receipt`; baseline **`0a5d430`** from the same runner. **Measured_eda / nextpnr_timed:** prototype **30/30** qualified; pooled ΔLUTX **+22.5**, ΔFFX **+2**, mean Δfmax **−17.9 MHz**. **Simulated:** Icarus formal audit **PASS**. Report: [matched_v2/wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **No merge** of prototype into acceptance seal.
+
+## 2027-01-01 — ADR-131 **decided**: keep `0a5d430`; prototype campaign-only
+
+Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. PR **#188** ready for merge.

@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (WP02 prototype decision **ADR-131**, PR **#188**: `bfaa8c9` **30/30** bound T16 qualified vs `0a5d430` runner baseline; ΔLUTX **+22.5** mean, Δfmax **−17.9 MHz** mean; defer re-seal — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
+**Last updated: 2027-01-01 (ADR-131 **decided**: keep WP02 acceptance **`0a5d430`**; prototype **`bfaa8c9`** campaign-only; sim matrix **40/40** @ acceptance — PR **#188** [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
 **Last updated: 2027-01-01** — Merged **`origin/main`** (WP02 **#147**, WP04 **#145**) into PR **#170**; WP02/WP04 generator + `matched_weight_unit.sv` from **`main`**. Sealed LOGIC T16 **6/6** receipts byte-identical (sha256 verified). Bound LOGIC **29/29** at **`0a5d430`**. Acceptance RTL frozen (**ADR-129**).
 **Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); **40/40** sim matrix on `main`. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**

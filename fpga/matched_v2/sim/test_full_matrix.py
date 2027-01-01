@@ -23,13 +23,24 @@ SIM_DIR = ROOT / "fpga" / "matched_v2" / "sim"
 RUN_VERILATOR = SIM_DIR / "run_verilator.py"
 ORACLE_COSIM = SIM_DIR / "oracle_cosim.py"
 MATRIX_ROOT = ROOT / "runs" / "matched_v2" / "matrix"
+MATRIX_RESULTS_PATH = Path(
+    os.environ.get("MATRIX_RESULTS_PATH", str(MATRIX_ROOT / "sim_matrix_results.json"))
+)
 
 FAMILIES = ("lutram", "bram", "init_p", "init_s", "logic")
 P_VALUES = (8, 16, 32, 64)
-IMAGES = ("t16", "pr16")
+_DEFAULT_IMAGES = ("t16", "pr16")
+# Optional: MATRIX_IMAGES=pr16 to finish one cohort on acceptance RTL without re-running the other.
+_images_env = os.environ.get("MATRIX_IMAGES", "").strip()
+IMAGES = (
+    tuple(s.strip() for s in _images_env.split(",") if s.strip())
+    if _images_env
+    else _DEFAULT_IMAGES
+)
 STRESS_SEEDS = (41, 7, 99)
-# Prototype decision campaigns: export WP02_MATRIX_SHA=bfaa8c9… so stress uses the worktree RTL.
+# Campaigns pin acceptance or prototype unit RTL via worktree (e.g. 0a5d430… or bfaa8c9…).
 WP02_MATRIX_SHA = os.environ.get("WP02_MATRIX_SHA", "HEAD")
+ACCEPTANCE_SHA = "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
 
 ORACLE_OK = (ROOT / "eval" / "matched_v2" / "oracle" / "scoreboard.py").is_file()
 
@@ -44,7 +55,7 @@ def _cell(image: str, p: int, family: str) -> Path:
 @unittest.skipUnless(shutil.which("verilator"), "verilator required")
 @unittest.skipUnless(ORACLE_OK, "WP01 eval/matched_v2/oracle required")
 class TestFullMatrix(unittest.TestCase):
-    results_path = MATRIX_ROOT / "sim_matrix_results.json"
+    results_path = MATRIX_RESULTS_PATH
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -61,6 +72,9 @@ class TestFullMatrix(unittest.TestCase):
         cls.results_path.write_text(json.dumps(cls.rows, indent=2) + "\n")
 
     def _row_fresh(self, row: dict) -> bool:
+        rtl_sha = str(row.get("wp02_matrix_rtl_sha", ""))
+        if not (rtl_sha == ACCEPTANCE_SHA or rtl_sha.startswith(ACCEPTANCE_SHA[:8])):
+            return False
         lats = row.get("latency_cycles") or {}
         lat_vals = {int(v) for v in lats.values()} if isinstance(lats, dict) else set()
         return (
@@ -183,31 +197,9 @@ class TestFullMatrix(unittest.TestCase):
 
         for i, row in enumerate(self.__class__.rows):
             if row.get("image") == image and row.get("p") == p and row.get("family") == family:
-                self.__class__.rows[i] = {
-                    **row,
-                    "exhaustive_words": "pass",
-                    "scoreboard_exhaustive": "pass",
-                    "stall_qualification": "pass",
-                    "rtl_rsp_handshake": "v2",
-                    "continuous_req_stress": "pass",
-                    "latency_cycles": lats,
-                    "label": "simulated",
-                }
+                self.__class__.rows[i] = _matrix_row(image, p, family, lats, row)
                 return
-        self.__class__.rows.append(
-            {
-                "image": image,
-                "p": p,
-                "family": family,
-                "exhaustive_words": "pass",
-                "scoreboard_exhaustive": "pass",
-                "stall_qualification": "pass",
-                "rtl_rsp_handshake": "v2",
-                "continuous_req_stress": "pass",
-                "latency_cycles": lats,
-                "label": "simulated",
-            }
-        )
+        self.__class__.rows.append(_matrix_row(image, p, family, lats, None))
 
     def test_matrix(self) -> None:
         for image in IMAGES:
@@ -215,6 +207,31 @@ class TestFullMatrix(unittest.TestCase):
                 for family in FAMILIES:
                     with self.subTest(image=image, p=p, family=family):
                         self._run_one(image, p, family)
+
+
+def _matrix_row(image: str, p: int, family: str, lats: dict, prior: dict | None) -> dict:
+    sha = (
+        ACCEPTANCE_SHA
+        if WP02_MATRIX_SHA in ("HEAD", "head")
+        else WP02_MATRIX_SHA
+    )
+    base = {
+        "image": image,
+        "p": p,
+        "family": family,
+        "exhaustive_words": "pass",
+        "scoreboard_exhaustive": "pass",
+        "stall_qualification": "pass",
+        "rtl_rsp_handshake": "v2",
+        "continuous_req_stress": "pass",
+        "latency_cycles": lats,
+        "label": "simulated",
+        "wp02_acceptance_sha": ACCEPTANCE_SHA,
+        "wp02_matrix_rtl_sha": sha,
+    }
+    if prior:
+        return {**prior, **base}
+    return base
 
 
 if __name__ == "__main__":

@@ -42,12 +42,13 @@ Machine-readable: `results/matched_v2/prototype_decision/prototype_vs_frozen_del
 | Harness | RTL | Result |
 |---------|-----|--------|
 | Icarus audit (`fpga/matched_v2/formal/run_audit_formal.sh`) | Prototype `matched_weight_unit.sv` | **PASS** — fatal corner tag `BEEF` → `rsp_error_code=2`; illegal RAM read probe → OOB code **1**, legal beat clean |
-| `fpga/matched_v2/sim/test_full_matrix.py` (40 configs + continuous stress) | Prototype unit on branch checkout (`bfaa8c9`) | **20/20 T16** green in `wp02_sim_matrix_summary.json` (`WP02_MATRIX_SHA=bfaa8c9…`, Verilator `-I<cell_dir>`); **PR16 20/40 not run** on this pull-forward |
+| `fpga/matched_v2/sim/test_full_matrix.py` (40 configs + continuous stress) | Acceptance unit @ **`0a5d430`** (worktree-pinned) | **40/40** T16+PR16 in `wp02_sim_matrix_summary.json` |
 | `continuous_req_stress` spot-check (T16 P8 lutram) | Worktree @ `bfaa8c9` | **0** errors / **128** drained (`wp02_stress_lutram_p8_sample.json`) |
 
-## Recommendation (2 Jan)
+## Decision (orchestrator, 2027-01-01) — **ADR-131 decided**
 
-1. **Do not re-seal acceptance at `bfaa8c9` on the 2 Jan path without an explicit owner go.** The prototype meets the **bound receipt** closure and fixes the audited fatal/illegal-read corners in sim, but costs **~+22 LUT6-equiv SLICE_LUTX** and **~18 MHz** mean routed fmax vs the frozen `0a5d430` bound cohort on xc7a200t (nextpnr-timed, this cloud VM). Several families at P64 exceed **−30 MHz**.
-2. **Keep `0a5d430` as the FCCM acceptance DUT**; treat prototype as **WP02.1 evidence branch** (owner sign-off still needs PR16 matrix half if the full **40/40** gate is required; T16 half is green).
-3. **If the paper must claim the audit fixes before silicon:** land documentation + formal hooks on `main` without changing the frozen generator/unit seal, or add a **second seal** (`bfaa8c9`) with a clearly labeled alternate timing table — not an in-place overwrite of LOGIC/INIT/LUTRAM/BRAM family pins.
-4. **Prospective / sealed references:** WP10 B2Q and `validate_bound_resolved_sources` pin acceptance at **`0a5d430`** (ADR-124). Adopting prototype RTL on `main` without an explicit re-seal does **not** retroactively invalidate committed seals; it **must not** silently replace that pin in prospective runners (`--prototype-rtl` / `WP02_PIN_SHA` remain campaign-only overrides).
+**Keep acceptance at `0a5d430`.** Prototype `bfaa8c9` remains **campaign-only** (evaluated alternative: **+22.5** ΔLUTX mean, **−17.9 MHz** mean fmax, labels **measured_eda** / **nextpnr_timed**). Document as **limitation / threat-to-validity**: acceptance RTL does not implement prototype fatal-tag / legal-only RAM read behavior; Codex audit findings **1–2** stay **out of acceptance scope** per `wp02_acceptance_record.json` until a future owner re-seal.
+
+**Functional matrix:** **40/40** at acceptance RTL in `wp02_sim_matrix_summary.json` (`WP02_MATRIX_SHA=0a5d430…`, worktree-pinned unit + harness stress).
+
+**Prospective / seals:** WP10 B2Q and `validate_bound_resolved_sources` stay pinned to **`0a5d430`** (ADR-124). Prototype overrides (`--prototype-rtl`, `WP02_PIN_SHA`) are **not** default; they do **not** silently replace sealed references.
