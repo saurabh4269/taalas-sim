@@ -4,6 +4,14 @@ set -euo pipefail
 REPO_ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$REPO_ROOT"
 
+PYTHON="${PYTHON:-$REPO_ROOT/.venv/bin/python}"
+if [ ! -x "$PYTHON" ]; then
+  python3 -m venv "$REPO_ROOT/.venv"
+  "$REPO_ROOT/.venv/bin/pip" install -q -r "$REPO_ROOT/requirements.txt"
+  PYTHON="$REPO_ROOT/.venv/bin/python"
+fi
+export PYTHON
+
 PRED="$REPO_ROOT/results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_predictions.json"
 if [ ! -f "$PRED" ]; then
   echo "missing frozen predictions seal" >&2
@@ -24,7 +32,7 @@ run_one() {
   local dest="$REPO_ROOT/results/matched_v2/prospective/runs/B2Q/P${p}/s${seed}/B2Q"
   local canon="p_storage_P${p}_${style}_s${seed}_geometry_reuse_corrected_v1.json"
   if [ -f "$dest/$canon" ] && [ -f "$dest/b2q_loaded_memory_audit.json" ]; then
-    if "$REPO_ROOT/.venv/bin/python" -c "
+    if "$PYTHON" -c "
 import json,sys
 p='$dest/b2q_loaded_memory_audit.json'
 d=json.load(open(p))
