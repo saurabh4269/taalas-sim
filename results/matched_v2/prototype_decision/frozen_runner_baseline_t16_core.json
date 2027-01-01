@@ -1,0 +1,489 @@
+{
+  "label": "measured_eda",
+  "timing_label": "nextpnr_timed",
+  "rtl_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "prototype": false,
+  "out_root": "results/matched_v2/prototype_decision/baseline_cells",
+  "rows": [
+    {
+      "family": "bram",
+      "p": 8,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_bram_P8__seed7/frozen_bram_P8_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "bram",
+      "p": 8,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_bram_P8__seed13/frozen_bram_P8_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "bram",
+      "p": 8,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_bram_P8__seed29/frozen_bram_P8_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "bram",
+      "p": 64,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_bram_P64__seed7/frozen_bram_P64_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "bram",
+      "p": 64,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_bram_P64__seed13/frozen_bram_P64_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "bram",
+      "p": 64,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_bram_P64__seed29/frozen_bram_P64_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_p",
+      "p": 8,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_p_P8__seed7/frozen_init_p_P8_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_p",
+      "p": 8,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_p_P8__seed13/frozen_init_p_P8_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_p",
+      "p": 8,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_p_P8__seed29/frozen_init_p_P8_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_p",
+      "p": 64,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_p_P64__seed7/frozen_init_p_P64_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_p",
+      "p": 64,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_p_P64__seed13/frozen_init_p_P64_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_p",
+      "p": 64,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_p_P64__seed29/frozen_init_p_P64_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_s",
+      "p": 8,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_s_P8__seed7/frozen_init_s_P8_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_s",
+      "p": 8,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_s_P8__seed13/frozen_init_s_P8_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_s",
+      "p": 8,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_s_P8__seed29/frozen_init_s_P8_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_s",
+      "p": 64,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_s_P64__seed7/frozen_init_s_P64_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_s",
+      "p": 64,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_s_P64__seed13/frozen_init_s_P64_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "init_s",
+      "p": 64,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_init_s_P64__seed29/frozen_init_s_P64_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "logic",
+      "p": 8,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_logic_P8__seed7/frozen_logic_P8_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "logic",
+      "p": 8,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_logic_P8__seed13/frozen_logic_P8_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "logic",
+      "p": 8,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_logic_P8__seed29/frozen_logic_P8_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "logic",
+      "p": 64,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_logic_P64__seed7/frozen_logic_P64_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "logic",
+      "p": 64,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_logic_P64__seed13/frozen_logic_P64_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "logic",
+      "p": 64,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_logic_P64__seed29/frozen_logic_P64_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "lutram",
+      "p": 8,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_lutram_P8__seed7/frozen_lutram_P8_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "lutram",
+      "p": 8,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_lutram_P8__seed13/frozen_lutram_P8_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "lutram",
+      "p": 8,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_lutram_P8__seed29/frozen_lutram_P8_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "lutram",
+      "p": 64,
+      "seed": 7,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_lutram_P64__seed7/frozen_lutram_P64_s7",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "lutram",
+      "p": 64,
+      "seed": 13,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_lutram_P64__seed13/frozen_lutram_P64_s13",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    },
+    {
+      "family": "lutram",
+      "p": 64,
+      "seed": 29,
+      "exit_code": 0,
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/prototype_decision/baseline_cells/T16__OP_lutram_P64__seed29/frozen_lutram_P64_s29",
+      "receipt": null,
+      "validate_issues": [
+        "no receipt"
+      ],
+      "slice_lutx": null,
+      "slice_ffx": null,
+      "ramb36_equiv": null,
+      "routed_fmax_mhz": null,
+      "timing_evidence": null
+    }
+  ]
+}

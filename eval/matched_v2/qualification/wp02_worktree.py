@@ -32,3 +32,12 @@ def wp02_env(worktree: Path) -> dict[str, str]:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(worktree) + os.pathsep + str(ROOT)
     return env
+
+
+def resolve_rtl_dirs(sha: str) -> tuple[Path, Path]:
+    """Matched_v2 unit RTL and shared fpga/rtl for sim/synth at pinned acceptance or prototype SHA."""
+    head = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    if sha in ("HEAD", "head") or head.startswith(sha[:8]) or sha.startswith(head[:8]):
+        return ROOT / "fpga/matched_v2/rtl", ROOT / "fpga/rtl"
+    wt = ensure_wp02_worktree(sha)
+    return wt / "fpga/matched_v2/rtl", wt / "fpga/rtl"

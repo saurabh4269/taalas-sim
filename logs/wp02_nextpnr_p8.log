@@ -1,0 +1,109 @@
+nextpnr t16 P8 lutram seed=7
+wrote /agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_lutram/synth.ys
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$460.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$585.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [15] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [14] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [13] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [12] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [11] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [10] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [9] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [8] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [7] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [6] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [5] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [4] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [3] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [2] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [1] is used but has no driver.
+Warning: Wire $paramod$b2f95cef9e92aa4f17e9b5038fa119f9f979c599\matched_weight_unit_p.\s0 [0] is used but has no driver.
+nextpnr t16 P8 bram seed=7
+wrote /agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_bram/synth.ys
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$460.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$585.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [15] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [14] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [13] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [12] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [11] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [10] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [9] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [8] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [7] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [6] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [5] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [4] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [3] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [2] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [1] is used but has no driver.
+Warning: Wire $paramod$cae96be00e88b023a6c44043d647e0f1fcf6bfc7\matched_weight_unit_p.\s0 [0] is used but has no driver.
+Warning: Resizing cell port $paramod$34ad928eba96c36cf1f686c607328b2929462a98\matched_storage_bram_p.mem.0.0.DOPBDOP from 8 bits to 4 bits.
+Warning: Resizing cell port $paramod$34ad928eba96c36cf1f686c607328b2929462a98\matched_storage_bram_p.mem.0.0.DOBDO from 64 bits to 32 bits.
+Warning: Resizing cell port $paramod$34ad928eba96c36cf1f686c607328b2929462a98\matched_storage_bram_p.mem.0.0.DOPADOP from 8 bits to 4 bits.
+Warning: Resizing cell port $paramod$34ad928eba96c36cf1f686c607328b2929462a98\matched_storage_bram_p.mem.0.0.DOADO from 64 bits to 32 bits.
+nextpnr t16 P8 init_p seed=7
+wrote /agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_init_p/synth.ys
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$456.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+/agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_init_p/weight_init_p_P8.sv:1241: Warning: Range select out of bounds on signal `\lane_o5': Setting result bit to undef.
+/agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_init_p/weight_init_p_P8.sv:1241: Warning: Range select out of bounds on signal `\lane_o6': Setting result bit to undef.
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$589.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [15] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [14] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [13] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [12] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [11] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [10] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [9] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [8] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [7] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [6] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [5] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [4] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [3] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [2] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [1] is used but has no driver.
+Warning: Wire $paramod$a31c60274013835833a37db064f53314e39c9ee0\matched_weight_unit_p.\s0 [0] is used but has no driver.
+nextpnr t16 P8 init_s seed=7
+wrote /agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_init_s/synth.ys
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$456.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+/agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_init_s/weight_init_s_P8.sv:823: Warning: Range select out of bounds on signal `\lane_b0': Setting result bit to undef.
+/agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_init_s/weight_init_s_P8.sv:823: Warning: Range select out of bounds on signal `\lane_b1': Setting result bit to undef.
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$589.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [15] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [14] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [13] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [12] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [11] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [10] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [9] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [8] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [7] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [6] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [5] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [4] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [3] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [2] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [1] is used but has no driver.
+Warning: Wire $paramod$eec2d17d89f2acde15b5a2d6e11480cf3a570bbc\matched_weight_unit_p.\s0 [0] is used but has no driver.
+nextpnr t16 P8 logic seed=7
+wrote /agent/repos/taalas-sim/runs/matched_v2/nextpnr/t16_P8_logic/synth.ys
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$456.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+Warning: Replacing memory \mac_op$func$/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:80$586.lanes with list of registers. See /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:49, /agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv:47
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [15] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [14] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [13] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [12] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [11] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [10] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [9] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [8] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [7] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [6] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [5] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [4] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [3] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [2] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [1] is used but has no driver.
+Warning: Wire $paramod$4b491339a22961042fec79f641f6238185ad7992\matched_weight_unit_p.\s0 [0] is used but has no driver.
+{"out": "/agent/repos/taalas-sim/results/matched_v2/nextpnr/wp02_t16_P8_seed7.json", "families": 5, "failures": 5}

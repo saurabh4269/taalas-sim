@@ -908,7 +908,7 @@ WP05 confirmed `ef77d4d` fails `python3 -m eval.matched_v2.qualification.continu
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
-## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-124)
+## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-132)
 
 Branch `cursor/matched-v2-evidence-closure-e3a2` (**#179**): WP02 worktree at `0a5d4304530…`; `publish_gate` refuses receipts on failed yosys/nextpnr/route; qualified receipts pass PR **#144** `validate_bound_core_receipt`. **Measured_eda** proof T16 P8 `logic` seed **7**: **1719** `SLICE_LUTX`, **142.78** MHz nextpnr-timed (LUTX matches LOGIC agent pin; fmax gap vs ~172 MHz unverified). Root cause of earlier nextpnr exit **1**: netlist JSON path (`GEN_DIR` vs `OUT`, **L-169**). **Simulated:** `eval/test_matched_v2_runner_publish.py`, `eval/test_matched_v2_prospective.py`.
 
@@ -1015,18 +1015,22 @@ Merged **`origin/main`** into `cursor/wp09-intervention-memory-gate-e3a2`; kept 
 
 Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** merged to **`main`** as **`fd9239f`**.
 
-## 2027-01-01 — PR **#171** merge `origin/main` (**`dfa4338`**, WP03 **#146**)
+## 2027-01-01 — PR **#171** merge to **`main`** (**`8a515164`**)
 
-Merged **`main`** into `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90`: keep WP03 prospective hold + bound resolved_sources from **#146**; LOGIC **29/29** and runner from **#170**; INIT-S bound campaign + intervention JSON **`7f17ff42…`** unchanged. **ADR-137**.
+INIT-S shadow campaign (**#171**) landed on **`main`** atop WP03 **#146** and WP09 **#181** closures. **ADR-139**.
 
-## 2027-01-01 — PR **#171** merge `origin/main` (**`4491f50`**, WP09 **#181**)
+## 2027-01-01 — WP02 prototype decision evidence (2 Jan pull-forward, ADR-138)
 
-Merged **`main`** after **#181**: `post_synth_gates` / `loaded_memory` fingerprint from **`main`**; INIT-S **26/26** bound receipts and intervention JSON **`7f17ff42…`** unchanged (byte-identical). **ADR-137** amended.
+Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner replays **30** T16 core cells at **`bfaa8c9`** into `results/matched_v2/prototype_decision/` with prototype pin overrides on `validate_bound_core_receipt`; baseline **`0a5d430`** from the same runner. **Measured_eda / nextpnr_timed:** prototype **30/30** qualified; pooled ΔLUTX **+22.5**, ΔFFX **+2**, mean Δfmax **−17.9 MHz**. **Simulated:** Icarus formal audit **PASS**. Report: [matched_v2/wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **No merge** of prototype into acceptance seal.
 
-## 2027-01-01 — PR **#171** merged to **`main`** (**`8a515164`**)
+## 2027-01-01 — ADR-138 **decided**: keep `0a5d430`; prototype campaign-only
 
-PR **#171** (INIT-S single-slot shadow + bound **26/26**) landed on **`main`** at **`8a5151640aa217cee6613e0120f60caa2fcc20de`**.
+Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. PR **#188** merged to **`main`** as **`1ea08a6d`**.
+
+## 2027-01-01 — PR **#167** merge `main` post **#188** (`1ea08a6d`)
+
+Merged **`origin/main`** at **`1ea08a6dd09594d887ab49e5f40ade4fcae919db`**. Took **`main`** WP02 prototype decision docs/evidence; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-144**.
 
 ## 2027-01-01 — PR **#167** merge `main` post **#171** (`8a515164`)
 
-Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipts and runner/docs closures; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-141**.
+Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipts and runner/docs closures; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-143**.
