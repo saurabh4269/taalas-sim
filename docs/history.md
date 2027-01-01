@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — Protocol amendment: xc7a100t B2Q replication disclosure (agent E)
+
+Disclosure-only amendment `geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T073000Z.json` (sidecar in `seals/`): records **30** B2Q target receipts on **xc7a100t** landed via **PR #184** / branch `cursor/b2q-device-replication-10a8` at ~**07:30 UTC**, before **xc7a200t** cohort scoring; packed LUTX is device-independent (**H1**-relevant); orchestrator has not viewed area/fmax; **200T** sweep remains sole scored test. Frozen protocol not edited. **ADR-125**.
+
 ## 2027-01-01 — CI B2Q gate fixtures (agent E)
 
 `eval.test_matched_v2_target_gate` uses committed WP02 `eval/fixtures/b2q_wp02_*` bytes so CI does not depend on live B2Q checkpoint decode (GHA produced wrong rowmajor digest vs audit).
