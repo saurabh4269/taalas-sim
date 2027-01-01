@@ -761,6 +761,8 @@
   "toolchain_verification": {
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
-    "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_init_s_P8__seed13/geometry_reuse_corrected_v1_P8_init_s_s13"
+    "nextpnr_log_sha256": "d7a345d222c2c0a4fc5c605496bcfcf1d598a093ad23bdea3937f2297a8fda35",
+    "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_init_s_P8__seed13/geometry_reuse_corrected_v1_P8_init_s_s13",
+    "nextpnr_log_commit": "results/matched_v2/prospective/runs/B2Q/P8/s13/B2Q/p_storage_P8_init_s_s13_geometry_reuse_corrected_v1.nextpnr.log"
   }
 }
