@@ -1,0 +1,13 @@
+{
+  "differing_count": 2045,
+  "image": "T16_b0_q",
+  "n_words": 2048,
+  "p": 8,
+  "word_tests": [
+    {
+      "linear_packed_hex": "2865",
+      "op_packed_hex": "8596",
+      "word_index": 1
+    }
+  ]
+}
