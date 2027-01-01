@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish bound attempt receipt to flat core/T16 path; retire provisional export."""
+"""Publish bound attempt receipt to flat path; retire provisional export."""
 from __future__ import annotations
 
 import argparse
@@ -22,13 +22,42 @@ STYLE_BY_FAMILY = {
     "init_p": "init_p",
     "init_s": "init_s",
 }
-DIR_BY_FAMILY = {
-    "logic": "logic",
-    "lutram": "lutram",
-    "bram": "bram",
-    "init_p": "init_p",
-    "init_s": "init_s",
-}
+CONTROL_OP_DIGEST = "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9"
+
+
+def flat_path_for(*, kind: str, image: str, p: int, seed: int, family: str) -> Path:
+    style = STYLE_BY_FAMILY[family]
+    name = f"p_storage_P{p}_{style}_s{seed}.json"
+    image = image.upper()
+    if kind == "wp08":
+        return ROOT / f"results/matched_v2/replication/P{p}/logic/s{seed}/{image}" / name
+    if kind == "wp09_intervention":
+        return (
+            ROOT
+            / f"results/matched_v2/intervention_runs/logic/T16_OP_logic_P{p}__seed{seed}"
+            / name
+        )
+    return ROOT / f"results/matched_v2/core/{family}/P{p}/s{seed}/{image}" / name
+
+
+def assert_intervention_digests(receipt: dict, attempt_dir: Path, *, p: int) -> list[str]:
+    issues: list[str] = []
+    meta_path = attempt_dir / "cell_meta.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text())
+        op = meta.get("op_stream_digest")
+        if op == CONTROL_OP_DIGEST:
+            issues.append("intervention op_stream_digest matches control T16 P8 ROM")
+        if meta.get("variant") != "rearranged_synthetic":
+            issues.append(f"intervention variant expected rearranged_synthetic, got {meta.get('variant')!r}")
+    gen = attempt_dir / "worktree" / ".matched_v2_gen" / attempt_dir.name
+    if not gen.is_dir():
+        gen = attempt_dir / "gen"
+    if not (gen / "weight_words_P8_logic_bank0.hex").is_file():
+        issues.append("missing rearranged logic_bank0 hex under gen")
+    if not (gen / f"weight_words_P{p}.hex").is_file():
+        issues.append(f"missing rearranged weight_words_P{p}.hex under gen")
+    return issues
 
 
 def main() -> int:
@@ -37,14 +66,18 @@ def main() -> int:
     ap.add_argument("--family", default="logic")
     ap.add_argument("--p", type=int, required=True)
     ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--image", default="T16")
+    ap.add_argument("--kind", default="core", choices=("core", "wp08", "wp09_intervention"))
     args = ap.parse_args()
     attempt = args.attempt_dir.resolve()
-    style = STYLE_BY_FAMILY[args.family]
-    fam_dir = DIR_BY_FAMILY[args.family]
-    flat_name = f"p_storage_P{args.p}_{style}_s{args.seed}.json"
-    t16_dir = ROOT / f"results/matched_v2/core/{fam_dir}/P{args.p}/s{args.seed}/T16"
-    flat_path = t16_dir / flat_name
-    prov_dir = t16_dir / "provisional_unbound"
+    flat_path = flat_path_for(
+        kind=args.kind,
+        image=args.image,
+        p=args.p,
+        seed=args.seed,
+        family=args.family,
+    )
+    prov_dir = flat_path.parent / "provisional_unbound"
     prov_dir.mkdir(parents=True, exist_ok=True)
 
     pubs = list((attempt / "receipt_publish").glob("*.json"))
@@ -53,6 +86,8 @@ def main() -> int:
         return 2
     receipt = json.loads(pubs[0].read_text())
     issues = validate_bound_core_receipt(receipt)
+    if args.kind == "wp09_intervention":
+        issues.extend(assert_intervention_digests(receipt, attempt, p=args.p))
     if issues:
         for i in issues:
             print(i, file=sys.stderr)
@@ -70,7 +105,10 @@ def main() -> int:
     doc["bound_publish"] = {
         "attempt_dir": str(attempt.relative_to(ROOT)),
         "published_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "kind": args.kind,
+        "image": args.image.upper(),
     }
+    flat_path.parent.mkdir(parents=True, exist_ok=True)
     flat_path.write_text(json.dumps(doc, indent=2) + "\n")
     print(flat_path)
     return 0

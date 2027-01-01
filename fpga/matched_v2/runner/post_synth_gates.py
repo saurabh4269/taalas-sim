@@ -90,6 +90,12 @@ def family_primitive_check(family: str, cells: dict[str, int]) -> dict[str, Any]
 
 
 def treatment_control_digests_ok(cell_meta: dict[str, Any]) -> bool:
+    if cell_meta.get("package") == "WP09_intervention":
+        op = cell_meta.get("op_stream_digest")
+        word = cell_meta.get("word_digest")
+        if not op or not word:
+            return False
+        return op != word
     row = cell_meta.get("rowmajor_logical_digest")
     word = cell_meta.get("word_digest")
     if not row or not word:

@@ -77,12 +77,19 @@ if [ -n "$SOURCE_GIT_SHA" ]; then
   HEAD_ARG=(--source-commit "$SOURCE_GIT_SHA")
 fi
 
-"$PYTHON" -m fpga.matched_v2.generator.generate \
-  --image "$MATCHED_IMAGE" \
-  --p "$P" \
-  --family "$MATCHED_FAMILY" \
-  --out-dir "$GEN_DIR" \
-  "${HEAD_ARG[@]}"
+if [ "${MATCHED_SKIP_GENERATE:-0}" = 1 ] && [ -f "$GEN_DIR/synthesis_manifest.json" ] && [ -f "$GEN_DIR/cell_meta.json" ]; then
+  echo "MATCHED_SKIP_GENERATE=1: using prebuilt gen/" >&2
+else
+  (
+    cd "$ROOT"
+    PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m fpga.matched_v2.generator.generate \
+      --image "$MATCHED_IMAGE" \
+      --p "$P" \
+      --family "$MATCHED_FAMILY" \
+      --out-dir "$GEN_DIR" \
+      "${HEAD_ARG[@]}"
+  )
+fi
 
 MANIFEST="$GEN_DIR/synthesis_manifest.json"
 META="$GEN_DIR/cell_meta.json"

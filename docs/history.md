@@ -885,6 +885,10 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 ## 2026-12-31 — PR **#128** merge `origin/main` post **#113** (**ADR-110**)
 
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
+## 2027-01-01 — Bound remaining 23 matched_v2_accepted LOGIC cells
+
+Cloud VM: `run_bound_cell.sh` with `IMAGE=PR16|T16`, `OUT_ROOT` per image (`core/.../PR16`, replication `P16/logic/s*/T16`), plus `run_bound_intervention_cell.sh` (rearranged `.codes`, `MATCHED_SKIP_GENERATE`, manifest re-home under WP02 worktree). **23/23** pass `validate_bound_core_receipt`; flat exports + `provisional_unbound/`; summary `bound_logic_remaining_summary.json`. With prior T16 P8/P64 batch → **29/29** bound for LOGIC acceptance matrix.
+
 ## 2027-01-01 — Bound T16 LOGIC core receipts (WP03 / PR **#144** seal)
 
 Cloud VM: vendored `fpga/matched_v2/runner` from **`cursor/matched-v2-evidence-closure-e3a2`** (**2598777**) + `eval/matched_v2/{receipt_check,prospective}`; RTL/generator at WP02 **`0a5d430`**. Six parallel `run_bound_cell.sh` invocations (P8/P64 × seeds **7/13/29**). **6/6** flat receipts pass `validate_bound_core_receipt` → **[]**; metrics match provisional exports (LUT/fmax deltas **0**). Failed probes archived (`bound_logic_P8_s7_reprobe/publish_blocked.json`, early nextpnr/chipdb attempts). Summary: `results/matched_v2/core/logic/bound_t16_rerun_summary.json`. Branch `cursor/fccm-matched-v2-wp02-acceptance-logic-4250` (PR **#170**).
