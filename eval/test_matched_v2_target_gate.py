@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
 import json
-import tempfile
+import shutil
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURE_B2Q_P8_BRAM = ROOT / "eval/fixtures/b2q_wp02_p8_bram_gate"
+FIXTURE_B2Q_P8_LOGIC = ROOT / "eval/fixtures/b2q_wp02_p8_logic_gate"
+CHECKPOINT = ROOT / "model/checkpoint/model.safetensors"
 
 
 class TargetLoadedMemoryGateTests(unittest.TestCase):
-    def test_b2q_gate_accepts_emitter_b2q_p8_bram(self) -> None:
-        from fpga.matched_v2.generator.emit_cell import emit_one_cell
+    def test_b2q_gate_accepts_wp02_p8_bram_fixture(self) -> None:
         from eval.matched_v2.prospective.target_loaded_memory_gate import (
             t16_part_digests_for,
             validate_b2q_target_loaded_memory,
         )
 
         gen = ROOT / ".matched_v2_gen" / "test_gate_b2q_p8_bram"
-        emit_one_cell(
-            image="b2q", p=8, family="bram", out_dir=gen, source_commit="0a5d430", repo_root=ROOT
-        )
+        if gen.exists():
+            shutil.rmtree(gen)
+        shutil.copytree(FIXTURE_B2Q_P8_BRAM, gen)
         meta = json.loads((gen / "cell_meta.json").read_text())
         t16 = t16_part_digests_for(p=8, family="bram")
         issues = validate_b2q_target_loaded_memory(
@@ -33,7 +35,11 @@ class TargetLoadedMemoryGateTests(unittest.TestCase):
             validate_b2q_target_loaded_memory,
         )
 
+        if not CHECKPOINT.is_file():
+            self.skipTest("model checkpoint not present")
         gen = ROOT / ".matched_v2_gen" / "test_gate_t16_labeled_b2q"
+        if gen.exists():
+            shutil.rmtree(gen)
         emit_one_cell(
             image="t16", p=8, family="bram", out_dir=gen, source_commit="0a5d430", repo_root=ROOT
         )
@@ -47,16 +53,15 @@ class TargetLoadedMemoryGateTests(unittest.TestCase):
         self.assertTrue(issues)
 
     def test_swapped_logic_bank_fails_audit(self) -> None:
-        from fpga.matched_v2.generator.emit_cell import emit_one_cell
         from eval.matched_v2.prospective.target_loaded_memory_gate import (
             t16_part_digests_for,
             validate_b2q_target_loaded_memory,
         )
 
         gen = ROOT / ".matched_v2_gen" / "test_gate_swap_banks"
-        emit_one_cell(
-            image="b2q", p=8, family="logic", out_dir=gen, source_commit="0a5d430", repo_root=ROOT
-        )
+        if gen.exists():
+            shutil.rmtree(gen)
+        shutil.copytree(FIXTURE_B2Q_P8_LOGIC, gen)
         b0 = gen / "weight_words_P8_logic_bank0.hex"
         b1 = gen / "weight_words_P8_logic_bank1.hex"
         b0_text, b1_text = b0.read_text(), b1.read_text()

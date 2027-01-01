@@ -1,0 +1,19 @@
+{
+  "package": "WP02",
+  "image": "B2Q",
+  "p": 8,
+  "family": "logic",
+  "n_trits": 16384,
+  "depth_words": 2048,
+  "addr_w": 11,
+  "layout": "S0_OP",
+  "rowmajor_logical_digest": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
+  "op_stream_digest": "a242315882c3f03792b31f1f8e54d27eebd7f149877639107ecdecb747ace93c",
+  "word_digest": "a49b78103f07662ec7ab291f12dddeceaafe344c6214dd382f1fa74b595f5c46",
+  "source_commit": "probe",
+  "private_out_dir": ".matched_v2_gen/_audit_probe/b2q_P8_logic",
+  "init_p_leaves": 512,
+  "init_s_leaves": 512,
+  "manifest": ".matched_v2_gen/_audit_probe/b2q_P8_logic/synthesis_manifest.json",
+  "primitive_audit": "readmemh + (* rom_style = logic *) or case ROM (no coefficient LUT primitives)"
+}
