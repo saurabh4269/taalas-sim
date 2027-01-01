@@ -6,7 +6,14 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01** — WP02 [local area candidate](fpga-flow.md#wp02-area-2027-01-01) on `1266d14`. Stress and exhaustive legal-word simulations pass. New routing and full qualification remain open.
+**Last updated: 2027-01-01** — [FCCM receipt audit](fpga-flow.md#receipt-audit-2027-01-01) in the detached audit checkout.
+
+| Evidence | State | Next step |
+|---|---|---|
+| Matched comparisons and interventions | Withhold pending source and payload verification | Bind the exact synthesis inputs and independently test the routed design |
+| Historical paper tables | Replay completed with cohort and label corrections pending | Separate matched seeds, fit overlap and diagnostic rows before publication |
+
+**Earlier on 2027-01-01** — WP02 [local area candidate](fpga-flow.md#wp02-area-2027-01-01) on `1266d14`. Stress and exhaustive legal-word simulations pass. New routing and full qualification remain open.
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**

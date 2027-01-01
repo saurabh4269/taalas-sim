@@ -286,3 +286,8 @@ Counts from hierarchical netlist JSON. The four component columns count local LU
 | gate | Icarus with Yosys Xilinx primitives and the mapped T16 P8 LOGIC unit driven directly. Over 5,000 cycles each, the single slot passed (2,227 drained, 12 flushed) and `1266d14` passed (2,295 drained, 16 flushed). The `8095c4c` control failed the latency check at index 7. Wall time as recorded by GNU time. | 1271.23 / 203312 |
 | short | Supplemental 500-cycle mapped check of `1266d14` passed, 200 drained and 8 flushed. | 22.02 / 119784 |
 | probe | Allowing the FIFO control's extra cycle exposed an all-zero mapped first beat instead of the expected nonzero tag and trits. Expected failure at index 8. | 1.78 / 187088 |
+
+<a id="receipt-audit-2027-01-01"></a>
+## 2027-01-01 — FCCM receipt audit
+
+The [local report](../../audit_receipts.md) records the pinned scope, method, discrepancies and proposed retractions. The [checker](../scripts/check_receipt_closure.py) compared receipt hashes against Git objects and the diagnostic replay map. A second pass reproduced the same ledger and returned exit 1 for contradictions. Track C tables were regenerated outside the checkout. No new synthesis, simulation, placement, routing or STA results. Audit wall time and peak RSS are unverified.
