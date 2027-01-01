@@ -17,7 +17,7 @@
   "summary": "Three orphan ledger retractions disclosed; prior ledger hashes remain in append-only corrections[]; scorer flags re-routed cells at 50/50.",
   "changes_disclosed": [
     {
-      "git_commit": "1a7dc78b92a2130e75e78e43feec6c59fb55ab4e",
+      "git_commit": "64110438a3ffc9a2c0dab9e8c7a2a0e4c506f161",
       "paths": [
         "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_gated_hash_ledger.json",
         "eval/matched_v2/prospective_v2/hash_ledger.py",
