@@ -38,14 +38,6 @@ and LUTs for SNNs using a heuristic mapper---directly adjacent to our question,
 but on spiking models, without ternary LLM projection geometry or blind
 validation~\cite{hybrid_bram_lut}.
 
-\subsection{Structural matching and bitstream memory update}
-SMatch accelerates incremental FPGA resynthesis by structurally matching netlist
-changes before incremental placement and routing (DAC~2019)~\cite{smatch2019}.
-AMD UpdateMEM merges CPU software images into a fixed bitstream to refresh block-RAM
-initialization fields without re-implementing the design~\cite{amdupdatemem}.
-Open Yosys+nextpnr flows provide our reproducible Artix-7 receipts but not
-SMatch-class incremental P\&R on matched ternary macros~\cite{yosysnextpnr2019}.
-
 \subsection{Ternary LLM accelerators}
 
 BitNet b1.58 defines the ternary weight alphabet we
