@@ -888,6 +888,21 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 ## 2026-12-31 — WP03 matched runner + WP02 fileset wiring (PR **#146**)
 
 `fpga/matched_v2/runner/run_matched_cell.sh` consumes WP02 `synthesis_manifest.json` / `cell_meta.json`; default `run-single` closure is `matched_v2`, `--legacy` keeps `run_legacy_cell.sh`. Generator runs on coordinator root (`requirements.txt`); Yosys `readmemh` uses absolute hex paths in `word_hex.svh` (L-167). **Measured_eda** pre-acceptance: T16 P8 seed **7**, all five families **qualified**, `nextpnr_timed` receipts, label `pre-acceptance candidate` (`preacceptance_summary.json`). Manifest `--seeds-wp08` → **300** cells; **43 s/cell** planning estimates (~**3.58 h** on 1 VM, ~**0.72 h** on 5 VMs). **Simulated:** `test_runner_acceptance.py`. No 90-cell sweep launched.
+## 2027-01-01 — WP02 Codex INIT/LOGIC ROM replay + checklist (PR **#147**)
+
+Merged `codex/wp02-init-rom-replay` (`1266d14`): `matched_weight_unit.sv` replays `s2` on frozen edges, 2-entry output skid, latency **7→6** (**simulated**; see `docs/matched_v2/codex_wp02_skid_review.md`). Closed Codex harness items: **L-171** `oracle_cosim.py` `accepted_fifo` (scoreboard unchanged); **L-172** legal packed words in `test_addr_domain.py`; `test_full_matrix.py` gates continuous stress for all families + latency **6**; OOC **dynamic-ready** top + `run_synth_matrix.py` rollup. Repro driver: `eval/matched_v2/qualification/wp02_stress_sweep_240.py`. Acceptance SHA when CI green.
+
+## 2026-12-31 — WP02 matched_v2 RC (PR **#147**, cloud)
+
+**Simulated:** `fpga/matched_v2/sim/test_full_matrix.py` — **40/40** (5 families × P8/16/32/64 × T16/PR16), exhaustive legal words + WP01 `eval/matched_v2/oracle` scoreboard (stalls, reset, bubbles, -128/127 activations); latency **6** cycles all probe addresses per config (`runs/matched_v2/matrix/sim_matrix_results.json`). **Measured EDA:** openXC7 Nix **68a64b21…** on Cursor VM (`fpga/cloud_nexys_toolchain_install.sh`); `fpga/matched_v2/sim/run_synth_matrix.py` — **20/20** OOC synth cells (`results/matched_v2/synth/synth_matrix_results.json`); LUTRAM **RAM256X1S** at P8; BRAM **RAMB36E1**; INIT-P **512× LUT6_2**; LOGIC LUT counts image-dependent (readmemh content). Docs: `docs/matched_v2/wp02.md`.
+
+## 2026-12-31 — WP02 review gaps: stall qualification + INIT-S netlist proof (PR **#147**)
+
+**Simulated:** cosim `POLLSTALL`/`SNAP` (`rsp_first`/`rsp_last`); `oracle_cosim.py --stall-suite` per matrix cell (directed in-flight + randomized backpressure; no issue while `rsp_valid`); `test_full_matrix.py` requires `stall_qualification: pass`. **Measured EDA:** `analyze_synth_netlist.py` + `lut_breakdown` in `synth_matrix_results.json` — INIT-S **512** named `u_s*_g*_p*` leaves (688 LUT6 in `weight_init_s_read_p` incl. mux); T16 vs PR16 INIT-S storage fingerprint match at P8/P64; LOGIC ROM LUT6 content-dependent.
+
+## 2026-12-31 — WP02 Gap 1 L-167 (continuous `req_valid`, PR **#147** / WP05 **#151** probe)
+
+WP05 confirmed `ef77d4d` fails `python3 -m eval.matched_v2.qualification.continuous_req_stress --p 8` on all five families (LUTRAM first CEX tag `0xE001` vs `0xE000`, hundreds of payload mismatches). On branch `cursor/fccm-matched-v2-wp02`: RTL `advance = (!rsp_valid || rsp_ready)` + `mac_line_in` capture (weight_unit_p pattern); WP05 stress harness integrated (`continuous_req_stress_tb.sv` with MAC `trit_val`); **`lost_rsp_pulse=0`**; **0** stress errors when `rsp_ready=1` always; **18** errors remain with seeded random `rsp_ready` on T16 P8 LUTRAM/BRAM (**simulated**, deterministic first CEX tag+1). Full **40**-config stress gate + matrix/synth re-run **pending**.
 
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
@@ -898,3 +913,30 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 Branch `cursor/matched-v2-evidence-closure-e3a2` (**#179**): WP02 worktree at `0a5d4304530…`; `publish_gate` refuses receipts on failed yosys/nextpnr/route; qualified receipts pass PR **#144** `validate_bound_core_receipt`. **Measured_eda** proof T16 P8 `logic` seed **7**: **1719** `SLICE_LUTX`, **142.78** MHz nextpnr-timed (LUTX matches LOGIC agent pin; fmax gap vs ~172 MHz unverified). Root cause of earlier nextpnr exit **1**: netlist JSON path (`GEN_DIR` vs `OUT`, **L-169**). **Simulated:** `eval/test_matched_v2_runner_publish.py`, `eval/test_matched_v2_prospective.py`.
 
 **Same day (fmax audit):** Bound proof `netlist.json` SHA256 `0cddd0fae193…`; nextpnr/chipdb/XDC tool digests match receipt; canonical CLI reproduced **142.78** MHz post-route. LOGIC **171.91** MHz not in any committed artifact; omission of `--placer static` on same netlist → **161.21** MHz (**L-170**).
+## 2026-12-31 — WP02 L-167 rsp skid iteration (PR **#147**, base **2350e89**)
+
+Continued on critical-path RC **2350e89**: experimented with **2-entry rsp fifo / output register** and handshake-clear presentations in `matched_weight_unit.sv`. Root issue under pre-edge BEAT scoring: updating `rsp_*` on `rsp_valid&&rsp_ready` while `mac_out_valid` still reflects the retiring beat causes double-counted handshakes; clear-on-fire without a skid loses completions (**86/128** drained, timeout). WIP commit: rsp clears on handshake and loads only when `!rsp_valid`; stress TB keeps pre-`posedge` `rsp_valid&&rsp_ready` check; `continuous_req_stress.py` tolerates `TIMEOUT` display lines. Acceptance (**0** errors, all **40** configs, matrix+synth gate) **open** — background worker on **2-entry skid**.
+
+## 2026-12-31 — WP02 L-167 closed on lutram/bram (PR **#147**, `cursor/fccm-matched-v2-wp02`)
+
+**Simulated:** `matched_weight_unit_p` — **2-entry packed `rsp_beat_t` fifo**, **`rsp_hold`** drives `rsp_*` until handshake; **`pending_mac_beat`** absorbs MAC completions when fifo is full; **`advance`** allows drain when `rsp_hold_valid&&rsp_ready` even under MAC push pressure. WP05 `continuous_stress_harness.cpp` tick matches cosim **BEAT** (eval low, eval high); `continuous_req_stress_tb.sv` scores on **`negedge clk`**. **`continuous_req_stress`**: lutram+bram **16** matrix cells × seeds **41/7/99** → **0** errors, **`lost_rsp_pulse=0`**. `test_full_matrix.py` hard-gates continuous stress on lutram/bram. INIT-P/S/LOGIC: pass with `rsp_ready=1`; random `rsp_ready` payload mismatches (**open**, not handshake). **Measured EDA:** `run_synth_matrix.py` **not run** on cloud VM (no Yosys). See ADR-125, `docs/matched_v2/wp02.md`.
+
+## 2027-01-01 — WP02 generated ROM stalls and response latency
+
+Reproduced the L-167 payload failure at `8095c4c`. Applied [ADR-126](decisions.md) locally and verified the cause by disabling replay alone in a temporary copy. The pre-edge stress harness and scoreboards were unchanged. [Simulation results and open qualification failures](fpga-flow.md#wp02-stall-replay-2027-01-01) cover the original RTL, patched RTL and control. Synthesis remains unverified for this patch.
+
+## 2027-01-01 — WP02 skid acceptance superseded (ADR-127)
+
+Skid acceptance **`5cd2a1a`** / CI **`7cbab38`** reopened after area regression (L-173–L-174). Ported `codex/wp02-single-slot` single-clock response register onto checklist branch; record **`a270789`** 8-bit-tag wrapper vs **TAG_W=16** RTL mismatch in lessons (L-174). Re-qualify stress/matrix/synth/**nextpnr_timed** before new acceptance SHA.
+
+## 2027-01-01 — WP02 shadow LUT attribution and single-slot experiment
+
+Replayed the hierarchical shadow flow locally on three revisions and isolated the wide response data and reset logic. The old receipts match the earlier tag width. Tested single-slot replacement with ROM replay, fixed low-phase BEAT sampling and reran continuous stress sweep. [Run ledger](fpga-flow.md#wp02-area-2027-01-01) and ADR-127.
+
+## 2027-01-01 — WP02 EXT2 OOC `TAG_W=16` (PR **#158** → PR **#147**)
+
+Ported `emit_ooc.py` fix from **`6d3a52b`** / **`2695791ee42873f8f78767280a7fa6a16dd966e9`**: `localparam TAG_W = 16`, full-width tag fields, `req_tag[TAG_W-2:0]` shift, `.TAG_W(TAG_W)` on the unit; added `test_emit_ooc_tagw.py` to `make test` (**simulated**). Regenerated **20/20** OOC synth cells (**measured_eda**, Yosys **0.72**, wall **415** s, peak RSS **308 812** KiB). Acceptance record pins SHA-256 of `matched_weight_unit.sv` and `emit_ooc.py` at `results/matched_v2/qualification/wp02_acceptance_record.json` (**ADR-128**, L-178). **nextpnr_timed** T16 P8 seed **7** (dynamic-ready tops): **5/5** exit **125** — combinational loop `req_ready`↔`rsp_ready` (STA blocked; route phase reached before timing failure). **Simulated:** fresh `test_full_matrix.py` **40/40** (wall **1043** s) at acceptance **`bb8a562`**.
+
+## 2027-01-01 — WP02 Codex adversarial RTL audit (PR **#176**, frozen `0a5d430`)
+
+Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner **freezes** acceptance RTL; document scoped limitations **L-179**–**L-182** (**ADR-129**) in `wp02.md` and `wp02_acceptance_record.json`. PR **#175** closes L-171/L-172 test bugs (**40/40** sim). Prototype **(1)+(3)** on `cursor/wp02-fatal-tag-illegal-read-222f` only (no merge).

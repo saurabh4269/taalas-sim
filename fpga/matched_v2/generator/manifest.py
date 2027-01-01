@@ -37,7 +37,7 @@ def build_manifest(
     elif family == "logic":
         gen_files.append(out_dir / f"weight_logic_inferred_P{p}.sv")
     if family in ("bram", "lutram"):
-        gen_files.extend([out_dir / "word_hex.svh", out_dir / f"weight_words_P{p}.hex"])
+        gen_files.append(out_dir / "word_hex.svh")
 
     static = [
         RTL / "matched_weight_unit.sv",
@@ -60,4 +60,5 @@ def build_manifest(
         "verilator_defines": verilator_defs,
         "synthesis_defines": synth_defs,
         "ooc_top_module": f"matched_v2_{family}_P{p}",
+        "ooc_dynready_top_module": f"matched_v2_{family}_P{p}_dynready",
     }
