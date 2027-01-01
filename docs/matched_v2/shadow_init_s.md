@@ -38,3 +38,28 @@ Pinned generator (`fda3e11`) has no manifest-backed scheduled-stream override fo
 - Sum of per-cell yosys+nextpnr wall times (25 qualified EDA cells): **3560 s**.
 
 Receipts: `results/matched_v2/core/init_s/**`, `results/matched_v2/replication/P64/init_s/**`, `results/matched_v2/intervention_runs/init_s/**`.
+
+---
+
+## fix_candidate_shadow (WP02 ROM replay skid, `1266d14`)
+
+**Label:** `fix_candidate_shadow`  
+**Branch:** `cursor/fccm-matched-v2-shadow-init_s-fix-3d90` (stacked on pre-acceptance shadow PR)  
+**RTL pin:** `1266d14` on `codex/wp02-init-rom-replay` (parent `8095c4c`); only `fpga/matched_v2/rtl/matched_weight_unit.sv` differs from generator closure `a270789`.  
+**Runner / constraints / openXC7 / chipdb:** unchanged (`fda3e11`, 10 ns OOC, chipdb SHA256 as above).
+
+| Work package | Cells | Outcome |
+|---|---:|---|
+| WP06+07 core | 18 | 18/18 **qualified** |
+| WP08 replication (T16 P64 extra seeds) | 7 | 7/7 **qualified** |
+| WP09 intervention | 1 | **skipped** (same generator limit) |
+
+**Deltas vs pre-acceptance shadow (`a270789` RTL):** every qualified cell records `delta_vs_baseline_a270789` in `terminal_receipt.json`. Aggregated table: `results/matched_v2/core/init_s/fix_candidate_shadow/delta_vs_a270789_summary.json`.
+
+**Pattern (INIT-S, measured_eda LUT count):** P8 cells +316 LUTs vs baseline; P32 +1134; P64 +2225 (constant across seeds/images at each width). **Fmax:** mixed sign per cell (see summary JSON); largest negative deltas cluster on P8 (−27 to −51 MHz vs baseline).
+
+Batch wall clock (24 cells after pilot): 2027-01-01T00:05:04Z → 2027-01-01T01:03:02Z (~58 min, parallelism 2). Sum of per-cell yosys+nextpnr wall times (25 qualified): **4458 s**.
+
+If final WP02 acceptance lands with a byte-identical `matched_weight_unit.sv` to `1266d14`, these receipts may carry over; otherwise rerun at acceptance SHA.
+
+Receipt paths use `fix_candidate_shadow/` segment under each family tree (baseline `a270789` receipts unchanged).

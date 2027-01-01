@@ -1,1 +1,0 @@
-"""Matched v2 corrected aligned storage generator (WP02)."""
