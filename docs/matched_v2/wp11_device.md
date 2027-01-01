@@ -76,4 +76,14 @@ Stall-fix branch `codex/wp02-init-rom-replay` **`1266d14bad106f6367b400dde8422bc
 
 PR: stacks on device branch ([#160](https://github.com/saurabh4269/taalas-sim/pull/160)). **Do not merge.**
 
-_Last updated: 2027-01-01 (fix_candidate 1266d14 matrix + baseline delta analysis)._
+## single_slot_candidate @ 5ac4cf6 (2027-01-01 UTC)
+
+Branch `codex/wp02-single-slot` **`5ac4cf63f32954251e6b462a64df86587f4fdaa5`**. **30/30 qualified** under `runs/wp02_single_slot_5ac4cf6/`, label **`single_slot_candidate (WP02 5ac4cf6)`**.
+
+Coordinator **`emit_ooc.py`** now sets **`TAG_W=16`** explicitly on `matched_weight_unit_p` (full-width tag shift); archived `a270789` device tops used implicit width with only 8-bit tag walk.
+
+**vs a270789:** placement/timing **differ** (RTL changed); BEL/PIP Jaccard ≈0.15–0.39 per cell, large non-INIT FASM symdiff, non-zero Δfmax. **Non-LOGIC** same-seed T16 vs PR16: BEL/PIP J=1, FASM symdiff 0, matched fmax (as with earlier matrices).
+
+PR [#161](https://github.com/saurabh4269/taalas-sim/pull/161) (stack). **Do not merge.**
+
+_Last updated: 2027-01-01 (single_slot_candidate 5ac4cf6 matrix; TAG_W OOC fix)._

@@ -1,0 +1,7 @@
+{
+  "candidate_label": "single_slot_candidate (WP02 5ac4cf6)",
+  "source_git_sha": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+  "branch": "codex/wp02-single-slot",
+  "rtl_note": "single clock-enabled response register; coordinator OOC top TAG_W=16 explicit",
+  "baseline_compare": "results/matched_v2/device_replication/runs/wp02_preaccept (a270789)"
+}
