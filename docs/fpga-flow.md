@@ -294,3 +294,14 @@ Counts from hierarchical netlist JSON. The four component columns count local LU
 | probe | Allowing the FIFO control's extra cycle exposed an all-zero mapped first beat instead of the expected nonzero tag and trits. Expected failure at index 8. | 1.78 / 187088 |
 
 Independent re-qualification on ADR-127 (this VM) updates rows above when complete. See `docs/matched_v2/codex_wp02_area_review.md`.
+
+### Codex re-score EDA campaign (2027-01-01, cloud VM)
+
+| Step | Tool | Wall | Peak RSS (KiB) | Label |
+|---|---|---:|---:|---|
+| Full campaign | `fpga/matched_v2/reuse/run_codex_rescore_eda_campaign.py` | **24:17** | **2412168** | **measured_eda** |
+| Bootstrap T16 lutram P8/P64 + B2Q oracle routes | WP03 `run_wp03_single` @ `0a5d430` | (included) | (included) | **measured_eda** qualified |
+| Legacy vs template (#193) | `run_legacy_vs_template_compare` | (included) | — | **measured_eda** |
+| Task C benefit (#199) | `run_incremental_benefit_measure` ×3 reps | (included) | P8 rebuild **2269266** mean; P64 **2412021** mean | **measured_eda** / **measured_wall-clock** |
+
+Log: `logs/codex_rescore_eda.time` on agent VM (not in git). Receipts: `results/matched_v2/reuse/committed/incremental_benefit_measure.json`, `legacy_vs_template_update.json`.

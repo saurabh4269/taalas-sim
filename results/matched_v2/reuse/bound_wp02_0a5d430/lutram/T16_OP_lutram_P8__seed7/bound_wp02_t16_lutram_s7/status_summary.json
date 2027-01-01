@@ -1,6 +1,6 @@
 {
   "schema_version": "matched-v2-evidence-v1",
-  "created_at_utc": "2027-01-01T07:47:10Z",
+  "created_at_utc": "2027-01-01T17:49:01Z",
   "series": "matched_v2_core",
   "cell_id": "T16_OP_lutram_P8::seed7",
   "attempt_id": "bound_wp02_t16_lutram_s7",
@@ -16,7 +16,7 @@
     "attempt_label": "matched_v2_v1",
     "emit_image": "t16",
     "closure": "matched_v2",
-    "candidate_label": "WP02 bound T16 audit @ 0a5d4304530d"
+    "candidate_label": "codex rescore T16 lutram P8 @ 0a5d4304530d"
   },
   "paths": {
     "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
@@ -41,14 +41,14 @@
       "name": "yosys",
       "exit_code": 0,
       "wall_s": 5,
-      "peak_rss_kib": 142324,
+      "peak_rss_kib": 141928,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/yosys.time"
     },
     {
       "name": "nextpnr",
       "exit_code": 0,
-      "wall_s": 36,
-      "peak_rss_kib": 2268580,
+      "wall_s": 42,
+      "peak_rss_kib": 2269228,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/nextpnr.time"
     }
   ],
@@ -95,18 +95,18 @@
   "artifact_index": {
     "routed.json": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/routed.json",
-      "sha256": "2be303f314483a7c02dd519625c6b8034a5f58be520f37e7b92ea6b0d161222d",
-      "bytes": 7925154
+      "sha256": "3b7ec695bd3e35d4b869a02d4175b9ad260e92b6de24f1002b8298b1f596ad26",
+      "bytes": 8015896
     },
     "routed.fasm": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/routed.fasm",
-      "sha256": "764698348762ed2f0d1388204362d828459e0f8eb20c6cee1fa509a9500f3d6f",
-      "bytes": 1960915
+      "sha256": "052a6a8615aaa304a27964175d7a449c3c7393e9fe534ce37268e8c4541e9642",
+      "bytes": 1973347
     },
     "netlist.json": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/netlist.json",
-      "sha256": "51923ed5a8f33ec659519741e4f0b83f8ddd084923129de7fb69382d6d9a40a1",
-      "bytes": 12333694
+      "sha256": "3a31db04dc0602accdf0be25c3eaf8156cdfc9c8f7958d8ce7d016f34f38a749",
+      "bytes": 12362285
     }
   },
   "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/receipt_publish/p_storage_P8_dist_s7_bound_wp02_t16_lutram_s7.json",
@@ -124,15 +124,15 @@
     "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
     "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
     "source_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-    "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/gen",
+    "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/worktree/.matched_v2_gen/bound_wp02_t16_lutram_s7",
     "synth_profile": "canonical",
     "synth_placeholder_weights": false,
     "init_p_leaves": 512,
     "init_s_leaves": 512,
-    "manifest": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/gen/synthesis_manifest.json",
+    "manifest": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/worktree/.matched_v2_gen/bound_wp02_t16_lutram_s7/synthesis_manifest.json",
     "primitive_audit": "distributed RAM via (* ram_style = distributed *) \u2014 registered read only (matched_v2)"
   },
-  "candidate_label": "WP02 bound T16 audit @ 0a5d4304530d",
-  "receipt_sha256": "0c045f6991543eb49b71eddc0eb4aad635262c9976b48eb541ae7fd87ab9ec8b",
-  "finished_at_utc": "2027-01-01T07:47:56Z"
+  "candidate_label": "codex rescore T16 lutram P8 @ 0a5d4304530d",
+  "receipt_sha256": "7f50f92fc59002e2c8966f1bf3351dc7646d1de2a60bf76b46b3c2b5f3753046",
+  "finished_at_utc": "2027-01-01T17:49:54Z"
 }
