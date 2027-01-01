@@ -60,18 +60,40 @@ def _words_to_trit_coeffs(words: list[int], *, p: int, depth_words: int) -> list
 
 def _prepare_sim_dir(
     *,
-    oracle_gen: Path,
     storage_words: list[int],
     sim_dir: Path,
     family: str,
     p: int,
     n_trits: int = 16384,
+    meta_template: Path | None = None,
 ) -> Path:
+    """Load DUT storage from ``storage_words`` (patched decode), not the B2Q generator alone."""
     sim_dir.mkdir(parents=True, exist_ok=True)
-    for name in ("cell_meta.json", "weight_words.hex"):
-        src = oracle_gen / name
-        if src.is_file():
-            shutil.copy2(src, sim_dir / name)
+    depth = len(storage_words)
+    meta: dict[str, Any] = {
+        "image": "B2Q",
+        "p": p,
+        "family": family,
+        "n_trits": n_trits,
+        "depth_words": depth,
+        "addr_w": max(1, (depth - 1).bit_length()),
+        "layout": "S0_OP",
+        "synth_placeholder_weights": False,
+    }
+    if meta_template is not None and (meta_template / "cell_meta.json").is_file():
+        tmpl = json.loads((meta_template / "cell_meta.json").read_text())
+        for key in (
+            "package",
+            "layout",
+            "source_commit",
+            "synth_profile",
+            "primitive_audit",
+            "init_p_leaves",
+            "init_s_leaves",
+        ):
+            if key in tmpl:
+                meta[key] = tmpl[key]
+    (sim_dir / "cell_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     _write_words_hex(sim_dir / "weight_words.hex", storage_words, p=p)
     if family == "init_p":
         from fpga.p_storage.explicit_init import emit_init_p_read_sv
@@ -115,7 +137,7 @@ def _dut_negative_cosim(
         exhaustive=False,
         max_txn=n_txn,
     )
-    detected = bool(rep["mismatches"] or rep["mac_mismatches"])
+    detected = not rep.get("pass", False)
     return {
         "label": "simulated",
         "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
@@ -214,7 +236,7 @@ def _run_dut_cosim(
         checks["exhaustive_mac_scoreboard"] = {
             "label": "simulated",
             "wall_s": round(time.perf_counter() - t0, 3),
-            "pass": not rep["mismatches"] and rep["pending"] == 0 and rep["mac_mismatches"] == 0,
+            "pass": bool(rep.get("pass")),
             "n_vectors": "all legal op transactions",
             "mismatch_count": len(rep["mismatches"]),
             "mac_mismatches": rep["mac_mismatches"],
@@ -279,7 +301,14 @@ def run_width_case(
     work: Path,
     fast: bool,
 ) -> dict[str, Any]:
-    case: dict[str, Any] = {"family": family, "p": p, "seed": seed, "target_image": "B2Q"}
+    case: dict[str, Any] = {
+        "family": family,
+        "p": p,
+        "seed": seed,
+        "target_image": "B2Q",
+        "label": "simulated",
+        "mode": "patched_decode_fasm_rtl_cosim",
+    }
     case["dut_mode"] = "decoded_content_rtl_cosimulation"
     coverage = {
         "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
@@ -317,11 +346,11 @@ def run_width_case(
     )["words"] or []
 
     _prepare_sim_dir(
-        oracle_gen=oracle_gen,
         storage_words=patched_words,
         sim_dir=sim_positive,
         family=family,
         p=p,
+        meta_template=oracle_gen,
     )
 
     neg_rows: dict[str, Any] = {}
@@ -332,11 +361,11 @@ def run_width_case(
         flip_words[0] ^= 1
     neg_flip_dir = work / "sim_neg_flip"
     _prepare_sim_dir(
-        oracle_gen=oracle_gen,
         storage_words=flip_words,
         sim_dir=neg_flip_dir,
         family=family,
         p=p,
+        meta_template=oracle_gen,
     )
     neg_builds["neg_flip_coeff_bit"] = (neg_flip_dir, Path())
 
@@ -405,11 +434,11 @@ def run_width_case(
 
     if swap_words_for_dut:
         _prepare_sim_dir(
-            oracle_gen=oracle_gen,
             storage_words=swap_words_for_dut,
             sim_dir=neg_swap_dir,
             family=family,
             p=p,
+            meta_template=oracle_gen,
         )
         neg_builds["neg_swapped_patch_sites"] = (neg_swap_dir, Path())
 
@@ -417,22 +446,25 @@ def run_width_case(
     t16_words = parent_template_words(family=family, p=p, parent_run=parent, depth_words=depth)
     neg_unpatched_dir = work / "sim_neg_unpatched"
     _prepare_sim_dir(
-        oracle_gen=oracle_gen,
         storage_words=t16_words,
         sim_dir=neg_unpatched_dir,
         family=family,
         p=p,
+        meta_template=oracle_gen,
     )
     neg_builds["neg_unpatched_template"] = (neg_unpatched_dir, Path())
 
     exe_patched, sha_patched = _build_cosim_exe(sim_dir=sim_positive, family=family, p=p)
     cosim_binaries: dict[str, str] = {"patched_positive": sha_patched}
+    pw = load_b2_q(ROOT / "model" / "checkpoint")
+    n_op_txn = len(list(iter_op_transactions(pw, p)))
     for neg_key, (ndir, _) in neg_builds.items():
         neg_exe, neg_sha = _build_cosim_exe(sim_dir=ndir, family=family, p=p)
         neg_builds[neg_key] = (ndir, neg_exe)
         cosim_binaries[f"dut_{neg_key}"] = neg_sha
+        n_neg = n_op_txn if neg_key == "neg_swapped_patch_sites" else min(512, n_op_txn)
         dut_row = _dut_negative_cosim(
-            exe=neg_exe, sim_dir=ndir, p=p, label=neg_key, n_txn=512
+            exe=neg_exe, sim_dir=ndir, p=p, label=neg_key, n_txn=n_neg
         )
         if neg_key in neg_rows:
             neg_rows[neg_key]["dut_cosim"] = dut_row
@@ -442,14 +474,11 @@ def run_width_case(
         neg_rows[neg_key].setdefault("label", "simulated")
 
     if "neg_swapped_patch_sites" in neg_rows and "dut_cosim" not in neg_rows["neg_swapped_patch_sites"]:
-        eda_ok = neg_rows["neg_swapped_patch_sites"].get(
-            "eda_negative_detected", neg_rows["neg_swapped_patch_sites"].get("pass")
-        )
-        neg_rows["neg_swapped_patch_sites"]["negative_control_pass"] = bool(eda_ok)
+        neg_rows["neg_swapped_patch_sites"]["negative_control_pass"] = False
         neg_rows["neg_swapped_patch_sites"]["dut_cosim"] = {
             "label": "simulated",
-            "status": "skipped",
-            "reason": "no decodable swapped words for RTL load",
+            "status": "blocked",
+            "reason": "no decodable swapped words for RTL load; DUT corruption control not run",
         }
 
     case["negative_controls"] = neg_rows
@@ -465,21 +494,21 @@ def run_width_case(
 
     sim_rtl_b2q = work / "sim_rtl_emit_b2q"
     _prepare_sim_dir(
-        oracle_gen=oracle_gen,
         storage_words=target_words,
         sim_dir=sim_rtl_b2q,
         family=family,
         p=p,
+        meta_template=oracle_gen,
     )
     exe_rtl, sha_rtl = _build_cosim_exe(sim_dir=sim_rtl_b2q, family=family, p=p)
     cosim_binaries["rtl_emit_b2q"] = sha_rtl
     sim_unpatched = work / "sim_unpatched_t16"
     _prepare_sim_dir(
-        oracle_gen=oracle_gen,
         storage_words=t16_words,
         sim_dir=sim_unpatched,
         family=family,
         p=p,
+        meta_template=oracle_gen,
     )
     exe_t16, sha_t16 = _build_cosim_exe(sim_dir=sim_unpatched, family=family, p=p)
     cosim_binaries["unpatched_parent_t16"] = sha_t16
@@ -612,10 +641,18 @@ def main() -> int:
             rows.append(_one(t))
 
     rows.sort(key=lambda r: (r["p"], r["family"]))
+    t0_run = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     doc = {
-        "schema": "matched_v2_patched_implementation_sim_v1",
-        "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "schema": "matched_v2_patched_implementation_sim_v2_harness_fix",
+        "recorded_at_utc": t0_run,
         "task": "A_patched_implementation_simulation",
+        "eda_full_rerun": {
+            "status": "completed",
+            "label": "measured_eda",
+            "completed_at_utc": t0_run,
+            "bootstrap_parent": bool(args.bootstrap_parent),
+            "fast_smoke_vectors": bool(args.fast),
+        },
         "rows": rows,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

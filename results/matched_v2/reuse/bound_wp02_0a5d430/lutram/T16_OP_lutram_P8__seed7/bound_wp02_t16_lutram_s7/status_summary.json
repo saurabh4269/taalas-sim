@@ -1,6 +1,6 @@
 {
   "schema_version": "matched-v2-evidence-v1",
-  "created_at_utc": "2027-01-01T17:49:01Z",
+  "created_at_utc": "2027-01-01T16:19:43Z",
   "series": "matched_v2_core",
   "cell_id": "T16_OP_lutram_P8::seed7",
   "attempt_id": "bound_wp02_t16_lutram_s7",
@@ -16,7 +16,7 @@
     "attempt_label": "matched_v2_v1",
     "emit_image": "t16",
     "closure": "matched_v2",
-    "candidate_label": "codex rescore T16 lutram P8 @ 0a5d4304530d"
+    "candidate_label": "patched-impl sim parent @ 0a5d4304530d"
   },
   "paths": {
     "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
@@ -40,15 +40,15 @@
     {
       "name": "yosys",
       "exit_code": 0,
-      "wall_s": 5,
-      "peak_rss_kib": 141928,
+      "wall_s": 6,
+      "peak_rss_kib": 142836,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/yosys.time"
     },
     {
       "name": "nextpnr",
       "exit_code": 0,
-      "wall_s": 42,
-      "peak_rss_kib": 2269228,
+      "wall_s": 53,
+      "peak_rss_kib": 2269424,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/nextpnr.time"
     }
   ],
@@ -132,7 +132,7 @@
     "manifest": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7/worktree/.matched_v2_gen/bound_wp02_t16_lutram_s7/synthesis_manifest.json",
     "primitive_audit": "distributed RAM via (* ram_style = distributed *) \u2014 registered read only (matched_v2)"
   },
-  "candidate_label": "codex rescore T16 lutram P8 @ 0a5d4304530d",
-  "receipt_sha256": "7f50f92fc59002e2c8966f1bf3351dc7646d1de2a60bf76b46b3c2b5f3753046",
-  "finished_at_utc": "2027-01-01T17:49:54Z"
+  "candidate_label": "patched-impl sim parent @ 0a5d4304530d",
+  "receipt_sha256": "a45334fd5e8fff0b1eeb153fcffc65a8088f8381edcdbd5ee7df4b75dab23b13",
+  "finished_at_utc": "2027-01-01T16:20:47Z"
 }

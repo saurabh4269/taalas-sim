@@ -351,8 +351,24 @@ def verify_physical_fasm_reuse(
     decoded = words_rep.get("words") or []
     from fpga.matched_v2.reuse.decode_words import trit_mismatch_words
 
-    n = min(len(decoded), len(target_words), depth_words)
-    trit_mm = trit_mismatch_words(decoded[:n], target_words[:n], p=p, depth=n)
+    if len(decoded) < depth_words or len(target_words) < depth_words:
+        out["length_mismatch"] = {
+            "depth_words": depth_words,
+            "len_decoded": len(decoded),
+            "len_target": len(target_words),
+        }
+        out["trit_mismatch_16384_fasm_decode"] = None
+        out["ok"] = False
+        out["reason"] = "decode_length_mismatch"
+        return out
+    try:
+        trit_mm = trit_mismatch_words(decoded, target_words, p=p, depth=depth_words)
+    except ValueError as exc:
+        out["length_mismatch"] = str(exc)
+        out["trit_mismatch_16384_fasm_decode"] = None
+        out["ok"] = False
+        out["reason"] = "decode_length_mismatch"
+        return out
     out["trit_mismatch_16384_fasm_decode"] = trit_mm
     out["words_independent_patched_fasm"] = bool(words_rep.get("words_independent_patched_read"))
     out["decode_scoreboard"] = {
