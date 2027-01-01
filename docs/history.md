@@ -947,6 +947,10 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda:** `root_cause_cross_stream.py` + `root_cause_B2Q_P8_s7.json`. T16→B2Q synth fingerprint **fails** for **init_p**, **lutram**, **bram** (T16→PR16 **passes**). INIT-P: **512** LUT6_2 leaves identical; BEL Jaccard **0.19** (PR16 **1.0**); FASM **866** donor coeff sites missing on parent; **1970** readback keys fail. INIT-P/LUTRAM routed-json cell-name INIT graft → **0**/16384 trit error vs B2Q hex; BRAM graft **1370**/16384. Qualified B2Q full routes for lutram (~47 s) and bram (~33 s) on cloud VM. ADR-128, L-178; `ext2_reuse.md` root-cause table.
 
+## 2027-01-01 — Legacy vs template update receipt (B2Q LUTRAM)
+
+**Measured_eda:** `run_legacy_vs_template_compare.py` at **B2Q** seed **7** with the same logical oracle words for both arms. **LUTRAM** P8/P64: EXT2 donor-FASM patch vs template independent encode produce **identical** prjxray coefficient maps, **0/16384** decode, placement unchanged; template wall **0.16 s / 0.31 s** vs legacy **0.26 s / 1.43 s** on cloud VM. Receipt `legacy_vs_template_update.json`. PR **#193** → **#192**.
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
