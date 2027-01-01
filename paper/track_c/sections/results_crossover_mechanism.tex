@@ -1,0 +1,40 @@
+\subsection{Descriptive $\mathrm{DF}_{\max}$ census and mechanism}
+\label{sec:crossover}
+On T2 \texttt{t2\_clean\_v1} seed~7 receipts, BRAM minimises normalised
+$\mathrm{DF}_{\max}$ at every swept $P$---\textbf{no} baseline family crossover
+(Fig.~\ref{fig:track-c-crossover}, Table~\ref{tab:mapper}).
+Higher nextpnr-timed $f_{\max}$ on LUTRAM/INIT at some widths does not change this
+ranking on measured rows.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_crossover_regime.png}
+\caption{Descriptive $\mathrm{DF}_{\max}$ minimum per width on T2 seed~7 (\emph{measured\_eda}).}
+\label{fig:track-c-crossover}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{T2 seed~7 $\mathrm{DF}_{\max}$ minima (descriptive census, \emph{measured\_eda}).}
+\label{tab:mapper}
+{\footnotesize\input{generated/table_mapper_policy.tex}}
+\end{table}
+
+Packed \texttt{SLICE\_LUTX} often binds before BRAM fraction: the MAC/control shell
+dominates device fraction even when BRAM wins family selection
+(Fig.~\ref{fig:cost-stack}; \texttt{eval/track\_c/attribution.py}).
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{generated/figures/track_c_storage_common_stack.png}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{generated/figures/track_c_winner_margin.png}
+\end{minipage}
+\caption{T2 seed~7 mechanism view: storage vs.\ MAC/control LUT proxy (left) and median
+$\mathrm{DF}_{\max}$ runner-up margin (right). \emph{Measured\_eda}.}
+\label{fig:cost-stack}
+\end{figure}

@@ -8,6 +8,9 @@ generated/*
 !generated/table_b2q_geometry_reuse.tex
 !generated/fccm_deferred_artifact_index.md
 !generated/fccm_trim_executed_report.md
+!generated/table_I_storage_families.tex
+!generated/table_prospective_inventory.tex
+!generated/table_V_ext2_grid_placeholder.tex
 main.aux
 main.bbl
 main.blg

@@ -1,0 +1,74 @@
+\section{Why physical reuse fails and how to preserve it}
+\label{sec:reuse-boundary}
+% evidence-label: measured_eda
+
+\textbf{Resource vs.\ routing vs.\ function.}
+Prospective B2Q shows non-\texttt{logic} families can exhibit \textbf{packed inventory}
+equality across images while \texttt{logic\_inferred} does not---resource-count invariance
+without logical equivalence (\S\ref{sec:b2q-geometry-reuse}).
+Routing invariance is stricter: archived FASM/init comparisons are family-dependent and
+were not universal on exploratory EXT2 patches (\S\ref{sec:ext2-results}).
+Functional correctness requires independent datapath checks; we do \textbf{not} infer MAC
+equivalence from inventory matches (audit register, \S\ref{sec:evidence-audit}).
+
+\textbf{INIT-P synthesis reclustering vs.\ routed non-INIT FASM.}
+For INIT-P/INIT-S, coefficient edits flow through Yosys INIT clustering; exploratory
+B2Q/EXT2 logs show donor routes can be invalidated when INIT packing changes even if
+top-level RTL topology is fixed (\emph{measured\_eda} failure receipts in artifact).
+BRAM/LUTRAM arms align with UpdateMEM-class \emph{post-route} BRAM init update when MMI
+maps are stable~\cite{amdupdatemem}; our open nextpnr path instead tests FASM/init-field
+patching without a vendor MMI file.
+
+\textbf{Side-by-side outcomes (exploratory).}
+\textcolor{red!70!black}{\textbf{Legacy in-place patch (weight-sensitive):}} exploratory P8/seed~7
+B2Q swaps fail closed on \texttt{init\_p}, \texttt{lutram}, and \texttt{bram}---synthesis
+and/or INIT closure tracks coefficient content (\emph{unverified} grid pending).
+\textcolor{red!70!black}{\textbf{Weight-opaque success target:}} preserve updateable physical
+mappings by separating (i)~frozen placement anchors and (ii)~coefficient data delivered only
+through init fields or BRAM images proven stable across swaps; Table~V records the scored grid
+when owner numbers land.
+We do \textbf{not} claim implementation-time savings of 37--46\,s or 136\,s (withdrawn narratives).
+SMatch-style structural P\&R reuse addresses RTL edits, not ternary coefficient swaps without
+policy changes~\cite{smatch2019}.
+
+\subsection{Diagnostic census on historical T2}
+On \texttt{t2\_clean\_v1} seed~7, BRAM minimizes descriptive $\mathrm{DF}_{\max}$ (RAMB36-equiv./\textbf{365}
+per DS180) at every listed $P$---no baseline family crossover on measured receipts
+(Fig.~\ref{fig:track-c-crossover}).
+This census motivated asking whether \emph{image swaps} preserve inventories, not whether
+BRAM wins on every width in perpetuity.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_crossover_regime.png}
+\caption{T2 seed~7 descriptive $\mathrm{DF}_{\max}$ minima (\emph{measured\_eda}).}
+\label{fig:track-c-crossover}
+\end{figure}
+
+\subsection{Mechanism: storage leaves vs.\ MAC shell}
+Packed \texttt{SLICE\_LUTX} on these OOC macros is often dominated by \texttt{weight\_unit\_p}
+and \texttt{ternary\_mac\_p} control, not storage leaves alone
+(Fig.~\ref{fig:cost-stack}; \emph{measured\_eda} attribution).
+Inventory triplet equality therefore concerns the \emph{integrated} macro, not isolated RAM
+primitives.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_storage_common_stack.png}
+\caption{T2 seed~7: storage-leaf vs.\ MAC/control LUT proxy (\emph{measured\_eda}).}
+\label{fig:cost-stack}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Minimum $\mathrm{DF}_{\max}$ winner and runner-up margin on T2 (\emph{measured\_eda}).}
+\label{tab:cost-winners}
+{\footnotesize\input{generated/table_cost_decomposition_summary.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{generated/figures/track_c_pareto_t16.png}
+\caption{T16 seed~7 LUT vs.\ nextpnr-timed Fmax (\emph{measured\_eda}).}
+\label{fig:pareto-t16}
+\end{figure}

@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#178**: FCCM body trim executed — measured anon body **3**/8 pp; B2Q + EXT2 headline structure; EXT2 60-row placeholder; ADR-127).**
+**Last updated: 2027-01-01 (PR **#178**: Codex PC reframe — implementation-study title; measured anon body **8**/8; SMatch/UpdateMEM/Table~I; B2Q+EXT2; ADR-128).**
 **Last updated: 2027-01-01 (PR **#178**: B2Q § + exploratory 100T H1 **24/24** / H2 **6/6** footnote, #184 @ `841d88c`; ADR-126).**
 **Last updated: 2027-01-01 (Track C draft `cursor/codex-evidence-audit-track-c-7dba`: Codex audit **PR #177** applied — retractions in `evidence_audit_retractions.tex`; claim register `track_c_claim_register_20270101.*`; T32 **90/75/74/59**; tournament **12** workloads (**9** fit-disjoint primary); **ADR-124**; **no merge**).**
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**

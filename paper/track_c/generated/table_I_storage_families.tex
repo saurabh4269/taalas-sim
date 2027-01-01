@@ -1,0 +1,12 @@
+% Table I: coefficient representation vs content sensitivity (descriptive taxonomy).
+\begin{tabular}{@{}l l p{0.42\linewidth}@{}}
+\toprule
+Family & Coeff.\ representation & Content-sensitivity source (\emph{descriptive}) \\
+\midrule
+INIT-P & \texttt{LUT6\_2} dual INIT & Yosys INIT packing / cluster boundaries \\
+INIT-S & \texttt{LUT6} INIT & INIT string + leaf grouping \\
+LOGIC & \texttt{\$readmemh} ROM & Inferred LUT/ROM rewrite on coefficient change \\
+LUTRAM (\texttt{dist}) & Distributed RAM INIT & Primitive INIT + placement site \\
+BRAM & \texttt{RAMB18}/\texttt{36} INIT & Block-RAM init array + MMI map \\
+\bottomrule
+\end{tabular}

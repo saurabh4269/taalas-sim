@@ -1,22 +1,28 @@
-% EXT2 in-place weight-swap narrative; 60-row grid numbers pending from owner.
-\subsection{In-place weight swap on matched geometry (EXT2)}
-\label{sec:ext2-weight-swap}
+\section{Physical update results (EXT2)}
+\label{sec:ext2-results}
 % evidence-label: unverified
-We test whether a routed \textbf{donor} implementation can survive an on-chip weight-image swap
-without full re-synthesis when macro $(P,N)$ and storage family are fixed---the complementary
-headline to prospective packed-triplet matching (\S\ref{sec:b2q-geometry-reuse}).
-Matched-v2 keeps checkpoint git \texttt{0a5d430} on the production OOC path; an OP-packed
-\textbf{prototype} packing remains an evaluated alternative and limitation (WP02), not the
-default for historical linear-layout receipts (\S\ref{sec:setup-ooc-macro}).
 
-\textcolor{red!70!black}{\textbf{[PLACEHOLDER --- 60-row EXT2 grid: owner to insert measured
-outcomes.]}}
-Pending full-grid scoring, exploratory B2Q in-place patching at $P{=}8$, seed~7 shows
-weight-dependent synthesis closure: post-swap Yosys/init closure for \texttt{init\_p},
-\texttt{lutram}, and \texttt{bram} does not reproduce the donor packed triplet under the frozen
-swap protocol (\emph{unverified} until the committed grid lands in artifact).
-We do \textbf{not} claim verified FASM reuse savings (withdrawn per \S\ref{sec:evidence-audit});
-T16$\rightarrow$PR16 permutation reuse under separate receipts is not a universal
-weight-opaque patch.
-Receipts and the completed grid table ship in the anonymised export bundle
-(\texttt{generated/fccm\_deferred\_artifact\_index.md}).
+\textcolor{red!70!black}{\textbf{[PLACEHOLDER --- Table~V: owner to insert the 60-row EXT2 grid with physical and functional verification columns.]}}
+Matched-v2 keeps checkpoint git \texttt{0a5d430}; WP02 OP-packed prototype remains an
+evaluated alternative (\S\ref{sec:setup-ooc-macro}).
+Donor-route $\rightarrow$ image-swap protocol tests whether updateable mappings survive
+coefficient changes at fixed $(P,N,\mathrm{family})$.
+\textbf{Functional verification} (datapath spot checks, manifest digests) and \textbf{physical
+verification} (packed triplet and archived FASM diff where present) are reported on separate
+columns; a pass in one column does not imply the other.
+Exploratory B2Q P8/seed~7 attempts illustrate legacy patching: post-swap Yosys closure on
+\texttt{init\_p}, \texttt{lutram}, and \texttt{bram} failed to reproduce donor inventories under the
+frozen swap protocol (\emph{unverified} until the grid is scored).
+Amendment chronology for prospective families is identical to \S\ref{sec:b2q-geometry-reuse}; EXT2-specific
+failure logs ship in the anonymized export only.
+
+\begin{table}[t]
+\centering
+\caption{Table~V: EXT2 physical update grid (\emph{unverified} until owner numbers land).}
+\label{tab:ext2-grid}
+{\footnotesize\input{generated/table_V_ext2_grid_placeholder.tex}}
+\end{table}
+
+Detailed B2Q receipts remain in
+\texttt{generated/fccm\_deferred\_artifact\_index.md}.
+We do \textbf{not} claim verified FASM reuse savings (withdrawn per \S\ref{sec:evidence-audit}).

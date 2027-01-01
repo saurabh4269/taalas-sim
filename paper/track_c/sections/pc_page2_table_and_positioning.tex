@@ -1,0 +1,38 @@
+\subsection{Structural reuse, bitstream update, and incremental compilation}
+\label{sec:rw-reuse}
+SMatch preserves placement and routing through structural matching across
+small RTL changes on commercial-class FPGAs (DAC~2019), orthogonal to our question of
+whether \emph{coefficient} changes leave packed resource inventories
+invariant~\cite{smatch2019}.
+AMD UpdateMEM merges software images into an existing bitstream to refresh block-RAM
+initialization without re-implementing the design---the vendor pattern closest to
+post-route BRAM content update we compare against for EXT2---but it assumes a
+fixed physical MMI map rather than open-tool nextpnr FASM patching~\cite{amdupdatemem}.
+Open Verilog-to-bitstream flows (Yosys+nextpnr) enable repeatable Artix-7 receipts but
+do not supply SMatch-class incremental P\&R for ternary macros~\cite{yosysnextpnr2019}.
+FINN and Tridgell-style unrolled ternary datapaths treat weights as compile-time constants
+with on-chip memories or LUT-packed arithmetic; neither evaluates five storage
+realizations under one matched read contract~\cite{finn,tridgell2019}.
+
+\begin{table}[t]
+\centering
+\caption{Table~I: Ternary storage families and where coefficient changes touch implementation (\emph{descriptive} taxonomy).}
+\label{tab:family-taxonomy}
+{\small\input{generated/table_I_storage_families.tex}}
+\end{table}
+
+Mask-ROM ASIC compilers (Ankhdjet) harden weights at mask geometry; we cite them only
+as motivation for slice-local storage experiments, not as an FPGA reuse
+baseline~\cite{ankhdjet}.
+
+\subsection{Positioning}
+\label{sec:positioning}
+We study \textbf{three separable properties} on matched openXC7 out-of-context macros:
+(1)~packed \textbf{resource-count invariance} (inventory triplets),
+(2)~\textbf{routing invariance} (FASM/BEL stability where archived),
+and (3)~\textbf{functional correctness} (MAC/datapath checks where available).
+Prior LUT-as-neuron and ROM-ASIC lines inform \emph{what} is stored in logic, but not this
+five-family coefficient-swap boundary on Artix-7~\cite{logicnets,lutnet,bitrom}.
+A copy-from-reference decision rule is our baseline for ``reuse without re-deciding family'';
+a calibrated storage mapper appears only as a one-line exploratory comparator on historical
+cohorts (\S\ref{sec:cohort-notes}), not a contribution.
