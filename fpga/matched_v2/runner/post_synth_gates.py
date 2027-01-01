@@ -122,6 +122,10 @@ def intervention_memory_gates(
     rearranged = _manifest_variant("rearranged_synthetic")
     family_key = f"{family}_P{p}"
     control_ref = (original.get("loaded_memory_sha256") or {}).get(family_key)
+    if not control_ref:
+        from eval.matched_v2.intervention.wp09_emit import control_loaded_memory_sha256
+
+        control_ref = control_loaded_memory_sha256(family=family, p=p)
     expect_stream = rearranged.get("scheduled_stream_sha256")
     expect_words = rearranged.get("packed_words_sha256")
 

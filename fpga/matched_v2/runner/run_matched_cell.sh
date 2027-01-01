@@ -85,16 +85,20 @@ if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
   GEN_EXTRA+=(--intervention-variant "$MATCHED_INTERVENTION_VARIANT")
 fi
 
-(
-  cd "$COORDINATOR_ROOT"
-  PYTHONPATH="$COORDINATOR_ROOT" "$PYTHON" -m fpga.matched_v2.generator.generate \
-    --image "$MATCHED_IMAGE" \
-    --p "$P" \
-    --family "$MATCHED_FAMILY" \
-    --out-dir "$GEN_DIR" \
-    "${HEAD_ARG[@]}" \
-    "${GEN_EXTRA[@]+"${GEN_EXTRA[@]}"}"
-)
+if [ "${MATCHED_SKIP_GENERATE:-0}" = 1 ] && [ -f "$GEN_DIR/synthesis_manifest.json" ] && [ -f "$GEN_DIR/cell_meta.json" ]; then
+  echo "MATCHED_SKIP_GENERATE=1: using prebuilt gen/" >&2
+else
+  (
+    cd "$COORDINATOR_ROOT"
+    PYTHONPATH="$COORDINATOR_ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m fpga.matched_v2.generator.generate \
+      --image "$MATCHED_IMAGE" \
+      --p "$P" \
+      --family "$MATCHED_FAMILY" \
+      --out-dir "$GEN_DIR" \
+      "${HEAD_ARG[@]}" \
+      "${GEN_EXTRA[@]+"${GEN_EXTRA[@]}"}"
+  )
+fi
 
 MANIFEST="$GEN_DIR/synthesis_manifest.json"
 META="$GEN_DIR/cell_meta.json"
@@ -105,12 +109,6 @@ fi
 
 cp -f "$META" "$OUT/cell_meta.json"
 cp -f "$MANIFEST" "$OUT/wp02_synthesis_manifest.json"
-# WP02-bound RTL uses literal weight_words.hex at Yosys cwd (worktree root).
-for hex in "$GEN_DIR"/weight_words*.hex; do
-  if [ -f "$hex" ]; then
-    cp -f "$hex" "$ROOT/"
-  fi
-done
 if [ -n "$CANDIDATE_LABEL" ]; then
   printf '%s\n' "$CANDIDATE_LABEL" > "$OUT/candidate_label.txt"
 fi
@@ -126,10 +124,13 @@ assert_clean_tree(Path('$ROOT'))
 SYNTH_YS="$GEN_DIR/synth.ys"
 OOC_XDC="$GEN_DIR/ooc.xdc"
 
-coord -m fpga.matched_v2.generator.write_synth_ys \
-  --manifest "$MANIFEST" \
-  --out "$SYNTH_YS" \
-  --repo-root "$ROOT"
+# WP02 worktree generator (no --repo-root); manifest paths resolve under $ROOT.
+(
+  cd "$ROOT"
+  PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m fpga.matched_v2.generator.write_synth_ys \
+    --manifest "$MANIFEST" \
+    --out "$SYNTH_YS"
+)
 
 if ! command -v yosys >/dev/null 2>&1; then
   echo "yosys missing" >&2
@@ -142,6 +143,9 @@ run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
 YRC=$?
 set -e
 NETLIST_JSON="$GEN_DIR/netlist.json"
+if [ ! -f "$NETLIST_JSON" ] && [ -f "$ROOT/netlist.json" ]; then
+  mv -f "$ROOT/netlist.json" "$NETLIST_JSON"
+fi
 
 if [ "$YRC" -ne 0 ]; then
   coord -m fpga.matched_v2.runner.publish_gate \

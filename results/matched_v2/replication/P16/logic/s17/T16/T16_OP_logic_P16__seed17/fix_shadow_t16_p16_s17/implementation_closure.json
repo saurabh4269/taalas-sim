@@ -1,0 +1,20 @@
+{
+  "receipt_label": "fix_candidate_shadow",
+  "wp02_candidate_sha": "1266d14bad106f6367b400dde8422bce7d3ae787",
+  "wp02_candidate_branch": "codex/wp02-init-rom-replay",
+  "wp02_parent_sha": "8095c4c4d0a7e38e45c70143725f9a4f3dcf849f",
+  "rtl_commit": "1266d14bad106f6367b400dde8422bce7d3ae787",
+  "matched_weight_unit_sv_source": "1266d14bad106f6367b400dde8422bce7d3ae787",
+  "generator_commit": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+  "runner_commit": "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9",
+  "exec_worktree_sha": "4c7e32dd4bf357f2c17cf444853e17492e1ce42e",
+  "constraints": {
+    "period_ns": 10,
+    "label": "OOC_100MHz",
+    "part": "xc7a200tsbg484-1"
+  },
+  "openxc7_flake_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+  "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+  "matrix_base_commit": "e0d34505ea9853bd16bb12bd456c32ce278e00d8",
+  "byte_identity_note": "Shadow receipts carry over at gate if final WP02 accepted matched_weight_unit.sv is byte-identical to this candidate pin."
+}

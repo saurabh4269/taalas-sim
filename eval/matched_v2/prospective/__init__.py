@@ -1,1 +1,1 @@
-"""WP10 corrected prospective geometry-reuse (agent E)."""
+"""Matched v2 prospective geometry reuse (WP10)."""

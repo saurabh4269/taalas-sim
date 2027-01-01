@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -153,6 +154,7 @@ def tool_digests(*, chipdb: str | None) -> dict[str, Any]:
 def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_dir: Path) -> dict[str, Any]:
     """Store repo-relative paths only (no foreign absolute paths)."""
     checkout_root = checkout_root.resolve()
+    coord = Path(os.environ.get("COORDINATOR_ROOT", checkout_root)).resolve()
     gen_rel = _rel_under(gen_dir, checkout_root)
 
     def fix_list(items: list[str]) -> list[str]:
@@ -160,7 +162,16 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
         for raw in items:
             p = Path(raw)
             if p.is_absolute():
-                out.append(_rel_under(p, checkout_root))
+                p = p.resolve()
+                if p.is_relative_to(checkout_root):
+                    out.append(p.relative_to(checkout_root).as_posix())
+                else:
+                    try:
+                        out.append(p.relative_to(coord).as_posix())
+                    except ValueError as exc:
+                        raise SystemExit(
+                            f"manifest path outside checkout and coordinator: {p}"
+                        ) from exc
             elif str(raw).startswith(gen_dir.name) or raw.startswith(".matched_v2"):
                 out.append(f"{gen_rel}/{Path(raw).name}" if "/" not in raw else raw)
             else:
@@ -175,13 +186,8 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
 
 
 ALLOWED_DIRTY_PREFIXES = (".matched_v2_gen/",)
-
-
-def _staged_hex_ok(rel_path: str) -> bool:
-    base = rel_path.rsplit("/", 1)[-1]
-    return base == "weight_words.hex" or (
-        base.startswith("weight_words_P") and base.endswith(".hex")
-    )
+# Ephemeral Yosys outputs in the worktree cwd (manifest paths live under .matched_v2_gen/).
+ALLOWED_DIRTY_EXACT = frozenset({"synth.v", "netlist.json"})
 
 
 def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
@@ -190,7 +196,7 @@ def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
         p
         for p in (git.get("git_dirty_paths") or [])
         if "__pycache__" not in p
-        and not _staged_hex_ok(p)
+        and p not in ALLOWED_DIRTY_EXACT
         and not any(
             p.startswith(prefix) or p == prefix.rstrip("/")
             for prefix in ALLOWED_DIRTY_PREFIXES
