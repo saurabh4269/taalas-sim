@@ -7,6 +7,7 @@ import argparse
 import json
 import math
 import os
+import pickle
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -151,6 +152,7 @@ def measure_incremental_reps(
     template_path: Path,
     inputs_path: Path,
     use_routed_json_decode: bool,
+    init_p_calib: Path | None,
     work: Path,
     reps: int,
 ) -> dict[str, Any]:
@@ -162,7 +164,7 @@ def measure_incremental_reps(
     rss_kib: list[int] = []
     passes: list[bool] = []
     for r in range(reps):
-        doc, rc = _run_worker(
+        inc_args = [
             "incremental-rep",
             "--family",
             family,
@@ -180,7 +182,10 @@ def measure_incremental_reps(
             str(work / f"inc_r{r}"),
             "--use-routed-json-decode",
             "1" if use_routed_json_decode else "0",
-        )
+        ]
+        if init_p_calib is not None:
+            inc_args.extend(["--init-p-calib", str(init_p_calib)])
+        doc, rc = _run_worker(*inc_args)
         if rc != 0 and not doc.get("decode_pass"):
             raise RuntimeError(f"incremental rep {r} failed: {doc}")
         outer.append(float(doc["outer_wall_s"]))
@@ -322,6 +327,14 @@ def run_family_case(
     tpl_path = work / f"template_existing_{family}_P{p}_s{seed}.json"
     tpl, meta = extract_and_save_template(parent_run, family=family, out_path=tpl_path)
     use_routed_json_decode = bool(meta.get("use_routed_json_decode"))
+    init_p_calib: Path | None = None
+    if family == "init_p" and not use_routed_json_decode:
+        from fpga.matched_v2.reuse.init_p_prjxray_calib import calibrate_from_parent
+
+        cal6, cal5, _ = calibrate_from_parent(parent_run)
+        init_p_calib = work / "init_p_calib.pkl"
+        with init_p_calib.open("wb") as fh:
+            pickle.dump((cal6, cal5), fh)
 
     incremental = measure_incremental_reps(
         family=family,
@@ -330,6 +343,7 @@ def run_family_case(
         template_path=tpl_path,
         inputs_path=inputs_path,
         use_routed_json_decode=use_routed_json_decode,
+        init_p_calib=init_p_calib,
         work=work,
         reps=reps,
     )

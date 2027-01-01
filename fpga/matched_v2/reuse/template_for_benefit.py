@@ -21,6 +21,12 @@ def extract_and_save_template(
     try:
         tpl = extract_template(parent_run, family=family)
     except ValueError as exc:
+        if family in ("init_s", "bram"):
+            tpl = extract_template_cells_only(parent_run, family=family)
+            meta.update({"lhs_map_deferred": True, "note": str(exc), "use_routed_json_decode": True})
+            save_template(tpl, out_path)
+            meta["n_coeff_sites"] = tpl.get("n_coeff_sites")
+            return tpl, meta
         if family != "init_p":
             raise
         from fpga.matched_v2.reuse.init_p_prjxray_calib import (

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import pickle
 import resource
 import shutil
 import subprocess
@@ -94,7 +95,7 @@ def cmd_cold_template(args: argparse.Namespace) -> int:
     tpl, meta = extract_and_save_template(parent_run, family=args.family, out_path=tpl_path)
     map_s = time.perf_counter() - t_map0
     outer_s = time.perf_counter() - t_outer0
-    qualified = summary.get("terminal_status") == "qualified"
+    qualified = summary.get("terminal_status") == "qualified" and meta.get("n_coeff_sites", 0) > 0
     _emit(
         {
             "ok": qualified,
@@ -124,6 +125,10 @@ def cmd_incremental_rep(args: argparse.Namespace) -> int:
     tpl = json.loads(Path(args.template).read_text())
     parent_run = Path(args.parent_run)
     use_routed_json_decode = args.use_routed_json_decode == "1"
+    init_p_cal6 = init_p_cal5 = None
+    if args.init_p_calib:
+        with Path(args.init_p_calib).open("rb") as fh:
+            init_p_cal6, init_p_cal5 = pickle.load(fh)
     patched = work / f"patched_r{args.rep}.fasm"
     t_outer0 = time.perf_counter()
     row = run_incremental_core(
@@ -134,6 +139,8 @@ def cmd_incremental_rep(args: argparse.Namespace) -> int:
         target_words=words,
         patched_fasm=patched,
         use_routed_json_decode=use_routed_json_decode,
+        init_p_cal6=init_p_cal6,
+        init_p_cal5=init_p_cal5,
     )
     outer_s = time.perf_counter() - t_outer0
     _emit(
@@ -285,6 +292,7 @@ def main() -> int:
     p_inc.add_argument("--inputs")
     p_inc.add_argument("--work")
     p_inc.add_argument("--use-routed-json-decode", default="0")
+    p_inc.add_argument("--init-p-calib", default="")
     p_inc.set_defaults(func=cmd_incremental_rep)
 
     p_full = sub.add_parser("full-rebuild-rep")

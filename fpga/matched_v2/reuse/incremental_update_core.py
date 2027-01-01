@@ -9,6 +9,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+InitPCalib = Any  # calib_lut6 / calib_lut5 from init_p_prjxray_calib
+
 from fpga.matched_v2.reuse.decode_words import trit_mismatch_words
 from fpga.matched_v2.reuse.fasm_coefficient import coefficient_map_from_fasm
 from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal
@@ -32,6 +34,8 @@ def run_incremental_core(
     target_words: list[int],
     patched_fasm: Path,
     use_routed_json_decode: bool,
+    init_p_cal6: InitPCalib | None = None,
+    init_p_cal5: InitPCalib | None = None,
 ) -> dict[str, Any]:
     """Wall-clock phases for one independent update (no negative control / Verilator)."""
     parent_doc = json.loads((parent_run / "routed.json").read_text())
@@ -70,24 +74,48 @@ def run_incremental_core(
     else:
         t0 = time.perf_counter()
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-        encoded = encode_fasm_values_from_words(
-            family=family,
-            words=target_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-            parent_fasm_map=parent_map,
-        )
+        if family == "init_p" and init_p_cal6 is not None and init_p_cal5 is not None:
+            from fpga.matched_v2.reuse.run_init_p_boundary import _encode_init_p_calibrated
+
+            encoded = _encode_init_p_calibrated(
+                words=target_words,
+                p=p,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+                calib_lut6=init_p_cal6,
+                calib_lut5=init_p_cal5,
+            )
+        else:
+            encoded = encode_fasm_values_from_words(
+                family=family,
+                words=target_words,
+                p=p,
+                n_trits=N_TRITS,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+            )
         encode_s = time.perf_counter() - t0
         t0 = time.perf_counter()
         parent_lines = (parent_run / "routed.fasm").read_text().splitlines()
         patched_lines, writes = apply_encoded_literals_to_parent_fasm(parent_lines, encoded)
         patched_fasm.write_text("\n".join(patched_lines) + "\n")
-        merged, n_applied = apply_patched_fasm_to_routed_doc(
-            parent_doc,
-            patched_fasm=patched_fasm,
-            lhs_to_cell=lhs_to_cell,
-        )
+        if family == "init_p" and init_p_cal6 is not None and init_p_cal5 is not None:
+            from fpga.matched_v2.reuse.init_p_prjxray_calib import apply_calibrated_fasm_to_routed_init_p
+
+            merged, n_applied = apply_calibrated_fasm_to_routed_init_p(
+                parent_doc,
+                patched_fasm=patched_fasm,
+                lhs_to_cell=lhs_to_cell,
+                template_entries=tpl["entries"],
+                calib_lut6=init_p_cal6,
+                calib_lut5=init_p_cal5,
+            )
+        else:
+            merged, n_applied = apply_patched_fasm_to_routed_doc(
+                parent_doc,
+                patched_fasm=patched_fasm,
+                lhs_to_cell=lhs_to_cell,
+            )
         noninit_ok = noninit_placement_kv_equal(parent_run / "routed.fasm", patched_fasm)
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
             tmp.write(json.dumps(merged))
