@@ -349,6 +349,15 @@
       "exit_code": 0,
       "summary": "",
       "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:05Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_B3Q/P64/s7/logic_inferred",
+      "attempt_id": "prospective_multi_image_v2_MI2_B3Q_P64_logic_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
     }
   ]
 }
