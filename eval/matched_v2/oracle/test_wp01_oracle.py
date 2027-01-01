@@ -128,7 +128,58 @@ def test_scoreboard_op_stream() -> None:
         sb.observe_response(
             DutResponse(tag=tx.tag, trit_word=tx.trit_word, activation=act)
         )
-    assert not sb.pending
+    assert sb.ok
+
+
+def test_scoreboard_pipelined_order() -> None:
+    a, b, c = list(iter_op_transactions(load_t16_b0_q(_ckpt()), 8))[:3]
+    sb = Scoreboard(p=8)
+    sb.expect_stream([a, b, c])
+    sb.accept_request(a, (-128,))
+    sb.accept_request(b, (127,))
+    first = DutResponse(a.tag, a.trit_word, (-128,))
+    sb.observe_response(first, advance=False)
+    assert not sb.group_acc and sb.expected_activation == (-128,)
+    sb.observe_response(first)
+    sb.accept_request(c, (0,))
+    sb.observe_response(DutResponse(b.tag, b.trit_word, (127,)))
+    sb.observe_response(DutResponse(c.tag, c.trit_word, (0,)))
+    assert sb.ok
+
+
+def test_scoreboard_rejects_out_of_order_and_unsolicited_beats() -> None:
+    a, b = list(iter_op_transactions(load_t16_b0_q(_ckpt()), 8))[:2]
+    sb = Scoreboard(p=8)
+    sb.expect_stream([a, b])
+    sb.accept_request(b, (2,))
+    assert sb.mismatches[-1].kind == "ordering"
+    sb.observe_response(DutResponse(a.tag, a.trit_word, (1,)))
+    assert sb.mismatches[-1].kind == "unexpected_rsp"
+
+    sb = Scoreboard(p=8)
+    sb.expect_stream([a, b])
+    sb.accept_request(a, (1,))
+    sb.accept_request(b, (2,))
+    assert not sb.mismatches
+    sb.observe_response(DutResponse(b.tag, b.trit_word, (2,)))
+    assert {"tag", "payload", "activation"} <= {m.kind for m in sb.mismatches}
+    sb.after_reset(response_seen=False)
+    assert not sb.ok and sb.expected_activation is None
+
+
+def test_scoreboard_rejects_duplicate_and_missing_beats() -> None:
+    a, b = list(iter_op_transactions(load_t16_b0_q(_ckpt()), 8))[:2]
+    sb = Scoreboard(p=8)
+    sb.expect_stream([a, b])
+    sb.accept_request(a, (1,))
+    sb.accept_request(a, (1,))
+    assert sb.mismatches[-1].kind == "ordering"
+    rsp = DutResponse(a.tag, a.trit_word, (1,))
+    sb.observe_response(rsp)
+    sb.observe_response(rsp)
+    assert sb.mismatches[-1].kind == "unexpected_rsp"
+    assert not sb.drain_complete()
+    assert sb.mismatches[-1].kind == "drain"
 
 
 def test_production_packer_crosscheck_only() -> None:
@@ -149,13 +200,16 @@ def test_production_packer_crosscheck_only() -> None:
 def test_mutation_wrong_layout() -> None:
     ckpt = _ckpt()
     t16 = load_t16_b0_q(ckpt)
-    tx = next(iter_op_transactions(t16, 8))
+    # Word zero coincides in both layouts. Word one distinguishes them.
+    tx = list(iter_op_transactions(t16, 8))[1]
     from eval.matched_v2.oracle.checkpoint import linear_code_stream
 
     wrong_word = pack_linear_words(linear_code_stream(t16), 8)[tx.word_addr]
     sb = Scoreboard(p=8)
+    sb.expect_stream([tx])
     sb.accept_request(tx, (1,))
     sb.observe_response(DutResponse(tag=tx.tag, trit_word=wrong_word, activation=(1,)))
+    assert any(m.kind == "payload" for m in sb.mismatches)
     assert not sb.ok
 
 
@@ -169,8 +223,10 @@ def test_mutation_lane_reversal() -> None:
         lane = (w >> (2 * k)) & 3
         rev |= lane << (2 * (7 - k))
     sb = Scoreboard(p=8)
+    sb.expect_stream([tx])
     sb.accept_request(tx, (2,))
     sb.observe_response(DutResponse(tag=tx.tag, trit_word=rev, activation=(2,)))
+    assert any(m.kind == "payload" for m in sb.mismatches)
     assert not sb.ok
 
 
@@ -187,6 +243,7 @@ def test_mutation_truncated_address() -> None:
     )
     sb.accept_request(tx, (3,))
     sb.observe_response(DutResponse(tag=tx.tag, trit_word=tx.trit_word, activation=(3,)))
+    assert any(m.kind == "ordering" for m in sb.mismatches)
     assert not sb.ok
 
 
@@ -199,6 +256,7 @@ def test_mutation_one_cycle_displacement() -> None:
     sb.observe_response(
         DutResponse(tag=txs[0].tag, trit_word=txs[0].trit_word, activation=(5,))
     )
+    assert any(m.kind == "unexpected_rsp" for m in sb.mismatches)
     assert not sb.ok
 
 
@@ -207,10 +265,12 @@ def test_mutation_stall_hold() -> None:
     t16 = load_t16_b0_q(ckpt)
     tx = next(iter_op_transactions(t16, 8))
     sb = Scoreboard(p=8)
+    sb.expect_stream([tx])
     sb.accept_request(tx, (4,))
     sb.observe_response(
         DutResponse(tag=tx.tag, trit_word=tx.trit_word, activation=(4,), stalled_hold_violation=True)
     )
+    assert any(m.kind == "stall" for m in sb.mismatches)
     assert not sb.ok
 
 

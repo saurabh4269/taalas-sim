@@ -50,6 +50,7 @@ def run_op_stream_directed(*, p: int, max_txns: int | None = None) -> list[SBRes
 
     stall_sb = Scoreboard(p=p)
     tx0 = txs[0]
+    stall_sb.expect_stream([tx0])
     stall_sb.accept_request(tx0, (1,))
     stall_sb.observe_response(
         DutResponse(tag=tx0.tag, trit_word=tx0.trit_word, activation=(1,), stalled_hold_violation=True)

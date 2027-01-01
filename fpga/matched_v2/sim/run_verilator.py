@@ -45,6 +45,7 @@ def main() -> int:
 
     tag = f"P{args.p}_{args.family}"
     mdir = OBJ / tag
+    mdir.mkdir(parents=True, exist_ok=True)
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
     if args.family in ("bram", "lutram"):
         defs.append("-DMATCHED_V2_USE_WORD_HEX")

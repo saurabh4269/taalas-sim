@@ -916,3 +916,7 @@ Reproduced the L-167 payload failure at `8095c4c`. Applied [ADR-126](decisions.m
 ## 2027-01-01 — WP02 shadow LUT attribution and single-slot experiment
 
 Replayed the hierarchical shadow flow locally on three revisions and isolated the wide response data and reset logic. The old receipts match the earlier tag width. Tested an uncommitted single-slot replacement with ROM replay, fixed low-phase BEAT sampling and reran the untouched continuous stress sweep. [Run ledger](fpga-flow.md#wp02-area-2027-01-01) and ADR-127 cover the evidence and the remaining timing and qualification work.
+
+## 2027-01-01 — WP02 test infrastructure audit
+
+Isolated L-171 and L-172 on `5ac4cf6`, fixed the tests locally and exercised the same DUT under all five families. Verified failure detection by corrupting observed responses. [Run ledger](fpga-flow.md#wp02-tests-2027-01-01) and ADR-128 cover the simulations and the limits of the OOC probe.

@@ -140,6 +140,8 @@ module continuous_req_stress_tb #(
         rst_n = 1;
         repeat (2) @(posedge clk);
 
+        // Seed the ready stream once. SEED also selects request data in load_req.
+        void'($urandom(SEED));
         next_idx = 0;
         req_valid = 1'b1;
         load_req(0);
@@ -175,13 +177,15 @@ module continuous_req_stress_tb #(
                 end
                 if (rsp_trits !== q_trits[q_head])
                     errors = errors + 1;
+                if (rsp_first !== q_first[q_head] || rsp_last !== q_last[q_head])
+                    errors = errors + 1;
                 if (rsp_tag !== q_tag[q_head])
                     errors = errors + 1;
                 q_head = (q_head + 1) % QDEPTH;
                 q_count = q_count - 1;
                 drained = drained + 1;
                 saw_valid_without_drain = 1'b0;
-            end else if (rsp_valid && rsp_ready && q_count == 0 && drained < N_TXN)
+            end else if (rsp_valid && rsp_ready && q_count == 0)
                 errors = errors + 1;
             @(posedge clk); // handshake samples above were at clk=0 (cosim BEAT)
             if (rsp_valid_d && !rsp_valid && saw_valid_without_drain) begin

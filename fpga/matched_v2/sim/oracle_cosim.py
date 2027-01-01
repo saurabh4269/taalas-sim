@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
 from eval.matched_v2.oracle.accumulate import SIGNED_A8_PROBE, contribution_op  # noqa: E402
 from eval.matched_v2.oracle.checkpoint import load_pr16_b1_q, load_t16_b0_q  # noqa: E402
 from eval.matched_v2.oracle.codec import trits_from_word  # noqa: E402
-from eval.matched_v2.oracle.scoreboard import DutResponse, Scoreboard  # noqa: E402
+from eval.matched_v2.oracle.scoreboard import DutResponse, Mismatch, Scoreboard  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
 
 
@@ -101,6 +101,7 @@ def run_scoreboard_suite(
     _cmd(proc, "TICK 1")
 
     _cmd(proc, "RESET")
+    sb.drain_complete()
     sb.after_reset(response_seen=False)
     proc.stdin.write("QUIT\n")
     proc.stdin.flush()
@@ -117,7 +118,7 @@ def _pollstall(proc: subprocess.Popen[str], hold: int, mx: int = 256) -> tuple[l
     proc.stdin.write(f"POLLSTALL {mx} {hold}\n")
     proc.stdin.flush()
     line1 = proc.stdout.readline().strip().split()
-    hold_ok = 1
+    hold_ok = 0
     if len(line1) >= 2 and line1[0] == "RSP" and line1[1] == "1":
         line2 = proc.stdout.readline().strip().split()
         if line2 and line2[0] == "HOLD":
@@ -152,18 +153,25 @@ def _beat(proc: subprocess.Popen[str], rsp_ready: int) -> tuple[int, list[str] |
         rsp_parts = line
         line = proc.stdout.readline().strip().split()
     if not line or line[0] != "BEAT":
-        return 0, rsp_parts
+        raise RuntimeError(f"missing BEAT result: {line}")
     return int(line[1]), rsp_parts
 
 
 def _observe_rsp_parts(sb: Scoreboard, parts: list[str], p: int) -> None:
     trit_word = int(parts[5], 16) & ((1 << (2 * p)) - 1)
-    act = sb.expected_activation or (SIGNED_A8_PROBE[0],)
+    act = sb.expected_activation
+    if act is not None:
+        tx = sb.pending[0]
+        if (int(parts[7]), int(parts[8])) != (tx.first, tx.last):
+            sb.mismatches.append(Mismatch("metadata", "first/last mismatch", tx.tag))
+        expected_op = trits_from_word(tx.trit_word, p)[0] * act[0]
+        if int(parts[6]) != (expected_op & 0xFFFFFFFF):
+            sb.mismatches.append(Mismatch("mac", "lane 0 mismatch", tx.tag))
     sb.observe_response(
         DutResponse(
             tag=int(parts[2]),
             trit_word=trit_word,
-            activation=act,
+            activation=act or (),
             error=bool(int(parts[3])),
             fatal=bool(int(parts[4])),
         )
@@ -194,8 +202,7 @@ def run_stall_qualification(
 
     violations: list[str] = []
     hold_failures = 0
-    act_i = 0
-    rng = random.Random(seed ^ (p << 4) ^ hash(image))
+    rng = random.Random(seed ^ (p << 4) ^ int.from_bytes(image.encode(), "big"))
     # --- L-167 regression: back-to-back req_valid, rsp_ready=1 every beat, no per-rsp poll. ---
     burst_n = min(pipe_depth + 4, len(sample), 12)
     sb_burst = Scoreboard(p=p)
@@ -209,14 +216,14 @@ def run_stall_qualification(
     while issued < burst_n and guard < burst_n * 20:
         guard += 1
         accepted, rsp_p = _beat(proc, 1)
+        if rsp_p:
+            _observe_rsp_parts(sb_burst, rsp_p, p)
         if accepted:
             act = SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)]
             sb_burst.accept_request(sample[issued], (act,))
             issued += 1
             if issued < burst_n:
                 _setreq(proc, sample[issued], SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)])
-        if rsp_p:
-            _observe_rsp_parts(sb_burst, rsp_p, p)
     _cmd(proc, "REQVAL 0")
     guard = 0
     while sb_burst.pending and guard < burst_n * 80:
@@ -253,59 +260,67 @@ def run_stall_qualification(
     req_on = False
     ii_ready_beats = 0
     ii_accepts = 0
+    ii_responses = 0
     max_cycles = len(sample) * 40 + 500
-    for cyc in range(max_cycles):
+    for _ in range(max_cycles):
         if rng.randint(0, 4095) == 0:
             _cmd(proc, "REQVAL 0")
             req_on = False
             _cmd(proc, "RESET")
             peek = _cmd(proc, "PEEK")
-            if len(peek) > 2 and int(peek[2]) != 0:
+            if int(peek[2]) != 0:
                 violations.append("rsp_valid_after_reset")
-            sb.mismatches.clear()
+            # Replay canceled work. Earlier failures must survive reset.
+            next_i -= len(sb.accepted)
             sb.after_reset(response_seen=False)
             sb.expect_stream(sample[next_i:])
         if not req_on and next_i < len(sample):
-            act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
+            act = SIGNED_A8_PROBE[next_i % len(SIGNED_A8_PROBE)]
             _setreq(proc, sample[next_i], act)
             _cmd(proc, "REQVAL 1")
             req_on = True
         rr = 1 if rng.randint(0, 3) else 0
-        if rr == 1 and req_on and next_i < len(sample):
+        if rr and req_on:
             ii_ready_beats += 1
         accepted, rsp_p = _beat(proc, rr)
-        if accepted and req_on and next_i < len(sample):
-            act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
-            act_i += 1
-            sb.accept_request(sample[next_i], (act,))
-            next_i += 1
         if rsp_p:
             _observe_rsp_parts(sb, rsp_p, p)
-            if rr == 1:
-                ii_accepts += 1
-            if next_i < len(sample):
-                _setreq(proc, sample[next_i], SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)])
-            else:
+            ii_responses += 1
+        if accepted:
+            sb.accept_request(sample[next_i], (act,))
+            ii_accepts += rr
+            next_i += 1
+            # No edge between here and SETREQ on the next iteration.
+            req_on = False
+            if next_i == len(sample):
                 _cmd(proc, "REQVAL 0")
-                req_on = False
-        if next_i >= len(sample) and not sb.pending:
+        if next_i == len(sample) and not sb.pending:
             break
     else:
         violations.append("sim_cycle_limit")
 
-    while sb.pending:
+    _cmd(proc, "REQVAL 0")
+    for _ in range(pipe_depth + 2):
         _, rsp_p = _beat(proc, 1)
         if rsp_p:
             _observe_rsp_parts(sb, rsp_p, p)
-        else:
-            violations.append("drain_stuck")
-            break
+    sb.drain_complete()
 
+    # POLLSTALL needs a live response. Require both a matching beat and HOLD 1.
+    probe = sample[0]
+    _cmd(proc, "RESET")
+    _issue_req(proc, probe, SIGNED_A8_PROBE[0])
     parts, hold_ok = _pollstall(proc, rng.randint(4, 20))
     if hold_ok != 1:
         hold_failures += 1
+    elif not sb.pending:
+        sb.expect_stream([probe])
+        sb.accept_request(probe, (SIGNED_A8_PROBE[0],))
+        # POLLSTALL inserts the cycle count before first/last.
+        _observe_rsp_parts(sb, parts[:7] + parts[8:], p)
 
-    ii_ratio = ii_accepts / max(1, ii_ready_beats)
+    # Preserve the response throughput gate and check request II as well.
+    ii_ratio = min(ii_accepts, ii_responses) / max(1, ii_ready_beats)
     if ii_ready_beats > pipe_depth + 8 and ii_ratio < 0.7:
         violations.append(f"ii1_low:{ii_ratio:.2f}")
 
@@ -313,7 +328,7 @@ def run_stall_qualification(
     proc.stdin.flush()
     proc.wait(timeout=180)
 
-    ok = not violations and hold_failures == 0 and not sb.mismatches and sb.drain_complete()
+    ok = not violations and hold_failures == 0 and sb.ok and sb_burst.ok
     return {
         "ok": ok,
         "violations": violations,
@@ -323,6 +338,7 @@ def run_stall_qualification(
         "directed_pipeline_depth": pipe_depth,
         "sample_txns": len(sample),
         "ii_accepts": ii_accepts,
+        "ii_responses": ii_responses,
         "ii_ready_beats": ii_ready_beats,
         "burst_mismatch_count": burst_mismatch_count,
         "seed": seed,
@@ -345,8 +361,9 @@ def measure_latencies(
     lats: dict[int, int] = {}
     for w in sorted(words):
         parts = _cmd(proc, f"LAT {w}")
-        if parts[0] == "LAT" and parts[1] != "-1":
-            lats[w] = int(parts[1])
+        if parts[0] != "LAT" or int(parts[1]) < 1:
+            raise RuntimeError(f"latency probe failed for {w}: {parts}")
+        lats[w] = int(parts[1])
     proc.stdin.write("QUIT\n")
     proc.stdin.flush()
     proc.wait(timeout=15)

@@ -33,8 +33,7 @@ ORACLE_OK = (ROOT / "eval" / "matched_v2" / "oracle" / "scoreboard.py").is_file(
 
 def _cell(image: str, p: int, family: str) -> Path:
     d = MATRIX_ROOT / f"{image}_P{p}_{family}"
-    if not (d / "cell_meta.json").is_file():
-        emit_one_cell(image=image, p=p, family=family, out_dir=d, source_commit="matrix")
+    emit_one_cell(image=image, p=p, family=family, out_dir=d, source_commit="matrix")
     return d
 
 
@@ -47,27 +46,14 @@ class TestFullMatrix(unittest.TestCase):
     def setUpClass(cls) -> None:
         MATRIX_ROOT.mkdir(parents=True, exist_ok=True)
         cls.rows: list[dict] = []
-        if cls.results_path.is_file():
-            cls.rows = json.loads(cls.results_path.read_text())
-
-    def tearDown(self) -> None:
-        self.__class__.results_path.write_text(json.dumps(self.__class__.rows, indent=2) + "\n")
+        # Results belong to this invocation only, even if it is interrupted.
+        cls.results_path.write_text("[]\n")
 
     @classmethod
     def tearDownClass(cls) -> None:
         cls.results_path.write_text(json.dumps(cls.rows, indent=2) + "\n")
 
     def _run_one(self, image: str, p: int, family: str) -> None:
-        for row in self.__class__.rows:
-            if (
-                row.get("image") == image
-                and row.get("p") == p
-                and row.get("family") == family
-                and row.get("stall_qualification") == "pass"
-                and row.get("rtl_rsp_handshake") == "v2"
-                and row.get("continuous_req_stress") == "pass"
-            ):
-                return
         cell = _cell(image, p, family)
         ex = subprocess.run(
             [
@@ -84,7 +70,7 @@ class TestFullMatrix(unittest.TestCase):
             capture_output=True,
             text=True,
         )
-        self.assertEqual(ex.returncode, 0, msg=ex.stderr[-2000:])
+        self.assertEqual(ex.returncode, 0, msg=(ex.stdout + ex.stderr)[-2000:])
 
         exe = build_cosim(cell_dir=cell, family=family, p=p)
         sc = subprocess.run(
@@ -147,38 +133,27 @@ class TestFullMatrix(unittest.TestCase):
             capture_output=True,
             text=True,
         )
+        self.assertEqual(lat.returncode, 0, msg=lat.stderr)
         lats = json.loads(lat.stdout)
         latency_set = set(lats.values())
         self.assertEqual(
-            len(latency_set),
-            1,
-            msg=f"unequal latency across probe words: {lats}",
+            latency_set,
+            {6},
+            msg=f"expected six cycles across probe words: {lats}",
         )
 
-        if family in ("lutram", "bram"):
-            for seed in STRESS_SEEDS:
-                st = run_continuous_stress(image=image, p=p, family=family, seed=seed)
-                self.assertTrue(
-                    st.passed,
-                    msg=(
-                        f"continuous_req_stress seed={seed} "
-                        f"errors={st.errors} lost={st.lost_rsp_pulse}"
-                    ),
-                )
+        stress_runs = []
+        for seed in STRESS_SEEDS:
+            st = run_continuous_stress(image=image, p=p, family=family, seed=seed)
+            self.assertTrue(
+                st.passed and st.accepted == st.drained == 128 and not st.lost_rsp_pulse,
+                msg=f"continuous_req_stress seed={seed} {st}",
+            )
+            stress_runs.append({
+                "seed": seed, "accepted": st.accepted, "drained": st.drained,
+                "errors": st.errors, "lost_rsp_pulse": st.lost_rsp_pulse,
+            })
 
-        for i, row in enumerate(self.__class__.rows):
-            if row.get("image") == image and row.get("p") == p and row.get("family") == family:
-                self.__class__.rows[i] = {
-                    **row,
-                    "exhaustive_words": "pass",
-                    "scoreboard_exhaustive": "pass",
-                    "stall_qualification": "pass",
-                    "rtl_rsp_handshake": "v2",
-                    "continuous_req_stress": "pass" if family in ("lutram", "bram") else "open_init",
-                    "latency_cycles": lats,
-                    "label": "simulated",
-                }
-                return
         self.__class__.rows.append(
             {
                 "image": image,
@@ -188,7 +163,9 @@ class TestFullMatrix(unittest.TestCase):
                 "scoreboard_exhaustive": "pass",
                 "stall_qualification": "pass",
                 "rtl_rsp_handshake": "v2",
-                "continuous_req_stress": "pass" if family in ("lutram", "bram") else "open_init",
+                "continuous_req_stress": "pass",
+                "stress_runs": stress_runs,
+                "stall_report": json.loads(stall.stdout),
                 "latency_cycles": lats,
                 "label": "simulated",
             }

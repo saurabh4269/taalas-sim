@@ -286,3 +286,23 @@ Counts from hierarchical netlist JSON. The four component columns count local LU
 | gate | Icarus with Yosys Xilinx primitives and the mapped T16 P8 LOGIC unit driven directly. Over 5,000 cycles each, the single slot passed (2,227 drained, 12 flushed) and `1266d14` passed (2,295 drained, 16 flushed). The `8095c4c` control failed the latency check at index 7. Wall time as recorded by GNU time. | 1271.23 / 203312 |
 | short | Supplemental 500-cycle mapped check of `1266d14` passed, 200 drained and 8 flushed. | 22.02 / 119784 |
 | probe | Allowing the FIFO control's extra cycle exposed an all-zero mapped first beat instead of the expected nonzero tag and trits. Expected failure at index 8. | 1.78 / 187088 |
+
+<a id="wp02-tests-2027-01-01"></a>
+## WP02 test audit, 2027-01-01
+
+**Simulated** on `5ac4cf6` with local test changes only. Verilator 5.032, Python 3.13, ccache, `PYTHONHASHSEED=0` and the pinned Ankhdjet source. Four workers split the 20 width/family pairs and ran both images serially per pair. The grid covers T16 and PR16, P8/16/32/64, LUTRAM, BRAM, INIT-P, INIT-S and LOGIC. GNU time reports elapsed seconds and maximum RSS in KiB for a process, not summed worker memory. Logs use the `audit_` prefix in the box logs directory.
+
+| Run | Configuration and outcome | s / KiB |
+|---|---|---:|
+| before | Independent stages on the original tests. Missing build parent blocked 40 unit builds. Exhaustive oracle and latency passed all 40. Stall passed 0/40 with 10,200 ordering, 280 tag and 280 payload mismatches plus 360 directed burst mismatches. Standalone SV stress passed 120/120 with seeds 41, 7 and 99. | 152.83 / 302832 |
+| after | First fresh matrix with corrected driver, scoreboard and all-family stress. 40/40 passed. | 166.52 / 302984 |
+| final | Repeated with prior passes on disk, explicit six-cycle gate and per-seed logging. 40/40 fresh rows. Both exhaustive walks covered 38,400 words each. All 460 latency probes returned six. Randomized stall retired 256 per cell with zero mismatches, pending, hold or burst failures. 120/120 stress passes, 128 accepted and drained per seed and cell, zero errors or lost pulses. | 158.81 / 95200 |
+| addr_before, addr_final | P8 LUTRAM, 1000 words, 10 address bits. 2/3 then 4/4 including isolated fatal injection and reset. | 6.38 / 270460 and 0.19 / 33964 |
+| addr_grid | Supplemental Icarus 12.0 test with one extra address bit. Last legal, first illegal and last legal again passed in order on all 40 variants. | 2.14 / 33524 |
+| seed_base, seed_after | T16 P8 LUTRAM ready trace for seeds 41, 7, 99 and 41 again. One distinct pattern became three. The repeated 41 matched throughout. | 5.17 / 161620 and 5.19 / 161868 |
+| ooc | Icarus 12.0 behavioral simulation. All 40 generated tops held ready high over 64 post-reset samples each. No stall coverage from this probe. | 2.48 / 33592 |
+| checks, wp01_final | Original oracle 16/16. Directed scoreboard 8/8 across all widths. Mock matrix checks reproduced stale skips, RAM-only gating and acceptance of uniform seven-cycle latency. Updated oracle 19/19 including mutation controls. | 0.82 / 44508 and 0.74 / 36316 |
+| mutate | T16 P8 LUTRAM. Unmodified response stream passed. Six isolated corruptions of BEAT output all failed as expected. | 0.50 / 40092 |
+| replay | Original unit runner with its parent directory present passed 40/40. Corrected Python driver using the original per-cell random streams passed 40/40 with 256 responses each. | 24.71 / 94868 |
+
+A lone `0x0bb5` injection latched fatal and blocked acceptance, without a tagged response over 40 poll cycles. The address regression verifies suppression of normal results and reset recovery. Tagged fatal notification under [S0 §3.7](specs/S0-experiment-spec.md#37-request-errors-and-fatal-stored-data-errors) remains a separate DUT concern. No synthesis, routing or board results were generated.
