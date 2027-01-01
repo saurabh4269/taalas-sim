@@ -327,6 +327,8 @@ def run_family_case(
     tpl_path = work / f"template_existing_{family}_P{p}_s{seed}.json"
     tpl, meta = extract_and_save_template(parent_run, family=family, out_path=tpl_path)
     use_routed_json_decode = bool(meta.get("use_routed_json_decode"))
+    if family == "bram":
+        use_routed_json_decode = True
     init_p_calib: Path | None = None
     if family == "init_p" and not use_routed_json_decode:
         from fpga.matched_v2.reuse.init_p_prjxray_calib import calibrate_from_parent
