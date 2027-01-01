@@ -3,6 +3,14 @@
   "purpose": "Hash-only continuity ledger after each gated target publish (receipt + nextpnr.log sha256). No P&R metrics \u2014 blinded until 50/50.",
   "entries": [
     {
+      "cell_key": "MI2_B0K/P64/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "9811029db97dde1b921e276c3c215f026edac82bb319ad3d0e9451bc136731e9",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "127581accdb5374e4dc7222950c895e083668319b98bd5122ec78e7d01ec523c",
+      "recorded_at_utc": "2027-01-01T11:43:58Z"
+    },
+    {
       "cell_key": "MI2_B0K/P64/s7/dist",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.json",
       "receipt_sha256": "242c203171d889168ed901ec607757fc467074cc2c3106a364ba7646474b59ed",
@@ -59,5 +67,5 @@
       "recorded_at_utc": "2027-01-01T11:43:52Z"
     }
   ],
-  "entry_count": 7
+  "entry_count": 8
 }
