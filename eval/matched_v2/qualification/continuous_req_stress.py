@@ -55,9 +55,17 @@ def _cell(image: str, p: int, family: str, wp02_sha: str) -> Path:
     meta_path = out / "cell_meta.json"
     needs = not meta_path.is_file()
     if meta_path.is_file():
+        from fpga.matched_v2.generator.emit_ooc import synth_defines
+
         meta = json.loads(meta_path.read_text())
         if not str(meta.get("source_commit", "")).startswith(wp02_sha[:8]):
             needs = True
+        man_path = out / "synthesis_manifest.json"
+        if man_path.is_file():
+            raw = json.loads(man_path.read_text()).get("synthesis_defines", [])
+            got = [f"-D{d}" if not str(d).startswith("-D") else str(d) for d in raw]
+            if set(got) != set(synth_defines(family)):
+                needs = True
     svh = out / "word_hex.svh"
     if svh.is_file() and '"/' not in svh.read_text():
         needs = True

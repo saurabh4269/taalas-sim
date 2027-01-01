@@ -48,11 +48,19 @@ def emit_cell(*, image: str, p: int, family: str) -> Path:
     """Private cell dir via WP03 closure (absolute weight_words.hex for Yosys readmemh)."""
     out = CELL_ROOT / f"{image}_P{p}_{family}"
     svh = out / "word_hex.svh"
+    from fpga.matched_v2.generator.emit_ooc import synth_defines
+
     needs_emit = not (out / "cell_meta.json").is_file()
     if (out / "cell_meta.json").is_file():
         meta = json.loads((out / "cell_meta.json").read_text())
         if not str(meta.get("source_commit", "")).startswith(WP02_RTL_SHA[:8]):
             needs_emit = True
+        man_path = out / "synthesis_manifest.json"
+        if man_path.is_file():
+            raw = json.loads(man_path.read_text()).get("synthesis_defines", [])
+            got = [f"-D{d}" if not str(d).startswith("-D") else str(d) for d in raw]
+            if set(got) != set(synth_defines(family)):
+                needs_emit = True
     if svh.is_file() and '"/' not in svh.read_text():
         needs_emit = True
     if needs_emit:

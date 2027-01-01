@@ -25,8 +25,13 @@ class CheckResult:
 def _read_words_hex(path: Path, p: int) -> list[int]:
     width = 2 * p
     mask = (1 << width) - 1
-    lines = [ln.strip() for ln in path.read_text().splitlines() if ln.strip()]
-    return [int(ln, 16) & mask for ln in lines]
+    words: list[int] = []
+    for ln in path.read_text().splitlines():
+        ln = ln.strip()
+        if not ln or ln.startswith("//") or ln.startswith("@"):
+            continue
+        words.append(int(ln, 16) & mask)
+    return words
 
 
 def _cell_image_id(cell_dir: Path) -> str:

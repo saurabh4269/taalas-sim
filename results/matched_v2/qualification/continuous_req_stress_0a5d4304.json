@@ -7,10 +7,10 @@
     {
       "family": "lutram",
       "seed": 41,
-      "passed": false,
-      "errors": 133,
-      "cex_line": "CEX payload_op tag=57345 expect_tag=57344 rsp_trits=8141 expect_trits=2114"
+      "passed": true,
+      "errors": 0,
+      "cex_line": null
     }
   ],
-  "verdict": "fail"
+  "verdict": "pass"
 }
