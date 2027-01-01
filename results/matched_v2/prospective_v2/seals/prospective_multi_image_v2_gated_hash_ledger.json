@@ -376,6 +376,15 @@
       "exit_code": 0,
       "summary": "",
       "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:10Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_DEG_Z/P64/s7/init_s",
+      "attempt_id": "prospective_multi_image_v2_MI2_DEG_Z_P64_init_s_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
     }
   ]
 }
