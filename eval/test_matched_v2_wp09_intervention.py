@@ -14,13 +14,21 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 INTERVENTION_MANIFEST = ROOT / "results/matched_v2/intervention_definition/intervention_manifest.json"
+GEN_TMP_PARENT = ROOT / ".matched_v2_gen" / "_wp09_test_tmp"
 
 
 class Wp09InterventionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        GEN_TMP_PARENT.mkdir(parents=True, exist_ok=True)
+
+    def _tmp(self) -> tempfile.TemporaryDirectory[str]:
+        return tempfile.TemporaryDirectory(dir=GEN_TMP_PARENT)
+
     def test_rearranged_codes_change_loaded_init_s_rom(self) -> None:
         from fpga.matched_v2.generator.emit_cell import emit_one_cell
 
-        with tempfile.TemporaryDirectory() as td:
+        with self._tmp() as td:
             base = Path(td)
             c_out = base / "control"
             t_out = base / "treatment"
@@ -53,7 +61,7 @@ class Wp09InterventionTests(unittest.TestCase):
     def test_intervention_gate_fails_when_rom_equals_control(self) -> None:
         from fpga.matched_v2.runner.post_synth_gates import run_gates
 
-        with tempfile.TemporaryDirectory() as td:
+        with self._tmp() as td:
             gen = Path(td) / "gen"
             control = Path(td) / "control"
             from fpga.matched_v2.generator.emit_cell import emit_one_cell
@@ -85,7 +93,7 @@ class Wp09InterventionTests(unittest.TestCase):
         from fpga.matched_v2.runner.post_synth_gates import run_gates
         from fpga.matched_v2.generator.emit_cell import emit_one_cell
 
-        with tempfile.TemporaryDirectory() as td:
+        with self._tmp() as td:
             control = Path(td) / "control"
             gen = Path(td) / "gen"
             attempt = Path(td) / "attempt"

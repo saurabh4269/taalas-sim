@@ -22,6 +22,10 @@ FORBIDDEN_CHECKOUT_MARKERS = (
 )
 
 WP02_ACCEPTANCE_SHA = "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+WP02_PROTOTYPE_RTL_SHA = "bfaa8c9fd979547c6488d31fec908bd5f2688f19"
+PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256 = (
+    "694e3a25f255cd38795cc79b15ee733be02591549045faddd6d9b580ec277cb2"
+)
 
 
 def resolved_sources_blob(doc: dict[str, Any]) -> dict[str, Any] | None:
@@ -70,8 +74,13 @@ def _path_inside_checkout(path: str, checkout_root: str) -> bool:
     return False
 
 
-def validate_bound_resolved_sources(doc: dict[str, Any]) -> list[str]:
+def validate_bound_resolved_sources(
+    doc: dict[str, Any],
+    *,
+    matched_weight_unit_sha256: str | None = None,
+) -> list[str]:
     """Return issues; empty list means WP03-bound closure satisfied."""
+    unit_expected = matched_weight_unit_sha256 or MATCHED_WEIGHT_UNIT_SHA256
     issues: list[str] = []
     rs = resolved_sources_blob(doc)
     if rs is None:
@@ -102,10 +111,10 @@ def validate_bound_resolved_sources(doc: dict[str, Any]) -> list[str]:
     unit = _find_by_suffix(entries, MATCHED_WEIGHT_UNIT_REL)
     if unit is None:
         issues.append(f"resolved_sources missing {MATCHED_WEIGHT_UNIT_REL}")
-    elif unit.get("sha256") != MATCHED_WEIGHT_UNIT_SHA256:
+    elif unit.get("sha256") != unit_expected:
         issues.append(
             f"{MATCHED_WEIGHT_UNIT_REL} sha256 "
-            f"expected {MATCHED_WEIGHT_UNIT_SHA256}, got {unit.get('sha256')!r}"
+            f"expected {unit_expected}, got {unit.get('sha256')!r}"
         )
 
     emit = _find_by_suffix(entries, EMIT_OOC_REL)
@@ -188,8 +197,13 @@ def _stage_exit_code(doc: dict[str, Any], stage: str) -> int | None:
     return None
 
 
-def validate_qualified_routed_outcome(doc: dict[str, Any]) -> list[str]:
+def validate_qualified_routed_outcome(
+    doc: dict[str, Any],
+    *,
+    acceptance_sha: str | None = None,
+) -> list[str]:
     """WP03 proof receipts must be legally routed successes, not source-only stubs."""
+    pin_sha = acceptance_sha or WP02_ACCEPTANCE_SHA
     issues: list[str] = []
     terminal = doc.get("terminal_status")
     if terminal != "qualified":
@@ -225,15 +239,24 @@ def validate_qualified_routed_outcome(doc: dict[str, Any]) -> list[str]:
     if top_exit is not None and top_exit != 0:
         issues.append(f"top-level exit_code expected 0, got {top_exit!r}")
     sha = _wp02_acceptance_sha(doc)
-    if sha != WP02_ACCEPTANCE_SHA:
+    if sha != pin_sha:
         issues.append(
-            f"wp02_acceptance_sha expected {WP02_ACCEPTANCE_SHA}, got {sha!r}"
+            f"wp02_acceptance_sha expected {pin_sha}, got {sha!r}"
         )
     return issues
 
 
-def validate_bound_core_receipt(doc: dict[str, Any]) -> list[str]:
+def validate_bound_core_receipt(
+    doc: dict[str, Any],
+    *,
+    acceptance_sha: str | None = None,
+    matched_weight_unit_sha256: str | None = None,
+) -> list[str]:
     """Source closure plus qualified routed outcome (WP10 finalize gate)."""
-    issues = validate_qualified_routed_outcome(doc)
-    issues.extend(validate_bound_resolved_sources(doc))
+    issues = validate_qualified_routed_outcome(doc, acceptance_sha=acceptance_sha)
+    issues.extend(
+        validate_bound_resolved_sources(
+            doc, matched_weight_unit_sha256=matched_weight_unit_sha256
+        )
+    )
     return issues

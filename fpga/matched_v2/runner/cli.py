@@ -108,6 +108,7 @@ def cmd_run_single(args: argparse.Namespace) -> None:
         attempt_id=args.attempt_id,
         ledger_path=Path(args.ledger) if args.ledger else None,
         skip_eda=args.skip_eda,
+        prototype_rtl=args.prototype_rtl,
     )
     print(json.dumps(ev, indent=2))
 
@@ -203,6 +204,11 @@ def main() -> None:
     rs.add_argument("--skip-eda", action="store_true")
     rs.add_argument("--legacy", action="store_true")
     rs.add_argument("--candidate-label", default=None)
+    rs.add_argument(
+        "--prototype-rtl",
+        action="store_true",
+        help="Use WP02 prototype RTL pin (bfaa8c9) instead of acceptance 0a5d430",
+    )
     rs.set_defaults(func=cmd_run_single)
 
     rh = sub.add_parser("ingest-historical")

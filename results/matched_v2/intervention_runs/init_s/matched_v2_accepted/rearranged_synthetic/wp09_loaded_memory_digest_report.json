@@ -1,0 +1,21 @@
+{
+  "campaign": "matched_v2_accepted",
+  "cell": "T16_OP_init_s_P8_seed7_rearranged_synthetic",
+  "family": "init_s",
+  "wp04_rearranged": {
+    "packed_words_sha256": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+    "scheduled_stream_sha256": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c"
+  },
+  "control_trained_op": {
+    "loaded_memory_sha256": "4ccb469c8ca1c737861c144cfae10068bac505b5270724b83ca6b882a65127ec",
+    "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
+    "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9"
+  },
+  "treatment_rearranged": {
+    "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
+    "word_digest": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+    "op_stream_digest": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c"
+  },
+  "treatment_ne_control_loaded_memory": true,
+  "prior_receipts_invalidated": "results/matched_v2/intervention_runs/init_s/invalid_wp09_original_rom/"
+}

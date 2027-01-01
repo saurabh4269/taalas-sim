@@ -908,7 +908,7 @@ WP05 confirmed `ef77d4d` fails `python3 -m eval.matched_v2.qualification.continu
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
-## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-124)
+## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-132)
 
 Branch `cursor/matched-v2-evidence-closure-e3a2` (**#179**): WP02 worktree at `0a5d4304530…`; `publish_gate` refuses receipts on failed yosys/nextpnr/route; qualified receipts pass PR **#144** `validate_bound_core_receipt`. **Measured_eda** proof T16 P8 `logic` seed **7**: **1719** `SLICE_LUTX`, **142.78** MHz nextpnr-timed (LUTX matches LOGIC agent pin; fmax gap vs ~172 MHz unverified). Root cause of earlier nextpnr exit **1**: netlist JSON path (`GEN_DIR` vs `OUT`, **L-169**). **Simulated:** `eval/test_matched_v2_runner_publish.py`, `eval/test_matched_v2_prospective.py`.
 
@@ -943,11 +943,11 @@ Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner 
 
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (WP02 **#147**, WP04 **#145**, **#170**)
 
-Merged post-**#170** `main` into WP05 branch; kept **`main`** WP02/WP04/LOGIC-owned trees and sealed receipt bytes; retained WP05 qualification harness + post-merge pytest/**`run_matrix --p8-verdict --skip-netlist`**. **ADR-138**; harness **L-195**–**L-198**.
+Merged post-**#170** `main` into WP05 branch; kept **`main`** WP02/WP04/LOGIC-owned trees and sealed receipt bytes; retained WP05 qualification harness + post-merge pytest/**`run_matrix --p8-verdict --skip-netlist`**. Gate since renumbered **ADR-140**; harness **L-199**–**L-202**.
 
 ## 2027-01-01 — WP05 independent qualification on WP02 acceptance **`0a5d4304…`** (PR **#151**, **simulated**)
 
-Pinned **`WP02_RTL_SHA`** at acceptance tip; independent **`continuous_req_stress`** **120/120** (40 configs × seeds **41/7/99**); T16 P8 and full **40**-cell **`run_matrix`** **`functional_verdict=pass`** (latency **6**, inflight cosim). Receipts under `results/matched_v2/qualification/`; **ADR-138**. Harness fixes **L-195**–**L-198**.
+Pinned **`WP02_RTL_SHA`** at acceptance tip; independent **`continuous_req_stress`** **120/120** (40 configs × seeds **41/7/99**); T16 P8 and full **40**-cell **`run_matrix`** **`functional_verdict=pass`** (latency **6**, inflight cosim). Receipts under `results/matched_v2/qualification/`; **ADR-140**. Harness fixes **L-199**–**L-202**.
 
 ## 2027-01-01 — Bound remaining 23 matched_v2_accepted LOGIC cells
 
@@ -993,23 +993,11 @@ Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL
 
 ## 2027-01-01 — WP09 bound proof published (PR **#181**)
 
-Cloud bound `run_bound_accepted_cell.py T16 8 7 matched_v2_intervention` qualified on attempt **a1** (~47 s wall, peak RSS ~2.2 GiB): `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json`. Passes `validate_intervention_receipts.py` with loaded-memory gates and `runner_attestation` at generator **`5b477da`**.
-
-## 2027-01-01 — WP03 PR **#146** CI green after `main` merge
-
-Branch `cursor/fccm-matched-v2-wp03` at **`e8a72d6`**: **12/12** checks success (incl. `ci/test`).
-
-## 2027-01-01 — WP09 bound CHIPDB package fix (**L-187**, PR **#181**)
-
-Cloud bound run failed nextpnr on `R4` clk pin: OOC XDC targets `xc7a200tsbg484` while CHIPDB default was `xc7a200tfbg676`. `run_matched_cell.sh` and `fpga/install_openxc7.sh` now prefer SBG484; proof rerun pending.
-
-## 2027-01-01 — WP09 proof receipt archived (PR **#181**)
-
-Reverted hand-edited proof receipt (`57611e5`); moved pre–fingerprint-v2 artifacts to `intervention_runs/init_s/invalid_pre_fingerprint_v2/`. Added `runner_attestation` (run_id, generator_commit, receipt_body_sha256) on bound runner writes.
+Cloud bound `run_bound_accepted_cell.py T16 8 7 matched_v2_intervention` qualified on attempt **a1** (~47 s wall, peak RSS ~2.2 GiB): `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (INIT-S campaign receipt body **`7f17ff42…`** retained on PR **#171**). Passes `validate_intervention_receipts.py` with loaded-memory gates and `runner_attestation` at generator **`5b477da`**.
 
 ## 2027-01-01 — WP09 canonical loaded-memory gate (PR **#181**, **L-185**)
 
-Folded INIT-S `generator/loaded_memory.py` (fb3fe9d): fingerprint INIT/readmemh payloads, regenerated-control compare in `post_synth_gates.py`, receipt `image_sha256` from `loaded_memory_sha256` not T16 logical digest. Added holdout `b2_q` image path (`--image-codes-file`, no checkpoint fallback). Manifest `loaded_memory_sha256` updated for init_s_P8 (`4ccb469c…` / `8a876510…`).
+Folded `generator/loaded_memory.py`: fingerprint INIT/readmemh payloads, regenerated-control compare in `post_synth_gates.py`, receipt `image_sha256` from `loaded_memory_sha256`. Manifest `loaded_memory_sha256` pins for init_s_P8 (`4ccb469c…` / `8a876510…`).
 
 ## 2027-01-01 — WP09 intervention loader + receipt gate (WP04/WP09, **L-185**)
 
@@ -1029,4 +1017,16 @@ Merged post-**#146** `main` (**`dfa4338`**) into WP05 branch; kept **`main`** WP
 
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (WP09 **#181**)
 
-Merged post-**#181** `main` (**`4491f50`**) into WP05 branch; kept **`main`** **ADR-137** loaded-memory gate and runner closures; WP05 acceptance gate renumbered **ADR-138**.
+Merged post-**#181** `main` (**`4491f50`**) into WP05 branch; kept **`main`** **ADR-137** loaded-memory gate and runner closures; WP05 acceptance gate renumbered **ADR-138** (later **ADR-140** after **#188**).
+
+## 2027-01-01 — PR **#171** merge to **`main`** (**`8a515164`**)
+
+INIT-S shadow campaign (**#171**) landed on **`main`** atop WP03 **#146** and WP09 **#181** closures. **ADR-139**.
+
+## 2027-01-01 — WP02 prototype decision evidence (ADR-138)
+
+Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner replays **30** T16 core cells at **`bfaa8c9`** into `results/matched_v2/prototype_decision/` with prototype pin overrides on `validate_bound_core_receipt`; baseline **`0a5d430`** from the same runner. **Measured_eda / nextpnr_timed:** prototype **30/30** qualified; pooled ΔLUTX **+22.5**, ΔFFX **+2**, mean Δfmax **−17.9 MHz**. **Simulated:** Icarus formal audit **PASS**. Report: [matched_v2/wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **No merge** of prototype into acceptance seal.
+
+## 2027-01-01 — Merge `origin/main` into PR **#151** (**#188**/**#171**, **`1ea08a6`**)
+
+Merged post-**#188** `main` into WP05 branch; retained **`main`** **ADR-138**/**ADR-139** and receipt bytes; WP05 acceptance gate **ADR-140**; harness lessons **L-199**–**L-202**.
