@@ -904,3 +904,7 @@ Func-equiv table caption gains \textbf{Descriptive} evidence keyword; tournament
 ## 2027-01-01 — FCCM page gate (ADR-125, PR **#178**)
 
 Verified CFP: long **≤8 pages excluding references** (fccm.org/call-for-papers-2027); no appendix category. `lint_track_c_anon_pages.py` + enforced body cap in `lint-paper`; restored populations table in body for honest overflow measurement.
+
+## 2027-01-01 — FCCM trim plan (PR **#178**, no trim yet)
+
+`paper/track_c/generated/fccm_trim_plan.md`: 8-page body section budget, anonymised artifact appendix map, compression tactics, claim-supported vs retracted tables, placeholder for weight-dependent synthesis blocking B2Q in-place EXT2 patch (T16→PR16 reuse contrast).

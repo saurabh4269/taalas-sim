@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (ADR-125: FCCM **8 pp excl. refs** body gate in `lint-paper`; `fccm_page_budget_report.md`; PR **#178**).**
+**Last updated: 2027-01-01 (PR **#178**: `fccm_trim_plan.md` 8pp budget; measured_ci body **10/8**; no evidence trim; ADR-125 page gate).**
 **Last updated: 2027-01-01 (Track C draft `cursor/codex-evidence-audit-track-c-7dba`: Codex audit **PR #177** applied — retractions in `evidence_audit_retractions.tex`; claim register `track_c_claim_register_20270101.*`; T32 **90/75/74/59**; tournament **12** workloads (**9** fit-disjoint primary); **ADR-124**; **no merge**).**
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
