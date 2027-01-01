@@ -324,67 +324,13 @@
       "note": "Archive branch receipt+log SHA256 match retract_orphan prior hashes; do not re-route."
     },
     {
-      "correction_id": "2027-01-01T15:45:54Z",
+      "correction_id": "2027-01-01T15:48:30Z",
       "action": "routing_attempt_failed",
-      "cell_key": "MI2_SPQ/P8/s7/dist",
-      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_lutram_s7",
+      "cell_key": "MI2_B0K/P64/s7/logic_inferred",
+      "attempt_id": "prospective_multi_image_v2_MI2_B0K_P64_logic_s7",
       "exit_code": 0,
-      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
-      "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_lutram_s7.log"
-    },
-    {
-      "correction_id": "2027-01-01T15:45:55Z",
-      "action": "routing_attempt_failed",
-      "cell_key": "MI2_SPQ/P8/s7/init_p",
-      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_init_p_s7",
-      "exit_code": 0,
-      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
-      "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_init_p_s7.log"
-    },
-    {
-      "correction_id": "2027-01-01T15:45:57Z",
-      "action": "routing_attempt_failed",
-      "cell_key": "MI2_SPQ/P8/s7/init_s",
-      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_init_s_s7",
-      "exit_code": 0,
-      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
-      "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_init_s_s7.log"
-    },
-    {
-      "correction_id": "2027-01-01T15:45:58Z",
-      "action": "routing_attempt_failed",
-      "cell_key": "MI2_SPQ/P8/s7/logic_inferred",
-      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_logic_s7",
-      "exit_code": 0,
-      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
-      "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_logic_s7.log"
-    },
-    {
-      "correction_id": "2027-01-01T15:46:00Z",
-      "action": "routing_attempt_failed",
-      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
-      "attempt_id": "prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7",
-      "exit_code": 0,
-      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
-      "log_path": "logs/prospective_v2_routing/MI2_SYN_BLK_P64_bram_s7.log"
-    },
-    {
-      "correction_id": "2027-01-01T15:46:01Z",
-      "action": "routing_attempt_failed",
-      "cell_key": "MI2_SYN_BLK/P64/s7/dist",
-      "attempt_id": "prospective_multi_image_v2_MI2_SYN_BLK_P64_lutram_s7",
-      "exit_code": 0,
-      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
-      "log_path": "logs/prospective_v2_routing/MI2_SYN_BLK_P64_lutram_s7.log"
-    },
-    {
-      "correction_id": "2027-01-01T15:46:02Z",
-      "action": "routing_attempt_failed",
-      "cell_key": "MI2_SYN_BLK/P64/s7/logic_inferred",
-      "attempt_id": "prospective_multi_image_v2_MI2_SYN_BLK_P64_logic_s7",
-      "exit_code": 0,
-      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
-      "log_path": "logs/prospective_v2_routing/MI2_SYN_BLK_P64_logic_s7.log"
+      "summary": "",
+      "log_path": null
     }
   ]
 }
