@@ -1,20 +1,23 @@
 # Status
 
+**Last updated: 2027-01-01 (Prospective **multi-image v2** **#191** → **`main`**, merge-prep after **`main`@`86bf27f6`** + integrity **#203** @ **`1f3080f1`**). **Final frozen primary** @ **`6f9d3650`** (`scored_cohort_complete`, **`score.py`** **`5824116d…`**): **H1** holdout **0/32** exact reuse; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** any_difference. Artifacts: `prospective_multi_image_v2_score_primary_frozen.json`, annotated score sidecar, WP02 supplementary **50/50** ref `ok`, POST-HOC geometry table, disclosure seals. **Geometry #144:** amendment **`100000Z`** — Table III **`2/2 primary + 1/1 exploratory`**.**
+
 > **Plan pointer (2026-12-13):** Venue retargeted to **FCCM 2027 long paper** (abstract 10 Jan 2027 AoE, paper 17 Jan 2027 AoE, verified on fccm.org). Plan: [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (GPT-6.3 Astra; projected schedule, gates G0-G12, fallback Tracks A-D, cloud briefs in section 12). Proposed S0 execution amendment: [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md); daily dashboard: [fccm-dashboard.md](fccm-dashboard.md). Supersedes the FPL timeline in [../plans/publication-plan-2026-12-12.md](../plans/publication-plan-2026-12-12.md) for scheduling only; S0 thresholds unchanged until G0. Planning only; no EDA run.
 
 > **Spec pointer (2026-12-13):** S0 experiment contract (W03): [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md). Candidate for G0; owner/orchestrator acceptance pending. No EDA run, no `fpga/` edits.
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#178**: Codex rescore layout/content pass on **`cursor/codex-evidence-audit-track-c-7dba`** post-**`main`** merge; anon PDF **7**/8 body; mapping + evidence matrix in-body; nested `results/matched_v2/reuse/committed/` in anon mirror; `verify_anon_paper_rebuild.sh` enforces `lint_track_c_anon_pages.py`).**
-**Last updated: 2027-01-01 (PR **#188**/**#171** on **`main`**; WP02 **`0a5d430`** acceptance per ADR-138).**
-**Last updated: 2027-01-01 (PR **#178**: **#195** `related_work_positioning.tex` + bib wired; anon body **7**/8 after local anon build).**
-**Last updated: 2027-01-01 (PR **#178**: merge **#194** fact sheet; anon body **7**/8 with full Codex 8-page substance; PILOT7 margin caption; WP03 fmax threat **142.78** vs **$\sim$172.56**).**
-**Last updated: 2027-01-01 (PR **#178**: Codex rescore layout — anon body **5**/8; LUTRAM/INIT-P Table~IV–V (`verified_independent_update`); abstract leads update+B2Q effective comps; paths deferred to export; parallel PRs pending for consistency facts + related-work positioning).**
-**Last updated: 2027-01-01 (PR **#178**: Codex PC reframe — implementation-study title; SMatch/UpdateMEM/Table~I; B2Q+EXT2; ADR-128).**
-**Last updated: 2027-01-01 (PR **#178**: B2Q § + exploratory 100T H1 **24/24** / H2 **6/6** footnote, #184 @ `841d88c`; ADR-126).**
-**Last updated: 2027-01-01 (Fact sheet [paper/fccm_consistency_facts.md](paper/fccm_consistency_facts.md) on `cursor/fccm-consistency-facts-1c3c` → PR into audit branch: Table~III/IV margin PILOT7 vs T2 caption, B2Q post-route BEL vs post-synth prose, T32 denominators, tournament **9+3**, WP02 `0a5d430`/`bfaa8c9`, exact-path **0/15**, WP03 **L-170** fmax audit).**
-**Last updated: 2027-01-01 (Track C draft `cursor/codex-evidence-audit-track-c-7dba`: Codex audit **PR #177** applied — retractions in `evidence_audit_retractions.tex`; claim register `track_c_claim_register_20270101.*`; T32 **90/75/74/59**; tournament **12** workloads (**9** fit-disjoint primary); **ADR-124**; **no merge**).**
+**Last updated: 2027-01-01 (PR **#178** @ **`15f1197b`**: merge **`main`** **`b1416414`**; fold prospective multi-image v2 primary + supplementary/post-hoc into Track C anon draft; frozen score **`6f9d3650`** / integrity **#203** **`1f3080f1`**; anon body budget re-checked at **8**/8).**
+**Last updated: 2027-01-01 (PR **#178**: Codex rescore + evidence matrix in anon export; nested `results/matched_v2/reuse/committed/` mirror; **ADR-148**).**
+**Last updated: 2027-01-01 (PR **#167** merge **`origin/main`** **`1ea08a6d`** post **#188** WP02 prototype; **ADR-138** decided keep **`0a5d430`**; LUTRAM **6+1** receipts byte-frozen — **ADR-144**).**
+**Last updated: 2027-01-01 (PR **#167** merge **`8a515164`** **#171** INIT-S; **ADR-143**).**
+**Last updated: 2027-01-01 (PR **#188** on **`main`**: WP02 prototype **`bfaa8c9`** campaign-only — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**
+**Last updated: 2027-01-01 (PR **#171** on **`main`**: INIT-S **26/26** bound; intervention **7f17ff42…** byte-identical; **ADR-139**).**
+**Last updated: 2027-01-01 (WP09 PR **#181** on **`main`**: `loaded_memory` fingerprint gates + `runner_attestation`; **L-185**–**L-187**).**
+**Last updated: 2027-01-01** — PR **#146** on **`main`** **`dfa4338`** (WP03 + **#170** LOGIC, **ADR-131**–**ADR-136**).
+**Last updated: 2027-01-01 (PR **#179**: hex under `.matched_v2_gen/` only; T16 P8 `init_s` **`routed_fmax_mhz` only** — **142.78** MHz; **L-186**).**
+**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); **40/40** sim matrix; Codex audit limitations **L-179**–**L-182** in `wp02.md`. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**

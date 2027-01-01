@@ -1,0 +1,34 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v2",
+  "cohort": "prospective_multi_image_v2",
+  "amendment_kind": "disclosure_only",
+  "amendment_id": "2027-01-01T11:45:00Z",
+  "created_at_utc": "2027-01-01T11:45:00Z",
+  "freeze_git_commit": "796ca554d2ffaa8022df394b7ee493ea68ff4b25",
+  "frozen_protocol_sha256": "d07f246b65f9e650595444beb65fd6bf5638b97d410737d1d494314fbe70050c",
+  "frozen_predictions_sha256": "8d3079422966a3121c53acf0c9e812ce9ebde769483ea50e091a0d6b364ff226",
+  "frozen_analysis_script_sha256": "5824116d33cb7b0881a1418edced3d0af050d2523feba83d38b22a4b8622468b",
+  "unchanged_by_this_amendment": [
+    "holdout_images (5)",
+    "implementation_grid (50 cells: 5 images x 5 families x P8/P64 x seed 7)",
+    "hypotheses H1/H2/boundary criteria",
+    "prediction_rows numerical content and predictions_sha256",
+    "protocol_sha256 of prospective_multi_image_v2_protocol.json",
+    "eval/matched_v2/prospective_v2/score.py bytes (analysis_script_sha256)"
+  ],
+  "summary": "Post-freeze bound-runner operational fixes discovered during stage-2 EDA launch. No preregistration change to what is being tested or how it will be scored.",
+  "changes_disclosed": [
+    {
+      "git_commit": "aba561f19157f92ce638aa9352b13bfe343dff4c",
+      "paths": ["fpga/matched_v2/runner/run_matched_cell.sh"],
+      "what": "WP02-bound Yosys: run bram/lutram with cwd=.matched_v2_gen/<attempt>/ so weight_words.hex resolves without copying hex to worktree root; invoke write_synth_ys from coordinator with --repo-root for absolute RTL paths in synth.ys.",
+      "why": "First batch cells failed assert_clean_tree (root weight_words.hex) or Yosys could not open RTL when worktree PYTHONPATH emitted relative synth.ys paths (L-171 pattern)."
+    }
+  ],
+  "routing_driver_commits_note": "Earlier stage-2 driver commits (publish_target_receipt.py, run_prospective_v2_cell.sh, MI2 image loader) are execution plumbing only; scientific seals remain at freeze_git_commit.",
+  "forbidden_by_policy": [
+    "edit prospective_multi_image_v2_protocol.json predictions fields",
+    "edit prospective_multi_image_v2_predictions.json",
+    "edit eval/matched_v2/prospective_v2/score.py for this cohort"
+  ]
+}

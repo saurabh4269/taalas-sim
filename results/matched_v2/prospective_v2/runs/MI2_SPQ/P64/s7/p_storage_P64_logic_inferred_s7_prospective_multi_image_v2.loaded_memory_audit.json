@@ -1,0 +1,37 @@
+{
+  "schema": "prospective-multi-image-v2-loaded-memory-audit",
+  "image_id": "MI2_SPQ",
+  "family": "logic",
+  "p": 64,
+  "seed": 7,
+  "loaded_memory_parts": [
+    {
+      "role": "readmemh_hex",
+      "expected_sha256": "ab8f81f251bb51321c8c4fbc3ef23cd84d5a21fe57ce54c8ccc704c9e4e8ee97",
+      "observed_sha256": "ab8f81f251bb51321c8c4fbc3ef23cd84d5a21fe57ce54c8ccc704c9e4e8ee97",
+      "match": true
+    }
+  ],
+  "archived_memory_files": [
+    {
+      "role": "readmemh_hex",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_SPQ/logic/P64/s7/readmemh_hex__weight_words_P64.hex",
+      "sha256": "ab8f81f251bb51321c8c4fbc3ef23cd84d5a21fe57ce54c8ccc704c9e4e8ee97",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_logic_P64__seed7/prospective_multi_image_v2_MI2_SPQ_P64_logic_s7_r2/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_logic_s7_r2/weight_words_P64.hex"
+    },
+    {
+      "role": "rtl_weight_logic_inferred_P64",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_SPQ/logic/P64/s7/rtl_weight_logic_inferred_P64__weight_logic_inferred_P64.sv",
+      "sha256": "6ca35e520e5dfa35574bad2e4c9c861294355c789b386c31b78b1d031976230f",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_logic_P64__seed7/prospective_multi_image_v2_MI2_SPQ_P64_logic_s7_r2/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_logic_s7_r2/weight_logic_inferred_P64.sv"
+    },
+    {
+      "role": "rtl_word_hex",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_SPQ/logic/P64/s7/rtl_word_hex__word_hex.svh",
+      "sha256": "55932463e464887b77dbfddc1d8ed77e35e8ed87dc0b44b473c2dc201e7cbc94",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_logic_P64__seed7/prospective_multi_image_v2_MI2_SPQ_P64_logic_s7_r2/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_SPQ_P64_logic_s7_r2/word_hex.svh"
+    }
+  ],
+  "gate_ok": true,
+  "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P64_logic_s7_r2"
+}

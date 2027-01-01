@@ -1,0 +1,10 @@
+{
+  "schema_version": "matched-v2-evidence-v1",
+  "label": "wp09_bound_lutram_rearranged_synthetic",
+  "series": "matched_v2_intervention",
+  "cell": "T16_OP_lutram_P8::seed7::rearranged_synthetic",
+  "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "receipt": "results/matched_v2/intervention_runs/lutram/T16_P8_s7_rearranged/p_storage_P8_dist_s7_bound_lutram_wp09.json",
+  "validate_bound_core_receipt": [],
+  "validate_intervention_receipts": "ok"
+}
