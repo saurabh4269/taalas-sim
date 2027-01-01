@@ -26,8 +26,23 @@ Path("logs/prospective_v2_jobs.tsv").write_text(
 print(f"planned {len(rows)} cells")
 PY
 
+# Measured on this VM (xc7a200t OOC P8 bram): nextpnr peak RSS ~2.2 GiB, Yosys ~0.14 GiB/cell.
+# 4 vCPU / ~15 GiB RAM: default saturates cores without swap thrashing (memcap still 9 GiB/cell).
 MAX_PARALLEL=${MAX_PARALLEL:-4}
-echo "max_parallel=$MAX_PARALLEL log_dir=$LOG_DIR" >&2
+SHARD=${SHARD:-1}
+SHARD_TOTAL=${SHARD_TOTAL:-1}
+JOB_SLICE="$ROOT/logs/prospective_v2_jobs.shard${SHARD}of${SHARD_TOTAL}.tsv"
+if [ "$SHARD_TOTAL" -gt 1 ]; then
+  lines=$(wc -l <"$JOBS")
+  per=$(( (lines + SHARD_TOTAL - 1) / SHARD_TOTAL ))
+  start=$(( (SHARD - 1) * per + 1 ))
+  end=$(( SHARD * per ))
+  [ "$end" -gt "$lines" ] && end="$lines"
+  sed -n "${start},${end}p" "$JOBS" >"$JOB_SLICE"
+  echo "shard $SHARD/$SHARD_TOTAL lines ${start}-${end} -> $JOB_SLICE" >&2
+  JOBS="$JOB_SLICE"
+fi
+echo "max_parallel=$MAX_PARALLEL log_dir=$LOG_DIR shard=${SHARD}/${SHARD_TOTAL}" >&2
 
 style_for_family() {
   case "$1" in
