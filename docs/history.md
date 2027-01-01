@@ -908,3 +908,7 @@ Verified CFP: long **≤8 pages excluding references** (fccm.org/call-for-papers
 ## 2027-01-01 — FCCM trim plan (PR **#178**, no trim yet)
 
 `paper/track_c/generated/fccm_trim_plan.md`: 8-page body section budget, anonymised artifact appendix map, compression tactics, claim-supported vs retracted tables, placeholder for weight-dependent synthesis blocking B2Q in-place EXT2 patch (T16→PR16 reuse contrast).
+
+## 2027-01-01 — anon-export page gate report-only (PR **#178**)
+
+`verify_anon_paper_rebuild.sh` measures body overflow via `lint_track_c_anon_pages.py` with `TRACK_C_ENFORCE_BODY_PAGES=0`; `make lint-paper` / `paper.yml` track-c-anon stay fatal until trim.
