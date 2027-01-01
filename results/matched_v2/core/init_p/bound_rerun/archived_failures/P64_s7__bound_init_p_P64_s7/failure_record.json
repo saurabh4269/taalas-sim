@@ -1,0 +1,9 @@
+{
+  "p": 64,
+  "seed": 7,
+  "cell": "init_p P64 s7",
+  "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_rerun/T16_OP_init_p_P64__seed7/bound_init_p_P64_s7",
+  "attempt_id": "bound_init_p_P64_s7",
+  "runner_terminal": "failed",
+  "terminal_status": "no_receipt_publish"
+}

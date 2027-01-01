@@ -1,0 +1,12 @@
+yosys: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)
+/nix/store/z1108b6gv14jcjif1lgc0qjn5515rvs9-yosys-0.72/bin/yosys-abc: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)
+/nix/store/z1108b6gv14jcjif1lgc0qjn5515rvs9-yosys-0.72/bin/yosys-abc: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)
+/nix/store/z1108b6gv14jcjif1lgc0qjn5515rvs9-yosys-0.72/bin/yosys-abc: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/fpga/p_storage/write_receipt.py", line 388, in <module>
+    main()
+  File "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/fpga/p_storage/write_receipt.py", line 360, in main
+    assert_receipt_dest_unused(args.dest)
+  File "/agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/worktree/fpga/p_storage/experiment_paths.py", line 74, in assert_receipt_dest_unused
+    raise FileExistsError(
+FileExistsError: receipt /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_matched_v2_accepted/PR16_OP_init_p_P64__seed7/acc_PR16_P64_s7/receipt_publish/p_storage_P64_init_p_s7_acc_PR16_P64_s7.json already exists; use a new attempt id (immutable attempts)

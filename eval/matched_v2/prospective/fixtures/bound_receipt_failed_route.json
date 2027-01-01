@@ -1,0 +1,39 @@
+{
+  "terminal_status": "route_failed",
+  "route_completed": false,
+  "exit_code": 1,
+  "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "stages": {
+    "synthesis": {"exit_code": 0},
+    "routing": {"exit_code": 1}
+  },
+  "inputs": {"git_dirty": false},
+  "resolved_sources": {
+    "run_checkout_root": "/agent/repos/taalas-sim",
+    "clean_tree": true,
+    "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "files": [
+      {
+        "path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
+        "sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d"
+      },
+      {
+        "path": "fpga/matched_v2/generator/emit_ooc.py",
+        "sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca"
+      }
+    ],
+    "tools": {
+      "yosys": {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "nextpnr_xilinx": {"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+      "chipdb": {"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
+    },
+    "gates": {
+      "tag_resize_detected": false,
+      "family_primitive_check": {"passed": true}
+    }
+  },
+  "resources": {
+    "wire_overuse": 42,
+    "routed_physical_bels": {"slice_lutx": 0, "wire_overuse": 42}
+  }
+}

@@ -1,0 +1,23 @@
+	Command being timed: "nextpnr-xilinx --xdc /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_single_slot/T16_OP_init_p_P64__seed29/slot_T16_P64_s29/ooc.xdc --freq 100.0 --timing-allow-fail --placer static --router router2 --seed 29 --chipdb /nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin --json /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_single_slot/T16_OP_init_p_P64__seed29/slot_T16_P64_s29/netlist.json --write /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_single_slot/T16_OP_init_p_P64__seed29/slot_T16_P64_s29/routed.json --fasm /agent/repos/taalas-sim/results/matched_v2/core/init_p/_staging_single_slot/T16_OP_init_p_P64__seed29/slot_T16_P64_s29/routed.fasm"
+	User time (seconds): 277.61
+	System time (seconds): 2.68
+	Percent of CPU this job got: 109%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:15.59
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2440944
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1073764
+	Voluntary context switches: 18858
+	Involuntary context switches: 8986
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 103416
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

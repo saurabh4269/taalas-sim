@@ -1,0 +1,29 @@
+{
+  "cell_key": "MI2_DEG_Z/P64/s7/logic_inferred",
+  "canonical_rule": "docs/matched_v2/prospective_v2_canonical_gated_receipt.md",
+  "canonical_selection": "first_gated_ledger_wins",
+  "canonical_receipt_sha256": "3ff2dd6f14705d5f0cb3d5fb189e9e48b28619bba99aea1e198e3ab4860f0e32",
+  "canonical_nextpnr_log_sha256": "3bd1580bd1675db52c3dd56304cdf28d4a79d022ab34c08620116568505a8689",
+  "canonical_ledger_recorded_at_utc": "2027-01-01T16:26:21Z",
+  "canonical_archive_commit": "6686148aaed3175caeae98f59397c2b90a9bbd95",
+  "packed_triplet_metrics_match": true,
+  "metrics_note": "Both qualified variants share slice_lutx=5296, slice_ffx=7930, wire_overuse=0, routed_fmax_mhz=141.94; JSON bytes differ (attempt_id / timestamps only).",
+  "artifacts": [
+    {
+      "role": "canonical_archive_head",
+      "receipt_sha256": "3ff2dd6f14705d5f0cb3d5fb189e9e48b28619bba99aea1e198e3ab4860f0e32",
+      "archive_commit": "6686148a6578f91fd0c0298b4c4a8b0f55cf0e2c",
+      "live_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.json"
+    },
+    {
+      "role": "superseded_duplicate_qualified_publish",
+      "path": "superseded_qualified_7eea83f611f1c736064b8a9ad07dd35d966b100751f7251f1cc6cc85b091a9d2.json",
+      "nextpnr_log_path": "superseded_qualified_7eea83f611f1c736064b8a9ad07dd35d966b100751f7251f1cc6cc85b091a9d2.nextpnr.log",
+      "receipt_sha256": "7eea83f611f1c736064b8a9ad07dd35d966b100751f7251f1cc6cc85b091a9d2",
+      "archive_commits": [
+        "b38a25a27dbd8855fffa5647bd79e5aeaf4245eb"
+      ],
+      "note": "Second qualified route on parallel VM; ledger already held canonical hash when duplicate archive pushed."
+    }
+  ]
+}

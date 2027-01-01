@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/agent/repos/taalas-sim/fpga/matched_v2/runner/intervention_bound.py", line 100, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/runner/intervention_bound.py", line 40, in main
+    wp09.emit_intervention_gen(gen_dir, wp09.load_rearranged_codes())
+  File "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/init_p/shadow_intervention_wp09.py", line 78, in emit_intervention_gen
+    emit_word_hex_svh(gen_dir, hex_path)
+TypeError: emit_word_hex_svh() missing 1 required positional argument: 'repo_root'
+exit=1 intervention

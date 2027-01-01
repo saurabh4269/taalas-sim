@@ -36,14 +36,25 @@ def _canonical_hex_payload(hex_text: str) -> bytes:
 
 
 def _digest_hex_file(path: Path) -> str:
-    return _sha256_bytes(_canonical_hex_payload(path.read_text()))
+    """SHA-256 of the on-disk hex file (audit / Yosys readmemh bytes)."""
+    return _sha256_bytes(path.read_bytes())
 
 
 def _resolve_hex_path(gen_dir: Path, ref: str) -> Path:
     p = Path(ref)
     if p.is_absolute():
         return p
-    return gen_dir / p.name if "/" not in ref else gen_dir / ref
+    if "/" not in ref:
+        return gen_dir / ref
+    # logic_inferred readmemh strings are repo-relative from the bound worktree root.
+    worktree_root = gen_dir.parent.parent if gen_dir.parent.name == ".matched_v2_gen" else gen_dir
+    candidate = (worktree_root / ref).resolve()
+    if candidate.is_file():
+        return candidate
+    by_name = gen_dir / p.name
+    if by_name.is_file():
+        return by_name
+    return candidate
 
 
 def _readmemh_targets(gen_dir: Path, sv_path: Path) -> list[Path]:
@@ -71,13 +82,7 @@ def fingerprint_loaded_memory(*, gen_dir: Path, family: str, p: int) -> dict[str
     parts: list[dict[str, str]] = []
 
     def add(role: str, path: Path, digest: str) -> None:
-        parts.append(
-            {
-                "role": role,
-                "path": str(path.relative_to(gen_dir)) if path.is_relative_to(gen_dir) else str(path),
-                "sha256": digest,
-            }
-        )
+        parts.append({"role": role, "path": str(path.relative_to(gen_dir)) if path.is_relative_to(gen_dir) else str(path), "sha256": digest})
 
     if family == "init_s":
         sv = gen_dir / f"weight_init_s_P{p}.sv"
@@ -103,6 +108,8 @@ def fingerprint_loaded_memory(*, gen_dir: Path, family: str, p: int) -> dict[str
             hp = gen_dir / f"weight_words_P{p}_logic_bank{bi}.hex"
             if hp.is_file():
                 add(f"logic_bank{bi}_hex", hp, _digest_hex_file(hp))
+        if not parts and sv.is_file():
+            add("logic_inferred_sv", sv, _sha256_bytes(sv.read_bytes()))
     else:
         raise ValueError(f"unknown family {family!r}")
 
