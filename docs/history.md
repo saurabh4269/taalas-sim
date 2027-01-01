@@ -941,6 +941,14 @@ Ported `emit_ooc.py` fix from **`6d3a52b`** / **`2695791ee42873f8f78767280a7fa6a
 
 Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner **freezes** acceptance RTL; document scoped limitations **L-179**–**L-182** (**ADR-129**) in `wp02.md` and `wp02_acceptance_record.json`. PR **#175** closes L-171/L-172 test bugs (**40/40** sim). Prototype **(1)+(3)** on `cursor/wp02-fatal-tag-illegal-read-222f` only (no merge).
 
+## 2027-01-01 — PR **#167** merge `main` post **#146** (`dfa4338`)
+
+Merged **`origin/main`** at **`dfa43380992a091dad0c9e6b92da3a5f823d088d`** (WP03 **#146**). Took **`main`** for `eval/matched_v2/prospective/*` validators and geometry seal protocol; union ADRs **ADR-131**–**ADR-138**. LUTRAM **7** receipt JSON **sha256** verified unchanged.
+
+## 2027-01-01 — PR **#167** merge `main` post **#170** (`fd9239f`)
+
+Took **`main`** LOGIC T16 **6/6** flats (`attempt_id` **2e4f014ac5c5**, clean tree) and full bound runner stack (**#170**/**#147**/**#145**). Dropped branch LOGIC duplicates (**8947aacbb75a**, `git_dirty`). LUTRAM T16 **6/6** + WP09 lutram **1/1** receipt JSON **sha256** unchanged.
+
 ## 2027-01-01 — Bound remaining 23 matched_v2_accepted LOGIC cells
 
 Cloud VM: `run_bound_cell.sh` with `IMAGE=PR16|T16`, `OUT_ROOT` per image (`core/.../PR16`, replication `P16/logic/s*/T16`), plus `run_bound_intervention_cell.sh` (rearranged `.codes`, `MATCHED_SKIP_GENERATE`, manifest re-home under WP02 worktree). Flat exports + `provisional_unbound/`; summary `bound_logic_remaining_summary.json`. With prior T16 P8/P64 batch → **29/29** after PR **#181** memory gate (LOGIC WP09 flat passes `validate_intervention_receipts` + `validate_bound_core_receipt`).
@@ -962,6 +970,10 @@ Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **202
 ## 2027-01-01 — WP09 LOGIC bound rerun (PR **#181** `cc04e109` cherry-pick)
 
 Cherry-picked **`cc04e109`** (PR **#181**); reran LOGIC `rearranged_synthetic` WP09 at WP02 **`0a5d430`**. Flat `intervention_runs/logic/T16_OP_logic_P8__seed7/p_storage_P8_logic_inferred_s7.json` (`word_hex.svh` **62af2fee…** ≠ control **22478b26…**; `weight_words_P8.hex` **e04a1c39…**). Prior bound archived under `invalid_wp09_pre_memory_gate/`.
+
+## 2027-01-01 — PR **#167**: LUTRAM bound core **6/6** + WP09 LUTRAM **1/1**
+
+Cloud VM **`run_bound_cell.sh`** @ WP02 **`0a5d430`**: **6** LUTRAM T16 cells (P8/P64 × seeds 7/13/29); flat receipts under `results/matched_v2/core/lutram/…/T16/p_storage_*.json`; provisionals under `provisional_unbound/`. WP09 **`rearranged_synthetic`** T16 lutram P8 s7 → `intervention_runs/lutram/T16_P8_s7_rearranged/p_storage_P8_dist_s7_bound_lutram_wp09.json` (invalid pre-gate archive under `invalid_wp09_original_rom/`).
 
 ## 2027-01-01 — `matched_v2_accepted` bound scope 20/20 (PR **#171**)
 
@@ -1001,7 +1013,7 @@ Merged **`origin/main`** into `cursor/wp09-intervention-memory-gate-e3a2`; kept 
 
 ## 2027-01-01 — Merge `origin/main` into PR **#170** (WP02 **#147**, WP04 **#145**)
 
-Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** not merged.
+Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** merged to **`main`** as **`fd9239f`**.
 
 ## 2027-01-01 — PR **#171** merge to **`main`** (**`8a515164`**)
 
@@ -1013,4 +1025,12 @@ Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner re
 
 ## 2027-01-01 — ADR-138 **decided**: keep `0a5d430`; prototype campaign-only
 
-Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. Merged **`origin/main`** (**#181** `4491f501`, then **#171** `8a515164`) into PR **#188** for mergeable status.
+Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. PR **#188** merged to **`main`** as **`1ea08a6d`**.
+
+## 2027-01-01 — PR **#167** merge `main` post **#188** (`1ea08a6d`)
+
+Merged **`origin/main`** at **`1ea08a6dd09594d887ab49e5f40ade4fcae919db`**. Took **`main`** WP02 prototype decision docs/evidence; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-144**.
+
+## 2027-01-01 — PR **#167** merge `main` post **#171** (`8a515164`)
+
+Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipts and runner/docs closures; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-143**.

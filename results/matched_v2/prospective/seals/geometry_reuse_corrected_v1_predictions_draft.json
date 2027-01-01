@@ -1,0 +1,282 @@
+{
+  "schema": "taalas-matched-v2-prospective-predictions-v1",
+  "phase": "predictions",
+  "status": "pending_source_observations",
+  "cohort": "geometry_reuse_corrected_v1",
+  "draft_created_at_utc": "2027-01-01T02:44:53Z",
+  "finalize_step": "Run: make geometry-reuse-corrected-predictions (build_predictions_seal.py --finalize-draft) after 30/30 WP02-pinned T16 core receipts exist; commits geometry_reuse_corrected_v1_predictions.json + .sha256 only.",
+  "protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
+  "protocol_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "wp02_acceptance": {
+    "acceptance_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "acceptance_record_path": "results/matched_v2/qualification/wp02_acceptance_record.json",
+    "acceptance_record_sha256": "ccd0417cab3ad53418b1350b48d4bab62f952ad66a6384367058238710139b0d",
+    "required_inputs_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "artifact_sha256": {
+      "fpga/matched_v2/rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+      "fpga/matched_v2/generator/emit_ooc.py": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca"
+    },
+    "adr": [
+      "ADR-127",
+      "ADR-128"
+    ]
+  },
+  "holdout_locked": {
+    "image_id": "B2Q",
+    "projection": "b2_q",
+    "logical_trits_sha256": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
+    "controller_weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+    "must_not_observe_before_predictions_frozen": true
+  },
+  "source_population": "corrected_matched_v2_T16_only",
+  "forbidden_sources": [
+    "historical t16_clean_v1 receipts for corrected-target scoring",
+    "transferring numerical predictions across architecture generations"
+  ],
+  "analysis_script_sha256": "23a661236b35f40628e31c5df7490268ecc1e7856e80dc09b1aab3e923f7ba00",
+  "prediction_rows": [
+    {
+      "key": "P8|bram|s7",
+      "p": 8,
+      "storage_style": "bram",
+      "core_family": "bram",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/bram/P8/s7/T16/"
+    },
+    {
+      "key": "P8|bram|s13",
+      "p": 8,
+      "storage_style": "bram",
+      "core_family": "bram",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/bram/P8/s13/T16/"
+    },
+    {
+      "key": "P8|bram|s29",
+      "p": 8,
+      "storage_style": "bram",
+      "core_family": "bram",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/bram/P8/s29/T16/"
+    },
+    {
+      "key": "P8|dist|s7",
+      "p": 8,
+      "storage_style": "dist",
+      "core_family": "lutram",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/lutram/P8/s7/T16/"
+    },
+    {
+      "key": "P8|dist|s13",
+      "p": 8,
+      "storage_style": "dist",
+      "core_family": "lutram",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/lutram/P8/s13/T16/"
+    },
+    {
+      "key": "P8|dist|s29",
+      "p": 8,
+      "storage_style": "dist",
+      "core_family": "lutram",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/lutram/P8/s29/T16/"
+    },
+    {
+      "key": "P8|init_p|s7",
+      "p": 8,
+      "storage_style": "init_p",
+      "core_family": "init_p",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_p/P8/s7/T16/"
+    },
+    {
+      "key": "P8|init_p|s13",
+      "p": 8,
+      "storage_style": "init_p",
+      "core_family": "init_p",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_p/P8/s13/T16/"
+    },
+    {
+      "key": "P8|init_p|s29",
+      "p": 8,
+      "storage_style": "init_p",
+      "core_family": "init_p",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_p/P8/s29/T16/"
+    },
+    {
+      "key": "P8|init_s|s7",
+      "p": 8,
+      "storage_style": "init_s",
+      "core_family": "init_s",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_s/P8/s7/T16/"
+    },
+    {
+      "key": "P8|init_s|s13",
+      "p": 8,
+      "storage_style": "init_s",
+      "core_family": "init_s",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_s/P8/s13/T16/"
+    },
+    {
+      "key": "P8|init_s|s29",
+      "p": 8,
+      "storage_style": "init_s",
+      "core_family": "init_s",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_s/P8/s29/T16/"
+    },
+    {
+      "key": "P8|logic_inferred|s7",
+      "p": 8,
+      "storage_style": "logic_inferred",
+      "core_family": "logic",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/logic/P8/s7/T16/"
+    },
+    {
+      "key": "P8|logic_inferred|s13",
+      "p": 8,
+      "storage_style": "logic_inferred",
+      "core_family": "logic",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/logic/P8/s13/T16/"
+    },
+    {
+      "key": "P8|logic_inferred|s29",
+      "p": 8,
+      "storage_style": "logic_inferred",
+      "core_family": "logic",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/logic/P8/s29/T16/"
+    },
+    {
+      "key": "P64|bram|s7",
+      "p": 64,
+      "storage_style": "bram",
+      "core_family": "bram",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/bram/P64/s7/T16/"
+    },
+    {
+      "key": "P64|bram|s13",
+      "p": 64,
+      "storage_style": "bram",
+      "core_family": "bram",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/bram/P64/s13/T16/"
+    },
+    {
+      "key": "P64|bram|s29",
+      "p": 64,
+      "storage_style": "bram",
+      "core_family": "bram",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/bram/P64/s29/T16/"
+    },
+    {
+      "key": "P64|dist|s7",
+      "p": 64,
+      "storage_style": "dist",
+      "core_family": "lutram",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/lutram/P64/s7/T16/"
+    },
+    {
+      "key": "P64|dist|s13",
+      "p": 64,
+      "storage_style": "dist",
+      "core_family": "lutram",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/lutram/P64/s13/T16/"
+    },
+    {
+      "key": "P64|dist|s29",
+      "p": 64,
+      "storage_style": "dist",
+      "core_family": "lutram",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/lutram/P64/s29/T16/"
+    },
+    {
+      "key": "P64|init_p|s7",
+      "p": 64,
+      "storage_style": "init_p",
+      "core_family": "init_p",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_p/P64/s7/T16/"
+    },
+    {
+      "key": "P64|init_p|s13",
+      "p": 64,
+      "storage_style": "init_p",
+      "core_family": "init_p",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_p/P64/s13/T16/"
+    },
+    {
+      "key": "P64|init_p|s29",
+      "p": 64,
+      "storage_style": "init_p",
+      "core_family": "init_p",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_p/P64/s29/T16/"
+    },
+    {
+      "key": "P64|init_s|s7",
+      "p": 64,
+      "storage_style": "init_s",
+      "core_family": "init_s",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_s/P64/s7/T16/"
+    },
+    {
+      "key": "P64|init_s|s13",
+      "p": 64,
+      "storage_style": "init_s",
+      "core_family": "init_s",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_s/P64/s13/T16/"
+    },
+    {
+      "key": "P64|init_s|s29",
+      "p": 64,
+      "storage_style": "init_s",
+      "core_family": "init_s",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/init_s/P64/s29/T16/"
+    },
+    {
+      "key": "P64|logic_inferred|s7",
+      "p": 64,
+      "storage_style": "logic_inferred",
+      "core_family": "logic",
+      "implementation_seed": 7,
+      "expected_core_receipt_dir": "results/matched_v2/core/logic/P64/s7/T16/"
+    },
+    {
+      "key": "P64|logic_inferred|s13",
+      "p": 64,
+      "storage_style": "logic_inferred",
+      "core_family": "logic",
+      "implementation_seed": 13,
+      "expected_core_receipt_dir": "results/matched_v2/core/logic/P64/s13/T16/"
+    },
+    {
+      "key": "P64|logic_inferred|s29",
+      "p": 64,
+      "storage_style": "logic_inferred",
+      "core_family": "logic",
+      "implementation_seed": 29,
+      "expected_core_receipt_dir": "results/matched_v2/core/logic/P64/s29/T16/"
+    }
+  ],
+  "required_source_receipt_count": 30,
+  "draft_skeleton_sha256": "9f8c90aa443af0fab6c2c1517d76d43437d622018ad795b3ad32b7bacb6b30b5",
+  "predictions_sha256": null
+}
