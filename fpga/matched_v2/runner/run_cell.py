@@ -116,6 +116,11 @@ def run_cell(
             }
         )
     env.update(base_env)
+    coord_python = repo_root / ".venv" / "bin" / "python"
+    if coord_python.is_file():
+        env["PYTHON"] = str(coord_python.resolve())
+    elif "PYTHON" not in env:
+        env["PYTHON"] = sys.executable
     env["PYTHONPATH"] = str(repo_root.resolve())
     # Forward toolchain PATH from coordinator (openXC7 is not in the worktree).
     for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM"):
