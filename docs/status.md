@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01** — WP02 **reopened**: ADR-127 single-slot response (ported from `codex/wp02-single-slot`); prior skid acceptance **`5cd2a1a`** superseded pending re-qualification + **nextpnr_timed** T16 P8. [Stall](fpga-flow.md#wp02-stall-replay-2027-01-01) · [Area](fpga-flow.md#wp02-area-2027-01-01).
+**Last updated: 2027-01-01** — WP02 **EXT2** OOC `TAG_W=16` on `emit_ooc.py` (**ADR-128**, L-178); **20/20** synth re-run with fixed generator; acceptance SHA + RTL/generator digests in `results/matched_v2/qualification/wp02_acceptance_record.json`. ADR-127 single-slot RTL; skid **`5cd2a1a`** superseded. **nextpnr_timed** P8: STA fails on `req_ready`↔`rsp_ready` comb loop (dynamic-ready). Full **40/40** matrix re-run in flight. [Stall](fpga-flow.md#wp02-stall-replay-2027-01-01) · [Area](fpga-flow.md#wp02-area-2027-01-01).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**
@@ -23,7 +23,7 @@
 | ID | Symptom | Status |
 |---|---|---|
 | **O-01** | T16 **LOGIC** `verify_ooc_datapath.py`: **datapath_pruned** vs routed on same nominal closure | **Closed (diagnosed)** — pre-L-95 inline case ROM inferred **RAMB36**; committed `t16_clean_v1` uses readmemh + `rom_style=logic` (**0** synth RAMB on all **5** LOGIC receipts). Repro: `fpga/p_storage/run_t16_logic_repro.sh`. See `results/logic_synth_diagnosis.json`, ADR-103 |
-| **WP02** | Skid area regression (+LUT/+INV); `a270789` receipt tag-width closure suspect (L-174) | **ADR-127** single-slot RTL + checklist re-run in flight on PR **#147**; **nextpnr_timed** P8 route open. |
+| **WP02** | Skid area regression (+LUT/+INV); OOC wrapper tag width | **ADR-128** OOC `TAG_W=16` ported; **20/20** synth at fixed generator; acceptance record + SHA-256; matrix **40/40** re-qual in flight; **nextpnr_timed** P8 STA blocked on dynamic-ready comb loop. |
 
 ## PILOT7 P=8 BRAM vs LUTRAM paired replication (ADR-104)
 

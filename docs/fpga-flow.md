@@ -230,7 +230,7 @@ Local RTL on `8095c4c`, ADR-126. **Simulated** with Verilator 5.032 and Icarus 1
 | addr | `test_addr_domain.py` **3/3** after L-172 legal packed words (no `11` trits in last-word OK case). | unverified | unverified |
 | check | Derived source check, 20/20 T16 and PR16 generated fileset pairs match after normalizing INIT literals and cell directory paths. Distinct hex payloads confirmed. | 0.15 | 34448 |
 
-`test_full_matrix.py` gates continuous stress (seeds 41/7/99) for all five families plus `stall_qualification` and latency **6**. OOC synth uses split `synth_xilinx` for all families (archived LOGIC recipe); **dynamic-ready** tops (`rsp_ready = req_ready & ~fatal_error`) for stall-path checks. **nextpnr_timed** P8 matrix: see [WP02 area](#wp02-area-2027-01-01).
+`test_full_matrix.py` gates continuous stress (seeds 41/7/99) for all five families plus `stall_qualification` and latency **6**. OOC synth uses split `synth_xilinx` for all families (archived LOGIC recipe); **dynamic-ready** tops (`rsp_ready = req_ready & ~fatal_error`) for stall-path checks; **EXT2** `emit_ooc.py` emits `localparam TAG_W = 16` and `.TAG_W(TAG_W)` on all **20** cells (**measured_eda** re-synth wall **415** s, peak RSS **308 812** KiB, Yosys **0.72**). **nextpnr_timed** T16 P8 seed **7** (five families): place/route reach STA then exit **125** — combinational loop `req_ready`↔`rsp_ready` on dynamic-ready OOC integration (`results/matched_v2/nextpnr/wp02_t16_P8_seed7.json`). See [WP02 area](#wp02-area-2027-01-01).
 
 ## WP02 area (2027-01-01)
 

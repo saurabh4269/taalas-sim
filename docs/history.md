@@ -924,3 +924,7 @@ Skid acceptance **`5cd2a1a`** / CI **`7cbab38`** reopened after area regression 
 ## 2027-01-01 — WP02 shadow LUT attribution and single-slot experiment
 
 Replayed the hierarchical shadow flow locally on three revisions and isolated the wide response data and reset logic. The old receipts match the earlier tag width. Tested single-slot replacement with ROM replay, fixed low-phase BEAT sampling and reran continuous stress sweep. [Run ledger](fpga-flow.md#wp02-area-2027-01-01) and ADR-127.
+
+## 2027-01-01 — WP02 EXT2 OOC `TAG_W=16` (PR **#158** → PR **#147**)
+
+Ported `emit_ooc.py` fix from **`6d3a52b`** / **`2695791ee42873f8f78767280a7fa6a16dd966e9`**: `localparam TAG_W = 16`, full-width tag fields, `req_tag[TAG_W-2:0]` shift, `.TAG_W(TAG_W)` on the unit; added `test_emit_ooc_tagw.py` to `make test` (**simulated**). Regenerated **20/20** OOC synth cells (**measured_eda**, Yosys **0.72**, wall **415** s, peak RSS **308 812** KiB). Acceptance record pins SHA-256 of `matched_weight_unit.sv` and `emit_ooc.py` at `results/matched_v2/qualification/wp02_acceptance_record.json` (**ADR-128**, L-178). **nextpnr_timed** T16 P8 seed **7** (dynamic-ready tops): **5/5** exit **125** — combinational loop `req_ready`↔`rsp_ready` (STA blocked; route phase reached before timing failure).

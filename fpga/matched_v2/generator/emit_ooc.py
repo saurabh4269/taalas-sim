@@ -62,12 +62,13 @@ module {mod} (
   localparam int N_TRITS = {n_trits};
   localparam int DEPTH_WORDS = {depth_words};
   localparam int ADDR_W = {addr_w};
+  localparam int TAG_W = 16;
   localparam int STYLE_IX = {style_ix};
 
   (* keep *) logic req_valid;
   (* keep *) wire  req_ready;
   (* keep *) logic [ADDR_W-1:0] req_addr;
-  (* keep *) logic [15:0] req_tag;
+  (* keep *) logic [TAG_W-1:0] req_tag;
   (* keep *) logic signed [7:0] req_act_op;
   (* keep *) logic signed [8*P-1:0] req_act_ip;
   (* keep *) logic req_first;
@@ -78,7 +79,7 @@ module {mod} (
   logic signed [32*P-1:0] rsp_partial_op;
   logic signed [31:0] rsp_partial_ip;
   logic [2*P-1:0] rsp_trits;
-  logic [15:0] rsp_tag;
+  logic [TAG_W-1:0] rsp_tag;
   logic rsp_first;
   logic rsp_last;
   logic rsp_error;
@@ -103,7 +104,7 @@ module {mod} (
         req_addr <= {{req_addr[ADDR_W-2:0], stim}};
         req_act_op <= {{req_act_op[6:0], stim}};
         req_act_ip <= {{req_act_ip[8*P-2:0], stim}};
-        req_tag <= {{req_tag[6:0], stim}};
+        req_tag <= {{req_tag[TAG_W-2:0], stim}};
       end
       req_first <= (req_addr == '0);
       req_last  <= (req_addr == DEPTH_WORDS - 1);
@@ -116,6 +117,7 @@ module {mod} (
     .DEPTH_WORDS(DEPTH_WORDS),
     .ADDR_W(ADDR_W),
     .ACT_W(8),
+    .TAG_W(TAG_W),
     .FAMILY(STYLE_IX)
   ) u_unit (
     .clk(clk),
