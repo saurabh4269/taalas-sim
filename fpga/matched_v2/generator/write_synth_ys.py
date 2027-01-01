@@ -61,6 +61,11 @@ synth_xilinx -top {top} -family xc7 -run finalize:"""
         synth_body = f"""synth_xilinx {dist_nosrl}-top {top} -family xc7 -run begin:map_luts
 {abc}
 synth_xilinx -top {top} -family xc7 -run finalize:"""
+    elif family == "logic":
+        abc = _abc_lut6_body()
+        synth_body = f"""synth_xilinx -top {top} -family xc7 -run begin:map_luts
+{abc}
+synth_xilinx -top {top} -family xc7 -run finalize:"""
     else:
         synth_body = f"synth_xilinx -flatten -abc9 -family xc7 -top {top}"
     out_ys = args.out.resolve()

@@ -91,9 +91,8 @@ module matched_weight_unit_p #(
     mac_meta_t dly_mac;
     mac_meta_t mac_line_in;
 
-    // The second response slot absorbs one completion before the pipeline stops.
-    logic skid_valid;
-    wire advance = rst_n && !fatal_error && !skid_valid;
+    // Every pipeline stage, including the MAC, holds while the output is blocked.
+    wire advance = rst_n && !fatal_error && (!rsp_valid || rsp_ready);
     assign req_ready = advance;
 
     wire [ADDR_W-1:0] store_addr = s1.v ? s1.word : '0;
@@ -163,59 +162,41 @@ module matched_weight_unit_p #(
         .partial_lane_op(mac_partial_op)
     );
 
-    typedef struct packed {
-        logic [TAG_W-1:0]              tag;
-        logic                          first;
-        logic                          last;
-        logic [2*P-1:0]                trits;
-        logic                          error;
-        logic [ERR_W-1:0]              error_code;
-        logic signed [OUT_W-1:0]       partial_ip;
-        logic signed [OUT_W*P-1:0]     partial_op;
-    } rsp_beat_t;
-
-    rsp_beat_t rsp_hold, skid_beat, live_beat;
-    logic rsp_hold_valid;
-    wire take_mac = advance && (mac_out_valid || mac_err_rsp);
-
-    always_comb begin
-        live_beat.tag = mac_line_in.tag;
-        live_beat.first = mac_line_in.first;
-        live_beat.last = mac_line_in.last;
-        live_beat.trits = mac_err_rsp ? '0 : mac_line_in.trits;
-        live_beat.error = mac_err_rsp;
-        live_beat.error_code = mac_err_rsp ? ERR_ADDR_ILLEGAL : '0;
-        live_beat.partial_ip = mac_err_rsp ? '0 : mac_partial_ip;
-        live_beat.partial_op = mac_err_rsp ? '0 : mac_partial_op;
+    // The MAC already registers its result. Load the only response slot when
+    // free or retiring. A final visible response can drain after a fatal error.
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            rsp_valid <= 1'b0;
+        else if (!rsp_valid || rsp_ready)
+            rsp_valid <= !fatal_error && (mac_out_valid || mac_err_rsp);
     end
 
-    assign rsp_valid = rsp_hold_valid;
-    assign rsp_tag = rsp_hold.tag;
-    assign rsp_first = rsp_hold.first;
-    assign rsp_last = rsp_hold.last;
-    assign rsp_trits = rsp_hold.trits;
-    assign rsp_error = rsp_hold.error;
-    assign rsp_error_code = rsp_hold.error_code;
-    assign rsp_partial_ip = rsp_hold.partial_ip;
-    assign rsp_partial_op = rsp_hold.partial_op;
-
-    // Output and one spill slot. A full skid can drain even while advance
-    // is low. The held MAC result is consumed only on the next advance.
     always_ff @(posedge clk) begin
         if (!rst_n) begin
-            rsp_hold_valid <= 1'b0;
-            rsp_hold <= '0;
-            skid_valid <= 1'b0;
-        end else if (!rsp_hold_valid || rsp_ready) begin
-            rsp_hold_valid <= skid_valid || take_mac;
-            if (skid_valid)
-                rsp_hold <= skid_beat;
-            else if (take_mac)
-                rsp_hold <= live_beat;
-            skid_valid <= 1'b0;
-        end else if (take_mac) begin
-            skid_beat <= live_beat;
-            skid_valid <= 1'b1;
+            rsp_tag <= '0;
+            rsp_first <= 1'b0;
+            rsp_last <= 1'b0;
+            rsp_error <= 1'b0;
+            rsp_error_code <= '0;
+        end else if (advance && (mac_out_valid || mac_err_rsp)) begin
+            rsp_tag <= mac_line_in.tag;
+            rsp_first <= mac_line_in.first;
+            rsp_last <= mac_line_in.last;
+            rsp_error <= mac_err_rsp;
+            rsp_error_code <= mac_err_rsp ? ERR_ADDR_ILLEGAL : '0;
+        end
+    end
+
+    // Share the synchronous clear across all lanes for an illegal address.
+    always_ff @(posedge clk) begin
+        if (!rst_n || (advance && mac_err_rsp)) begin
+            rsp_trits <= '0;
+            rsp_partial_ip <= '0;
+            rsp_partial_op <= '0;
+        end else if (advance && mac_out_valid) begin
+            rsp_trits <= mac_line_in.trits;
+            rsp_partial_ip <= mac_partial_ip;
+            rsp_partial_op <= mac_partial_op;
         end
     end
 

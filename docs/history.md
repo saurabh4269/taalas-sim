@@ -917,6 +917,10 @@ Continued on critical-path RC **2350e89**: experimented with **2-entry rsp fifo 
 
 Reproduced the L-167 payload failure at `8095c4c`. Applied [ADR-126](decisions.md) locally and verified the cause by disabling replay alone in a temporary copy. The pre-edge stress harness and scoreboards were unchanged. [Simulation results and open qualification failures](fpga-flow.md#wp02-stall-replay-2027-01-01) cover the original RTL, patched RTL and control. Synthesis remains unverified for this patch.
 
-## 2027-01-01 — WP02 acceptance CI green (PR **#147**, `7cbab38`)
+## 2027-01-01 — WP02 skid acceptance superseded (ADR-127)
 
-Branch `cursor/fccm-matched-v2-wp02`: acceptance anchor **`5cd2a1a`** (240/240 continuous stress, 40/40 matrix **simulated**); doc pointer commit **`7cbab38`**. GitHub **9/9** checks **success** on `7cbab38`; merge awaits owner (ADR-026).
+Skid acceptance **`5cd2a1a`** / CI **`7cbab38`** reopened after area regression (L-173–L-174). Ported `codex/wp02-single-slot` single-clock response register onto checklist branch; record **`a270789`** 8-bit-tag wrapper vs **TAG_W=16** RTL mismatch in lessons (L-174). Re-qualify stress/matrix/synth/**nextpnr_timed** before new acceptance SHA.
+
+## 2027-01-01 — WP02 shadow LUT attribution and single-slot experiment
+
+Replayed the hierarchical shadow flow locally on three revisions and isolated the wide response data and reset logic. The old receipts match the earlier tag width. Tested single-slot replacement with ROM replay, fixed low-phase BEAT sampling and reran continuous stress sweep. [Run ledger](fpga-flow.md#wp02-area-2027-01-01) and ADR-127.

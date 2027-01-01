@@ -11,12 +11,20 @@
 
 static Vmatched_cosim_top* top = nullptr;
 
-static void tick(int rsp_ready) {
+static void drive_low(int rsp_ready) {
     top->rsp_ready = rsp_ready;
     top->clk = 0;
     top->eval();
+}
+
+static void rising_edge() {
     top->clk = 1;
     top->eval();
+}
+
+static void tick(int rsp_ready) {
+    drive_low(rsp_ready);
+    rising_edge();
 }
 
 static void trits_string(std::string* out);
@@ -99,6 +107,8 @@ int main(int argc, char** argv) {
         } else if (!strcmp(cmd, "BEAT")) {
             int rr = 1;
             sscanf(line, "BEAT %d", &rr);
+            // Settle the combinational ready path before scoring either transfer.
+            drive_low(rr);
             int accepted = (top->req_valid && top->req_ready) ? 1 : 0;
             int rsp_fire = (top->rsp_valid && rr) ? 1 : 0;
             int tag = 0, err = 0, fatal = 0, first = 0, last = 0;
@@ -112,7 +122,7 @@ int main(int argc, char** argv) {
                 last = (int)top->rsp_last;
                 rsp_fields(&trhex, &op0);
             }
-            tick(rr);
+            rising_edge();
             if (rsp_fire) {
                 printf("RSP 1 %d %d %d %s %u %d %d\n", tag, err, fatal, trhex.c_str(), op0, first,
                        last);
