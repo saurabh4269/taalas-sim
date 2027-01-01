@@ -1129,6 +1129,10 @@ Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipt
 
 Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained. Runner merge keeps **`MATCHED_V2_DEGENERATE_BRAM_BOUNDARY`** plus main **`CONTROL_GEN_DIR`** / **`PROTOTYPE_RTL`** paths.
 
+## 2027-01-02 — BRAM FASM fixed-template **30/30** + dist rows (integration **#205** → **`8d1b8270`**)
+
+**Measured_eda** (cloud VM): reran **`run_verified_multi_image_update`** with **#196** BRAM FASM path (**ADR-151**, **L-217** dual-RAMB36 tile order); added **dist** (**6** cells, `storage_impl_family: lutram`). **30/30** `overall_pass` (0/16384 + negatives + BRAM swapped-site). **`spq_p64_bram_fixed_template_vs_recompile.json`:** fixed-template **2× RAMB36E1** / **0× RAMB18E1** (nextpnr); recompile **0× RAMB36E1** / **3× RAMB18E1**; `noninit_placement_unchanged: true` (prior `false` was missing `noninit_symdiff` on routed-json stub path).
+
 ## 2027-01-01 — Fixed-template MI2 verify + bound_wp02 bootstrap (cloud VM)
 
 **Measured_eda:** Completed **`bound_wp02_0a5d430`** T16 parents (**lutram/init_p/init_s/bram**, P8/P64, seed **7**) via `run_bound_wp02_t16.py` after WP03 runner `cwd` + generator contract fixes (**L-215**). **Verified multi-image fixed-template** (`run_verified_multi_image_update`): **18/24** `overall_pass` — all **lutram**, **init_p**, **init_s** for **MI2_SPQ**, **MI2_SYN_BLK**, **MI2_B3Q** at P8/P64; **bram** fails `independent_decode` on all six MI2×P cells (**L-216**). **SPQ P64 BRAM contrast:** parent patched FASM keeps **2× RAMB36** / **4× RAMB18** halves vs full MI2_SPQ recompile **1× RAMB36** / **3× RAMB18** halves; fixed-template update `overall_pass` false on decode. Artifacts: `results/matched_v2/reuse/committed/verified_multi_image_fixed_template_update.json`, `spq_p64_bram_fixed_template_vs_recompile.json`.

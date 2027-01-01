@@ -25,6 +25,8 @@ from fpga.matched_v2.reuse.wp03_runner import WP02_ACCEPTANCE_SHA  # noqa: E402
 
 COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
 DEFAULT_IMAGES = ("MI2_SPQ", "MI2_SYN_BLK", "MI2_B3Q")
+# dist uses the lutram template parent (synth style dist); listed separately for receipts.
+DEFAULT_FAMILIES = ("dist", "lutram", "init_s", "init_p", "bram")
 
 
 def main() -> int:
@@ -34,7 +36,7 @@ def main() -> int:
         default=",".join(DEFAULT_IMAGES),
         help="comma-separated holdout image ids",
     )
-    ap.add_argument("--families", default=",".join(UPDATE_FAMILIES))
+    ap.add_argument("--families", default=",".join(DEFAULT_FAMILIES))
     ap.add_argument("--ps", default="8,64")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--bootstrap-parent", action="store_true")
@@ -46,14 +48,14 @@ def main() -> int:
     args = ap.parse_args()
 
     images = [_normalize_image(x) for x in args.images.split(",") if x.strip()]
-    families = [_normalize_family(x) for x in args.families.split(",") if x.strip()]
+    family_labels = [x.strip().lower() for x in args.families.split(",") if x.strip()]
     ps = [int(x) for x in args.ps.split(",") if x.strip()]
 
     rows: list[dict[str, Any]] = []
     work_root = ROOT / "results/matched_v2/reuse/verified_update_work"
     for image in images:
         for p in ps:
-            for family in families:
+            for family in family_labels:
                 work = work_root / image / f"P{p}_s{args.seed}" / family
                 rows.append(
                     run_case(
@@ -77,7 +79,7 @@ def main() -> int:
         ),
         "template_parent": f"bound_wp02_0a5d430 @ {WP02_ACCEPTANCE_SHA}",
         "target_images": images,
-        "families": families,
+        "families": family_labels,
         "ps": ps,
         "seed": args.seed,
         "rows": rows,

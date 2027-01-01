@@ -1,6 +1,7 @@
 {
   "claim": "Independent logical oracle + encode/patch/decode on unchanged T16 seed-7 WP02 bound template routes/maps (no reroute).",
   "families": [
+    "dist",
     "lutram",
     "init_s",
     "init_p",
@@ -11,8 +12,73 @@
     8,
     64
   ],
-  "recorded_at_utc": "2027-01-01T20:01:36Z",
+  "recorded_at_utc": "2027-01-01T21:43:29Z",
   "rows": [
+    {
+      "family": "dist",
+      "overall_pass": true,
+      "p": 8,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 0.556
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/dist/logical_oracle/MI2_SPQ",
+          "label": "derived",
+          "n_words": 2048,
+          "note": "MI2_SPQ OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 512,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 0
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/dist/patched_lutram_P8_s7.fasm",
+          "wall_s": 0.041
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 512,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/dist/template_lutram_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+          "pass": true,
+          "wall_s": 0.004
+        }
+      },
+      "storage_impl_family": "lutram",
+      "target_image": "MI2_SPQ",
+      "template_parent_sha": "0a5d4304530d"
+    },
     {
       "family": "lutram",
       "overall_pass": true,
@@ -29,7 +95,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.567
+          "wall_s": 0.593
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
@@ -59,7 +125,7 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/lutram/patched_lutram_P8_s7.fasm",
-          "wall_s": 0.044
+          "wall_s": 0.07
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -94,7 +160,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.23
+          "wall_s": 0.248
         },
         "independent_decode": {
           "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
@@ -125,7 +191,7 @@
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/init_s/patched_init_s_P8_s7.fasm",
           "routed_json_init_writes": 512,
-          "wall_s": 0.067
+          "wall_s": 0.077
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -146,6 +212,7 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
+      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "init_p",
       "overall_pass": true,
       "p": 8,
@@ -161,12 +228,12 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.547
+          "wall_s": 0.273
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
-          "label": "measured_eda",
-          "note": "no target routed.json input to decoder",
+          "label": "derived",
+          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
           "pass": true,
           "trit_mismatch_16384": 0
         },
@@ -174,6 +241,171 @@
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/init_p/logical_oracle/MI2_SPQ",
           "label": "derived",
           "n_words": 2048,
+          "note": "MI2_SPQ OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 1024
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "note": "routed.json coefficient parameter writes (init_p); FASM literal map deferred",
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/init_p/patched_init_p_P8_s7.fasm",
+          "routed_json_init_writes": 1024,
+          "wall_s": 0.104
+        },
+        "template_mapping": {
+          "bel_lhs_mapped": null,
+          "calibration": {
+            "label": "measured_eda",
+            "lut6_2_equal_count_naive_merge": 0,
+            "lut6_2_global_bit_perm": null,
+            "lut6_2_mismatch_count_naive_merge": 0,
+            "missing_lhs": 1024,
+            "n_pairs": 0,
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+            "pin_perm": {
+              "failure_sample": [],
+              "label": "measured_eda",
+              "method": "pin_perm",
+              "missing_lhs": 1024,
+              "n_fail": 0,
+              "n_match": 0,
+              "n_sites": 0,
+              "pass": false
+            }
+          },
+          "label": "measured_eda",
+          "lhs_map_deferred": true,
+          "n_coeff_sites": 1024,
+          "note": "no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/init_p/template_init_p_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+          "pass": true,
+          "wall_s": 0.001
+        }
+      },
+      "target_image": "MI2_SPQ",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "family": "bram",
+      "overall_pass": true,
+      "p": 8,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 5.59
+        },
+        "independent_decode": {
+          "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/bram/logical_oracle/MI2_SPQ",
+          "label": "derived",
+          "n_words": 2048,
+          "note": "MI2_SPQ OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 136,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 0
+        },
+        "negative_control_swapped_site": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 136,
+          "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+          "pass": true,
+          "swapped_coeff_detected": true
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 136,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/bram/patched_bram_P8_s7.fasm",
+          "wall_s": 0.031
+        },
+        "template_fasm_decoder_selfcheck": {
+          "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+          "label": "measured_eda",
+          "note": "must be 0/16384 before trusting patched decode",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 144,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/bram/template_bram_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "MI2_SPQ",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "family": "dist",
+      "overall_pass": true,
+      "p": 64,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 2.753
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/dist/logical_oracle/MI2_SPQ",
+          "label": "derived",
+          "n_words": 256,
           "note": "MI2_SPQ OP layout + checkpoint; no donor routed netlist",
           "pass": true
         },
@@ -190,93 +422,23 @@
           "noninit_symdiff": 0,
           "nonzero_fasm_writes": 512,
           "pass": true,
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/init_p/patched_init_p_P8_s7.fasm",
-          "wall_s": 0.046
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/dist/patched_lutram_P64_s7.fasm",
+          "wall_s": 0.208
         },
         "template_mapping": {
-          "init_p_calib_lut5": "pin_perm",
-          "init_p_calib_lut6": "pin_perm",
           "label": "measured_eda",
-          "lhs_map_method": "bel_to_fasm_lhs(template_parent)",
-          "n_coeff_sites": 1024,
-          "n_lhs_mapped": 1024,
-          "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "n_coeff_sites": 512,
           "pass": true,
-          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/init_p/template_init_p_P8_s7.json"
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/dist/template_lutram_P64_s7.json"
         },
         "template_route": {
           "label": "measured_eda",
-          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
           "pass": true,
           "wall_s": 0.0
         }
       },
-      "target_image": "MI2_SPQ",
-      "template_parent_sha": "0a5d4304530d"
-    },
-    {
-      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
-      "family": "bram",
-      "overall_pass": false,
-      "p": 8,
-      "seed": 7,
-      "steps": {
-        "functional_sim": {
-          "exit_code": 0,
-          "label": "simulated",
-          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
-          "pass": true,
-          "skipped": true
-        },
-        "incremental_update_timing": {
-          "label": "measured_wall-clock",
-          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 3.556
-        },
-        "independent_decode": {
-          "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
-          "label": "derived",
-          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
-          "pass": false,
-          "trit_mismatch_16384": 5448
-        },
-        "logical_oracle": {
-          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/bram/logical_oracle/MI2_SPQ",
-          "label": "derived",
-          "n_words": 2048,
-          "note": "MI2_SPQ OP layout + checkpoint; no donor routed netlist",
-          "pass": true
-        },
-        "negative_control": {
-          "coeff_flip_detected": true,
-          "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
-          "pass": true,
-          "routed_json_init_writes": 144
-        },
-        "physical_patch": {
-          "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "routed.json coefficient parameter writes (bram); FASM literal map deferred",
-          "pass": true,
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/bram/patched_bram_P8_s7.fasm",
-          "routed_json_init_writes": 144,
-          "wall_s": 3.482
-        },
-        "template_mapping": {
-          "label": "measured_eda",
-          "n_coeff_sites": 144,
-          "pass": true,
-          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P8_s7/bram/template_bram_P8_s7.json"
-        },
-        "template_route": {
-          "label": "measured_eda",
-          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
-          "pass": true,
-          "wall_s": 0.0
-        }
-      },
+      "storage_impl_family": "lutram",
       "target_image": "MI2_SPQ",
       "template_parent_sha": "0a5d4304530d"
     },
@@ -296,7 +458,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 2.589
+          "wall_s": 2.64
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
@@ -326,7 +488,7 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/lutram/patched_lutram_P64_s7.fasm",
-          "wall_s": 0.215
+          "wall_s": 0.23
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -361,7 +523,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 1.024
+          "wall_s": 0.993
         },
         "independent_decode": {
           "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
@@ -392,7 +554,7 @@
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/init_s/patched_init_s_P64_s7.fasm",
           "routed_json_init_writes": 512,
-          "wall_s": 0.481
+          "wall_s": 0.443
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -406,13 +568,14 @@
           "label": "measured_eda",
           "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_s/T16_OP_init_s_P64__seed7/bound_wp02_t16_init_s_s7",
           "pass": true,
-          "wall_s": 0.0
+          "wall_s": 0.001
         }
       },
       "target_image": "MI2_SPQ",
       "template_parent_sha": "0a5d4304530d"
     },
     {
+      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "init_p",
       "overall_pass": true,
       "p": 64,
@@ -428,12 +591,12 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 2.545
+          "wall_s": 0.992
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
-          "label": "measured_eda",
-          "note": "no target routed.json input to decoder",
+          "label": "derived",
+          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
           "pass": true,
           "trit_mismatch_16384": 0
         },
@@ -447,27 +610,45 @@
         "negative_control": {
           "coeff_flip_detected": true,
           "label": "measured_eda",
-          "nonzero_fasm_writes": 512,
+          "nonzero_fasm_writes": 0,
           "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
           "pass": true,
-          "routed_json_init_writes": 0
+          "routed_json_init_writes": 1024
         },
         "physical_patch": {
           "label": "measured_eda",
-          "noninit_symdiff": 0,
-          "nonzero_fasm_writes": 512,
+          "nonzero_fasm_writes": 0,
+          "note": "routed.json coefficient parameter writes (init_p); FASM literal map deferred",
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/init_p/patched_init_p_P64_s7.fasm",
-          "wall_s": 0.21
+          "routed_json_init_writes": 1024,
+          "wall_s": 0.48
         },
         "template_mapping": {
-          "init_p_calib_lut5": "pin_perm",
-          "init_p_calib_lut6": "pin_perm",
+          "bel_lhs_mapped": null,
+          "calibration": {
+            "label": "measured_eda",
+            "lut6_2_equal_count_naive_merge": 0,
+            "lut6_2_global_bit_perm": null,
+            "lut6_2_mismatch_count_naive_merge": 0,
+            "missing_lhs": 1024,
+            "n_pairs": 0,
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P64__seed7/bound_wp02_t16_init_p_s7",
+            "pin_perm": {
+              "failure_sample": [],
+              "label": "measured_eda",
+              "method": "pin_perm",
+              "missing_lhs": 1024,
+              "n_fail": 0,
+              "n_match": 0,
+              "n_sites": 0,
+              "pass": false
+            }
+          },
           "label": "measured_eda",
-          "lhs_map_method": "bel_to_fasm_lhs(template_parent)",
+          "lhs_map_deferred": true,
           "n_coeff_sites": 1024,
-          "n_lhs_mapped": 1024,
-          "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "note": "no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
           "pass": true,
           "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/init_p/template_init_p_P64_s7.json"
         },
@@ -482,9 +663,8 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
-      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "bram",
-      "overall_pass": false,
+      "overall_pass": true,
       "p": 64,
       "seed": 7,
       "steps": {
@@ -498,14 +678,14 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 8.036
+          "wall_s": 3.487
         },
         "independent_decode": {
-          "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
-          "label": "derived",
-          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
-          "pass": false,
-          "trit_mismatch_16384": 3283
+          "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+          "pass": true,
+          "trit_mismatch_16384": 0
         },
         "logical_oracle": {
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/bram/logical_oracle/MI2_SPQ",
@@ -517,19 +697,32 @@
         "negative_control": {
           "coeff_flip_detected": true,
           "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
+          "nonzero_fasm_writes": 144,
           "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
           "pass": true,
-          "routed_json_init_writes": 288
+          "routed_json_init_writes": 0
+        },
+        "negative_control_swapped_site": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 144,
+          "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+          "pass": true,
+          "swapped_coeff_detected": true
         },
         "physical_patch": {
           "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "routed.json coefficient parameter writes (bram); FASM literal map deferred",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 144,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/bram/patched_bram_P64_s7.fasm",
-          "routed_json_init_writes": 288,
-          "wall_s": 7.577
+          "wall_s": 0.21
+        },
+        "template_fasm_decoder_selfcheck": {
+          "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+          "label": "measured_eda",
+          "note": "must be 0/16384 before trusting patched decode",
+          "pass": true,
+          "trit_mismatch_16384": 0
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -548,6 +741,71 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
+      "family": "dist",
+      "overall_pass": true,
+      "p": 8,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 0.545
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/dist/logical_oracle/MI2_SYN_BLK",
+          "label": "derived",
+          "n_words": 2048,
+          "note": "MI2_SYN_BLK OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 512,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 0
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/dist/patched_lutram_P8_s7.fasm",
+          "wall_s": 0.042
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 512,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/dist/template_lutram_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "storage_impl_family": "lutram",
+      "target_image": "MI2_SYN_BLK",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
       "family": "lutram",
       "overall_pass": true,
       "p": 8,
@@ -563,7 +821,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.572
+          "wall_s": 0.528
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
@@ -628,7 +886,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.291
+          "wall_s": 0.273
         },
         "independent_decode": {
           "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
@@ -659,7 +917,7 @@
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/init_s/patched_init_s_P8_s7.fasm",
           "routed_json_init_writes": 512,
-          "wall_s": 0.094
+          "wall_s": 0.083
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -680,6 +938,7 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
+      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "init_p",
       "overall_pass": true,
       "p": 8,
@@ -695,12 +954,12 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.594
+          "wall_s": 0.271
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
-          "label": "measured_eda",
-          "note": "no target routed.json input to decoder",
+          "label": "derived",
+          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
           "pass": true,
           "trit_mismatch_16384": 0
         },
@@ -708,6 +967,171 @@
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/init_p/logical_oracle/MI2_SYN_BLK",
           "label": "derived",
           "n_words": 2048,
+          "note": "MI2_SYN_BLK OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 1024
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "note": "routed.json coefficient parameter writes (init_p); FASM literal map deferred",
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/init_p/patched_init_p_P8_s7.fasm",
+          "routed_json_init_writes": 1024,
+          "wall_s": 0.099
+        },
+        "template_mapping": {
+          "bel_lhs_mapped": null,
+          "calibration": {
+            "label": "measured_eda",
+            "lut6_2_equal_count_naive_merge": 0,
+            "lut6_2_global_bit_perm": null,
+            "lut6_2_mismatch_count_naive_merge": 0,
+            "missing_lhs": 1024,
+            "n_pairs": 0,
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+            "pin_perm": {
+              "failure_sample": [],
+              "label": "measured_eda",
+              "method": "pin_perm",
+              "missing_lhs": 1024,
+              "n_fail": 0,
+              "n_match": 0,
+              "n_sites": 0,
+              "pass": false
+            }
+          },
+          "label": "measured_eda",
+          "lhs_map_deferred": true,
+          "n_coeff_sites": 1024,
+          "note": "no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/init_p/template_init_p_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "MI2_SYN_BLK",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "family": "bram",
+      "overall_pass": true,
+      "p": 8,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 5.649
+        },
+        "independent_decode": {
+          "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/bram/logical_oracle/MI2_SYN_BLK",
+          "label": "derived",
+          "n_words": 2048,
+          "note": "MI2_SYN_BLK OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 136,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 0
+        },
+        "negative_control_swapped_site": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 136,
+          "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+          "pass": true,
+          "swapped_coeff_detected": true
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 136,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/bram/patched_bram_P8_s7.fasm",
+          "wall_s": 0.029
+        },
+        "template_fasm_decoder_selfcheck": {
+          "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+          "label": "measured_eda",
+          "note": "must be 0/16384 before trusting patched decode",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 144,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/bram/template_bram_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "MI2_SYN_BLK",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "family": "dist",
+      "overall_pass": true,
+      "p": 64,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 2.423
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/dist/logical_oracle/MI2_SYN_BLK",
+          "label": "derived",
+          "n_words": 256,
           "note": "MI2_SYN_BLK OP layout + checkpoint; no donor routed netlist",
           "pass": true
         },
@@ -724,93 +1148,23 @@
           "noninit_symdiff": 0,
           "nonzero_fasm_writes": 512,
           "pass": true,
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/init_p/patched_init_p_P8_s7.fasm",
-          "wall_s": 0.048
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/dist/patched_lutram_P64_s7.fasm",
+          "wall_s": 0.203
         },
         "template_mapping": {
-          "init_p_calib_lut5": "pin_perm",
-          "init_p_calib_lut6": "pin_perm",
           "label": "measured_eda",
-          "lhs_map_method": "bel_to_fasm_lhs(template_parent)",
-          "n_coeff_sites": 1024,
-          "n_lhs_mapped": 1024,
-          "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "n_coeff_sites": 512,
           "pass": true,
-          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/init_p/template_init_p_P8_s7.json"
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/dist/template_lutram_P64_s7.json"
         },
         "template_route": {
           "label": "measured_eda",
-          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
           "pass": true,
           "wall_s": 0.0
         }
       },
-      "target_image": "MI2_SYN_BLK",
-      "template_parent_sha": "0a5d4304530d"
-    },
-    {
-      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
-      "family": "bram",
-      "overall_pass": false,
-      "p": 8,
-      "seed": 7,
-      "steps": {
-        "functional_sim": {
-          "exit_code": 0,
-          "label": "simulated",
-          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
-          "pass": true,
-          "skipped": true
-        },
-        "incremental_update_timing": {
-          "label": "measured_wall-clock",
-          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 3.615
-        },
-        "independent_decode": {
-          "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
-          "label": "derived",
-          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
-          "pass": false,
-          "trit_mismatch_16384": 8707
-        },
-        "logical_oracle": {
-          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/bram/logical_oracle/MI2_SYN_BLK",
-          "label": "derived",
-          "n_words": 2048,
-          "note": "MI2_SYN_BLK OP layout + checkpoint; no donor routed netlist",
-          "pass": true
-        },
-        "negative_control": {
-          "coeff_flip_detected": true,
-          "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
-          "pass": true,
-          "routed_json_init_writes": 144
-        },
-        "physical_patch": {
-          "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "routed.json coefficient parameter writes (bram); FASM literal map deferred",
-          "pass": true,
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/bram/patched_bram_P8_s7.fasm",
-          "routed_json_init_writes": 144,
-          "wall_s": 3.536
-        },
-        "template_mapping": {
-          "label": "measured_eda",
-          "n_coeff_sites": 144,
-          "pass": true,
-          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P8_s7/bram/template_bram_P8_s7.json"
-        },
-        "template_route": {
-          "label": "measured_eda",
-          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
-          "pass": true,
-          "wall_s": 0.0
-        }
-      },
+      "storage_impl_family": "lutram",
       "target_image": "MI2_SYN_BLK",
       "template_parent_sha": "0a5d4304530d"
     },
@@ -830,7 +1184,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 2.582
+          "wall_s": 2.424
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
@@ -860,7 +1214,7 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/lutram/patched_lutram_P64_s7.fasm",
-          "wall_s": 0.216
+          "wall_s": 0.225
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -895,7 +1249,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 1.025
+          "wall_s": 0.969
         },
         "independent_decode": {
           "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
@@ -926,7 +1280,7 @@
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/init_s/patched_init_s_P64_s7.fasm",
           "routed_json_init_writes": 512,
-          "wall_s": 0.488
+          "wall_s": 0.445
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -947,6 +1301,7 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
+      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "init_p",
       "overall_pass": true,
       "p": 64,
@@ -962,12 +1317,12 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 2.574
+          "wall_s": 0.961
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
-          "label": "measured_eda",
-          "note": "no target routed.json input to decoder",
+          "label": "derived",
+          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
           "pass": true,
           "trit_mismatch_16384": 0
         },
@@ -981,27 +1336,45 @@
         "negative_control": {
           "coeff_flip_detected": true,
           "label": "measured_eda",
-          "nonzero_fasm_writes": 512,
+          "nonzero_fasm_writes": 0,
           "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
           "pass": true,
-          "routed_json_init_writes": 0
+          "routed_json_init_writes": 1024
         },
         "physical_patch": {
           "label": "measured_eda",
-          "noninit_symdiff": 0,
-          "nonzero_fasm_writes": 512,
+          "nonzero_fasm_writes": 0,
+          "note": "routed.json coefficient parameter writes (init_p); FASM literal map deferred",
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/init_p/patched_init_p_P64_s7.fasm",
-          "wall_s": 0.218
+          "routed_json_init_writes": 1024,
+          "wall_s": 0.455
         },
         "template_mapping": {
-          "init_p_calib_lut5": "pin_perm",
-          "init_p_calib_lut6": "pin_perm",
+          "bel_lhs_mapped": null,
+          "calibration": {
+            "label": "measured_eda",
+            "lut6_2_equal_count_naive_merge": 0,
+            "lut6_2_global_bit_perm": null,
+            "lut6_2_mismatch_count_naive_merge": 0,
+            "missing_lhs": 1024,
+            "n_pairs": 0,
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P64__seed7/bound_wp02_t16_init_p_s7",
+            "pin_perm": {
+              "failure_sample": [],
+              "label": "measured_eda",
+              "method": "pin_perm",
+              "missing_lhs": 1024,
+              "n_fail": 0,
+              "n_match": 0,
+              "n_sites": 0,
+              "pass": false
+            }
+          },
           "label": "measured_eda",
-          "lhs_map_method": "bel_to_fasm_lhs(template_parent)",
+          "lhs_map_deferred": true,
           "n_coeff_sites": 1024,
-          "n_lhs_mapped": 1024,
-          "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "note": "no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
           "pass": true,
           "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/init_p/template_init_p_P64_s7.json"
         },
@@ -1016,9 +1389,8 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
-      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "bram",
-      "overall_pass": false,
+      "overall_pass": true,
       "p": 64,
       "seed": 7,
       "steps": {
@@ -1032,14 +1404,14 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 9.123
+          "wall_s": 3.393
         },
         "independent_decode": {
-          "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
-          "label": "derived",
-          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
-          "pass": false,
-          "trit_mismatch_16384": 10272
+          "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+          "pass": true,
+          "trit_mismatch_16384": 0
         },
         "logical_oracle": {
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/bram/logical_oracle/MI2_SYN_BLK",
@@ -1051,19 +1423,32 @@
         "negative_control": {
           "coeff_flip_detected": true,
           "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
+          "nonzero_fasm_writes": 144,
           "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
           "pass": true,
-          "routed_json_init_writes": 288
+          "routed_json_init_writes": 0
+        },
+        "negative_control_swapped_site": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 145,
+          "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+          "pass": true,
+          "swapped_coeff_detected": true
         },
         "physical_patch": {
           "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "routed.json coefficient parameter writes (bram); FASM literal map deferred",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 144,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SYN_BLK/P64_s7/bram/patched_bram_P64_s7.fasm",
-          "routed_json_init_writes": 288,
-          "wall_s": 8.666
+          "wall_s": 0.2
+        },
+        "template_fasm_decoder_selfcheck": {
+          "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+          "label": "measured_eda",
+          "note": "must be 0/16384 before trusting patched decode",
+          "pass": true,
+          "trit_mismatch_16384": 0
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -1082,6 +1467,71 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
+      "family": "dist",
+      "overall_pass": true,
+      "p": 8,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 0.536
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/dist/logical_oracle/MI2_B3Q",
+          "label": "derived",
+          "n_words": 2048,
+          "note": "MI2_B3Q OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 512,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 0
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/dist/patched_lutram_P8_s7.fasm",
+          "wall_s": 0.041
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 512,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/dist/template_lutram_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "storage_impl_family": "lutram",
+      "target_image": "MI2_B3Q",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
       "family": "lutram",
       "overall_pass": true,
       "p": 8,
@@ -1097,7 +1547,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.582
+          "wall_s": 0.535
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
@@ -1127,7 +1577,7 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/lutram/patched_lutram_P8_s7.fasm",
-          "wall_s": 0.045
+          "wall_s": 0.046
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -1162,7 +1612,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.297
+          "wall_s": 0.278
         },
         "independent_decode": {
           "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
@@ -1193,7 +1643,7 @@
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/init_s/patched_init_s_P8_s7.fasm",
           "routed_json_init_writes": 512,
-          "wall_s": 0.094
+          "wall_s": 0.083
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -1214,6 +1664,7 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
+      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "init_p",
       "overall_pass": true,
       "p": 8,
@@ -1229,12 +1680,12 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 0.617
+          "wall_s": 0.277
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
-          "label": "measured_eda",
-          "note": "no target routed.json input to decoder",
+          "label": "derived",
+          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
           "pass": true,
           "trit_mismatch_16384": 0
         },
@@ -1242,6 +1693,171 @@
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/init_p/logical_oracle/MI2_B3Q",
           "label": "derived",
           "n_words": 2048,
+          "note": "MI2_B3Q OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 1024
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 0,
+          "note": "routed.json coefficient parameter writes (init_p); FASM literal map deferred",
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/init_p/patched_init_p_P8_s7.fasm",
+          "routed_json_init_writes": 1024,
+          "wall_s": 0.099
+        },
+        "template_mapping": {
+          "bel_lhs_mapped": null,
+          "calibration": {
+            "label": "measured_eda",
+            "lut6_2_equal_count_naive_merge": 0,
+            "lut6_2_global_bit_perm": null,
+            "lut6_2_mismatch_count_naive_merge": 0,
+            "missing_lhs": 1024,
+            "n_pairs": 0,
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+            "pin_perm": {
+              "failure_sample": [],
+              "label": "measured_eda",
+              "method": "pin_perm",
+              "missing_lhs": 1024,
+              "n_fail": 0,
+              "n_match": 0,
+              "n_sites": 0,
+              "pass": false
+            }
+          },
+          "label": "measured_eda",
+          "lhs_map_deferred": true,
+          "n_coeff_sites": 1024,
+          "note": "no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/init_p/template_init_p_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "MI2_B3Q",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "family": "bram",
+      "overall_pass": true,
+      "p": 8,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 5.768
+        },
+        "independent_decode": {
+          "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/bram/logical_oracle/MI2_B3Q",
+          "label": "derived",
+          "n_words": 2048,
+          "note": "MI2_B3Q OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": true,
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 136,
+          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+          "pass": true,
+          "routed_json_init_writes": 0
+        },
+        "negative_control_swapped_site": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 136,
+          "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+          "pass": true,
+          "swapped_coeff_detected": true
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 136,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/bram/patched_bram_P8_s7.fasm",
+          "wall_s": 0.029
+        },
+        "template_fasm_decoder_selfcheck": {
+          "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+          "label": "measured_eda",
+          "note": "must be 0/16384 before trusting patched decode",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 144,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/bram/template_bram_P8_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "MI2_B3Q",
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "family": "dist",
+      "overall_pass": true,
+      "p": 64,
+      "seed": 7,
+      "steps": {
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
+          "pass": true,
+          "skipped": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+          "wall_s": 2.957
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/dist/logical_oracle/MI2_B3Q",
+          "label": "derived",
+          "n_words": 256,
           "note": "MI2_B3Q OP layout + checkpoint; no donor routed netlist",
           "pass": true
         },
@@ -1258,93 +1874,23 @@
           "noninit_symdiff": 0,
           "nonzero_fasm_writes": 512,
           "pass": true,
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/init_p/patched_init_p_P8_s7.fasm",
-          "wall_s": 0.048
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/dist/patched_lutram_P64_s7.fasm",
+          "wall_s": 0.213
         },
         "template_mapping": {
-          "init_p_calib_lut5": "pin_perm",
-          "init_p_calib_lut6": "pin_perm",
           "label": "measured_eda",
-          "lhs_map_method": "bel_to_fasm_lhs(template_parent)",
-          "n_coeff_sites": 1024,
-          "n_lhs_mapped": 1024,
-          "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "n_coeff_sites": 512,
           "pass": true,
-          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/init_p/template_init_p_P8_s7.json"
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/dist/template_lutram_P64_s7.json"
         },
         "template_route": {
           "label": "measured_eda",
-          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
           "pass": true,
           "wall_s": 0.0
         }
       },
-      "target_image": "MI2_B3Q",
-      "template_parent_sha": "0a5d4304530d"
-    },
-    {
-      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
-      "family": "bram",
-      "overall_pass": false,
-      "p": 8,
-      "seed": 7,
-      "steps": {
-        "functional_sim": {
-          "exit_code": 0,
-          "label": "simulated",
-          "note": "decode-only cohort \u2014 cosim checkpoint map is t16/b2q/pr16; oracle is weight_words.hex",
-          "pass": true,
-          "skipped": true
-        },
-        "incremental_update_timing": {
-          "label": "measured_wall-clock",
-          "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 3.655
-        },
-        "independent_decode": {
-          "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
-          "label": "derived",
-          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
-          "pass": false,
-          "trit_mismatch_16384": 5445
-        },
-        "logical_oracle": {
-          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/bram/logical_oracle/MI2_B3Q",
-          "label": "derived",
-          "n_words": 2048,
-          "note": "MI2_B3Q OP layout + checkpoint; no donor routed netlist",
-          "pass": true
-        },
-        "negative_control": {
-          "coeff_flip_detected": true,
-          "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
-          "pass": true,
-          "routed_json_init_writes": 144
-        },
-        "physical_patch": {
-          "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "routed.json coefficient parameter writes (bram); FASM literal map deferred",
-          "pass": true,
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/bram/patched_bram_P8_s7.fasm",
-          "routed_json_init_writes": 144,
-          "wall_s": 3.569
-        },
-        "template_mapping": {
-          "label": "measured_eda",
-          "n_coeff_sites": 144,
-          "pass": true,
-          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P8_s7/bram/template_bram_P8_s7.json"
-        },
-        "template_route": {
-          "label": "measured_eda",
-          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
-          "pass": true,
-          "wall_s": 0.0
-        }
-      },
+      "storage_impl_family": "lutram",
       "target_image": "MI2_B3Q",
       "template_parent_sha": "0a5d4304530d"
     },
@@ -1364,7 +1910,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 2.612
+          "wall_s": 2.56
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
@@ -1394,7 +1940,7 @@
           "nonzero_fasm_writes": 512,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/lutram/patched_lutram_P64_s7.fasm",
-          "wall_s": 0.218
+          "wall_s": 0.23
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -1429,7 +1975,7 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 1.067
+          "wall_s": 1.065
         },
         "independent_decode": {
           "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
@@ -1460,7 +2006,7 @@
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/init_s/patched_init_s_P64_s7.fasm",
           "routed_json_init_writes": 512,
-          "wall_s": 0.505
+          "wall_s": 0.496
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -1481,6 +2027,7 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
+      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "init_p",
       "overall_pass": true,
       "p": 64,
@@ -1496,12 +2043,12 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 2.626
+          "wall_s": 1.109
         },
         "independent_decode": {
           "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
-          "label": "measured_eda",
-          "note": "no target routed.json input to decoder",
+          "label": "derived",
+          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
           "pass": true,
           "trit_mismatch_16384": 0
         },
@@ -1515,27 +2062,45 @@
         "negative_control": {
           "coeff_flip_detected": true,
           "label": "measured_eda",
-          "nonzero_fasm_writes": 512,
+          "nonzero_fasm_writes": 0,
           "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
           "pass": true,
-          "routed_json_init_writes": 0
+          "routed_json_init_writes": 1024
         },
         "physical_patch": {
           "label": "measured_eda",
-          "noninit_symdiff": 0,
-          "nonzero_fasm_writes": 512,
+          "nonzero_fasm_writes": 0,
+          "note": "routed.json coefficient parameter writes (init_p); FASM literal map deferred",
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/init_p/patched_init_p_P64_s7.fasm",
-          "wall_s": 0.217
+          "routed_json_init_writes": 1024,
+          "wall_s": 0.559
         },
         "template_mapping": {
-          "init_p_calib_lut5": "pin_perm",
-          "init_p_calib_lut6": "pin_perm",
+          "bel_lhs_mapped": null,
+          "calibration": {
+            "label": "measured_eda",
+            "lut6_2_equal_count_naive_merge": 0,
+            "lut6_2_global_bit_perm": null,
+            "lut6_2_mismatch_count_naive_merge": 0,
+            "missing_lhs": 1024,
+            "n_pairs": 0,
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P64__seed7/bound_wp02_t16_init_p_s7",
+            "pin_perm": {
+              "failure_sample": [],
+              "label": "measured_eda",
+              "method": "pin_perm",
+              "missing_lhs": 1024,
+              "n_fail": 0,
+              "n_match": 0,
+              "n_sites": 0,
+              "pass": false
+            }
+          },
           "label": "measured_eda",
-          "lhs_map_method": "bel_to_fasm_lhs(template_parent)",
+          "lhs_map_deferred": true,
           "n_coeff_sites": 1024,
-          "n_lhs_mapped": 1024,
-          "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+          "note": "no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
           "pass": true,
           "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/init_p/template_init_p_P64_s7.json"
         },
@@ -1550,9 +2115,8 @@
       "template_parent_sha": "0a5d4304530d"
     },
     {
-      "claim_scope": "routed_json_oracle_fasm_literals_deferred",
       "family": "bram",
-      "overall_pass": false,
+      "overall_pass": true,
       "p": 64,
       "seed": 7,
       "steps": {
@@ -1566,14 +2130,14 @@
         "incremental_update_timing": {
           "label": "measured_wall-clock",
           "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-          "wall_s": 9.074
+          "wall_s": 3.961
         },
         "independent_decode": {
-          "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
-          "label": "derived",
-          "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
-          "pass": false,
-          "trit_mismatch_16384": 10757
+          "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+          "pass": true,
+          "trit_mismatch_16384": 0
         },
         "logical_oracle": {
           "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/bram/logical_oracle/MI2_B3Q",
@@ -1585,19 +2149,32 @@
         "negative_control": {
           "coeff_flip_detected": true,
           "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
+          "nonzero_fasm_writes": 144,
           "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
           "pass": true,
-          "routed_json_init_writes": 288
+          "routed_json_init_writes": 0
+        },
+        "negative_control_swapped_site": {
+          "label": "measured_eda",
+          "nonzero_fasm_writes": 144,
+          "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+          "pass": true,
+          "swapped_coeff_detected": true
         },
         "physical_patch": {
           "label": "measured_eda",
-          "nonzero_fasm_writes": 0,
-          "note": "routed.json coefficient parameter writes (bram); FASM literal map deferred",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 144,
           "pass": true,
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_B3Q/P64_s7/bram/patched_bram_P64_s7.fasm",
-          "routed_json_init_writes": 288,
-          "wall_s": 8.582
+          "wall_s": 0.212
+        },
+        "template_fasm_decoder_selfcheck": {
+          "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+          "label": "measured_eda",
+          "note": "must be 0/16384 before trusting patched decode",
+          "pass": true,
+          "trit_mismatch_16384": 0
         },
         "template_mapping": {
           "label": "measured_eda",
@@ -1619,9 +2196,9 @@
   "schema": "matched_v2_verified_multi_image_fixed_template_v1",
   "seed": 7,
   "summary": {
-    "cases": 24,
-    "fail": 6,
-    "pass": 18
+    "cases": 30,
+    "fail": 0,
+    "pass": 30
   },
   "target_images": [
     "MI2_SPQ",
