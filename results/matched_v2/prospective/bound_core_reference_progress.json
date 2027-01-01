@@ -3,11 +3,12 @@
   "cohort": "geometry_reuse_corrected_v1",
   "seal_held": true,
   "seal_hold_until": "30/30 bound T16 reference cells",
-  "updated_at_utc": "2027-01-01T03:48:00Z",
-  "bound_count": 12,
+  "updated_at_utc": "2027-01-01T04:06:00Z",
+  "bound_count": 18,
   "target_count": 30,
   "provisional_flats_superseded_for_logic": true,
   "provisional_flats_superseded_for_init_p": true,
+  "provisional_flats_superseded_for_init_s": true,
   "validator": {
     "script_ref": "eval/matched_v2/prospective/source_closure.py:validate_bound_core_receipt",
     "validated_by": "agent_e_orchestration",
@@ -44,9 +45,14 @@
     "bram": {
       "storage_style": "bram",
       "core_family": "bram",
-      "status": "rerunning",
+      "status": "provisional_only",
       "bound": 0,
-      "expected": 6
+      "expected": 6,
+      "provisional_ref": {
+        "pr": 172,
+        "git_sha": "ffcbc9d",
+        "note": "pre-bound flats present; bound rerun pending"
+      }
     },
     "init_p": {
       "storage_style": "init_p",
