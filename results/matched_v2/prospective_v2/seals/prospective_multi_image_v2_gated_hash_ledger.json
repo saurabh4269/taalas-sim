@@ -1,0 +1,15 @@
+{
+  "cohort": "prospective_multi_image_v2",
+  "purpose": "Hash-only continuity ledger after each gated target publish (receipt + nextpnr.log sha256). No P&R metrics \u2014 blinded until 50/50.",
+  "entries": [
+    {
+      "cell_key": "MI2_B0K/P64/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "242c203171d889168ed901ec607757fc467074cc2c3106a364ba7646474b59ed",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "8cb173797f19e3ca574bb0f600770feb4a4485439b6401a1525273a789b8d996",
+      "recorded_at_utc": "2027-01-01T11:43:41Z"
+    }
+  ],
+  "entry_count": 1
+}
