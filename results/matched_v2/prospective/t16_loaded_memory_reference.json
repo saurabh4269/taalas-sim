@@ -1,9 +1,9 @@
 {
   "P8/bram": {
-    "weight_words_hex": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734"
+    "readmemh_hex": "3ef1c1a524d89b91d1a841c18cd4f979288327534bb20057843b22671912cacb"
   },
   "P8/lutram": {
-    "weight_words_hex": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734"
+    "readmemh_hex": "258338af7fee7511b703172e19227d09bbfb65b4210ba53dfc45baaf2f6cc469"
   },
   "P8/init_p": {
     "init_p_literals": "b34609d0348dbf0621931162640184c1d2fa3c53d8854a9b164a3aff0bdf5e60"
@@ -16,10 +16,10 @@
     "logic_bank1_hex": "3ffd3519b55558e8ea21a7a02877067cb0641d3ee6dad880024f2b3035bdd4f1"
   },
   "P64/bram": {
-    "weight_words_hex": "a2080c0020c14dd486b3921121e60bf40e44d29e861df3fda22f434fd45a25f3"
+    "readmemh_hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5"
   },
   "P64/lutram": {
-    "weight_words_hex": "a2080c0020c14dd486b3921121e60bf40e44d29e861df3fda22f434fd45a25f3"
+    "readmemh_hex": "db2df5c03635e711386c692a90f353f073313b327e475254087698520ab5bae5"
   },
   "P64/init_p": {
     "init_p_literals": "e62f1080bb54047f1f16efb39afa88c7851b8cdcccb7ae3e7114c3649477b5fc"

@@ -36,18 +36,36 @@ RTL = ROOT / "fpga" / "matched_v2" / "rtl"
 SHARED_RTL = ROOT / "fpga" / "rtl"
 
 
-def write_hex_words(words: list[int], p: int, path: Path) -> None:
-    width = 2 * p
+def store_word_bits(*, p: int, family: str) -> int:
+    """WP02 on-disk readmemh width (0a5d430 emit_cell.py); must match bound synthesis cwd=gen_dir."""
+    wword = 2 * p
+    if family == "bram":
+        return 9 if wword < 9 else wword
+    if family == "lutram":
+        return 32 if wword < 32 else wword
+    return wword
+
+
+def write_hex_words(
+    words: list[int],
+    p: int,
+    path: Path,
+    *,
+    family: str,
+    store_bits: int | None = None,
+) -> None:
+    width = store_bits if store_bits is not None else store_word_bits(p=p, family=family)
+    payload_mask = (1 << (2 * p)) - 1
     hexw = max(1, (width + 3) // 4)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(f"{w & ((1 << width) - 1):0{hexw}X}" for w in words) + "\n")
+    lines = [f"{w & payload_mask:0{hexw}X}" for w in words]
+    path.write_text("@0\n" + "\n".join(lines) + "\n")
 
 
-def emit_word_hex_svh(out_dir: Path, hex_path: Path, repo_root: Path) -> None:
-    """Repo-relative readmemh path (Yosys cwd = run checkout root)."""
+def emit_word_hex_svh(out_dir: Path) -> None:
+    """WP02: literal weight_words.hex (Yosys cwd = private gen_dir)."""
     svh = out_dir / "word_hex.svh"
-    rel_hex = hex_path.resolve().relative_to(repo_root.resolve()).as_posix()
-    svh.write_text(f'`define MATCHED_V2_WORD_HEX "{rel_hex}"\n')
+    svh.write_text('`define MATCHED_V2_WORD_HEX "weight_words.hex"\n')
 
 
 def patch_logic_hex_paths(text: str, out_dir: Path, p: int, repo_root: Path) -> str:
@@ -89,9 +107,9 @@ def emit_one_cell(
     op_stream = list(layout.op_stream)
     words = list(layout.words)
     hex_path = out_dir / f"weight_words_P{p}.hex"
-    write_hex_words(words, p, hex_path)
+    write_hex_words(words, p, hex_path, family=family)
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
-    emit_word_hex_svh(out_dir, hex_path, repo_root)
+    emit_word_hex_svh(out_dir)
 
     meta = {
         "package": "WP02",

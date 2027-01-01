@@ -1,0 +1,31 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v1",
+  "status": "frozen",
+  "created_at_utc": "2027-01-01T05:15:00Z",
+  "cohort": "geometry_reuse_corrected_v1",
+  "amends_protocol_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "amends_protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
+  "supersedes_field": "analysis_script_sha256",
+  "prior_value": "23a661236b35f40628e31c5df7490268ecc1e7856e80dc09b1aab3e923f7ba00",
+  "analysis_script": "eval/matched_v2/prospective/score_geometry_reuse_corrected.py",
+  "analysis_script_sha256": "e94baca8c9b660c477ecb1d8f0aedc34ac85e4d5572153371df592c90df21bce",
+  "reason": "Codex prospective audit (2027-01-01): the sealed protocol pinned a stub analysis script that never read target receipts or compared packed metrics to frozen predictions. Replaced with bound-receipt validation and H1/H2 scoring against geometry_reuse_corrected_v1_predictions.json.",
+  "loaded_memory_gate": {
+    "script": "eval/matched_v2/prospective/target_loaded_memory_gate.py",
+    "note": "WP02-format on-disk hex bytes (@0 address marker + store_word_bits padding) must match independent audit digests before target receipts are eligible."
+  },
+  "disclosure_required": {
+    "summary": "One holdout target implementation (B2Q P8 BRAM, implementation seed 7) was synthesized and a proof receipt published before this amendment; preregistered analysis code and full audit loaded-memory gates were not in force for that observation.",
+    "pre_amendment_target_cells": [
+      {
+        "image_id": "B2Q",
+        "read_parallelism_p": 8,
+        "storage_style": "bram",
+        "implementation_seed": 7,
+        "published_receipt": "results/matched_v2/prospective/runs/B2Q/P8/s7/B2Q/p_storage_P8_bram_s7_b2q_proof_p8_bram_s7_geometry_reuse_corrected_v1.json",
+        "observation_kind": "proof_cell_eda_receipt_before_scorer_amendment"
+      }
+    ]
+  },
+  "paper_disclosure_text": "The preregistered protocol file was not modified. Amendment geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json records the post-audit analysis script SHA-256 and notes that exactly one B2Q target cell (P8 BRAM, seed 7) was observed before the amendment."
+}

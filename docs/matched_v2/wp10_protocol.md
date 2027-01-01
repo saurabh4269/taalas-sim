@@ -41,6 +41,10 @@ Numerical predictions from the historical architecture **must not** be transferr
 2b. **After 30/30 bound T16 reference receipts pass `validate_core_receipts.py`** — Clear `seal_held`, then `make geometry-reuse-corrected-predictions` writes frozen predictions seal (exact packed metrics from WP02-pinned **bound** receipts only; seed-7 fallback for non-LOGIC documented per row).
 3. **Only then** — Dispatch corrected B2Q implementation jobs into `results/matched_v2/prospective/runs/`.
 
+### Post-audit amendment (2027-01-01, does not edit sealed protocol)
+
+Codex audit required WP02-format loaded-memory bytes (`@0` readmemh marker + family `store_word_bits` padding) and a non-stub scorer. Amendment: [`geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json`](../../results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json) (`f2b375c4…`) supersedes sealed `analysis_script_sha256` with `e94baca8…` and discloses one pre-amendment B2Q proof receipt (P8 BRAM, seed 7). Paper must cite the amendment. Cohort claims require `target_loaded_memory_gate.py` audit digests on every target gen.
+
 ## Holdout image
 
 - Projection: `b2_q` (128×128, N=16 384)
