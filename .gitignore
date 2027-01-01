@@ -21,6 +21,9 @@ fpga/gen/obj/
 results/stage_receipts/
 results/matched_v2/prototype_decision/baseline_cells/
 results/matched_v2/prototype_decision/bound_cells/
+fpga/matched_v2/formal/sim.out
+fpga/matched_v2/formal/weight_words*.hex
+fpga/matched_v2/formal/word_hex.svh
 
 # Machine-local openXC7 nix env
 env/openxc7.sh
