@@ -1,0 +1,977 @@
+{
+  "schema_version": "matched_v2_vivado_delta_p8_v1",
+  "baseline_label": "matched_v2_pre_acceptance_candidate",
+  "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+  "candidate_label": "matched_v2_fix_candidate",
+  "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+  "vs_baseline_tied_high": [
+    {
+      "image": "PR16",
+      "family": "bram",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_p8_1798744994",
+        "slice_lutx": 256,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 208.51,
+        "wns_ns": 5.204,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_fix_p8_tied_1798762244",
+        "slice_lutx": 128,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 256.48,
+        "wns_ns": 6.101,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -128,
+        "ff": 0,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": 47.97
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_p8_1798745444",
+        "slice_lutx": 1040,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 136.28,
+        "wns_ns": 2.662,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_fix_p8_tied_1798762781",
+        "slice_lutx": 917,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 124.18,
+        "wns_ns": 1.947,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -123,
+        "ff": 11,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -12.1
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_p8_1798745563",
+        "slice_lutx": 911,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 143.25,
+        "wns_ns": 3.019,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_fix_p8_tied_1798762889",
+        "slice_lutx": 789,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 136.46,
+        "wns_ns": 2.672,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -122,
+        "ff": 11,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -6.79
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_p8_1798745679",
+        "slice_lutx": 841,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 167.76,
+        "wns_ns": 4.039,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_fix_p8_tied_1798762996",
+        "slice_lutx": 715,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 149.12,
+        "wns_ns": 3.294,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -126,
+        "ff": 11,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -18.64
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_p8_lutram_retry_1798761346",
+        "slice_lutx": 682,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 153.56,
+        "wns_ns": 3.488,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_fix_p8_tied_1798762346",
+        "slice_lutx": 682,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 153.56,
+        "wns_ns": 3.488,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": 0.0
+      }
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae7874",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_p8_1798744164",
+        "slice_lutx": 256,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 208.51,
+        "wns_ns": 5.204,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_fix_p8_tied_1798761299",
+        "slice_lutx": 128,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 256.48,
+        "wns_ns": 6.101,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -128,
+        "ff": 0,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": 47.97
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_p8_1798744653",
+        "slice_lutx": 1040,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 138.14,
+        "wns_ns": 2.761,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_fix_p8_tied_1798761911",
+        "slice_lutx": 917,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 127.94,
+        "wns_ns": 2.184,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -123,
+        "ff": 11,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -10.2
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_p8_1798744766",
+        "slice_lutx": 911,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 143.25,
+        "wns_ns": 3.019,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_fix_p8_tied_1798762022",
+        "slice_lutx": 789,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 136.46,
+        "wns_ns": 2.672,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -122,
+        "ff": 11,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -6.79
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_p8_1798744876",
+        "slice_lutx": 841,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 167.76,
+        "wns_ns": 4.039,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_fix_p8_tied_1798762131",
+        "slice_lutx": 715,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 149.12,
+        "wns_ns": 3.294,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -126,
+        "ff": 11,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -18.64
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_p8_retry_1798750853",
+        "slice_lutx": 809,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 166.53,
+        "wns_ns": 3.995,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_fix_p8_tied_1798761417",
+        "slice_lutx": 681,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 152.39,
+        "wns_ns": 3.438,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -128,
+        "ff": 0,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -14.14
+      }
+    }
+  ],
+  "geometry_t16_pr16_tied": [
+    {
+      "family": "bram",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 128,
+      "pr16_lut": 128,
+      "t16_fmax_mhz": 256.48,
+      "pr16_fmax_mhz": 256.48
+    },
+    {
+      "family": "init_p",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 917,
+      "pr16_lut": 917,
+      "t16_fmax_mhz": 127.94,
+      "pr16_fmax_mhz": 124.18
+    },
+    {
+      "family": "init_s",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 789,
+      "pr16_lut": 789,
+      "t16_fmax_mhz": 136.46,
+      "pr16_fmax_mhz": 136.46
+    },
+    {
+      "family": "logic",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 715,
+      "pr16_lut": 715,
+      "t16_fmax_mhz": 149.12,
+      "pr16_fmax_mhz": 149.12
+    },
+    {
+      "family": "lutram",
+      "t16_pr16_candidate_identical_resources": false,
+      "t16_lut": 681,
+      "pr16_lut": 682,
+      "t16_fmax_mhz": 152.39,
+      "pr16_fmax_mhz": 153.56
+    }
+  ],
+  "vs_baseline_dynamic_ready": [
+    {
+      "image": "PR16",
+      "family": "bram",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_p8_1798744994",
+        "slice_lutx": 256,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 208.51,
+        "wns_ns": 5.204,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_fix_p8_dyn_1798763958",
+        "slice_lutx": 265,
+        "ff": 726,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 254.71,
+        "wns_ns": 6.074,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 9,
+        "ff": 268,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": 46.2
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_p8_1798745444",
+        "slice_lutx": 1040,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 136.28,
+        "wns_ns": 2.662,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_fix_p8_dyn_1798764485",
+        "slice_lutx": 1056,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 128.25,
+        "wns_ns": 2.203,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 16,
+        "ff": 280,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -8.03
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_p8_1798745563",
+        "slice_lutx": 911,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 143.25,
+        "wns_ns": 3.019,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_fix_p8_dyn_1798764594",
+        "slice_lutx": 928,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 146.84,
+        "wns_ns": 3.19,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 17,
+        "ff": 280,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": 3.59
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_p8_1798745679",
+        "slice_lutx": 841,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 167.76,
+        "wns_ns": 4.039,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_fix_p8_dyn_1798764700",
+        "slice_lutx": 855,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 158.58,
+        "wns_ns": 3.694,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 14,
+        "ff": 280,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -9.18
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_p8_lutram_retry_1798761346",
+        "slice_lutx": 682,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 153.56,
+        "wns_ns": 3.488,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_fix_p8_dyn_1798764059",
+        "slice_lutx": 819,
+        "ff": 758,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 157.68,
+        "wns_ns": 3.658,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 137,
+        "ff": 268,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": 4.12
+      }
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_p8_1798744164",
+        "slice_lutx": 256,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 208.51,
+        "wns_ns": 5.204,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_fix_p8_dyn_1798763108",
+        "slice_lutx": 265,
+        "ff": 726,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 254.71,
+        "wns_ns": 6.074,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 9,
+        "ff": 268,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": 46.2
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_p8_1798744653",
+        "slice_lutx": 1040,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 138.14,
+        "wns_ns": 2.761,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_fix_p8_dyn_1798763631",
+        "slice_lutx": 1056,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 128.25,
+        "wns_ns": 2.203,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 16,
+        "ff": 280,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -9.89
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_p8_1798744766",
+        "slice_lutx": 911,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 143.25,
+        "wns_ns": 3.019,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_fix_p8_dyn_1798763740",
+        "slice_lutx": 928,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 146.84,
+        "wns_ns": 3.19,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 17,
+        "ff": 280,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": 3.59
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_p8_1798744876",
+        "slice_lutx": 841,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 167.76,
+        "wns_ns": 4.039,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_fix_p8_dyn_1798763847",
+        "slice_lutx": 855,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 158.58,
+        "wns_ns": 3.694,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 14,
+        "ff": 280,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -9.18
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_p8_retry_1798750853",
+        "slice_lutx": 809,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 166.53,
+        "wns_ns": 3.995,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_fix_p8_dyn_1798763210",
+        "slice_lutx": 819,
+        "ff": 758,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 162.84,
+        "wns_ns": 3.859,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 10,
+        "ff": 268,
+        "ramb36": 0,
+        "ramb18": 0,
+        "fmax_mhz": -3.69
+      }
+    }
+  ],
+  "geometry_t16_pr16_dynamic": [
+    {
+      "family": "bram",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 265,
+      "pr16_lut": 265,
+      "t16_fmax_mhz": 254.71,
+      "pr16_fmax_mhz": 254.71
+    },
+    {
+      "family": "init_p",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 1056,
+      "pr16_lut": 1056,
+      "t16_fmax_mhz": 128.25,
+      "pr16_fmax_mhz": 128.25
+    },
+    {
+      "family": "init_s",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 928,
+      "pr16_lut": 928,
+      "t16_fmax_mhz": 146.84,
+      "pr16_fmax_mhz": 146.84
+    },
+    {
+      "family": "logic",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 855,
+      "pr16_lut": 855,
+      "t16_fmax_mhz": 158.58,
+      "pr16_fmax_mhz": 158.58
+    },
+    {
+      "family": "lutram",
+      "t16_pr16_candidate_identical_resources": true,
+      "t16_lut": 819,
+      "pr16_lut": 819,
+      "t16_fmax_mhz": 162.84,
+      "pr16_fmax_mhz": 157.68
+    }
+  ],
+  "dynamic_vs_tied_ff_delta": [
+    {
+      "image": "PR16",
+      "family": "bram",
+      "ff_delta": 268,
+      "lut_delta": 137
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "ff_delta": 269,
+      "lut_delta": 139
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "ff_delta": 269,
+      "lut_delta": 139
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "ff_delta": 269,
+      "lut_delta": 140
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "ff_delta": 268,
+      "lut_delta": 137
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "ff_delta": 268,
+      "lut_delta": 137
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "ff_delta": 269,
+      "lut_delta": 139
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "ff_delta": 269,
+      "lut_delta": 139
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "ff_delta": 269,
+      "lut_delta": 140
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "ff_delta": 268,
+      "lut_delta": 138
+    }
+  ]
+}

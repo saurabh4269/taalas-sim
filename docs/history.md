@@ -887,7 +887,7 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
 ## 2026-12-31 — WP11 matched_v2 stall-fix Vivado P8 (`1266d14`)
 
-Branch `cursor/matched-v2-fix-vivado-p8-e053`: `matched_weight_unit.sv` from **`1266d14`** (ROM `rom_addr` replay + rsp skid). **20** planned Vivado OOC runs (10× tied_high + 10× dynamic_ready P8) with label `matched_v2_fix_candidate`; delta vs `pre_acceptance_p8_vivado.json` (`a270789`). Acceptance SHA reruns P16/P32/P64 later.
+Branch `cursor/matched-v2-fix-vivado-p8-e053` (PR **#159**): **`1266d14`** stall-fix RTL. **20/20** Vivado P8 OOC (`matched_v2_fix_candidate`): tied_high + dynamic_ready receipts + `fix_candidate_p8_delta_vs_a270789.json` (`measured_eda`/`vivado_timed`). Tied: lower LUT vs `a270789` on datapath families; LUTRAM T16/PR16 differ by 1 LUT; INIT-P fmax may differ slightly T16 vs PR16 while resources match. Dynamic_ready: LUT/FF near pre-acceptance (stall paths preserved). Acceptance SHA → P16/P32/P64 later.
 
 ## 2026-12-31 — WP11 Vivado 2025.2.1 cloud install + pre-acceptance matched_v2 P8
 
