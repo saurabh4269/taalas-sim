@@ -23,7 +23,9 @@ from eval.matched_v2.prospective_v2.constants import (
     SCHEMA_SCORE,
     SCORE_DIR,
 )
+from eval.matched_v2.prospective_v2.hash_ledger import reroute_integrity_records
 from eval.matched_v2.prospective_v2.memory_archive import load_audit, validate_memory_audit
+from eval.matched_v2.prospective_v2.receipt_archive_paths import parse_cell_key
 from eval.matched_v2.prospective_v2.receipt_io import (
     is_canonical_target_receipt,
     packed_triplet,
@@ -147,6 +149,26 @@ def main() -> int:
     if predictions.get("protocol_sha256") != protocol.get("protocol_sha256"):
         raise SystemExit("protocol_sha256 mismatch between seals")
 
+    reroute_records = reroute_integrity_records()
+    reroute_by_pred_key: dict[str, dict[str, Any]] = {}
+    reroute_report: list[dict[str, Any]] = []
+    for rec in reroute_records:
+        ck = rec["cell_key"]
+        image, p, seed, style = parse_cell_key(ck)
+        pk = prediction_key(image_id=image, p=p, style=style, seed=seed)
+        reroute_by_pred_key[pk] = rec
+        reroute_report.append(
+            {
+                "cell_key": ck,
+                "prediction_key": pk,
+                "reroute_reason": rec.get("reroute_reason"),
+                "prior_ledger_receipt_sha256": rec.get("prior_ledger_receipt_sha256"),
+                "prior_ledger_nextpnr_log_sha256": rec.get(
+                    "prior_ledger_nextpnr_log_sha256"
+                ),
+            }
+        )
+
     pred_by_key = {str(r["key"]): r for r in predictions["prediction_rows"]}
     boundary_images = {
         img["image_id"]
@@ -191,6 +213,13 @@ def main() -> int:
             boundary=image_id in boundary_images,
         )
         row["receipt_path"] = rel
+        if key in reroute_by_pred_key:
+            rec = reroute_by_pred_key[key]
+            row["rerouted"] = True
+            row["reroute_reason"] = rec.get("reroute_reason")
+            row["prior_ledger_receipt_sha256"] = rec.get(
+                "prior_ledger_receipt_sha256"
+            )
         rows.append(row)
 
     h1 = [r for r in rows if r["hypothesis"] == "H1_non_logic_packed_reuse" and not r.get("boundary_image")]
@@ -233,6 +262,8 @@ def main() -> int:
         },
         "rows": rows,
         "invalid_targets": invalid,
+        "rerouted_cells": reroute_report,
+        "rerouted_cells_scored": sum(1 for r in rows if r.get("rerouted")),
     }
     args.score_out.parent.mkdir(parents=True, exist_ok=True)
     args.score_out.write_text(json.dumps(score, indent=2) + "\n")

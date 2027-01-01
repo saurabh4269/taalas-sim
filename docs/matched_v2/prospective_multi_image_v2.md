@@ -52,3 +52,7 @@ Driver: `fpga/matched_v2/runner/run_prospective_v2_cell.sh`, batch `scripts/laun
 Post-freeze operational fixes are recorded beside the frozen seals, not by rewriting them:
 
 - `results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_protocol_amendment_2027-01-01T114500Z.json` (+ `.sha256`) — documents **`aba561f1`** bound-runner Yosys/clean-tree fixes; predictions, criteria, cell list, and scorer pin unchanged.
+- `…T120000Z.json` — four-shard routing + clean-tree diagnosis (**ADR-143**).
+- `…T123000Z.json` — `MI2_B0K/P64/s7/bram` ledger correction (**ADR-144**).
+- `…T130000Z.json` — receipt archive branch (**ADR-145**).
+- `…T133000Z.json` — three orphan ledger retractions disclosed; `score.py` integrity fields `rerouted_cells` / `rows[].rerouted` at **50/50** (**ADR-146**).

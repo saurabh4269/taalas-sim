@@ -47,6 +47,24 @@ def test_seals_frozen_and_predict_row_count() -> None:
     ).hexdigest()
 
 
+def test_reroute_integrity_records_three_orphan_retractions() -> None:
+    from eval.matched_v2.prospective_v2.hash_ledger import (
+        REROUTE_REASON_ARCHIVE_LOSS,
+        reroute_integrity_records,
+    )
+
+    rows = reroute_integrity_records()
+    keys = {r["cell_key"] for r in rows}
+    assert keys == {
+        "MI2_B3Q/P64/s7/init_s",
+        "MI2_B3Q/P8/s7/dist",
+        "MI2_B3Q/P8/s7/init_s",
+    }
+    for r in rows:
+        assert r.get("prior_ledger_receipt_sha256")
+        assert r.get("reroute_reason") == REROUTE_REASON_ARCHIVE_LOSS
+
+
 def test_scorer_on_synthetic_fixtures() -> None:
     assert PROTOCOL_PATH.is_file()
     subprocess.check_call(

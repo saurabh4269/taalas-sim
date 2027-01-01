@@ -41,6 +41,7 @@ with ledger_lock(GATED_HASH_LEDGER_PATH):
             "action": "retract_orphan_ledger_row",
             "prior_ledger_receipt_sha256": row.get("receipt_sha256"),
             "prior_ledger_nextpnr_log_sha256": row.get("nextpnr_log_sha256"),
+            "reroute_reason": "receipt lost before archive existed, no metrics inspected",
             "note": "Ledger committed without durable archive copy; allow re-route.",
         }
     )

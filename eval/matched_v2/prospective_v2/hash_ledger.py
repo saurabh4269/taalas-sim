@@ -139,6 +139,44 @@ def apply_ledger_correction(
         write_sha256_sidecar(ledger_path)
 
 
+REROUTE_REASON_ARCHIVE_LOSS = (
+    "receipt lost before archive existed, no metrics inspected"
+)
+
+
+def reroute_integrity_records(
+    ledger_path: Path = GATED_HASH_LEDGER_PATH,
+) -> list[dict[str, Any]]:
+    """Cells retracted for orphan ledger rows + disclosed re-route reason (append-only ledger)."""
+    doc = load_ledger(ledger_path)
+    by_key: dict[str, dict[str, Any]] = {}
+    for correction in doc.get("corrections", []):
+        if correction.get("action") == "reroute_disclosure":
+            for cell in correction.get("cells") or []:
+                ck = cell.get("cell_key")
+                if ck:
+                    by_key[ck] = dict(cell)
+        elif correction.get("action") == "retract_orphan_ledger_row":
+            ck = correction.get("cell_key")
+            if not ck or ck in by_key:
+                continue
+            by_key[ck] = {
+                "cell_key": ck,
+                "prior_ledger_receipt_sha256": correction.get(
+                    "prior_ledger_receipt_sha256"
+                ),
+                "prior_ledger_nextpnr_log_sha256": correction.get(
+                    "prior_ledger_nextpnr_log_sha256"
+                ),
+                "reroute_reason": correction.get("reroute_reason")
+                or correction.get("note"),
+            }
+    for cell in by_key.values():
+        if not cell.get("reroute_reason"):
+            cell["reroute_reason"] = REROUTE_REASON_ARCHIVE_LOSS
+    return [by_key[k] for k in sorted(by_key)]
+
+
 def audit_ledger_vs_disk(ledger_path: Path = GATED_HASH_LEDGER_PATH) -> list[dict[str, str]]:
     """Return mismatch rows (empty if all on-disk files match ledger)."""
     doc = load_ledger(ledger_path)
