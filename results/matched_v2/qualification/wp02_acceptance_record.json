@@ -1,10 +1,51 @@
 {
   "label": "wp02_acceptance",
-  "git_head": "20a458889cea905f1ef91a648977807c9b7a423d",
+  "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "frozen_rtl_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "frozen_rtl_note": "Do not change matched_weight_unit.sv for prospective acceptance; ADR-129.",
   "adr": [
     "ADR-127",
-    "ADR-128"
+    "ADR-128",
+    "ADR-129"
   ],
+  "codex_audit_rtl": {
+    "pr": 176,
+    "rtl_commit_audited": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+    "report": "docs/matched_v2/audits/codex_audit_rtl_20270101.md"
+  },
+  "scoped_limitations": {
+    "assumptions": [
+      "well_formed_stored_coefficients",
+      "standard_matrix_P8_16_32_64_N16384_T16_PR16",
+      "independent_rsp_ready_sink"
+    ],
+    "findings": [
+      {
+        "id": 1,
+        "lesson": "L-179",
+        "title": "stored_code_fatal_no_tagged_rsp",
+        "in_acceptance_scope": false
+      },
+      {
+        "id": 2,
+        "lesson": "L-180",
+        "title": "partial_final_word_when_N_mod_P_ne_0",
+        "in_acceptance_scope": false
+      },
+      {
+        "id": 3,
+        "lesson": "L-181",
+        "title": "illegal_addr_internal_storage_read",
+        "in_acceptance_scope": "interface_only"
+      },
+      {
+        "id": 4,
+        "lesson": "L-182",
+        "title": "combinational_rsp_ready_req_ready_integration_loop",
+        "in_acceptance_scope": "S0_3_5_with_independent_sink"
+      }
+    ]
+  },
   "ext2_ooc_tagw_port": {
     "pr": 158,
     "commits": [
@@ -55,11 +96,5 @@
     "nextpnr_exit": 125,
     "failure": "combinational loop req_ready <-> rsp_ready (dynamic-ready OOC integration)",
     "receipt": "results/matched_v2/nextpnr/wp02_t16_P8_seed7.json"
-  },
-  "acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "logic_wp02_acceptance_carryover": {
-    "carried_from_single_slot_shadow": 0,
-    "rerun_at_acceptance": 29,
-    "note": "emit_ooc 37436edc != single_slot patch 2279071e; gen not byte-identical"
   }
 }
