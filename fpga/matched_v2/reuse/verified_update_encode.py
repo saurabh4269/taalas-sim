@@ -140,9 +140,18 @@ def encode_fasm_values_from_words(
             bits = by_cell[(ent["mod"], ent["cell"])].get(param)
             if bits is None:
                 raise ValueError(f"missing bram param {param} for {ent['cell']}")
-            val = init_bitstring_to_int(bits)
-            sample = parent_fasm_map.get(ent["lhs"], "256'h0")
-            out[ent["lhs"]] = _format_fasm_literal(val, sample)
+            sample = parent_fasm_map.get(ent["lhs"], "256'b0")
+            w = len(bits)
+            if re.search(r"(\d+)'b", sample, re.I):
+                wm = re.match(r"(\d+)'b", sample, re.I)
+                if wm:
+                    w = int(wm.group(1))
+            if "'b" in sample.lower():
+                clean = "".join("0" if ch in "xX" else ch for ch in bits if ch in "01xX")
+                out[ent["lhs"]] = f"{w}'b{clean}"
+            else:
+                val = init_bitstring_to_int(bits)
+                out[ent["lhs"]] = _format_fasm_literal(val, sample)
         return out
 
     raise ValueError(f"verified independent encode not implemented for family {family!r}")

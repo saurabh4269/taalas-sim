@@ -30,7 +30,8 @@ def _parse_fasm_literal(val: str) -> int:
         return 0
     if "b" in s and "'" in s:
         bits = s.split("b", 1)[1].replace("_", "")
-        return int(bits, 2)
+        bits = "".join("0" if ch in "xX" else ch for ch in bits if ch in "01xX")
+        return int(bits, 2) if bits else 0
     if "h" in s and "'" in s:
         return int(s.split("h", 1)[1].replace("_", ""), 16)
     if s.startswith("0x"):
@@ -42,6 +43,20 @@ def _init_param_from_int(v: int, *, width: int = 64) -> str:
     mask = (1 << width) - 1
     hx = f"{v & mask:0{width // 4}x}"
     return f"{width}'h{hx}"
+
+
+def _yosys_init_bits_from_fasm_literal(raw_val: str, *, width: int) -> str:
+    """Yosys `slice_init` bitstrings are prjxray ``N'b…`` literals, not ``format(int, N'b)``."""
+    s = raw_val.strip()
+    m = re.search(r"(\d+)'b([01_]+)", s, re.I)
+    if m:
+        bits = "".join("0" if ch in "xX" else ch for ch in m.group(2).replace("_", "") if ch in "01xX")
+        w = int(m.group(1))
+        if len(bits) < w:
+            bits = bits.zfill(w)
+        return bits[:w]
+    val = _parse_fasm_literal(s)
+    return format(val & ((1 << width) - 1), f"0{width}b")
 
 
 def _iter_coeff_cells(
@@ -232,9 +247,9 @@ def apply_patched_fasm_to_routed_doc(
             width = int(re.match(r"(\d+)'b", raw_val).group(1))  # type: ignore[union-attr]
         key = _lhs_target_param(lhs, cn, params, meta)
         if key.upper().startswith("INIT_") or key.upper().startswith("INITP_"):
-            params[key] = format(val & ((1 << width) - 1), f"0{width}b")
+            params[key] = _yosys_init_bits_from_fasm_literal(raw_val, width=width)
         elif re.search(r"slice/ADDR[0-3]", cn):
-            params["INIT"] = format(val & ((1 << 64) - 1), "064b")
+            params["INIT"] = _yosys_init_bits_from_fasm_literal(raw_val, width=64)
         elif "INITP" in lhs.upper():
             params[key] = _init_param_from_int(val, width=width)
         else:
