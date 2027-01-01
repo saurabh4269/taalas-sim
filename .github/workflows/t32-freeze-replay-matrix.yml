@@ -1,5 +1,10 @@
 name: t32-freeze-replay-matrix
 
+# One matrix run per branch; skip digest summary when a superseded run cancelled shards.
+concurrency:
+  group: t32-freeze-matrix-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, "cursor/**"]
