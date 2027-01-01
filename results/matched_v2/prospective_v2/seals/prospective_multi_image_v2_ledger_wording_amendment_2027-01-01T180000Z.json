@@ -1,0 +1,18 @@
+{
+  "schema": "prospective-multi-image-v2-ledger-wording-amendment-v1",
+  "created_at_utc": "2027-01-01T18:00:00Z",
+  "amends_commit_message": "a5a999e1d85a182a50209c30c796785d378088c7",
+  "prior_wording": "prospective v2: ledger gated MI2_DEG_Z/P8/s7/bram [skip ci]",
+  "corrected_wording": "prospective v2: ledger gated MI2_DEG_Z/P8/s7/bram as synth-only Yosys boundary receipt (nextpnr skipped, not routed utilization) [skip ci]",
+  "cell_keys": [
+    "MI2_DEG_Z/P8/s7/bram",
+    "MI2_DEG_Z/P64/s7/bram"
+  ],
+  "receipt_disclosure": {
+    "terminal_status": "yosys_boundary_qualified",
+    "route_completed": false,
+    "label": "yosys_boundary_degenerate",
+    "utilization_stage": "synth_only_yosys_boundary"
+  },
+  "ledger_note": "Hash ledger entries retain receipt_path and optional nextpnr_log_path for continuity; MI2_DEG_Z bram rows must be read as Yosys-boundary synth-only, never as nextpnr-routed packed metrics."
+}
