@@ -17,6 +17,7 @@ generated/*
 !generated/table_incremental_benefit_lutram.tex
 !generated/table_patched_implementation_sim.tex
 !generated/table_frame_audit_summary.tex
+!generated/table_track_c_evidence_matrix.tex
 main.aux
 main.bbl
 main.blg
