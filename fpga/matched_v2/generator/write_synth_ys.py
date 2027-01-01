@@ -59,14 +59,17 @@ synth_xilinx -top {top} -family xc7 -run finalize:"""
     else:
         synth_body = f"synth_xilinx -flatten -abc9 -family xc7 -top {top}"
     out_ys = args.out.resolve()
-    out_ys.parent.mkdir(parents=True, exist_ok=True)
+    out_dir = out_ys.parent
+    out_dir.mkdir(parents=True, exist_ok=True)
+    synth_v = (out_dir / "synth.v").resolve().as_posix()
+    netlist_json = (out_dir / "netlist.json").resolve().as_posix()
     script = f"""# matched_v2 OOC synthesis — generated from synthesis_manifest.json
 {lib}
 {read_files}
 hierarchy -check -top {top}
 {synth_body}
-write_verilog synth.v
-write_json netlist.json
+write_verilog {synth_v}
+write_json {netlist_json}
 stat
 """
     out_ys.write_text(script)
