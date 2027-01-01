@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from eval.geometry_reuse_v1_lib import NON_LOGIC_STYLES, packed_triplet, prediction_key
-from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
+from eval.matched_v2.prospective.source_closure import validate_bound_resolved_sources
 from eval.matched_v2.prospective.geometry_reuse_protocol import (
     CORRECTED_COHORT,
     CORRECTED_REFERENCE_ATTEMPT_PLACEHOLDER,
@@ -81,7 +81,7 @@ def index_corrected_sources(
         doc = json.loads(path.read_text())
         if not receipt_matches_wp02(doc, wp02):
             continue
-        if validate_bound_core_receipt(doc):
+        if validate_bound_resolved_sources(doc):
             continue
         coords = receipt_coordinates(path, doc)
         if coords is None:

@@ -1,0 +1,10 @@
+{
+  "P8": {
+    "init_s_storage_topology_t16_eq_pr16": true,
+    "logic_topology_t16_eq_pr16": true
+  },
+  "P64": {
+    "init_s_storage_topology_t16_eq_pr16": true,
+    "logic_topology_t16_eq_pr16": true
+  }
+}

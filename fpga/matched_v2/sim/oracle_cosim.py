@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +16,7 @@ if str(ROOT) not in sys.path:
 from eval.matched_v2.oracle.accumulate import SIGNED_A8_PROBE, contribution_op  # noqa: E402
 from eval.matched_v2.oracle.checkpoint import load_pr16_b1_q, load_t16_b0_q  # noqa: E402
 from eval.matched_v2.oracle.codec import trits_from_word  # noqa: E402
-from eval.matched_v2.oracle.scoreboard import DutResponse, Scoreboard  # noqa: E402
+from eval.matched_v2.oracle.scoreboard import DutResponse, Mismatch, Scoreboard  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
 
 
@@ -111,6 +112,248 @@ def run_scoreboard_suite(
     }
 
 
+def _pollstall(proc: subprocess.Popen[str], hold: int, mx: int = 256) -> tuple[list[str], int]:
+    assert proc.stdin and proc.stdout
+    proc.stdin.write(f"POLLSTALL {mx} {hold}\n")
+    proc.stdin.flush()
+    line1 = proc.stdout.readline().strip().split()
+    hold_ok = 1
+    if len(line1) >= 2 and line1[0] == "RSP" and line1[1] == "1":
+        line2 = proc.stdout.readline().strip().split()
+        if line2 and line2[0] == "HOLD":
+            hold_ok = int(line2[1])
+    return line1, hold_ok
+
+
+def _issue_req(
+    proc: subprocess.Popen[str], tx, act: int
+) -> None:
+    _cmd(
+        proc,
+        f"REQ {tx.word_addr} {tx.tag} {act} {int(tx.first)} {int(tx.last)}",
+    )
+
+
+def _setreq(proc: subprocess.Popen[str], tx, act: int) -> None:
+    _cmd(
+        proc,
+        f"SETREQ {tx.word_addr} {tx.tag} {act} {int(tx.first)} {int(tx.last)}",
+    )
+
+
+def _beat(proc: subprocess.Popen[str], rsp_ready: int) -> tuple[int, list[str] | None]:
+    """One clock: observe accept/rsp before the edge; return (accepted, rsp_parts)."""
+    assert proc.stdin and proc.stdout
+    proc.stdin.write(f"BEAT {rsp_ready}\n")
+    proc.stdin.flush()
+    rsp_parts: list[str] | None = None
+    line = proc.stdout.readline().strip().split()
+    if line and line[0] == "RSP" and line[1] == "1":
+        rsp_parts = line
+        line = proc.stdout.readline().strip().split()
+    if not line or line[0] != "BEAT":
+        return 0, rsp_parts
+    return int(line[1]), rsp_parts
+
+
+def _observe_rsp_parts(
+    sb: Scoreboard, parts: list[str], p: int, *, activation: tuple[int, ...] | None = None
+) -> None:
+    trit_word = int(parts[5], 16) & ((1 << (2 * p)) - 1)
+    act = activation or sb.expected_activation or (SIGNED_A8_PROBE[0],)
+    sb.observe_response(
+        DutResponse(
+            tag=int(parts[2]),
+            trit_word=trit_word,
+            activation=act,
+            error=bool(int(parts[3])),
+            fatal=bool(int(parts[4])),
+        )
+    )
+
+
+def _retire_accepted_response(
+    sb: Scoreboard,
+    accepted_fifo: list[tuple],
+    parts: list[str],
+    p: int,
+) -> None:
+    if not accepted_fifo:
+        sb.mismatches.append(
+            Mismatch("ordering", "response without prior accept", int(parts[2]))
+        )
+        return
+    tx, act = accepted_fifo.pop(0)
+    sb.accept_request(tx, act)
+    _observe_rsp_parts(sb, parts, p, activation=act)
+
+
+def run_stall_qualification(
+    *,
+    exe: Path,
+    cell_cwd: Path,
+    image: str,
+    p: int,
+    seed: int = 0xA11CE,
+) -> dict:
+    ckpt = ROOT / "model" / "checkpoint"
+    pw = load_t16_b0_q(ckpt) if image == "t16" else load_pr16_b1_q(ckpt)
+    txs = list(iter_op_transactions(pw, p))
+    sample = txs[: min(256, len(txs))]
+    if len(sample) < 32:
+        sample = txs
+
+    proc = _open_cosim(exe, cell_cwd)
+    meta = json.loads((cell_cwd / "cell_meta.json").read_text())
+    depth = int(meta["depth_words"])
+    lat_parts = _cmd(proc, f"LAT {min(1, depth - 1)}")
+    _cmd(proc, "RESET")
+    pipe_depth = int(lat_parts[1]) if lat_parts[0] == "LAT" and lat_parts[1] != "-1" else 6
+
+    violations: list[str] = []
+    hold_failures = 0
+    act_i = 0
+    rng = random.Random(seed ^ (p << 4) ^ hash(image))
+    # --- L-167 regression: back-to-back req_valid, rsp_ready=1 every beat, no per-rsp poll. ---
+    burst_n = min(pipe_depth + 4, len(sample), 12)
+    sb_burst = Scoreboard(p=p)
+    _cmd(proc, "RESET")
+    sb_burst.after_reset(response_seen=False)
+    sb_burst.expect_stream(sample[:burst_n])
+    _setreq(proc, sample[0], SIGNED_A8_PROBE[0])
+    _cmd(proc, "REQVAL 1")
+    burst_accepted: list[tuple] = []
+    issued = 0
+    guard = 0
+    while issued < burst_n and guard < burst_n * 20:
+        guard += 1
+        accepted, rsp_p = _beat(proc, 1)
+        if accepted:
+            act = SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)]
+            burst_accepted.append((sample[issued], (act,)))
+            issued += 1
+            if issued < burst_n:
+                _setreq(proc, sample[issued], SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)])
+        if rsp_p:
+            _retire_accepted_response(sb_burst, burst_accepted, rsp_p, p)
+    _cmd(proc, "REQVAL 0")
+    guard = 0
+    while sb_burst.pending and guard < burst_n * 80:
+        guard += 1
+        _, rsp_p = _beat(proc, 1)
+        if rsp_p:
+            _retire_accepted_response(sb_burst, burst_accepted, rsp_p, p)
+    sb_burst.drain_complete()
+    burst_mismatch_count = len(sb_burst.mismatches)
+
+    # --- Output hold under stall (SNAP). ---
+    for stage_wait in range(pipe_depth + 1):
+        _cmd(proc, "RESET")
+        _setreq(proc, sample[0], SIGNED_A8_PROBE[0])
+        _cmd(proc, "REQVAL 1")
+        for _ in range(stage_wait):
+            _cmd(proc, "TICK 1")
+        for _ in range(rng.randint(3, 12)):
+            _cmd(proc, "TICK 0")
+        snap_a = _cmd(proc, "SNAP")
+        _cmd(proc, "TICK 0")
+        snap_b = _cmd(proc, "SNAP")
+        if len(snap_a) > 1 and int(snap_a[1]) == 1 and snap_a != snap_b:
+            violations.append(f"output_moved_under_stall@stage{stage_wait}")
+        _cmd(proc, "REQVAL 0")
+        _cmd(proc, "RESET")
+
+    # --- Full stream: req_valid held until accepted; randomized rsp_ready. ---
+    sb = Scoreboard(p=p)
+    _cmd(proc, "RESET")
+    sb.after_reset(response_seen=False)
+    sb.expect_stream(sample)
+    next_i = 0
+    req_on = False
+    stream_accepted: list[tuple] = []
+    ii_ready_beats = 0
+    ii_accepts = 0
+    max_cycles = len(sample) * 40 + 500
+    for cyc in range(max_cycles):
+        if rng.randint(0, 4095) == 0:
+            _cmd(proc, "REQVAL 0")
+            req_on = False
+            _cmd(proc, "RESET")
+            peek = _cmd(proc, "PEEK")
+            if len(peek) > 2 and int(peek[2]) != 0:
+                violations.append("rsp_valid_after_reset")
+            sb.mismatches.clear()
+            stream_accepted.clear()
+            sb.after_reset(response_seen=False)
+            sb.expect_stream(sample[next_i:])
+        if not req_on and next_i < len(sample):
+            act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
+            _setreq(proc, sample[next_i], act)
+            _cmd(proc, "REQVAL 1")
+            req_on = True
+        rr = 1 if rng.randint(0, 3) else 0
+        if rr == 1 and req_on and next_i < len(sample):
+            ii_ready_beats += 1
+        accepted, rsp_p = _beat(proc, rr)
+        if accepted and req_on and next_i < len(sample):
+            act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
+            act_i += 1
+            stream_accepted.append((sample[next_i], (act,)))
+            next_i += 1
+            if next_i < len(sample):
+                _setreq(
+                    proc,
+                    sample[next_i],
+                    SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)],
+                )
+            else:
+                _cmd(proc, "REQVAL 0")
+                req_on = False
+        if rsp_p:
+            _retire_accepted_response(sb, stream_accepted, rsp_p, p)
+            if rr == 1:
+                ii_accepts += 1
+        if next_i >= len(sample) and not sb.pending and not stream_accepted:
+            break
+    else:
+        violations.append("sim_cycle_limit")
+
+    while sb.pending or stream_accepted:
+        _, rsp_p = _beat(proc, 1)
+        if rsp_p:
+            _retire_accepted_response(sb, stream_accepted, rsp_p, p)
+        else:
+            violations.append("drain_stuck")
+            break
+
+    parts, hold_ok = _pollstall(proc, rng.randint(4, 20))
+    if hold_ok != 1:
+        hold_failures += 1
+
+    ii_ratio = ii_accepts / max(1, ii_ready_beats)
+    if ii_ready_beats > pipe_depth + 8 and ii_ratio < 0.7:
+        violations.append(f"ii1_low:{ii_ratio:.2f}")
+
+    proc.stdin.write("QUIT\n")
+    proc.stdin.flush()
+    proc.wait(timeout=180)
+
+    ok = not violations and hold_failures == 0 and not sb.mismatches and sb.drain_complete()
+    return {
+        "ok": ok,
+        "violations": violations,
+        "hold_failures": hold_failures,
+        "scoreboard_mismatches": [{"kind": m.kind, "detail": m.detail} for m in sb.mismatches],
+        "pending": len(sb.pending),
+        "directed_pipeline_depth": pipe_depth,
+        "sample_txns": len(sample),
+        "ii_accepts": ii_accepts,
+        "ii_ready_beats": ii_ready_beats,
+        "burst_mismatch_count": burst_mismatch_count,
+        "seed": seed,
+    }
+
+
 def measure_latencies(
     exe: Path, cell_cwd: Path, depth_words: int, *, addr_w: int | None = None
 ) -> dict[int, int]:
@@ -145,6 +388,7 @@ def main() -> int:
     ap.add_argument("--p", type=int, required=True)
     ap.add_argument("--exhaustive", action="store_true")
     ap.add_argument("--latency-only", action="store_true")
+    ap.add_argument("--stall-suite", action="store_true")
     args = ap.parse_args()
     meta = json.loads((args.cell_dir / "cell_meta.json").read_text())
     if args.latency_only:
@@ -159,6 +403,15 @@ def main() -> int:
             )
         )
         return 0
+    if args.stall_suite:
+        rep = run_stall_qualification(
+            exe=args.exe,
+            cell_cwd=args.cell_dir,
+            image=args.image,
+            p=args.p,
+        )
+        print(json.dumps(rep, indent=2))
+        return 0 if rep["ok"] else 1
     rep = run_scoreboard_suite(
         exe=args.exe,
         cell_cwd=args.cell_dir,

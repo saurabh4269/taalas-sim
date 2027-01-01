@@ -1,8 +1,0 @@
-{
-  "candidate_label": "fix_candidate (WP02 1266d14)",
-  "source_git_sha": "1266d14bad106f6367b400dde8422bce7d3ae787",
-  "parent_sha": "8095c4c",
-  "branch": "codex/wp02-init-rom-replay",
-  "rtl_delta": "fpga/matched_v2/rtl/matched_weight_unit.sv only",
-  "baseline_compare": "results/matched_v2/device_replication/runs/wp02_preaccept (a270789)"
-}

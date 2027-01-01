@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from eval.matched_v2.qualification.continuous_req_stress import run_one as run_continuous_stress  # noqa: E402
 from fpga.matched_v2.generator.emit_cell import emit_one_cell  # noqa: E402
 from fpga.matched_v2.sim.cosim_build import build as build_cosim  # noqa: E402
 
@@ -25,6 +26,7 @@ MATRIX_ROOT = ROOT / "runs" / "matched_v2" / "matrix"
 FAMILIES = ("lutram", "bram", "init_p", "init_s", "logic")
 P_VALUES = (8, 16, 32, 64)
 IMAGES = ("t16", "pr16")
+STRESS_SEEDS = (41, 7, 99)
 
 ORACLE_OK = (ROOT / "eval" / "matched_v2" / "oracle" / "scoreboard.py").is_file()
 
@@ -55,10 +57,22 @@ class TestFullMatrix(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.results_path.write_text(json.dumps(cls.rows, indent=2) + "\n")
 
+    def _row_fresh(self, row: dict) -> bool:
+        lats = row.get("latency_cycles") or {}
+        lat_vals = {int(v) for v in lats.values()} if isinstance(lats, dict) else set()
+        return (
+            row.get("stall_qualification") == "pass"
+            and row.get("rtl_rsp_handshake") == "v2"
+            and row.get("continuous_req_stress") == "pass"
+            and lat_vals == {6}
+        )
+
     def _run_one(self, image: str, p: int, family: str) -> None:
         for row in self.__class__.rows:
             if row.get("image") == image and row.get("p") == p and row.get("family") == family:
-                return
+                if self._row_fresh(row):
+                    return
+                break
         cell = _cell(image, p, family)
         ex = subprocess.run(
             [
@@ -99,6 +113,27 @@ class TestFullMatrix(unittest.TestCase):
         )
         self.assertEqual(sc.returncode, 0, msg=sc.stdout + sc.stderr)
 
+        stall = subprocess.run(
+            [
+                sys.executable,
+                str(ORACLE_COSIM),
+                "--exe",
+                str(exe),
+                "--cell-dir",
+                str(cell),
+                "--image",
+                image,
+                "--p",
+                str(p),
+                "--stall-suite",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        self.assertEqual(stall.returncode, 0, msg=stall.stdout + stall.stderr)
+
         lat = subprocess.run(
             [
                 sys.executable,
@@ -125,6 +160,35 @@ class TestFullMatrix(unittest.TestCase):
             msg=f"unequal latency across probe words: {lats}",
         )
 
+        for seed in STRESS_SEEDS:
+            st = run_continuous_stress(image=image, p=p, family=family, seed=seed)
+            self.assertTrue(
+                st.passed,
+                msg=(
+                    f"continuous_req_stress seed={seed} "
+                    f"errors={st.errors} lost={st.lost_rsp_pulse}"
+                ),
+            )
+
+        self.assertEqual(
+            latency_set,
+            {6},
+            msg=f"expected latency 6 cycles, got {lats}",
+        )
+
+        for i, row in enumerate(self.__class__.rows):
+            if row.get("image") == image and row.get("p") == p and row.get("family") == family:
+                self.__class__.rows[i] = {
+                    **row,
+                    "exhaustive_words": "pass",
+                    "scoreboard_exhaustive": "pass",
+                    "stall_qualification": "pass",
+                    "rtl_rsp_handshake": "v2",
+                    "continuous_req_stress": "pass",
+                    "latency_cycles": lats,
+                    "label": "simulated",
+                }
+                return
         self.__class__.rows.append(
             {
                 "image": image,
@@ -132,6 +196,9 @@ class TestFullMatrix(unittest.TestCase):
                 "family": family,
                 "exhaustive_words": "pass",
                 "scoreboard_exhaustive": "pass",
+                "stall_qualification": "pass",
+                "rtl_rsp_handshake": "v2",
+                "continuous_req_stress": "pass",
                 "latency_cycles": lats,
                 "label": "simulated",
             }

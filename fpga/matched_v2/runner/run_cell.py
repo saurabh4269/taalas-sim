@@ -36,13 +36,6 @@ RUN_LEGACY = Path(__file__).resolve().parent / "run_legacy_cell.sh"
 RUN_MATCHED = Path(__file__).resolve().parent / "run_matched_cell.sh"
 
 
-def matched_runner_script() -> Path:
-    override = os.environ.get("MATCHED_CELL_SCRIPT", "").strip()
-    if override:
-        return Path(override)
-    return RUN_MATCHED
-
-
 def run_cell(
     *,
     repo_root: Path,
@@ -93,7 +86,7 @@ def run_cell(
             )
         return evidence
 
-    script = matched_runner_script() if cell.closure == CLOSURE_MATCHED_V2 else RUN_LEGACY
+    script = RUN_MATCHED if cell.closure == CLOSURE_MATCHED_V2 else RUN_LEGACY
     env = os.environ.copy()
     base_env = {
         "WORKTREE_ROOT": str(worktree),
@@ -125,12 +118,9 @@ def run_cell(
     env.update(base_env)
     env["PYTHONPATH"] = str(repo_root.resolve())
     # Forward toolchain PATH from coordinator (openXC7 is not in the worktree).
-    for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM", "PYTHON", "DEVICE_XDC_TEMPLATE"):
+    for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM"):
         if var in os.environ:
             env[var] = os.environ[var]
-    venv_py = repo_root / ".venv" / "bin" / "python3"
-    if venv_py.is_file():
-        env["PYTHON"] = str(venv_py)
     openxc7 = repo_root / "env" / "openxc7.sh"
     if openxc7.is_file():
         env["OPENXC7_ENV"] = str(openxc7)
@@ -161,7 +151,7 @@ def run_cell(
     receipt_lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip().endswith(".json")]
     if receipt_lines and proc.returncode == 0:
         candidate = Path(receipt_lines[-1])
-        if candidate.is_file():
+        if candidate.is_file() and (candidate.parent / "..").resolve():
             receipt_path = candidate
 
     meta_path = attempt_dir / "cell_meta.json"

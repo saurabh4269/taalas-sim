@@ -89,13 +89,6 @@ def build_draft_document(
             "paths_within_run_checkout": True,
             "tag_resize_forbidden": True,
             "family_primitive_check_required": True,
-            "terminal_status_qualified": True,
-            "route_completed_true": True,
-            "wire_overuse_zero": True,
-            "routed_slice_lutx_positive": True,
-            "routed_fmax_mhz_present": True,
-            "yosys_nextpnr_exit_zero": True,
-            "wp02_acceptance_sha": WP02_ACCEPTANCE_COMMIT,
         },
         "outcomes_scope": (
             "Packed routed resource transfer (LUTX/FFX/BRAM) on WP02-pinned "

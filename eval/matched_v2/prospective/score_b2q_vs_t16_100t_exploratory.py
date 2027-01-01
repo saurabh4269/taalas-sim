@@ -16,7 +16,6 @@ from eval.matched_v2.prospective.geometry_reuse_protocol import (
     STORAGE_STYLES,
     WIDTHS_P_CORRECTED,
 )
-from eval.matched_v2.prospective.score_geometry_reuse_corrected import compare_row
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -33,6 +32,54 @@ STYLE_MAP = {
     "logic": "logic_inferred",
 }
 LOGIC_STYLE = "logic_inferred"
+
+
+def compare_row(
+    *,
+    key: str,
+    predicted: dict[str, Any],
+    observed: dict[str, Any],
+    storage_style: str,
+) -> dict[str, Any]:
+    """Same H1/H2 rules as sealed `score_geometry_reuse_corrected.py` (#144 8911dea5)."""
+    pred_triplet = predicted.get("predicted") or {}
+    obs_tuple = packed_triplet(observed)
+    if obs_tuple is None:
+        raise ValueError(f"cannot read packed triplet from observed receipt {key}")
+    obs_triplet = {
+        "slice_lutx": obs_tuple[0],
+        "slice_ffx": obs_tuple[1],
+        "ramb36_equiv": obs_tuple[2],
+    }
+    out: dict[str, Any] = {
+        "key": key,
+        "storage_style": storage_style,
+        "predicted": pred_triplet,
+        "observed": obs_triplet,
+        "delta": {
+            k: obs_triplet[k] - (pred_triplet.get(k) or 0)
+            for k in ("slice_lutx", "slice_ffx", "ramb36_equiv")
+        },
+    }
+    if storage_style == LOGIC_STYLE:
+        out["hypothesis"] = "H2_logic_content_sensitive"
+        out["criterion"] = "reject_exact_match"
+        out["h1_exact_reuse"] = False
+        out["eligible"] = any(
+            pred_triplet.get(k) != obs_triplet[k]
+            for k in ("slice_lutx", "slice_ffx", "ramb36_equiv")
+        )
+        out["verdict"] = "h2_any_difference" if out["eligible"] else "h2_failed_exact_match"
+    else:
+        out["hypothesis"] = "H1_non_logic_packed_reuse"
+        out["criterion"] = "exact_triplet_match"
+        out["h1_exact_reuse"] = all(
+            pred_triplet.get(k) == obs_triplet[k]
+            for k in ("slice_lutx", "slice_ffx", "ramb36_equiv")
+        )
+        out["eligible"] = True
+        out["verdict"] = "h1_match" if out["h1_exact_reuse"] else "h1_mismatch"
+    return out
 
 
 def load_receipt(path: Path) -> dict[str, Any]:

@@ -62,10 +62,20 @@ def write_hex_words(
     path.write_text("@0\n" + "\n".join(lines) + "\n")
 
 
-def emit_word_hex_svh(out_dir: Path) -> None:
-    """WP02: literal weight_words.hex (Yosys cwd = private gen_dir)."""
+def emit_word_hex_svh(
+    out_dir: Path,
+    hex_path: Path | None = None,
+    repo_root: Path | None = None,
+    *,
+    yosys_cwd_gen: bool = False,
+) -> None:
+    """Emit readmemh path for Yosys cwd = gen dir (literal) or checkout root (repo-relative)."""
     svh = out_dir / "word_hex.svh"
-    svh.write_text('`define MATCHED_V2_WORD_HEX "weight_words.hex"\n')
+    if yosys_cwd_gen or hex_path is None or repo_root is None:
+        svh.write_text('`define MATCHED_V2_WORD_HEX "weight_words.hex"\n')
+    else:
+        rel_hex = hex_path.resolve().relative_to(repo_root.resolve()).as_posix()
+        svh.write_text(f'`define MATCHED_V2_WORD_HEX "{rel_hex}"\n')
 
 
 def patch_logic_hex_paths(text: str, out_dir: Path, p: int, repo_root: Path) -> str:
@@ -109,7 +119,8 @@ def emit_one_cell(
     hex_path = out_dir / f"weight_words_P{p}.hex"
     write_hex_words(words, p, hex_path, family=family)
     (out_dir / "weight_words.hex").write_text(hex_path.read_text())
-    emit_word_hex_svh(out_dir)
+    yosys_cwd_gen = family in ("bram", "lutram")
+    emit_word_hex_svh(out_dir, hex_path, repo_root, yosys_cwd_gen=yosys_cwd_gen)
 
     meta = {
         "package": "WP02",
@@ -147,6 +158,15 @@ def emit_one_cell(
         n_trits=layout.n_trits,
     )
     (out_dir / f"top_{family}_P{p}.sv").write_text(top_sv)
+    dyn_sv = emit_ooc_top_sv(
+        family=family,
+        p=p,
+        depth_words=layout.depth_words,
+        addr_w=layout.addr_w,
+        n_trits=layout.n_trits,
+        dynamic_rsp_ready=True,
+    )
+    (out_dir / f"top_{family}_P{p}_dynready.sv").write_text(dyn_sv)
 
     manifest = build_manifest(
         family=family,
@@ -157,6 +177,7 @@ def emit_one_cell(
         synth_defs=synth_defines(family),
         repo_root=repo_root,
     )
+    manifest["generated"].append(str(out_dir / f"top_{family}_P{p}_dynready.sv"))
     manifest_path = out_dir / "synthesis_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 

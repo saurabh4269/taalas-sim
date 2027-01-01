@@ -62,4 +62,5 @@ def build_manifest(
         "verilator_defines": verilator_defs,
         "synthesis_defines": synth_defs,
         "ooc_top_module": f"matched_v2_{family}_P{p}",
+        "ooc_dynready_top_module": f"matched_v2_{family}_P{p}_dynready",
     }

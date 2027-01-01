@@ -6,10 +6,14 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-01 (PR **#150** / merge **`main`**: 100T B2Q + T16 reference + exploratory score **H1 24/24** **H2 6/6** destined for **`main`**).**
 **Last updated: 2027-01-01 (100T exploratory score vs T16 reference: **H1 24/24** exact packed triplets, **H2 6/6** logic any-difference — `score/b2q_vs_t16_100t_exploratory.json`; T16 reference **30/30** @ `0a5d430` in `t16_reference/`).**
-**Last updated: 2027-01-01 (B2Q device **30/30**: receipts carry `b2q_memory_closure` + `loaded_memory_sha256` (PR #144 emitter/gate **`e77452eb+`**, Codex audit digests, checkpoint sha); `memory_closure_report.json`; no 200T prediction score / no unblind metrics in PR prose).**
+**Last updated: 2027-01-01 (B2Q device **30/30**: receipts carry `b2q_memory_closure` + `loaded_memory_sha256` (PR #144 emitter/gate **`e77452eb+`**, Codex audit digests, checkpoint sha); `memory_closure_report.json`).**
 **Last updated: 2027-01-01 (WP11 bound device matrix **30/30** @ `0a5d430`: Nexys XDC in worktree gen dir, `inputs.git_dirty_paths=[]`, `device=xc7a100t-csg324-1`; **30/30** `validate_bound_core_receipt`; invalid `966dcf4` archive; `wp02_accepted_0a5d430_bound/`).**
+**Last updated: 2027-01-01** — PR **#146**: merged **`origin/main`** **`fd9239f`** (**#170** LOGIC); WP02/**#147**, WP04/**#145**, **#170** runner + generator from **`main`** (**ADR-136**).
+**Last updated: 2027-01-01 (PR **#179**: hex under `.matched_v2_gen/` only — Yosys `cwd=gen_dir` for WP02 `bram`/`lutram`; T16 P8 `init_s` fmax compare **`routed_fmax_mhz` only** — **142.78** MHz post-route vs **~171.91** was pre-route/stale; **L-186**).**
 **Last updated: 2026-12-31 (WP03 PR **#146**: matched_v2 runner wired to WP02 manifests; T16 P8 pre-acceptance **5/5** families `measured_eda`/`nextpnr_timed`; 300-cell seed-expansion estimates at **43 s/cell**; no matrix sweep launched).**
+**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`** (**ADR-129**); **40/40** sim matrix; Codex audit limitations **L-179**–**L-182** in `wp02.md`. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**

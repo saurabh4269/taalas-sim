@@ -22,6 +22,8 @@ module matched_cosim_top #(
     output logic signed [32*P-1:0] rsp_partial_op,
     output logic [2*P-1:0] rsp_trits,
     output logic [15:0] rsp_tag,
+    output logic rsp_first,
+    output logic rsp_last,
     output logic rsp_error,
     output logic fatal_error
 );
@@ -37,7 +39,7 @@ module matched_cosim_top #(
         .rsp_valid(rsp_valid), .rsp_ready(rsp_ready),
         .rsp_partial_ip(), .rsp_partial_op(rsp_partial_op),
         .rsp_trits(rsp_trits), .rsp_tag(rsp_tag),
-        .rsp_first(), .rsp_last(),
+        .rsp_first(rsp_first), .rsp_last(rsp_last),
         .rsp_error(rsp_error), .rsp_error_code(),
         .diagnostic_error(), .fatal_error(fatal_error)
     );

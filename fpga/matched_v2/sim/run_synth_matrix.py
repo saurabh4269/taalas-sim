@@ -17,6 +17,10 @@ if str(ROOT) not in sys.path:
 
 from fpga.matched_v2.generator.emit_cell import emit_one_cell  # noqa: E402
 from fpga.parse_xilinx_stat import load_cells  # noqa: E402
+from fpga.matched_v2.sim.analyze_synth_netlist import (  # noqa: E402
+    analyze_cell_dir,
+    compare_init_s_topology,
+)
 
 GEN = ROOT / "fpga" / "matched_v2" / "generator"
 OUT_ROOT = ROOT / "results" / "matched_v2" / "synth"
@@ -39,19 +43,18 @@ def _yosys_bin() -> str:
     return w
 
 
-def _write_ys(manifest: Path, ys: Path) -> None:
-    subprocess.run(
-        [
-            sys.executable,
-            str(GEN / "write_synth_ys.py"),
-            "--manifest",
-            str(manifest),
-            "--out",
-            str(ys),
-        ],
-        cwd=ROOT,
-        check=True,
-    )
+def _write_ys(manifest: Path, ys: Path, *, top_module: str | None = None) -> None:
+    cmd = [
+        sys.executable,
+        str(GEN / "write_synth_ys.py"),
+        "--manifest",
+        str(manifest),
+        "--out",
+        str(ys),
+    ]
+    if top_module:
+        cmd.extend(["--top-module", top_module])
+    subprocess.run(cmd, cwd=ROOT, check=True)
 
 
 def _summarize(cell_dir: Path) -> dict[str, int]:
@@ -80,6 +83,22 @@ def _roll(cells: dict[str, int]) -> dict[str, int]:
     }
 
 
+def _synth_dynready(*, cell: Path, family: str, p: int, yosys: str) -> dict[str, int]:
+    manifest = cell / "synthesis_manifest.json"
+    man = json.loads(manifest.read_text())
+    dyn_top = man.get("ooc_dynready_top_module", f"matched_v2_{family}_P{p}_dynready")
+    ys = cell / "synth_dynready.ys"
+    _write_ys(manifest, ys, top_module=dyn_top)
+    log = cell / "yosys_dynready.log"
+    subprocess.run(
+        [yosys, "-l", str(log), "-q", "-s", "synth_dynready.ys"],
+        cwd=cell,
+        check=True,
+        env={**os.environ, "PYTHONPATH": str(ROOT)},
+    )
+    return _roll(_summarize(cell))
+
+
 def run_one(*, image: str, p: int, family: str, yosys: str) -> dict:
     cell = OUT_ROOT / "cells" / f"{image}_P{p}_{family}"
     emit_one_cell(image=image, p=p, family=family, out_dir=cell, source_commit="synth_matrix")
@@ -94,6 +113,11 @@ def run_one(*, image: str, p: int, family: str, yosys: str) -> dict:
         env={**os.environ, "PYTHONPATH": str(ROOT)},
     )
     cells = _summarize(cell)
+    meta = json.loads((cell / "cell_meta.json").read_text())
+    lut_breakdown = analyze_cell_dir(
+        cell, family=family, p=p, n_trits=int(meta["n_trits"])
+    )
+    dyn_rollup = _synth_dynready(cell=cell, family=family, p=p, yosys=yosys)
     return {
         "image": image,
         "p": p,
@@ -101,6 +125,8 @@ def run_one(*, image: str, p: int, family: str, yosys: str) -> dict:
         "cell_dir": str(cell.relative_to(ROOT)),
         "cells": cells,
         "rollup": _roll(cells),
+        "dynamic_ready_rollup": dyn_rollup,
+        "lut_breakdown": lut_breakdown,
         "label": "measured_eda",
     }
 
@@ -111,7 +137,28 @@ def main() -> int:
     rows: list[dict] = []
     if RESULTS.is_file():
         rows = json.loads(RESULTS.read_text())
-    done = {(r["image"], r["p"], r["family"]) for r in rows}
+    done = {
+        (r["image"], r["p"], r["family"])
+        for r in rows
+        if "lut_breakdown" in r
+        and "rollup" in r
+        and "dynamic_ready_rollup" in r
+        and "error" not in r
+    }
+    # Backfill lut_breakdown on existing synth rows without re-synthesizing.
+    for r in rows:
+        if "lut_breakdown" in r or "error" in r or "cell_dir" not in r:
+            continue
+        cell = ROOT / r["cell_dir"]
+        if not (cell / "cell_meta.json").is_file():
+            continue
+        meta = json.loads((cell / "cell_meta.json").read_text())
+        try:
+            r["lut_breakdown"] = analyze_cell_dir(
+                cell, family=r["family"], p=int(r["p"]), n_trits=int(meta["n_trits"])
+            )
+        except FileNotFoundError:
+            continue
     for image in IMAGES:
         for p in P_VALUES:
             for family in FAMILIES:
@@ -144,6 +191,11 @@ def main() -> int:
                         f"t16={a['rollup'].get(metric)} pr16={b['rollup'].get(metric)}",
                         file=sys.stderr,
                     )
+    topo = {}
+    for p in P_VALUES:
+        topo.update(compare_init_s_topology(rows, p=p))
+    summary_path = OUT_ROOT / "synth_topology_summary.json"
+    summary_path.write_text(json.dumps(topo, indent=2) + "\n")
     return 0
 
 
