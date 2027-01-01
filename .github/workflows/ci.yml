@@ -157,7 +157,7 @@ jobs:
           bash tools/verify_anon_export_repro.sh "$RUNNER_TEMP/taalas-anon-export"
       - name: Rebuild anonymised Track C PDF from export tree
         env:
-          TRACK_C_ENFORCE_BODY_PAGES: "0"
-          TRACK_C_SKIP_TOTAL_PAGE_CAP: "1"
+          TRACK_C_ENFORCE_BODY_PAGES: "1"
+          TRACK_C_ENFORCE_TOTAL_PAGE_CAP: "0"
         run: |
           bash tools/verify_anon_paper_rebuild.sh "$RUNNER_TEMP/taalas-anon-export"

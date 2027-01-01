@@ -24,9 +24,10 @@ storage-model:
 paper-figs: storage-model
 	python3 paper/figs/paper_pipeline.py
 
-# Fail if paper/*.tex numbers lack evidence labels (eval/lint_paper_numbers.py).
+# Fail if paper/*.tex numbers lack evidence labels; enforce FCCM 8-page body when anon PDF exists.
 lint-paper:
 	python3 eval/lint_paper_numbers.py
+	python3 eval/lint_track_c_anon_pages.py
 
 lint-track-c-manifest: track-c-pipeline
 	python3 eval/lint_track_c_manifest.py

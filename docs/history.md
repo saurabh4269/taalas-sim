@@ -896,3 +896,11 @@ Branch **`cursor/codex-evidence-audit-track-c-7dba`** from `main` **e0d3450**: v
 ## 2027-01-01 — PR **#178** anon-export CI (LaTeX `DF_max`)
 
 `table_tournament_populations.tex` reserve note used raw `DF_max` underscores; `eval/track_c/tournament.py` `_tex_plain()` escapes reservation narrative for text mode (fixes `anon-export` PDF rebuild).
+
+## 2027-01-01 — PR **#178** track-c-anon lint
+
+Func-equiv table caption gains \textbf{Descriptive} evidence keyword; tournament populations summary dropped from PDF body (prose + generated TeX still in claim register).
+
+## 2027-01-01 — FCCM page gate (ADR-125, PR **#178**)
+
+Verified CFP: long **≤8 pages excluding references** (fccm.org/call-for-papers-2027); no appendix category. `lint_track_c_anon_pages.py` + enforced body cap in `lint-paper`; restored populations table in body for honest overflow measurement.

@@ -3,6 +3,7 @@ generated/*
 !generated/prospective_v1_score.md
 !generated/track_c_claim_register_20270101.json
 !generated/track_c_claim_register_20270101.md
+!generated/fccm_page_budget_report.md
 main.aux
 main.bbl
 main.blg
