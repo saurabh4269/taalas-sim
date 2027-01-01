@@ -939,6 +939,10 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda / simulated:** `run_init_p_boundary.py` on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. `init_p_prjxray_calib.py`: **tilegrid.json** BEL→prjxray LHS **1024/1024** (fixes slice-XY false match). Merged Yosys `LUT6_2` INIT vs `routed.fasm` **6/486** equal; global 64-bit permutation **not** found. Naïve Yosys literals written to FASM with BEL map: **486** INIT writes, non-INIT symdiff **0**; **simulated** decode **1375** trit mismatches + **27** illegal slots (vs ADR-130 **0** writes / **1410** mismatches on literal-map path). Receipt `init_p_boundary_P8_s7.json`; write-up `init_p_update_boundary.md`. ADR-131, L-183.
 
+## 2027-01-01 — Bound WP02 init_p P64 parent route + verified FASM replay
+
+**Measured_eda:** `run_bound_wp02_t16.py --p 64 --seed 7 --families init_p` at WP02 **`0a5d430`**, openXC7 `xc7a200tsbg484.bin`, `terminal_status=qualified`. `run_init_p_boundary.py` / `run_verified_independent_update.py`: pin-perm **512/512**, B2Q **0/16384** trit decode, distinct swapped-LHS negative. Receipts `init_p_boundary_P64_s7.json`, `bound_wp02_t16_P64_s7_summary.json`.
+
 ## 2027-01-01 — INIT-P verified independent FASM (pin permutation + packed-word fix)
 
 **Measured_eda:** Task F closure on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. Per-LUT `X_ORIG_PORT_*` pin permutation (`init_p_lut_pin_perm.py`) → **512/512** template identity vs parent `routed.fasm`; `coeffs_from_packed_words` before `init_p_leaf_init` (L-184); FASM patch **512** writes, non-INIT symdiff **0**; independent decode **0/16384** trits; flip-bit and swapped-site negatives pass. `run_init_p_boundary.py` + `run_verified_independent_update.py` receipts updated. ADR-132; `init_p_update_boundary.md` success table. **P64** init_p parent route not in cloud checkout.

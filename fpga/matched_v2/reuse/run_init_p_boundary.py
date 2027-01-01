@@ -275,9 +275,24 @@ def run_experiment(
     swapped_mm = 0
     swap_writes = 0
     lhs_list = sorted({e["lhs"] for e in tpl["entries"] if e.get("lhs")})
+    swap_pair: list[str] = []
+    swap_pair_distinct = False
     if len(lhs_list) >= 2:
         enc_ok = dict(encoded_cal)
-        a, b = lhs_list[0], lhs_list[1]
+        a = b = lhs_list[0]
+        for i, lhs_a in enumerate(lhs_list):
+            va = encoded_cal.get(lhs_a, "")
+            for lhs_b in lhs_list[i + 1 :]:
+                vb = encoded_cal.get(lhs_b, "")
+                if va and vb and va != vb:
+                    a, b = lhs_a, lhs_b
+                    swap_pair_distinct = True
+                    break
+            if swap_pair_distinct:
+                break
+        if not swap_pair_distinct and len(lhs_list) >= 2:
+            a, b = lhs_list[0], lhs_list[1]
+        swap_pair = [a, b]
         enc_ok[a], enc_ok[b] = encoded_cal.get(b, ""), encoded_cal.get(a, "")
         p_sw, swap_writes = apply_encoded_literals_to_parent_fasm(parent_lines, enc_ok)
         sw_path = work / "patched_swapped_sites.fasm"
@@ -305,8 +320,9 @@ def run_experiment(
         "swapped_sites": {
             "writes": swap_writes,
             "trit_mismatch_vs_oracle": swapped_mm,
-            "pass": swapped_mm > 0,
-            "lhs_pair": lhs_list[:2] if len(lhs_list) >= 2 else [],
+            "pass": swapped_mm > 0 and swap_pair_distinct,
+            "lhs_pair": swap_pair,
+            "pair_init_distinct": swap_pair_distinct,
         },
     }
     row["verified_independent_fasm"] = (

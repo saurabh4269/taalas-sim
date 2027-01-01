@@ -20,7 +20,7 @@
 
 **Verdict (P8):** **Non-circular verified INIT-P FASM update is demonstrated** on this anchor when encode expands packed OP `weight_words.hex` to the flat trit stream before `init_p_leaf_init`, and calibration applies per-LUT pin permutation (not a single global 64-bit bit permutation).
 
-**P64:** bound WP02 T16 **init_p** parent artifact was **not** present in this checkout; P64 rerun deferred until box/bootstrap route exists.
+**P64 (seed 7, same anchor):** cloud openXC7 route `qualified` on `xc7a200tsbg484.bin` @ `0a5d430` (canonical synth, no donor). Pin-perm **512/512**; B2Q patch decode **0/16384**; swapped-site pair asserted **distinct** INIT literals before exchange. Receipt `init_p_boundary_P64_s7.json`; route summary `bound_wp02_t16_P64_s7_summary.json` (full `routed.*` blobs stay under `results/…` on the runner host, not in git).
 
 ## Mechanism
 

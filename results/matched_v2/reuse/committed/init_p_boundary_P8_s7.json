@@ -50,6 +50,7 @@
         "CLBLL_L_X52Y108.SLICEL_X0.BLUT.INIT[63:0]",
         "CLBLL_L_X52Y109.SLICEL_X0.ALUT.INIT[63:0]"
       ],
+      "pair_init_distinct": true,
       "pass": true,
       "trit_mismatch_vs_oracle": 44,
       "writes": 512
