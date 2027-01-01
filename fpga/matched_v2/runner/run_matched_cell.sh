@@ -95,9 +95,12 @@ fi
 
 "$PYTHON" -c "from pathlib import Path; from fpga.matched_v2.runner.source_closure import assert_clean_tree; assert_clean_tree(Path('$ROOT'))"
 
+SYNTH_YS="$GEN_DIR/synth.ys"
+OOC_XDC="$GEN_DIR/ooc.xdc"
+
 "$PYTHON" -m fpga.matched_v2.generator.write_synth_ys \
   --manifest "$MANIFEST" \
-  --out "$OUT/synth.ys" \
+  --out "$SYNTH_YS" \
   --repo-root "$ROOT"
 
 if ! command -v yosys >/dev/null 2>&1; then
@@ -107,7 +110,7 @@ fi
 
 set +e
 run_timed "$OUT/memory_cap" "$OUT/yosys.time" \
-  yosys -l "$OUT/yosys.log" -s "$OUT/synth.ys"
+  yosys -l "$OUT/yosys.log" -s "$SYNTH_YS"
 YRC=$?
 set -e
 if [ "$YRC" -ne 0 ]; then
@@ -126,7 +129,7 @@ MACRO_TRITS=$("$PYTHON" -c "import json; print(json.load(open('$META'))['n_trits
 "$PYTHON" "$ROOT/fpga/box_queue/clock_manifest.py" \
   --template "$XDC_TEMPLATE" \
   --period-ns "$CLK_NS" \
-  --out "$OUT/ooc.xdc"
+  --out "$OOC_XDC"
 
 if ! command -v nextpnr-xilinx >/dev/null || [ -z "$CHIPDB" ] || [ ! -f "$CHIPDB" ]; then
   echo "nextpnr-xilinx or CHIPDB missing" >&2
@@ -136,7 +139,7 @@ fi
 set +e
 run_timed "$OUT/memory_cap" "$OUT/nextpnr.time" \
   nextpnr-xilinx \
-    --xdc "$OUT/ooc.xdc" \
+    --xdc "$OOC_XDC" \
     --freq "$FREQ_MHZ" \
     --timing-allow-fail \
     --placer static \
@@ -184,8 +187,8 @@ GATES_JSON="$OUT/post_synth_gates.json"
   --checkout-root "$ROOT" \
   --gen-dir "$GEN_DIR" \
   --manifest "$MANIFEST" \
-  --synth-ys "$OUT/synth.ys" \
-  --ooc-xdc "$OUT/ooc.xdc" \
+  --synth-ys "$SYNTH_YS" \
+  --ooc-xdc "$OOC_XDC" \
   --family "$MATCHED_FAMILY" \
   --p "$P" \
   --gates-json "$GATES_JSON" \
