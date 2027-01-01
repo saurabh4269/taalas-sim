@@ -153,6 +153,7 @@ def measure_incremental_reps(
     inputs_path: Path,
     use_routed_json_decode: bool,
     init_p_calib: Path | None,
+    bram_calib: Path | None,
     work: Path,
     reps: int,
 ) -> dict[str, Any]:
@@ -185,6 +186,8 @@ def measure_incremental_reps(
         ]
         if init_p_calib is not None:
             inc_args.extend(["--init-p-calib", str(init_p_calib)])
+        if bram_calib is not None:
+            inc_args.extend(["--bram-calib", str(bram_calib)])
         doc, rc = _run_worker(*inc_args)
         if rc != 0 and not doc.get("decode_pass"):
             raise RuntimeError(f"incremental rep {r} failed: {doc}")
@@ -327,9 +330,8 @@ def run_family_case(
     tpl_path = work / f"template_existing_{family}_P{p}_s{seed}.json"
     tpl, meta = extract_and_save_template(parent_run, family=family, out_path=tpl_path)
     use_routed_json_decode = bool(meta.get("use_routed_json_decode"))
-    if family == "bram":
-        use_routed_json_decode = True
     init_p_calib: Path | None = None
+    bram_calib: Path | None = None
     if family == "init_p" and not use_routed_json_decode:
         from fpga.matched_v2.reuse.init_p_prjxray_calib import calibrate_from_parent
 
@@ -337,6 +339,13 @@ def run_family_case(
         init_p_calib = work / "init_p_calib.pkl"
         with init_p_calib.open("wb") as fh:
             pickle.dump((cal6, cal5), fh)
+    if family == "bram":
+        from fpga.matched_v2.reuse.bram_fasm_decode import calibrate_bram_yosys_perms
+
+        cal = calibrate_bram_yosys_perms(parent_run, tpl["entries"])
+        bram_calib = work / "bram_calib.pkl"
+        with bram_calib.open("wb") as fh:
+            pickle.dump(cal, fh)
 
     incremental = measure_incremental_reps(
         family=family,
@@ -346,6 +355,7 @@ def run_family_case(
         inputs_path=inputs_path,
         use_routed_json_decode=use_routed_json_decode,
         init_p_calib=init_p_calib,
+        bram_calib=bram_calib,
         work=work,
         reps=reps,
     )

@@ -36,6 +36,7 @@ def run_incremental_core(
     use_routed_json_decode: bool,
     init_p_cal6: InitPCalib | None = None,
     init_p_cal5: InitPCalib | None = None,
+    bram_calibration: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Wall-clock phases for one independent update (no negative control / Verilator)."""
     parent_doc = json.loads((parent_run / "routed.json").read_text())
@@ -74,7 +75,17 @@ def run_incremental_core(
     else:
         t0 = time.perf_counter()
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-        if family == "init_p" and init_p_cal6 is not None and init_p_cal5 is not None:
+        if family == "bram" and bram_calibration is not None:
+            from fpga.matched_v2.reuse.bram_fasm_decode import encode_bram_fasm_from_calibration
+
+            encoded = encode_bram_fasm_from_calibration(
+                words=target_words,
+                p=p,
+                calibration=bram_calibration,
+                parent_fasm_map=parent_map,
+                template_entries=tpl["entries"],
+            )
+        elif family == "init_p" and init_p_cal6 is not None and init_p_cal5 is not None:
             from fpga.matched_v2.reuse.run_init_p_boundary import _encode_init_p_calibrated
 
             encoded = _encode_init_p_calibrated(
@@ -128,9 +139,25 @@ def run_incremental_core(
 
     try:
         t0 = time.perf_counter()
-        decoded = read_op_words_from_patched_routed(
-            merged_path, family=family, p=p, depth_words=len(target_words)
-        )
+        if family == "bram" and bram_calibration is not None:
+            from fpga.matched_v2.reuse.bram_fasm_decode import read_op_words_bram_from_fasm
+
+            words_b = read_op_words_bram_from_fasm(
+                patched_fasm,
+                calibration=bram_calibration,
+                parent_doc=parent_doc,
+                template_entries=tpl["entries"],
+                depth_words=len(target_words),
+                p=p,
+            )
+            decoded = {
+                "words": words_b,
+                "method": "patched_fasm_direct (bram FASM calibration inverse)",
+            }
+        else:
+            decoded = read_op_words_from_patched_routed(
+                merged_path, family=family, p=p, depth_words=len(target_words)
+            )
         decode_s = time.perf_counter() - t0
         words = decoded.get("words") or []
         t0 = time.perf_counter()

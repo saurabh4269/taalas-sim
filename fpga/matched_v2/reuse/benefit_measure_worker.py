@@ -126,6 +126,10 @@ def cmd_incremental_rep(args: argparse.Namespace) -> int:
     parent_run = Path(args.parent_run)
     use_routed_json_decode = args.use_routed_json_decode == "1"
     init_p_cal6 = init_p_cal5 = None
+    bram_calibration = None
+    if args.bram_calib:
+        with Path(args.bram_calib).open("rb") as fh:
+            bram_calibration = pickle.load(fh)
     if args.init_p_calib:
         with Path(args.init_p_calib).open("rb") as fh:
             init_p_cal6, init_p_cal5 = pickle.load(fh)
@@ -141,6 +145,7 @@ def cmd_incremental_rep(args: argparse.Namespace) -> int:
         use_routed_json_decode=use_routed_json_decode,
         init_p_cal6=init_p_cal6,
         init_p_cal5=init_p_cal5,
+        bram_calibration=bram_calibration,
     )
     outer_s = time.perf_counter() - t_outer0
     _emit(
@@ -169,11 +174,16 @@ def _verify_routed_trits(
     family: str,
     p: int,
     target_words: list[int],
+    gen_dir: Path | None = None,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
     routed = attempt_dir / "routed.json"
     decoded = read_op_words_from_patched_routed(
-        routed, family=family, p=p, depth_words=len(target_words)
+        routed,
+        family=family,
+        p=p,
+        depth_words=len(target_words),
+        gen_dir=gen_dir,
     )
     decode_s = time.perf_counter() - t0
     words = (decoded.get("words") or [])[: len(target_words)]
@@ -231,9 +241,14 @@ def cmd_full_rebuild_rep(args: argparse.Namespace) -> int:
     adir = attempt_dir_for(out_root, TARGET_IMAGE, args.family, attempt_id, p=args.p, seed=args.seed)
     inputs = json.loads(Path(args.inputs).read_text())
     words = inputs["words"]
+    gen_dir = Path(inputs["oracle_gen_dir"]) if inputs.get("oracle_gen_dir") else None
     t_ver0 = time.perf_counter()
     verify = _verify_routed_trits(
-        attempt_dir=adir, family=args.family, p=args.p, target_words=words
+        attempt_dir=adir,
+        family=args.family,
+        p=args.p,
+        target_words=words,
+        gen_dir=gen_dir,
     )
     verify_block_s = time.perf_counter() - t_ver0
     outer_with_verify = rebuild_wall + verify_block_s
@@ -293,6 +308,7 @@ def main() -> int:
     p_inc.add_argument("--work")
     p_inc.add_argument("--use-routed-json-decode", default="0")
     p_inc.add_argument("--init-p-calib", default="")
+    p_inc.add_argument("--bram-calib", default="")
     p_inc.set_defaults(func=cmd_incremental_rep)
 
     p_full = sub.add_parser("full-rebuild-rep")

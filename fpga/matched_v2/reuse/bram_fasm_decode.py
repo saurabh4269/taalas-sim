@@ -272,13 +272,32 @@ def calibrate_bram_fasm_from_parent_hex(
     }
 
 
+def _parent_weight_words_hex(parent_run: Path) -> list[Path]:
+    parent_run = Path(parent_run).resolve()
+    candidates = [parent_run / "gen"]
+    wt_gen = parent_run / "worktree" / ".matched_v2_gen"
+    if wt_gen.is_dir():
+        for sub in sorted(wt_gen.iterdir()):
+            if sub.is_dir():
+                candidates.append(sub)
+    for base in candidates:
+        gen_hex = sorted(base.glob("weight_words_P*.hex"))
+        if gen_hex:
+            return gen_hex
+    for base in candidates:
+        gen_hex = sorted(base.glob("weight_words.hex"))
+        if gen_hex:
+            return gen_hex
+    return []
+
+
 def calibrate_bram_yosys_perms(
     parent_run: Path,
     template_entries: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Load parent gen hex and calibrate FASM → Yosys INIT strings."""
     parent_run = Path(parent_run).resolve()
-    gen_hex = sorted((parent_run / "gen").glob("weight_words_P*.hex"))
+    gen_hex = _parent_weight_words_hex(parent_run)
     if not gen_hex:
         raise ValueError("parent gen weight_words*.hex missing")
     words = load_words_hex(gen_hex[0])
