@@ -107,6 +107,9 @@ def run_cell(
         )
         if cell.candidate_label:
             base_env["CANDIDATE_LABEL"] = cell.candidate_label
+        synth_profile = os.environ.get("MATCHED_SYNTH_PROFILE")
+        if synth_profile:
+            base_env["MATCHED_SYNTH_PROFILE"] = synth_profile
     else:
         base_env.update(
             {

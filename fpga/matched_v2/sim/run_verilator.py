@@ -31,6 +31,11 @@ def main() -> int:
     ap.add_argument("--cell-dir", type=Path, required=True)
     ap.add_argument("--family", required=True, choices=list(FAMILY_IX))
     ap.add_argument("--p", type=int, required=True)
+    ap.add_argument(
+        "--smoke",
+        action="store_true",
+        help="Run 32 fixed vectors (MATCHED_V2_UNIT_SMOKE) instead of exhaustive DEPTH_WORDS",
+    )
     args = ap.parse_args()
 
     if shutil.which("verilator") is None:
@@ -48,6 +53,8 @@ def main() -> int:
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
     if args.family in ("bram", "lutram"):
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
+    if args.smoke:
+        defs.append("-DMATCHED_V2_UNIT_SMOKE")
     # Simulation uses behavioral lut6_trit_cell / lut6_bit_plane, not Xilinx LUT6_2 cells.
 
     sv_files = [

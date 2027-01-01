@@ -28,6 +28,7 @@ def main() -> int:
     args = ap.parse_args()
     man = json.loads(args.manifest.read_text())
     family = man["family"]
+    synth_profile = str(man.get("synthesis_profile") or "canonical")
     style_map = {
         "lutram": "dist",
         "bram": "bram",
@@ -58,6 +59,19 @@ synth_xilinx -top {top} -family xc7 -run finalize:"""
 synth_xilinx -top {top} -family xc7 -run finalize:"""
     else:
         synth_body = f"synth_xilinx -flatten -abc9 -family xc7 -top {top}"
+    storage_keep = ""
+    if synth_profile == "opaque":
+        storage_modules = {
+            "init_p": ("weight_init_p_read_p", "matched_storage_init_p_p"),
+            "init_s": ("weight_init_s_read_p", "matched_storage_init_s_p"),
+            "lutram": ("matched_storage_lutram_p",),
+            "bram": ("matched_storage_bram_p",),
+        }.get(family, ())
+        lines = []
+        for mod in storage_modules:
+            lines.append(f"setattr -mod -set keep_hierarchy 1 {mod}")
+        storage_keep = "\n".join(lines) + "\n"
+
     out_ys = args.out.resolve()
     out_dir = out_ys.parent
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -67,7 +81,7 @@ synth_xilinx -top {top} -family xc7 -run finalize:"""
 {lib}
 {read_files}
 hierarchy -check -top {top}
-{synth_body}
+{storage_keep}{synth_body}
 write_verilog {synth_v}
 write_json {netlist_json}
 stat

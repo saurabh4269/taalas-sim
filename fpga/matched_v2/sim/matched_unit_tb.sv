@@ -125,8 +125,13 @@ module matched_unit_tb #(
         rst_n = 1;
         repeat (2) @(posedge clk);
 
+`ifdef MATCHED_V2_UNIT_SMOKE
+        for (word = 0; word < 32; word = word + 1) begin
+            actv = $signed(8'(word[7:0])) - 8'sd16;
+`else
         for (word = 0; word < DEPTH_WORDS; word = word + 1) begin
             actv = $signed(8'($urandom_range(254, 0))) - 8'd127;
+`endif
             send_txn(word, actv);
             await_rsp(ref_op(word, actv), ref_trits(word));
         end

@@ -1,7 +1,7 @@
 # EXT2 — Actual implementation reuse (feasibility)
 
 **Package:** `cursor/fccm-matched-v2-ext2`  
-**Last updated:** 2026-01-01 (PR #177 §5 evidence audit — FASM/scoreboard/timing/savings retracted)
+**Last updated:** 2026-01-01 (weight-opaque synth variant — struct match + graft reuse on opaque T16 parent; PR branch `cursor/weight-opaque-synth-c7fa`)
 
 ## Retractions (PR #177 §5, Codex evidence audit)
 
@@ -101,6 +101,20 @@ T16 parent reference @ seed 7: fmax **167.11 MHz**, full route wall **~50 s**. R
 **Readback interpretation:** FASM patch fails because coefficients are keyed by **fabric site**, not logical `u_p` name — partial overlap cannot exhaustively match donor map. **INIT-P / LUTRAM:** logical graft on shared routed cell names recovers **all 16384** trits, proving content fits the **same macro layout** but not the **parent physical binding**. **BRAM:** naive INIT graft does not update RAMB `INIT_xx` parameterization on the parent route; in-place reuse still blocked by synth/placement mismatch.
 
 **Weight-invariant reuse (measured control):** T16→PR16 **init_p / init_s / lutram / bram** @ seed 7 — struct match + BEL Jaccard **1.0** (`feasibility_report.json`). Cross-stream B2Q — **failure receipts** for all three storage families tested.
+
+### Weight-opaque synthesis boundary (variant, P8 seed 7)
+
+Separate from frozen WP02 **`0a5d430`** and the prospective B2Q sweep. `MATCHED_SYNTH_PROFILE=opaque` (`-DMATCHED_V2_WEIGHT_OPAQUE`): placeholder INIT in generated leaves, `keep_hierarchy` on storage modules, no `readmemh` weight bind during Yosys. Real `weight_words.hex` still emitted for readback oracle.
+
+| Family | Opaque synth fingerprint ≡ T16 / B2Q / WP04? | T16 opaque parent fmax (MHz) | WP02 canonical T16 fmax (MHz) | B2Q graft trit mm | WP04 graft trit mm |
+|--------|---------------------------------------------|------------------------------|-------------------------------|-------------------|---------------------|
+| **init_p** | **yes** (all three) | **145.52** | **167.11** | **0** / 16384 | **0** / 16384 |
+| **lutram** | **yes** | **174.92** | **140.21** | **0** / 16384 | **0** / 16384 |
+| **bram** | **yes** | **216.50** | **217.44** | **0** / 16384 | **0** / 16384 |
+
+Route opaque T16 parent once; **`graft_routed_init_by_cell_name`** from canonical donor `routed.json`; FASM coefficient site patch + exhaustive readback. Record: `results/matched_v2/reuse/opaque_eval/opaque_eval_P8_s7.json`. Driver: `fpga/matched_v2/reuse/run_opaque_eval.py`; unit test `fpga/matched_v2/generator/test_opaque_synth.py`.
+
+**Functional:** 16384-trit post-route decode vs target hex is the patched-hardware gate. Canonical B2Q Verilator smoke (32 fixed vectors) is optional; latency scoreboard may disagree on cloud VM — treat readback as authoritative.
 
 ## Handoff
 

@@ -20,6 +20,7 @@ def build_manifest(
     layout: OpLayout,
     verilator_defs: list[str],
     synth_defs: list[str],
+    synth_profile: str = "canonical",
 ) -> dict[str, Any]:
     gen_files: list[Path] = [out_dir / f"top_{family}_P{p}.sv"]
     if family == "init_p":
@@ -40,6 +41,7 @@ def build_manifest(
 
     return {
         "schema": "matched_v2_synthesis_manifest_v1",
+        "synthesis_profile": synth_profile,
         "family": family,
         "p": p,
         "layout": "S0_OP",
