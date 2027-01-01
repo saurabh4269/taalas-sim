@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
 from fpga.matched_v2.reuse.run_feasibility import compare_pair  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import (  # noqa: E402
     DRY_RUN_WP02_SHA,
+    SINGLE_SLOT_WP02_SHA,
     active_wp03_sha,
     attempt_dir_for,
     run_wp03_single,
@@ -189,6 +190,12 @@ def main() -> None:
         and not os.environ.get("WP03_SOURCE_SHA")
     ):
         source_sha = DRY_RUN_WP02_SHA
+    elif (
+        not args.source_sha.strip()
+        and args.candidate_label == "single_slot_candidate"
+        and not os.environ.get("WP03_SOURCE_SHA")
+    ):
+        source_sha = SINGLE_SLOT_WP02_SHA
         families = [f.strip() for f in args.families.split(",") if f.strip()]
         seeds = [7]
         print(json.dumps({"mode": "dry_run", "source_sha": source_sha, "families": families}, indent=2))

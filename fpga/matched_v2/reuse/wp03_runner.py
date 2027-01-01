@@ -18,6 +18,10 @@ DRY_RUN_WP02_SHA = os.environ.get(
     "WP02_DRY_RUN_SHA",
     "1266d14bad106f6367b400dde8422bce7d3ae787",
 )  # codex/wp02-init-rom-replay @ 1266d14 (pre-acceptance)
+SINGLE_SLOT_WP02_SHA = os.environ.get(
+    "WP02_SINGLE_SLOT_SHA",
+    "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+)  # codex/wp02-single-slot @ 5ac4cf6
 
 
 def active_wp03_sha() -> str:
@@ -73,6 +77,15 @@ def _git_worktree_add(dest: Path, rev: str) -> None:
         cwd=EXT2_ROOT,
         check=True,
     )
+
+
+def sync_matched_v2_generator_closure(coordinator: Path, runner_wt: Path) -> None:
+    """Overlay coordinator matched_v2 generator/rtl onto runner checkout (OOC TAG_W sync)."""
+    for part in ("generator", "rtl"):
+        src = coordinator / "fpga/matched_v2" / part
+        dst = runner_wt / "fpga/matched_v2" / part
+        if src.is_dir():
+            shutil.copytree(src, dst, dirs_exist_ok=True)
 
 
 def ensure_runner_worktree() -> Path:
@@ -137,6 +150,7 @@ def run_wp03_single(
     """Run one matched_v2 cell via WP03 CLI; return status_summary fields + paths."""
     pin = (source_sha or active_wp03_sha()).strip()
     wt = ensure_runner_worktree()
+    sync_matched_v2_generator_closure(EXT2_ROOT, wt)
     out_abs = out_root if out_root.is_absolute() else (EXT2_ROOT / out_root).resolve()
     out_abs.mkdir(parents=True, exist_ok=True)
     env = toolchain_env(pin)
