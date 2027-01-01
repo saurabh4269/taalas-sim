@@ -935,6 +935,10 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda:** `run_bound_wp02_t16.py` reran canonical T16 @ **`0a5d430`** (no opaque profile); `digest_compare_P8_s7.json` shows **opaque_route_differs_from_bound_wp02** on **netlist/routed/fasm** sha for all three families while **slice_lutx/fmax** align with PR **#167/#172/#173** bound receipts (not **legacy_wp03_ext2**). `root_cause_cross_stream.py` v2 on bound parent: **lutram/bram** B2Q+WP04 physical **16384** ok; **init_p** synth fingerprint still fails, physical ok. INIT-P Verilator `matched_unit_tb` still **61** errors — **`gates_opaque_eval=false`**; family **ok** on FASM readback. L-180, L-181.
 
+## 2027-01-01 — Incremental benefit measurement Task C (LUTRAM P8/P64)
+
+**Measured_eda / measured_wall-clock:** Cloud VM openXC7 `68a64b2`, `xc7a200tsbg484`; `run_incremental_benefit_measure.py` ×3 reps. **LUTRAM** P8: template **75.904** s, full B2Q rebuild mean **73.333** s (peak RSS **~2.27** GiB), incremental mean **0.511** s (encode/patch/decode/verify), break-even **2**. P64: template **295.025** s, full rebuild **261.333** s (peak **~2.41** GiB), incremental **2.655** s, break-even **2**. Fixed `incremental_update_timing` split timers (L-183). Receipt `incremental_benefit_measure.json`, `docs/matched_v2/incremental_benefit_measure.md`. ADR-133.
+
 ## 2027-01-01 — INIT-P independent update boundary (Task F, BEL map vs INIT calibration)
 
 **Measured_eda / simulated:** `run_init_p_boundary.py` on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. `init_p_prjxray_calib.py`: **tilegrid.json** BEL→prjxray LHS **1024/1024** (fixes slice-XY false match). Merged Yosys `LUT6_2` INIT vs `routed.fasm` **6/486** equal; global 64-bit permutation **not** found. Naïve Yosys literals written to FASM with BEL map: **486** INIT writes, non-INIT symdiff **0**; **simulated** decode **1375** trit mismatches + **27** illegal slots (vs ADR-130 **0** writes / **1410** mismatches on literal-map path). Receipt `init_p_boundary_P8_s7.json`; write-up `init_p_update_boundary.md`. ADR-131, L-183.
@@ -945,7 +949,7 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 ## 2027-01-01 — INIT-P verified independent FASM (pin permutation + packed-word fix)
 
-**Measured_eda:** Task F closure on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. Per-LUT `X_ORIG_PORT_*` pin permutation (`init_p_lut_pin_perm.py`) → **512/512** template identity vs parent `routed.fasm`; `coeffs_from_packed_words` before `init_p_leaf_init` (L-184); FASM patch **512** writes, non-INIT symdiff **0**; independent decode **0/16384** trits; flip-bit and swapped-site negatives pass. `run_init_p_boundary.py` + `run_verified_independent_update.py` receipts updated. ADR-132; `init_p_update_boundary.md` success table. **P64** init_p parent route not in cloud checkout.
+**Measured_eda:** Task F closure on bound WP02 T16 **init_p** P8 seed **7** @ **`0a5d430`**, target **B2Q**. Per-LUT `X_ORIG_PORT_*` pin permutation (`init_p_lut_pin_perm.py`) → **512/512** template identity vs parent `routed.fasm`; `coeffs_from_packed_words` before `init_p_leaf_init` (L-184); FASM patch **512** writes, non-INIT symdiff **0**; independent decode **0/16384** trits; flip-bit and swapped-site negatives pass. `run_init_p_boundary.py` + `run_verified_independent_update.py` receipts updated. ADR-132; `init_p_update_boundary.md` success table. **P64** parent routed same day (summary receipt).
 
 ## 2027-01-01 — Independent verified cross-stream update (lutram pass, INIT-P blocked)
 

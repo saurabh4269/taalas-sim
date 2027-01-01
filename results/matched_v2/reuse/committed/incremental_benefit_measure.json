@@ -1,0 +1,351 @@
+{
+  "device": "xc7a200tsbg484",
+  "openxc7_pin": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+  "recorded_at_utc": "2027-01-01T12:47:55Z",
+  "repetitions": 3,
+  "rows": [
+    {
+      "break_even": {
+        "break_even_updates": 2,
+        "delta_s": 72.822,
+        "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
+        "full_rebuild_mean_s": 73.333,
+        "incremental_total_mean_s": 0.511,
+        "label": "derived",
+        "template_total_wall_s": 75.904
+      },
+      "family": "lutram",
+      "full_target_rebuild": {
+        "label": "measured_eda",
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_kib": 2269044,
+          "mean_peak_rss_kib": 2269014,
+          "n": 3,
+          "samples_kib": [
+            2269044,
+            2268988,
+            2269012
+          ]
+        },
+        "reps": 3,
+        "runs": [
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P8__seed7/benefit_full_b2q_r0",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_peak_rss_kib": 2269044,
+            "nextpnr_wall_s": 58,
+            "peak_rss_kib": 2269044,
+            "qualified": true,
+            "rep": 0,
+            "routed_fasm": true,
+            "routed_json": true,
+            "terminal_status": "qualified",
+            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P8_s7/benefit_full_b2q_r0.time",
+            "wall_s": 70,
+            "yosys_peak_rss_kib": 142604,
+            "yosys_wall_s": 7
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P8__seed7/benefit_full_b2q_r1",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_peak_rss_kib": 2268988,
+            "nextpnr_wall_s": 64,
+            "peak_rss_kib": 2268988,
+            "qualified": true,
+            "rep": 1,
+            "routed_fasm": true,
+            "routed_json": true,
+            "terminal_status": "qualified",
+            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P8_s7/benefit_full_b2q_r1.time",
+            "wall_s": 77,
+            "yosys_peak_rss_kib": 142620,
+            "yosys_wall_s": 7
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P8__seed7/benefit_full_b2q_r2",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_peak_rss_kib": 2269012,
+            "nextpnr_wall_s": 58,
+            "peak_rss_kib": 2269012,
+            "qualified": true,
+            "rep": 2,
+            "routed_fasm": true,
+            "routed_json": true,
+            "terminal_status": "qualified",
+            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P8_s7/benefit_full_b2q_r2.time",
+            "wall_s": 73,
+            "yosys_peak_rss_kib": 142628,
+            "yosys_wall_s": 8
+          }
+        ],
+        "wall": {
+          "label": "measured_wall-clock",
+          "max_s": 77.0,
+          "mean_s": 73.333,
+          "min_s": 70.0,
+          "n": 3,
+          "samples_s": [
+            70.0,
+            77.0,
+            73.0
+          ]
+        }
+      },
+      "incremental_update": {
+        "decode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.053,
+          "mean_s": 0.052,
+          "min_s": 0.05,
+          "n": 3,
+          "samples_s": [
+            0.053,
+            0.05,
+            0.052
+          ]
+        },
+        "decode_pass_all_reps": true,
+        "encode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.276,
+          "mean_s": 0.226,
+          "min_s": 0.191,
+          "n": 3,
+          "samples_s": [
+            0.276,
+            0.191,
+            0.212
+          ]
+        },
+        "patch": {
+          "label": "measured_wall-clock",
+          "max_s": 0.236,
+          "mean_s": 0.229,
+          "min_s": 0.224,
+          "n": 3,
+          "samples_s": [
+            0.236,
+            0.227,
+            0.224
+          ]
+        },
+        "total": {
+          "label": "measured_wall-clock",
+          "max_s": 0.569,
+          "mean_s": 0.511,
+          "min_s": 0.472,
+          "n": 3,
+          "samples_s": [
+            0.569,
+            0.472,
+            0.492
+          ]
+        },
+        "trit_mismatch_last": 0,
+        "verify": {
+          "label": "measured_wall-clock",
+          "max_s": 0.003,
+          "mean_s": 0.003,
+          "min_s": 0.003,
+          "n": 3,
+          "samples_s": [
+            0.003,
+            0.003,
+            0.003
+          ]
+        }
+      },
+      "p": 8,
+      "seed": 7,
+      "target_image": "B2Q",
+      "template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 512,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+        "template_mapping_wall_s": 0.74,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/lutram/template_lutram_P8_s7.json",
+        "template_route_wall_s": 75.164,
+        "template_total_wall_s": 75.904
+      },
+      "template_parent_sha": "0a5d4304530d"
+    },
+    {
+      "break_even": {
+        "break_even_updates": 2,
+        "delta_s": 258.678,
+        "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
+        "full_rebuild_mean_s": 261.333,
+        "incremental_total_mean_s": 2.655,
+        "label": "derived",
+        "template_total_wall_s": 295.025
+      },
+      "family": "lutram",
+      "full_target_rebuild": {
+        "label": "measured_eda",
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_kib": 2411820,
+          "mean_peak_rss_kib": 2411681,
+          "n": 3,
+          "samples_kib": [
+            2411588,
+            2411636,
+            2411820
+          ]
+        },
+        "reps": 3,
+        "runs": [
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P64__seed7/benefit_full_b2q_r0",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_peak_rss_kib": 2411588,
+            "nextpnr_wall_s": 214,
+            "peak_rss_kib": 2411588,
+            "qualified": true,
+            "rep": 0,
+            "routed_fasm": true,
+            "routed_json": true,
+            "terminal_status": "qualified",
+            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P64_s7/benefit_full_b2q_r0.time",
+            "wall_s": 285,
+            "yosys_peak_rss_kib": 189108,
+            "yosys_wall_s": 15
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P64__seed7/benefit_full_b2q_r1",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_peak_rss_kib": 2411636,
+            "nextpnr_wall_s": 187,
+            "peak_rss_kib": 2411636,
+            "qualified": true,
+            "rep": 1,
+            "routed_fasm": true,
+            "routed_json": true,
+            "terminal_status": "qualified",
+            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P64_s7/benefit_full_b2q_r1.time",
+            "wall_s": 253,
+            "yosys_peak_rss_kib": 189508,
+            "yosys_wall_s": 15
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P64__seed7/benefit_full_b2q_r2",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_peak_rss_kib": 2411820,
+            "nextpnr_wall_s": 182,
+            "peak_rss_kib": 2411820,
+            "qualified": true,
+            "rep": 2,
+            "routed_fasm": true,
+            "routed_json": true,
+            "terminal_status": "qualified",
+            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P64_s7/benefit_full_b2q_r2.time",
+            "wall_s": 246,
+            "yosys_peak_rss_kib": 189656,
+            "yosys_wall_s": 13
+          }
+        ],
+        "wall": {
+          "label": "measured_wall-clock",
+          "max_s": 285.0,
+          "mean_s": 261.333,
+          "min_s": 246.0,
+          "n": 3,
+          "samples_s": [
+            285.0,
+            253.0,
+            246.0
+          ]
+        }
+      },
+      "incremental_update": {
+        "decode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.242,
+          "mean_s": 0.219,
+          "min_s": 0.201,
+          "n": 3,
+          "samples_s": [
+            0.242,
+            0.213,
+            0.201
+          ]
+        },
+        "decode_pass_all_reps": true,
+        "encode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.888,
+          "mean_s": 0.806,
+          "min_s": 0.756,
+          "n": 3,
+          "samples_s": [
+            0.775,
+            0.888,
+            0.756
+          ]
+        },
+        "patch": {
+          "label": "measured_wall-clock",
+          "max_s": 1.761,
+          "mean_s": 1.628,
+          "min_s": 1.512,
+          "n": 3,
+          "samples_s": [
+            1.761,
+            1.512,
+            1.61
+          ]
+        },
+        "total": {
+          "label": "measured_wall-clock",
+          "max_s": 2.781,
+          "mean_s": 2.655,
+          "min_s": 2.57,
+          "n": 3,
+          "samples_s": [
+            2.781,
+            2.615,
+            2.57
+          ]
+        },
+        "trit_mismatch_last": 0,
+        "verify": {
+          "label": "measured_wall-clock",
+          "max_s": 0.002,
+          "mean_s": 0.002,
+          "min_s": 0.002,
+          "n": 3,
+          "samples_s": [
+            0.002,
+            0.002,
+            0.002
+          ]
+        }
+      },
+      "p": 64,
+      "seed": 7,
+      "target_image": "B2Q",
+      "template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 512,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
+        "template_mapping_wall_s": 4.63,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/lutram/template_lutram_P64_s7.json",
+        "template_route_wall_s": 290.394,
+        "template_total_wall_s": 295.025
+      },
+      "template_parent_sha": "0a5d4304530d"
+    }
+  ],
+  "schema": "matched_v2_incremental_benefit_v1",
+  "target_image": "B2Q",
+  "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+}

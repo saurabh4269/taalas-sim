@@ -11,9 +11,10 @@ Addresses the non-circularity objection: coefficient bits are derived from the *
 
 | family | P | Independent FASM→decode | Claim |
 |--------|--:|-------------------------|--------|
-| **lutram** | 8 | **pass** (0/16384 trits); **512** nonzero INIT writes; incremental **~11.7 s** wall-clock | Full non-circular coefficient path |
-| **lutram** | 64 | **pass** (0/16384); **512** writes; incremental **~10.6 s** | Same |
-| **init_p** | 8 | **fail** — BEL→FASM LHS **1024/1024** (tilegrid); Yosys↔FASM INIT calibration **6/486**; naïve FASM patch **1375** trit mismatches (**simulated** decode) | **Restricted:** no FASM claim; see [init_p_update_boundary.md](init_p_update_boundary.md) |
+| **lutram** | 8 | **pass** (0/16384 trits); **512** nonzero INIT writes; incremental **0.464 s** measured_wall-clock (encode/patch/decode/verify only) | Full non-circular coefficient path |
+| **lutram** | 64 | **pass** (0/16384); **512** writes; incremental **2.285 s** measured_wall-clock | Same |
+| **init_p** | 8 | **pass** (0/16384); pin-perm **512/512**; **512** FASM writes | ADR-132; [init_p_update_boundary.md](init_p_update_boundary.md) |
+| **init_p** | 64 | **pass** (0/16384); pin-perm **512/512**; **512** FASM writes | Same |
 
 Functional check: **simulated** Verilator smoke on independent `emit_cell` B2Q gen (32 vectors), not fasm2bels post-impl netlist.
 
@@ -31,4 +32,4 @@ On bound WP02 parents, cross-stream B2Q changes only the **paramod `matched_unit
 | Verilator smoke | simulated |
 | Incremental / full-rebuild wall | measured wall-clock |
 
-Full target P&R is optional **external rebuild oracle** timing only.
+Full target P&R timing vs incremental benefit: [incremental_benefit_measure.md](incremental_benefit_measure.md) (3× repetitions, **measured_eda** / **measured_wall-clock**).
