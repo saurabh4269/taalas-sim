@@ -56,7 +56,7 @@
     "single_slot_5ac4cf6_closure": "results/matched_v2/qualification/wp02_single_slot_carryover_closure.json",
     "status": "rejected_rerun_required",
     "all_carryover_ok": false,
-    "cells_checked": 17,
+    "cells_checked": 20,
     "cells_carryover_ok": 0,
     "primary_mismatch": "OOC tops from WP11 branch generator (ifdef dynamic_ready, literal [15:0] req_tag) vs acceptance emit_ooc (TAG_W localparam, separate top_*_dynready.sv); LOGIC weight_logic_inferred also differs on branch patches",
     "vivado_action": "Run tools/vivado_matched_v2_accepted_p8.sh at 0a5d430 worktree → matched_v2_accepted receipts (does not re-label single_slot candidate runs)"

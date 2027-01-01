@@ -1,0 +1,1952 @@
+{
+  "schema_version": "matched_v2_single_slot_delta_p8_v1",
+  "candidate_label": "matched_v2_single_slot_candidate",
+  "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+  "tag_width_provenance": {
+    "a270789_vivado_pre_acceptance_baseline": {
+      "tag_w_bits": 16,
+      "rtl": "matched_weight_unit_p TAG_W=16; fpga/matched_v2/generator/emit_ooc.py req_tag[15:0]",
+      "not_used": "Legacy fpga/gen/p_storage top_*_P8.sv (8-bit req_tag) \u2014 openXC7 historical p_storage receipts only"
+    }
+  },
+  "vs_a270789_tied_high": [
+    {
+      "image": "PR16",
+      "family": "bram",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_slot_p8_tied_1798769681",
+        "slice_lutx": 128,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 218.63,
+        "wns_ns": 5.426,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_p8_1798744994",
+        "slice_lutx": 256,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 208.51,
+        "wns_ns": 5.204,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -128,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": 10.12
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_slot_p8_tied_1798770173",
+        "slice_lutx": 917,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 128.52,
+        "wns_ns": 2.219,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_p8_1798745444",
+        "slice_lutx": 1040,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 136.28,
+        "wns_ns": 2.662,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -123,
+        "ff": 11,
+        "ramb36": 0,
+        "fmax_mhz": -7.76
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_slot_p8_tied_1798770278",
+        "slice_lutx": 789,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 148.81,
+        "wns_ns": 3.28,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_p8_1798745563",
+        "slice_lutx": 911,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 143.25,
+        "wns_ns": 3.019,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -122,
+        "ff": 11,
+        "ramb36": 0,
+        "fmax_mhz": 5.56
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_slot_p8_tied_1798770379",
+        "slice_lutx": 715,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 146.16,
+        "wns_ns": 3.158,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_p8_1798745679",
+        "slice_lutx": 841,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 167.76,
+        "wns_ns": 4.039,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -126,
+        "ff": 11,
+        "ramb36": 0,
+        "fmax_mhz": -21.6
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_slot_p8_tied_1798769780",
+        "slice_lutx": 685,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 154.63,
+        "wns_ns": 3.533,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_p8_retry_1798751301",
+        "slice_lutx": 812,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 154.54,
+        "wns_ns": 3.529,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -127,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": 0.09
+      }
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_slot_p8_tied_1798768880",
+        "slice_lutx": 128,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 218.63,
+        "wns_ns": 5.426,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_p8_1798744164",
+        "slice_lutx": 256,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 208.51,
+        "wns_ns": 5.204,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -128,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": 10.12
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_slot_p8_tied_1798769369",
+        "slice_lutx": 917,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 130.16,
+        "wns_ns": 2.317,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_p8_1798744653",
+        "slice_lutx": 1040,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 138.14,
+        "wns_ns": 2.761,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -123,
+        "ff": 11,
+        "ramb36": 0,
+        "fmax_mhz": -7.98
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_slot_p8_tied_1798769473",
+        "slice_lutx": 789,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 148.81,
+        "wns_ns": 3.28,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_p8_1798744766",
+        "slice_lutx": 911,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 143.25,
+        "wns_ns": 3.019,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -122,
+        "ff": 11,
+        "ramb36": 0,
+        "fmax_mhz": 5.56
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_slot_p8_tied_1798769575",
+        "slice_lutx": 715,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 146.16,
+        "wns_ns": 3.158,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_p8_1798744876",
+        "slice_lutx": 841,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 167.76,
+        "wns_ns": 4.039,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -126,
+        "ff": 11,
+        "ramb36": 0,
+        "fmax_mhz": -21.6
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_slot_p8_tied_1798768979",
+        "slice_lutx": 682,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 152.11,
+        "wns_ns": 3.426,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_p8_retry_1798750853",
+        "slice_lutx": 809,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 166.53,
+        "wns_ns": 3.995,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -127,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": -14.42
+      }
+    }
+  ],
+  "vs_a270789_dynamic_ready": [
+    {
+      "image": "PR16",
+      "family": "bram",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_slot_p8_dyn_1798771293",
+        "slice_lutx": 131,
+        "ff": 459,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 250.13,
+        "wns_ns": 6.002,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_p8_1798744994",
+        "slice_lutx": 256,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 208.51,
+        "wns_ns": 5.204,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -125,
+        "ff": 1,
+        "ramb36": 0,
+        "fmax_mhz": 41.62
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_slot_p8_dyn_1798771782",
+        "slice_lutx": 919,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 131.98,
+        "wns_ns": 2.423,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_p8_1798745444",
+        "slice_lutx": 1040,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 136.28,
+        "wns_ns": 2.662,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -121,
+        "ff": 12,
+        "ramb36": 0,
+        "fmax_mhz": -4.3
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_slot_p8_dyn_1798771888",
+        "slice_lutx": 791,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 142.15,
+        "wns_ns": 2.965,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_p8_1798745563",
+        "slice_lutx": 911,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 143.25,
+        "wns_ns": 3.019,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -120,
+        "ff": 12,
+        "ramb36": 0,
+        "fmax_mhz": -1.1
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_slot_p8_dyn_1798771991",
+        "slice_lutx": 717,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 145.03,
+        "wns_ns": 3.105,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_p8_1798745679",
+        "slice_lutx": 841,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 167.76,
+        "wns_ns": 4.039,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -124,
+        "ff": 12,
+        "ramb36": 0,
+        "fmax_mhz": -22.73
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_slot_p8_dyn_1798771392",
+        "slice_lutx": 687,
+        "ff": 491,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 156.25,
+        "wns_ns": 3.6,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_p8_retry_1798751301",
+        "slice_lutx": 812,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 154.54,
+        "wns_ns": 3.529,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -125,
+        "ff": 1,
+        "ramb36": 0,
+        "fmax_mhz": 1.71
+      }
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_slot_p8_dyn_1798770485",
+        "slice_lutx": 131,
+        "ff": 459,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 250.13,
+        "wns_ns": 6.002,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_p8_1798744164",
+        "slice_lutx": 256,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 208.51,
+        "wns_ns": 5.204,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -125,
+        "ff": 1,
+        "ramb36": 0,
+        "fmax_mhz": 41.62
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_slot_p8_dyn_1798770977",
+        "slice_lutx": 919,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 132.15,
+        "wns_ns": 2.433,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_p8_1798744653",
+        "slice_lutx": 1040,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 138.14,
+        "wns_ns": 2.761,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -121,
+        "ff": 12,
+        "ramb36": 0,
+        "fmax_mhz": -5.99
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_slot_p8_dyn_1798771084",
+        "slice_lutx": 791,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 142.15,
+        "wns_ns": 2.965,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_p8_1798744766",
+        "slice_lutx": 911,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 143.25,
+        "wns_ns": 3.019,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -120,
+        "ff": 12,
+        "ramb36": 0,
+        "fmax_mhz": -1.1
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_slot_p8_dyn_1798771186",
+        "slice_lutx": 717,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 145.03,
+        "wns_ns": 3.105,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_p8_1798744876",
+        "slice_lutx": 841,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 167.76,
+        "wns_ns": 4.039,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -124,
+        "ff": 12,
+        "ramb36": 0,
+        "fmax_mhz": -22.73
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "baseline": "a270789_pre_acceptance",
+      "baseline_wp02": "a2707890601b85bfd9ed3d2ec113faa1e48fdaf1",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_slot_p8_dyn_1798770583",
+        "slice_lutx": 684,
+        "ff": 491,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 153.35,
+        "wns_ns": 3.479,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_p8_retry_1798750853",
+        "slice_lutx": 809,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 166.53,
+        "wns_ns": 3.995,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -125,
+        "ff": 1,
+        "ramb36": 0,
+        "fmax_mhz": -13.18
+      }
+    }
+  ],
+  "vs_1266d14_tied_high": [
+    {
+      "image": "PR16",
+      "family": "bram",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_slot_p8_tied_1798769681",
+        "slice_lutx": 128,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 218.63,
+        "wns_ns": 5.426,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_fix_p8_tied_1798762244",
+        "slice_lutx": 128,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 256.48,
+        "wns_ns": 6.101,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": -37.85
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_slot_p8_tied_1798770173",
+        "slice_lutx": 917,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 128.52,
+        "wns_ns": 2.219,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_fix_p8_tied_1798762781",
+        "slice_lutx": 917,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 124.18,
+        "wns_ns": 1.947,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": 4.34
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_slot_p8_tied_1798770278",
+        "slice_lutx": 789,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 148.81,
+        "wns_ns": 3.28,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_fix_p8_tied_1798762889",
+        "slice_lutx": 789,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 136.46,
+        "wns_ns": 2.672,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": 12.35
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_slot_p8_tied_1798770379",
+        "slice_lutx": 715,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 146.16,
+        "wns_ns": 3.158,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_fix_p8_tied_1798762996",
+        "slice_lutx": 715,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 149.12,
+        "wns_ns": 3.294,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": -2.96
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_slot_p8_tied_1798769780",
+        "slice_lutx": 685,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 154.63,
+        "wns_ns": 3.533,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_fix_p8_tied_1798762346",
+        "slice_lutx": 682,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 153.56,
+        "wns_ns": 3.488,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 3,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": 1.07
+      }
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae7874",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_slot_p8_tied_1798768880",
+        "slice_lutx": 128,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 218.63,
+        "wns_ns": 5.426,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_fix_p8_tied_1798761299",
+        "slice_lutx": 128,
+        "ff": 458,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 256.48,
+        "wns_ns": 6.101,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": -37.85
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_slot_p8_tied_1798769369",
+        "slice_lutx": 917,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 130.16,
+        "wns_ns": 2.317,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_fix_p8_tied_1798761911",
+        "slice_lutx": 917,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 127.94,
+        "wns_ns": 2.184,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": 2.22
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_slot_p8_tied_1798769473",
+        "slice_lutx": 789,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 148.81,
+        "wns_ns": 3.28,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_fix_p8_tied_1798762022",
+        "slice_lutx": 789,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 136.46,
+        "wns_ns": 2.672,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": 12.35
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_slot_p8_tied_1798769575",
+        "slice_lutx": 715,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 146.16,
+        "wns_ns": 3.158,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_fix_p8_tied_1798762131",
+        "slice_lutx": 715,
+        "ff": 501,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 149.12,
+        "wns_ns": 3.294,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": -2.96
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "baseline": "1266d14_fix_candidate_tied",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_slot_p8_tied_1798768979",
+        "slice_lutx": 682,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 152.11,
+        "wns_ns": 3.426,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": null
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_fix_p8_tied_1798761417",
+        "slice_lutx": 681,
+        "ff": 490,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 152.39,
+        "wns_ns": 3.438,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": 1,
+        "ff": 0,
+        "ramb36": 0,
+        "fmax_mhz": -0.28
+      }
+    }
+  ],
+  "vs_1266d14_dynamic_ready": [
+    {
+      "image": "PR16",
+      "family": "bram",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_slot_p8_dyn_1798771293",
+        "slice_lutx": 131,
+        "ff": 459,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 250.13,
+        "wns_ns": 6.002,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_bram_fix_p8_dyn_1798763958",
+        "slice_lutx": 265,
+        "ff": 726,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 254.71,
+        "wns_ns": 6.074,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -134,
+        "ff": -267,
+        "ramb36": 0,
+        "fmax_mhz": -4.58
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_slot_p8_dyn_1798771782",
+        "slice_lutx": 919,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 131.98,
+        "wns_ns": 2.423,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_p_fix_p8_dyn_1798764485",
+        "slice_lutx": 1056,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 128.25,
+        "wns_ns": 2.203,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -137,
+        "ff": -268,
+        "ramb36": 0,
+        "fmax_mhz": 3.73
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_slot_p8_dyn_1798771888",
+        "slice_lutx": 791,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 142.15,
+        "wns_ns": 2.965,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_init_s_fix_p8_dyn_1798764594",
+        "slice_lutx": 928,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 146.84,
+        "wns_ns": 3.19,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -137,
+        "ff": -268,
+        "ramb36": 0,
+        "fmax_mhz": -4.69
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_slot_p8_dyn_1798771991",
+        "slice_lutx": 717,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 145.03,
+        "wns_ns": 3.105,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_logic_fix_p8_dyn_1798764700",
+        "slice_lutx": 855,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 158.58,
+        "wns_ns": 3.694,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -138,
+        "ff": -268,
+        "ramb36": 0,
+        "fmax_mhz": -13.55
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_slot_p8_dyn_1798771392",
+        "slice_lutx": 687,
+        "ff": 491,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 156.25,
+        "wns_ns": 3.6,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/pr16_P8_lutram_fix_p8_dyn_1798764059",
+        "slice_lutx": 819,
+        "ff": 758,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 157.68,
+        "wns_ns": 3.658,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -132,
+        "ff": -267,
+        "ramb36": 0,
+        "fmax_mhz": -1.43
+      }
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_slot_p8_dyn_1798770485",
+        "slice_lutx": 131,
+        "ff": 459,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 250.13,
+        "wns_ns": 6.002,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_bram_fix_p8_dyn_1798763108",
+        "slice_lutx": 265,
+        "ff": 726,
+        "ramb36": 1,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 254.71,
+        "wns_ns": 6.074,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -134,
+        "ff": -267,
+        "ramb36": 0,
+        "fmax_mhz": -4.58
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_slot_p8_dyn_1798770977",
+        "slice_lutx": 919,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 132.15,
+        "wns_ns": 2.433,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_p_fix_p8_dyn_1798763631",
+        "slice_lutx": 1056,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 128.25,
+        "wns_ns": 2.203,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -137,
+        "ff": -268,
+        "ramb36": 0,
+        "fmax_mhz": 3.9
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_slot_p8_dyn_1798771084",
+        "slice_lutx": 791,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 142.15,
+        "wns_ns": 2.965,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_init_s_fix_p8_dyn_1798763740",
+        "slice_lutx": 928,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 146.84,
+        "wns_ns": 3.19,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -137,
+        "ff": -268,
+        "ramb36": 0,
+        "fmax_mhz": -4.69
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_slot_p8_dyn_1798771186",
+        "slice_lutx": 717,
+        "ff": 502,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 145.03,
+        "wns_ns": 3.105,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_logic_fix_p8_dyn_1798763847",
+        "slice_lutx": 855,
+        "ff": 770,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 158.58,
+        "wns_ns": 3.694,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -138,
+        "ff": -268,
+        "ramb36": 0,
+        "fmax_mhz": -13.55
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "baseline": "1266d14_fix_candidate_dynamic",
+      "baseline_wp02": "1266d14bad106f6367b400dde8422bce7d3ae787",
+      "candidate_wp02": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+      "candidate_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_slot_p8_dyn_1798770583",
+        "slice_lutx": 684,
+        "ff": 491,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 153.35,
+        "wns_ns": 3.479,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta",
+        "stall_rsp_ready_to_req_ready": {
+          "present": true,
+          "path": "rsp_ready_to_req_ready_combinational",
+          "report_file": "stall_rsp_ready_to_req_ready.rpt",
+          "vivado_result": "no_timing_paths_found",
+          "data_path_delay_ns_max": null,
+          "slack_ns_best": null,
+          "paths_reported": 0,
+          "label": "vivado_timed"
+        }
+      },
+      "baseline_vivado": {
+        "run_dir": "runs/matched_v2_vivado/t16_P8_lutram_fix_p8_dyn_1798763210",
+        "slice_lutx": 819,
+        "ff": 758,
+        "ramb36": 0,
+        "ramb18": 0,
+        "lut_as_memory": 0,
+        "fmax_mhz": 162.84,
+        "wns_ns": 3.859,
+        "timing_met": true,
+        "fmax_label": "vivado_timed",
+        "label": "measured_eda",
+        "measurement_kind": "vivado_postroute_sta"
+      },
+      "delta": {
+        "slice_lutx": -135,
+        "ff": -267,
+        "ramb36": 0,
+        "fmax_mhz": -9.49
+      }
+    }
+  ],
+  "dynamic_ready_stall_timing_rsp_ready_to_req_ready": [
+    {
+      "image": "PR16",
+      "family": "bram",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "data_path_delay_ns_max": null,
+      "slack_ns_best": null,
+      "paths_reported": 0
+    }
+  ]
+}

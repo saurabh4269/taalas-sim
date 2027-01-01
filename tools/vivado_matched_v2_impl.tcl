@@ -78,7 +78,12 @@ if {[info exists env(MATCHED_V2_STALL_TIMING)] && $env(MATCHED_V2_STALL_TIMING) 
       set rto [get_pins -quiet -of_objects $u -filter {REF_PIN_NAME =~ *req_ready*}]
     }
     if {[llength $rfrom] > 0 && [llength $rto] > 0} {
-      catch {report_timing -from $rfrom -to $rto -max_paths 8 -sort_by group -delay_type min_max -file $stall_rpt -nworst 8}
+      catch {report_timing -from $rfrom -to $rto -max_paths 12 -sort_by slack -delay_type max -file $stall_rpt -nworst 12}
+      if {![file exists $stall_rpt] || [file size $stall_rpt] < 400} {
+        catch {
+          report_timing -through $rfrom -to $rto -max_paths 12 -sort_by slack -delay_type max -file $stall_rpt -nworst 12
+        }
+      }
     }
   }
 }

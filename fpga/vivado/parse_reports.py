@@ -111,6 +111,17 @@ def parse_stall_rsp_ready_to_req_ready(path: Path) -> dict[str, Any]:
     if not path.is_file():
         return {"present": False}
     text = path.read_text(errors="replace")
+    if "No timing paths found" in text:
+        return {
+            "present": True,
+            "path": "rsp_ready_to_req_ready_combinational",
+            "report_file": path.name,
+            "vivado_result": "no_timing_paths_found",
+            "data_path_delay_ns_max": None,
+            "slack_ns_best": None,
+            "paths_reported": 0,
+            "label": "vivado_timed",
+        }
     delays: list[float] = []
     slacks: list[float] = []
     for m in re.finditer(r"Data Path Delay:\s*([\d.]+)\s*ns", text):

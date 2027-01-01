@@ -891,7 +891,7 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 ## 2026-01-01 — WP11 single-slot Vivado P8 (`5ac4cf6`) in flight
 
-Branch `cursor/matched-v2-single-slot-vivado-p8-e053`: **`5ac4cf6`** single-slot `matched_weight_unit.sv`. **10/10** tied receipt; dynamic batch running (`slot_p8_dyn`); stall path timing `stall_rsp_ready_to_req_ready.rpt` on dynamic cells. Tooling: `tools/vivado_matched_v2_single_slot_p8.sh`, `vivado_delta_single_slot_p8.py`.
+Branch `cursor/matched-v2-single-slot-vivado-p8-e053` (PR **#168**): **`5ac4cf6`** single-slot `matched_weight_unit.sv`. **20/20** P8 Vivado (`single_slot_p8_{tied,dynamic}_vivado.json`, delta `single_slot_p8_delta.json`). Stall probe: Vivado `report_timing` **u_unit** `rsp_ready`→`req_ready` returns **no timing paths** on all **10** dynamic cells (combinational backpressure; reports present). Carry-over **0/20** vs **`0a5d430`**; accepted matrix via `tools/vivado_matched_v2_accepted_p8.sh`.
 
 ## 2026-12-31 — WP11 matched_v2 stall-fix Vivado P8 (`1266d14`)
 
