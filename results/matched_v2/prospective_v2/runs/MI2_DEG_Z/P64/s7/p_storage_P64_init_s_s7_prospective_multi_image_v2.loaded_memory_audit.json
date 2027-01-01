@@ -24,6 +24,12 @@
       "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_DEG_Z/init_s/P64/s7/weight_words_P64__weight_words_P64.hex",
       "sha256": "6521952ac6f4d43ed9d7d89521ac299b24b903481f5bf51d6454e5848ba403e1",
       "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_DEG_Z_OP_init_s_P64__seed7/prospective_multi_image_v2_MI2_DEG_Z_P64_init_s_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_DEG_Z_P64_init_s_s7/weight_words_P64.hex"
+    },
+    {
+      "role": "rtl_word_hex",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_DEG_Z/init_s/P64/s7/rtl_word_hex__word_hex.svh",
+      "sha256": "a2c5ec0ccf24173101672d6eb7fe71d5e692ae5af33d64949ccc3a563d3f7f7c",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_DEG_Z_OP_init_s_P64__seed7/prospective_multi_image_v2_MI2_DEG_Z_P64_init_s_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_DEG_Z_P64_init_s_s7/word_hex.svh"
     }
   ],
   "gate_ok": true,

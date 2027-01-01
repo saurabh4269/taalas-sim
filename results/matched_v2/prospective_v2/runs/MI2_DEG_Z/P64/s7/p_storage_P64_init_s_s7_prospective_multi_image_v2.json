@@ -8,14 +8,14 @@
   "image_id": "MI2_DEG_Z",
   "image_sha256": null,
   "logical_trits_sha256": null,
-  "attempt_id": "p_sweep_ooc_P64_init_s::seed7::66eecf52a735",
+  "attempt_id": "p_sweep_ooc_P64_init_s::seed7::4b9ea2987d11",
   "parent_attempt_id": null,
   "partition": "development",
   "source_partition": null,
   "fit_eligible": true,
   "fit_rejection_reason": null,
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T12:28:42Z",
+  "created_at_utc": "2027-01-01T16:04:15Z",
   "seed": {
     "implementation": 7
   },
@@ -117,6 +117,8 @@
     },
     "git_dirty": false,
     "git_dirty_paths": [
+      "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_gated_hash_ledger.json",
+      "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_gated_hash_ledger.json.sha256",
       "logs/",
       "results/matched_v2/prospective_v2/memory_archives/",
       "results/matched_v2/prospective_v2/runs/",
@@ -299,7 +301,7 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "b525c358701a4f41be067be69005d60cc83694a3"
+    "git_head": "8695030bd184578d5789a1bcc97cca2823a41d5f"
   },
   "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "clock": {
@@ -326,16 +328,16 @@
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 10,
-      "peak_rss_kib": 206300
+      "wall_s": 11,
+      "peak_rss_kib": 206000
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 128,
-      "peak_rss_kib": 2424916
+      "wall_s": 135,
+      "peak_rss_kib": 2425184
     },
     "timing": {
       "status": "pass",
@@ -346,12 +348,12 @@
   },
   "timing": {
     "synthesis": {
-      "wall_s": 10,
-      "peak_rss_kib": 206300
+      "wall_s": 11,
+      "peak_rss_kib": 206000
     },
     "nextpnr": {
-      "wall_s": 128,
-      "peak_rss_kib": 2424916
+      "wall_s": 135,
+      "peak_rss_kib": 2425184
     }
   },
   "resources": {
@@ -792,7 +794,7 @@
   "toolchain_verification": {
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
-    "nextpnr_log_sha256": "4580feb0e6ceab1fafb4137afaa1f133038223f073f5a97b908d99a9cd9d1d09",
+    "nextpnr_log_sha256": "6b48dd912d4497c94943711c3fd29057cd92a96dbf4ec483eff77b58a007a6ba",
     "attempt_dir": "results/matched_v2/prospective_v2/runs/_attempts/MI2_DEG_Z_OP_init_s_P64__seed7/prospective_multi_image_v2_MI2_DEG_Z_P64_init_s_s7",
     "nextpnr_log_commit": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.nextpnr.log"
   },
