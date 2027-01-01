@@ -1,7 +1,10 @@
 {
   "label": "wp02_acceptance",
-  "git_head": "4af74d2",
-  "adr": ["ADR-127", "ADR-128"],
+  "git_head": "257942f362a209c86011e99b2f17d321292c3686",
+  "adr": [
+    "ADR-127",
+    "ADR-128"
+  ],
   "ext2_ooc_tagw_port": {
     "pr": 158,
     "commits": [
