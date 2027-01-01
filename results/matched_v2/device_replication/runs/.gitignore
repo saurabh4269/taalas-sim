@@ -8,3 +8,13 @@ wp02_preaccept/**/*
 !wp02_preaccept/**/candidate_label.txt
 !wp02_preaccept/**/cell_meta.json
 !wp02_preaccept/**/wp02_synthesis_manifest.json
+wp02_fix_1266d14/**/*
+!wp02_fix_1266d14/**/status_summary.json
+!wp02_fix_1266d14/**/receipt_publish/*.json
+!wp02_fix_1266d14/matrix_summary.json
+!wp02_fix_1266d14/matrix_analysis.md
+!wp02_fix_1266d14/placement_metrics.json
+!wp02_fix_1266d14/wp02_source_pin.json
+!wp02_fix_1266d14/**/candidate_label.txt
+!wp02_fix_1266d14/**/cell_meta.json
+!wp02_fix_1266d14/**/wp02_synthesis_manifest.json

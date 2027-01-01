@@ -11,6 +11,7 @@ from pathlib import Path
 from fpga.p_storage.physical_census import BEL_ATTR_KEYS, _iter_routed_cells
 
 INIT_FASM = re.compile(r"\.INIT\[|\.RAMB(18|36)|\.RAMD.*\.INIT|\.CFGM", re.IGNORECASE)
+PIP_LINE = re.compile(r"^INT_[LR]_", re.IGNORECASE)
 
 
 def bel_set_from_routed_json(path: Path) -> set[str]:
@@ -76,3 +77,16 @@ def attempt_dir_from_receipt(receipt_path: Path) -> Path:
 def load_paths(receipt_path: Path) -> tuple[Path, Path]:
     ad = attempt_dir_from_receipt(receipt_path)
     return ad / "routed.json", ad / "routed.fasm"
+
+
+def pip_set_from_fasm(path: Path) -> set[str]:
+    """Activated interconnect (PIP) features: INT_L/INT_R tile lines in routed FASM."""
+    out: set[str] = set()
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key = line.split("=", 1)[0].strip()
+        if PIP_LINE.match(key):
+            out.add(key)
+    return out
