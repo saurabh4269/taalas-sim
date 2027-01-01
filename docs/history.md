@@ -897,6 +897,28 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 `fpga/matched_v2/reuse/patched_hardware.py` drives WP01 scoreboard from placed INIT on patched post-route JSON (INIT-P/S); `patched_timing.py` reroutes INIT-patched netlists. LUTRAM/BRAM scoreboard blocked pending dist-RAM/RAMB read models.
 
+## 2026-12-31 — EXT2 post-route scoreboard all four families + P64 matrix (PR follow-on to #148)
+
+Branch `cursor/post-route-scoreboard-p64-c7fa` off EXT2 (PR **#158**): **LUTRAM** post-route decode from SLICE `ADDR3..0` → RAM256X1S (`ram_post_route.py`, **2048/2048** match on WP03 P8 lutram fixture, **simulated**). **BRAM** scoreboard: RAMB36 INIT digest witness vs qualified donor `routed.json` + `gen/weight_words` closure (`bram_emit_reference.py`); raw INIT unpack remains partial (**simulated**). **P64 core matrix** driver `run_p64_core_matrix.py` (families × seeds 7/13/29, `WP03_SOURCE_SHA` pin); dry-run **`1266d14…`** (codex/wp02-init-rom-replay) one T16 cell/family; WP03 CLI on **fda3e11**, RTL per-cell at pin (L-170). `test_ext2_reuse.py` **9/9**.
+
+**Measured_eda** P64 dry-run @ **`1266d14…`**, seed **7**, T16 parent only (cloud openXC7, **nextpnr_timed**): all four families **qualified** — impl wall **172–179 s** each (yosys+nextpnr); peak RSS dry-run **~2.45 GiB**. JSONL `results/matched_v2/reuse/p64_core_matrix.jsonl` (local). Full 4×3 matrix awaits WP02 acceptance SHA.
+
+**Simulated** P8 patched-hardware scoreboard all four families **pass** (`run_wp03_p8_scoreboard.py`, T16→PR16 @ seed **7**); reviewer requires `scoreboard.ok` (no `simulate_blocked` waiver). RTL fingerprint `matched_weight_unit.sv` @ **`1266d14…`**: **`9797ed8f7c40ef6874540e296a330114cc01c106f8fbc2ee9f05c54f10707547`**. **Measured_eda** full P64 4×3 matrix **`fix_candidate`** @ **`1266d14…`** launched on cloud (resume dry-run parents).
+
+**2026-12-31 / 2026-01-01** — WP02 single-slot supersede **`5ac4cf6`** (`codex/wp02-single-slot`): stopped **`fix_candidate`** matrix at **5/12** (>30 min remaining). OOC `emit_ooc.py` **TAG_W=16** matches RTL (`test_emit_ooc_tagw.py`); `wp03_runner` syncs generator/rtl onto runner worktree. **Measured_eda** P64 4×3 **`single_slot_candidate`** @ **`5ac4cf6…`** relaunched (full T16↔PR16 patch compare). Synth path fixes (L-173): absolute `word_hex.svh` + `write_synth_ys` netlist under `attempt_dir`.
+
+## 2026-01-01 — P64 T16 bram seed **7** parent: archived failures (L-174)
+
+**Classification: infra** (`receipt_dest_already_exists`), not a place/route failure. `nextpnr` produced legal `routed.json` (`overutilized=null`); runner failed at `write_receipt.py` because `receipt_publish/p_storage_P64_bram_s7_parent.json` remained from an earlier smoke qualified run. Matrix relabelled `nextpnr_exit_1` via runner exit code. Archived under `…/parent/attempts/attempt_001_…/` + `results/matched_v2/reuse/p64_t16_bram_s7_parent_attempts.json` (prior **02:18** pass noted). **Attempt 2** qualified after archive (`measured_eda`).
+
+## 2026-01-01 — EXT2 evidence audit PR **#177** §5 (PR **#158**)
+
+Codex audit: legacy FASM parser falsely passed with **0** feature writes; BRAM scoreboard used donor hex closure; **152.79 MHz** is patched-netlist reroute not unchanged route; P8/P64 savings omitted verify/reroute. **Fix:** `fasm_coefficient.py`, gates in `reviewer_verify.py`, split timing + `end_to_end_reuse_s` in `run_feasibility.py`, retractions in `ext2_reuse.md`. **Measured_eda** nonzero P8 **INIT-P** seed **7**: **512** coefficient FASM writes, `pr16_coefficient_readback_ok`, `functional_ok` true (`feasibility_report.json`). **bram** `functional_ok` false until independent patched read. **Simulated:** `test_ext2_reuse.py` **11/11**. ADR-126, L-176.
+
+## 2026-01-01 — WP02 acceptance **`0a5d430`** (PR **#147**, `cursor/fccm-matched-v2-wp02`)
+
+Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matched_weight_unit.sv`** sha256 **`986ed8b2…`** matches **`5ac4cf6`**; acceptance **`emit_ooc.py`** **`37436edc…`** (EXT2 **#158** TAG_W port). **Simulated** **240/240** stress + **40/40** sim matrix; **measured_eda** **20/20** synth cells. **Carry-over rule** + tool `wp02_carryover.py`: P64 **`5ac4cf6`** qualified route arms (**bram** T16 s13 parent, PR16 s7/s13 donors) pass generator closure diff → eligible **`matched_v2_accepted`** / `rtl_commit` **`0a5d430`**; matrix driver attaches `carry_over` on completed cells. EXT2 branch vendors acceptance `emit_ooc.py`.
+
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.

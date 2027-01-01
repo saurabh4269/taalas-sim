@@ -5,43 +5,115 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 EXT2_ROOT = Path(__file__).resolve().parents[3]
-WP03_SHA = "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9"
-WP03_WORKTREE = Path(os.environ.get("WP03_WORKTREE", "/tmp/wp03-fda3e11"))
+DEFAULT_RUNNER_SHA = "fda3e11eb86a0b6cc8ac6129f098693903f9b9a9"  # WP03 runner CLI + scripts
+DEFAULT_WP03_SHA = DEFAULT_RUNNER_SHA
+DRY_RUN_WP02_SHA = os.environ.get(
+    "WP02_DRY_RUN_SHA",
+    "1266d14bad106f6367b400dde8422bce7d3ae787",
+)  # codex/wp02-init-rom-replay @ 1266d14 (pre-acceptance)
+SINGLE_SLOT_WP02_SHA = os.environ.get(
+    "WP02_SINGLE_SLOT_SHA",
+    "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+)  # codex/wp02-single-slot @ 5ac4cf6
+WP02_ACCEPTANCE_SHA = os.environ.get(
+    "WP02_ACCEPTANCE_SHA",
+    "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+)  # cursor/fccm-matched-v2-wp02 @ 0a5d430 (PR #147)
+
+
+def active_wp03_sha() -> str:
+    raw = os.environ.get("WP03_SOURCE_SHA", os.environ.get("WP03_SHA", DEFAULT_WP03_SHA))
+    return raw.strip()
+
+
+def runner_sha() -> str:
+    return os.environ.get("WP03_RUNNER_SHA", DEFAULT_RUNNER_SHA).strip()
+
+
+def worktree_for_sha(sha: str, *, prefix: str = "wp03") -> Path:
+    short = sha.strip()[:12]
+    override = os.environ.get("WP03_WORKTREE")
+    if override and prefix == "wp03-runner" and sha.strip() == runner_sha():
+        return Path(override)
+    if override and prefix == "wp03" and sha.strip() in (DEFAULT_WP03_SHA, os.environ.get("WP03_SHA", "")):
+        return Path(override)
+    return Path(os.environ.get("WP03_WORKTREE_BASE", "/tmp")) / f"{prefix}-{short}"
+
+
+WP03_SHA = active_wp03_sha()
+WP03_WORKTREE = worktree_for_sha(runner_sha(), prefix="wp03-runner")
 YOSYS_NIX = Path(os.environ.get("YOSYS_NIX", "/home/ubuntu/taalas-ws/yosys-nix"))
 
 FEASIBILITY_P = 8
 FEASIBILITY_SEED = 7
 
 
-def ensure_wp03_worktree() -> Path:
-    if not (WP03_WORKTREE / "fpga/matched_v2/runner/run_matched_cell.sh").is_file():
-        subprocess.run(
-            ["git", "worktree", "add", str(WP03_WORKTREE), WP03_SHA],
-            cwd=EXT2_ROOT,
-            check=True,
+def _git_worktree_add(dest: Path, rev: str) -> None:
+    dest = dest.resolve()
+    marker = dest / "fpga/matched_v2/runner/cli.py"
+    if marker.is_file():
+        head = subprocess.run(
+            ["git", "-C", str(dest), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
         )
-    env_dir = WP03_WORKTREE / "env"
+        if head.returncode == 0 and head.stdout.strip() == rev:
+            return
+    if dest.is_dir():
+        subprocess.run(
+            ["git", "worktree", "remove", "--force", str(dest)],
+            cwd=EXT2_ROOT,
+            capture_output=True,
+            check=False,
+        )
+        if dest.is_dir():
+            shutil.rmtree(dest, ignore_errors=True)
+    subprocess.run(
+        ["git", "worktree", "add", "--detach", str(dest), rev],
+        cwd=EXT2_ROOT,
+        check=True,
+    )
+
+
+def sync_matched_v2_generator_closure(coordinator: Path, runner_wt: Path) -> None:
+    """Overlay coordinator matched_v2 generator/rtl onto runner checkout (OOC TAG_W sync)."""
+    for part in ("generator", "rtl"):
+        src = coordinator / "fpga/matched_v2" / part
+        dst = runner_wt / "fpga/matched_v2" / part
+        if src.is_dir():
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+
+
+def ensure_runner_worktree() -> Path:
+    """Checkout with WP03 runner; RTL/generator pin is per-cell via --source-sha."""
+    pin = runner_sha()
+    wt = worktree_for_sha(pin, prefix="wp03-runner")
+    if not (wt / "fpga/matched_v2/runner/cli.py").is_file():
+        _git_worktree_add(wt, pin)
+    env_dir = wt / "env"
     env_dir.mkdir(exist_ok=True)
     src_oc = EXT2_ROOT / "env" / "openxc7.sh"
     dst_oc = env_dir / "openxc7.sh"
     if src_oc.is_file() and (not dst_oc.exists() or src_oc.read_text() != dst_oc.read_text()):
         dst_oc.write_text(src_oc.read_text())
-    return WP03_WORKTREE
+    return wt
 
 
-def toolchain_env() -> dict[str, str]:
-    ensure_wp03_worktree()
+def toolchain_env(sha: str | None = None) -> dict[str, str]:
+    wt = ensure_runner_worktree()
     env = os.environ.copy()
     if YOSYS_NIX.joinpath("bin/yosys").is_file():
         env["PATH"] = f"{YOSYS_NIX}/bin:" + env.get("PATH", "")
-    env["OPENXC7_ENV"] = str(WP03_WORKTREE / "env/openxc7.sh")
-    env["PYTHONPATH"] = str(WP03_WORKTREE) + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["OPENXC7_ENV"] = str(wt / "env/openxc7.sh")
+    env["PYTHONPATH"] = str(wt) + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     # SBG484 OOC cohort (Nexys Video), not default FBG676 in openxc7.sh.
     proc = subprocess.run(
         ["bash", "-lc", f"source {env['OPENXC7_ENV']} && echo $ARTIX7_CHIPDB"],
@@ -77,19 +149,22 @@ def run_wp03_single(
     candidate_label: str = "EXT2 coefficient-reuse feasibility",
     p: int = FEASIBILITY_P,
     seed: int = FEASIBILITY_SEED,
+    source_sha: str | None = None,
 ) -> dict[str, Any]:
     """Run one matched_v2 cell via WP03 CLI; return status_summary fields + paths."""
-    wt = ensure_wp03_worktree()
+    pin = (source_sha or active_wp03_sha()).strip()
+    wt = ensure_runner_worktree()
+    sync_matched_v2_generator_closure(EXT2_ROOT, wt)
     out_abs = out_root if out_root.is_absolute() else (EXT2_ROOT / out_root).resolve()
     out_abs.mkdir(parents=True, exist_ok=True)
-    env = toolchain_env()
+    env = toolchain_env(pin)
     cmd = [
         sys.executable,
         "-m",
         "fpga.matched_v2.runner.cli",
         "run-single",
         "--source-sha",
-        WP03_SHA,
+        pin,
         "--image",
         image_id,
         "--family",
@@ -120,7 +195,7 @@ def run_wp03_single(
     return {
         "image_id": image_id,
         "family": family,
-        "wp03_sha": WP03_SHA,
+        "wp03_sha": pin,
         "closure": "matched_v2",
         "attempt_dir": str(adir),
         "exit_code": proc.returncode,

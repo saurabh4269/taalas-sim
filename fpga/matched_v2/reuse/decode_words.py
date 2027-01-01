@@ -56,6 +56,8 @@ def load_words_hex(path: Path) -> list[int]:
         line = line.strip()
         if not line or line.startswith("#"):
             continue
+        if line.startswith("@"):
+            continue
         words.append(int(line, 16))
     return words
 
@@ -137,11 +139,14 @@ def decode_op_words_from_routed(
     elif fam in ("init_s", "init-s"):
         trits = decode_lut_init_leaves(doc, mod_markers=None, family="init_s")
     elif fam == "lutram":
-        trits = decode_lut_init_leaves(doc, mod_markers=None, family="lutram")
+        from fpga.matched_v2.reuse.ram_post_route import read_op_words_lutram
+
+        words = read_op_words_lutram(doc, depth_words=depth_words, p=p)
+        return words
     elif fam == "bram":
-        # Fall back to weight_words.hex sibling when BRAM INIT extraction is not wired;
-        # callers should pass gen/weight_words.hex for independent oracle cross-check.
-        raise ValueError("bram decode from JSON not implemented; use gen/weight_words.hex oracle")
+        from fpga.matched_v2.reuse.ram_post_route import read_op_words_bram
+
+        return read_op_words_bram(doc, depth_words=depth_words, p=p)
     else:
         raise ValueError(f"unsupported family {family!r}")
     words = _pack_trits_to_words(trits, p)

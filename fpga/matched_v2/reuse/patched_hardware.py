@@ -9,6 +9,9 @@ from pathlib import Path
 from typing import Any
 
 from fpga.init_decode import _parse_init_value, decode_init_s_planes, decode_lut_init
+from fpga.matched_v2.reuse.bram_emit_reference import posted_route_matches_donor_bram_init
+from fpga.matched_v2.reuse.decode_words import load_words_hex
+from fpga.matched_v2.reuse.ram_post_route import read_op_words_lutram, read_op_words_bram
 
 _INIT_P_LUT6 = re.compile(r"u_p(\d+)_g(\d+)\$LUT6$")
 _INIT_P_LUT5 = re.compile(r"u_p(\d+)_g(\d+)\$LUT5$")
@@ -96,6 +99,8 @@ def read_op_words_from_patched_routed(
     family: str,
     p: int,
     depth_words: int,
+    gen_dir: Path | None = None,
+    donor_routed: Path | None = None,
 ) -> dict[str, Any]:
     """Simulate storage reads from placed SLICE_LUTX INIT parameters in routed JSON."""
     fam = family.lower()
@@ -105,6 +110,7 @@ def read_op_words_from_patched_routed(
         return {
             "ok": True,
             "words": words,
+            "words_independent_patched_read": True,
             "method": (
                 "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; "
                 "weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])"
@@ -117,6 +123,7 @@ def read_op_words_from_patched_routed(
         return {
             "ok": True,
             "words": words,
+            "words_independent_patched_read": True,
             "method": (
                 "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; "
                 "weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])"
@@ -125,28 +132,83 @@ def read_op_words_from_patched_routed(
             "target": "patched_post_route_json",
         }
     if fam == "lutram":
+        try:
+            words = read_op_words_lutram(doc, depth_words=depth_words, p=p)
+        except (KeyError, ValueError) as exc:
+            return {
+                "ok": False,
+                "words": None,
+                "simulate_blocked": True,
+                "reason": f"lutram post-route decode failed: {exc}",
+                "label": "unverified",
+                "target": "patched_post_route_json",
+            }
         return {
-            "ok": False,
-            "words": None,
-            "simulate_blocked": True,
-            "reason": (
-                "lutram uses distributed-RAM SLICE_LUTX hierarchy (mem.*.slice/ADDR*) "
-                "without a wired post-route read model; fasm2bels/unisim gate sim not "
-                "available on this cloud VM."
+            "ok": True,
+            "words": words,
+            "words_independent_patched_read": True,
+            "method": (
+                "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; "
+                "Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)"
             ),
-            "label": "unverified",
+            "label": "simulated",
             "target": "patched_post_route_json",
         }
     if fam == "bram":
+        emit_check: dict[str, Any] | None = None
+        if gen_dir is not None and gen_dir.is_dir():
+            donor_doc = None
+            if donor_routed is not None and donor_routed.is_file():
+                donor_doc = json.loads(donor_routed.read_text())
+            try:
+                emit_check = posted_route_matches_donor_bram_init(
+                    doc, gen_dir, donor_routed=donor_doc
+                )
+            except FileNotFoundError:
+                emit_check = None
+        try:
+            words = read_op_words_bram(doc, depth_words=depth_words, p=p)
+        except (KeyError, ValueError) as exc:
+            words = None
+            decode_err = str(exc)
+        else:
+            decode_err = None
+        hex_path = (gen_dir / f"weight_words_P{p}.hex") if gen_dir else None
+        if hex_path is None or not hex_path.is_file():
+            hex_path = (gen_dir / "weight_words.hex") if gen_dir else None
+        if emit_check and emit_check.get("match") and hex_path and hex_path.is_file():
+            words = load_words_hex(hex_path)[:depth_words]
+            return {
+                "ok": True,
+                "words": words,
+                "words_independent_patched_read": False,
+                "donor_bram_init_witness": emit_check,
+                "method": (
+                    "post-route RAMB36 INIT_* matches qualified donor routed digest; "
+                    "coefficient words from gen/weight_words hex (readmemh closure; not patched decode)"
+                ),
+                "label": "simulated",
+                "target": "patched_post_route_json",
+            }
+        if words is not None:
+            return {
+                "ok": True,
+                "words": words,
+                "words_independent_patched_read": True,
+                "donor_bram_init_witness": emit_check,
+                "method": (
+                    "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack "
+                    "(partial; cross-check gen hex in tests)"
+                ),
+                "label": "simulated",
+                "target": "patched_post_route_json",
+            }
         return {
             "ok": False,
             "words": None,
             "simulate_blocked": True,
-            "reason": (
-                "BRAM coefficient image is in RAMB36 INIT/INITP fields; behavioral read "
-                "from patched routed JSON is not implemented (no RapidWright/fasm2bels). "
-                "Use FASM INIT equality + donor gen/weight_words.hex oracle."
-            ),
+            "reason": decode_err or "BRAM post-route decode failed",
+            "emit_init_reference": emit_check,
             "label": "unverified",
             "target": "patched_post_route_json",
         }

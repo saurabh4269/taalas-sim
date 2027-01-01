@@ -12,9 +12,10 @@ from fpga.matched_v2.reuse.content_patch import patch_routed_json
 from fpga.matched_v2.reuse.eligibility import eligibility_for_family
 from fpga.matched_v2.reuse.fasm_patch import patch_fasm_lines
 from fpga.matched_v2.reuse.fasm_mechanism import strip_content_fasm_features
-from fpga.matched_v2.reuse.patched_hardware import read_op_words_init_p
+from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed, read_op_words_init_p
 from fpga.matched_v2.reuse.structural import structural_fingerprint
 
+ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
@@ -95,6 +96,93 @@ class Ext2ReuseTests(unittest.TestCase):
         out, n = patch_fasm_lines(lines, site_map)
         self.assertGreaterEqual(n, 1)
         self.assertIn("000000ff", out[0].lower())
+
+
+    def test_lutram_post_route_fixture_p8(self) -> None:
+        base = ROOT / "results/matched_v2/reuse/eda_runs_wp03/lutram/PR16_OP_lutram_P8__seed7/ext2_pr16_lutram_s7"
+        if not (base / "routed.json").is_file():
+            self.skipTest("P8 lutram EDA fixture not in checkout")
+        routed = base / "routed.json"
+        hex_path = base / "gen/weight_words_P8.hex"
+        want = [int(l, 16) for l in hex_path.read_text().splitlines() if l.strip()]
+        rep = read_op_words_from_patched_routed(
+            routed, family="lutram", p=8, depth_words=2048
+        )
+        self.assertTrue(rep.get("ok"))
+        got = rep.get("words") or []
+        self.assertEqual(len(got), 2048)
+        self.assertEqual(got, want)
+
+    def test_bram_donor_init_witness_p8(self) -> None:
+        base = ROOT / "results/matched_v2/reuse/eda_runs_wp03/bram/PR16_OP_bram_P8__seed7/ext2_pr16_bram_s7"
+        if not (base / "routed.json").is_file():
+            self.skipTest("P8 bram EDA fixture not in checkout")
+        routed = base / "routed.json"
+        gen = base / "gen"
+        rep = read_op_words_from_patched_routed(
+            routed,
+            family="bram",
+            p=8,
+            depth_words=2048,
+            gen_dir=gen,
+            donor_routed=routed,
+        )
+        self.assertTrue(rep.get("ok"), rep)
+        want = [int(l, 16) for l in (gen / "weight_words_P8.hex").read_text().splitlines() if l.strip()]
+        self.assertEqual((rep.get("words") or [])[:2048], want)
+
+    def test_prjxray_fasm_coefficient_patch_init_p_p8(self) -> None:
+        from fpga.matched_v2.reuse.fasm_coefficient import patch_parent_fasm_from_donor_coefficients
+
+        t16 = ROOT / "results/matched_v2/reuse/eda_runs_wp03/init_p/T16_OP_init_p_P8__seed7/ext2_t16_init_p_s7"
+        pr16 = ROOT / "results/matched_v2/reuse/eda_runs_wp03/init_p/PR16_OP_init_p_P8__seed7/ext2_pr16_init_p_s7"
+        if not (t16 / "routed.fasm").is_file():
+            self.skipTest("P8 init_p FASM fixture not in checkout")
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "patched.fasm"
+            rep = patch_parent_fasm_from_donor_coefficients(t16 / "routed.fasm", pr16 / "routed.fasm", out)
+            self.assertGreater(rep["keys_requiring_edit"], 0)
+            self.assertGreater(rep["patched_init_feature_writes"], 0)
+            self.assertTrue(rep["pr16_coefficient_readback_ok"])
+
+    def test_patched_scoreboard_lutram_bram_p8(self) -> None:
+        from fpga.matched_v2.reuse.reviewer_verify import verify_scoreboard_on_patched_hardware
+        from fpga.matched_v2.reuse.content_patch import patch_file
+
+        for family in ("lutram", "bram"):
+            with self.subTest(family=family):
+                t16 = ROOT / f"results/matched_v2/reuse/eda_runs_wp03/{family}/T16_OP_{family}_P8__seed7/ext2_t16_{family}_s7"
+                pr16 = ROOT / f"results/matched_v2/reuse/eda_runs_wp03/{family}/PR16_OP_{family}_P8__seed7/ext2_pr16_{family}_s7"
+                if not (t16 / "routed.json").is_file():
+                    self.skipTest(f"{family} T16 fixture missing")
+                with tempfile.TemporaryDirectory() as td:
+                    patched = Path(td) / "patched.json"
+                    patch_file(
+                        t16 / "routed.json",
+                        pr16 / "routed.json",
+                        patched,
+                        family=family,
+                        source_netlist=t16 / "netlist.json",
+                        donor_netlist=pr16 / "netlist.json",
+                    )
+                    meta = json.loads((pr16 / "cell_meta.json").read_text())
+                    depth = int(meta["depth_words"])
+                    p = int(meta["p"])
+                    sb = verify_scoreboard_on_patched_hardware(
+                        patched_routed=patched,
+                        donor_image="PR16",
+                        family=family,
+                        p=p,
+                        depth_words=depth,
+                        gen_dir=pr16 / "gen",
+                        donor_routed=pr16 / "routed.json",
+                    )
+                    self.assertFalse(sb.get("simulate_blocked"), sb)
+                    if family == "bram":
+                        self.assertFalse(sb.get("ok"), sb)
+                        self.assertIn("donor gen hex", (sb.get("functional_block_reason") or "").lower())
+                    else:
+                        self.assertTrue(sb.get("ok"), sb)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -99,6 +100,7 @@ def retime_patched_netlist(
         "--fasm",
         str(out_dir / "patched_routed.fasm"),
     ]
+    t_route = time.perf_counter()
     try:
         proc = subprocess.run(
             cmd,
@@ -136,8 +138,10 @@ def retime_patched_netlist(
     delta = None
     if patched_fmax is not None and parent_fmax is not None:
         delta = round(float(patched_fmax) - float(parent_fmax), 3)
+    reroute_wall_s = round(time.perf_counter() - t_route, 3)
     return {
         "ok": proc.returncode == 0 and patched_fmax is not None,
+        "patched_netlist_reroute_wall_s": reroute_wall_s,
         "patched_netlist_reroute_fmax_mhz": patched_fmax,
         "parent_full_route_fmax_mhz": parent_fmax,
         "patched_minus_parent_mhz": delta,
