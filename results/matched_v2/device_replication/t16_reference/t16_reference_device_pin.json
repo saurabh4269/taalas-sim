@@ -1,0 +1,12 @@
+{
+  "candidate_label": "measured_eda / nextpnr_timed",
+  "rtl_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "bound_runner": "run_t16_corrected_bound_cell_device.sh",
+  "device": "xc7a100t-csg324-1",
+  "chipdb_sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00",
+  "nexys_xdc_sha256": "1d8e7c3682ff421dc4ad9b66010b5ab71872aba25b1f61c37b63e5db5db2c7ea",
+  "runs_root": "results/matched_v2/device_replication/t16_reference",
+  "attempts_root": "results/matched_v2/device_replication/runs/t16_reference_100t",
+  "validated": 30,
+  "role": "geometry_reuse_corrected_v1 T16 reference (100T exploratory score vs B2Q)"
+}

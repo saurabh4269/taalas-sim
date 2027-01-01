@@ -182,6 +182,8 @@ STORAGE=bram IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/
 
 **2026-12-30 measured_eda** (ADR-115): T16 `t16_clean_v1` **P=64** paired **INIT-S** vs **BRAM**, implementation seeds **1, 2, 3, 5, 7, 11, 13, 17, 23, 29** on `xc7a200tsbg484`, `CLK_NS=10`. Driver `fpga/p_storage/run_t16_p64_init_s_bram_seed10.sh` + report `eval/track_c/t16_p64_paired_replication.py`. Receipts `results/p_storage_P64_{init_s,bram}_s{seed}_t16_clean_v1.json`; paired summary `results/t16_p64_init_s_bram_paired_seed10.json`. Cloud VM wall **unverified** ~**4.96 h** (INIT-S sweep) + ~**1.87 h** (BRAM top-up after L-155); `/usr/bin/time` peak RSS **~2.41 GiB** per route. All **20** corners `wire_overuse=0`.
 
+**2027-01-01:** Codex re-score physical rerun driver `fpga/matched_v2/reuse/run_codex_rescore_eda_campaign.{py,sh}` — bootstrap `bound_wp02_0a5d430` T16 + B2Q oracle lutram P8/P64 seed **7**, then legacy/template compare and Task C benefit measure (openXC7 **68a64b2**); logs under `logs/codex_rescore_eda.*` on cloud VM (not git).
+
 **2026-12-29 measured_eda** (seed 7, 40 ns core clock): T16 P=16 **storage-only** OOC routes — `results/nexys_fallback_t16_p16_*.json` (`stage=nexys_fallback_storage_ooc`, `storage_reference` → `results/p_storage_P16_*_s7_nexys_fb.json`). **Checker top** (`run_build.sh`): L-121 fixed via single-pass `write_json -noscopeinfo` after `synth_xilinx -flatten` (no `write_verilog` re-import; `chparam` before `hierarchy -check`; exclude `top_*` OOC probes); gate `fpga/nexys_fallback/verify_checker_netlist.py`. **2026-12-31:** T16 P=16/P=8 BRAM checker campaign **closed** (**L-163**) — `results/nexys_fallback_t16_p{16,8}_bram_checker.json` (`stage=nexys_fallback_checker`, `route_failure=route_incomplete`; P=16 iter **8** `overuse=13183` hard cap; P=8 iter **5** `overuse=12193` stagnation kill, route log stale **~4 h**). No checker bitstream; **nextpnr-timed** fmax **not** claimed. **No further** checker routes scheduled.
 
 Pins and clocks: `fpga/constraints/nexys_fallback.xdc` (R4/G4/V18/AA19; board 100 MHz, core 25 MHz projected). Golden vectors: `fpga/nexys_fallback/gen_golden.py` → `fpga/gen/nexys_fallback/golden_params.svh`. Host: `fpga/host/nexys_fallback_program.sh`, `fpga/host/nexys_fallback_uart_check.py`. Routed fmax is **nextpnr-timed**, not board-measured.
@@ -213,7 +215,15 @@ Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr
 
 ## Verified independent cross-stream update (matched_v2, 2027-01-01)
 
-Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Measured_eda:** BRAM **P8/P64** parent FASM self-check **0/16384** trits; independent B2Q patch+decode **0/16384**; incremental update **29.3** s (P8) / **20.1** s (P64) wall-clock (encode+patch+decode). P64 uses dual **`RAMB36`** **`READ_WIDTH_A=72`** decode/encode (**288** template coeff sites, L-185). Receipt: `results/matched_v2/reuse/committed/verified_independent_update_bram_init_s.json`.
+Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,init_p,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Simulated (2027-01-01):** exhaustive B2Q cosim (all MAC lanes) + `stall_calibration.b2q_independent_oracle` per row; **~312 s** wall on cloud VM for **8/8** families P8+P64. Decode **0/16384** trits; `functional_sim.exit_code=0` and `stall_calibration.all_calibration_pass=true` on all rows. Receipt: `results/matched_v2/reuse/committed/verified_independent_update.json` (**`2027-01-01T20:25:59Z`**). BRAM still uses FASM calibration self-check + `patched_fasm_direct` decode (L-185 dual **`RAMB36`** @ P64).
+
+## WP11 XC7A100T bound device matrix (matched_v2 @ 0a5d430)
+
+Cloud VM: `fpga/cloud_nexys_toolchain_install.sh` (openXC7 pin **68a64b2**), `resolve_chipdb.sh xc7a100tcsg324` → chipdb sha **d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00**. Driver: `fpga/matched_v2/device_replication/run_bound_accepted_matrix.sh` (`run_bound_cell_device.sh`: detached worktree, Nexys template copied into `.matched_v2_gen/p_storage_nexys_a7_ooc.xdc`, `validate_bound_core_receipt` at end of each cell). Proof batch: `fpga/matched_v2/device_replication/validate_bound_matrix_receipts.py`. **2027-01-01 measured_eda:** **30/30** qualified under `runs/wp02_accepted_0a5d430_bound/`; detached wall **17:09**, peak RSS **~1.16 GiB** (`logs/wp11_bound_matrix_rerun.time` on cloud VM).
+
+**B2Q prospective device replication (ADR-131):** `fpga/matched_v2/device_replication/run_b2q_target_device_matrix.sh` (`run_prospective_b2q_cell_device.sh` → `run_b2q_bound_cell_device.sh`: coordinator `emit_one_cell` image `b2q`, pre-synth `target_loaded_memory_gate`, same 100T chipdb/Nexys XDC closure). Published receipts: `results/matched_v2/device_replication/b2q_target/B2Q/P{8,64}/s{7,13,29}/B2Q/` + `b2q_loaded_memory_audit.json`; pin `b2q_target_device_pin.json`, `routing_proof.json`, `validate_b2q_target_matrix.py` → `bound_receipt_validation.json`. **2027-01-01:** **30/30** bound + loaded-memory gate; label `measured_eda` / `nextpnr_timed`; tool wall/RSS **unverified** (matrix ran foreground on cloud VM, `PARALLEL_JOBS=4`).
+
+**T16 corrected reference + exploratory score (ADR-132):** `run_t16_reference_device_matrix.sh` (`run_t16_corrected_bound_cell_device.sh`, `emit_one_cell` image `t16`, no B2Q memory gate). Published: `results/matched_v2/device_replication/t16_reference/T16/P{8,64}/s{7,13,29}/T16/`; `validate_t16_reference_matrix.py`. Exploratory scorer: `eval/matched_v2/prospective/score_b2q_vs_t16_100t_exploratory.py` → `score/b2q_vs_t16_100t_exploratory.json`. **2027-01-01:** T16 reference **30/30**; score **H1 24/24** / **H2 6/6** vs B2Q on same device; matrix wall **unverified** (`PARALLEL_JOBS=4`, cloud VM).
 
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 
@@ -292,3 +302,14 @@ Counts from hierarchical netlist JSON. The four component columns count local LU
 | probe | Allowing the FIFO control's extra cycle exposed an all-zero mapped first beat instead of the expected nonzero tag and trits. Expected failure at index 8. | 1.78 / 187088 |
 
 Independent re-qualification on ADR-127 (this VM) updates rows above when complete. See `docs/matched_v2/codex_wp02_area_review.md`.
+
+### Codex re-score EDA campaign (2027-01-01, cloud VM)
+
+| Step | Tool | Wall | Peak RSS (KiB) | Label |
+|---|---|---:|---:|---|
+| Full campaign | `fpga/matched_v2/reuse/run_codex_rescore_eda_campaign.py` | **24:17** | **2412168** | **measured_eda** |
+| Bootstrap T16 lutram P8/P64 + B2Q oracle routes | WP03 `run_wp03_single` @ `0a5d430` | (included) | (included) | **measured_eda** qualified |
+| Legacy vs template (#193) | `run_legacy_vs_template_compare` | (included) | — | **measured_eda** |
+| Task C benefit (#199) | `run_incremental_benefit_measure` ×3 reps | (included) | P8 rebuild **2269266** mean; P64 **2412021** mean | **measured_eda** / **measured_wall-clock** |
+
+Log: `logs/codex_rescore_eda.time` on agent VM (not in git). Receipts: `results/matched_v2/reuse/committed/incremental_benefit_measure.json`, `legacy_vs_template_update.json`.

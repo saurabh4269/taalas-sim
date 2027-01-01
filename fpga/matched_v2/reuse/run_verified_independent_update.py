@@ -223,19 +223,28 @@ def run_case(
     use_routed_json_decode = False
     init_p_cal6 = init_p_cal5 = None
     bram_cal: dict[str, Any] | None = None
+    init_s_cal: dict[str, Any] | None = None
     try:
         tpl = extract_template(parent_run, family=family)
     except ValueError as exc:
         if family == "init_s":
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                calibrate_lut_init_lhs,
+                merge_calibration_lhs_into_template,
+            )
+
             tpl = extract_template_cells_only(parent_run, family=family)
-            use_routed_json_decode = True
+            init_s_cal = calibrate_lut_init_lhs(
+                parent_run, tpl["entries"], storage_style="init_s"
+            )
+            merge_calibration_lhs_into_template(tpl["entries"], init_s_cal)
             steps["template_mapping"] = {
                 "pass": tpl["n_coeff_sites"] > 0,
                 "label": "measured_eda",
                 "n_coeff_sites": tpl["n_coeff_sites"],
+                "lhs_map_method": "lut_pin_perm_calibration(init_s)",
                 "path": str(tpl_path),
-                "lhs_map_deferred": True,
-                "note": str(exc),
+                "note": f"fallback from init-literal map failure: {exc}",
             }
         elif family == "init_p":
             from fpga.matched_v2.reuse.init_p_prjxray_calib import (
@@ -375,6 +384,18 @@ def run_case(
                 parent_fasm_map=parent_map,
                 template_entries=tpl["entries"],
             )
+        elif family == "init_s" and init_s_cal:
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                encode_init_s_fasm_from_calibration,
+            )
+
+            encoded = encode_init_s_fasm_from_calibration(
+                words=target_words,
+                p=p,
+                n_trits=N_TRITS,
+                calibration=init_s_cal,
+                parent_fasm_map=parent_map,
+            )
         else:
             encoded = encode_fasm_values_from_words(
                 family=family,
@@ -435,6 +456,20 @@ def run_case(
             "no target routed.json input to decoder; "
             "supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)"
         )
+    elif family == "init_s" and init_s_cal and not use_routed_json_decode:
+        from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+            read_op_words_init_s_from_fasm,
+        )
+
+        words = read_op_words_init_s_from_fasm(
+            patched_fasm,
+            init_s_cal,
+            p=p,
+            depth_words=len(target_words),
+        )
+        trit_mm = trit_mismatch_words(words, target_words, p=p, depth=len(target_words))
+        decode_method = "patched_fasm_direct (not routed.json Y0/Y1 merge)"
+        decode_note = "no target routed.json input to decoder"
     else:
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
             tmp.write(json.dumps(merged))
@@ -515,6 +550,18 @@ def run_case(
                 parent_fasm_map=parent_map,
                 template_entries=tpl["entries"],
             )
+        elif family == "init_s" and init_s_cal:
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                encode_init_s_fasm_from_calibration,
+            )
+
+            enc_neg = encode_init_s_fasm_from_calibration(
+                words=corrupt_words,
+                p=p,
+                n_trits=N_TRITS,
+                calibration=init_s_cal,
+                parent_fasm_map=parent_map,
+            )
         else:
             enc_neg = encode_fasm_values_from_words(
                 family=family,
@@ -529,10 +576,9 @@ def run_case(
         )
         neg_fasm = work / f"patched_negative_{family}.fasm"
         neg_fasm.write_text("\n".join(neg_lines) + "\n")
-        if family == "bram" and not use_routed_json_decode:
+        if family == "bram" and not use_routed_json_decode and bram_cal:
             from fpga.matched_v2.reuse.bram_fasm_decode import read_op_words_bram_from_fasm
 
-            assert bram_cal is not None
             wneg = read_op_words_bram_from_fasm(
                 neg_fasm,
                 calibration=bram_cal,
@@ -540,6 +586,23 @@ def run_case(
                 template_entries=tpl["entries"],
                 depth_words=len(target_words),
                 p=p,
+            )
+            neg_detected = (
+                trit_mismatch_words(
+                    wneg[: len(target_words)], target_words, p=p, depth=len(target_words)
+                )
+                > 0
+            )
+        elif family == "init_s" and init_s_cal:
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                read_op_words_init_s_from_fasm,
+            )
+
+            wneg = read_op_words_init_s_from_fasm(
+                neg_fasm,
+                init_s_cal,
+                p=p,
+                depth_words=len(target_words),
             )
             neg_detected = (
                 trit_mismatch_words(

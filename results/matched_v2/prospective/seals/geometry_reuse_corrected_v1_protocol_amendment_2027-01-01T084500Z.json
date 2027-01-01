@@ -1,0 +1,25 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v1",
+  "status": "frozen",
+  "created_at_utc": "2027-01-01T08:45:00Z",
+  "cohort": "geometry_reuse_corrected_v1",
+  "amends_protocol_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "amends_protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
+  "prior_amendment_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T082200Z.json",
+  "prior_amendment_sha256": "95ce821f52275e18a2f9a376382e0c6e451765c988f5248ef38042dfc4dcee26",
+  "supersedes_field": "analysis_script_sha256",
+  "prior_value": "f634ce998e9f2ef47c2a23f842fb9f4e4a88bcd297fd872e1fa3cc6b57532df1",
+  "analysis_script": "eval/matched_v2/prospective/score_geometry_reuse_corrected.py",
+  "analysis_script_sha256": "7bddfecf2d587a684a2c43a41f96f42b7fb4f25d0b14764f986c75098790843c",
+  "reason": "Scorer/import/publish hard-fail B2Q targets when chipdb sha or nextpnr.log device line disagree with cohort pins (200T tsbg484 3de06982…; 100T replication csg324 d7a97146…). Persists toolchain_verification.nextpnr_log_device at publish/import (L-189).",
+  "device_gate": {
+    "scored_200t_b2q": {
+      "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+      "nextpnr_log_device": "xc7a200tsbg484"
+    },
+    "replication_100t_b2q": {
+      "chipdb_sha256": "d7a971466674d07680e9cc9d476aa5e0b336f7aa9a2c81942a5ee565715beb00",
+      "nextpnr_log_device": "xc7a100tcsg324"
+    }
+  }
+}

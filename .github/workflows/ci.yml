@@ -6,8 +6,10 @@ concurrency:
 
 on:
   push:
-    branches: [main, "cursor/**"]
-    branches-ignore: [cursor/prospective-v2-receipt-archive]
+    branches:
+      - main
+      - "cursor/**"
+      - "!cursor/prospective-v2-receipt-archive"
   pull_request:
 
 jobs:
