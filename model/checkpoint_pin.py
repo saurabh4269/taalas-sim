@@ -7,8 +7,28 @@ from pathlib import Path
 from model.checkpoint_hash import checkpoint_manifest, sha256_file
 from model.s0_golden_corpus import PRIMARY_MODEL_SHA256
 
-_PRIMARY_SAFE = Path("model") / "checkpoint" / "model.safetensors"
+ROOT = Path(__file__).resolve().parents[1]
+PRIMARY_CHECKPOINT_DIR = ROOT / "model" / "checkpoint"
+DEFAULT_TRAIN_EXPORT_DIR = ROOT / "runs" / "train_smoke" / "checkpoint"
 _GIT_LFS_MARKER = b"version https://git-lfs.github.com/spec/v1"
+
+
+def is_primary_checkpoint_dir(out_dir: Path) -> bool:
+    """True when training export would replace the pinned primary checkpoint tree."""
+    primary = PRIMARY_CHECKPOINT_DIR.resolve()
+    target = out_dir.resolve()
+    return target == primary
+
+
+def resolve_training_out_dir(out_dir: Path, *, overwrite_pinned: bool) -> Path:
+    target = out_dir.resolve()
+    if is_primary_checkpoint_dir(target) and not overwrite_pinned:
+        raise SystemExit(
+            f"refusing to write training export to pinned {PRIMARY_CHECKPOINT_DIR}; "
+            f"use --out {DEFAULT_TRAIN_EXPORT_DIR} (default) or pass --overwrite-pinned"
+        )
+    target.mkdir(parents=True, exist_ok=True)
+    return target
 
 
 def primary_checkpoint_model_path(ckpt_dir: Path | None = None) -> Path:

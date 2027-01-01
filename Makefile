@@ -89,10 +89,10 @@ paper: paper-figs lint-paper
 	$(MAKE) -C paper
 
 train:
-	$(PYTHON) model/train.py
+	$(PYTHON) model/train.py --out runs/train_make/checkpoint
 
 train-real:
-	$(PYTHON) model/train_real.py --sparse-steps 2500
+	$(PYTHON) model/train_real.py --sparse-steps 2500 --out runs/train_make/checkpoint
 	$(PYTHON) model/plot_training.py
 
 train-regression:

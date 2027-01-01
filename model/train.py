@@ -44,8 +44,10 @@ from model.arch import (
     ternary_weight_count,
 )
 
+from model.checkpoint_pin import DEFAULT_TRAIN_EXPORT_DIR, resolve_training_out_dir
+
 CORPUS_PATH = Path(__file__).resolve().parent / "corpus.txt"
-DEFAULT_OUT = ROOT / "model" / "checkpoint"
+DEFAULT_OUT = DEFAULT_TRAIN_EXPORT_DIR
 
 
 def set_seed(seed: int) -> None:
@@ -293,8 +295,19 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=3e-3)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--until-loss", type=float, default=0.005)
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=DEFAULT_OUT,
+        help=f"checkpoint export directory (default: {DEFAULT_OUT})",
+    )
+    parser.add_argument(
+        "--overwrite-pinned",
+        action="store_true",
+        help="allow exporting into model/checkpoint (mutates pinned weights)",
+    )
     args = parser.parse_args()
+    args.out = resolve_training_out_dir(args.out, overwrite_pinned=args.overwrite_pinned)
 
     set_seed(args.seed)
     torch.set_num_threads(4)

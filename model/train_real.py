@@ -24,6 +24,7 @@ import torch.nn.functional as F
 
 from model.arch import D_MODEL, N_LAYERS, ternary_weight_count
 from model.dataset_tinystories import VOCAB_SIZE, load_tinystories, sample_windows
+from model.checkpoint_pin import DEFAULT_TRAIN_EXPORT_DIR, resolve_training_out_dir
 from model.train import (
     BitLinear,
     Block,
@@ -33,7 +34,7 @@ from model.train import (
     set_seed,
 )
 
-DEFAULT_OUT = ROOT / "model" / "checkpoint"
+DEFAULT_OUT = DEFAULT_TRAIN_EXPORT_DIR
 CURVES_PATH = ROOT / "results" / "training_curves.json"
 ACCURACY_PATH = ROOT / "results" / "model_accuracy.json"
 
@@ -214,7 +215,17 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=3e-3)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--eval-every", type=int, default=100)
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=DEFAULT_OUT,
+        help=f"checkpoint export directory (default: {DEFAULT_OUT})",
+    )
+    parser.add_argument(
+        "--overwrite-pinned",
+        action="store_true",
+        help="allow exporting into model/checkpoint (mutates pinned weights)",
+    )
     parser.add_argument("--train-chars", type=int, default=6_000_000)
     parser.add_argument("--val-chars", type=int, default=300_000)
     parser.add_argument("--sparse-steps", type=int, default=0, help="also train sparse ckpt (0=skip)")
@@ -226,6 +237,7 @@ def main() -> None:
         help="only train/export checkpoint_sparse (primary must already exist)",
     )
     args = parser.parse_args()
+    args.out = resolve_training_out_dir(args.out, overwrite_pinned=args.overwrite_pinned)
 
     set_seed(args.seed)
     torch.set_num_threads(8)

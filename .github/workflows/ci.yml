@@ -90,7 +90,8 @@ jobs:
       - name: Train (short smoke)
         run: |
           .venv/bin/python model/train_real.py --steps 120 --batch 8 --eval-every 60 \
-            --train-chars 200000 --val-chars 40000 --sparse-steps 60 --sparse-l1 3e-4
+            --train-chars 200000 --val-chars 40000 --sparse-steps 60 --sparse-l1 3e-4 \
+            --out runs/ci_train_smoke/checkpoint
           .venv/bin/python model/plot_training.py || true
       - name: Golden vectors and metrics
         run: |
