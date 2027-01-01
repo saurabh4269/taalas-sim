@@ -1,0 +1,30 @@
+% Self-contained related-work contrast for Track~C (include via \input from the main .tex owner).
+\subsection{Bitstream update, incremental reuse, and ternary storage}
+\label{sec:rw-bitstream-positioning}
+
+\noindent
+Prior art shows that \emph{content} update or faster recompilation is possible once a routed
+implementation (or master configuration) exists.
+RapidWright exposes vendor bitstreams and can rewrite user-state initialization on placed
+LUT, LUTRAM, and BRAM sites~\cite{rapidwright2018,rapidwright_bitstream}.
+Project X-Ray tooling and boot-camp material document BRAM initialization editing through
+FASM without resynthesizing the netlist~\cite{prjxray_bram_patch}.
+TMAP maps parameterizable designs to tunable LUT circuits and specializes truth tables after
+place-and-route via a configuration manager~\cite{tmap2009}.
+SMatch shortens incremental place-and-route by structurally matching small RTL
+edits~\cite{smatch2019}.
+Data2Mem and AMD UpdateMEM merge CPU or software images into a fixed bitstream to refresh
+block-RAM initialization while holding the physical memory map
+constant~\cite{xilinxdata2mem,amdupdatemem}.
+FINN generates folded, memory-backed binarized accelerators, and Tridgell-style unrolled
+ternary networks fix weights at compile time in customized arithmetic rather than asking
+which packed storage realization survives coefficient-only
+changes~\cite{finn,tridgell2019}.
+Our contribution is orthogonal: on matched openXC7 out-of-context ternary macros we
+characterize \textbf{when} coefficient swaps leave packed resource inventories and routing
+archives stable \emph{per storage family}---BRAM and distributed-ROM INIT paths often track
+coefficients, INIT-P can fail when Yosys reclusters dual-\texttt{LUT6\_2} INIT fields, and
+LOGIC \texttt{\$readmemh} ROMs rewrite inferred LUT structure (Table~\ref{tab:family-taxonomy}).
+Open Yosys+nextpnr receipts anchor that boundary on Artix-7 but do not themselves provide
+SMatch- or TMAP-class incremental specialization for frozen ternary
+macros~\cite{yosysnextpnr2019}.
