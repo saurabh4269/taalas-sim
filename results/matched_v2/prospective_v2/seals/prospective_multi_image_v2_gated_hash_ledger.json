@@ -506,6 +506,15 @@
       "exit_code": 1,
       "summary": "  \"receipt_path\": null,   \"raw_archive\": null,   \"finished_at_utc\": \"2027-01-01T16:15:23Z\" } no receipt json in /agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_logic_P8__seed7/prospective_multi_image_v2_MI2_SPQ_P8_logic_s7/receipt_publish ",
       "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_logic_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:15:27Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7",
+      "exit_code": 1,
+      "summary": "  \"receipt_path\": null,   \"raw_archive\": null,   \"finished_at_utc\": \"2027-01-01T16:15:27Z\" } no receipt json in /agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SYN_BLK_OP_bram_P64__seed7/prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7/receipt_publish ",
+      "log_path": "logs/prospective_v2_routing/MI2_SYN_BLK_P64_bram_s7.log"
     }
   ]
 }
