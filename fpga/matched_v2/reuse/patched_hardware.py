@@ -110,6 +110,7 @@ def read_op_words_from_patched_routed(
         return {
             "ok": True,
             "words": words,
+            "words_independent_patched_read": True,
             "method": (
                 "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; "
                 "weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])"
@@ -122,6 +123,7 @@ def read_op_words_from_patched_routed(
         return {
             "ok": True,
             "words": words,
+            "words_independent_patched_read": True,
             "method": (
                 "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; "
                 "weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])"
@@ -144,6 +146,7 @@ def read_op_words_from_patched_routed(
         return {
             "ok": True,
             "words": words,
+            "words_independent_patched_read": True,
             "method": (
                 "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; "
                 "Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)"
@@ -178,10 +181,11 @@ def read_op_words_from_patched_routed(
             return {
                 "ok": True,
                 "words": words,
+                "words_independent_patched_read": False,
                 "donor_bram_init_witness": emit_check,
                 "method": (
                     "post-route RAMB36 INIT_* matches qualified donor routed digest; "
-                    "coefficient words from gen/weight_words hex (readmemh closure)"
+                    "coefficient words from gen/weight_words hex (readmemh closure; not patched decode)"
                 ),
                 "label": "simulated",
                 "target": "patched_post_route_json",
@@ -190,6 +194,7 @@ def read_op_words_from_patched_routed(
             return {
                 "ok": True,
                 "words": words,
+                "words_independent_patched_read": True,
                 "donor_bram_init_witness": emit_check,
                 "method": (
                     "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack "

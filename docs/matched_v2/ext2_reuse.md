@@ -1,66 +1,77 @@
 # EXT2 — Actual implementation reuse (feasibility)
 
 **Package:** `cursor/fccm-matched-v2-ext2`  
-**Last updated:** 2026-01-01 (WP02 acceptance `0a5d430…` + carry-over verifier)
+**Last updated:** 2026-01-01 (PR #177 §5 evidence audit — FASM/scoreboard/timing/savings retracted)
+
+## Retractions (PR #177 §5, Codex evidence audit)
+
+The following claims in earlier EXT2 drafts were **withdrawn** until independent evidence passes the gates below:
+
+| Withdrawn claim | Why |
+|-----------------|-----|
+| **“Patched hardware verified”** (reviewer OK on all four P8 families) | FASM patch checker parsed the legacy space-separated FASM token format, so prjxray `TILE.BEL.INIT[63:0] = …` lines reported **0** donor sites and **0** writes while JSON patch reported thousands of `patched_init_fields` — false pass. BRAM scoreboard used **donor `gen/weight_words` hex closure**, not independent patched INIT decode. |
+| **Unchanged-route timing validation** | Parent/donor **full-route** `nextpnr.log` fmax (e.g. 167–217 MHz on P8) is **not** fmax of an INIT-only edit on the parent route. **152.79 MHz** (P64 BRAM large case) is **`patched_timing.py` netlist INIT patch + full re-place+route**, labeled separately as `patched_netlist_reroute_fmax_mhz`. |
+| **~37–46 s P8 / ~136 s P64 “saved” vs PR16** | Prior `time_saved` used **JSON patch wall only**, omitting reviewer verification and patched-netlist reroute. Savings now use **`end_to_end_reuse_s`** = patch + `verification_wall_s` + optional `patched_netlist_reroute_wall_s` vs `pr16_full_route_s`. |
 
 ## Functional verification (reviewer protocol)
 
-Per reuse trial we now report `comparison.reviewer_verification` in `feasibility_report.json`:
+Per reuse trial we report `comparison.reviewer_verification` in `feasibility_report.json`:
 
 | Check | What it proves | Label |
 |--------|----------------|-------|
-| **FASM placement** | Patch `routed.fasm` from T16 parent; non-INIT prjxray features identical to T16 full route | `measured_eda` |
-| **FASM INIT content** | Patched FASM INIT/INITP tokens match **PR16 full-route** `routed.fasm` (not a JSON self-compare) | `measured_eda` |
-| **WP01 checkpoint chain** | `pack_op_words(checkpoint donor)` digest == `cell_meta.word_digest` == `gen/weight_words.hex` | `measured_eda` |
-| **Scoreboard (patched hardware)** | WP01 scoreboard on **patched post-route** JSON for all four INIT-eligible families: INIT-P/S LUT merge; **lutram** RAM256X1S ADDR-slice INIT; **bram** donor RAMB36 INIT digest + `gen/weight_words`. Batch: `run_wp03_p8_scoreboard.py` → `reviewer_wp03_p8_scoreboard.json` | `simulated` |
-| **FASM mechanism** | T16 vs PR16 at same seed: BEL/PIP Jaccard + **WP11 non-INIT feature-key** symdiff (`eval/matched_v2/topology/fasm_adjudication.py` via `fasm_mechanism.py`) | `measured_eda` |
-| **Patched timing** | INIT-patched `netlist.json` full re-place+route at parent `implementation_seed`; `patched_routed_fmax_mhz` from fresh `nextpnr.log` | `nextpnr_timed` |
+| **FASM coefficient patch** | prjxray LHS map from T16 `routed.fasm`; **nonzero** `patched_init_feature_writes` when JSON/`keys_requiring_edit` require edits; **independent PR16 readback** (`pr16_coefficient_readback_ok`) | `measured_eda` |
+| **FASM placement** | Non-INIT prjxray features identical to T16 full route | `measured_eda` |
+| **Emit closure (not functional alone)** | `pack_op_words(checkpoint)` digest == donor `cell_meta` == `gen/weight_words.hex` (`emit_closure_ok`) | `measured_eda` |
+| **Scoreboard (patched hardware)** | WP01 scoreboard on words from **patched post-route JSON primitive read**; fails if words come from donor hex closure (`words_independent_patched_read`) | `simulated` |
+| **FASM mechanism** | T16 vs PR16 at same seed: BEL/PIP Jaccard + WP11 non-INIT symdiff | `measured_eda` |
+| **Timing (split)** | `parent_full_route_fmax_mhz` / `donor_full_route_fmax_mhz` = unchanged full routes; `patched_netlist_reroute_fmax_mhz` = INIT-patched netlist reroute only | `nextpnr_timed` |
 
-**WP02 acceptance:** git **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (PR **#147**). Record: `results/matched_v2/qualification/wp02_acceptance_record.json`. **Carry-over:** `5ac4cf6` single-slot routes relabel **`matched_v2_accepted`** only when `wp02_carryover.py` shows byte-identical `synthesis_manifest` `generated[]` vs regeneration at **`0a5d430`**; else rerun at acceptance SHA.
+**`functional_ok`** = FASM gates **and** scoreboard **only** (emit closure reported separately).
 
-**P64 core matrix:** `fpga/matched_v2/reuse/run_p64_core_matrix.py` — families `bram,lutram,init_p,init_s` × seeds **7/13/29** × **P64** T16↔PR16; pin `WP03_SOURCE_SHA` (route RTL) + `WP02_ACCEPTANCE_SHA` for closure check. Dry-run: `--dry-run` uses **`1266d14…`**. In-flight **`single_slot_candidate`** @ **`5ac4cf6…`**. JSONL: `results/matched_v2/reuse/p64_core_matrix.jsonl`. Labels: `measured_eda` / `nextpnr_timed` / `simulated`.
+## Nonzero-edit P8 reference (INIT-P, seed 7, T16→PR16)
 
-**Timing note:** Loading a finished `routed.json` with `--no-route` / `--report` crashes nextpnr (`std::out_of_range` on xc7a200tsbg484). Patched timing uses netlist INIT patch + reroute surrogate documented in `patched_timing.py`.
+**Measured_eda** coefficient FASM patch on WP03 artifacts (not rerunning nextpnr):
+
+| Field | Value |
+|--------|--------|
+| Parent | `results/matched_v2/reuse/eda_runs_wp03/init_p/T16_OP_init_p_P8__seed7/ext2_t16_init_p_s7/routed.fasm` |
+| Donor | `…/init_p/PR16_OP_init_p_P8__seed7/ext2_pr16_init_p_s7/routed.fasm` |
+| `keys_requiring_edit` | **512** |
+| `patched_init_feature_writes` | **512** |
+| `pr16_coefficient_readback_ok` | **true** |
+| JSON patch (same pair) | `patched_init_fields` **1024** routed cells (see `run_feasibility --report-only`) |
+| Record | `results/matched_v2/reuse/p8_init_p_nonzero_fasm_case.json` |
+
+Unchanged-route parent/donor fmax **167.11 MHz** (both images, seed 7). Patched-netlist reroute fmax is **not** claimed equal to that without a fresh `patched_timing.py` run.
+
+**WP02 acceptance:** git **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (PR **#147**). Record: `results/matched_v2/qualification/wp02_acceptance_record.json`. Carry-over: `wp02_carryover.py` + `5ac4cf6` single-slot matrix.
+
+**P64 core matrix:** `run_p64_core_matrix.py` — in flight on `cursor/post-route-scoreboard-p64-c7fa` (PR **#158**).
+
+**Timing note:** nextpnr report-only on finished `routed.json` crashes (`std::out_of_range`). Patched timing uses netlist INIT patch + reroute (`patched_timing.py`).
 
 ### Mechanism (P8 seed 7, T16 vs PR16 full routes, xc7a200t)
 
-| Family | BEL Jaccard | PIP Jaccard | Non-INIT key symdiff | Coeff-only FASM diffs | Parent/donor fmax (MHz) |
-|--------|-------------|-------------|----------------------|-------------------------|-------------------------|
-| init_p | 1.0 | 1.0 | **0** | yes (LUT INIT) | 167.11 / 167.11 |
+| Family | BEL Jaccard | PIP Jaccard | Non-INIT key symdiff | Coefficient FASM diffs | Parent / donor fmax (MHz) |
+|--------|-------------|-------------|----------------------|-------------------------|---------------------------|
+| init_p | 1.0 | 1.0 | **0** | yes (512 coeff lines) | 167.11 / 167.11 |
 | init_s | 1.0 | 1.0 | **0** | yes | 183.76 / 183.76 |
 | lutram | 1.0 | 1.0 | **0** | yes | 140.21 / 140.21 |
-| bram | 1.0 | 1.0 | **0** | yes (RAMB INIT/INITP) | 217.44 / 217.44 |
+| bram | 1.0 | 1.0 | **0** | yes | 217.44 / 217.44 |
 
-**Interpretation (Agent D adjudication, PR #141):** at a fixed placement seed, non-LOGIC storage families are **placement-equivalent** to re-running the donor image: only coefficient INIT/INITP values change. Early EXT2 token-strip counts (**1042** / **290**) were **inflated** (missed nextpnr lines like `CLUT.INIT[63:0] = …`). Reuse engineering value is **wall time saved** (patch vs full PR16 route) and **preserving the parent seed’s timing lottery**, not a different place/route graph.
-
-P64 large-case (BRAM, seed **1**, xc7a200t): `compare_pair` **ok** — BEL/PIP Jaccard **1.0**, non-INIT symdiff **0**, patched INIT reroute fmax **152.79 MHz** (Δ0 vs T16/PR16 parents). Patch wall **~61 s** vs PR16 full route **~197 s** (**~136 s** saved). Artifact: `results/matched_v2/reuse/p64_bram_large_case.json`.
+Placement-equivalent at fixed seed: coefficient INIT/INITP values differ; reuse value is **honest wall-time accounting** plus FASM/scoreboard gates above — not “same fmax as parent without reroute.”
 
 ## Commands
 
 ```bash
 export PATH=/home/ubuntu/taalas-ws/yosys-nix/bin:$PATH
 python3 -m unittest fpga.matched_v2.reuse.test_ext2_reuse -v
-python3 -m eval.matched_v2.oracle.test_wp01_oracle
-python3 -m fpga.matched_v2.reuse.run_feasibility --report-only
-python3 -m fpga.matched_v2.reuse.run_matrix --core-only --run-eda --p 8 --seeds 1,7,42
-python3 -m fpga.matched_v2.reuse.run_matrix --large-case --run-eda   # P64 BRAM anchor
+python3 -m fpga.matched_v2.reuse.run_feasibility --report-only --families init_p,bram,lutram,init_s
 ```
-
-WP03 runner: `fda3e11` worktree, `xc7a200tsbg484.bin` CHIPDB.
 
 ## Measured cohort (T16 ↔ PR16, P8 seed 7)
 
-Summary tables: `results/matched_v2/reuse/feasibility_reviewer_table_p8_v2.json`, `results/matched_v2/reuse/p8_patched_timing.json`.
-
-| Family | Reviewer OK | Saved vs PR16 full (s) | Parent / donor Fmax (MHz) |
-|--------|-------------|-------------------------|----------------------------|
-| BRAM | yes | ~37 | 217.44 / 217.44 |
-| LUTRAM | yes | ~46 | see report |
-| INIT-P | yes | ~46 | 167.11 / 167.11 |
-| INIT-S | yes | ~40 | see report |
-| LOGIC | n/a (unsupported) | — | — |
-
-Scale matrix (P8/16/32/64, both directions, seeds 1/7/42): incremental `results/matched_v2/reuse/feasibility_matrix.jsonl` via `run_matrix.py --core-only`. Ext1 exploration images blocked until `eval.matched_v2.populations` + generator image IDs land on this branch.
+Regenerate: `feasibility_report.json`. **Do not** treat pre-audit “reviewer OK” / savings table as authoritative; use post-audit `functional_ok`, `end_to_end_reuse_s`, and split timing fields.
 
 ## Handoff
 

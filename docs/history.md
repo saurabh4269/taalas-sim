@@ -911,6 +911,10 @@ Branch `cursor/post-route-scoreboard-p64-c7fa` off EXT2 (PR **#158**): **LUTRAM*
 
 **Classification: infra** (`receipt_dest_already_exists`), not a place/route failure. `nextpnr` produced legal `routed.json` (`overutilized=null`); runner failed at `write_receipt.py` because `receipt_publish/p_storage_P64_bram_s7_parent.json` remained from an earlier smoke qualified run. Matrix relabelled `nextpnr_exit_1` via runner exit code. Archived under `…/parent/attempts/attempt_001_…/` + `results/matched_v2/reuse/p64_t16_bram_s7_parent_attempts.json` (prior **02:18** pass noted). **Attempt 2** qualified after archive (`measured_eda`).
 
+## 2026-01-01 — EXT2 evidence audit PR **#177** §5 (PR **#158**)
+
+Codex audit: legacy FASM parser falsely passed with **0** feature writes; BRAM scoreboard used donor hex closure; **152.79 MHz** is patched-netlist reroute not unchanged route; P8/P64 savings omitted verify/reroute. **Fix:** `fasm_coefficient.py`, gates in `reviewer_verify.py`, split timing + `end_to_end_reuse_s` in `run_feasibility.py`, retractions in `ext2_reuse.md`. **Measured_eda** nonzero P8 **INIT-P** seed **7**: **512** coefficient FASM writes, `pr16_coefficient_readback_ok`, `functional_ok` true (`feasibility_report.json`). **bram** `functional_ok` false until independent patched read. **Simulated:** `test_ext2_reuse.py` **11/11**. ADR-126, L-176.
+
 ## 2026-01-01 — WP02 acceptance **`0a5d430`** (PR **#147**, `cursor/fccm-matched-v2-wp02`)
 
 Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matched_weight_unit.sv`** sha256 **`986ed8b2…`** matches **`5ac4cf6`**; acceptance **`emit_ooc.py`** **`37436edc…`** (EXT2 **#158** TAG_W port). **Simulated** **240/240** stress + **40/40** sim matrix; **measured_eda** **20/20** synth cells. **Carry-over rule** + tool `wp02_carryover.py`: P64 **`5ac4cf6`** qualified route arms (**bram** T16 s13 parent, PR16 s7/s13 donors) pass generator closure diff → eligible **`matched_v2_accepted`** / `rtl_commit` **`0a5d430`**; matrix driver attaches `carry_over` on completed cells. EXT2 branch vendors acceptance `emit_ooc.py`.

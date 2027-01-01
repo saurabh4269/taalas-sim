@@ -4,8 +4,8 @@
 from __future__ import annotations
 
 import json
-import re
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +22,7 @@ from fpga.matched_v2.reuse.fasm_mechanism import (
     noninit_placement_kv_equal,
     strip_content_fasm_features,
 )
-from fpga.matched_v2.reuse.fasm_patch import INIT_FEATURE_RE, SITE_PREFIX_RE, patch_fasm_file
+from fpga.matched_v2.reuse.fasm_coefficient import patch_parent_fasm_from_donor_coefficients
 from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed
 from fpga.matched_v2.reuse.patched_timing import retime_patched_netlist, try_routed_json_retime_once
 
@@ -30,80 +30,46 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-INIT_LINE = re.compile(r"INIT\[[^\]]+\]=", re.I)
-INITP_LINE = re.compile(r"INITP_[0-9A-F]+=", re.I)
-
-
-def _init_tokens_from_line(line: str) -> list[str]:
-    return sorted(m.group(0) for m in INIT_FEATURE_RE.finditer(line)) + sorted(
-        m.group(0) for m in INITP_LINE.finditer(line)
-    )
-
-
 def verify_fasm_placement_and_content(
     *,
     parent_run: Path,
     donor_run: Path,
     patched_fasm: Path,
+    json_patched_init_fields: int | None = None,
 ) -> dict[str, Any]:
-    """Patch parent FASM with donor INIT sites; routing/placement tokens must match parent."""
+    """Patch parent prjxray FASM coefficient lines from PR16 donor; verify readback vs donor."""
     parent_fasm = parent_run / "routed.fasm"
     donor_fasm = donor_run / "routed.fasm"
     if not parent_fasm.is_file() or not donor_fasm.is_file():
         return {"ok": False, "label": "unverified", "error": "missing routed.fasm"}
 
-    site_init: dict[str, dict[str, str]] = {}
-    for line in donor_fasm.read_text(errors="replace").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        m = SITE_PREFIX_RE.match(line)
-        if not m:
-            continue
-        site = m.group(1)
-        feats: dict[str, str] = {}
-        for fm in INIT_FEATURE_RE.finditer(line):
-            feats[fm.group(1).upper()] = fm.group(2)
-        for fm in INITP_LINE.finditer(line):
-            key = fm.group(0).split("=")[0].upper()
-            feats[key] = fm.group(0).split("=", 1)[1]
-        if feats:
-            site_init[site] = feats
-
-    stats = patch_fasm_file(parent_fasm, patched_fasm, site_init)
-    parent_lines = parent_fasm.read_text(errors="replace").splitlines()
-    patched_lines = patched_fasm.read_text(errors="replace").splitlines()
-    donor_lines = donor_fasm.read_text(errors="replace").splitlines()
-
+    coeffs = patch_parent_fasm_from_donor_coefficients(parent_fasm, donor_fasm, patched_fasm)
     placement_ok = noninit_placement_kv_equal(parent_fasm, patched_fasm)
-
-    donor_init = {
-        ln.split()[0]: tuple(_init_tokens_from_line(ln))
-        for ln in donor_lines
-        if _init_tokens_from_line(ln)
-    }
-    patched_init = {
-        ln.split()[0]: tuple(_init_tokens_from_line(ln))
-        for ln in patched_lines
-        if _init_tokens_from_line(ln)
-    }
-    common = set(donor_init) & set(patched_init)
-    content_ok = all(donor_init[s] == patched_init[s] for s in common)
-
-    # PR16 full-route reference FASM must match patched INIT everywhere donor had INIT.
-    missing_sites = sorted(set(donor_init) - set(patched_init))
+    readback_ok = bool(coeffs.get("pr16_coefficient_readback_ok"))
+    writes = int(coeffs.get("patched_init_feature_writes") or 0)
+    keys_edit = int(coeffs.get("keys_requiring_edit") or 0)
+    zero_write_gate_failed = (keys_edit > 0 and writes == 0) or (
+        json_patched_init_fields is not None
+        and int(json_patched_init_fields) > 0
+        and writes == 0
+    )
+    ok = placement_ok and readback_ok and not zero_write_gate_failed
     return {
-        "ok": placement_ok and content_ok and not missing_sites,
+        "ok": ok,
         "placement_bits_match_parent": placement_ok,
-        "init_tokens_match_pr16_full_route": content_ok,
-        "donor_init_sites": len(donor_init),
-        "patched_init_sites": len(patched_init),
-        "missing_init_sites_vs_donor": missing_sites[:20],
-        "missing_init_site_count": len(missing_sites),
+        "pr16_coefficient_readback_ok": readback_ok,
+        "zero_fasm_writes_gate_failed": zero_write_gate_failed,
+        "donor_coefficient_keys": coeffs.get("donor_coefficient_keys"),
+        "keys_requiring_edit": keys_edit,
+        "patched_init_feature_writes": writes,
+        "donor_keys_missing_on_parent": coeffs.get("donor_keys_missing_on_parent"),
+        "readback_mismatch_keys_sample": coeffs.get("readback_mismatch_keys_sample"),
         "patched_fasm": str(patched_fasm),
-        "patched_init_feature_writes": stats.get("patched_init_features"),
-        "method": "FASM INIT patch on T16 routed.fasm; non-INIT features byte-compared",
-        "label": "measured_eda",
+        "method": (
+            "prjxray ``TILE.BEL.INIT = value`` coefficient map patch on T16 routed.fasm; "
+            "patched map must match PR16 donor; non-INIT features byte-compared to parent"
+        ),
+        "label": "measured_eda" if ok else "derived",
     }
 
 
@@ -167,6 +133,7 @@ def verify_wp01_oracle_words(
     chain_ok = cp_digest == meta_digest == hex_digest
     decode_ok = decode_report.get("match") or decode_report.get("digest_match")
     return {
+        "emit_closure_ok": chain_ok,
         "ok": chain_ok,
         "checkpoint_chain_ok": chain_ok,
         "decode_from_patched_routed_ok": decode_ok,
@@ -263,11 +230,17 @@ def verify_scoreboard_on_patched_hardware(
         donor_image=donor_image, p=p, words=words[:depth_words], n_txn=n_txn
     )
     sb["words_source"] = "patched_post_route_json_primitive_read"
+    sb["words_independent_patched_read"] = read.get("words_independent_patched_read", True)
     sb["read_model"] = {
         "method": read.get("method"),
         "target": read.get("target"),
         "label": read.get("label"),
     }
+    if read.get("words_independent_patched_read") is False and sb.get("ok"):
+        sb["ok"] = False
+        sb["functional_block_reason"] = (
+            "scoreboard words taken from donor gen hex closure, not independent patched INIT decode"
+        )
     sb["label"] = "simulated" if sb.get("ok") else "derived"
     return sb
 
@@ -308,19 +281,39 @@ def verify_timing_triplet(
     patched_reroute: dict[str, Any] = {"label": "derived", "skipped": True}
     if rerun_patched_timing and timing_out_dir is not None:
         timing_out_dir.mkdir(parents=True, exist_ok=True)
-        patched_reroute = retime_patched_netlist(
-            parent_run=parent_run,
-            donor_run=donor_run,
-            family=family,
-            out_dir=timing_out_dir,
-        )
-        patched_reroute["routed_json_probe"] = try_routed_json_retime_once(parent_run)
+        cached_log = timing_out_dir / "patched_nextpnr.log"
+        if cached_log.is_file():
+            analyzed_patch = analyze_nextpnr_log(
+                cached_log.read_text(errors="replace"),
+                target_mhz=target_mhz,
+                routed_json_path=timing_out_dir / "patched_routed.json",
+                exit_code=0,
+            )
+            patched_reroute = {
+                "ok": analyzed_patch.get("routed_fmax_mhz") is not None,
+                "patched_netlist_reroute_fmax_mhz": analyzed_patch.get("routed_fmax_mhz"),
+                "patched_netlist_reroute_wall_s": None,
+                "cached_reroute_log": str(cached_log),
+                "reroute_reused_from_cache": True,
+                "note": "full INIT-patched netlist re-place+route (not unchanged T16 routed.json)",
+                "label": "nextpnr_timed",
+            }
+        else:
+            patched_reroute = retime_patched_netlist(
+                parent_run=parent_run,
+                donor_run=donor_run,
+                family=family,
+                out_dir=timing_out_dir,
+            )
+            patched_reroute["routed_json_probe"] = try_routed_json_retime_once(parent_run)
     return {
         "parent_full_route_fmax_mhz": p_fmax,
         "donor_full_route_fmax_mhz": d_fmax,
         "donor_minus_parent_mhz": delta,
+        "unchanged_route_parent_fmax_mhz": p_fmax,
+        "unchanged_route_donor_fmax_mhz": d_fmax,
         "patched_netlist_reroute": patched_reroute,
-        "patched_routed_fmax_mhz": patched_reroute.get("patched_netlist_reroute_fmax_mhz"),
+        "patched_netlist_reroute_fmax_mhz": patched_reroute.get("patched_netlist_reroute_fmax_mhz"),
         "reports": reports,
         "label": "nextpnr_timed",
     }
@@ -339,10 +332,11 @@ def run_full_reviewer_suite(
     parent_image_label: str = "T16",
     donor_image_label: str = "PR16",
 ) -> dict[str, Any]:
+    t0 = time.perf_counter()
     out_dir.mkdir(parents=True, exist_ok=True)
     patched_json = out_dir / f"patched_{family}_{parent_image}_to_{donor_image}_P{p}.json"
     patched_fasm = out_dir / f"patched_{family}_{parent_image}_to_{donor_image}_P{p}.fasm"
-    patch_file(
+    patch_rep = patch_file(
         parent_run / "routed.json",
         donor_run / "routed.json",
         patched_json,
@@ -354,6 +348,7 @@ def run_full_reviewer_suite(
         parent_run=parent_run,
         donor_run=donor_run,
         patched_fasm=patched_fasm,
+        json_patched_init_fields=patch_rep.get("patched_init_fields"),
     )
     oracle = verify_wp01_oracle_words(
         donor_run=donor_run,
@@ -388,9 +383,16 @@ def run_full_reviewer_suite(
         rerun_patched_timing=rerun_patched_timing,
     )
     sb_ok = scoreboard.get("ok") is True
-    ok = bool(fasm.get("ok") and oracle.get("ok") and sb_ok)
+    functional_ok = bool(fasm.get("ok") and sb_ok)
+    verification_wall_s = round(time.perf_counter() - t0, 4)
     return {
-        "functional_ok": bool(ok),
+        "functional_ok": functional_ok,
+        "emit_closure_ok": bool(oracle.get("emit_closure_ok") or oracle.get("checkpoint_chain_ok")),
+        "verification_wall_s": verification_wall_s,
+        "json_patch_report": {
+            "patched_init_fields": patch_rep.get("patched_init_fields"),
+            "patched_cells": patch_rep.get("patched_cells"),
+        },
         "fasm": fasm,
         "fasm_t16_vs_pr16_full_route": fasm_mechanism,
         "oracle_words": oracle,
@@ -398,5 +400,5 @@ def run_full_reviewer_suite(
         "timing": timing,
         "patched_json": str(patched_json),
         "patched_fasm": str(patched_fasm),
-        "label": "measured_eda" if ok else "derived",
+        "label": "measured_eda" if functional_ok else "derived",
     }

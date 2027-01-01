@@ -214,7 +214,13 @@ def compare_pair(
 
     pr16_wall = _route_wall(donor_run, pr16_full)
     t16_wall = _route_wall(source_run, t16_full)
-    saved = round(pr16_wall - patch_wall, 3) if pr16_wall is not None else None
+    verify_wall = float(reviewer.get("verification_wall_s") or 0)
+    patched_reroute = (reviewer.get("timing") or {}).get("patched_netlist_reroute") or {}
+    reroute_wall = patched_reroute.get("patched_netlist_reroute_wall_s")
+    if reroute_wall is None and patched_reroute.get("reroute_reused_from_cache"):
+        reroute_wall = 0.0
+    end_to_end_reuse = round(patch_wall + verify_wall + float(reroute_wall or 0), 3)
+    saved = round(pr16_wall - end_to_end_reuse, 3) if pr16_wall is not None else None
 
     t16_rec = Path(t16_full["receipt_path"]) if t16_full.get("receipt_path") else None
     pr16_rec = Path(pr16_full["receipt_path"]) if pr16_full.get("receipt_path") else None
@@ -239,7 +245,11 @@ def compare_pair(
         "t16_full_route_s": t16_wall,
         "pr16_full_route_s": pr16_wall,
         "init_patch_only_s": round(patch_wall, 4),
+        "reviewer_verification_s": round(verify_wall, 4),
+        "patched_netlist_reroute_s": reroute_wall,
+        "end_to_end_reuse_s": end_to_end_reuse,
         "time_saved_vs_pr16_full_s": saved,
+        "savings_note": "PR16 full synth+route minus patch + reviewer verify + optional INIT-patched netlist reroute",
         "label": "measured_eda",
     }
     pair["timing_compare"] = {
