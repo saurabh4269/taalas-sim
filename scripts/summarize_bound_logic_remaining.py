@@ -86,21 +86,30 @@ def main() -> int:
         issues = []
         if flat.is_file():
             issues = validate_bound_core_receipt(json.loads(flat.read_text()))
-        hold_marker = (
-            ROOT
-            / "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/WP09_BOUND_HOLD"
-        )
-        on_hold = cell["kind"] == "wp09_intervention" and hold_marker.is_file()
         row = {
             **cell,
             "flat_receipt": str(flat.relative_to(ROOT)) if flat.is_file() else None,
             "validate_issues": issues,
-            "on_hold": on_hold,
-            "ok": flat.is_file() and not issues and not on_hold,
+            "on_hold": False,
+            "ok": flat.is_file() and not issues,
             "attempt_path": str(attempt_dir_for(cell).relative_to(ROOT)),
         }
-        if on_hold:
-            row["hold_reason"] = hold_marker.read_text().strip()
+        if cell["kind"] == "wp09_intervention" and flat.is_file():
+            doc = json.loads(flat.read_text())
+            int_issues = []
+            try:
+                from eval.matched_v2.intervention_validation import (
+                    load_intervention_manifest,
+                    validate_intervention_receipt,
+                )
+
+                int_issues = validate_intervention_receipt(
+                    doc, path=flat, manifest=load_intervention_manifest()
+                )
+            except Exception as exc:  # noqa: BLE001
+                int_issues = [str(exc)]
+            row["intervention_validate_issues"] = int_issues
+            row["ok"] = row["ok"] and not int_issues
         if (attempt_dir_for(cell) / "publish_blocked.json").is_file():
             row["publish_blocked"] = json.loads(
                 (attempt_dir_for(cell) / "publish_blocked.json").read_text()

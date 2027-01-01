@@ -8,14 +8,14 @@
   "image_id": "T16",
   "image_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
   "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8",
-  "attempt_id": "T16_OP_logic_P8::seed7::df119866f556",
+  "attempt_id": "T16_OP_logic_P8::seed7::88e9be33c7f3",
   "parent_attempt_id": null,
   "partition": "calibration",
   "source_partition": null,
   "fit_eligible": true,
   "fit_rejection_reason": null,
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T04:00:26Z",
+  "created_at_utc": "2027-01-01T04:47:28Z",
   "seed": {
     "implementation": 7
   },
@@ -117,10 +117,16 @@
     },
     "git_dirty": false,
     "git_dirty_paths": [
-      "fpga/matched_v2/runner/post_synth_gates.py",
-      "fpga/matched_v2/runner/run_matched_cell.sh",
-      "scripts/publish_bound_core_receipt.py",
-      "fpga/matched_v2/runner/run_bound_intervention_cell.sh",
+      "fpga/matched_v2/generator/images.py",
+      "fpga/matched_v2/generator/op_layout.py",
+      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/cell_meta.json",
+      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/post_synth_gates.json",
+      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/receipt_publish/p_storage_P8_logic_inferred_s7_bound_intervention_s7.json",
+      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/resolved_sources.json",
+      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/runner_stderr.log",
+      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/runner_stdout.log",
+      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/status_summary.json",
+      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/wp02_synthesis_manifest.json",
       "logs/",
       "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/accept_pr16_p32_s13/cell_meta.json",
       "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/accept_pr16_p32_s13/gen/",
@@ -130,8 +136,8 @@
       "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/accept_pr16_p32_s13/synth.v",
       "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/accept_pr16_p32_s13/synth.ys",
       "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/accept_pr16_p32_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/bound_pr16_p32_s13/",
-      "results/matched_v2/core/logic/P32/s13/PR16/p_storage_P32_logic_inferred_s13.json",
+      "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/bound_pr16_p32_s13/runner_stderr.log",
+      "results/matched_v2/core/logic/P32/s13/PR16/PR16_OP_logic_P32__seed13/bound_pr16_p32_s13/runner_stdout.log",
       "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/accept_t16_p32_s13/cell_meta.json",
       "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/accept_t16_p32_s13/gen/",
       "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/accept_t16_p32_s13/ooc.xdc",
@@ -140,8 +146,8 @@
       "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/accept_t16_p32_s13/synth.v",
       "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/accept_t16_p32_s13/synth.ys",
       "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/accept_t16_p32_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/bound_t16_p32_s13/",
-      "results/matched_v2/core/logic/P32/s13/T16/p_storage_P32_logic_inferred_s13.json",
+      "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/bound_t16_p32_s13/runner_stderr.log",
+      "results/matched_v2/core/logic/P32/s13/T16/T16_OP_logic_P32__seed13/bound_t16_p32_s13/runner_stdout.log",
       "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/accept_pr16_p32_s29/cell_meta.json",
       "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/accept_pr16_p32_s29/gen/",
       "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/accept_pr16_p32_s29/ooc.xdc",
@@ -150,8 +156,8 @@
       "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/accept_pr16_p32_s29/synth.v",
       "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/accept_pr16_p32_s29/synth.ys",
       "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/accept_pr16_p32_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/bound_pr16_p32_s29/",
-      "results/matched_v2/core/logic/P32/s29/PR16/p_storage_P32_logic_inferred_s29.json",
+      "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/bound_pr16_p32_s29/runner_stderr.log",
+      "results/matched_v2/core/logic/P32/s29/PR16/PR16_OP_logic_P32__seed29/bound_pr16_p32_s29/runner_stdout.log",
       "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/accept_t16_p32_s29/cell_meta.json",
       "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/accept_t16_p32_s29/gen/",
       "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/accept_t16_p32_s29/ooc.xdc",
@@ -160,8 +166,8 @@
       "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/accept_t16_p32_s29/synth.v",
       "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/accept_t16_p32_s29/synth.ys",
       "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/accept_t16_p32_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/bound_t16_p32_s29/",
-      "results/matched_v2/core/logic/P32/s29/T16/p_storage_P32_logic_inferred_s29.json",
+      "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/bound_t16_p32_s29/runner_stderr.log",
+      "results/matched_v2/core/logic/P32/s29/T16/T16_OP_logic_P32__seed29/bound_t16_p32_s29/runner_stdout.log",
       "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/accept_pr16_p32_s7/cell_meta.json",
       "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/accept_pr16_p32_s7/gen/",
       "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/accept_pr16_p32_s7/ooc.xdc",
@@ -170,8 +176,8 @@
       "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/accept_pr16_p32_s7/synth.v",
       "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/accept_pr16_p32_s7/synth.ys",
       "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/accept_pr16_p32_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/bound_pr16_p32_s7/",
-      "results/matched_v2/core/logic/P32/s7/PR16/p_storage_P32_logic_inferred_s7.json",
+      "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/bound_pr16_p32_s7/runner_stderr.log",
+      "results/matched_v2/core/logic/P32/s7/PR16/PR16_OP_logic_P32__seed7/bound_pr16_p32_s7/runner_stdout.log",
       "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/accept_t16_p32_s7/cell_meta.json",
       "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/accept_t16_p32_s7/gen/",
       "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/accept_t16_p32_s7/ooc.xdc",
@@ -180,32 +186,21 @@
       "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/accept_t16_p32_s7/synth.v",
       "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/accept_t16_p32_s7/synth.ys",
       "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/accept_t16_p32_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/bound_t16_p32_s7/",
-      "results/matched_v2/core/logic/P32/s7/T16/p_storage_P32_logic_inferred_s7.json",
-      "results/matched_v2/core/logic/P64/s13/PR16/PR16_OP_logic_P64__seed13/bound_pr16_p64_s13/",
-      "results/matched_v2/core/logic/P64/s13/PR16/p_storage_P64_logic_inferred_s13.json",
-      "results/matched_v2/core/logic/P64/s29/PR16/PR16_OP_logic_P64__seed29/bound_pr16_p64_s29/",
-      "results/matched_v2/core/logic/P64/s29/PR16/p_storage_P64_logic_inferred_s29.json",
-      "results/matched_v2/core/logic/P64/s7/PR16/PR16_OP_logic_P64__seed7/bound_pr16_p64_s7/",
-      "results/matched_v2/core/logic/P64/s7/PR16/p_storage_P64_logic_inferred_s7.json",
-      "results/matched_v2/core/logic/P8/s13/PR16/PR16_OP_logic_P8__seed13/bound_pr16_p8_s13/",
-      "results/matched_v2/core/logic/P8/s13/PR16/p_storage_P8_logic_inferred_s13.json",
-      "results/matched_v2/core/logic/P8/s29/PR16/PR16_OP_logic_P8__seed29/bound_pr16_p8_s29/",
-      "results/matched_v2/core/logic/P8/s29/PR16/p_storage_P8_logic_inferred_s29.json",
-      "results/matched_v2/core/logic/P8/s7/PR16/PR16_OP_logic_P8__seed7/bound_pr16_p8_s7/",
-      "results/matched_v2/core/logic/P8/s7/PR16/p_storage_P8_logic_inferred_s7.json",
-      "results/matched_v2/intervention_definition/",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/accept_intervention_s7/cell_meta.json",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/accept_intervention_s7/gen/",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/accept_intervention_s7/ooc.xdc",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/accept_intervention_s7/runner_stderr.log",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/accept_intervention_s7/runner_stdout.log",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/accept_intervention_s7/synth.v",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/accept_intervention_s7/synth.ys",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/accept_intervention_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7_test/",
-      "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/p_storage_P8_logic_inferred_s7.json",
+      "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/bound_t16_p32_s7/runner_stderr.log",
+      "results/matched_v2/core/logic/P32/s7/T16/T16_OP_logic_P32__seed7/bound_t16_p32_s7/runner_stdout.log",
+      "results/matched_v2/core/logic/P64/s13/PR16/PR16_OP_logic_P64__seed13/bound_pr16_p64_s13/runner_stderr.log",
+      "results/matched_v2/core/logic/P64/s13/PR16/PR16_OP_logic_P64__seed13/bound_pr16_p64_s13/runner_stdout.log",
+      "results/matched_v2/core/logic/P64/s29/PR16/PR16_OP_logic_P64__seed29/bound_pr16_p64_s29/runner_stderr.log",
+      "results/matched_v2/core/logic/P64/s29/PR16/PR16_OP_logic_P64__seed29/bound_pr16_p64_s29/runner_stdout.log",
+      "results/matched_v2/core/logic/P64/s7/PR16/PR16_OP_logic_P64__seed7/bound_pr16_p64_s7/runner_stderr.log",
+      "results/matched_v2/core/logic/P64/s7/PR16/PR16_OP_logic_P64__seed7/bound_pr16_p64_s7/runner_stdout.log",
+      "results/matched_v2/core/logic/P8/s13/PR16/PR16_OP_logic_P8__seed13/bound_pr16_p8_s13/runner_stderr.log",
+      "results/matched_v2/core/logic/P8/s13/PR16/PR16_OP_logic_P8__seed13/bound_pr16_p8_s13/runner_stdout.log",
+      "results/matched_v2/core/logic/P8/s29/PR16/PR16_OP_logic_P8__seed29/bound_pr16_p8_s29/runner_stderr.log",
+      "results/matched_v2/core/logic/P8/s29/PR16/PR16_OP_logic_P8__seed29/bound_pr16_p8_s29/runner_stdout.log",
+      "results/matched_v2/core/logic/P8/s7/PR16/PR16_OP_logic_P8__seed7/bound_pr16_p8_s7/runner_stderr.log",
+      "results/matched_v2/core/logic/P8/s7/PR16/PR16_OP_logic_P8__seed7/bound_pr16_p8_s7/runner_stdout.log",
+      "results/matched_v2/intervention_runs/init_s/matched_v2_accepted/",
       "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/accept_t16_p16_s1/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/accept_t16_p16_s1/gen/",
       "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/accept_t16_p16_s1/ooc.xdc",
@@ -214,8 +209,8 @@
       "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/accept_t16_p16_s1/synth.v",
       "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/accept_t16_p16_s1/synth.ys",
       "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/accept_t16_p16_s1/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/bound_t16_p16_s1/",
-      "results/matched_v2/replication/P16/logic/s1/T16/p_storage_P16_logic_inferred_s1.json",
+      "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/bound_t16_p16_s1/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s1/T16/T16_OP_logic_P16__seed1/bound_t16_p16_s1/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/accept_t16_p16_s11/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/accept_t16_p16_s11/gen/",
       "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/accept_t16_p16_s11/ooc.xdc",
@@ -224,8 +219,8 @@
       "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/accept_t16_p16_s11/synth.v",
       "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/accept_t16_p16_s11/synth.ys",
       "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/accept_t16_p16_s11/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/bound_t16_p16_s11/",
-      "results/matched_v2/replication/P16/logic/s11/T16/p_storage_P16_logic_inferred_s11.json",
+      "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/bound_t16_p16_s11/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s11/T16/T16_OP_logic_P16__seed11/bound_t16_p16_s11/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/accept_t16_p16_s13/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/accept_t16_p16_s13/gen/",
       "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/accept_t16_p16_s13/ooc.xdc",
@@ -234,8 +229,8 @@
       "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/accept_t16_p16_s13/synth.v",
       "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/accept_t16_p16_s13/synth.ys",
       "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/accept_t16_p16_s13/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/bound_t16_p16_s13/",
-      "results/matched_v2/replication/P16/logic/s13/T16/p_storage_P16_logic_inferred_s13.json",
+      "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/bound_t16_p16_s13/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s13/T16/T16_OP_logic_P16__seed13/bound_t16_p16_s13/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/accept_t16_p16_s17/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/accept_t16_p16_s17/gen/",
       "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/accept_t16_p16_s17/ooc.xdc",
@@ -244,8 +239,8 @@
       "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/accept_t16_p16_s17/synth.v",
       "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/accept_t16_p16_s17/synth.ys",
       "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/accept_t16_p16_s17/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/bound_t16_p16_s17/",
-      "results/matched_v2/replication/P16/logic/s17/T16/p_storage_P16_logic_inferred_s17.json",
+      "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/bound_t16_p16_s17/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s17/T16/T16_OP_logic_P16__seed17/bound_t16_p16_s17/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/accept_t16_p16_s2/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/accept_t16_p16_s2/gen/",
       "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/accept_t16_p16_s2/ooc.xdc",
@@ -254,8 +249,8 @@
       "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/accept_t16_p16_s2/synth.v",
       "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/accept_t16_p16_s2/synth.ys",
       "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/accept_t16_p16_s2/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/bound_t16_p16_s2/",
-      "results/matched_v2/replication/P16/logic/s2/T16/p_storage_P16_logic_inferred_s2.json",
+      "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/bound_t16_p16_s2/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s2/T16/T16_OP_logic_P16__seed2/bound_t16_p16_s2/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/accept_t16_p16_s23/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/accept_t16_p16_s23/gen/",
       "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/accept_t16_p16_s23/ooc.xdc",
@@ -264,8 +259,8 @@
       "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/accept_t16_p16_s23/synth.v",
       "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/accept_t16_p16_s23/synth.ys",
       "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/accept_t16_p16_s23/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/bound_t16_p16_s23/",
-      "results/matched_v2/replication/P16/logic/s23/T16/p_storage_P16_logic_inferred_s23.json",
+      "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/bound_t16_p16_s23/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s23/T16/T16_OP_logic_P16__seed23/bound_t16_p16_s23/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/accept_t16_p16_s29/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/accept_t16_p16_s29/gen/",
       "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/accept_t16_p16_s29/ooc.xdc",
@@ -274,7 +269,8 @@
       "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/accept_t16_p16_s29/synth.v",
       "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/accept_t16_p16_s29/synth.ys",
       "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/accept_t16_p16_s29/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/bound_t16_p16_s29/",
+      "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/bound_t16_p16_s29/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s29/T16/T16_OP_logic_P16__seed29/bound_t16_p16_s29/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/accept_t16_p16_s3/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/accept_t16_p16_s3/gen/",
       "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/accept_t16_p16_s3/ooc.xdc",
@@ -283,8 +279,8 @@
       "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/accept_t16_p16_s3/synth.v",
       "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/accept_t16_p16_s3/synth.ys",
       "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/accept_t16_p16_s3/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/bound_t16_p16_s3/",
-      "results/matched_v2/replication/P16/logic/s3/T16/p_storage_P16_logic_inferred_s3.json",
+      "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/bound_t16_p16_s3/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s3/T16/T16_OP_logic_P16__seed3/bound_t16_p16_s3/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/accept_t16_p16_s5/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/accept_t16_p16_s5/gen/",
       "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/accept_t16_p16_s5/ooc.xdc",
@@ -293,8 +289,8 @@
       "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/accept_t16_p16_s5/synth.v",
       "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/accept_t16_p16_s5/synth.ys",
       "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/accept_t16_p16_s5/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/bound_t16_p16_s5/",
-      "results/matched_v2/replication/P16/logic/s5/T16/p_storage_P16_logic_inferred_s5.json",
+      "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/bound_t16_p16_s5/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s5/T16/T16_OP_logic_P16__seed5/bound_t16_p16_s5/runner_stdout.log",
       "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/accept_t16_p16_s7/cell_meta.json",
       "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/accept_t16_p16_s7/gen/",
       "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/accept_t16_p16_s7/ooc.xdc",
@@ -303,12 +299,8 @@
       "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/accept_t16_p16_s7/synth.v",
       "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/accept_t16_p16_s7/synth.ys",
       "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/accept_t16_p16_s7/wp02_synthesis_manifest.json",
-      "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/bound_t16_p16_s7/",
-      "results/matched_v2/replication/P16/logic/s7/T16/p_storage_P16_logic_inferred_s7.json",
-      "scripts/bound_intervention_gen.py",
-      "scripts/run_bound_intervention_wp09.py",
-      "scripts/run_bound_wp02_remaining_parallel.sh",
-      "scripts/summarize_bound_logic_remaining.py"
+      "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/bound_t16_p16_s7/runner_stderr.log",
+      "results/matched_v2/replication/P16/logic/s7/T16/T16_OP_logic_P16__seed7/bound_t16_p16_s7/runner_stdout.log"
     ],
     "resolved_sources": {
       "run_checkout_root": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree",
@@ -332,8 +324,8 @@
         {
           "path": ".matched_v2_gen/bound_intervention_s7/synth.ys",
           "present": true,
-          "sha256": "0eda19ad0ac9eb972e89f88dc8cbee3acd4ebef9ad9041a7410d749d69f7dd7c",
-          "bytes": 2068,
+          "sha256": "485b0547367801d5de7ebe1ac33ed9fe6250db32ae08bf855f380728ff3b4587",
+          "bytes": 3054,
           "rel_path": ".matched_v2_gen/bound_intervention_s7/synth.ys",
           "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/synth.ys"
         },
@@ -346,6 +338,14 @@
           "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/top_logic_P8.sv"
         },
         {
+          "path": ".matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv",
+          "present": true,
+          "sha256": "b1fe01daf7feeb7c8546d30e759ac577f6607afc20505995ba0abbe0e0128ade",
+          "bytes": 3253,
+          "rel_path": ".matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv"
+        },
+        {
           "path": ".matched_v2_gen/bound_intervention_s7/weight_logic_inferred_P8.sv",
           "present": true,
           "sha256": "a9946ffc7cb43942f297f6980690cdd1427ccfff83d8fa622c94ff8c3f014eaa",
@@ -356,10 +356,11 @@
         {
           "path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
           "present": true,
-          "sha256": "565d5a46573f1af873b585b8c8bf424a0a5c8b50b05bac5af9e30f7b7b7b0c83",
-          "bytes": 10243,
+          "sha256": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+          "bytes": 10240,
           "rel_path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
-          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/weight_words_P8.hex"
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
+          "digest_kind": "wp04_packed_words_sha256"
         },
         {
           "path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8_logic_bank0.hex",
@@ -380,8 +381,8 @@
         {
           "path": ".matched_v2_gen/bound_intervention_s7/word_hex.svh",
           "present": true,
-          "sha256": "e6ee2a043f03997015973bf7a00d5db0a92b38a60d0fee5c95dd0e55faf50c1d",
-          "bytes": 209,
+          "sha256": "62af2feed2f55eab31650618ba5c68d23f5d3abc97585d3202310e5e63e2fee8",
+          "bytes": 227,
           "rel_path": ".matched_v2_gen/bound_intervention_s7/word_hex.svh",
           "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/word_hex.svh"
         },
@@ -440,6 +441,14 @@
           "bytes": 2852,
           "rel_path": "fpga/rtl/ternary_mac_p.sv",
           "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/fpga/rtl/ternary_mac_p.sv"
+        },
+        {
+          "path": "t16_p8_op_rearranged_synthetic.codes",
+          "rel_path": "t16_p8_op_rearranged_synthetic.codes",
+          "sha256": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+          "digest_kind": "wp04_scheduled_stream_sha256",
+          "bytes": 16384,
+          "manifest_provenance": "/agent/repos/taalas-sim/results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes"
         }
       ],
       "tools": {
@@ -470,9 +479,13 @@
           "expect": "n/a (non-RAM family)",
           "passed": true
         },
+        "loaded_memory_sha256": "86244165e378d12a5172001bf0651098e724be73a080069765ae8f84b857e420",
         "treatment_ne_control_digest": true,
         "passed": true,
-        "issues": []
+        "issues": [],
+        "control_loaded_memory_sha256": "887cc4babc86bee3d74e55e491febc8ebb71e6997f4d8fcce960ad0d85d6a0f9",
+        "wp09_manifest_op_stream_ok": true,
+        "wp09_manifest_word_digest_ok": true
       }
     },
     "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
@@ -493,7 +506,7 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "50a83c06ce71660de2955f8d814387e1c00eb51b"
+    "git_head": "748752ea349189f533f62e19181a98b1096f9a3e"
   },
   "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "clock": {
@@ -520,16 +533,16 @@
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 8,
-      "peak_rss_kib": 170596
+      "wall_s": 5,
+      "peak_rss_kib": 170144
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 31,
-      "peak_rss_kib": 2252360
+      "wall_s": 28,
+      "peak_rss_kib": 2251756
     },
     "timing": {
       "status": "pass",
@@ -540,12 +553,12 @@
   },
   "timing": {
     "synthesis": {
-      "wall_s": 8,
-      "peak_rss_kib": 170596
+      "wall_s": 5,
+      "peak_rss_kib": 170144
     },
     "nextpnr": {
-      "wall_s": 31,
-      "peak_rss_kib": 2252360
+      "wall_s": 28,
+      "peak_rss_kib": 2251756
     }
   },
   "resources": {
@@ -564,9 +577,9 @@
     "ramb36_equiv": null,
     "ramb36_equiv_label": "measured_eda",
     "carry4": 8,
-    "preroute_fmax_mhz": 221.34,
+    "preroute_fmax_mhz": 237.08,
     "preroute_fmax_mhz_label": "preroute_estimate",
-    "routed_fmax_mhz": 166.22,
+    "routed_fmax_mhz": 163.53,
     "routed_fmax_mhz_label": "nextpnr_timed",
     "wire_overuse": 0,
     "wire_overuse_label": "measured_eda",
@@ -630,8 +643,8 @@
       "ramb36e1": 0,
       "dsp48e1": 0,
       "ramd": null,
-      "occupied_lut_positions": 1065,
-      "occupied_slices": 654,
+      "occupied_lut_positions": 1051,
+      "occupied_slices": 637,
       "cells_with_bel": 2450,
       "wire_overuse": 0,
       "wire_overuse_label": "measured_eda",
@@ -666,9 +679,9 @@
         "source": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/routed.json",
         "physical_stage": "routed",
         "cells_with_bel": 2450,
-        "occupied_lut_positions": 1065,
-        "occupied_slices": 654,
-        "slice_ffx_bel": 588,
+        "occupied_lut_positions": 1051,
+        "occupied_slices": 637,
+        "slice_ffx_bel": 600,
         "carry4_bel": 8,
         "muxf7_bel": null,
         "muxf8_bel": null,
@@ -695,29 +708,29 @@
     "critical_path_breakdown": {
       "label": "measured_eda",
       "clock_id": "$iopadmap$clk",
-      "logic_delay_ns": 1.27,
-      "routing_delay_ns": 4.74,
-      "total_delay_ns": 6.01,
-      "routing_share_pct": 78.87,
+      "logic_delay_ns": 1.25,
+      "routing_delay_ns": 4.86,
+      "total_delay_ns": 6.11,
+      "routing_share_pct": 79.54,
       "hop_count": 7,
-      "startpoint": "u_unit.$auto$ff.cc:337:slice$11368.Q",
-      "endpoint": "u_unit.genblk1.genblk1.genblk1.g_logic.u_store.u.$auto$ff.cc:337:slice$12829.D",
+      "startpoint": "u_unit.$auto$ff.cc:337:slice$11398.Q",
+      "endpoint": "u_unit.genblk1.genblk1.genblk1.g_logic.u_store.u.$auto$ff.cc:337:slice$12857.D",
       "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
       "cp_owner": "routing-heavy"
     }
   },
   "route_analysis": {
     "router2_final": {
-      "iteration": 15,
-      "wires": 44797,
+      "iteration": 12,
+      "wires": 44856,
       "overused": 0,
       "overuse": 0,
       "archfail": 0
     },
     "router2_iterations": [
       {
-        "iteration": 15,
-        "wires": 44797,
+        "iteration": 12,
+        "wires": 44856,
         "overused": 0,
         "overuse": 0,
         "archfail": 0
@@ -726,21 +739,21 @@
     "clocks": [
       {
         "clock_id": "$iopadmap$clk",
-        "reported_fmax_mhz": 221.34,
+        "reported_fmax_mhz": 237.08,
         "timing_met": true,
         "constraint_mhz": 100.0,
         "report_kind": "per_clock"
       },
       {
         "clock_id": "$iopadmap$clk",
-        "reported_fmax_mhz": 166.22,
+        "reported_fmax_mhz": 163.53,
         "timing_met": true,
         "constraint_mhz": 100.0,
         "report_kind": "per_clock"
       },
       {
         "clock_id": "$iopadmap$clk",
-        "reported_fmax_mhz": 166.22,
+        "reported_fmax_mhz": 163.53,
         "timing_met": true,
         "constraint_mhz": 100.0,
         "report_kind": "per_clock"
@@ -844,8 +857,8 @@
       {
         "path": ".matched_v2_gen/bound_intervention_s7/synth.ys",
         "present": true,
-        "sha256": "0eda19ad0ac9eb972e89f88dc8cbee3acd4ebef9ad9041a7410d749d69f7dd7c",
-        "bytes": 2068,
+        "sha256": "485b0547367801d5de7ebe1ac33ed9fe6250db32ae08bf855f380728ff3b4587",
+        "bytes": 3054,
         "rel_path": ".matched_v2_gen/bound_intervention_s7/synth.ys",
         "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/synth.ys"
       },
@@ -858,6 +871,14 @@
         "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/top_logic_P8.sv"
       },
       {
+        "path": ".matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv",
+        "present": true,
+        "sha256": "b1fe01daf7feeb7c8546d30e759ac577f6607afc20505995ba0abbe0e0128ade",
+        "bytes": 3253,
+        "rel_path": ".matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv"
+      },
+      {
         "path": ".matched_v2_gen/bound_intervention_s7/weight_logic_inferred_P8.sv",
         "present": true,
         "sha256": "a9946ffc7cb43942f297f6980690cdd1427ccfff83d8fa622c94ff8c3f014eaa",
@@ -868,10 +889,11 @@
       {
         "path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
         "present": true,
-        "sha256": "565d5a46573f1af873b585b8c8bf424a0a5c8b50b05bac5af9e30f7b7b7b0c83",
-        "bytes": 10243,
+        "sha256": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+        "bytes": 10240,
         "rel_path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
-        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/weight_words_P8.hex"
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
+        "digest_kind": "wp04_packed_words_sha256"
       },
       {
         "path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8_logic_bank0.hex",
@@ -892,8 +914,8 @@
       {
         "path": ".matched_v2_gen/bound_intervention_s7/word_hex.svh",
         "present": true,
-        "sha256": "e6ee2a043f03997015973bf7a00d5db0a92b38a60d0fee5c95dd0e55faf50c1d",
-        "bytes": 209,
+        "sha256": "62af2feed2f55eab31650618ba5c68d23f5d3abc97585d3202310e5e63e2fee8",
+        "bytes": 227,
         "rel_path": ".matched_v2_gen/bound_intervention_s7/word_hex.svh",
         "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/word_hex.svh"
       },
@@ -952,6 +974,14 @@
         "bytes": 2852,
         "rel_path": "fpga/rtl/ternary_mac_p.sv",
         "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/fpga/rtl/ternary_mac_p.sv"
+      },
+      {
+        "path": "t16_p8_op_rearranged_synthetic.codes",
+        "rel_path": "t16_p8_op_rearranged_synthetic.codes",
+        "sha256": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+        "digest_kind": "wp04_scheduled_stream_sha256",
+        "bytes": 16384,
+        "manifest_provenance": "/agent/repos/taalas-sim/results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes"
       }
     ],
     "tools": {
@@ -982,9 +1012,13 @@
         "expect": "n/a (non-RAM family)",
         "passed": true
       },
+      "loaded_memory_sha256": "86244165e378d12a5172001bf0651098e724be73a080069765ae8f84b857e420",
       "treatment_ne_control_digest": true,
       "passed": true,
-      "issues": []
+      "issues": [],
+      "control_loaded_memory_sha256": "887cc4babc86bee3d74e55e491febc8ebb71e6997f4d8fcce960ad0d85d6a0f9",
+      "wp09_manifest_op_stream_ok": true,
+      "wp09_manifest_word_digest_ok": true
     }
   },
   "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",

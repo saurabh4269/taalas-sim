@@ -48,8 +48,9 @@ def assert_intervention_digests(receipt: dict, attempt_dir: Path, *, p: int) -> 
         op = meta.get("op_stream_digest")
         if op == CONTROL_OP_DIGEST:
             issues.append("intervention op_stream_digest matches control T16 P8 ROM")
-        if meta.get("variant") != "rearranged_synthetic":
-            issues.append(f"intervention variant expected rearranged_synthetic, got {meta.get('variant')!r}")
+        variant = meta.get("intervention_variant") or meta.get("variant")
+        if variant != "rearranged_synthetic":
+            issues.append(f"intervention variant expected rearranged_synthetic, got {variant!r}")
     gen = attempt_dir / "worktree" / ".matched_v2_gen" / attempt_dir.name
     if not gen.is_dir():
         gen = attempt_dir / "gen"
@@ -100,6 +101,15 @@ def main() -> int:
         print(f"moved provisional to {dest.relative_to(ROOT)}")
 
     doc = dict(receipt)
+    meta_path = attempt / "cell_meta.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text())
+        if meta.get("intervention_variant"):
+            doc["intervention_variant"] = meta["intervention_variant"]
+            inputs = dict(doc.get("inputs") or {})
+            inputs["intervention_variant"] = meta["intervention_variant"]
+            inputs["intervention_id"] = "histogram_preserving_regularity_v1"
+            doc["inputs"] = inputs
     doc["source"] = str(flat_path)
     doc["_path"] = str(flat_path)
     doc["bound_publish"] = {

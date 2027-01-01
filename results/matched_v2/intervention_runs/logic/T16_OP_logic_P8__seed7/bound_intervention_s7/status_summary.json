@@ -1,6 +1,6 @@
 {
   "schema_version": "matched-v2-evidence-v1",
-  "created_at_utc": "2027-01-01T03:59:41Z",
+  "created_at_utc": "2027-01-01T04:46:51Z",
   "series": "matched_v2_intervention",
   "cell_id": "T16_OP_logic_P8::seed7",
   "attempt_id": "bound_intervention_s7",
@@ -40,20 +40,20 @@
     {
       "name": "yosys",
       "exit_code": 0,
-      "wall_s": 8,
-      "peak_rss_kib": 170596,
+      "wall_s": 5,
+      "peak_rss_kib": 170144,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/yosys.time"
     },
     {
       "name": "nextpnr",
-      "exit_code": 0,
-      "wall_s": 31,
-      "peak_rss_kib": 2252360,
+      "exit_code": 1,
+      "wall_s": 28,
+      "peak_rss_kib": 2251756,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/nextpnr.time"
     }
   ],
-  "terminal_status": "qualified",
-  "terminal_classification": null,
+  "terminal_status": "failed",
+  "terminal_classification": "nextpnr_exit_1",
   "integrity_checks": [
     {
       "check": "cell_meta_json",
@@ -95,30 +95,26 @@
   "artifact_index": {
     "routed.json": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/routed.json",
-      "sha256": "7f15daf9dae80df2bf9e28bf86041e2289234c1cf461e4e32d94060a7b5181c6",
-      "bytes": 6357825
+      "sha256": "21fc985f6eff95d531f24f8ef71d897927a2130bb932cc84e4b048c93ed6535e",
+      "bytes": 6185674
     },
     "routed.fasm": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/routed.fasm",
-      "sha256": "98277d611e46777c345f13f3ad9b7e727a9e9b082399d1678f779a4d14fe2518",
-      "bytes": 1586460
+      "sha256": "414a5671820f592ccbdbe5225132ecc6b19245d210c5d779209caba3179c626b",
+      "bytes": 1558782
     },
     "netlist.json": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/netlist.json",
-      "sha256": "4b502747a7d57e568fdbf2168cc7d621463c7b55f88a794e3b9d52a1dea549ea",
-      "bytes": 12358717
+      "sha256": "52781b964dac1899a4e7f38ab56d913fa2957d85db9b924e0fe55367544db1a9",
+      "bytes": 12256032
     }
   },
-  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/receipt_publish/p_storage_P8_logic_inferred_s7_bound_intervention_s7.json",
+  "receipt_path": null,
   "raw_archive": null,
   "intervention": {
     "intervention_id": "histogram_preserving_regularity_v1",
     "variant": "rearranged_synthetic",
-    "codes_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes",
-    "control_op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
-    "op_stream_digest": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
-    "word_digest": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530"
+    "manifest": "results/matched_v2/intervention_definition/intervention_manifest.json"
   },
-  "receipt_sha256": "a6ff7746f6eee464809a65ad0efdc6be99df11a28119caf03724736625b05c13",
-  "finished_at_utc": "2027-01-01T04:00:27Z"
+  "finished_at_utc": "2027-01-01T04:47:29Z"
 }

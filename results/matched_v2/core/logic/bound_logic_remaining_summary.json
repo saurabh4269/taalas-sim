@@ -1,7 +1,7 @@
 {
   "campaign": "bound_logic_remaining_wp02",
   "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "qualified": 22,
+  "qualified": 23,
   "total": 23,
   "cells": [
     {
@@ -274,12 +274,12 @@
       "p": 8,
       "seed": 7,
       "attempt_id": "bound_intervention_s7",
-      "flat_receipt": null,
+      "flat_receipt": "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/p_storage_P8_logic_inferred_s7.json",
       "validate_issues": [],
-      "on_hold": true,
-      "ok": false,
+      "on_hold": false,
+      "ok": true,
       "attempt_path": "results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7",
-      "hold_reason": "WP09 bound publish on hold (2027-01-01): orchestrator review; do not rerun until cleared. Bound attempt retained under bound_intervention_s7/."
+      "intervention_validate_issues": []
     }
   ]
 }

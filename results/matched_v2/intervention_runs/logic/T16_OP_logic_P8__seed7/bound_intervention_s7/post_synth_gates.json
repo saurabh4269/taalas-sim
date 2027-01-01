@@ -10,7 +10,11 @@
     "expect": "n/a (non-RAM family)",
     "passed": true
   },
+  "loaded_memory_sha256": "86244165e378d12a5172001bf0651098e724be73a080069765ae8f84b857e420",
   "treatment_ne_control_digest": true,
   "passed": true,
-  "issues": []
+  "issues": [],
+  "control_loaded_memory_sha256": "887cc4babc86bee3d74e55e491febc8ebb71e6997f4d8fcce960ad0d85d6a0f9",
+  "wp09_manifest_op_stream_ok": true,
+  "wp09_manifest_word_digest_ok": true
 }

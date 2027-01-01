@@ -20,8 +20,8 @@
     {
       "path": ".matched_v2_gen/bound_intervention_s7/synth.ys",
       "present": true,
-      "sha256": "0eda19ad0ac9eb972e89f88dc8cbee3acd4ebef9ad9041a7410d749d69f7dd7c",
-      "bytes": 2068,
+      "sha256": "485b0547367801d5de7ebe1ac33ed9fe6250db32ae08bf855f380728ff3b4587",
+      "bytes": 3054,
       "rel_path": ".matched_v2_gen/bound_intervention_s7/synth.ys",
       "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/synth.ys"
     },
@@ -34,6 +34,14 @@
       "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/top_logic_P8.sv"
     },
     {
+      "path": ".matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv",
+      "present": true,
+      "sha256": "b1fe01daf7feeb7c8546d30e759ac577f6607afc20505995ba0abbe0e0128ade",
+      "bytes": 3253,
+      "rel_path": ".matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv",
+      "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/top_logic_P8_dynready.sv"
+    },
+    {
       "path": ".matched_v2_gen/bound_intervention_s7/weight_logic_inferred_P8.sv",
       "present": true,
       "sha256": "a9946ffc7cb43942f297f6980690cdd1427ccfff83d8fa622c94ff8c3f014eaa",
@@ -44,10 +52,11 @@
     {
       "path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
       "present": true,
-      "sha256": "565d5a46573f1af873b585b8c8bf424a0a5c8b50b05bac5af9e30f7b7b7b0c83",
-      "bytes": 10243,
+      "sha256": "e04a1c396bf4ede20bf894123b8c0ec24898b160030250f80ba39c0ebef1e530",
+      "bytes": 10240,
       "rel_path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
-      "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/weight_words_P8.hex"
+      "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/weight_words_P8.hex",
+      "digest_kind": "wp04_packed_words_sha256"
     },
     {
       "path": ".matched_v2_gen/bound_intervention_s7/weight_words_P8_logic_bank0.hex",
@@ -68,8 +77,8 @@
     {
       "path": ".matched_v2_gen/bound_intervention_s7/word_hex.svh",
       "present": true,
-      "sha256": "e6ee2a043f03997015973bf7a00d5db0a92b38a60d0fee5c95dd0e55faf50c1d",
-      "bytes": 209,
+      "sha256": "62af2feed2f55eab31650618ba5c68d23f5d3abc97585d3202310e5e63e2fee8",
+      "bytes": 227,
       "rel_path": ".matched_v2_gen/bound_intervention_s7/word_hex.svh",
       "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/.matched_v2_gen/bound_intervention_s7/word_hex.svh"
     },
@@ -128,6 +137,14 @@
       "bytes": 2852,
       "rel_path": "fpga/rtl/ternary_mac_p.sv",
       "abs_path": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/logic/T16_OP_logic_P8__seed7/bound_intervention_s7/worktree/fpga/rtl/ternary_mac_p.sv"
+    },
+    {
+      "path": "t16_p8_op_rearranged_synthetic.codes",
+      "rel_path": "t16_p8_op_rearranged_synthetic.codes",
+      "sha256": "6e4f0c74b2850356340eb1b0ecdbcce3095f8cc7900bbb154658d22f6bf2902c",
+      "digest_kind": "wp04_scheduled_stream_sha256",
+      "bytes": 16384,
+      "manifest_provenance": "/agent/repos/taalas-sim/results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes"
     }
   ],
   "tools": {
@@ -158,8 +175,12 @@
       "expect": "n/a (non-RAM family)",
       "passed": true
     },
+    "loaded_memory_sha256": "86244165e378d12a5172001bf0651098e724be73a080069765ae8f84b857e420",
     "treatment_ne_control_digest": true,
     "passed": true,
-    "issues": []
+    "issues": [],
+    "control_loaded_memory_sha256": "887cc4babc86bee3d74e55e491febc8ebb71e6997f4d8fcce960ad0d85d6a0f9",
+    "wp09_manifest_op_stream_ok": true,
+    "wp09_manifest_word_digest_ok": true
   }
 }
