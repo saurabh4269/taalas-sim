@@ -928,3 +928,7 @@ Rebuilt `paper/track_c/main.tex` per Codex PC plan: title ``When Can Ternary FPG
 ## 2027-01-01 — FCCM ≤8-page body trim executed (PR **#178**, ADR-127)
 
 `paper/track_c/main.tex` restructured: lead B2Q + EXT2; merged Methods; cohort summary tables only; `sections/ext2_weight_swap_placeholder.tex` (60-row **PLACEHOLDER**); `generated/fccm_deferred_artifact_index.md`. Measured anon PDF body **3**/8 (`lint_track_c_anon_pages.py`); `lint_paper_numbers` ok. **No merge**.
+
+## 2027-01-01 — FCCM consistency fact sheet (audit branch companion)
+
+Cloud agent on `cursor/fccm-consistency-facts-1c3c` (base `cursor/codex-evidence-audit-track-c-7dba` @ `e3d114e1`): added [docs/paper/fccm_consistency_facts.md](paper/fccm_consistency_facts.md) — eight Codex-audit items with path+commit sources (PILOT7/T2 margin table generator, B2Q `routed_physical_bels` vs “post-synth” prose, T32 **90/75/74/59**, tournament **9+3**, WP02 **`0a5d430`** vs **`bfaa8c9`**, exact-path **13+2** @ **`8e186da9`**, unlabeled/withdrawn numerics, WP03 **L-170** T16 P8 fmax **142.78** vs preroute **178.16** vs seed **~172**). **No** `.tex` edits. PR targets audit branch only.
