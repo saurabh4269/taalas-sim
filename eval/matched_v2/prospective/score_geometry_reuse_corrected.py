@@ -319,6 +319,31 @@ def main() -> int:
         if r["hypothesis"] == "H2_logic_content_sensitive" and r.get("confirmatory_eligible")
     ]
 
+    def build_table_iii_caption() -> dict[str, Any]:
+        """P8 seed-tier table: confirmatory H2 logic (s13/s29) + exploratory pre-amendment bram s7."""
+        p8_logic_primary = [
+            r
+            for r in rows
+            if r["key"] in ("P8|logic_inferred|s13", "P8|logic_inferred|s29")
+            and r.get("confirmatory_eligible")
+        ]
+        p8_exploratory = [r for r in rows if r.get("key") in exploratory_keys]
+        primary_diff = sum(1 for r in p8_logic_primary if r.get("eligible"))
+        exploratory_exact = sum(
+            1 for r in p8_exploratory if r.get("h1_exact_reuse") or r.get("eligible")
+        )
+        caption = (
+            f"{primary_diff}/{len(p8_logic_primary)} primary + "
+            f"{exploratory_exact}/{len(p8_exploratory)} exploratory"
+        )
+        return {
+            "caption": caption,
+            "replaces_incorrect_label": "2/3 exact",
+            "scope": "P8 H2 confirmatory logic (seeds 13/29) plus exploratory pre-amendment cells",
+            "primary_h2_logic_keys": [r["key"] for r in p8_logic_primary],
+            "exploratory_keys": [r["key"] for r in p8_exploratory],
+        }
+
     if not rows:
         status = "awaiting_target_receipts"
     elif not all_gated or len(rows) < planned:
@@ -334,7 +359,18 @@ def main() -> int:
         "protocol_sha256": protocol.get("protocol_sha256"),
         "predictions_sha256": predictions.get("predictions_sha256"),
         "predictions_file_sha256": sha256_file(args.predictions),
-        "timing_label": "nextpnr_timed / post-synth measured_eda",
+        "timing_label": "nextpnr_timed measured_eda (routed placement)",
+        "table_iii": build_table_iii_caption(),
+        "scorer_history_disclosure": {
+            "original_scorer_was_stub": True,
+            "full_scorer_before_primary_200t_score": "commit introducing bound receipt scoring (~amendment 051500Z)",
+            "xc7a100t_replication_available_before_primary": True,
+            "xc7a100t_amendment": (
+                "results/matched_v2/prospective/seals/"
+                "geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T073000Z.json"
+            ),
+            "primary_scored_device": "xc7a200tsbg484-1",
+        },
         "status": status,
         "planned_cells": planned,
         "target_receipts_gated": memory_audit.get("cells_gated", 0),

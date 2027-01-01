@@ -1,0 +1,20 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v1",
+  "status": "frozen",
+  "created_at_utc": "2027-01-01T10:00:00Z",
+  "cohort": "geometry_reuse_corrected_v1",
+  "amends_protocol_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "amends_protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
+  "prior_amendment_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T093000Z.json",
+  "prior_amendment_sha256": "a50208869bea140e648229ce5a9bb901db6f912a72b88a03425242d0b6dbf27c",
+  "supersedes_field": "analysis_script_sha256",
+  "prior_value": "a55166ae98bd778daae6f58930885112bf08a2437ed6187310196c4e1db9e54d",
+  "analysis_script": "eval/matched_v2/prospective/score_geometry_reuse_corrected.py",
+  "analysis_script_sha256": "5739cf28f08d903338e9f0d3e72ffc9720c6b530cd270b1f8da7bec479166c4f",
+  "reason": "Codex #144: fix timing_label (drop stale post-synth suffix), Table III caption 2/2 primary + 1/1 exploratory, disclose original scorer stub and xc7a100t replication before primary 200T score.",
+  "disclosures": {
+    "original_scorer_was_stub": true,
+    "xc7a100t_replication_amendment": "geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T073000Z.json",
+    "table_iii_replaces": "2/3 exact"
+  }
+}

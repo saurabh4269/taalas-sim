@@ -6,7 +6,26 @@
   "protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
   "predictions_sha256": "d998a49fbf13606df6a5b3cb11b5ca65f74e95984674adcd9b5ee6b5cb133995",
   "predictions_file_sha256": "53b9c185eac737852ad18638ab51a01d138330a3ae18706484ba901ce9ccbfc7",
-  "timing_label": "nextpnr_timed / post-synth measured_eda",
+  "timing_label": "nextpnr_timed measured_eda (routed placement)",
+  "table_iii": {
+    "caption": "2/2 primary + 1/1 exploratory",
+    "replaces_incorrect_label": "2/3 exact",
+    "scope": "P8 H2 confirmatory logic (seeds 13/29) plus exploratory pre-amendment cells",
+    "primary_h2_logic_keys": [
+      "P8|logic_inferred|s13",
+      "P8|logic_inferred|s29"
+    ],
+    "exploratory_keys": [
+      "P8|bram|s7"
+    ]
+  },
+  "scorer_history_disclosure": {
+    "original_scorer_was_stub": true,
+    "full_scorer_before_primary_200t_score": "commit introducing bound receipt scoring (~amendment 051500Z)",
+    "xc7a100t_replication_available_before_primary": true,
+    "xc7a100t_amendment": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T073000Z.json",
+    "primary_scored_device": "xc7a200tsbg484-1"
+  },
   "status": "scored_cohort_complete",
   "planned_cells": 30,
   "target_receipts_gated": 30,
