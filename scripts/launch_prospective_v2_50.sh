@@ -20,9 +20,20 @@ import os
 
 shard = int(os.environ["SHARD"])
 shard_total = int(os.environ["SHARD_TOTAL"])
+only_missing = os.environ.get("ONLY_MISSING", "0") == "1"
 rows = all_routing_rows()
+if only_missing:
+    from eval.matched_v2.prospective_v2.hash_ledger import load_ledger
+
+    have = {e["cell_key"] for e in load_ledger().get("entries", [])}
+    rows = [
+        r
+        for r in rows
+        if cell_key(image_id=r[0], p=r[2], seed=r[3], style=FAMILY_TO_STYLE[r[1]])
+        not in have
+    ]
 Path("logs/prospective_v2_jobs.tsv").write_text(
-    "\n".join("\t".join(map(str, r)) for r in rows) + "\n"
+    "\n".join("\t".join(map(str, r)) for r in all_routing_rows()) + "\n"
 )
 subset = shard_rows(rows, shard=shard, shard_total=shard_total) if shard_total > 1 else rows
 slice_path = Path(f"logs/prospective_v2_jobs.shard{shard}of{shard_total}.tsv")
@@ -30,7 +41,8 @@ slice_path.write_text("\n".join("\t".join(map(str, r)) for r in subset) + "\n")
 keys = [
     cell_key(image_id=r[0], p=r[2], seed=r[3], style=FAMILY_TO_STYLE[r[1]]) for r in subset
 ]
-print(f"planned {len(rows)} cells; shard {shard}/{shard_total} -> {len(subset)} cells")
+label = "missing" if only_missing else "planned"
+print(f"{label} {len(rows)} cells; shard {shard}/{shard_total} -> {len(subset)} cells")
 if keys:
     print(f"shard_keys {keys[0]} .. {keys[-1]}")
 PY
@@ -78,11 +90,30 @@ run_one() {
   local tag="${image}_P${p}_${fam}_s${seed}"
   local log="$LOG_DIR/${tag}.log"
   local tlog="$LOG_DIR/${tag}.time"
-  setsid nohup /usr/bin/time -v -o "$tlog" \
-    env IMAGE_ID="$image" FAMILY="$fam" P="$p" SEED="$seed" \
-    bash "$ROOT/fpga/matched_v2/runner/run_prospective_v2_cell.sh" \
-    >"$log" 2>&1 &
-  echo "$tag pid=$!" >>"$LOG_DIR/pids.txt"
+  local attempt_id="prospective_multi_image_v2_${image}_P${p}_${fam}_s${seed}"
+  run_cell() {
+    /usr/bin/time -v -o "$tlog" \
+      env IMAGE_ID="$image" FAMILY="$fam" P="$p" SEED="$seed" \
+      bash "$ROOT/fpga/matched_v2/runner/run_prospective_v2_cell.sh"
+  }
+  if [ "${PROSPECTIVE_V2_BACKGROUND:-0}" = 1 ]; then
+    setsid nohup bash -c "run_cell >\"$log\" 2>&1" &
+    echo "$tag pid=$!" >>"$LOG_DIR/pids.txt"
+    return 0
+  fi
+  if run_cell >"$log" 2>&1; then
+    return 0
+  fi
+  local ec=$?
+  echo "cell failed $tag exit $ec" >&2
+  tail -40 "$log" | head -20 >>"$log" || true
+  PYTHONPATH="$ROOT" python3 -m eval.matched_v2.prospective_v2.record_routing_failure \
+    --image-id "$image" --family "$fam" --p "$p" --seed "$seed" \
+    --attempt-id "$attempt_id" --exit-code "$ec" --log-path "$log" \
+    --summary "$(tail -5 "$log" | tr '\n' ' ')" || true
+  bash "$ROOT/scripts/commit_prospective_v2_gated_ledger.sh" \
+    "prospective v2: routing failure ${image}/P${p}/s${seed}/${style}" || true
+  return "$ec"
 }
 
 export ROOT LOG_DIR
