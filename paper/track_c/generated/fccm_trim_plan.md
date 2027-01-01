@@ -1,6 +1,6 @@
 # FCCM 2027 long-paper trim plan (8-page body)
 
-**Status:** planning only — **do not trim evidence in the manuscript until results stabilize** (prospective B2Q test rerunning; WP09 fixed; EXT2 in-place patch on B2Q under verification).
+**Status:** planning only — B2Q geometry-reuse prospective scored (#144 @ `8911dea`); manuscript § added on #178. Full page trim still pending owner approval.
 
 **measured_ci baseline:** anon PDF on `23c450c` — **11** total pages, **10** body (`\label{lastbodypage}`), **~2** reference pages; **body overflow +2** vs FCCM limit ([CFP](https://www.fccm.org/call-for-papers-2027/): long **≤8 pages excluding references**).
 
@@ -107,7 +107,9 @@ Anon PDF body cites artifact as: “supplementary tables and audit register in a
 
 > **DRAFT — add to Limitations / Threats when verification closes; label `unverified` until receipts land.**
 
-**Observation (in flight):** Prospective **B2Q** checkpoint tests are **rerunning** after **WP09** fix. **EXT2-style in-place FASM/init patching** intended to reuse placement while swapping weight images **failed** on B2Q for **`init_p` / `lutram` / `bram`** arms: post-patch synthesis and/or legal INIT closure appears **weight-dependent** (synthesis closure tracks coefficient / INIT content, not merely topology).
+**B2Q packed-triplet prospective (scored):** §`\ref{sec:b2q-geometry-reuse}` / Table `tab:b2q-geometry-reuse` on #178 (eight effective comparisons; not full preregistration).
+
+**Observation (in flight):** **EXT2-style in-place FASM/init patching** intended to reuse placement while swapping weight images **failed** on B2Q for **`init_p` / `lutram` / `bram`** arms: post-patch synthesis and/or legal INIT closure appears **weight-dependent** (synthesis closure tracks coefficient / INIT content, not merely topology).
 
 **Contrast (supported elsewhere on other checkpoints):** **T16→PR16** permutation / matched-geometry reuse under separate verification showed **non-LOGIC BEL/PIP stability** on audited rows (geometry/adjudication receipts; not a universal weight-opaque patch).
 

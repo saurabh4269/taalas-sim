@@ -5,6 +5,7 @@ generated/*
 !generated/track_c_claim_register_20270101.md
 !generated/fccm_page_budget_report.md
 !generated/fccm_trim_plan.md
+!generated/table_b2q_geometry_reuse.tex
 main.aux
 main.bbl
 main.blg

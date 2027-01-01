@@ -413,8 +413,6 @@ abstaining, or infeasible recommendations count as loss~1.0 on workloads with a 
 Medians use identical evaluable-oracle denominators per scenario (T2/T32 seeds 7/13/29 only;
 Table~\ref{tab:tournament-summary}).
 
-{\footnotesize\input{generated/table_tournament_populations.tex}}
-
 Table~\ref{tab:tournament-scenarios} summarises per-scenario mapper bounded loss and regret.
 In all nine scenarios the calibrated mapper did not demonstrate strictly lower median bounded
 loss than the strongest evaluated heuristic (measured\_eda); at 100\,MHz / 0\% BRAM mapper and
@@ -485,6 +483,47 @@ measured\_eda). A separate production multi-image model evaluated on the same T1
 \input{generated/table_t16_blind_extrapolation.tex}
 \end{table}
 
+\subsection{Prospective B2Q packed-triplet reuse (T16 reference)}
+\label{sec:b2q-geometry-reuse}
+% evidence-label: measured_eda
+Holdout image \textbf{B2Q} ($b2q$, $N{=}16{,}384$) pairs with reference \textbf{T16} ($b0_q$) at matched
+$P$ and storage family under cohort \texttt{geometry\_reuse\_corrected\_v1} (openXC7 OOC, seeds
+$\{7,13,29\}$ at $P{\in}\{8,64\}$; \emph{measured\_eda}, nextpnr-timed post-synth inventories only).
+\textbf{Predictions frozen before implementation;} analysis finalized after target observations began
+(all amendments disclosed in artifact
+\texttt{results/matched\_v2/prospective/score/geometry\_reuse\_corrected\_v1\_score.json} and sealed protocol
+amendments under \texttt{results/matched\_v2/prospective/seals/}).
+This is \textbf{not} a fully preregistered analysis: eligibility rules and the confirmatory set were
+amended after EDA began (five protocol amendments, one edited in place).
+We treat the effective evidence as \textbf{eight} family$\times$width comparisons on this \textbf{one}
+T16/B2Q image pair---four non-\texttt{logic\_inferred} families at $P{\in}\{8,64\}$---because
+implementation seeds reproduce the same packed $(\mathrm{SLICE\_LUTX},\mathrm{SLICE\_FFX},\mathrm{RAMB36\_eq})$
+triplets when routing geometry is unchanged (seeds are placement draws, not independent packing
+experiments).
+A family-only copy-from-T16 rule would make the same storage-class decisions on these cells; we do
+\textbf{not} report bootstrap or other intervals treating the $23$ confirmatory receipt cells as
+independent draws.
+Reported nextpnr-timed $f_{\max}$ ties between reference and holdout on audited rows are an
+\textbf{unscored} descriptive observation; $f_{\max}$ is outside H1/H2.
+We do \textbf{not} infer timing closure equivalence, functional equivalence, or cross-image MAC
+correctness from this test.
+
+Confirmatory scoring (Table~\ref{tab:b2q-geometry-reuse}): hypothesis \textbf{H1} (non-\texttt{logic})
+requires exact packed-triplet equality to frozen predictions---\textbf{23/23} confirmatory cells pass
+plus one exploratory pre-amendment \texttt{bram} $P{=}8$ seed~7 cell that also matches.
+\textbf{H2} (\texttt{logic\_inferred}) requires observed triplets to differ from frozen T16
+predictions---\textbf{6/6} differ, with uniform $\Delta\mathrm{SLICE\_LUTX}{=}+86$ at $P{=}8$ and
+$+173$ at $P{=}64$ on every seed (\emph{measured\_eda}).
+We do not extrapolate these counts to other images, widths, or families.
+
+\begin{table}[t]
+\centering
+\caption{B2Q vs.\ frozen T16 predictions at $P=8$ and $P=64$ (seeds 7/13/29; reported measured\_eda packed-triplet checks).
+Eight effective non-logic family$\times$width comparisons; H2 logic rows descriptive only.}
+\label{tab:b2q-geometry-reuse}
+{\footnotesize\input{generated/table_b2q_geometry_reuse.tex}}
+\end{table}
+
 \subsection{T32 holdout-size extrapolation (blind)}
 \label{sec:t32-blind}
 % evidence-label: measured_eda
@@ -526,15 +565,6 @@ Cross-family min/max spreads often exceed the gap between family means at a fixe
 $P$, so OOC fmax rankings are seed-fragile even when logic counts match.
 
 \input{sections/mechanism}
-
-\begin{table}[t]
-\centering
-\caption{T2 blind width holdout: full v2 vs.\ selected ridge (projected MAE; $n{=}30$).}
-\label{tab:blind-compare}
-\input{generated/table_blind_holdout_mae_compare.tex}
-\end{table}
-
-\input{generated/table_blind_holdout_mae_by_seed.tex}
 
 \begin{figure}[t]
 \centering

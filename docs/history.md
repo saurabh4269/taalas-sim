@@ -912,3 +912,7 @@ Verified CFP: long **≤8 pages excluding references** (fccm.org/call-for-papers
 ## 2027-01-01 — anon-export page gate report-only (PR **#178**)
 
 `verify_anon_paper_rebuild.sh` measures body overflow via `lint_track_c_anon_pages.py` with `TRACK_C_ENFORCE_BODY_PAGES=0`; `make lint-paper` / `paper.yml` track-c-anon stay fatal until trim.
+
+## 2027-01-01 — B2Q prospective results in Track C draft (PR **#178**, score #144)
+
+`\S\ref{sec:b2q-geometry-reuse}` + `table_b2q_geometry_reuse.tex`: H1 **23/23**, H2 **6/6**, eight effective family×width comparisons, post-observation analysis disclosure; dropped populations + blind-compare tables (**ADR-126**).
