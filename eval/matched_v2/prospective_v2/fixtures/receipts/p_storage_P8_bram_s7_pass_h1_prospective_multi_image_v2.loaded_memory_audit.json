@@ -1,0 +1,23 @@
+{
+  "schema": "prospective-multi-image-v2-loaded-memory-audit",
+  "image_id": "MI2_B0K",
+  "family": "bram",
+  "p": 8,
+  "seed": 7,
+  "loaded_memory_parts": [
+    {
+      "role": "weight_words",
+      "expected_sha256": "0ca37b43c2fe1856f5eeed35c65c815c69ac38d0295b058c3562743743fbe770",
+      "observed_sha256": "0ca37b43c2fe1856f5eeed35c65c815c69ac38d0295b058c3562743743fbe770",
+      "match": true
+    }
+  ],
+  "archived_memory_files": [
+    {
+      "role": "weight_words",
+      "repo_rel": "eval/matched_v2/prospective_v2/fixtures/archives/MI2_B0K/bram/P8/s7/weight_words.hex",
+      "sha256": "0ca37b43c2fe1856f5eeed35c65c815c69ac38d0295b058c3562743743fbe770"
+    }
+  ],
+  "gate_ok": true
+}

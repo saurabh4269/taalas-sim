@@ -1098,3 +1098,7 @@ Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented a
 ## 2027-01-01 — Codex rescore trim on PR **#178** (`cursor/codex-evidence-audit-track-c-7dba`)
 
 Merged **`origin/main`** into the Track C audit branch; applied Codex weak-reject layout/content checklist (mapping algorithm, evidence matrix, INIT-P honesty, anon nested reuse receipts, `lint_track_c_anon_pages.py` enforcement in export rebuild). **Measured:** `main_anon.pdf` total **8** pages, body **7**/8 (`lastbodypage=7`); `lint_paper_numbers` ok. **ADR-148**, **L-199**. **No merge** unless owner directs.
+
+## 2027-01-01 — Prospective v2 paper follow-up (`cursor/prospective-v2-paper-7dba`, after **#178**)
+
+Integrated frozen score **`6f9d3650`** / **#203** integrity payloads: **primary** H1 **0/32** + **0/8** boundary (disclosed \texttt{t16\_clean\_v1} predictions vs WP02 @ \texttt{0a5d430} targets); H2 **10/10**; **SUPPLEMENTARY/post-hoc** WP02 T16 seed-7 refs: \texttt{dist}/\texttt{init\_s}/\texttt{init\_p} **10/10**, \texttt{bram} **7/10** (\texttt{DEG\_Z} synth-only; \texttt{SPQ} $P{=}64$ RAMB18 packing). **Measured:** anon body **8/8**; `lint_paper_numbers` ok. **ADR-149**.

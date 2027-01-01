@@ -50,6 +50,7 @@ family$\times$width comparisons (four families at $P{\in}\{8,64\}$, three seeds 
 packed-triplet matches; \texttt{logic\_inferred} differs on \textbf{two} widths with uniform
 $\Delta\mathrm{SLICE\_LUTX}{=}+86$ ($P{=}8$) and $+173$ ($P{=}64$) versus frozen T16 predictions
 (\emph{measured\_eda} routed BEL inventories).
+Preregistered five-image v2 (\texttt{6f9d3650}): primary H1 \textbf{failed} (\textbf{0}/\textbf{32}+boundary) due to frozen \texttt{t16\_clean\_v1} predictions vs WP02 targets; H2 \textbf{10}/\textbf{10}; post-hoc WP02-matched refs give \texttt{dist}/\texttt{init\_s}/\texttt{init\_p} \textbf{10}/\textbf{10}, \texttt{bram} \textbf{7}/\textbf{10} (\S\ref{sec:prospective-v2}).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -149,6 +150,8 @@ comparisons per device.}
 \end{table}
 
 \input{sections/pc_prospective_formal.tex}
+
+\input{sections/pc_prospective_v2_multi_image.tex}
 
 \input{sections/pc_page5_reuse_boundary.tex}
 
