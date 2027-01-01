@@ -1,18 +1,18 @@
 	Command being timed: "yosys -l /agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/T16_OP_init_s_P8__seed7_rearranged_synthetic/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/yosys.log -s /agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/T16_OP_init_s_P8__seed7_rearranged_synthetic/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/worktree/.matched_v2_gen/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/synth.ys"
-	User time (seconds): 5.64
+	User time (seconds): 5.48
 	System time (seconds): 0.42
 	Percent of CPU this job got: 113%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.34
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.21
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 150960
+	Maximum resident set size (kbytes): 150724
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 97984
-	Voluntary context switches: 578
-	Involuntary context switches: 79
+	Minor (reclaiming a frame) page faults: 100566
+	Voluntary context switches: 182
+	Involuntary context switches: 198
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 28280

@@ -15,6 +15,7 @@ from fpga.matched_v2.generator.emit_ooc import (
 from fpga.matched_v2.generator.families import ALL_FAMILIES, STYLE_LOGIC
 from fpga.matched_v2.generator.images import load_image_codes, load_scheduled_codes_file
 from fpga.matched_v2.generator.manifest import build_manifest
+from fpga.matched_v2.generator.loaded_memory import fingerprint_loaded_memory
 from fpga.matched_v2.generator.op_layout import (
     build_op_layout,
     build_op_layout_from_op_stream,
@@ -168,6 +169,10 @@ def emit_one_cell(
     manifest["generated"].append(str(out_dir / f"top_{family}_P{p}_dynready.sv"))
     manifest_path = out_dir / "synthesis_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+
+    loaded = fingerprint_loaded_memory(gen_dir=out_dir, family=family, p=p)
+    meta["loaded_memory_sha256"] = loaded["loaded_memory_sha256"]
+    meta["loaded_memory_parts"] = loaded["loaded_memory_parts"]
 
     meta["init_p_leaves"] = expected_init_p_leaves(p, layout.depth_words)
     meta["init_s_leaves"] = expected_init_s_leaves(p, layout.depth_words)

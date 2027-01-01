@@ -7,7 +7,11 @@ COORDINATOR_ROOT=${COORDINATOR_ROOT:-$ROOT}
 cd "$ROOT"
 
 PYTHON=${PYTHON:-python3}
+if [ -x "${COORDINATOR_ROOT:-$ROOT}/.venv/bin/python" ]; then
+  PYTHON="${COORDINATOR_ROOT:-$ROOT}/.venv/bin/python"
+fi
 export COORDINATOR_ROOT
+export PYTHON
 export PYTHONPATH="${COORDINATOR_ROOT}${PYTHONPATH:+:$PYTHONPATH}"
 coord() {
   ( cd "$COORDINATOR_ROOT" && "$PYTHON" "$@" )
@@ -92,6 +96,17 @@ coord -m fpga.matched_v2.generator.generate \
   "${HEAD_ARG[@]}" \
   "${GEN_EXTRA[@]+"${GEN_EXTRA[@]}"}"
 
+CONTROL_GEN_DIR=""
+if [ -n "${MATCHED_INTERVENTION_VARIANT:-}" ]; then
+  CONTROL_GEN_DIR="$ROOT/.matched_v2_gen/${IMPLEMENTATION_ATTEMPT}__control"
+  coord -m fpga.matched_v2.generator.generate \
+    --image "$MATCHED_IMAGE" \
+    --p "$P" \
+    --family "$MATCHED_FAMILY" \
+    --out-dir "$CONTROL_GEN_DIR" \
+    "${HEAD_ARG[@]}"
+fi
+
 MANIFEST="$GEN_DIR/synthesis_manifest.json"
 META="$GEN_DIR/cell_meta.json"
 if [ ! -f "$MANIFEST" ] || [ ! -f "$META" ]; then
@@ -120,6 +135,7 @@ coord -m fpga.matched_v2.generator.write_synth_ys \
   --manifest "$MANIFEST" \
   --out "$SYNTH_YS" \
   --repo-root "$ROOT"
+cp -f "$SYNTH_YS" "$OUT/synth.ys"
 
 if ! command -v yosys >/dev/null 2>&1; then
   echo "yosys missing" >&2
@@ -152,9 +168,16 @@ if [ ! -f "$NETLIST_JSON" ]; then
 fi
 cp -f "$NETLIST_JSON" "$OUT/netlist.json"
 
+GATES_CONTROL_ARGS=()
+if [ -n "$CONTROL_GEN_DIR" ]; then
+  GATES_CONTROL_ARGS=(--control-gen-dir "$CONTROL_GEN_DIR")
+fi
 coord -m fpga.matched_v2.runner.post_synth_gates \
   --attempt-dir "$OUT" \
+  --gen-dir "$GEN_DIR" \
+  "${GATES_CONTROL_ARGS[@]+"${GATES_CONTROL_ARGS[@]}"}" \
   --family "$MATCHED_FAMILY" \
+  --p "$P" \
   --cell-meta "$META" \
   --out "$OUT/post_synth_gates.json" \
   --fail-fast

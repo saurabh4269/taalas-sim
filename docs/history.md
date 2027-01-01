@@ -908,3 +908,7 @@ Relocated non-canonical artifacts out of `results/matched_v2/core/<family>/P*/s*
 ## 2027-01-01 — INIT-S shadow: `single_slot_shadow` + WP02 acceptance T16 receipts
 
 Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL **`5ac4cf6`** (**26/26** qualified including WP09 intervention; `TAG_W=16` OOC). WP02 acceptance **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** — carry-over **denied** (OOC top differs from acceptance `emit_ooc.py`); **6/6** T16 INIT-S core cells (P8/P64 × seeds 7/13/29) rerun and published flat at `results/matched_v2/core/init_s/.../T16/p_storage_P*_init_s_s*.json` with `inputs.git_head` pinned to acceptance. Validator: `validate_core_receipts.py --dry-run-finalize` → **6** canonical receipts (24/30 families pending). Docs: `docs/matched_v2/shadow_init_s.md`.
+
+## 2027-01-01 — WP09 loaded-memory gate + bound rerun (PR **#171**)
+
+Codex/PR **#177** §3: prior WP09 intervention receipts equated **trained** `image_logical_digest` to treatment while `word_hex.svh` shells matched control. Added `fpga/matched_v2/generator/loaded_memory.py` (INIT / readmemh fingerprint), control ref gen in `run_matched_cell.sh`, and `post_synth_gates` `treatment_ne_control_loaded_memory`. Invalidated prior publishes → `results/matched_v2/intervention_runs/init_s/invalid_wp09_original_rom/`. Bound rerun: T16 P8 INIT-S `rearranged_synthetic` **qualified**; control loaded `4ccb469c…` vs treatment `8a876510…` (WP04 packed `e04a1c39…`, stream `6e4f0c74…`). **Simulated:** `fpga/matched_v2/generator/test_loaded_memory_wp09.py`.

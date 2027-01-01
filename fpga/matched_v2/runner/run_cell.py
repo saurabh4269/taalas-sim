@@ -121,6 +121,13 @@ def run_cell(
             }
         )
     env.update(base_env)
+    venv_py = repo_root / ".venv" / "bin" / "python"
+    if venv_py.is_file():
+        env["PYTHON"] = str(venv_py)
+    img = cell.image_id
+    if img.upper().endswith("_OP"):
+        img = img[:-3]
+    env["S0_IMAGE_ID"] = img
     env["PYTHONPATH"] = str(repo_root.resolve())
     # Forward toolchain PATH from coordinator (openXC7 is not in the worktree).
     for var in ("PATH", "CHIPDB", "NEXTPNR_XILINX_DIR", "PRJXRAY_DB_DIR", "FASM"):

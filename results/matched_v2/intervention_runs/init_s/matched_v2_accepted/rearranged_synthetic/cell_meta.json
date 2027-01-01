@@ -14,6 +14,14 @@
   "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/T16_OP_init_s_P8__seed7_rearranged_synthetic/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/worktree/.matched_v2_gen/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1",
   "scheduled_codes_file": "/agent/repos/taalas-sim/results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes",
   "intervention_variant": "rearranged_synthetic",
+  "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
+  "loaded_memory_parts": [
+    {
+      "role": "init_s_literals",
+      "path": "weight_init_s_P8.sv",
+      "sha256": "9de7373047a2649497b2fc7ea1d67829b06154c7340b06a923714d53b6b1cfc3"
+    }
+  ],
   "init_p_leaves": 512,
   "init_s_leaves": 512,
   "manifest": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_cells_accepted/T16_OP_init_s_P8__seed7_rearranged_synthetic/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/worktree/.matched_v2_gen/bound_accepted::matched_v2_intervention::T16_OP_init_s_P8::seed7_rearranged_synthetic::a1/synthesis_manifest.json",

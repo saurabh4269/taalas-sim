@@ -86,6 +86,13 @@ def assert_wp09(cell: CellSpec, receipt: dict, meta: dict) -> None:
         control = json.loads(CONTROL_CORE_META.read_text())
         if meta.get("op_stream_digest") == control.get("op_stream_digest"):
             raise SystemExit("WP09 treatment op_stream_digest equals control core cell_meta")
+        treat_loaded = meta.get("loaded_memory_sha256")
+        control_loaded = control.get("loaded_memory_sha256")
+        if treat_loaded and control_loaded and treat_loaded == control_loaded:
+            raise SystemExit("WP09 treatment loaded_memory_sha256 equals control core")
+    gates = (receipt.get("resolved_sources") or {}).get("gates") or {}
+    if gates.get("treatment_ne_control_loaded_memory") is False:
+        raise SystemExit("WP09 post_synth loaded-memory gate failed (treatment equals control)")
 
 
 def _receipt_path_for(attempt: Path, evidence: dict) -> Path:
@@ -210,6 +217,8 @@ def main() -> int:
             "usage: run_bound_accepted_cell.py IMAGE P SEED [series]"
         )
     image, p_s, seed_s = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+    if image.upper().endswith("_OP"):
+        image = image[: -len("_OP")]
     series = sys.argv[4] if len(sys.argv) > 4 else "matched_v2_core"
     sched = None
     iv = None
