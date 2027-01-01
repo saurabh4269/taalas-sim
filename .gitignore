@@ -19,6 +19,8 @@ fpga/gen/weight_rom_lut.sv
 fpga/gen/p_storage/
 fpga/gen/obj/
 results/stage_receipts/
+results/matched_v2/prototype_decision/baseline_cells/
+results/matched_v2/prototype_decision/bound_cells/
 
 # Machine-local openXC7 nix env
 env/openxc7.sh

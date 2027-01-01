@@ -46,8 +46,10 @@ def main() -> int:
     tag = f"P{args.p}_{args.family}"
     mdir = OBJ / tag
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
+    inc_dirs: list[str] = []
     if args.family in ("bram", "lutram"):
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
+        inc_dirs.append(f"-I{cell}")
     # Simulation uses behavioral lut6_trit_cell / lut6_bit_plane, not Xilinx LUT6_2 cells.
 
     sv_files = [
@@ -73,6 +75,7 @@ def main() -> int:
         "-Wno-fatal",
         "-Wno-WIDTHEXPAND",
         "-Wno-WIDTHTRUNC",
+        *inc_dirs,
         *defs,
         f"-GP={args.p}",
         f"-GFAMILY={FAMILY_IX[args.family]}",

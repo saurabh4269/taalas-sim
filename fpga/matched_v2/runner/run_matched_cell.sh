@@ -113,13 +113,23 @@ if [ -n "$CANDIDATE_LABEL" ]; then
   printf '%s\n' "$CANDIDATE_LABEL" > "$OUT/candidate_label.txt"
 fi
 
-coord -c "
+if [ "${PROTOTYPE_RTL:-0}" = "1" ]; then
+  coord -c "
+from pathlib import Path
+from fpga.matched_v2.runner.source_closure import assert_clean_tree
+from fpga.matched_v2.runner.wp02_pin import assert_prototype_rtl_generator_tree_or_exit
+assert_prototype_rtl_generator_tree_or_exit(Path('$ROOT'))
+assert_clean_tree(Path('$ROOT'))
+"
+else
+  coord -c "
 from pathlib import Path
 from fpga.matched_v2.runner.source_closure import assert_clean_tree
 from fpga.matched_v2.runner.wp02_pin import assert_wp02_rtl_generator_tree_or_exit
 assert_wp02_rtl_generator_tree_or_exit(Path('$ROOT'))
 assert_clean_tree(Path('$ROOT'))
 "
+fi
 
 SYNTH_YS="$GEN_DIR/synth.ys"
 OOC_XDC="$GEN_DIR/ooc.xdc"
@@ -261,7 +271,8 @@ coord -m fpga.matched_v2.runner.source_closure \
   --p "$P" \
   --gates-json "$GATES_JSON" \
   --chipdb "$CHIPDB" \
-  --out "$OUT/resolved_sources.json"
+  --out "$OUT/resolved_sources.json" \
+  ${PROTOTYPE_RTL:+--prototype-rtl}
 
 coord -c "
 from pathlib import Path
@@ -271,10 +282,14 @@ attach_to_receipt(Path('$receipt_dest'), __import__('json').loads(Path('$OUT/res
 
 coord -c "
 from pathlib import Path
-from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
-import json, sys
+from eval.matched_v2.prospective import source_closure as sc
+import json, os, sys
 doc = json.loads(Path('$receipt_dest').read_text())
-issues = validate_bound_core_receipt(doc)
+pin = os.environ.get('WP02_PIN_SHA') or None
+unit = os.environ.get('WP02_UNIT_SHA') or None
+issues = sc.validate_bound_core_receipt(
+    doc, acceptance_sha=pin, matched_weight_unit_sha256=unit
+)
 if issues:
     for i in issues:
         print(i, file=sys.stderr)
