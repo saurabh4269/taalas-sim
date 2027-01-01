@@ -84,25 +84,11 @@ def collect_synthesis_files(
         if pth.is_file() and pth not in paths:
             paths.append(pth)
 
-    coord = Path(os.environ.get("COORDINATOR_ROOT", checkout_root)).resolve()
-
-    def manifest_path(raw: str) -> Path:
-        p = Path(raw)
-        if not p.is_absolute():
-            return checkout_root / raw
-        p = p.resolve()
-        if p.is_relative_to(checkout_root):
-            return p
-        try:
-            return checkout_root / p.relative_to(coord)
-        except ValueError:
-            return p
-
     for key in ("rtl", "generated"):
         for raw in manifest.get(key) or []:
-            add(manifest_path(str(raw)))
+            add(checkout_root / raw if not Path(raw).is_absolute() else Path(raw))
     for raw in manifest.get("include_dirs") or []:
-        inc = manifest_path(str(raw))
+        inc = checkout_root / raw if not Path(raw).is_absolute() else Path(raw)
         if inc.is_dir():
             for svh in inc.glob("*.svh"):
                 add(svh)
@@ -200,6 +186,8 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
 
 
 ALLOWED_DIRTY_PREFIXES = (".matched_v2_gen/",)
+# Ephemeral Yosys outputs in the worktree cwd (manifest paths live under .matched_v2_gen/).
+ALLOWED_DIRTY_EXACT = frozenset({"synth.v", "netlist.json"})
 
 
 def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
@@ -208,6 +196,7 @@ def assert_clean_tree(checkout_root: Path) -> dict[str, Any]:
         p
         for p in (git.get("git_dirty_paths") or [])
         if "__pycache__" not in p
+        and p not in ALLOWED_DIRTY_EXACT
         and not any(
             p.startswith(prefix) or p == prefix.rstrip("/")
             for prefix in ALLOWED_DIRTY_PREFIXES

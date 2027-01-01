@@ -1,0 +1,24 @@
+{
+  "label": "matched_v2_accepted_carryover",
+  "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "single_slot_shadow_sha": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+  "accepted_emit_ooc_py_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+  "single_slot_emit_ooc_patch_sha256": "2279071eaec1626540871e7c81678d1f003981ca370360d61216718a929581db",
+  "gen_byte_identical_carryover_count": 0,
+  "rerun_at_acceptance_count": 29,
+  "matched_v2_accepted_qualified": 29,
+  "summary_path": "results/matched_v2/core/logic/wp02_accepted_logic_summary.json",
+  "t16_core_export_for_wp10": {
+    "paths": [
+      "results/matched_v2/core/logic/P8/s7/T16/p_storage_P8_logic_inferred_s7.json",
+      "results/matched_v2/core/logic/P8/s13/T16/p_storage_P8_logic_inferred_s13.json",
+      "results/matched_v2/core/logic/P8/s29/T16/p_storage_P8_logic_inferred_s29.json",
+      "results/matched_v2/core/logic/P64/s7/T16/p_storage_P64_logic_inferred_s7.json",
+      "results/matched_v2/core/logic/P64/s13/T16/p_storage_P64_logic_inferred_s13.json",
+      "results/matched_v2/core/logic/P64/s29/T16/p_storage_P64_logic_inferred_s29.json"
+    ],
+    "inputs_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "attempt_label": "matched_v2_accepted"
+  },
+  "note": "Compared single_slot_shadow gen/ to regeneration at 0a5d430; 8 mismatches per cell (dynready top, emit_ooc 37436edc). Zero carry-over; T16 WP10 exports rerun fresh with exec overlay faa61a6+."
+}

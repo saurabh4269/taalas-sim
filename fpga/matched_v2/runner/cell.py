@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 STORAGE_FAMILIES = ("bram", "lutram", "init_p", "init_s", "logic")
@@ -32,10 +31,7 @@ STYLE_TO_FAMILY["logic_inferred"] = "logic"
 
 EMIT_IMAGE: dict[str, str] = {
     "T16": "t16",
-    "T16_OP": "t16",
     "PR16": "pr16",
-    "PR16_OP": "pr16",
-    "B2Q": "b2_q",
     "PILOT7": "pilot7",
     "T2": "t2",
     "T32": "t32",
@@ -59,16 +55,10 @@ class CellSpec:
     attempt_label: str = "matched_v2_v1"
     closure: str = CLOSURE_MATCHED_V2
     candidate_label: str | None = None
-    scheduled_codes_file: Path | None = None
-    intervention_variant: str | None = None
-    image_codes_file: Path | None = None
 
     @property
     def cell_id(self) -> str:
-        base = f"{self.image_id}_OP_{self.family}_P{self.p}::seed{self.implementation_seed}"
-        if self.intervention_variant:
-            return f"{base}_{self.intervention_variant}"
-        return base
+        return f"{self.image_id}_OP_{self.family}_P{self.p}::seed{self.implementation_seed}"
 
     @property
     def legacy_style(self) -> str:
@@ -76,10 +66,7 @@ class CellSpec:
 
     @property
     def emit_image(self) -> str:
-        key = self.image_id.upper()
-        if key.endswith("_OP"):
-            key = key[: -len("_OP")]
-        return EMIT_IMAGE[key]
+        return EMIT_IMAGE[self.image_id.upper()]
 
     def to_dict(self) -> dict[str, Any]:
         return {

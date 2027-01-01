@@ -10,9 +10,6 @@
       ],
       "gates": {
         "treatment_ne_control_digest": true,
-        "treatment_ne_control_loaded_memory": false,
-        "loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
-        "control_loaded_memory_sha256": "8a876510606040d5114e8408adba21870f529df80de3b174ae9c32af68d66022",
         "passed": true
       }
     }

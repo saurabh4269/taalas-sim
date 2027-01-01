@@ -25,6 +25,7 @@ from eval.matched_v2.prospective.geometry_reuse_protocol import (
     load_wp02_acceptance_record,
 )
 from eval.matched_v2.prospective.build_predictions_seal import load_draft
+from eval.matched_v2.prospective.source_closure import validate_bound_resolved_sources
 from eval.receipts import SCHEMA_V2, validate_receipt
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -59,7 +60,7 @@ def canonical_publish_receipts(root: Path) -> list[Path]:
 
 
 def shadow_sibling_receipts(root: Path) -> list[Path]:
-    """Extra p_storage files co-located with canonical publish (relocate to shadow_publish/)."""
+    """Extra p_storage files co-located with canonical publish (relay to shadows)."""
     base = root / "results/matched_v2/core"
     if not base.is_dir():
         return []
@@ -115,6 +116,7 @@ def validate_one(path: Path, wp02: dict[str, Any]) -> list[str]:
     dg = res.get("datapath_gate_ok")
     if dg is not True:
         issues.append(f"resources.datapath_gate_ok expected true, got {dg!r}")
+    issues.extend(validate_bound_resolved_sources(doc))
     return issues
 
 

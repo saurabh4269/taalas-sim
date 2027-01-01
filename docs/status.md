@@ -6,9 +6,10 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (WP09 PR **#181**: bound proof **qualified** — `p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (`loaded_memory` **8a876510…** vs control **4ccb469c…**, `routed_fmax_mhz` **176.4** nextpnr_timed, `runner_attestation`); **#146** CI **12/12** on `e8a72d6`).**
-**Last updated: 2027-01-01 (INIT-S PR **#171**: **`matched_v2_accepted` 26/26** qualified and **26/26** bound** (`validate_bound_core_receipt` **[]**); six T16 P8/P64 campaign cells synced from flat WP02 seal; unbound under `provisional_unbound/`).**
-
+**Last updated: 2027-01-01 (WP09 PR **#181** retarget **`main`**: bound proof receipt + `runner_attestation`; T16 P8 init_s fmax **L-186**/**L-170**).**
+**Last updated: 2027-01-01** — PR **#146** merged to **`main`** **`dfa4338`** (WP03 + **#170** LOGIC, **ADR-131**–**ADR-136**).
+**Last updated: 2027-01-01 (INIT-S PR **#171**: **`matched_v2_accepted` 26/26** qualified and **26/26** bound** (`validate_bound_core_receipt` **[]**)).**
+**Last updated: 2027-01-01** — WP02 acceptance RTL **frozen** at **`0a5d430`**; **40/40** sim matrix. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**
