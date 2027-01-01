@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 STORAGE_FAMILIES = ("bram", "lutram", "init_p", "init_s", "logic")
@@ -56,15 +55,10 @@ class CellSpec:
     attempt_label: str = "matched_v2_v1"
     closure: str = CLOSURE_MATCHED_V2
     candidate_label: str | None = None
-    scheduled_codes_file: Path | None = None
-    intervention_variant: str | None = None
 
     @property
     def cell_id(self) -> str:
-        base = f"{self.image_id}_OP_{self.family}_P{self.p}::seed{self.implementation_seed}"
-        if self.intervention_variant:
-            return f"{base}_{self.intervention_variant}"
-        return base
+        return f"{self.image_id}_OP_{self.family}_P{self.p}::seed{self.implementation_seed}"
 
     @property
     def legacy_style(self) -> str:
