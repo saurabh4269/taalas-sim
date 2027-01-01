@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — P64 LUTRAM s7 false failure + shard receipt import (agent E)
+
+`B2Q_OP_lutram_P64::seed7` routed legal (`overuse=0`, timing PASS); `terminal_status=failed` was **`receipt_seed`** reading a vendored **sealed/t32** `p_storage_*_s13_` JSON under worktree, not `receipt_publish`. Fixed `validate_seed_in_logs` to prefer `receipt_publish/` and skip `sealed/`. Added `import_shard_b2q_receipts.py` for shard PR merges (bound receipt + audit re-check). Shard **0** sweep continues; **gated 2/30** at last check.
+
 ## 2027-01-01 — Train export guard + B2Q sweep shards/parallelism (agent E)
 
 `train.py` / `train_real.py` refuse `--out model/checkpoint` unless `--overwrite-pinned`; default export `runs/train_smoke/checkpoint`. Sweep driver logs pinned checkpoint SHA at start, auto-`PARALLEL_JOBS` from RAM (~2.5 GiB/job), optional `SHARD_INDEX`/`SHARD_COUNT` (**`docs/matched_v2/wp10_b2q_sweep_shards.md`**). **Simulated:** `model.test_checkpoint_pin`.

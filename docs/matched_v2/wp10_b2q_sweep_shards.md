@@ -44,7 +44,10 @@ PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.
 ```
 
 `import_shard_b2q_receipts.py` re-runs `validate_bound_core_receipt`, pinned checkpoint SHA,
-and audit-sidecar digest checks (`gate_ok` + per-role audit matches). Cohort H1/H2 scores only when
+**toolchain parity** (`resolved_sources.tools.chipdb` path+sha256 and
+`fpga/constraints/p_storage_ooc.xdc` sha256 must match all **30** T16 reference cores —
+`xc7a200tsbg484.bin`, not `fbg676`), and audit-sidecar digest checks (`gate_ok` + per-role audit matches).
+Shard agents: set `CHIPDB` / `ARTIX7_CHIPDB` to **tsbg484** (see `fpga/cloud_nexys_toolchain_install.sh`). Cohort H1/H2 scores only when
 `target_receipts_gated == 30` (`awaiting_all_gated_targets` until then). Failed routes stay out of
 `runs/B2Q` (no `gate_ok` publish); the scorer lists them under `invalid_targets` if a non-gated
 receipt is present.

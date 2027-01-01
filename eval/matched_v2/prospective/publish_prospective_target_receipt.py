@@ -19,6 +19,10 @@ from eval.matched_v2.prospective.target_loaded_memory_gate import (
     t16_part_digests_for,
     validate_b2q_target_loaded_memory,
 )
+from eval.matched_v2.prospective.toolchain_parity import (
+    load_reference_toolchain_pins,
+    validate_target_toolchain_parity,
+)
 from model.checkpoint_pin import inspect_primary_checkpoint_model
 from model.s0_golden_corpus import PRIMARY_MODEL_SHA256
 
@@ -114,6 +118,11 @@ def main() -> int:
     ckpt_issues = _assert_receipt_checkpoint(doc, cell_meta)
     if ckpt_issues:
         for i in ckpt_issues:
+            print(i, file=sys.stderr)
+        return 5
+    tool_issues = validate_target_toolchain_parity(doc, load_reference_toolchain_pins())
+    if tool_issues:
+        for i in tool_issues:
             print(i, file=sys.stderr)
         return 5
     t16 = t16_part_digests_for(p=args.p, family=args.family)

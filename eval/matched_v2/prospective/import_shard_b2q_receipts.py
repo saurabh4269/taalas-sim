@@ -23,6 +23,10 @@ from eval.matched_v2.prospective.target_loaded_memory_gate import (
     FAMILY_ALIASES,
     _audit_roles_for,
 )
+from eval.matched_v2.prospective.toolchain_parity import (
+    load_reference_toolchain_pins,
+    validate_target_toolchain_parity,
+)
 from model.s0_golden_corpus import PRIMARY_MODEL_SHA256
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -78,6 +82,7 @@ def infer_cell(audit_path: Path) -> tuple[int, str, int]:
 def import_tree(*, src: Path, dest_root: Path, dry_run: bool) -> int:
     issues_total: list[str] = []
     imported = 0
+    toolchain_ref = load_reference_toolchain_pins()
     for audit_path in sorted(src.rglob(AUDIT_SIDECAR)):
         if "/B2Q/" not in audit_path.as_posix().replace("\\", "/"):
             continue
@@ -107,6 +112,10 @@ def import_tree(*, src: Path, dest_root: Path, dry_run: bool) -> int:
         bound_issues = validate_bound_core_receipt(doc)
         if bound_issues:
             issues_total.append(f"{rel}: bound_validation: {bound_issues}")
+            continue
+        tool_issues = validate_target_toolchain_parity(doc, toolchain_ref)
+        if tool_issues:
+            issues_total.append(f"{rel}: toolchain_parity: {tool_issues}")
             continue
         model_sha = _receipt_model_sha(doc)
         if model_sha != PRIMARY_MODEL_SHA256:

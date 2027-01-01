@@ -29,6 +29,10 @@ from eval.matched_v2.prospective.b2q_loaded_memory_audit import (
     load_audit_sidecar,
 )
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
+from eval.matched_v2.prospective.toolchain_parity import (
+    load_reference_toolchain_pins,
+    validate_target_toolchain_parity,
+)
 from eval.matched_v2.prospective.verify_protocol_amendment import verify_protocol_amendment
 
 SCORE_DIR = ROOT / "results/matched_v2/prospective/score"
@@ -215,6 +219,7 @@ def main() -> int:
     predictions = load_predictions(args.predictions)
     assert_predictions_ordering(protocol, predictions)
     pred_by_key = {str(r["key"]): r for r in predictions["prediction_rows"]}
+    toolchain_ref = load_reference_toolchain_pins()
 
     rows: list[dict[str, Any]] = []
     invalid: list[dict[str, Any]] = []
@@ -229,6 +234,12 @@ def main() -> int:
         if bound_issues:
             invalid.append(
                 {"path": rel, "reason": "bound_validation", "issues": bound_issues}
+            )
+            continue
+        tool_issues = validate_target_toolchain_parity(doc, toolchain_ref)
+        if tool_issues:
+            invalid.append(
+                {"path": rel, "reason": "toolchain_parity", "issues": tool_issues}
             )
             continue
         audit = load_audit_sidecar(path)
@@ -308,6 +319,7 @@ def main() -> int:
             "exact_match_failures": sum(1 for r in h2 if not r.get("eligible")),
         },
         "loaded_memory_audit_summary": memory_audit,
+        "toolchain_reference_pins": toolchain_ref,
         "rows": rows,
         "cohort_rows": cohort_rows,
         "invalid_targets": invalid,
