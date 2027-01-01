@@ -1,0 +1,606 @@
+FFFFFFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=8, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : ax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-I/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P8_lutram', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-DMATCHED_V2_USE_WORD_HEX', '-GP=8', '-GFAMILY=0', '-GDEPTH_WORDS=2048', '-GADDR_W=11', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P8_lutram', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=8, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-I/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P8_bram', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-DMATCHED_V2_USE_WORD_HEX', '-GP=8', '-GFAMILY=1', '-GDEPTH_WORDS=2048', '-GADDR_W=11', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P8_bram', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=8, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : 87:28: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=8', '-GFAMILY=2', '-GDEPTH_WORDS=2048', '-GADDR_W=11', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P8_init_p', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P8_init_p/weight_init_p_P8.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=8, family='init_s')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : 87:28: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=8', '-GFAMILY=3', '-GDEPTH_WORDS=2048', '-GADDR_W=11', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P8_init_s', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P8_init_s/weight_init_s_P8.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=8, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 :  syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=8', '-GFAMILY=4', '-GDEPTH_WORDS=2048', '-GADDR_W=11', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P8_logic', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P8_logic/weight_logic_inferred_P8.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=16, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-I/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P16_lutram', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-DMATCHED_V2_USE_WORD_HEX', '-GP=16', '-GFAMILY=0', '-GDEPTH_WORDS=1024', '-GADDR_W=10', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P16_lutram', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=16, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : tax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-I/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P16_bram', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-DMATCHED_V2_USE_WORD_HEX', '-GP=16', '-GFAMILY=1', '-GDEPTH_WORDS=1024', '-GADDR_W=10', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P16_bram', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=16, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : 8: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=16', '-GFAMILY=2', '-GDEPTH_WORDS=1024', '-GADDR_W=10', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P16_init_p', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P16_init_p/weight_init_p_P16.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=16, family='init_s')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : 8: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=16', '-GFAMILY=3', '-GDEPTH_WORDS=1024', '-GADDR_W=10', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P16_init_s', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P16_init_s/weight_init_s_P16.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=16, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : tax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=16', '-GFAMILY=4', '-GDEPTH_WORDS=1024', '-GADDR_W=10', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P16_logic', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P16_logic/weight_logic_inferred_P16.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=32, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : x error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-I/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P32_lutram', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-DMATCHED_V2_USE_WORD_HEX', '-GP=32', '-GFAMILY=0', '-GDEPTH_WORDS=512', '-GADDR_W=9', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P32_lutram', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=32, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : yntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-I/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P32_bram', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-DMATCHED_V2_USE_WORD_HEX', '-GP=32', '-GFAMILY=1', '-GDEPTH_WORDS=512', '-GADDR_W=9', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P32_bram', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=32, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : :28: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=32', '-GFAMILY=2', '-GDEPTH_WORDS=512', '-GADDR_W=9', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P32_init_p', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P32_init_p/weight_init_p_P32.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=32, family='init_s')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : :28: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=32', '-GFAMILY=3', '-GDEPTH_WORDS=512', '-GADDR_W=9', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P32_init_s', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P32_init_s/weight_init_s_P32.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=32, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : yntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=32', '-GFAMILY=4', '-GDEPTH_WORDS=512', '-GADDR_W=9', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P32_logic', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P32_logic/weight_logic_inferred_P32.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=64, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : x error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-I/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P64_lutram', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-DMATCHED_V2_USE_WORD_HEX', '-GP=64', '-GFAMILY=0', '-GDEPTH_WORDS=256', '-GADDR_W=8', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P64_lutram', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=64, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : yntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-I/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P64_bram', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-DMATCHED_V2_USE_WORD_HEX', '-GP=64', '-GFAMILY=1', '-GDEPTH_WORDS=256', '-GADDR_W=8', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P64_bram', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=64, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : :28: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=64', '-GFAMILY=2', '-GDEPTH_WORDS=256', '-GADDR_W=8', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P64_init_p', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P64_init_p/weight_init_p_P64.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=64, family='init_s')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : :28: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=64', '-GFAMILY=3', '-GDEPTH_WORDS=256', '-GADDR_W=8', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P64_init_s', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P64_init_s/weight_init_s_P64.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+======================================================================
+FAIL: test_matrix (fpga.matched_v2.sim.test_full_matrix.TestFullMatrix.test_matrix) (image='pr16', p=64, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 217, in test_matrix
+    "latency_cycles": lats,
+            ^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 95, in _run_one
+    str(p),
+AssertionError: 1 != 0 : yntax error, unexpected <=, expecting IDENTIFIER or randomize
+  287 |             dly_mac.act_ip <= cap_word.act_ip;
+      |                            ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:288:27: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  288 |             dly_mac.trits <= cap_word.trits;
+      |                           ^~
+%Error: /agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv:293:29: syntax error, unexpected <=, expecting IDENTIFIER or randomize
+  293 |                 fatal_error <= 1'b1;
+      |                             ^~
+%Error: Cannot continue
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 102, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py", line 95, in main
+    subprocess.run(verilator, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=64', '-GFAMILY=4', '-GDEPTH_WORDS=256', '-GADDR_W=8', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_sim/P64_logic', '--top-module', 'matched_unit_tb', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P64_logic/weight_logic_inferred_P64.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_harness.cpp']' returned non-zero exit status 1.
+
+
+----------------------------------------------------------------------
+Ran 1 test in 524.587s
+
+FAILED (failures=20)
+EXIT:0
