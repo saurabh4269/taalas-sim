@@ -889,6 +889,10 @@ Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — WP10 predictions draft + WP02 acceptance pin (agent E)
+
+WP02 acceptance SHA **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (single-slot stall fix) recorded at `results/matched_v2/qualification/wp02_acceptance_record.json` (vendored from `cursor/fccm-matched-v2-wp02`). Committed `geometry_reuse_corrected_v1_predictions_draft.json` (**30** keyed rows, B2Q holdout locked, **no** `predicted` triplets); finalize via `make geometry-reuse-corrected-predictions` when shadow agents land WP02-pinned T16 core receipts. **Simulated:** `eval/test_matched_v2_prospective.py`. **No** B2Q target receipts.
+
 ## 2026-12-31 — Operation Geometry WP10 prospective protocol (agent E)
 
 Codex orchestration **WP10** / row **E**: split immutable **protocol** from **numerical predictions**. Committed corrected-series `geometry_reuse_corrected_v1` protocol at `results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json` (B2Q `b2_q`, grid P8/P64 × five families × seeds 7/13/29, baselines — **no prediction rows**). Historical `t16_clean_v1` predictions archived in `preregistered/geometry_reuse_v1_predictions_historical.json`; historical target EDA gated off until corrected-source prediction seal. **Simulated:** `eval/test_matched_v2_prospective.py`. **No** corrected-target receipts.

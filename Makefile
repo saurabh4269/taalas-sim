@@ -49,8 +49,11 @@ geometry-reuse-v1-score:
 geometry-reuse-corrected-protocol:
 	PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py --write-protocol
 
+geometry-reuse-corrected-predictions-draft:
+	PYTHONPATH=. python3 eval/matched_v2/prospective/prepare_predictions_draft.py
+
 geometry-reuse-corrected-predictions:
-	PYTHONPATH=. python3 eval/matched_v2/prospective/build_predictions_seal.py
+	PYTHONPATH=. python3 eval/matched_v2/prospective/build_predictions_seal.py --finalize-draft
 
 geometry-reuse-corrected-score:
 	PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py

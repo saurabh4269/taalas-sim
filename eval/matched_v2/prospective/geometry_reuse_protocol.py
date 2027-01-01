@@ -13,6 +13,18 @@ ROOT = Path(__file__).resolve().parents[3]
 
 # Corrected matched_v2 prospective series (distinct from historical geometry_reuse_v1).
 CORRECTED_COHORT = "geometry_reuse_corrected_v1"
+WP02_ACCEPTANCE_COMMIT = "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+WP02_ACCEPTANCE_RECORD_PATH = (
+    ROOT / "results/matched_v2/qualification/wp02_acceptance_record.json"
+)
+# matched_v2/core directory names (storage_style `dist` → lutram).
+CORE_FAMILY_BY_STORAGE_STYLE: dict[str, str] = {
+    "bram": "bram",
+    "dist": "lutram",
+    "init_p": "init_p",
+    "init_s": "init_s",
+    "logic_inferred": "logic",
+}
 HOLDOUT_IMAGE_ID = "B2Q"
 HOLDOUT_PROJECTION = "b2_q"
 HOLDOUT_LOGICAL_TRITS_SHA256 = (
@@ -40,6 +52,10 @@ PROTOCOL_PATH = (
 PREDICTIONS_PATH = (
     ROOT
     / "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_predictions.json"
+)
+PREDICTIONS_DRAFT_PATH = (
+    ROOT
+    / "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_predictions_draft.json"
 )
 ANALYSIS_SCRIPT = ROOT / "eval/matched_v2/prospective/score_geometry_reuse_corrected.py"
 
@@ -218,3 +234,30 @@ def write_corrected_protocol(path: Path | None = None) -> Path:
 
 def load_protocol(path: Path = PROTOCOL_PATH) -> dict[str, Any]:
     return json.loads(path.read_text())
+
+
+def load_wp02_acceptance_record(
+    path: Path = WP02_ACCEPTANCE_RECORD_PATH,
+) -> dict[str, Any]:
+    if not path.is_file():
+        raise SystemExit(f"missing WP02 acceptance record {path}")
+    doc = json.loads(path.read_text())
+    if doc.get("git_head") != WP02_ACCEPTANCE_COMMIT:
+        raise SystemExit(
+            f"WP02 record git_head {doc.get('git_head')!r} != "
+            f"pinned {WP02_ACCEPTANCE_COMMIT}"
+        )
+    return doc
+
+
+def core_receipt_dir(
+    root: Path, *, family: str, p: int, seed: int, image_id: str = REFERENCE_IMAGE_ID
+) -> Path:
+    return (
+        root
+        / "results/matched_v2/core"
+        / family
+        / f"P{p}"
+        / f"s{seed}"
+        / image_id
+    )

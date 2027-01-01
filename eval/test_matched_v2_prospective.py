@@ -21,9 +21,36 @@ class MatchedV2ProspectiveTests(unittest.TestCase):
 
     def test_build_predictions_seal_refuses_without_source(self) -> None:
         from eval.matched_v2.prospective import build_predictions_seal as bps
+        from eval.matched_v2.prospective.geometry_reuse_protocol import (
+            load_wp02_acceptance_record,
+        )
 
+        wp02 = load_wp02_acceptance_record()
+        protocol = json.loads(PROTO.read_text())
         with self.assertRaises(SystemExit):
-            bps.build_predictions_document(ROOT, json.loads(PROTO.read_text()))
+            bps.build_predictions_document(ROOT, protocol, wp02)
+
+    def test_predictions_draft_has_30_rows_and_no_numbers(self) -> None:
+        from eval.matched_v2.prospective.prepare_predictions_draft import (
+            build_draft_document,
+        )
+        from eval.matched_v2.prospective.geometry_reuse_protocol import (
+            WP02_ACCEPTANCE_COMMIT,
+            load_protocol,
+            load_wp02_acceptance_record,
+        )
+
+        doc = build_draft_document(
+            ROOT, load_protocol(), load_wp02_acceptance_record()
+        )
+        self.assertEqual(doc["status"], "pending_source_observations")
+        self.assertEqual(len(doc["prediction_rows"]), 30)
+        self.assertIsNone(doc["predictions_sha256"])
+        self.assertEqual(
+            doc["wp02_acceptance"]["acceptance_commit"], WP02_ACCEPTANCE_COMMIT
+        )
+        for row in doc["prediction_rows"]:
+            self.assertNotIn("predicted", row)
 
 
 if __name__ == "__main__":
