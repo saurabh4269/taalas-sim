@@ -286,6 +286,16 @@ PR16_LOGICAL_TRITS_SHA256 = (
     "5a00a0a154ef4f1d86b16f7ddde044ee73d570a4860a542622acaae01276032f"
 )
 
+B2Q_IMAGE_ID = "B2Q"
+B2Q_N = 16_384
+B2Q_I = 128
+B2Q_J = 128
+B2Q_LAYER = 2
+B2Q_SUFFIX = "q"
+B2Q_LOGICAL_TRITS_SHA256 = (
+    "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2"
+)
+
 T32_IMAGE_ID = "T32"
 T32_N = 32_768
 T32_I = 128
@@ -302,11 +312,14 @@ _CHECKPOINT: Path | None = None
 
 def _checkpoint_dir() -> Path:
     global _CHECKPOINT
+    from model.checkpoint_pin import assert_primary_checkpoint_model
+
     root = Path(__file__).resolve().parents[2]
     ckpt = root / "model" / "checkpoint"
     if not ckpt.is_dir():
         raise SystemExit(f"missing checkpoint directory {ckpt}")
     if _CHECKPOINT is None:
+        assert_primary_checkpoint_model(ckpt)
         _CHECKPOINT = ckpt
     return ckpt
 
@@ -358,6 +371,13 @@ def pr16_trits() -> list[int]:
     return codes
 
 
+def b2q_trits() -> list[int]:
+    codes = _projection_slice_codes(B2Q_LAYER, B2Q_SUFFIX, i0=0, i1=B2Q_I, j0=0, j1=B2Q_J)
+    if len(codes) != B2Q_N:
+        raise SystemExit(f"B2Q length {len(codes)} != {B2Q_N}")
+    return codes
+
+
 def t32_trits() -> list[int]:
     codes = _projection_slice_codes(T32_LAYER, T32_SUFFIX, i0=0, i1=T32_I, j0=0, j1=T32_J)
     if len(codes) != T32_N:
@@ -379,6 +399,16 @@ def pr16_digest() -> str:
         raise SystemExit(
             f"PR16 logical_trits_sha256 mismatch: got {dig}, "
             f"expected {PR16_LOGICAL_TRITS_SHA256}"
+        )
+    return dig
+
+
+def b2q_digest() -> str:
+    dig = digest_trits(b2q_trits())
+    if dig != B2Q_LOGICAL_TRITS_SHA256:
+        raise SystemExit(
+            f"B2Q logical_trits_sha256 mismatch: got {dig}, "
+            f"expected {B2Q_LOGICAL_TRITS_SHA256}"
         )
     return dig
 
@@ -444,6 +474,27 @@ def write_pr16_hex(path: Path) -> dict:
     }
 
 
+def write_b2q_hex(path: Path) -> dict:
+    trits = b2q_trits()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(f"{t & 3:x}" for t in trits) + "\n")
+    n0 = trits.count(0)
+    dig = b2q_digest()
+    return {
+        "image_id": B2Q_IMAGE_ID,
+        "n_trits": len(trits),
+        "projection": "b2_q",
+        "inputs": B2Q_I,
+        "outputs": B2Q_J,
+        "zero_fraction": n0 / len(trits),
+        "pattern": "trained_primary_checkpoint",
+        "controller_weights_hex_sha256": PRIMARY_WEIGHTS_HEX_SHA256,
+        "sha256": dig,
+        "logical_trits_sha256": dig,
+        "code_histogram": {0: n0, 1: trits.count(1), 2: trits.count(2)},
+    }
+
+
 def write_t32_hex(path: Path) -> dict:
     trits = t32_trits()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -473,6 +524,8 @@ def image_n_trits(image_id: str) -> int:
         return T16_N
     if iid == PR16_IMAGE_ID:
         return PR16_N
+    if iid == B2Q_IMAGE_ID:
+        return B2Q_N
     if iid == T32_IMAGE_ID:
         return T32_N
     return PILOT7_N
@@ -488,6 +541,8 @@ def image_logical_digest(image_id: str) -> str | None:
         return t16_digest()
     if iid == PR16_IMAGE_ID:
         return pr16_digest()
+    if iid == B2Q_IMAGE_ID:
+        return b2q_digest()
     if iid == T32_IMAGE_ID:
         return t32_digest()
     return None

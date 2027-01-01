@@ -1,0 +1,17 @@
+{
+  "p": 64,
+  "seed": 13,
+  "family": "init_p",
+  "image": "B2Q",
+  "checkpoint_model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+  "checkpoint_model_bytes": 2653424,
+  "pinned_checkpoint_model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+  "rowmajor_logical_digest": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
+  "op_stream_digest": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+  "op_stream_audit_expected": "6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673",
+  "op_stream_match": true,
+  "loaded_memory_parts": [],
+  "gate_ok": true,
+  "attempt_id": "geometry_reuse_corrected_v1_P64_init_p_s13",
+  "git_head_at_publish": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+}

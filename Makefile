@@ -40,6 +40,27 @@ prospective-v1-verify:
 prospective-v1-score:
 	PYTHONPATH=. python3 eval/score_prospective_v1.py
 
+geometry-reuse-v1-prereg:
+	PYTHONPATH=. python3 eval/score_geometry_reuse_v1.py --write-preregistration
+
+geometry-reuse-v1-score:
+	PYTHONPATH=. python3 eval/score_geometry_reuse_v1.py
+
+geometry-reuse-corrected-protocol:
+	PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py --write-protocol
+
+geometry-reuse-corrected-predictions-draft:
+	PYTHONPATH=. python3 eval/matched_v2/prospective/prepare_predictions_draft.py
+
+geometry-reuse-corrected-predictions:
+	PYTHONPATH=. python3 eval/matched_v2/prospective/build_predictions_seal.py --finalize-draft
+
+geometry-reuse-corrected-target-sweep:
+	bash fpga/matched_v2/runner/run_geometry_reuse_corrected_bound_sweep.sh
+
+geometry-reuse-corrected-score:
+	PYTHONPATH=. python3 eval/matched_v2/prospective/score_geometry_reuse_corrected.py
+
 # FCCM double-blind export (local artifact only; see tools/make_anon_export.sh).
 anon-export:
 	bash tools/make_anon_export.sh
@@ -68,10 +89,10 @@ paper: paper-figs lint-paper
 	$(MAKE) -C paper
 
 train:
-	$(PYTHON) model/train.py
+	$(PYTHON) model/train.py --out runs/train_make/checkpoint
 
 train-real:
-	$(PYTHON) model/train_real.py --sparse-steps 2500
+	$(PYTHON) model/train_real.py --sparse-steps 2500 --out runs/train_make/checkpoint
 	$(PYTHON) model/plot_training.py
 
 train-regression:

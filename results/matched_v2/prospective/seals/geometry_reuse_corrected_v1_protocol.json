@@ -4,7 +4,7 @@
   "status": "frozen",
   "cohort": "geometry_reuse_corrected_v1",
   "architecture_generation": "corrected_matched_v2",
-  "created_at_utc": "2027-01-01T09:40:06Z",
+  "created_at_utc": "2026-12-31T17:02:20Z",
   "release_sequence": {
     "stage_1_protocol": "This file (no numerical predictions).",
     "stage_2_predictions": "geometry_reuse_corrected_v1_predictions.json committed only after corrected-source reference observations exist and before any corrected-target (B2Q) implementation receipts.",
@@ -100,6 +100,6 @@
     "score": "results/matched_v2/prospective/score/"
   },
   "historical_series_note": "preregistered/geometry_reuse_v1.json is a distinct historical-architecture bundle; it does not authorize corrected-target execution.",
-  "protocol_git_head": "e8a72d67f925a1ef5d7a8a5855801cadb1fef1c8",
-  "protocol_sha256": "1b0a289c35091bdd627476f2356bf6c85527861c274b01eb86402458f9066e6a"
+  "protocol_git_head": "375900516dfedbb282456030c5290bc40f3848a4",
+  "protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb"
 }

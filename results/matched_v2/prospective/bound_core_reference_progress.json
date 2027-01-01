@@ -1,0 +1,195 @@
+{
+  "schema": "taalas-matched-v2-bound-core-progress-v1",
+  "cohort": "geometry_reuse_corrected_v1",
+  "seal_held": false,
+  "predictions_sha256": "d998a49fbf13606df6a5b3cb11b5ca65f74e95984674adcd9b5ee6b5cb133995",
+  "updated_at_utc": "2027-01-01T04:39:12Z",
+  "bound_count": 30,
+  "target_count": 30,
+  "validator": {
+    "script_ref": "eval/matched_v2/prospective/source_closure.py:validate_bound_core_receipt",
+    "validated_by": "agent_e_orchestration",
+    "geometry_reuse_pr": 144,
+    "geometry_reuse_validator_sha": "5d7a012fcdc9a8d681b8a2bfcea4c54fc52e6ca7"
+  },
+  "families": {
+    "bram": {
+      "storage_style": "bram",
+      "core_family": "bram",
+      "status": "bound_complete",
+      "bound": 6,
+      "expected": 6,
+      "delivery": {
+        "pr": 172,
+        "branch": "cursor/fccm-matched-v2-shadow-bram",
+        "git_sha": "4bfb0eb88c506e997f6ff6df58bf60a0d3c80311",
+        "validation_issues_per_receipt": 0
+      },
+      "packed_triplet_summary": {
+        "P8": [
+          780,
+          1208,
+          1.0
+        ],
+        "P64": [
+          5298,
+          7922,
+          2.0
+        ]
+      },
+      "receipt_paths": [
+        "results/matched_v2/core/bram/P8/s7/T16/p_storage_P8_bram_s7.json",
+        "results/matched_v2/core/bram/P8/s13/T16/p_storage_P8_bram_s13.json",
+        "results/matched_v2/core/bram/P8/s29/T16/p_storage_P8_bram_s29.json",
+        "results/matched_v2/core/bram/P64/s7/T16/p_storage_P64_bram_s7.json",
+        "results/matched_v2/core/bram/P64/s13/T16/p_storage_P64_bram_s13.json",
+        "results/matched_v2/core/bram/P64/s29/T16/p_storage_P64_bram_s29.json"
+      ]
+    },
+    "lutram": {
+      "storage_style": "dist",
+      "core_family": "lutram",
+      "status": "bound_complete",
+      "bound": 6,
+      "expected": 6,
+      "delivery": {
+        "pr": 167,
+        "branch": "cursor/fccm-matched-v2-shadow-lutram-single-slot-c183",
+        "git_sha": "490aefcb6c11e2cbda076ac05939249fe4da45b7",
+        "validation_issues_per_receipt": 0
+      },
+      "packed_triplet_summary": {
+        "P8": [
+          1363,
+          1225,
+          0.0
+        ],
+        "P64": [
+          5937,
+          8051,
+          0.0
+        ]
+      },
+      "receipt_paths": [
+        "results/matched_v2/core/lutram/P8/s7/T16/p_storage_P8_dist_s7.json",
+        "results/matched_v2/core/lutram/P8/s13/T16/p_storage_P8_dist_s13.json",
+        "results/matched_v2/core/lutram/P8/s29/T16/p_storage_P8_dist_s29.json",
+        "results/matched_v2/core/lutram/P64/s7/T16/p_storage_P64_dist_s7.json",
+        "results/matched_v2/core/lutram/P64/s13/T16/p_storage_P64_dist_s13.json",
+        "results/matched_v2/core/lutram/P64/s29/T16/p_storage_P64_dist_s29.json"
+      ],
+      "clean_tree_allowlist_review": {
+        "runner_module": "fpga/matched_v2/runner/source_closure.py",
+        "at_git_sha": "490aefcb6c11e2cbda076ac05939249fe4da45b7",
+        "allowed_dirty": [
+          "basename weight_words.hex or weight_words_P*.hex",
+          "paths under .matched_v2_gen/"
+        ],
+        "verdict": "RTL/generator digests pinned in resolved_sources."
+      }
+    },
+    "init_p": {
+      "storage_style": "init_p",
+      "core_family": "init_p",
+      "status": "bound_complete",
+      "bound": 6,
+      "expected": 6,
+      "delivery": {
+        "pr": 173,
+        "branch": "cursor/fccm-single-slot-shadow-init-p-3fc7",
+        "git_sha": "59e8083390a572328b07f6c3b40c2cd6a98e01da",
+        "validation_issues_per_receipt": 0
+      },
+      "packed_triplet_summary": {
+        "P8": [
+          2225,
+          1235,
+          0.0
+        ],
+        "P64": [
+          6706,
+          8058,
+          0.0
+        ]
+      },
+      "receipt_paths": [
+        "results/matched_v2/core/init_p/P8/s7/T16/p_storage_P8_init_p_s7.json",
+        "results/matched_v2/core/init_p/P8/s13/T16/p_storage_P8_init_p_s13.json",
+        "results/matched_v2/core/init_p/P8/s29/T16/p_storage_P8_init_p_s29.json",
+        "results/matched_v2/core/init_p/P64/s7/T16/p_storage_P64_init_p_s7.json",
+        "results/matched_v2/core/init_p/P64/s13/T16/p_storage_P64_init_p_s13.json",
+        "results/matched_v2/core/init_p/P64/s29/T16/p_storage_P64_init_p_s29.json"
+      ]
+    },
+    "init_s": {
+      "storage_style": "init_s",
+      "core_family": "init_s",
+      "status": "bound_complete",
+      "bound": 6,
+      "expected": 6,
+      "delivery": {
+        "pr": 171,
+        "branch": "cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90",
+        "git_sha": "1cae7664bafdde41327b472e1120841555ca0d8b",
+        "validation_issues_per_receipt": 0
+      },
+      "packed_triplet_summary": {
+        "P8": [
+          1483,
+          1235,
+          0.0
+        ],
+        "P64": [
+          5936,
+          8058,
+          0.0
+        ]
+      },
+      "receipt_paths": [
+        "results/matched_v2/core/init_s/P8/s7/T16/p_storage_P8_init_s_s7.json",
+        "results/matched_v2/core/init_s/P8/s13/T16/p_storage_P8_init_s_s13.json",
+        "results/matched_v2/core/init_s/P8/s29/T16/p_storage_P8_init_s_s29.json",
+        "results/matched_v2/core/init_s/P64/s7/T16/p_storage_P64_init_s_s7.json",
+        "results/matched_v2/core/init_s/P64/s13/T16/p_storage_P64_init_s_s13.json",
+        "results/matched_v2/core/init_s/P64/s29/T16/p_storage_P64_init_s_s29.json"
+      ]
+    },
+    "logic": {
+      "storage_style": "logic_inferred",
+      "core_family": "logic",
+      "status": "bound_complete",
+      "bound": 6,
+      "expected": 6,
+      "delivery": {
+        "pr": 170,
+        "branch": "cursor/fccm-matched-v2-wp02-acceptance-logic-4250",
+        "git_sha": "50a83c06ce71660de2955f8d814387e1c00eb51b",
+        "validation_issues_per_receipt": 0
+      },
+      "packed_triplet_summary": {
+        "P8": [
+          1719,
+          1235,
+          0.0
+        ],
+        "P64": [
+          6197,
+          8058,
+          0.0
+        ]
+      },
+      "receipt_paths": [
+        "results/matched_v2/core/logic/P8/s7/T16/p_storage_P8_logic_inferred_s7.json",
+        "results/matched_v2/core/logic/P8/s13/T16/p_storage_P8_logic_inferred_s13.json",
+        "results/matched_v2/core/logic/P8/s29/T16/p_storage_P8_logic_inferred_s29.json",
+        "results/matched_v2/core/logic/P64/s7/T16/p_storage_P64_logic_inferred_s7.json",
+        "results/matched_v2/core/logic/P64/s13/T16/p_storage_P64_logic_inferred_s13.json",
+        "results/matched_v2/core/logic/P64/s29/T16/p_storage_P64_logic_inferred_s29.json"
+      ]
+    }
+  },
+  "notes": [
+    "All 30 bound T16 receipts vendored under results/matched_v2/core/ on PR #144.",
+    "Predictions seal finalized; B2Q targets dispatch to results/matched_v2/prospective/runs/."
+  ]
+}

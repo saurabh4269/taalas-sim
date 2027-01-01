@@ -1,0 +1,19 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v1",
+  "status": "frozen",
+  "created_at_utc": "2027-01-01T08:22:00Z",
+  "cohort": "geometry_reuse_corrected_v1",
+  "amends_protocol_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "amends_protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
+  "prior_amendment_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json",
+  "prior_amendment_sha256": "00e93e087b2fbec0e26232ad541e31420f1c0c610339747d88253040caa0044a",
+  "supersedes_field": "analysis_script_sha256",
+  "prior_value": "b7bcbbeef1ace62fc42166038cd16b441daf484bc4c293186cbc87681f44f30d",
+  "analysis_script": "eval/matched_v2/prospective/score_geometry_reuse_corrected.py",
+  "analysis_script_sha256": "f634ce998e9f2ef47c2a23f842fb9f4e4a88bcd297fd872e1fa3cc6b57532df1",
+  "reason": "Scorer reads geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json disclosure_required.pre_amendment_target_cells and excludes those keys from confirmatory H1/H2 cohort_rows while reporting them under exploratory_pre_amendment.",
+  "exploratory_enforcement": {
+    "source_amendment": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json",
+    "field": "disclosure_required.pre_amendment_target_cells"
+  }
+}

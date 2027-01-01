@@ -1,0 +1,762 @@
+{
+  "schema_version": "taalas-experiment-v2",
+  "series_id": "openxc7_sbg484_p_sweep",
+  "experiment_id": "matched_v2",
+  "configuration_id": "B2Q_OP_bram_P8",
+  "configuration_sha256": "8b415dfa0a8a9a7c1dc6b8216300ee629a43f11ab5dd37a7631ff4a972c26483",
+  "config_digest": "8b415dfa0a8a9a7c1dc6b8216300ee629a43f11ab5dd37a7631ff4a972c26483",
+  "image_id": "B2Q",
+  "image_sha256": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
+  "logical_trits_sha256": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
+  "attempt_id": "B2Q_OP_bram_P8::seed13::ec2f756aa66b",
+  "parent_attempt_id": null,
+  "partition": "holdout_content",
+  "source_partition": null,
+  "fit_eligible": false,
+  "fit_rejection_reason": "holdout_partition",
+  "clock_cohort": "OOC_100MHz",
+  "created_at_utc": "2027-01-01T08:05:24Z",
+  "seed": {
+    "implementation": 13
+  },
+  "strategy_id": "openxc7_ooc_default",
+  "storage_style": "bram",
+  "read_parallelism_p": 8,
+  "macro_trits": 16384,
+  "device": "xc7a200t-sbg484-1",
+  "label": "measured_eda",
+  "source": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/receipt_publish/p_storage_P8_bram_s13_geometry_reuse_corrected_v1_P8_bram_s13.json",
+  "inputs": {
+    "kind": "input manifest",
+    "host": "cursor",
+    "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "pinned_primary_model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+    "primary_checkpoint_model_path": "model/checkpoint/model.safetensors",
+    "primary_checkpoint_model_sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+    "primary_checkpoint_model_bytes": 2653424,
+    "files": [
+      {
+        "path": "model/checkpoint/train_meta.json",
+        "sha256": "3c27a2ed970dbc7b90bcd4a81fdf0889628327d5f28dc301e0169c43ff32a499",
+        "bytes": 474,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/config.json",
+        "sha256": "5e68d4071b9e2782134f4fab2e691b79480195968a83323beec90314c2067f37",
+        "bytes": 415,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/vocab.json",
+        "sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "bytes": 47,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint/model.safetensors",
+        "sha256": "ead5edb40f4f704d510655f600e2a80d580ff67998b0cdf757a75bb3a911f900",
+        "bytes": 2653424,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_regression/train_meta.json",
+        "sha256": "0e8bfaa275db8be4c1181b56de6919b1177fefece2c20c34bef81928a5aa22f9",
+        "bytes": 324,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_regression/vocab.json",
+        "sha256": "07e9366911261d2ad0606767fab4cf7f0b0d66a497cf63c545a3751857e93765",
+        "bytes": 46,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_sparse/train_meta.json",
+        "sha256": "1809a8450ee31fd8ebbabc90ee13f33c3fae2a799c0e428750970745d5d94610",
+        "bytes": 280,
+        "present": true
+      },
+      {
+        "path": "model/checkpoint_sparse/vocab.json",
+        "sha256": "880fd55c1f3fd5873fdd71ea2aa930f4f32236280cd99d8599b3a882630defb8",
+        "bytes": 47,
+        "present": true
+      },
+      {
+        "path": "fpga/gen/weights.hex",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      },
+      {
+        "path": "fpga/gen/weight_rom_lut.sv",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      },
+      {
+        "path": "fpga/gen/const.svh",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      },
+      {
+        "path": "runs/tiny/bundle/b0_gate/r*_c*.wmat",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      },
+      {
+        "path": "runs/tiny/bundle/b0_down/r0_c0.wmat",
+        "sha256": null,
+        "bytes": null,
+        "present": false
+      }
+    ],
+    "tools": {
+      "yosys": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+      "nextpnr_xilinx": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+      "nextpnr_ecp5": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'"
+    },
+    "git_dirty": false,
+    "git_dirty_paths": [
+      "logs/",
+      "results/matched_v2/prospective/runs/_attempts/"
+    ],
+    "resolved_sources": {
+      "run_checkout_root": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree",
+      "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "clean_tree": true,
+      "git_dirty": false,
+      "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+      "synthesis_defines": [
+        "-DMATCHED_V2_OOC",
+        "-DWEIGHT_STORAGE_YOSYS_OOC",
+        "-DMATCHED_V2_USE_WORD_HEX",
+        "-DMATCHED_V2_FORCE_BLOCK_RAM"
+      ],
+      "files": [
+        {
+          "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/ooc.xdc",
+          "present": true,
+          "sha256": "07730ac8deae5489587bbe6cda2cf9685ab4695ffadbd00ab53609e747058020",
+          "bytes": 1460,
+          "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/ooc.xdc",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/ooc.xdc"
+        },
+        {
+          "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/synth.ys",
+          "present": true,
+          "sha256": "92f0b63f79e07cae4a24ef7024cea7296a805d2114a47945a4fc8d35c757ed6c",
+          "bytes": 4083,
+          "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/synth.ys",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/synth.ys"
+        },
+        {
+          "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/top_bram_P8.sv",
+          "present": true,
+          "sha256": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
+          "bytes": 3223,
+          "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/top_bram_P8.sv",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/top_bram_P8.sv"
+        },
+        {
+          "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/weight_words_P8.hex",
+          "present": true,
+          "sha256": "09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b",
+          "bytes": 10243,
+          "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/weight_words_P8.hex",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/weight_words_P8.hex"
+        },
+        {
+          "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/word_hex.svh",
+          "present": true,
+          "sha256": "ce68f92b6ef16b6f14c0cb40b4977da1f6737582c35e8e2a4a6549675f5152ef",
+          "bytes": 106,
+          "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/word_hex.svh",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/word_hex.svh"
+        },
+        {
+          "path": "fpga/constraints/p_storage_ooc.xdc",
+          "present": true,
+          "sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
+          "bytes": 1464,
+          "rel_path": "fpga/constraints/p_storage_ooc.xdc",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/constraints/p_storage_ooc.xdc"
+        },
+        {
+          "path": "fpga/matched_v2/generator/emit_cell.py",
+          "present": true,
+          "sha256": "2cf944fc80151f609138f9fd9d9f1a1e56721e7fbe612a57d08c80cf27717e2d",
+          "bytes": 6133,
+          "rel_path": "fpga/matched_v2/generator/emit_cell.py",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/matched_v2/generator/emit_cell.py"
+        },
+        {
+          "path": "fpga/matched_v2/generator/emit_ooc.py",
+          "present": true,
+          "sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+          "bytes": 4759,
+          "rel_path": "fpga/matched_v2/generator/emit_ooc.py",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/matched_v2/generator/emit_ooc.py"
+        },
+        {
+          "path": "fpga/matched_v2/rtl/matched_weight_storage.sv",
+          "present": true,
+          "sha256": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "bytes": 3837,
+          "rel_path": "fpga/matched_v2/rtl/matched_weight_storage.sv",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv"
+        },
+        {
+          "path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
+          "present": true,
+          "sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "bytes": 9570,
+          "rel_path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv"
+        },
+        {
+          "path": "fpga/rtl/lut6_trit_cell.sv",
+          "present": true,
+          "sha256": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "bytes": 1503,
+          "rel_path": "fpga/rtl/lut6_trit_cell.sv",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/rtl/lut6_trit_cell.sv"
+        },
+        {
+          "path": "fpga/rtl/ternary_mac_p.sv",
+          "present": true,
+          "sha256": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
+          "bytes": 2852,
+          "rel_path": "fpga/rtl/ternary_mac_p.sv",
+          "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/rtl/ternary_mac_p.sv"
+        }
+      ],
+      "tools": {
+        "yosys": {
+          "path": "/home/ubuntu/taalas-ws/yosys-nix/bin/yosys",
+          "sha256": "ae04aed86bd1704c1fdc82d2cb47c9d13eed7415afe92aa0a8d29a8132bba65d",
+          "version": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)"
+        },
+        "nextpnr_xilinx": {
+          "path": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/bin/nextpnr-xilinx",
+          "sha256": "b15685f51713ee3e10fa22e704c2391fd05b8228ffc9c678b9826bc3bc0d6b79",
+          "version": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )"
+        },
+        "chipdb": {
+          "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+          "sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+        }
+      },
+      "gates": {
+        "tag_resize_detected": false,
+        "tag_resize_ok": true,
+        "tag_w_elaborated_16": true,
+        "family_primitive_check": {
+          "family": "bram",
+          "ramb18": 0,
+          "ramb36": 1,
+          "distributed_ram": 0,
+          "expect": "RAMB18E1 or RAMB36E1 > 0",
+          "passed": true
+        },
+        "treatment_ne_control_digest": true,
+        "passed": true,
+        "issues": []
+      }
+    },
+    "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+  },
+  "tools": {
+    "yosys": {
+      "version": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)",
+      "path": "/home/ubuntu/taalas-ws/yosys-nix/bin/yosys",
+      "sha256": "ae04aed86bd1704c1fdc82d2cb47c9d13eed7415afe92aa0a8d29a8132bba65d"
+    },
+    "nextpnr_xilinx": {
+      "version": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )",
+      "path": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/bin/nextpnr-xilinx",
+      "sha256": "b15685f51713ee3e10fa22e704c2391fd05b8228ffc9c678b9826bc3bc0d6b79"
+    },
+    "nextpnr_ecp5": {
+      "version": "unavailable: [Errno 2] No such file or directory: 'nextpnr-ecp5'",
+      "path": null,
+      "sha256": null
+    },
+    "git_head": "a0cf6f74c01ca0499217d306185f3a551dade775"
+  },
+  "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "clock": {
+    "period_ns": 10.0,
+    "target_mhz": 100.0,
+    "constraint_origin": "generated_manifest",
+    "evidence": "projected"
+  },
+  "exit_code": 0,
+  "raw_exit_code": 0,
+  "synth_completed": true,
+  "pack_completed": true,
+  "place_completed": true,
+  "route_completed": true,
+  "route_legal": true,
+  "timing_met": true,
+  "timing_constraint_mhz": 100.0,
+  "timing_evidence": "nextpnr_timed",
+  "failure_class": null,
+  "board_verified": false,
+  "stages": {
+    "synthesis": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0,
+      "wall_s": 8,
+      "peak_rss_kib": 141416
+    },
+    "routing": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0,
+      "wall_s": 61,
+      "peak_rss_kib": 2242384
+    },
+    "timing": {
+      "status": "pass",
+      "completed": true,
+      "valid": true,
+      "exit_code": 0
+    }
+  },
+  "timing": {
+    "synthesis": {
+      "wall_s": 8,
+      "peak_rss_kib": 141416
+    },
+    "nextpnr": {
+      "wall_s": 61,
+      "peak_rss_kib": 2242384
+    }
+  },
+  "resources": {
+    "slice_lutx": 780,
+    "slice_lutx_label": "measured_eda",
+    "lut6_2": null,
+    "weight_init_leaves": 0,
+    "expected_weight_init_leaves": null,
+    "lut6_total_yosys": 32,
+    "lut6_2_total_yosys": 0,
+    "datapath_gate_ok": true,
+    "lut_cells_yosys": 359,
+    "lut_cells_yosys_label": "measured_eda",
+    "ff": 75,
+    "ff_label": "measured_eda",
+    "ramb36_equiv": 1.0,
+    "ramb36_equiv_label": "measured_eda",
+    "carry4": 8,
+    "preroute_fmax_mhz": 243.72,
+    "preroute_fmax_mhz_label": "preroute_estimate",
+    "routed_fmax_mhz": 217.86,
+    "routed_fmax_mhz_label": "nextpnr_timed",
+    "wire_overuse": 0,
+    "wire_overuse_label": "measured_eda",
+    "architecture_failures": 0,
+    "cells_by_type": {
+      "INV": 364,
+      "LUT2": 21,
+      "RAMB36E1": 1,
+      "LUT4": 276,
+      "CARRY4": 8,
+      "FDRE": 75,
+      "LUT3": 4,
+      "LUT5": 26,
+      "LUT6": 32,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "cells_parse": "text-0.62",
+    "distributed_ram_cells": null,
+    "distributed_ram_cells_label": "not_applicable",
+    "srl_cells": null,
+    "srl_cells_label": "not_applicable",
+    "yosys_synth_cells": {
+      "cells_by_type": {
+        "INV": 364,
+        "LUT2": 21,
+        "RAMB36E1": 1,
+        "LUT4": 276,
+        "CARRY4": 8,
+        "FDRE": 75,
+        "LUT3": 4,
+        "LUT5": 26,
+        "LUT6": 32,
+        "BUFG": 1,
+        "IBUF": 3,
+        "OBUF": 8
+      },
+      "cells_by_type_label": "measured_eda",
+      "cells_parse": "text-0.62",
+      "lut_cells": 359,
+      "ff": 75,
+      "ramb36e1": 1,
+      "ramb18e1": null,
+      "dsp48e1": null,
+      "carry4": 8,
+      "muxf7": null,
+      "muxf8": null,
+      "note": "Pre-route Yosys synthesis cell inventory; not a placed BEL census."
+    },
+    "routed_physical_bels": {
+      "label": "measured_eda",
+      "physical_stage": "routed",
+      "slice_lutx": 780,
+      "slice_lutx_label": "measured_eda",
+      "slice_ffx": 1208,
+      "slice_ffx_label": "measured_eda",
+      "carry4": 8,
+      "muxf7": null,
+      "muxf8": null,
+      "ramb18e1": 0,
+      "ramb36e1": 1,
+      "dsp48e1": 0,
+      "ramd": null,
+      "occupied_lut_positions": 684,
+      "occupied_slices": 621,
+      "cells_with_bel": 2022,
+      "wire_overuse": 0,
+      "wire_overuse_label": "measured_eda",
+      "utilisation_log": {
+        "SLICE_LUTX": {
+          "used": 780,
+          "avail": 134600
+        },
+        "SLICE_FFX": {
+          "used": 1208,
+          "avail": 269200
+        },
+        "CARRY4": {
+          "used": 8,
+          "avail": 33650
+        },
+        "DSP48E1": {
+          "used": 0,
+          "avail": 740
+        },
+        "RAMB18E1": {
+          "used": 0,
+          "avail": 730
+        },
+        "RAMB36E1": {
+          "used": 1,
+          "avail": 365
+        }
+      },
+      "bel_census": {
+        "label": "measured_eda",
+        "source": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/routed.json",
+        "physical_stage": "routed",
+        "cells_with_bel": 2022,
+        "occupied_lut_positions": 684,
+        "occupied_slices": 621,
+        "slice_ffx_bel": 508,
+        "carry4_bel": 8,
+        "muxf7_bel": null,
+        "muxf8_bel": null,
+        "ramd_bel": null,
+        "ramb18e1_sites": null,
+        "ramb36e1_sites": 1,
+        "dsp48e1_sites": null,
+        "overutilized": null,
+        "routed_cell_types": {
+          "CARRY4": 8,
+          "SLICE_LUTX": 780,
+          "PAD": 11,
+          "PSEUDO_VCC": 1,
+          "PSEUDO_GND": 1,
+          "SLICE_FFX": 1208,
+          "RAMB36E1_RAMB36E1": 1,
+          "IOB33_INBUF_EN": 3,
+          "IOB33_OUTBUF": 8,
+          "BUFGCTRL": 1
+        },
+        "note": "BEL census from NEXTPNR_BEL on routed --write JSON. occupied_lut_positions counts distinct SLICE/A-D halves (A5/A6 share one half). SLICE_LUTX in the log counts packed logical cells and may exceed occupied_lut_positions."
+      },
+      "note": "BEL census from NEXTPNR_BEL on routed --write JSON. occupied_lut_positions counts distinct SLICE/A-D halves (A5/A6 share one half). SLICE_LUTX in the log counts packed logical cells and may exceed occupied_lut_positions."
+    },
+    "critical_path_breakdown": {
+      "label": "measured_eda",
+      "clock_id": "$iopadmap$clk",
+      "logic_delay_ns": 0.73,
+      "routing_delay_ns": 3.87,
+      "total_delay_ns": 4.6,
+      "routing_share_pct": 84.13,
+      "hop_count": 3,
+      "startpoint": "u_unit.$auto$ff.cc:337:slice$5205.Q",
+      "endpoint": "u_unit.$auto$ff.cc:337:slice$4648.CE",
+      "note": "Parsed from nextpnr critical path report; BEL names appear when nextpnr prints them.",
+      "cp_owner": "routing-heavy"
+    }
+  },
+  "route_analysis": {
+    "router2_final": {
+      "iteration": 4,
+      "wires": 34831,
+      "overused": 0,
+      "overuse": 0,
+      "archfail": 0
+    },
+    "router2_iterations": [
+      {
+        "iteration": 4,
+        "wires": 34831,
+        "overused": 0,
+        "overuse": 0,
+        "archfail": 0
+      }
+    ],
+    "clocks": [
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 243.72,
+        "timing_met": true,
+        "constraint_mhz": 100.0,
+        "report_kind": "per_clock"
+      },
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 217.86,
+        "timing_met": true,
+        "constraint_mhz": 100.0,
+        "report_kind": "per_clock"
+      },
+      {
+        "clock_id": "$iopadmap$clk",
+        "reported_fmax_mhz": 217.86,
+        "timing_met": true,
+        "constraint_mhz": 100.0,
+        "report_kind": "per_clock"
+      }
+    ],
+    "placement_only": false,
+    "routed_json_present": true
+  },
+  "notes": "Yosys synth counts are measured_eda at synthesis (see yosys_synth_cells). slice_lutx is measured_eda when nextpnr reports utilisation; routed_physical_bels adds BEL census from routed.json when route_completed. routed_fmax is nextpnr_timed, not board-measured.",
+  "configuration": {
+    "configuration_id": "B2Q_OP_bram_P8",
+    "experiment_id": "matched_v2",
+    "strategy_id": "openxc7_ooc_default",
+    "device": "xc7a200t-sbg484-1",
+    "read_parallelism_p": 8,
+    "storage_style": "bram",
+    "storage_realization": "BRAM",
+    "macro_trits": 16384,
+    "clock": {
+      "period_ns": 10.0,
+      "target_mhz": 100.0,
+      "constraint_template": "fpga/constraints/p_storage_ooc.xdc",
+      "constraint_template_sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877"
+    },
+    "source_closure": [
+      {
+        "path": "fpga/rtl/lut6_trit_cell.sv",
+        "present": true,
+        "sha256": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "bytes": 1503
+      },
+      {
+        "path": "fpga/rtl/ternary_mac_p.sv",
+        "present": true,
+        "sha256": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
+        "bytes": 2852
+      },
+      {
+        "path": "fpga/rtl/weight_free_read_p.sv",
+        "present": true,
+        "sha256": "f0196136c6073e6b08e28d16d9822ab8cc1f9c0cdba1e1a83c753cf6af056a8c",
+        "bytes": 952
+      },
+      {
+        "path": "fpga/rtl/weight_unit_p.sv",
+        "present": true,
+        "sha256": "625331b7682b1ed97861be1660cc5feddcadb638ce008788d427492bccb321e0",
+        "bytes": 9034
+      },
+      {
+        "path": "fpga/rtl/weight_storage_mem_p.sv",
+        "present": true,
+        "sha256": "e2be7ef76db64648fd1944a2f110627f8509f77ab388f4fa865ff45bca69dc86",
+        "bytes": 13814
+      },
+      {
+        "path": "fpga/gen/p_storage/weight_const_fold_P8.sv",
+        "present": false,
+        "sha256": null
+      },
+      {
+        "path": "fpga/gen/p_storage/top_bram_P8.sv",
+        "present": false,
+        "sha256": null
+      }
+    ],
+    "emit_style": null,
+    "top": null
+  },
+  "git_dirty": true,
+  "_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/receipt_publish/p_storage_P8_bram_s13_geometry_reuse_corrected_v1_P8_bram_s13.json",
+  "resolved_sources": {
+    "run_checkout_root": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree",
+    "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "clean_tree": true,
+    "git_dirty": false,
+    "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "synthesis_defines": [
+      "-DMATCHED_V2_OOC",
+      "-DWEIGHT_STORAGE_YOSYS_OOC",
+      "-DMATCHED_V2_USE_WORD_HEX",
+      "-DMATCHED_V2_FORCE_BLOCK_RAM"
+    ],
+    "files": [
+      {
+        "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/ooc.xdc",
+        "present": true,
+        "sha256": "07730ac8deae5489587bbe6cda2cf9685ab4695ffadbd00ab53609e747058020",
+        "bytes": 1460,
+        "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/ooc.xdc",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/ooc.xdc"
+      },
+      {
+        "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/synth.ys",
+        "present": true,
+        "sha256": "92f0b63f79e07cae4a24ef7024cea7296a805d2114a47945a4fc8d35c757ed6c",
+        "bytes": 4083,
+        "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/synth.ys",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/synth.ys"
+      },
+      {
+        "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/top_bram_P8.sv",
+        "present": true,
+        "sha256": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
+        "bytes": 3223,
+        "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/top_bram_P8.sv",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/top_bram_P8.sv"
+      },
+      {
+        "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/weight_words_P8.hex",
+        "present": true,
+        "sha256": "09ba87651a8647141e078708538dba88dfbaad7c25e1158d4c905793e451655b",
+        "bytes": 10243,
+        "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/weight_words_P8.hex",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/weight_words_P8.hex"
+      },
+      {
+        "path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/word_hex.svh",
+        "present": true,
+        "sha256": "ce68f92b6ef16b6f14c0cb40b4977da1f6737582c35e8e2a4a6549675f5152ef",
+        "bytes": 106,
+        "rel_path": ".matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/word_hex.svh",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/.matched_v2_gen/geometry_reuse_corrected_v1_P8_bram_s13/word_hex.svh"
+      },
+      {
+        "path": "fpga/constraints/p_storage_ooc.xdc",
+        "present": true,
+        "sha256": "d748bede7c45788db951898b6912b28773695dcdf2b6f0f5a9c1989600ddd877",
+        "bytes": 1464,
+        "rel_path": "fpga/constraints/p_storage_ooc.xdc",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/constraints/p_storage_ooc.xdc"
+      },
+      {
+        "path": "fpga/matched_v2/generator/emit_cell.py",
+        "present": true,
+        "sha256": "2cf944fc80151f609138f9fd9d9f1a1e56721e7fbe612a57d08c80cf27717e2d",
+        "bytes": 6133,
+        "rel_path": "fpga/matched_v2/generator/emit_cell.py",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/matched_v2/generator/emit_cell.py"
+      },
+      {
+        "path": "fpga/matched_v2/generator/emit_ooc.py",
+        "present": true,
+        "sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+        "bytes": 4759,
+        "rel_path": "fpga/matched_v2/generator/emit_ooc.py",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/matched_v2/generator/emit_ooc.py"
+      },
+      {
+        "path": "fpga/matched_v2/rtl/matched_weight_storage.sv",
+        "present": true,
+        "sha256": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+        "bytes": 3837,
+        "rel_path": "fpga/matched_v2/rtl/matched_weight_storage.sv",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/matched_v2/rtl/matched_weight_storage.sv"
+      },
+      {
+        "path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
+        "present": true,
+        "sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+        "bytes": 9570,
+        "rel_path": "fpga/matched_v2/rtl/matched_weight_unit.sv",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/matched_v2/rtl/matched_weight_unit.sv"
+      },
+      {
+        "path": "fpga/rtl/lut6_trit_cell.sv",
+        "present": true,
+        "sha256": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+        "bytes": 1503,
+        "rel_path": "fpga/rtl/lut6_trit_cell.sv",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/rtl/lut6_trit_cell.sv"
+      },
+      {
+        "path": "fpga/rtl/ternary_mac_p.sv",
+        "present": true,
+        "sha256": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7",
+        "bytes": 2852,
+        "rel_path": "fpga/rtl/ternary_mac_p.sv",
+        "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13/worktree/fpga/rtl/ternary_mac_p.sv"
+      }
+    ],
+    "tools": {
+      "yosys": {
+        "path": "/home/ubuntu/taalas-ws/yosys-nix/bin/yosys",
+        "sha256": "ae04aed86bd1704c1fdc82d2cb47c9d13eed7415afe92aa0a8d29a8132bba65d",
+        "version": "Yosys 0.72+post (git sha1 v0.72, Release, GNU /nix/store/xpr2di452kmp3a60inpzr51drpfd9gxw-gcc-wrapper-16.2.0/bin/g++ 16.2.0)"
+      },
+      "nextpnr_xilinx": {
+        "path": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/bin/nextpnr-xilinx",
+        "sha256": "b15685f51713ee3e10fa22e704c2391fd05b8228ffc9c678b9826bc3bc0d6b79",
+        "version": "\"nextpnr-himbaechel\" -- Next Generation Place and Route (Version )"
+      },
+      "chipdb": {
+        "path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+        "sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224"
+      }
+    },
+    "gates": {
+      "tag_resize_detected": false,
+      "tag_resize_ok": true,
+      "tag_w_elaborated_16": true,
+      "family_primitive_check": {
+        "family": "bram",
+        "ramb18": 0,
+        "ramb36": 1,
+        "distributed_ram": 0,
+        "expect": "RAMB18E1 or RAMB36E1 > 0",
+        "passed": true
+      },
+      "treatment_ne_control_digest": true,
+      "passed": true,
+      "issues": []
+    }
+  },
+  "wp02_acceptance_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "terminal_status": "qualified",
+  "toolchain_verification": {
+    "nextpnr_log_device": "xc7a200tsbg484",
+    "evidence": "nextpnr_log_parse",
+    "nextpnr_log_sha256": "08dfe04e15f9f4bef46d2281fb6b7594a0fb52792219ed6674d3907045b692ad",
+    "attempt_dir": "results/matched_v2/prospective/runs/_attempts/B2Q_OP_bram_P8__seed13/geometry_reuse_corrected_v1_P8_bram_s13",
+    "nextpnr_log_commit": "results/matched_v2/prospective/runs/B2Q/P8/s13/B2Q/p_storage_P8_bram_s13_geometry_reuse_corrected_v1.nextpnr.log"
+  }
+}

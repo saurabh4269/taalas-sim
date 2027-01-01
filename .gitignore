@@ -34,3 +34,4 @@ receipts/**
 results/archive_manifest.json
 .eda-workspace/
 .matched_v2_gen/
+results/matched_v2/prospective/runs/_attempts/

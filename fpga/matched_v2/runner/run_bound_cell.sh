@@ -16,12 +16,17 @@ OUT_ROOT=${OUT_ROOT:-results/matched_v2/runner_tests/bound_cells}
 SAVED_CHIPDB=${CHIPDB:-}
 if [ -f "$REPO_ROOT/env/openxc7.sh" ]; then
   # shellcheck disable=SC1091
+  set -a
   source "$REPO_ROOT/env/openxc7.sh"
+  set +a
+elif [ -z "${CHIPDB:-}" ] && [ -f /home/ubuntu/taalas-ws/openxc7-cloud.sh ]; then
+  # shellcheck disable=SC1091
+  set -a
+  source /home/ubuntu/taalas-ws/openxc7-cloud.sh
+  set +a
 fi
 if [ -n "$SAVED_CHIPDB" ] && [ -f "$SAVED_CHIPDB" ]; then
   export CHIPDB="$SAVED_CHIPDB"
-else
-  export CHIPDB="${CHIPDB:-/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin}"
 fi
 export PATH="/home/ubuntu/taalas-ws/yosys-nix/bin:${PATH:-}"
 PYTHON=${PYTHON:-python3}

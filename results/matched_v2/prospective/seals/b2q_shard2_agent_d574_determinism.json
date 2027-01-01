@@ -1,0 +1,56 @@
+{
+  "schema": "b2q-shard2-agent-determinism-check",
+  "kept": "first_published_shard_pr_190",
+  "rows": [
+    {
+      "cell": "P8 init_p s7",
+      "canonical_receipt_sha256": "f955adbed000cdff8aae375af819536c0e34abeaaa96771690649b83518a3214",
+      "agent_partial_receipt_sha256": null,
+      "receipt_body_match": null,
+      "canonical_attempt_routed_fasm_sha256": "b55815a137e0314806bd47879e1730d0a81aa9e27135e65502cdd195f97123f4",
+      "agent_attempt_routed_fasm_sha256": "b55815a137e0314806bd47879e1730d0a81aa9e27135e65502cdd195f97123f4",
+      "routed_fasm_bit_identical": true,
+      "agent_attempt_present": true
+    },
+    {
+      "cell": "P8 dist s13",
+      "canonical_receipt_sha256": "943d639fd2734bd9601b0b4f3e312cb8763020ff866cb7a845c07b72b15bcc31",
+      "agent_partial_receipt_sha256": null,
+      "receipt_body_match": null,
+      "canonical_attempt_routed_fasm_sha256": null,
+      "agent_attempt_routed_fasm_sha256": null,
+      "routed_fasm_bit_identical": null,
+      "agent_attempt_present": false
+    },
+    {
+      "cell": "P8 logic_inferred s13",
+      "canonical_receipt_sha256": "ca0dc153bc2e20cfdc1b9a03ef5f6b92ee9db8438d6fa55c0ea75b0943b47add",
+      "agent_partial_receipt_sha256": null,
+      "receipt_body_match": null,
+      "canonical_attempt_routed_fasm_sha256": null,
+      "agent_attempt_routed_fasm_sha256": null,
+      "routed_fasm_bit_identical": null,
+      "agent_attempt_present": false
+    },
+    {
+      "cell": "P64 init_s s7",
+      "canonical_receipt_sha256": "1e4c5f8c7f9b61034108d57def399e286b342fa7c54bd8937be60d7615ecfba9",
+      "agent_partial_receipt_sha256": null,
+      "receipt_body_match": null,
+      "canonical_attempt_routed_fasm_sha256": null,
+      "agent_attempt_routed_fasm_sha256": null,
+      "routed_fasm_bit_identical": null,
+      "agent_attempt_present": false
+    },
+    {
+      "cell": "P64 init_p s13",
+      "canonical_receipt_sha256": "8cbe21af3b40633e9ce07c9359838e638186cac3c336fb71a3c6fbcaed98e42d",
+      "agent_partial_receipt_sha256": null,
+      "receipt_body_match": null,
+      "canonical_attempt_routed_fasm_sha256": null,
+      "agent_attempt_routed_fasm_sha256": null,
+      "routed_fasm_bit_identical": null,
+      "agent_attempt_present": false
+    }
+  ]
+}

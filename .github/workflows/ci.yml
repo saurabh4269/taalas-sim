@@ -79,18 +79,26 @@ jobs:
           .venv/bin/python model/test_reference.py
           .venv/bin/python model/test_regression_golden.py
           .venv/bin/python eval/test_s0_goldens.py
+      - name: WP10 geometry-reuse corrected gates
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          .venv/bin/python eval/matched_v2/prospective/verify_protocol_amendment.py
+          .venv/bin/python -m unittest eval.test_matched_v2_target_gate eval.test_matched_v2_prospective -v
       - name: Regression checkpoint
         run: .venv/bin/python model/train.py --out model/checkpoint_regression --steps 80
       - name: Train (short smoke)
         run: |
           .venv/bin/python model/train_real.py --steps 120 --batch 8 --eval-every 60 \
-            --train-chars 200000 --val-chars 40000 --sparse-steps 60 --sparse-l1 3e-4
+            --train-chars 200000 --val-chars 40000 --sparse-steps 60 --sparse-l1 3e-4 \
+            --out runs/ci_train_smoke/checkpoint
           .venv/bin/python model/plot_training.py || true
       - name: Golden vectors and metrics
         run: |
           .venv/bin/python model/val_windows.py
           .venv/bin/python fpga/gen_test_vectors.py || true
           .venv/bin/python model/test_logit_agreement.py
+
       - name: Storage model and paper lint
         run: |
           .venv/bin/pip install matplotlib

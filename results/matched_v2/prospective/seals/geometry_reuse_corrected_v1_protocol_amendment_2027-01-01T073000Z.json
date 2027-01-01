@@ -1,0 +1,32 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v1",
+  "status": "frozen",
+  "amendment_kind": "disclosure_only",
+  "created_at_utc": "2027-01-01T07:30:00Z",
+  "cohort": "geometry_reuse_corrected_v1",
+  "amends_protocol_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "amends_protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
+  "prior_amendment_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json",
+  "prior_amendment_sha256": "00e93e087b2fbec0e26232ad541e31420f1c0c610339747d88253040caa0044a",
+  "reason": "Record parallel B2Q target-device replication committed before xc7a200t cohort scoring completes, and the information-control rules that keep it out of the scored test.",
+  "disclosure_required": {
+    "summary": "A second-device B2Q target replication on Xilinx xc7a100t (GitHub PR #184, branch cursor/b2q-device-replication-10a8) landed in git at approximately 2027-01-01 07:30 UTC with 30 target receipts, before the preregistered xc7a200t bound sweep finished scoring. Packed LUTX in those receipts is device-independent under the bound packing definition, so the parallel run is informationally relevant to hypothesis H1 (geometry / packing invariance) even though the device and place-route context differ from the scored cohort.",
+    "parallel_device_replication": {
+      "image_id": "B2Q",
+      "device": "xc7a100t",
+      "github_pull_request": "https://github.com/saurabh4269/taalas-sim/pull/184",
+      "branch": "cursor/b2q-device-replication-10a8",
+      "receipt_count": 30,
+      "committed_at_utc_approx": "2027-01-01T07:30:00Z",
+      "relative_to_scored_cohort": "committed_before_xc7a200t_bound_sweep_scoring_complete",
+      "h1_relevance": "packed_slice_lutx_device_independent_under_bound_packing",
+      "observation_kind": "parallel_device_target_receipts_not_in_scored_test"
+    },
+    "information_control": {
+      "orchestrator_viewed_area_fmax": false,
+      "agent_reporting_rule": "The xc7a100t replication agent is instructed not to report area or fmax values from PR #184 until xc7a200t cohort scoring is complete.",
+      "scored_test": "The preregistered geometry_reuse_corrected_v1 bound sweep on xc7a200t (30 cells, loaded-memory gate + amended scorer) remains the sole scored test for cohort H1/H2 claims."
+    }
+  },
+  "paper_disclosure_text": "The preregistered protocol JSON was not modified. Amendment geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T073000Z.json records that 30 B2Q target receipts on xc7a100t (PR #184) were committed before xc7a200t scoring finished; packed LUTX is device-independent and thus informationally relevant to H1, while area and fmax from that parallel run are withheld from orchestrator review and agent reporting until the xc7a200t scored cohort completes."
+}

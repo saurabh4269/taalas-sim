@@ -25,7 +25,7 @@ from eval.matched_v2.prospective.geometry_reuse_protocol import (
     load_wp02_acceptance_record,
 )
 from eval.matched_v2.prospective.build_predictions_seal import load_draft
-from eval.matched_v2.prospective.source_closure import validate_bound_resolved_sources
+from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
 from eval.receipts import SCHEMA_V2, validate_receipt
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -104,19 +104,10 @@ def validate_one(path: Path, wp02: dict[str, Any]) -> list[str]:
             "packed_triplet missing (need resources.routed_physical_bels "
             f"slice_lutx/slice_ffx/ramb36*: got rb keys {sorted(rb.keys())[:8]})"
         )
-    if doc.get("route_completed") is not True:
-        issues.append("route_completed (top-level) not true")
-    res = doc.get("resources") or {}
-    wo = res.get("wire_overuse")
-    rb = res.get("routed_physical_bels") or {}
-    if wo is None:
-        wo = rb.get("wire_overuse")
-    if wo not in (0, 0.0):
-        issues.append(f"wire_overuse expected 0, got {wo!r}")
-    dg = res.get("datapath_gate_ok")
+    dg = (doc.get("resources") or {}).get("datapath_gate_ok")
     if dg is not True:
         issues.append(f"resources.datapath_gate_ok expected true, got {dg!r}")
-    issues.extend(validate_bound_resolved_sources(doc))
+    issues.extend(validate_bound_core_receipt(doc))
     return issues
 
 

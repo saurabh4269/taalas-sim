@@ -908,6 +908,118 @@ WP05 confirmed `ef77d4d` fails `python3 -m eval.matched_v2.qualification.continu
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — Merge `origin/main` into `cursor/geometry-reuse-v1-d574` (ADR-137)
+
+Resolved conflicts: **`main`** WP02/WP03 matched_v2 runner and generator; geometry-branch B2Q/prospective scorer and byte-identical `results/matched_v2/prospective/` from pre-merge geometry tip; ADR renumber (**ADR-138** device gate, **ADR-139** scorer, **ADR-140** WP10 holdout).
+
+## 2027-01-01 — Exploratory scorer + P64 LUTRAM s7 tsbg484 rerun (agent E)
+
+Amendment **`082200Z`** pins scorer that excludes **051500Z** `pre_amendment_target_cells` (P8 BRAM s7) from confirmatory H1/H2. **P64 LUTRAM s7** `nextpnr_exit_125` was wrong **fbg676** chipdb (**L-189**), not OOM; solo rerun routed on **tsbg484** → gated. Shard-0 sweep restarted `PARALLEL_JOBS=2` at **`d1941a0a`**.
+
+## 2027-01-01 — Shard-C s29 four-cell batch + publish nextpnr sidecar (agent E)
+
+`publish_prospective_target_receipt.py` now copies `{receipt_stem}.nextpnr.log` and sets `nextpnr_log_commit` on every publish. Launched **bram/init_s P8 s29**, **lutram/logic P64 s29** (`PARALLEL_JOBS=4`, log `logs/b2q_shard_c_s29_four.log`).
+
+## 2027-01-01 — Shard-A s7 nextpnr logs committed (#187 merge + s7 sidecars)
+
+Pulled **#187** (**8** shard-B `{receipt}.nextpnr.log` + `nextpnr_log_commit`). Added matching sidecars for **6** shard-A **s7** gated cells; `audit_b2q_device_gate.py --cohort gated_scored` **14/14** ok on clean tree.
+
+## 2027-01-01 — Nextpnr attestation: log-only inject + S0 resume (agent E)
+
+Tightened `inject_toolchain_verification`: refuses without on-disk `nextpnr.log`; stamps `nextpnr_log_sha256`; scorer accepts committed `nextpnr_log_commit` only when SHA matches. All **8** gated-but-unattested cells are **shard B** (`SHARD_INDEX=1`); shard **1**/**100T** republish from logs. Shard **A** sweep restarted (`PARALLEL_JOBS=2`). **Simulated:** `eval/test_matched_v2_nextpnr_attestation.py`.
+
+## 2027-01-01 — B2Q nextpnr device hard gate + audit (agent E)
+
+Extended `toolchain_parity.py`: cohort profiles for **200T** scored vs **100T** replication; import/scorer/publish reject chipdb sha or `nextpnr.log` device mismatches; `toolchain_verification.nextpnr_log_device` stamped at publish/import (**ADR-130**, amendment **`084500Z`**, scorer **`7bddfecf…`**). `audit_b2q_device_gate.py` + `backfill_b2q_toolchain_verification.py`. **200T** gated audit **6/14** pass full device gate (8 shard-imported cells lack retained log attestation until re-import). **PR #184** **30/30** pass chipdb sha; **0/30** pass nextpnr attestation until republication. S0 shard-0 sweep **in progress** (**14/30** `gate_ok`).
+
+## 2027-01-01 — #186 import + shard-0 sweep regate (agent E)
+
+Pulled **#186** per-cell audits; `import_shard_b2q_receipts` → **11/30** gated. Republished **P8 bram s7** (shard 0); **12/30**. Shard-0 sweep restarted **`681306c6`** `SHARD_INDEX=0` `PARALLEL_JOBS=4`. **P64 lutram s7**: `nextpnr_exit_125` (retry in sweep).
+
+## 2027-01-01 — Per-cell B2Q loaded-memory audit sidecars + shard #185 import (agent E)
+
+Legacy shared `b2q_loaded_memory_audit.json` per `P/seed` collided across families/shards (**L-188**). Publish/import/scorer now use `{receipt_stem}.loaded_memory_audit.json`; `import_shard_b2q_receipts.py` reports `cohort gated X/30`. Merged PR **#185** (shard 1). **Simulated:** `eval/test_matched_v2_audit_sidecar.py`.
+
+## 2027-01-01 — B2Q toolchain parity guard (chipdb + XDC vs T16) (agent E)
+
+`toolchain_parity.py`: scorer, `import_shard_b2q_receipts.py`, and publish require B2Q `resolved_sources.tools.chipdb` path+sha and `fpga/constraints/p_storage_ooc.xdc` sha to match **30/30** T16 cores (`xc7a200tsbg484.bin`, **L-187**). **Simulated:** `eval/test_matched_v2_toolchain_parity.py`.
+
+## 2027-01-01 — P64 LUTRAM s7 false failure + shard receipt import (agent E)
+
+`B2Q_OP_lutram_P64::seed7` routed legal (`overuse=0`, timing PASS); `terminal_status=failed` was **`receipt_seed`** reading a vendored **sealed/t32** `p_storage_*_s13_` JSON under worktree, not `receipt_publish`. Fixed `validate_seed_in_logs` to prefer `receipt_publish/` and skip `sealed/`. Added `import_shard_b2q_receipts.py` for shard PR merges (bound receipt + audit re-check). Shard **0** sweep continues; **gated 2/30** at last check.
+
+## 2027-01-01 — Train export guard + B2Q sweep shards/parallelism (agent E)
+
+`train.py` / `train_real.py` refuse `--out model/checkpoint` unless `--overwrite-pinned`; default export `runs/train_smoke/checkpoint`. Sweep driver logs pinned checkpoint SHA at start, auto-`PARALLEL_JOBS` from RAM (~2.5 GiB/job), optional `SHARD_INDEX`/`SHARD_COUNT` (**`docs/matched_v2/wp10_b2q_sweep_shards.md`**). **Simulated:** `model.test_checkpoint_pin`.
+
+## 2027-01-01 — GHA B2Q emit root cause + checkpoint pin guard (agent E)
+
+GHA digest mismatch was **not** LFS or a missing `model.safetensors`: CI **`train_real.py`** overwrote `model/checkpoint` before WP10 tests (pinned SHA **`ead5edb…`** → post-smoke SHA), shifting B2Q `rowmajor` away from audit **`076787d4…`**. Added `model/checkpoint_pin.py` (hard-fail in `images.py` / `memory.py` / `emit_cell` `cell_meta`); live gate test logs sha256+bytes and `skipTest` on absent/LFS/wrong sha; main CI runs WP10 **before** train smoke; receipt manifest + publish gate record pinned checkpoint SHA. **Simulated:** `eval.test_matched_v2_target_gate`, `model.test_checkpoint_pin`. **L-176**.
+
+## 2027-01-01 — Protocol amendment: xc7a100t B2Q replication disclosure (agent E)
+
+Disclosure-only amendment `geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T073000Z.json` (sidecar in `seals/`): records **30** B2Q target receipts on **xc7a100t** landed via **PR #184** / branch `cursor/b2q-device-replication-10a8` at ~**07:30 UTC**, before **xc7a200t** cohort scoring; packed LUTX is device-independent (**H1**-relevant); orchestrator has not viewed area/fmax; **200T** sweep remains sole scored test. Frozen protocol not edited. **ADR-125**.
+
+## 2027-01-01 — CI B2Q gate fixtures (agent E)
+
+`eval.test_matched_v2_target_gate` uses committed WP02 `eval/fixtures/b2q_wp02_*` bytes so CI does not depend on live B2Q checkpoint decode (GHA produced wrong rowmajor digest vs audit).
+
+## 2027-01-01 — Halt no-@0 B2Q sweep; gate-before-publish; scorer/CI (agent E)
+
+Halted **`ead4b3b5`** bound sweep (pre-`e77452eb` hex emit); quarantine `runs/_invalid_b2q_batch_no_wp02_hex_emit_20270101/`. Pre-amendment proof receipt → `runs/disclosed_pre_amendment/` (scoring excluded). `publish_prospective_target_receipt.py` requires B2Q loaded-memory gate + writes `b2q_loaded_memory_audit.json`; scorer dedupes by cell, requires gate sidecars, cohort H1/H2 only at **30/30** gated; CI runs `verify_protocol_amendment.py` + `eval.test_matched_v2_target_gate`. Amendment scorer SHA updated to **`b7bcbbe…`**. Relaunched proof + **30**-cell sweep `PARALLEL_JOBS=4` after **`e77452eb`**.
+
+## 2027-01-01 — WP02 hex emit + audit memory gate + protocol amendment (agent E)
+
+Codex **#144** blockers: coordinator `emit_cell.py` had dropped WP02 `write_hex_words` (`@0` address marker + `store_word_bits` padding), so raw `weight_words_P8.hex` SHA-256 was **`a49b7810…`** vs audit **`09ba8765…`** (P8 BRAM: **only** leading `@0\n`; LUTRAM adds 32-bit zero padding). Restored pinned emit path; `target_loaded_memory_gate.py` now requires full audit digests (P8 BRAM/LUTRAM, P8 logic banks 0–1, P64 BRAM/LUTRAM, scheduled OP streams). Protocol **amendment** `geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T051500Z.json` (**`f2b375c4…`**) records scorer SHA **`e94baca8…`** (supersedes stub **`23a66123…`**) and discloses one pre-amendment proof receipt (P8 BRAM s7). Regenerated `t16_loaded_memory_reference.json` for WP02-format T16 rejection. **Simulated:** `eval/test_matched_v2_target_gate.py` + intervention tests; gate `[]` on re-emitted proof-equivalent gen. Bound sweep continues (`logs/geometry_reuse_corrected_bound_sweep.log`); cohort scoring held until cells pass amended gate. Frozen protocol/predictions JSON **not** edited.
+
+## 2027-01-01 — WP10 legacy B2Q batch quarantined; bound target path (agent E)
+
+Codex audit **#144** @ **`1e7b2a8b`**: halted legacy `run_geometry_reuse_corrected_sweep.sh` (quarantine `results/matched_v2/prospective/runs/_invalid_b2q_batch_legacy_p_storage_20270101/`). Replaced with WP02 **`0a5d430`** bound runner: `fpga/matched_v2/` (**#179**), `run_prospective_b2q_cell.sh`, B2Q `images.py` adapter, `target_loaded_memory_gate.py`, live `score_geometry_reuse_corrected.py`. INIT-S intervention validator uses loaded-memory envelope digests (not shared `word_hex.svh`). **Simulated:** `eval/test_matched_v2_*` (11 tests). Proof cell P8 BRAM s7: `logs/b2q_proof_p8_bram_s7.log`. Predictions/protocol seals unchanged.
+
+## 2027-01-01 — WP10 predictions sealed + B2Q targets launched (agent E)
+
+**30/30** bound T16 core receipts re-validated from family SHAs (`LOGIC` **#170** `50a83c0`, `INIT-P` **#173** `59e8083`, `INIT-S` **#171** `1cae766`, `LUTRAM` **#167** `490aefcb`, `BRAM` **#172** `4bfb0eb`) via `import_bound_core_receipts.py` + `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each. Cleared draft `seal_held`; `make geometry-reuse-corrected-predictions` → `geometry_reuse_corrected_v1_predictions.json` **`predictions_sha256` `d998a49fbf13606df6a5b3cb11b5ca65f74e95984674adcd9b5ee6b5cb133995`**. *(Subsequent legacy B2Q launch superseded — see quarantine entry above.)* **Simulated:** `eval/test_matched_v2_prospective.py`.
+
+## 2027-01-01 — WP09 intervention memory validator (agent E)
+
+Added `intervention_validation.py` / `validate_intervention_receipts.py` for WP04 loaded-memory vs control on `rearranged_synthetic` receipts (INIT-S WP09 `word_hex.svh` / gate contradiction). Vendored `intervention_manifest.json`. **Simulated:** `eval/test_matched_v2_intervention.py`.
+
+## 2027-01-01 — WP10 bound LUTRAM 6/6 recorded (agent E)
+
+**PR #167** branch `cursor/fccm-matched-v2-shadow-lutram-single-slot-c183` @ **`490aefcb`**: six `p_storage_*dist*` under `results/matched_v2/core/lutram/…/T16/`. `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each; LUTX **1363**/**5937**, FFX **1225**/**8051** (receipt-sourced, not agent summary); **128**×`RAM256X1S`, RAMB **0**; P64 s13/s29 have **no** provisional flat. Tracker **24/30**; **BRAM** only left; **seal still held**. Documented review of runner `assert_clean_tree` staging allowlist in progress JSON.
+
+## 2027-01-01 — WP10 bound INIT-S 6/6 recorded (agent E)
+
+**PR #171** branch `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90` @ **`1cae766`**: six `p_storage_*init_s*` under `results/matched_v2/core/init_s/…/T16/`. `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each; LUTX **1483** (P8) / **5936** (P64) matches provisional. Tracker **18/30**; **BRAM** **#172** provisional at `ffcbc9d`; **LUTRAM** pending; **seal still held**.
+
+## 2027-01-01 — WP10 bound INIT-P 6/6 recorded (agent E)
+
+**PR #173** branch `cursor/fccm-single-slot-shadow-init-p-3fc7` @ **`59e8083`**: six `p_storage_*init_p*` under `results/matched_v2/core/init_p/…/T16/`. `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each; LUTX **2225** (P8) / **6706** (P64) matches provisional. Tracker **12/30** bound; **seal still held**.
+
+## 2027-01-01 — WP10 bound LOGIC 6/6 recorded (agent E)
+
+**PR #170** branch `cursor/fccm-matched-v2-wp02-acceptance-logic-4250` @ **`50a83c0`**: six published `p_storage_*logic*` receipts under `results/matched_v2/core/logic/…/T16/`. Re-validated with `validate_bound_core_receipt` (**#144** `5d7a012`): **0** issues each; packed LUTX **1719** (P8) / **6197** (P64) unchanged vs provisional flats. Progress tracker **`bound_core_reference_progress.json`**: **6/30** bound; four other families rerunning; **seal still held**.
+
+## 2027-01-01 — WP10 qualified-route gate on bound receipts (agent E)
+
+Hardened `source_closure.py` with `validate_qualified_routed_outcome` (`terminal_status: qualified`, legal route, routed LUTX/fmax, yosys/nextpnr exit 0, `wp02_acceptance_sha: 0a5d430…`) so WP03 proof receipts cannot pass on source digests alone after failed nextpnr. Negative fixture `eval/matched_v2/prospective/fixtures/bound_receipt_failed_route.json`. Seal still **held**. **Simulated:** `eval/test_matched_v2_prospective.py`.
+
+## 2027-01-01 — WP10 predictions seal hold + bound-source validator (agent E)
+
+Codex evidence audit **PR #177** (`docs/matched_v2/audits/codex_audit_receipts_20270101.md`): legacy core receipts cannot prove synthesized RTL (foreign checkout paths). Predictions **seal held** (`draft` status `held_pending_bound_rerun`, `seal_held: true`); **24** provisional flats; require **30/30** T16 rerun under WP03 `resolved_sources`. Added `eval/matched_v2/prospective/source_closure.py`; `validate_core_receipts.py` and `build_predictions_seal.py` require bound closure (WP02 `matched_weight_unit.sv` / `emit_ooc.py` digests, clean tree, tool/chipdb, no tag resize, family primitive gate). **Simulated:** `eval/test_matched_v2_prospective.py`. **No** finalize / **no** B2Q target receipts.
+
+## 2027-01-01 — WP10 predictions draft + WP02 acceptance pin (agent E)
+
+WP02 acceptance SHA **`0a5d4304530de95c5bf3864ae9bb1c7e67f97eea`** (single-slot stall fix) recorded at `results/matched_v2/qualification/wp02_acceptance_record.json` (vendored from `cursor/fccm-matched-v2-wp02`). Committed `geometry_reuse_corrected_v1_predictions_draft.json` (**30** keyed rows, B2Q holdout locked, **no** `predicted` triplets); finalize via `make geometry-reuse-corrected-predictions` when shadow agents land WP02-pinned T16 core receipts. **Simulated:** `eval/test_matched_v2_prospective.py`. **No** B2Q target receipts.
+
+## 2026-12-31 — Operation Geometry WP10 prospective protocol (agent E)
+
+Codex orchestration **WP10** / row **E**: split immutable **protocol** from **numerical predictions**. Committed corrected-series `geometry_reuse_corrected_v1` protocol at `results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json` (B2Q `b2_q`, grid P8/P64 × five families × seeds 7/13/29, baselines — **no prediction rows**). Historical `t16_clean_v1` predictions archived in `preregistered/geometry_reuse_v1_predictions_historical.json`; historical target EDA gated off until corrected-source prediction seal. **Simulated:** `eval/test_matched_v2_prospective.py`. **No** corrected-target receipts.
+
+## 2027-01-01 — B2Q bound sweep shard 2 (five cells, cloud agent)
+
+Shard 2 PR **`cursor/b2q-sweep-shard2` → `cursor/geometry-reuse-v1-d574`**: additions-only gated receipts (+ per-cell `*.loaded_memory_audit.json` + `{receipt_stem}.nextpnr.log`, ADR-130 toolchain stamp) for **init_p P8 s7**, **init_s P64 s7**, **lutram P8 s13** (`dist` style), **logic P8 s13**, **init_p P64 s13**. Coordinator owns **P64 bram s7** and s29 quadrants; local sweep loops stopped once coordinator duplicated the five-cell race. Device gate: `audit_b2q_device_gate.py` **ok** on published shard rows. **No** area/fmax claims.
+
 ## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-124)
 
 Branch `cursor/matched-v2-evidence-closure-e3a2` (**#179**): WP02 worktree at `0a5d4304530…`; `publish_gate` refuses receipts on failed yosys/nextpnr/route; qualified receipts pass PR **#144** `validate_bound_core_receipt`. **Measured_eda** proof T16 P8 `logic` seed **7**: **1719** `SLICE_LUTX`, **142.78** MHz nextpnr-timed (LUTX matches LOGIC agent pin; fmax gap vs ~172 MHz unverified). Root cause of earlier nextpnr exit **1**: netlist JSON path (`GEN_DIR` vs `OUT`, **L-169**). **Simulated:** `eval/test_matched_v2_runner_publish.py`, `eval/test_matched_v2_prospective.py`.
@@ -990,3 +1102,4 @@ Bound WP09 **rearranged_synthetic** T16 P8 `init_s` seed **7**: generator uses W
 ## 2027-01-01 — Merge `origin/main` into PR **#170** (WP02 **#147**, WP04 **#145**)
 
 Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** not merged.
+

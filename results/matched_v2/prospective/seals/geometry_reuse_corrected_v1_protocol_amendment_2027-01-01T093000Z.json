@@ -1,0 +1,15 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v1",
+  "status": "frozen",
+  "created_at_utc": "2027-01-01T09:30:00Z",
+  "cohort": "geometry_reuse_corrected_v1",
+  "amends_protocol_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "amends_protocol_sha256": "44f2b07ef9753ee111593dd599d935e63db00ec07abce69bd0bd9bdbee740bfb",
+  "prior_amendment_path": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol_amendment_2027-01-01T084500Z.json",
+  "prior_amendment_sha256": "d1720b5b4d4fd1504a7ca199745b53a0b1ceafc4b603862c380961bb355653b3",
+  "supersedes_field": "analysis_script_sha256",
+  "prior_value": "7bddfecf2d587a684a2c43a41f96f42b7fb4f25d0b14764f986c75098790843c",
+  "analysis_script": "eval/matched_v2/prospective/score_geometry_reuse_corrected.py",
+  "analysis_script_sha256": "a55166ae98bd778daae6f58930885112bf08a2437ed6187310196c4e1db9e54d",
+  "reason": "Scorer receipt discovery must skip per-cell loaded_memory_audit sidecars (also named p_storage_*.json); only canonical geometry_reuse_corrected_v1 receipt basenames are scored."
+}

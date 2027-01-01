@@ -1,0 +1,769 @@
+{
+  "schema": "taalas-geometry-reuse-v1-preregistration",
+  "status": "frozen",
+  "cohort": "geometry_reuse_v1",
+  "created_before_eda": true,
+  "holdout": {
+    "image_id": "B2Q",
+    "projection": "b2_q",
+    "n_trits": 16384,
+    "logical_trits_sha256": "076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2",
+    "controller_weights_hex_sha256": "964fe29f262f415adea0e51d52a302c07aa4f73823d39e128db93652a3fcc03b",
+    "unused_verification": {
+      "note": "No prior p_storage receipt or sealed manifest lists this digest.",
+      "git_log_S_digest": "empty",
+      "results_sealed_rg_digest": "empty"
+    },
+    "geometry_reference": {
+      "image_id": "T16",
+      "projection": "b0_q",
+      "logical_trits_sha256": "858d7fd5bbef96270e688bb53be153532d349f553fc7bb5b826a4118522cc2b8"
+    }
+  },
+  "hypotheses": {
+    "H1_non_logic_geometry_reuse": "For BRAM, LUTRAM (dist), INIT-P, INIT-S at equal geometry (N=16384, P in {8,32,64}) and matched implementation seed, B2Q packed slice_lutx, slice_ffx, and ramb36_equiv equal the T16 t16_clean_v1 reference at the same (P, family, seed).",
+    "H2_logic_content_sensitive": "For logic_inferred at the same grid, B2Q packed metrics do not exactly match the T16 reference (coefficient content changes LOGIC)."
+  },
+  "implementation_grid": {
+    "widths_p": [
+      8,
+      32,
+      64
+    ],
+    "storage_styles": [
+      "bram",
+      "dist",
+      "init_p",
+      "init_s",
+      "logic_inferred"
+    ],
+    "implementation_seeds": [
+      7,
+      13,
+      29
+    ],
+    "attempt_tag": "geometry_reuse_v1",
+    "partition": "holdout_content",
+    "clock_cohort": "OOC_100MHz",
+    "device": "xc7a200t-sbg484-1",
+    "toolchain_pin": "openXC7/toolchain-nix@68a64b2137d6229599ae149f43c8dfa43235cd26"
+  },
+  "reference_policy": {
+    "primary": "results/p_storage_P{p}_{style}_s{seed}_t16_clean_v1.json",
+    "non_logic_seed_fallback": "If no T16 receipt exists at seed 13/29 for (P, family), copy packed metrics from T16 seed 7 at the same (P, family) (documented packed-resource invariance across implementation seeds).",
+    "logic_no_fallback": "LOGIC comparisons require direct T16 receipt at the same seed."
+  },
+  "pass_fail": {
+    "scored_metrics": [
+      "slice_lutx",
+      "slice_ffx",
+      "ramb36_equiv"
+    ],
+    "metric_source": "resources.routed_physical_bels when present else resources top-level",
+    "non_logic_styles": [
+      "bram",
+      "dist",
+      "init_p",
+      "init_s"
+    ],
+    "non_logic_rule": "exact equality to preregistered prediction triplet",
+    "logic_rule": "observed triplet must differ from T16 reference triplet",
+    "eligibility": [
+      "route_completed",
+      "wire_overuse==0",
+      "datapath_gate_ok",
+      "attempt geometry_reuse_v1",
+      "image_id B2Q"
+    ],
+    "excluded_from_pass_fail": [
+      "routed_fmax_mhz",
+      "occupied_lut_positions",
+      "functional_streaming_equivalence"
+    ]
+  },
+  "analysis_script": "eval/score_geometry_reuse_v1.py",
+  "analysis_script_sha256": "2cca9aa4fcc1a60af2df8517ec67cf673b576aa3b84598c16fe3e108bb4fbc58",
+  "sealed_output": "sealed/geometry_reuse_v1/seed7/",
+  "architecture_generation": "historical_aligned_pre_v2",
+  "phase": "historical_combined",
+  "target_eda_status": "halted_use_corrected_series_for_prospective",
+  "successor_protocol": "results/matched_v2/prospective/seals/geometry_reuse_corrected_v1_protocol.json",
+  "release_sequence_note": "Corrected campaign uses two-stage protocol then predictions seal per WP10; this bundle used historical t16_clean_v1 references and is not valid for corrected scoring.",
+  "predictions": {
+    "prediction_rows": [
+      {
+        "key": "P8|bram|s7",
+        "p": 8,
+        "storage_style": "bram",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P8_bram_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 1114,
+          "slice_ffx": 1156,
+          "ramb36_equiv": 1.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 227.48
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|bram|s13",
+        "p": 8,
+        "storage_style": "bram",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P8_bram_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 1114,
+          "slice_ffx": 1156,
+          "ramb36_equiv": 1.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 227.48
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|bram|s29",
+        "p": 8,
+        "storage_style": "bram",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P8_bram_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 1114,
+          "slice_ffx": 1156,
+          "ramb36_equiv": 1.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 227.48
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|dist|s7",
+        "p": 8,
+        "storage_style": "dist",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P8_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 2055,
+          "slice_ffx": 1173,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 155.06
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|dist|s13",
+        "p": 8,
+        "storage_style": "dist",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P8_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 2055,
+          "slice_ffx": 1173,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 155.06
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|dist|s29",
+        "p": 8,
+        "storage_style": "dist",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P8_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 2055,
+          "slice_ffx": 1173,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 155.06
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|init_p|s7",
+        "p": 8,
+        "storage_style": "init_p",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P8_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 4062,
+          "slice_ffx": 1204,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 140.41
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|init_p|s13",
+        "p": 8,
+        "storage_style": "init_p",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P8_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 4062,
+          "slice_ffx": 1204,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 140.41
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|init_p|s29",
+        "p": 8,
+        "storage_style": "init_p",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P8_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 4062,
+          "slice_ffx": 1204,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 140.41
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|init_s|s7",
+        "p": 8,
+        "storage_style": "init_s",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P8_init_s_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 2575,
+          "slice_ffx": 1204,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 166.53
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|init_s|s13",
+        "p": 8,
+        "storage_style": "init_s",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P8_init_s_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 2575,
+          "slice_ffx": 1204,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 166.53
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|init_s|s29",
+        "p": 8,
+        "storage_style": "init_s",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P8_init_s_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 2575,
+          "slice_ffx": 1204,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 166.53
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|logic_inferred|s7",
+        "p": 8,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P8_logic_inferred_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 3247,
+          "slice_ffx": 1204,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 137.85
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P8|logic_inferred|s13",
+        "p": 8,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 13,
+        "reference_resolution": "missing_reference",
+        "reference_receipt": null
+      },
+      {
+        "key": "P8|logic_inferred|s29",
+        "p": 8,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 29,
+        "reference_resolution": "missing_reference",
+        "reference_receipt": null
+      },
+      {
+        "key": "P32|bram|s7",
+        "p": 32,
+        "storage_style": "bram",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P32_bram_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 3920,
+          "slice_ffx": 4036,
+          "ramb36_equiv": 1.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 185.84
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|bram|s13",
+        "p": 32,
+        "storage_style": "bram",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P32_bram_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 3920,
+          "slice_ffx": 4036,
+          "ramb36_equiv": 1.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 185.84
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|bram|s29",
+        "p": 32,
+        "storage_style": "bram",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P32_bram_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 3920,
+          "slice_ffx": 4036,
+          "ramb36_equiv": 1.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 185.84
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|dist|s7",
+        "p": 32,
+        "storage_style": "dist",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P32_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 4813,
+          "slice_ffx": 4101,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 174.67
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|dist|s13",
+        "p": 32,
+        "storage_style": "dist",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P32_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 4813,
+          "slice_ffx": 4101,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 174.67
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|dist|s29",
+        "p": 32,
+        "storage_style": "dist",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P32_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 4813,
+          "slice_ffx": 4101,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 174.67
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|init_p|s7",
+        "p": 32,
+        "storage_style": "init_p",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P32_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 7024,
+          "slice_ffx": 4228,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 122.99
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|init_p|s13",
+        "p": 32,
+        "storage_style": "init_p",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P32_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 7024,
+          "slice_ffx": 4228,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 122.99
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|init_p|s29",
+        "p": 32,
+        "storage_style": "init_p",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P32_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 7024,
+          "slice_ffx": 4228,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 122.99
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|init_s|s7",
+        "p": 32,
+        "storage_style": "init_s",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P32_init_s_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 5621,
+          "slice_ffx": 4228,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 128.88
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|init_s|s13",
+        "p": 32,
+        "storage_style": "init_s",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P32_init_s_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 5621,
+          "slice_ffx": 4228,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 128.88
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|init_s|s29",
+        "p": 32,
+        "storage_style": "init_s",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P32_init_s_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 5621,
+          "slice_ffx": 4228,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 128.88
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|logic_inferred|s7",
+        "p": 32,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P32_logic_inferred_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 6185,
+          "slice_ffx": 4228,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 126.29
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P32|logic_inferred|s13",
+        "p": 32,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 13,
+        "reference_resolution": "missing_reference",
+        "reference_receipt": null
+      },
+      {
+        "key": "P32|logic_inferred|s29",
+        "p": 32,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 29,
+        "reference_resolution": "missing_reference",
+        "reference_receipt": null
+      },
+      {
+        "key": "P64|bram|s7",
+        "p": 64,
+        "storage_style": "bram",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_bram_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 7656,
+          "slice_ffx": 7876,
+          "ramb36_equiv": 2.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 116.1
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|bram|s13",
+        "p": 64,
+        "storage_style": "bram",
+        "implementation_seed": 13,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_bram_s13_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 7656,
+          "slice_ffx": 7876,
+          "ramb36_equiv": 2.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 131.89
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|bram|s29",
+        "p": 64,
+        "storage_style": "bram",
+        "implementation_seed": 29,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_bram_s29_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 7656,
+          "slice_ffx": 7876,
+          "ramb36_equiv": 2.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 147.69
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|dist|s7",
+        "p": 64,
+        "storage_style": "dist",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 8469,
+          "slice_ffx": 8005,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 116.2
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|dist|s13",
+        "p": 64,
+        "storage_style": "dist",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P64_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 8469,
+          "slice_ffx": 8005,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 116.2
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|dist|s29",
+        "p": 64,
+        "storage_style": "dist",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P64_dist_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 8469,
+          "slice_ffx": 8005,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 116.2
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|init_p|s7",
+        "p": 64,
+        "storage_style": "init_p",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 11085,
+          "slice_ffx": 8260,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 147.56
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|init_p|s13",
+        "p": 64,
+        "storage_style": "init_p",
+        "implementation_seed": 13,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P64_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 11085,
+          "slice_ffx": 8260,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 147.56
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|init_p|s29",
+        "p": 64,
+        "storage_style": "init_p",
+        "implementation_seed": 29,
+        "reference_resolution": "seed7_packed_invariance_fallback",
+        "reference_receipt": "results/p_storage_P64_init_p_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 11085,
+          "slice_ffx": 8260,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 147.56
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|init_s|s7",
+        "p": 64,
+        "storage_style": "init_s",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_init_s_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 9542,
+          "slice_ffx": 8260,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 152.18
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|init_s|s13",
+        "p": 64,
+        "storage_style": "init_s",
+        "implementation_seed": 13,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_init_s_s13_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 9542,
+          "slice_ffx": 8260,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 128.57
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|init_s|s29",
+        "p": 64,
+        "storage_style": "init_s",
+        "implementation_seed": 29,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_init_s_s29_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 9542,
+          "slice_ffx": 8260,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 144.09
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|logic_inferred|s7",
+        "p": 64,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 7,
+        "reference_resolution": "direct_receipt",
+        "reference_receipt": "results/p_storage_P64_logic_inferred_s7_t16_clean_v1.json",
+        "predicted": {
+          "slice_lutx": 10256,
+          "slice_ffx": 8260,
+          "ramb36_equiv": 0.0,
+          "timing_label": "nextpnr_timed on T16 reference (not scored)",
+          "routed_fmax_mhz": 122.47
+        },
+        "reference_route_completed": true
+      },
+      {
+        "key": "P64|logic_inferred|s13",
+        "p": 64,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 13,
+        "reference_resolution": "missing_reference",
+        "reference_receipt": null
+      },
+      {
+        "key": "P64|logic_inferred|s29",
+        "p": 64,
+        "storage_style": "logic_inferred",
+        "implementation_seed": 29,
+        "reference_resolution": "missing_reference",
+        "reference_receipt": null
+      }
+    ]
+  },
+  "deprecated_as_combined": true
+}
