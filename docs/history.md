@@ -951,6 +951,10 @@ Recorded `results/matched_v2/qualification/wp02_acceptance_record.json`. **`matc
 
 **Measured_eda (cloud VM):** BRAM **P8** seed **7** bound_wp02 @ **0a5d430** — unpatched parent FASM self-check **0/16384** trits; B2Q independent oracle patch+decode **0/16384**; negative controls **pass**; incremental update **29.3** s (encode+patch+decode); Verilator smoke **pass** (32 vectors). Root fix: fabric-layout decode from Yosys `x`-interleaved INIT (`read_op_words_bram`), prjxray zip+subperm FASM calibration (subprocess Yosys gold), encode both 256-bit halves per INIT row. **BRAM P64** still **fail** (**10837/16384** self-check; **READ_WIDTH 72** / **2×** RAMB36). Receipt: `results/matched_v2/reuse/committed/verified_independent_update.json`.
 
+## 2027-01-01 — BRAM verified independent update P64 pass (PR **#196**, L-185)
+
+**Measured_eda (cloud VM):** BRAM **P64** seed **7** — dual **`RAMB36`** / **`READ_WIDTH_A=72`**: `_read_op_words_dual_ramb36_rw72` merge; `linear_nine_bit_from_fasm` **`addr_end = addr_beg + depth_words × n_sub - 1`** for 128-bit store; fingerprint pairing fixes swapped **BRAM_R** tiles; calibration schema **`bram_fasm_dual_rw72_v1`** (**288** perms / coeff sites). Unpatched parent FASM self-check **0/16384**; B2Q patch+decode **0/16384**; negatives (coeff flip + swapped-site) **pass**; incremental **20.1** s wall-clock. Verilator smoke **simulated** **pass**. Receipt: `verified_independent_update_bram_init_s.json` (4 rows with INIT-S + BRAM P8/P64).
+
 ## 2026-01-01 — INIT-P Verilator smoke fix (PR **#183** follow-up)
 
 **Simulated:** `matched_unit_tb` B2Q P8 init_p smoke **PASS** (**32** vectors) after `emit_cell` uses **`layout.op_stream`** (not row-major W) for INIT leaf emission and INIT read registers only on **`advance`**. Removed `verilator_init_p_P8_FAILURE.json`; L-180 amended.

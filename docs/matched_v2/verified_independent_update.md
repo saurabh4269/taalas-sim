@@ -18,10 +18,10 @@ Bound WP02 T16 parents @ **`0a5d430`**, target **B2Q**, seed **7**:
 |--------|--:|------------:|-------------------------------------|--------|
 | **init_s** | 8 | **512** | **0** mismatch | FASM-direct decode + pin perm (L-184); full receipt row **pass** |
 | **init_s** | 64 | **512** | **0** mismatch | Same |
-| **bram** | 8 | **144** | **0** (self-check + independent decode) | **pass** — fabric INIT decode + zip perm encode (L-185); **29.3** s incremental |
-| **bram** | 64 | **144** | **10837** self-check | **open** — `READ_WIDTH_A=72`, **2×** `RAMB36E1` (L-185) |
+| **bram** | 8 | **144** | **0** (self-check + independent decode) | **pass** — fabric INIT decode + zip perm encode (L-185); **29.3** s incremental (**measured_wall-clock**) |
+| **bram** | 64 | **144** | **0** (self-check + independent decode) | **pass** — dual `RAMB36` RW72 + **288** coeff sites (`bram_fasm_dual_rw72_v1`); **20.1** s incremental (**measured_wall-clock**) |
 
-Verilator smoke: **pass** on INIT-S and BRAM P8 (cloud VM, 32 vectors).
+Verilator smoke: **simulated** **pass** on INIT-S and BRAM P8/P64 (32 vectors, cloud VM).
 
 ## Results (2027-01-01, B2Q, seed 7, bound WP02 @ `0a5d430`)
 

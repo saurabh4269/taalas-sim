@@ -34,6 +34,66 @@ from fpga.matched_v2.reuse.verified_update_encode import _format_fasm_literal
 from fpga.matched_v2.reuse.decode_words import load_words_hex
 
 
+def bram_tiles_for_store_blocks(
+    parent_doc: dict[str, Any],
+    pmap: dict[str, str],
+) -> list[str]:
+    """One BRAM tile per RAMB36 u_store.mem cell (distinct tiles for dual-RAMB36 P64)."""
+    from fpga.matched_v2.reuse.fasm_physical_decode import _coeff_cell_sort_key, _iter_coeff_cells
+    from fpga.matched_v2.reuse.verified_update_template import _bram_fasm_keys_by_tile
+
+    by_tile = _bram_fasm_keys_by_tile(pmap)
+    cells = sorted(
+        _iter_coeff_cells(parent_doc, family="bram", init_p_lut6_only=False),
+        key=_coeff_cell_sort_key,
+    )
+    if len(cells) == 2 and len(by_tile) == 2:
+        from fpga.matched_v2.reuse.bram_prjxray_map import _zipped_y0_y1_bits, _fasm_init_keys
+        from fpga.matched_v2.reuse.ram_post_route import _yosys_unslice_init_params
+
+        tlist = sorted(by_tile.keys())
+        cell_params = [c[2].get("parameters") or {} for c in cells]
+        best: tuple[int, list[str]] = (-1, tlist)
+
+        def _score(assign: list[str]) -> int:
+            s = 0
+            for tile, params in zip(assign, cell_params):
+                linear = _yosys_unslice_init_params(params)
+                y = _init_row_ybits_from_linear(linear, 0)
+                keys = _fasm_init_keys(pmap, tile)
+                zipped = _zipped_y0_y1_bits(pmap, keys, init_row=0, parity=False)
+                if len(zipped) < 256:
+                    continue
+                f_seg = "".join(str(b) for b in zipped[0:256][::-1])
+                s += sum(1 for a, b in zip(y, f_seg) if a == b)
+            return s
+
+        for perm in (tlist, [tlist[1], tlist[0]]):
+            sc = _score(perm)
+            if sc > best[0]:
+                best = (sc, perm)
+        return best[1]
+
+    used: set[str] = set()
+    tiles: list[str] = []
+    for _mod, _cn, cell in cells:
+        params = cell.get("parameters") or {}
+        want = {
+            str(k).upper()
+            for k in params
+            if str(k).upper().startswith("INIT")
+        }
+
+        def _overlap(t: str) -> int:
+            return sum(1 for _, pn in by_tile.get(t, ()) if pn in want)
+
+        candidates = [t for t in by_tile if t not in used] or sorted(by_tile.keys())
+        tile = max(candidates, key=_overlap)
+        used.add(tile)
+        tiles.append(tile)
+    return tiles
+
+
 def bram_read_width_a_from_doc(parent_doc: dict[str, Any] | None) -> int:
     if not parent_doc:
         return 18
@@ -68,6 +128,81 @@ def _learn_subseq_perm(y: str, f: str) -> list[int] | None:
     if len(perm) != len(y):
         return None
     return perm
+
+
+def _init_row_ybits_from_linear(linear: dict[int, int], idx: int) -> str:
+    """256-bit INIT_xx string in Yosys slice_init order from 9-bit lane linear."""
+    byte_parts: list[str] = []
+    for i in range(32):
+        base = (idx * 32 + i) * 9
+        byte_val = sum(int(linear.get(base + j, 0)) << j for j in range(8))
+        byte_parts.append("".join(str((byte_val >> b) & 1) for b in range(8)))
+    return "".join(byte_parts)[::-1]
+
+
+def _initp_row_ybits_from_linear(linear: dict[int, int], pidx: int) -> str:
+    bits = [
+        str(int(linear.get((pidx * 256 + i) * 9 + 8, 0))) for i in range(256)
+    ]
+    return "".join(bits)[::-1]
+
+
+def calibrate_bram_fasm_from_parent_linear(
+    parent_run: Path,
+    *,
+    tile: str,
+    parent_linear: dict[int, int],
+) -> dict[str, Any]:
+    """Calibrate FASM zipped segments against Yosys INIT rows from post-route linear map."""
+    parent_run = parent_run.resolve()
+    pmap = coefficient_map_from_fasm(parent_run / "routed.fasm")
+    keys = _fasm_init_keys(pmap, tile)
+    perms: dict[str, Any] = {}
+    failed: list[str] = []
+
+    for idx in range(128):
+        key = f"INIT_{idx:02X}"
+        y = _init_row_ybits_from_linear(parent_linear, idx)
+        fasm_row = idx // 2
+        zipped = _zipped_y0_y1_bits(pmap, keys, init_row=fasm_row, parity=False)
+        if len(zipped) < 512:
+            failed.append(key)
+            continue
+        seg_start = 0 if (idx % 2) == 0 else 256
+        f_seg = "".join(str(b) for b in zipped[seg_start : seg_start + 256][::-1])
+        perm = _learn_subseq_perm(y, f_seg)
+        if perm is None:
+            failed.append(key)
+            continue
+        perms[key] = {"perm": perm, "fasm_row": fasm_row, "seg_start": seg_start, "parity": False}
+
+    for pidx in range(16):
+        key = f"INITP_{pidx:02X}"
+        y = _initp_row_ybits_from_linear(parent_linear, pidx)
+        fasm_row = pidx // 2
+        zipped = _zipped_y0_y1_bits(pmap, keys, init_row=fasm_row, parity=True)
+        if len(zipped) < 512:
+            failed.append(key)
+            continue
+        seg_start = 0 if (pidx % 2) == 0 else 256
+        f_seg = "".join(str(b) for b in zipped[seg_start : seg_start + 256][::-1])
+        perm = _learn_subseq_perm(y, f_seg)
+        if perm is None:
+            failed.append(key)
+            continue
+        perms[key] = {"perm": perm, "fasm_row": fasm_row, "seg_start": seg_start, "parity": True}
+
+    if failed:
+        raise ValueError(f"BRAM FASM calibration failed for {failed[:8]}{'...' if len(failed)>8 else ''}")
+
+    return {
+        "schema": "bram_fasm_yosys_perm_v2",
+        "label": "derived",
+        "tile": tile,
+        "n_params": len(perms),
+        "perms": perms,
+        "method": "parent linear INIT rows vs zipped FASM (dual-RAMB36 RW72 tile)",
+    }
 
 
 def calibrate_bram_fasm_from_parent_hex(
@@ -143,16 +278,54 @@ def calibrate_bram_yosys_perms(
 ) -> dict[str, Any]:
     """Load parent gen hex and calibrate FASM → Yosys INIT strings."""
     parent_run = Path(parent_run).resolve()
-    tile = bram_tile_from_template_entries(template_entries)
-    if not tile:
-        raise ValueError("template entries missing BRAM tile")
     gen_hex = sorted((parent_run / "gen").glob("weight_words_P*.hex"))
     if not gen_hex:
         raise ValueError("parent gen weight_words*.hex missing")
     words = load_words_hex(gen_hex[0])
     m = re.search(r"_P(\d+)", gen_hex[0].name)
     p = int(m.group(1)) if m else 8
+    parent_doc = json.loads((parent_run / "routed.json").read_text())
+    pmap = coefficient_map_from_fasm(parent_run / "routed.fasm")
+    blocks = _ramb36_store_cells(parent_doc)
+    read_width = bram_read_width_a_from_doc(parent_doc)
+    if len(blocks) >= 2 and read_width >= 72:
+        from fpga.matched_v2.reuse.ram_post_route import _yosys_unslice_init_params
+
+        tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+        merged_perms: dict[str, Any] = {}
+        for tile, (_cn, params) in zip(tiles, blocks):
+            linear = _yosys_unslice_init_params(params)
+            sub = calibrate_bram_fasm_from_parent_linear(
+                parent_run, tile=tile, parent_linear=linear
+            )
+            for key, spec in sub["perms"].items():
+                merged_perms[f"{tile}:{key}"] = {**spec, "tile": tile, "param": key}
+        return {
+            "schema": "bram_fasm_dual_rw72_v1",
+            "label": "derived",
+            "tiles": tiles,
+            "tile": tiles[0],
+            "n_params": len(merged_perms),
+            "perms": merged_perms,
+            "method": "dual-tile perm from post-route INIT linear + RW72 bus merge decode",
+        }
+    tile = bram_tile_from_template_entries(template_entries)
+    if not tile:
+        raise ValueError("template entries missing BRAM tile")
     return calibrate_bram_fasm_from_parent_hex(parent_run, tile=tile, gold_words=words, p=p)
+
+
+def _calibration_for_tile(calibration: dict[str, Any], tile: str) -> dict[str, Any]:
+    perms_in: dict[str, Any] = calibration.get("perms") or {}
+    if any(":" in k for k in perms_in):
+        perms = {
+            k.split(":", 1)[1]: v
+            for k, v in perms_in.items()
+            if k.startswith(f"{tile}:")
+        }
+    else:
+        perms = dict(perms_in)
+    return {**calibration, "tile": tile, "perms": perms}
 
 
 def fasm_to_ramb36_params(
@@ -160,13 +333,18 @@ def fasm_to_ramb36_params(
     calibration: dict[str, Any],
     *,
     parent_doc: dict[str, Any] | None = None,
+    tile: str | None = None,
 ) -> dict[str, str]:
     pmap = coefficient_map_from_fasm(fasm_path)
-    tile = str(calibration.get("tile", ""))
-    keys = _fasm_init_keys(pmap, tile)
-    perms: dict[str, Any] = calibration["perms"]
+    resolved_tile = tile or str(calibration.get("tile", ""))
+    cal = _calibration_for_tile(calibration, resolved_tile) if tile else calibration
+    tile_s = str(cal.get("tile", resolved_tile))
+    keys = _fasm_init_keys(pmap, tile_s)
+    perms: dict[str, Any] = cal["perms"]
     out: dict[str, str] = {}
     for key, spec in perms.items():
+        if ":" in key:
+            continue
         perm = spec["perm"]
         zipped = _zipped_y0_y1_bits(
             pmap,
@@ -200,6 +378,46 @@ def read_op_words_bram_from_fasm(
 ) -> list[int]:
     pmap = coefficient_map_from_fasm(fasm_path)
     entries = template_entries or []
+    read_width = bram_read_width_a_from_doc(parent_doc)
+    blocks = _ramb36_store_cells(parent_doc) if parent_doc else []
+    if len(blocks) >= 2 and read_width >= 72 and parent_doc is not None:
+        from fpga.matched_v2.reuse.ram_post_route import (
+            _read_op_words_dual_ramb36_rw72,
+            _yosys_unslice_init_params,
+        )
+
+        tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+        cal = calibration or {}
+        linears: list[dict[int, int]] = []
+        for idx, t in enumerate(tiles):
+            params = fasm_to_ramb36_params(
+                fasm_path,
+                cal,
+                parent_doc=parent_doc,
+                tile=t,
+            )
+            if not params:
+                linear = linear_nine_bit_from_fasm(
+                    pmap,
+                    t,
+                    depth_words=depth_words,
+                    read_width=read_width,
+                    store_width=2 * p,
+                )
+            else:
+                _, block_params = blocks[idx]
+                renamed = {}
+                for k, v in params.items():
+                    pk = next(
+                        (x for x in block_params if str(x).upper() == str(k).upper()),
+                        k,
+                    )
+                    renamed[str(pk)] = v
+                linear = _yosys_unslice_init_params(renamed)
+            linears.append(linear)
+        return _read_op_words_dual_ramb36_rw72(
+            linears, depth_words=depth_words, p=p
+        )
     resolved_tile = (
         tile
         or str(calibration.get("tile") if calibration else "")
@@ -212,7 +430,6 @@ def read_op_words_bram_from_fasm(
                 break
     if not resolved_tile:
         raise ValueError("BRAM tile not found in FASM")
-    read_width = bram_read_width_a_from_doc(parent_doc)
     linear = linear_nine_bit_from_fasm(
         pmap,
         resolved_tile,
@@ -227,6 +444,129 @@ def read_op_words_bram_from_fasm(
         fabric_layout=True,
         read_width=read_width,
     )
+
+
+def _linear_set_bus72(linear: dict[int, int], lane_base: int, bus: int) -> None:
+    bus &= (1 << 72) - 1
+    for li in range(8):
+        lv = 0
+        for b in range(8):
+            if (bus >> (9 * li + b)) & 1:
+                lv |= 1 << b
+        if (bus >> (9 * li + 8)) & 1:
+            lv |= 1 << 8
+        for j in range(9):
+            linear[(lane_base + li) * 9 + j] = (lv >> j) & 1
+
+
+def _dual_rw72_buses_from_word(word: int) -> tuple[int, int]:
+    mask64 = (1 << 64) - 1
+    mask56 = (1 << 56) - 1
+    lo = int(word) & mask64
+    hi = (int(word) >> 64) & mask64
+    b0 = lo | ((hi & 0xFF) << 64)
+    b1 = (hi >> 8) & mask56
+    return b0, b1
+
+
+def _fabric_linear_dual_rw72_from_words(
+    words: list[int],
+    *,
+    p: int,
+    parent_linears: list[dict[int, int]],
+) -> list[dict[int, int]]:
+    mask = (1 << (2 * p)) - 1
+    out = [dict(pl) for pl in parent_linears]
+    lanes_per_read = 8
+    for w, raw in enumerate(words):
+        b0, b1 = _dual_rw72_buses_from_word(int(raw) & mask)
+        _linear_set_bus72(out[0], w * lanes_per_read, b0)
+        _linear_set_bus72(out[1], w * lanes_per_read, b1)
+    return out
+
+
+def _fasm_params_from_pmap(
+    pmap: dict[str, str],
+    calibration: dict[str, Any],
+    *,
+    tile: str,
+) -> dict[str, str]:
+    cal = _calibration_for_tile(calibration, tile)
+    keys = _fasm_init_keys(pmap, tile)
+    perms: dict[str, Any] = cal["perms"]
+    out: dict[str, str] = {}
+    for key, spec in perms.items():
+        if ":" in key:
+            continue
+        perm = spec["perm"]
+        zipped = _zipped_y0_y1_bits(
+            pmap,
+            keys,
+            init_row=int(spec["fasm_row"]),
+            parity=bool(spec["parity"]),
+        )
+        seg_start = int(spec["seg_start"])
+        f_seg = "".join(str(b) for b in zipped[seg_start : seg_start + 256][::-1])
+        ybits = "".join(f_seg[j] for j in perm)
+        out[key] = ybits
+    return out
+
+
+def _encode_bram_tile_writes(
+    *,
+    tile: str,
+    linear_t: dict[int, int],
+    calibration: dict[str, Any],
+    parent_fasm_map: dict[str, str],
+) -> dict[str, str]:
+    cal = _calibration_for_tile(calibration, tile)
+    target = yosys_params_from_linear(linear_t)
+    keys = _fasm_init_keys(parent_fasm_map, tile)
+    perms: dict[str, Any] = cal["perms"]
+    out: dict[str, str] = {}
+    seg_updates: dict[tuple[int, bool, int], str] = {}
+    for key, spec in perms.items():
+        if ":" in key or key not in target:
+            continue
+        ybits = _yosys_bits(target[key], width=256)
+        perm = spec["perm"]
+        inv = [0] * len(perm)
+        for i, j in enumerate(perm):
+            inv[j] = i
+        fchars = [ybits[inv[j]] for j in range(256)]
+        tup = (int(spec["fasm_row"]), bool(spec["parity"]), int(spec["seg_start"]))
+        seg_updates[tup] = "".join(fchars)
+
+    row_groups: dict[tuple[int, bool], list[int]] = {}
+    for fasm_row, parity, _ in seg_updates:
+        row_groups.setdefault((fasm_row, parity), [])
+    for fasm_row, parity in row_groups:
+        zipped = _zipped_y0_y1_bits(parent_fasm_map, keys, init_row=fasm_row, parity=parity)
+        if len(zipped) < 512:
+            zipped = [0] * 512
+        else:
+            zipped = list(zipped)
+        for seg_start in (0, 256):
+            new_seg = seg_updates.get((fasm_row, parity, seg_start))
+            if new_seg is None:
+                continue
+            for j, ch in enumerate(new_seg):
+                zipped[seg_start + (255 - j)] = int(ch)
+        y0 = "".join(str(zipped[i]) for i in range(0, 512, 2))
+        y1 = "".join(str(zipped[i]) for i in range(1, 512, 2))
+        for half, bits in ((0, y0), (1, y1)):
+            row_hex = f"{fasm_row:02X}"
+            lk = (half, row_hex, parity)
+            if lk not in keys:
+                continue
+            lhs = keys[lk]
+            sample = parent_fasm_map[lhs]
+            w = 256
+            if "'b" in sample.lower():
+                out[lhs] = f"{w}'b{bits[::-1]}"
+            else:
+                out[lhs] = _format_fasm_literal(int(bits[::-1], 2) if bits else 0, sample)
+    return out
 
 
 def _fabric_linear_from_words(
@@ -255,61 +595,40 @@ def encode_bram_fasm_from_calibration(
     template_entries: list[dict[str, Any]],
 ) -> dict[str, str]:
     """Packed words → FASM INIT/INITP writes (inverse calibration on zipped segments)."""
+    from fpga.matched_v2.reuse.ram_post_route import _yosys_unslice_init_params
+
+    if calibration.get("schema") == "bram_fasm_dual_rw72_v1" and calibration.get("tiles"):
+        tiles = list(calibration["tiles"])
+        parent_linears = []
+        for tile in tiles:
+            params = _fasm_params_from_pmap(parent_fasm_map, calibration, tile=tile)
+            parent_linears.append(_yosys_unslice_init_params(params))
+        patched = _fabric_linear_dual_rw72_from_words(
+            words, p=p, parent_linears=parent_linears
+        )
+        out: dict[str, str] = {}
+        for tile, linear_t in zip(tiles, patched):
+            out.update(
+                _encode_bram_tile_writes(
+                    tile=tile,
+                    linear_t=linear_t,
+                    calibration=calibration,
+                    parent_fasm_map=parent_fasm_map,
+                )
+            )
+        return out
+
     tile = str(calibration.get("tile") or bram_tile_from_template_entries(template_entries))
     parent_linear = linear_nine_bit_from_fasm(
         parent_fasm_map, tile, depth_words=len(words), store_width=2 * p
     )
     linear_t = _fabric_linear_from_words(words, p=p, parent_linear=parent_linear)
-    target = yosys_params_from_linear(linear_t)
-    keys = _fasm_init_keys(parent_fasm_map, tile)
-    perms: dict[str, Any] = calibration["perms"]
-    out: dict[str, str] = {}
-
-    # Patch both 256-bit halves per (init_row, parity) before emitting Y0/Y1 FASM literals.
-    seg_updates: dict[tuple[int, bool, int], str] = {}
-    for key, spec in perms.items():
-        if key not in target:
-            continue
-        ybits = _yosys_bits(target[key], width=256)
-        perm = spec["perm"]
-        inv = [0] * len(perm)
-        for i, j in enumerate(perm):
-            inv[j] = i
-        fchars = [ybits[inv[j]] for j in range(256)]
-        tup = (int(spec["fasm_row"]), bool(spec["parity"]), int(spec["seg_start"]))
-        seg_updates[tup] = "".join(fchars)
-
-    pmap = parent_fasm_map
-    row_groups: dict[tuple[int, bool], list[int]] = {}
-    for fasm_row, parity, _ in seg_updates:
-        row_groups.setdefault((fasm_row, parity), [])
-    for fasm_row, parity in row_groups:
-        zipped = _zipped_y0_y1_bits(pmap, keys, init_row=fasm_row, parity=parity)
-        if len(zipped) < 512:
-            zipped = [0] * 512
-        else:
-            zipped = list(zipped)
-        for seg_start in (0, 256):
-            new_seg = seg_updates.get((fasm_row, parity, seg_start))
-            if new_seg is None:
-                continue
-            for j, ch in enumerate(new_seg):
-                zipped[seg_start + (255 - j)] = int(ch)
-        y0 = "".join(str(zipped[i]) for i in range(0, 512, 2))
-        y1 = "".join(str(zipped[i]) for i in range(1, 512, 2))
-        for half, bits in ((0, y0), (1, y1)):
-            row_hex = f"{fasm_row:02X}"
-            lk = (half, row_hex, parity)
-            if lk not in keys:
-                continue
-            lhs = keys[lk]
-            sample = pmap[lhs]
-            w = 256
-            if "'b" in sample.lower():
-                out[lhs] = f"{w}'b{bits[::-1]}"
-            else:
-                out[lhs] = _format_fasm_literal(int(bits[::-1], 2) if bits else 0, sample)
-    return out
+    return _encode_bram_tile_writes(
+        tile=tile,
+        linear_t=linear_t,
+        calibration=calibration,
+        parent_fasm_map=parent_fasm_map,
+    )
 
 
 def template_selfcheck_mismatches(

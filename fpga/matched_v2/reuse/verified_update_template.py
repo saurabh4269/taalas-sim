@@ -116,6 +116,51 @@ def _bram_template_entries(
     )
     entries: list[TemplateEntry] = []
     claimed_lhs: set[str] = set()
+    if len(cells) == 2 and len(by_tile) == 2:
+        from fpga.matched_v2.reuse.bram_fasm_decode import (
+            _init_row_ybits_from_linear,
+            bram_tiles_for_store_blocks,
+        )
+
+        tile_order = bram_tiles_for_store_blocks(parent_doc, pmap)
+        cell_by_name = {c[1]: (c[0], c[1], c[2]) for c in cells}
+        ordered_cells = []
+        for _mod, cn, _cell in cells:
+            ordered_cells.append(cell_by_name[cn])
+        # Re-order cells to match tile_order from INIT row 0 fingerprint
+        from fpga.matched_v2.reuse.ram_post_route import _ramb36_store_cells
+
+        blocks = _ramb36_store_cells(parent_doc)
+        scored: list[tuple[int, tuple[str, str, dict]]] = []
+        for (_mod, cn, cell), (_n, params) in zip(cells, blocks):
+            from fpga.matched_v2.reuse.ram_post_route import _yosys_unslice_init_params
+
+            linear = _yosys_unslice_init_params(params)
+            y = _init_row_ybits_from_linear(linear, 0)
+            for ti, tile in enumerate(tile_order):
+                from fpga.matched_v2.reuse.bram_prjxray_map import (
+                    _fasm_init_keys,
+                    _zipped_y0_y1_bits,
+                )
+
+                keys = _fasm_init_keys(pmap, tile)
+                zipped = _zipped_y0_y1_bits(pmap, keys, init_row=0, parity=False)
+                if len(zipped) < 256:
+                    continue
+                f_seg = "".join(str(b) for b in zipped[0:256][::-1])
+                sc = sum(1 for a, b in zip(y, f_seg) if a == b)
+                scored.append((sc, (tile, cn, cell)))
+        scored.sort(key=lambda t: -t[0])
+        used_cells: set[str] = set()
+        mapping: dict[str, str] = {}
+        for _sc, (tile, cn, _cell) in scored:
+            if tile in mapping or cn in used_cells:
+                continue
+            mapping[tile] = cn
+            used_cells.add(cn)
+        cells = [cell_by_name[mapping[t]] for t in tile_order if t in mapping]
+
+    used_tiles: set[str] = set()
     for mod, cn, cell in cells:
         params = cell.get("parameters") or {}
         param_by_upper = {
@@ -128,7 +173,9 @@ def _bram_template_entries(
         def _tile_overlap(t: str) -> int:
             return sum(1 for _, pn in by_tile[t] if pn in want)
 
-        tile = max(by_tile.keys(), key=_tile_overlap)
+        candidates = [t for t in by_tile if t not in used_tiles] or list(by_tile.keys())
+        tile = max(candidates, key=_tile_overlap)
+        used_tiles.add(tile)
         fasm_for_tile = by_tile[tile]
         if len(cells) == 1:
             alt = [t for t, pairs in by_tile.items() if _tile_overlap(t) >= len(pairs) - 2]

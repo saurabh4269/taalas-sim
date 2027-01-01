@@ -213,7 +213,7 @@ Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr
 
 ## Verified independent cross-stream update (matched_v2, 2027-01-01)
 
-Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Measured_eda:** BRAM **P8** parent FASM self-check **0/16384** trits; independent B2Q patch+decode **0/16384**; incremental update **29.3** s wall-clock (encode+patch+decode). BRAM **P64** template self-check **10837/16384** (**READ_WIDTH_A=72**, dual RAMB36) — **open** (L-185). Receipt: `results/matched_v2/reuse/committed/verified_independent_update.json`.
+Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Measured_eda:** BRAM **P8/P64** parent FASM self-check **0/16384** trits; independent B2Q patch+decode **0/16384**; incremental update **29.3** s (P8) / **20.1** s (P64) wall-clock (encode+patch+decode). P64 uses dual **`RAMB36`** **`READ_WIDTH_A=72`** decode/encode (**288** template coeff sites, L-185). Receipt: `results/matched_v2/reuse/committed/verified_independent_update_bram_init_s.json`.
 
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 

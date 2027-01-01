@@ -159,7 +159,10 @@ def linear_nine_bit_from_fasm(
 ) -> dict[int, int]:
     """Build Yosys INIT[] 9-bit lane linear index → bit (slice_init / slice_initp layout)."""
     keys = _fasm_init_keys(pmap, tile)
-    addr_end = addr_beg + depth_words - 1
+    bits_per_read = _data_bits_per_read(read_width)
+    n_sub = max(1, (store_width + bits_per_read - 1) // bits_per_read)
+    # fabric_word can reach addr_beg + depth_words - 1 + (n_sub - 1) (e.g. RW=72, store=128)
+    addr_end = addr_beg + depth_words * n_sub - 1
     slice_beg = 0
     slice_end = read_width - 1
 

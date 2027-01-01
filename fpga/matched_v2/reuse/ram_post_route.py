@@ -171,6 +171,34 @@ def _yosys_unslice_init_params(params: dict[str, Any]) -> dict[int, int]:
     return linear
 
 
+def _ival_inv_36(x: int) -> int:
+    x &= (1 << 36) - 1
+    out = 0
+    for i in range(4):
+        for b in range(8):
+            out |= ((x >> (9 * i + b)) & 1) << (8 * i + b)
+    return out
+
+
+def _ival_inv_72(x: int) -> int:
+    x &= (1 << 72) - 1
+    out = 0
+    for i in range(8):
+        for b in range(8):
+            out |= ((x >> (9 * i + b)) & 1) << (8 * i + b)
+    return out
+
+
+def _ival_bus_from_lanes(linear: dict[int, int], lane_base: int, *, lanes_per_read: int) -> int:
+    x = 0
+    for li in range(lanes_per_read):
+        lane = _nine_bit(linear, lane_base + li)
+        for b in range(8):
+            x |= ((lane >> b) & 1) << (9 * li + b)
+        x |= ((lane >> 8) & 1) << (9 * li + 8)
+    return x
+
+
 def _ival_inv_18(x: int) -> int:
     """Inverse of brams_defs.vh ival(width==18) on 18-bit packed word."""
     x &= (1 << 18) - 1
@@ -279,13 +307,84 @@ def read_op_words_from_bram_linear(
             n_sub = (store_width + bits_per_read - 1) // bits_per_read
             for sub in range(n_sub):
                 lane_base = (w + sub) * lanes_per_read
-                chunk = 0
-                for li in range(lanes_per_read):
-                    chunk |= (_nine_bit(linear, lane_base + li) & 0xFF) << (8 * li)
+                bus = _ival_bus_from_lanes(linear, lane_base, lanes_per_read=lanes_per_read)
+                if read_width == 72:
+                    # INIT lanes are the ival output bus; store is the 64 data bits in LSB positions.
+                    chunk = bus & ((1 << bits_per_read) - 1)
+                elif read_width == 36:
+                    chunk = _ival_inv_36(bus)
+                else:
+                    chunk = bus & ((1 << bits_per_read) - 1)
                 val |= (chunk & ((1 << bits_per_read) - 1)) << (bits_per_read * sub)
         else:
             x = (_nine_bit(linear, w * 2 + 1) << 9) | _nine_bit(linear, w * 2)
             val = _ival_inv_18(x)
+        out.append(val & mask)
+    return out
+
+
+def _read_op_words_dual_ramb36_rw72(
+    linears: list[dict[int, int]],
+    *,
+    depth_words: int,
+    p: int,
+) -> list[int]:
+    """Yosys dual RAMB36 SDP READ_WIDTH_A=72 → one 2P packed word per index (measured mapping)."""
+    if len(linears) != 2:
+        raise ValueError(f"expected 2 RAMB36 linears, got {len(linears)}")
+    mask64 = (1 << 64) - 1
+    mask56 = (1 << 56) - 1
+    full_mask = (1 << (2 * p)) - 1
+    lanes_per_read = 8
+    out: list[int] = []
+    for w in range(depth_words):
+        lane_base = w * lanes_per_read
+        b0 = _ival_bus_from_lanes(linears[0], lane_base, lanes_per_read=lanes_per_read)
+        b1 = _ival_bus_from_lanes(linears[1], lane_base, lanes_per_read=lanes_per_read)
+        lo = int(b0) & mask64
+        hi = (((int(b1) & mask56) << 8) | ((int(b0) >> 64) & 0xFF)) & mask64
+        out.append((lo | (hi << 64)) & full_mask)
+    return out
+
+
+def _read_op_words_bram_parallel_ramb36(
+    blocks: list[tuple[str, dict[str, Any]]],
+    *,
+    depth_words: int,
+    p: int,
+) -> list[int]:
+    """Two RAMB36 at READ_WIDTH 72 on the same word index (matched_storage_bram_p P64)."""
+    read_width = _param_int(blocks[0][1].get("READ_WIDTH_A"), default=72)
+    linears: list[dict[int, int]] = []
+    for _name, params in blocks:
+        linears.append(_yosys_unslice_init_params(params))
+    if read_width >= 72 and len(linears) == 2:
+        return _read_op_words_dual_ramb36_rw72(
+            linears, depth_words=depth_words, p=p
+        )
+    n_blocks = len(blocks)
+    half_p = max(1, p // n_blocks)
+    half_mask = (1 << (2 * half_p)) - 1
+    partials: list[list[int]] = []
+    for _name, params in blocks:
+        fabric_layout = _bram_init_params_use_fabric_layout(params)
+        rw = _param_int(params.get("READ_WIDTH_A"), default=read_width)
+        linear = _yosys_unslice_init_params(params)
+        partials.append(
+            read_op_words_from_bram_linear(
+                linear,
+                depth_words=depth_words,
+                p=half_p,
+                fabric_layout=fabric_layout,
+                read_width=rw,
+            )
+        )
+    out: list[int] = []
+    mask = (1 << (2 * p)) - 1
+    for i in range(depth_words):
+        val = 0
+        for bi, part in enumerate(partials):
+            val |= (int(part[i]) & half_mask) << (2 * half_p * bi)
         out.append(val & mask)
     return out
 
@@ -300,6 +399,11 @@ def read_op_words_bram(
     blocks = _ramb36_store_cells(doc)
     if not blocks:
         raise ValueError("no RAMB36 u_store.mem cells in routed JSON")
+    read_width = _param_int(blocks[0][1].get("READ_WIDTH_A"), default=18)
+    if len(blocks) >= 2 and read_width >= 72:
+        return _read_op_words_bram_parallel_ramb36(
+            blocks, depth_words=depth_words, p=p
+        )
     word_bits = 2 * p
     mask = (1 << word_bits) - 1
     words_per_block = depth_words // len(blocks)
@@ -308,14 +412,14 @@ def read_op_words_bram(
     out: list[int] = []
     for _name, params in blocks:
         fabric_layout = _bram_init_params_use_fabric_layout(params)
-        read_width = _param_int(params.get("READ_WIDTH_A"), default=18)
+        rw = _param_int(params.get("READ_WIDTH_A"), default=18)
         linear = _yosys_unslice_init_params(params)
         block_words = read_op_words_from_bram_linear(
             linear,
             depth_words=words_per_block,
             p=p,
             fabric_layout=fabric_layout,
-            read_width=read_width,
+            read_width=rw,
         )
         out.extend(block_words)
     return out[:depth_words]
