@@ -18,6 +18,8 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
+bash "$ROOT/scripts/guard_prospective_v2_routing_branch_tree.sh"
+
 git commit -m "$MSG"
 
 attempt=0

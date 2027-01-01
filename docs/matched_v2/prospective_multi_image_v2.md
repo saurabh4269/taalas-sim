@@ -45,7 +45,7 @@ Artifacts:
 
 ## Stage 2 (routing in flight)
 
-Driver: `fpga/matched_v2/runner/run_prospective_v2_cell.sh`, batch `scripts/launch_prospective_v2_50.sh` (`MAX_PARALLEL` defaults to **4**; **`SHARD`/`SHARD_TOTAL`** with deterministic partition by sorted `cell_key` — see `eval/matched_v2/prospective_v2/shard_cells.py`). After each gated publish, **hash-only** continuity ledger (`prospective_multi_image_v2_gated_hash_ledger.json`, **ADR-142**); full receipts/archives committed at **50/50** via `scripts/commit_prospective_v2_routing_artifacts.sh`. Blinded until **50/50** gated + memory archives, then pinned `score.py` only.
+Driver: `fpga/matched_v2/runner/run_prospective_v2_cell.sh`, batch `scripts/launch_prospective_v2_50.sh` (`MAX_PARALLEL` defaults to **4**; **`SHARD`/`SHARD_TOTAL`** with deterministic partition by sorted `cell_key` — see `eval/matched_v2/prospective_v2/shard_cells.py`). After each gated publish: **hash-only** ledger on the routing branch (**ADR-142**) and **immediate** artifact push to **`cursor/prospective-v2-receipt-archive`** (**ADR-145**, `scripts/push_prospective_v2_receipt_archive.sh`). See `results/matched_v2/prospective_v2/RECEIPT_ARCHIVE_BRANCH.md`. At **50/50**, merge archive + run pinned `score.py` (no cohort scoring before 50/50).
 
 ### Disclosure-only amendments (after seal)
 

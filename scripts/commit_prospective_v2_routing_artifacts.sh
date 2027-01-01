@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# At 50/50: commit gated receipts, audits, nextpnr logs, memory archives — not logs/ or _attempts.
+# At 50/50: merge cursor/prospective-v2-receipt-archive into routing branch OR bulk-copy artifacts.
+# During routing, per-cell pushes go to the archive branch only (ADR-145).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -14,6 +15,8 @@ if [ "$found" -lt "$expect" ]; then
   echo "only $found/$expect gated receipts; refusing bulk artifact commit" >&2
   exit 2
 fi
+
+bash "$ROOT/scripts/guard_prospective_v2_routing_branch_tree.sh" || true
 
 git add "$LEDGER" "${LEDGER}.sha256" || true
 
