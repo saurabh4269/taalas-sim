@@ -887,7 +887,9 @@ Tightened `related_work_additions.tex` and footnotesize wrapper in `fccm_related
 Merged **`origin/main`** (**29d24e5**, incl. **#113** T32 LOGIC v1 receipts + **#127** ADR-120 tournament populations) into `cursor/evaluation-membership-freeze-8b6c`; union docs; kept **#128** snapshot + membership + frozen pool assert; `eval/test_track_c.py` runs **19** cases incl. tournament population/WTL from **#127** and `test_frozen_calibration_pool.py` from **#126**. **Simulated:** `eval/test_track_c.py`, `verify_prospective_v1.py`, frozen hash **`c3e7ef55…`**.
 ## 2027-01-01 — WP02 acceptance LOGIC T16 exports for geometry prospective (WP10)
 
-Cloud VM (openXC7 `68a64b2`, Yosys 0.72): reran **6/6** T16 LOGIC cells at WP02 acceptance **`0a5d430`** (`matched_v2_accepted`, exec overlay **faa61a6** on runner **fda3e11**). Published `taalas-experiment-v2` receipts under `results/matched_v2/core/logic/P{8,64}/s{7,13,29}/T16/` with `inputs.git_head` pinned to acceptance SHA for agent E (`cursor/geometry-reuse-v1-d574`). Carry-over from `single_slot_shadow`: **0/29** (gen not byte-identical: `emit_ooc` **37436edc** vs patch **2279071e**). Qualification record vendored + `wp02_acceptance_carryover_logic.json`.
+Cloud VM (openXC7 `68a64b2`, Yosys 0.72): reran full **29/29** LOGIC matrix at WP02 acceptance **`0a5d430`** (`matched_v2_accepted`, exec **faa61a6**). **6/6** T16 core exports for WP10 at P8/P64 remain under `core/logic/.../T16/`. Summary: `wp02_accepted_logic_summary.json`.
+
+Previously same pass: reran **6/6** T16 LOGIC cells at WP02 acceptance **`0a5d430`** (`matched_v2_accepted`, exec overlay **faa61a6** on runner **fda3e11**). Published `taalas-experiment-v2` receipts under `results/matched_v2/core/logic/P{8,64}/s{7,13,29}/T16/` with `inputs.git_head` pinned to acceptance SHA for agent E (`cursor/geometry-reuse-v1-d574`). Carry-over from `single_slot_shadow`: **0/29** (gen not byte-identical: `emit_ooc` **37436edc** vs patch **2279071e**). Qualification record vendored + `wp02_acceptance_carryover_logic.json`.
 
 ## 2026-12-31 — Nexys fallback-board checker campaign closed (ADR-092, L-163)
 

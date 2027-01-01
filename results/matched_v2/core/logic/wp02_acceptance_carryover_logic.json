@@ -6,6 +6,8 @@
   "single_slot_emit_ooc_patch_sha256": "2279071eaec1626540871e7c81678d1f003981ca370360d61216718a929581db",
   "gen_byte_identical_carryover_count": 0,
   "rerun_at_acceptance_count": 29,
+  "matched_v2_accepted_qualified": 29,
+  "summary_path": "results/matched_v2/core/logic/wp02_accepted_logic_summary.json",
   "t16_core_export_for_wp10": {
     "paths": [
       "results/matched_v2/core/logic/P8/s7/T16/p_storage_P8_logic_inferred_s7.json",
