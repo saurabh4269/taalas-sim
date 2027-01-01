@@ -34,13 +34,15 @@ LOGIC_STYLE = "logic_inferred"
 
 
 def iter_corrected_source_receipts(root: Path) -> Iterator[Path]:
-    """Discover corrected T16 receipts under matched_v2 layout."""
+    """Discover published p_storage receipts (flat under …/T16/p_storage_*.json)."""
     base = root / "results/matched_v2/core"
     if not base.is_dir():
         return
-    for path in sorted(base.rglob("T16/*.json")):
-        if path.suffix == ".json":
-            yield path
+    for path in sorted(base.rglob("p_storage_P*_*.json")):
+        rel = path.relative_to(base)
+        if len(rel.parts) < 5 or rel.parts[-2] != REFERENCE_IMAGE_ID:
+            continue
+        yield path
 
 
 def receipt_coordinates(path: Path, doc: dict[str, Any]) -> tuple[int, str, int] | None:
