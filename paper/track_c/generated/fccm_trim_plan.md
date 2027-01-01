@@ -1,6 +1,6 @@
 # FCCM 2027 long-paper trim plan (8-page body)
 
-**Status:** planning only — B2Q geometry-reuse prospective scored (#144 @ `8911dea`); manuscript § added on #178. Full page trim still pending owner approval.
+**Status:** **executed** on PR **#178** (2027-01-01) — measured anon body **3**/8 pages (`fccm_trim_executed_report.md`, `fccm_page_budget_report.md`). EXT2 **60-row** grid still **placeholder** (owner numbers pending).
 
 **measured_ci baseline:** anon PDF on `23c450c` — **11** total pages, **10** body (`\label{lastbodypage}`), **~2** reference pages; **body overflow +2** vs FCCM limit ([CFP](https://www.fccm.org/call-for-papers-2027/): long **≤8 pages excluding references**).
 
@@ -119,9 +119,9 @@ Anon PDF body cites artifact as: “supplementary tables and audit register in a
 
 ---
 
-## Execution checklist (later, not now)
+## Execution checklist
 
-- [ ] Regenerate `fccm_page_budget_report.md` after each trim candidate (`make -C paper/track_c anon && make lint-paper`).
-- [ ] Bump claim register if B2Q / weight-opacity story changes surviving claims.
-- [ ] Wire artifact appendix in anon export README (no HotCRP submission until owner accepts trim).
-- [ ] **No merge** until owner approves trim and prospective B2Q + EXT2 verification settle.
+- [x] Regenerate `fccm_page_budget_report.md` after trim (`make -C paper/track_c anon && make lint-paper`) — body **3**/8.
+- [ ] Bump claim register when EXT2 full grid lands.
+- [ ] Wire artifact appendix in anon export README (deferred content index committed).
+- [ ] **No merge** until owner directs; EXT2 grid numbers still pending.

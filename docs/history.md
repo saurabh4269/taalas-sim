@@ -920,3 +920,7 @@ Verified CFP: long **≤8 pages excluding references** (fccm.org/call-for-papers
 ## 2027-01-01 — B2Q 100T exploratory replication (PR **#178**, cite #184)
 
 Table footnote + one sentence: **xc7a100t-csg324-1** H1 **24/24** / H2 **6/6**; exploratory, amendment **073000Z**.
+
+## 2027-01-01 — FCCM ≤8-page body trim executed (PR **#178**, ADR-127)
+
+`paper/track_c/main.tex` restructured: lead B2Q + EXT2; merged Methods; cohort summary tables only; `sections/ext2_weight_swap_placeholder.tex` (60-row **PLACEHOLDER**); `generated/fccm_deferred_artifact_index.md`. Measured anon PDF body **3**/8 (`lint_track_c_anon_pages.py`); `lint_paper_numbers` ok. **No merge**.

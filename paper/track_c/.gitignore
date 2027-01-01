@@ -6,6 +6,8 @@ generated/*
 !generated/fccm_page_budget_report.md
 !generated/fccm_trim_plan.md
 !generated/table_b2q_geometry_reuse.tex
+!generated/fccm_deferred_artifact_index.md
+!generated/fccm_trim_executed_report.md
 main.aux
 main.bbl
 main.blg
