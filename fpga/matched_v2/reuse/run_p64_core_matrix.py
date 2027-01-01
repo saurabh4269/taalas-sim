@@ -133,14 +133,25 @@ def _run_cell(
     if parent.get("terminal_status") == "qualified" and donor.get("terminal_status") == "qualified":
         src = Path(parent["attempt_dir"])
         don = Path(donor["attempt_dir"])
-        row["comparison"] = compare_pair(
-            parent_run=src,
-            donor_run=don,
-            parent_image="T16",
-            donor_image="PR16",
-            family=family,
-            run_patch=True,
+        report_dir = (
+            RESULTS.parent
+            / "patched_matrix"
+            / f"P64_core_sha_{source_sha[:12]}"
+            / f"seed{seed}"
+            / family
         )
+        row["comparison"] = compare_pair(
+            family,
+            source_run=src,
+            donor_run=don,
+            pr16_full=donor,
+            t16_full=parent,
+            report_dir=report_dir,
+        )
+        row["status"] = (row["comparison"] or {}).get("status")
+        row["functional_ok"] = (row["comparison"] or {}).get("functional", {}).get("functional_ok")
+    else:
+        row["status"] = "route_incomplete"
     return row
 
 
