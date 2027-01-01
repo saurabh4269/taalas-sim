@@ -985,23 +985,11 @@ Cloud VM (openXC7 `68a64b2`, `xc7a200tsbg484`, PAR=2): full INIT-S shadow at RTL
 
 ## 2027-01-01 — WP09 bound proof published (PR **#181**)
 
-Cloud bound `run_bound_accepted_cell.py T16 8 7 matched_v2_intervention` qualified on attempt **a1** (~47 s wall, peak RSS ~2.2 GiB): `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json`. Passes `validate_intervention_receipts.py` with loaded-memory gates and `runner_attestation` at generator **`5b477da`**.
-
-## 2027-01-01 — WP03 PR **#146** CI green after `main` merge
-
-Branch `cursor/fccm-matched-v2-wp03` at **`e8a72d6`**: **12/12** checks success (incl. `ci/test`).
-
-## 2027-01-01 — WP09 bound CHIPDB package fix (**L-187**, PR **#181**)
-
-Cloud bound run failed nextpnr on `R4` clk pin: OOC XDC targets `xc7a200tsbg484` while CHIPDB default was `xc7a200tfbg676`. `run_matched_cell.sh` and `fpga/install_openxc7.sh` now prefer SBG484; proof rerun pending.
-
-## 2027-01-01 — WP09 proof receipt archived (PR **#181**)
-
-Reverted hand-edited proof receipt (`57611e5`); moved pre–fingerprint-v2 artifacts to `intervention_runs/init_s/invalid_pre_fingerprint_v2/`. Added `runner_attestation` (run_id, generator_commit, receipt_body_sha256) on bound runner writes.
+Cloud bound `run_bound_accepted_cell.py T16 8 7 matched_v2_intervention` qualified on attempt **a1** (~47 s wall, peak RSS ~2.2 GiB): `results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic/p_storage_P8_init_s_s7_matched_v2_accepted__intervention.json` (INIT-S campaign receipt body **`7f17ff42…`** retained on PR **#171**). Passes `validate_intervention_receipts.py` with loaded-memory gates and `runner_attestation` at generator **`5b477da`**.
 
 ## 2027-01-01 — WP09 canonical loaded-memory gate (PR **#181**, **L-185**)
 
-Folded INIT-S `generator/loaded_memory.py` (fb3fe9d): fingerprint INIT/readmemh payloads, regenerated-control compare in `post_synth_gates.py`, receipt `image_sha256` from `loaded_memory_sha256` not T16 logical digest. Added holdout `b2_q` image path (`--image-codes-file`, no checkpoint fallback). Manifest `loaded_memory_sha256` updated for init_s_P8 (`4ccb469c…` / `8a876510…`).
+Folded `generator/loaded_memory.py`: fingerprint INIT/readmemh payloads, regenerated-control compare in `post_synth_gates.py`, receipt `image_sha256` from `loaded_memory_sha256`. Manifest `loaded_memory_sha256` pins for init_s_P8 (`4ccb469c…` / `8a876510…`).
 
 ## 2027-01-01 — WP09 intervention loader + receipt gate (WP04/WP09, **L-185**)
 
@@ -1015,10 +1003,14 @@ Merged **`origin/main`** into `cursor/wp09-intervention-memory-gate-e3a2`; kept 
 
 Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** not merged.
 
+## 2027-01-01 — PR **#171** merge to **`main`** (**`8a515164`**)
+
+INIT-S shadow campaign (**#171**) landed on **`main`** atop WP03 **#146** and WP09 **#181** closures. **ADR-139**.
+
 ## 2027-01-01 — WP02 prototype decision evidence (2 Jan pull-forward, ADR-138)
 
 Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner replays **30** T16 core cells at **`bfaa8c9`** into `results/matched_v2/prototype_decision/` with prototype pin overrides on `validate_bound_core_receipt`; baseline **`0a5d430`** from the same runner. **Measured_eda / nextpnr_timed:** prototype **30/30** qualified; pooled ΔLUTX **+22.5**, ΔFFX **+2**, mean Δfmax **−17.9 MHz**. **Simulated:** Icarus formal audit **PASS**. Report: [matched_v2/wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **No merge** of prototype into acceptance seal.
 
 ## 2027-01-01 — ADR-138 **decided**: keep `0a5d430`; prototype campaign-only
 
-Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. Merged **`origin/main`** (**#181** `4491f501`) into PR **#188** for mergeable status.
+Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. Merged **`origin/main`** (**#181** `4491f501`, then **#171** `8a515164`) into PR **#188** for mergeable status.
