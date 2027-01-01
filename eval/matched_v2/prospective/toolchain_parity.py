@@ -95,10 +95,14 @@ def attempt_dir_from_receipt(doc: dict[str, Any], receipt_path: Path) -> Path | 
             "dist": "lutram",
             "logic_inferred": "logic",
         }.get(style, style.replace("_inferred", ""))
-        bucket = ROOT / "results/matched_v2/prospective/runs/_attempts" / f"B2Q_OP_{fam}_P{p}__seed{seed}"
-        attempt = bucket / gen
-        if (attempt / "nextpnr.log").is_file():
-            return attempt
+        for attempts_root in (
+            ROOT / "results/matched_v2/device_replication/runs/b2q_target_100t/_attempts",
+            ROOT / "results/matched_v2/prospective/runs/_attempts",
+        ):
+            bucket = attempts_root / f"B2Q_OP_{fam}_P{p}__seed{seed}"
+            attempt = bucket / gen
+            if (attempt / "nextpnr.log").is_file():
+                return attempt
     return None
 
 

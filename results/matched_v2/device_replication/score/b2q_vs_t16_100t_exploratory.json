@@ -1,0 +1,1109 @@
+{
+  "schema": "b2q-vs-t16-100t-exploratory-score",
+  "label": "exploratory replication (not preregistered; 100T B2Q results were generated before 200T scoring and disclosed in amendment 073000Z)",
+  "scoring_criteria_ref": "eval/matched_v2/prospective/score_geometry_reuse_corrected.py @ #144 8911dea5",
+  "device": "xc7a100t-csg324-1",
+  "cohort": "geometry_reuse_corrected_v1",
+  "comparison": "B2Q observed vs T16 reference (same cell keys)",
+  "h1_rule": "exact_triplet_match on non-logic (B2Q packed == T16 packed)",
+  "h2_rule": "any_difference on logic_inferred (B2Q packed != T16 packed)",
+  "scored_at": "2027-01-01T10:47:51Z",
+  "status": "scored_cohort_complete",
+  "planned_cells": 30,
+  "scored_rows": 30,
+  "missing_cells": [],
+  "invalid_receipts": [],
+  "h1_non_logic": {
+    "count": 24,
+    "exact_matches": 24,
+    "mismatches": 0
+  },
+  "h2_logic": {
+    "count": 6,
+    "any_difference": 6,
+    "exact_match_failures": 0
+  },
+  "rows": [
+    {
+      "key": "P8|bram|s7",
+      "storage_style": "bram",
+      "predicted": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "observed": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_bram_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_bram_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      }
+    },
+    {
+      "key": "P8|dist|s7",
+      "storage_style": "dist",
+      "predicted": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_dist_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_dist_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|init_p|s7",
+      "storage_style": "init_p",
+      "predicted": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_init_p_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_init_p_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|init_s|s7",
+      "storage_style": "init_s",
+      "predicted": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_init_s_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_init_s_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|logic_inferred|s7",
+      "storage_style": "logic_inferred",
+      "predicted": {
+        "slice_lutx": 1719,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1805,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 86,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H2_logic_content_sensitive",
+      "criterion": "reject_exact_match",
+      "h1_exact_reuse": false,
+      "eligible": true,
+      "verdict": "h2_any_difference",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1719,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1805,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|bram|s7",
+      "storage_style": "bram",
+      "predicted": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "observed": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_bram_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_bram_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      }
+    },
+    {
+      "key": "P64|dist|s7",
+      "storage_style": "dist",
+      "predicted": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_dist_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_dist_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|init_p|s7",
+      "storage_style": "init_p",
+      "predicted": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_init_p_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_init_p_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|init_s|s7",
+      "storage_style": "init_s",
+      "predicted": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_init_s_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_init_s_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|logic_inferred|s7",
+      "storage_style": "logic_inferred",
+      "predicted": {
+        "slice_lutx": 6197,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 6370,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 173,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H2_logic_content_sensitive",
+      "criterion": "reject_exact_match",
+      "h1_exact_reuse": false,
+      "eligible": true,
+      "verdict": "h2_any_difference",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 6197,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 6370,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|bram|s13",
+      "storage_style": "bram",
+      "predicted": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "observed": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_bram_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_bram_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      }
+    },
+    {
+      "key": "P8|dist|s13",
+      "storage_style": "dist",
+      "predicted": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_dist_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_dist_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|init_p|s13",
+      "storage_style": "init_p",
+      "predicted": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_init_p_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_init_p_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|init_s|s13",
+      "storage_style": "init_s",
+      "predicted": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_init_s_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_init_s_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|logic_inferred|s13",
+      "storage_style": "logic_inferred",
+      "predicted": {
+        "slice_lutx": 1719,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1805,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 86,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H2_logic_content_sensitive",
+      "criterion": "reject_exact_match",
+      "h1_exact_reuse": false,
+      "eligible": true,
+      "verdict": "h2_any_difference",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1719,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1805,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|bram|s13",
+      "storage_style": "bram",
+      "predicted": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "observed": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_bram_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_bram_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      }
+    },
+    {
+      "key": "P64|dist|s13",
+      "storage_style": "dist",
+      "predicted": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_dist_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_dist_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|init_p|s13",
+      "storage_style": "init_p",
+      "predicted": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_init_p_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_init_p_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|init_s|s13",
+      "storage_style": "init_s",
+      "predicted": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_init_s_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_init_s_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|logic_inferred|s13",
+      "storage_style": "logic_inferred",
+      "predicted": {
+        "slice_lutx": 6197,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 6370,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 173,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H2_logic_content_sensitive",
+      "criterion": "reject_exact_match",
+      "h1_exact_reuse": false,
+      "eligible": true,
+      "verdict": "h2_any_difference",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 6197,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 6370,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|bram|s29",
+      "storage_style": "bram",
+      "predicted": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "observed": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_bram_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_bram_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 780,
+        "slice_ffx": 1208,
+        "ramb36_equiv": 1.0
+      }
+    },
+    {
+      "key": "P8|dist|s29",
+      "storage_style": "dist",
+      "predicted": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_dist_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_dist_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1363,
+        "slice_ffx": 1225,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|init_p|s29",
+      "storage_style": "init_p",
+      "predicted": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_init_p_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_init_p_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 2225,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|init_s|s29",
+      "storage_style": "init_s",
+      "predicted": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_init_s_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_init_s_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1483,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P8|logic_inferred|s29",
+      "storage_style": "logic_inferred",
+      "predicted": {
+        "slice_lutx": 1719,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 1805,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 86,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H2_logic_content_sensitive",
+      "criterion": "reject_exact_match",
+      "h1_exact_reuse": false,
+      "eligible": true,
+      "verdict": "h2_any_difference",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 1719,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 1805,
+        "slice_ffx": 1235,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|bram|s29",
+      "storage_style": "bram",
+      "predicted": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "observed": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_bram_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_bram_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5298,
+        "slice_ffx": 7922,
+        "ramb36_equiv": 2.0
+      }
+    },
+    {
+      "key": "P64|dist|s29",
+      "storage_style": "dist",
+      "predicted": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_dist_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_dist_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5937,
+        "slice_ffx": 8051,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|init_p|s29",
+      "storage_style": "init_p",
+      "predicted": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_init_p_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_init_p_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 6706,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|init_s|s29",
+      "storage_style": "init_s",
+      "predicted": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 0,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H1_non_logic_packed_reuse",
+      "criterion": "exact_triplet_match",
+      "h1_exact_reuse": true,
+      "eligible": true,
+      "verdict": "h1_match",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_init_s_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_init_s_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 5936,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    },
+    {
+      "key": "P64|logic_inferred|s29",
+      "storage_style": "logic_inferred",
+      "predicted": {
+        "slice_lutx": 6197,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "observed": {
+        "slice_lutx": 6370,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "delta": {
+        "slice_lutx": 173,
+        "slice_ffx": 0,
+        "ramb36_equiv": 0.0
+      },
+      "hypothesis": "H2_logic_content_sensitive",
+      "criterion": "reject_exact_match",
+      "h1_exact_reuse": false,
+      "eligible": true,
+      "verdict": "h2_any_difference",
+      "t16_receipt_path": "results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "b2q_receipt_path": "results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "t16_triplet": {
+        "slice_lutx": 6197,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      },
+      "b2q_triplet": {
+        "slice_lutx": 6370,
+        "slice_ffx": 8058,
+        "ramb36_equiv": 0.0
+      }
+    }
+  ],
+  "mismatches": []
+}

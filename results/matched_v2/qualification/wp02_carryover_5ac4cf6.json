@@ -1,0 +1,857 @@
+{
+  "acceptance_git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "acceptance_emit_ooc_sha256": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca",
+  "acceptance_matched_weight_unit_sha256": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+  "source_matrix": "results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/matrix_summary.json",
+  "carryover_source_sha": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+  "rule": "Synth-effective closure from archived synthesis_manifest.json vs regenerate at 0a5d430",
+  "all_cells_carryover_ok": false,
+  "cells": [
+    {
+      "image": "T16",
+      "family": "bram",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_bram_P8__seed7/wp11_device_t16_bram_s7/receipt_publish/p_storage_P8_bram_s7_wp11_device_t16_bram_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_bram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_bram_P8.sv": "ccf4ab9741bfe5bd73235aaa93857c630779d75e24bf5fd0e0613733f27cce03",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_bram_P8.sv": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_bram_P8__seed13/wp11_device_t16_bram_s13/receipt_publish/p_storage_P8_bram_s13_wp11_device_t16_bram_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_bram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_bram_P8.sv": "ccf4ab9741bfe5bd73235aaa93857c630779d75e24bf5fd0e0613733f27cce03",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_bram_P8.sv": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "bram",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_bram_P8__seed29/wp11_device_t16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_t16_bram_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_bram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_bram_P8.sv": "ccf4ab9741bfe5bd73235aaa93857c630779d75e24bf5fd0e0613733f27cce03",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_bram_P8.sv": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_lutram_P8__seed7/wp11_device_t16_lutram_s7/receipt_publish/p_storage_P8_dist_s7_wp11_device_t16_lutram_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_lutram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_lutram_P8.sv": "0bebf93ebdf912bb3cfba514f3f35930491ed52ff7c2b04868da3bd5319f3d8b",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_lutram_P8__seed13/wp11_device_t16_lutram_s13/receipt_publish/p_storage_P8_dist_s13_wp11_device_t16_lutram_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_lutram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_lutram_P8.sv": "0bebf93ebdf912bb3cfba514f3f35930491ed52ff7c2b04868da3bd5319f3d8b",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "lutram",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_lutram_P8__seed29/wp11_device_t16_lutram_s29/receipt_publish/p_storage_P8_dist_s29_wp11_device_t16_lutram_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_lutram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_lutram_P8.sv": "0bebf93ebdf912bb3cfba514f3f35930491ed52ff7c2b04868da3bd5319f3d8b",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_init_p_P8__seed7/wp11_device_t16_init_p_s7/receipt_publish/p_storage_P8_init_p_s7_wp11_device_t16_init_p_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_p_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_p_P8.sv": "79689462b8d0ad2694ddc0be354d8f9acd5c38668731cd3875ed40c2a5895db1",
+          "generated/weight_init_p_P8.sv": "acbc23f3ac89aab3047f51aa8e65da450d7cd790989c0f12696270e3e7a22dbb",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_p_P8.sv": "43e596d8d45ab5ea3c613bc36e5e8957fe56d33a02cbbbba7fc55fd3645ac1e6",
+          "generated/weight_init_p_P8.sv": "acbc23f3ac89aab3047f51aa8e65da450d7cd790989c0f12696270e3e7a22dbb",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_init_p_P8__seed13/wp11_device_t16_init_p_s13/receipt_publish/p_storage_P8_init_p_s13_wp11_device_t16_init_p_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_p_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_p_P8.sv": "79689462b8d0ad2694ddc0be354d8f9acd5c38668731cd3875ed40c2a5895db1",
+          "generated/weight_init_p_P8.sv": "acbc23f3ac89aab3047f51aa8e65da450d7cd790989c0f12696270e3e7a22dbb",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_p_P8.sv": "43e596d8d45ab5ea3c613bc36e5e8957fe56d33a02cbbbba7fc55fd3645ac1e6",
+          "generated/weight_init_p_P8.sv": "acbc23f3ac89aab3047f51aa8e65da450d7cd790989c0f12696270e3e7a22dbb",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_p",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_init_p_P8__seed29/wp11_device_t16_init_p_s29/receipt_publish/p_storage_P8_init_p_s29_wp11_device_t16_init_p_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_p_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_p_P8.sv": "79689462b8d0ad2694ddc0be354d8f9acd5c38668731cd3875ed40c2a5895db1",
+          "generated/weight_init_p_P8.sv": "acbc23f3ac89aab3047f51aa8e65da450d7cd790989c0f12696270e3e7a22dbb",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_p_P8.sv": "43e596d8d45ab5ea3c613bc36e5e8957fe56d33a02cbbbba7fc55fd3645ac1e6",
+          "generated/weight_init_p_P8.sv": "acbc23f3ac89aab3047f51aa8e65da450d7cd790989c0f12696270e3e7a22dbb",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_init_s_P8__seed7/wp11_device_t16_init_s_s7/receipt_publish/p_storage_P8_init_s_s7_wp11_device_t16_init_s_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_s_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_s_P8.sv": "1a070b3d5e2deb138a6ec3e9a67035f3a9fbf13025c50c4f440f60711fd2e8a4",
+          "generated/weight_init_s_P8.sv": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_s_P8.sv": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+          "generated/weight_init_s_P8.sv": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_init_s_P8__seed13/wp11_device_t16_init_s_s13/receipt_publish/p_storage_P8_init_s_s13_wp11_device_t16_init_s_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_s_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_s_P8.sv": "1a070b3d5e2deb138a6ec3e9a67035f3a9fbf13025c50c4f440f60711fd2e8a4",
+          "generated/weight_init_s_P8.sv": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_s_P8.sv": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+          "generated/weight_init_s_P8.sv": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "init_s",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_init_s_P8__seed29/wp11_device_t16_init_s_s29/receipt_publish/p_storage_P8_init_s_s29_wp11_device_t16_init_s_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_s_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_s_P8.sv": "1a070b3d5e2deb138a6ec3e9a67035f3a9fbf13025c50c4f440f60711fd2e8a4",
+          "generated/weight_init_s_P8.sv": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_s_P8.sv": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+          "generated/weight_init_s_P8.sv": "ddb2a79c0a3cf04ac71b184758d75e2a028d1291b5c2f9d5e75a2737d98e4e81",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_logic_P8__seed7/wp11_device_t16_logic_s7/receipt_publish/p_storage_P8_logic_inferred_s7_wp11_device_t16_logic_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_logic_P8.sv",
+        "generated/weight_logic_inferred_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_logic_P8.sv": "7a521a1da8d303f5839a93c1c4b2d5428e38a311402cc0409fd3cac4a8a66dc8",
+          "generated/weight_logic_inferred_P8.sv": "9d350a4bfe276cba0169c860967a3dd603e97079da4e8136604c299ba66d36df",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_logic_P8.sv": "077aca8408c08392108046767abc0febd2a3decde07840e54bcd35f5f3725be6",
+          "generated/weight_logic_inferred_P8.sv": "3c98ac085c5f23b34aee92ccf198b66c003e210dea904ef42c52f862fc078a75",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_logic_P8__seed13/wp11_device_t16_logic_s13/receipt_publish/p_storage_P8_logic_inferred_s13_wp11_device_t16_logic_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_logic_P8.sv",
+        "generated/weight_logic_inferred_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_logic_P8.sv": "7a521a1da8d303f5839a93c1c4b2d5428e38a311402cc0409fd3cac4a8a66dc8",
+          "generated/weight_logic_inferred_P8.sv": "f0280e077c699d8254766f9c4d66ae6b7721e40e624ee184796739ed50c73279",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_logic_P8.sv": "077aca8408c08392108046767abc0febd2a3decde07840e54bcd35f5f3725be6",
+          "generated/weight_logic_inferred_P8.sv": "3c98ac085c5f23b34aee92ccf198b66c003e210dea904ef42c52f862fc078a75",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "T16",
+      "family": "logic",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/T16_OP_logic_P8__seed29/wp11_device_t16_logic_s29/receipt_publish/p_storage_P8_logic_inferred_s29_wp11_device_t16_logic_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_logic_P8.sv",
+        "generated/weight_logic_inferred_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_logic_P8.sv": "7a521a1da8d303f5839a93c1c4b2d5428e38a311402cc0409fd3cac4a8a66dc8",
+          "generated/weight_logic_inferred_P8.sv": "7208d3cea3ef44939d7344bc934cdff2b6e568e92cc7b8182bb649c97ded2b7c",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_logic_P8.sv": "077aca8408c08392108046767abc0febd2a3decde07840e54bcd35f5f3725be6",
+          "generated/weight_logic_inferred_P8.sv": "3c98ac085c5f23b34aee92ccf198b66c003e210dea904ef42c52f862fc078a75",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "bram",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_bram_P8__seed7/wp11_device_pr16_bram_s7/receipt_publish/p_storage_P8_bram_s7_wp11_device_pr16_bram_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_bram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_bram_P8.sv": "ccf4ab9741bfe5bd73235aaa93857c630779d75e24bf5fd0e0613733f27cce03",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_bram_P8.sv": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "bram",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_bram_P8__seed13/wp11_device_pr16_bram_s13/receipt_publish/p_storage_P8_bram_s13_wp11_device_pr16_bram_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_bram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_bram_P8.sv": "ccf4ab9741bfe5bd73235aaa93857c630779d75e24bf5fd0e0613733f27cce03",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_bram_P8.sv": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "bram",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_bram_P8__seed29/wp11_device_pr16_bram_s29/receipt_publish/p_storage_P8_bram_s29_wp11_device_pr16_bram_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_bram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_bram_P8.sv": "ccf4ab9741bfe5bd73235aaa93857c630779d75e24bf5fd0e0613733f27cce03",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_bram_P8.sv": "955619608a9d4eaa07bb8234cedd2d1f66d5bfe28f7a097e344b4e1159fb374c",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_lutram_P8__seed7/wp11_device_pr16_lutram_s7/receipt_publish/p_storage_P8_dist_s7_wp11_device_pr16_lutram_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_lutram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_lutram_P8.sv": "0bebf93ebdf912bb3cfba514f3f35930491ed52ff7c2b04868da3bd5319f3d8b",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_lutram_P8__seed13/wp11_device_pr16_lutram_s13/receipt_publish/p_storage_P8_dist_s13_wp11_device_pr16_lutram_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_lutram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_lutram_P8.sv": "0bebf93ebdf912bb3cfba514f3f35930491ed52ff7c2b04868da3bd5319f3d8b",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "lutram",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_lutram_P8__seed29/wp11_device_pr16_lutram_s29/receipt_publish/p_storage_P8_dist_s29_wp11_device_pr16_lutram_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_lutram_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_lutram_P8.sv": "0bebf93ebdf912bb3cfba514f3f35930491ed52ff7c2b04868da3bd5319f3d8b",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_lutram_P8.sv": "1786167667fe5e0efd627b5dca98e2b5728404daee665705d64ba5ec926e3d65",
+          "generated/word_hex.svh": "f7da55afeb00fe144387cba47b51cdf2cf10d25225a99782d8d98c065652aacc",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_init_p_P8__seed7/wp11_device_pr16_init_p_s7/receipt_publish/p_storage_P8_init_p_s7_wp11_device_pr16_init_p_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_p_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_p_P8.sv": "79689462b8d0ad2694ddc0be354d8f9acd5c38668731cd3875ed40c2a5895db1",
+          "generated/weight_init_p_P8.sv": "d7affb845b0b6758a74b42518a083789139fdc88569caf79ca46440cc2cd97fa",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_p_P8.sv": "43e596d8d45ab5ea3c613bc36e5e8957fe56d33a02cbbbba7fc55fd3645ac1e6",
+          "generated/weight_init_p_P8.sv": "d7affb845b0b6758a74b42518a083789139fdc88569caf79ca46440cc2cd97fa",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_init_p_P8__seed13/wp11_device_pr16_init_p_s13/receipt_publish/p_storage_P8_init_p_s13_wp11_device_pr16_init_p_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_p_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_p_P8.sv": "79689462b8d0ad2694ddc0be354d8f9acd5c38668731cd3875ed40c2a5895db1",
+          "generated/weight_init_p_P8.sv": "d7affb845b0b6758a74b42518a083789139fdc88569caf79ca46440cc2cd97fa",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_p_P8.sv": "43e596d8d45ab5ea3c613bc36e5e8957fe56d33a02cbbbba7fc55fd3645ac1e6",
+          "generated/weight_init_p_P8.sv": "d7affb845b0b6758a74b42518a083789139fdc88569caf79ca46440cc2cd97fa",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_p",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_init_p_P8__seed29/wp11_device_pr16_init_p_s29/receipt_publish/p_storage_P8_init_p_s29_wp11_device_pr16_init_p_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_p_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_p_P8.sv": "79689462b8d0ad2694ddc0be354d8f9acd5c38668731cd3875ed40c2a5895db1",
+          "generated/weight_init_p_P8.sv": "d7affb845b0b6758a74b42518a083789139fdc88569caf79ca46440cc2cd97fa",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_p_P8.sv": "43e596d8d45ab5ea3c613bc36e5e8957fe56d33a02cbbbba7fc55fd3645ac1e6",
+          "generated/weight_init_p_P8.sv": "d7affb845b0b6758a74b42518a083789139fdc88569caf79ca46440cc2cd97fa",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_init_s_P8__seed7/wp11_device_pr16_init_s_s7/receipt_publish/p_storage_P8_init_s_s7_wp11_device_pr16_init_s_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_s_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_s_P8.sv": "1a070b3d5e2deb138a6ec3e9a67035f3a9fbf13025c50c4f440f60711fd2e8a4",
+          "generated/weight_init_s_P8.sv": "2a18cca2b05fe1591600c2060e219061fa7a6d2e80556aa5c280bf5ec57bf9e3",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_s_P8.sv": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+          "generated/weight_init_s_P8.sv": "2a18cca2b05fe1591600c2060e219061fa7a6d2e80556aa5c280bf5ec57bf9e3",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_init_s_P8__seed13/wp11_device_pr16_init_s_s13/receipt_publish/p_storage_P8_init_s_s13_wp11_device_pr16_init_s_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_s_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_s_P8.sv": "1a070b3d5e2deb138a6ec3e9a67035f3a9fbf13025c50c4f440f60711fd2e8a4",
+          "generated/weight_init_s_P8.sv": "2a18cca2b05fe1591600c2060e219061fa7a6d2e80556aa5c280bf5ec57bf9e3",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_s_P8.sv": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+          "generated/weight_init_s_P8.sv": "2a18cca2b05fe1591600c2060e219061fa7a6d2e80556aa5c280bf5ec57bf9e3",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "init_s",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_init_s_P8__seed29/wp11_device_pr16_init_s_s29/receipt_publish/p_storage_P8_init_s_s29_wp11_device_pr16_init_s_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_init_s_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_init_s_P8.sv": "1a070b3d5e2deb138a6ec3e9a67035f3a9fbf13025c50c4f440f60711fd2e8a4",
+          "generated/weight_init_s_P8.sv": "2a18cca2b05fe1591600c2060e219061fa7a6d2e80556aa5c280bf5ec57bf9e3",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_init_s_P8.sv": "7fa31bcb95b775477becda718121fad652fe3d8143915f1eb07598035e362826",
+          "generated/weight_init_s_P8.sv": "2a18cca2b05fe1591600c2060e219061fa7a6d2e80556aa5c280bf5ec57bf9e3",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "seed": 7,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_logic_P8__seed7/wp11_device_pr16_logic_s7/receipt_publish/p_storage_P8_logic_inferred_s7_wp11_device_pr16_logic_s7.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_logic_P8.sv",
+        "generated/weight_logic_inferred_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_logic_P8.sv": "7a521a1da8d303f5839a93c1c4b2d5428e38a311402cc0409fd3cac4a8a66dc8",
+          "generated/weight_logic_inferred_P8.sv": "667a53393f5d3c568e9d2bb3e75d2fbf1839ad5597a6ee18da7cec4e7d82f7c1",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_logic_P8.sv": "077aca8408c08392108046767abc0febd2a3decde07840e54bcd35f5f3725be6",
+          "generated/weight_logic_inferred_P8.sv": "94785206750b7e56690e81d9b367a5dee9a0f303ecd4a46f2ad0bb51195d8626",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "seed": 13,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_logic_P8__seed13/wp11_device_pr16_logic_s13/receipt_publish/p_storage_P8_logic_inferred_s13_wp11_device_pr16_logic_s13.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_logic_P8.sv",
+        "generated/weight_logic_inferred_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_logic_P8.sv": "7a521a1da8d303f5839a93c1c4b2d5428e38a311402cc0409fd3cac4a8a66dc8",
+          "generated/weight_logic_inferred_P8.sv": "22117850f55934b19ce3345d88f5504406b6404f791586124f455dc1bd85b57d",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_logic_P8.sv": "077aca8408c08392108046767abc0febd2a3decde07840e54bcd35f5f3725be6",
+          "generated/weight_logic_inferred_P8.sv": "94785206750b7e56690e81d9b367a5dee9a0f303ecd4a46f2ad0bb51195d8626",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    },
+    {
+      "image": "PR16",
+      "family": "logic",
+      "seed": 29,
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/runs/wp02_single_slot_5ac4cf6/PR16_OP_logic_P8__seed29/wp11_device_pr16_logic_s29/receipt_publish/p_storage_P8_logic_inferred_s29_wp11_device_pr16_logic_s29.json",
+      "carryover_ok": false,
+      "mismatched_closure_keys": [
+        "generated/top_logic_P8.sv",
+        "generated/weight_logic_inferred_P8.sv"
+      ],
+      "synth_closure_sha256": {
+        "archived": {
+          "generated/top_logic_P8.sv": "7a521a1da8d303f5839a93c1c4b2d5428e38a311402cc0409fd3cac4a8a66dc8",
+          "generated/weight_logic_inferred_P8.sv": "d728ff44c216498b926080f90c7ea322df0d0b7a87c733eb766690d92d8a41b7",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        },
+        "reference_0a5d430": {
+          "generated/top_logic_P8.sv": "077aca8408c08392108046767abc0febd2a3decde07840e54bcd35f5f3725be6",
+          "generated/weight_logic_inferred_P8.sv": "94785206750b7e56690e81d9b367a5dee9a0f303ecd4a46f2ad0bb51195d8626",
+          "rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
+          "rtl/matched_weight_storage.sv": "27f94fb96c60b84766d55dd41b3e86519c581d0b2eb880e56036cca1e68aa09c",
+          "rtl/lut6_trit_cell.sv": "21ba9d1ff55cc173c345d613b148b215c4af28916eec04cae038a99cbbb02489",
+          "rtl/ternary_mac_p.sv": "841469e1e2c9b599036e1029eb93c61e9df607e2a68b181e462d41d2267337a7"
+        }
+      }
+    }
+  ]
+}
