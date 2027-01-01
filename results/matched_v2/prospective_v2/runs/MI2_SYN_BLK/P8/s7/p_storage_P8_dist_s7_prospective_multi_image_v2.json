@@ -8,14 +8,14 @@
   "image_id": "MI2_SYN_BLK",
   "image_sha256": null,
   "logical_trits_sha256": null,
-  "attempt_id": "p_sweep_ooc_P8_dist::seed7::b0acecc03c1f",
+  "attempt_id": "p_sweep_ooc_P8_dist::seed7::755c1e0c9005",
   "parent_attempt_id": null,
   "partition": "development",
   "source_partition": null,
   "fit_eligible": true,
   "fit_rejection_reason": null,
   "clock_cohort": "OOC_100MHz",
-  "created_at_utc": "2027-01-01T12:37:02Z",
+  "created_at_utc": "2027-01-01T16:27:57Z",
   "seed": {
     "implementation": 7
   },
@@ -145,8 +145,8 @@
         {
           "path": ".matched_v2_gen/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7/synth.ys",
           "present": true,
-          "sha256": "5efd2348bbc56316fec2e1933d50a3f25884c9a99f6953f390fefe389069fcd0",
-          "bytes": 4938,
+          "sha256": "4e1f46f8e75c8b96c3c56f69440f7600059d2ebf338b1592bde25d139937651b",
+          "bytes": 5038,
           "rel_path": ".matched_v2_gen/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7/synth.ys",
           "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SYN_BLK_OP_lutram_P8__seed7/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7/synth.ys"
         },
@@ -291,7 +291,7 @@
       "path": null,
       "sha256": null
     },
-    "git_head": "839eb7a156eaf301d80a2c5d8160520fd4da50b1"
+    "git_head": "e5337941a5239be6982b84dcae185fee8151e8a2"
   },
   "git_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
   "clock": {
@@ -318,16 +318,16 @@
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 4,
-      "peak_rss_kib": 142480
+      "wall_s": 5,
+      "peak_rss_kib": 142696
     },
     "routing": {
       "status": "pass",
       "completed": true,
       "valid": true,
       "exit_code": 0,
-      "wall_s": 37,
-      "peak_rss_kib": 2272120
+      "wall_s": 46,
+      "peak_rss_kib": 2272412
     },
     "timing": {
       "status": "pass",
@@ -338,12 +338,12 @@
   },
   "timing": {
     "synthesis": {
-      "wall_s": 4,
-      "peak_rss_kib": 142480
+      "wall_s": 5,
+      "peak_rss_kib": 142696
     },
     "nextpnr": {
-      "wall_s": 37,
-      "peak_rss_kib": 2272120
+      "wall_s": 46,
+      "peak_rss_kib": 2272412
     }
   },
   "resources": {
@@ -636,8 +636,8 @@
       {
         "path": ".matched_v2_gen/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7/synth.ys",
         "present": true,
-        "sha256": "5efd2348bbc56316fec2e1933d50a3f25884c9a99f6953f390fefe389069fcd0",
-        "bytes": 4938,
+        "sha256": "4e1f46f8e75c8b96c3c56f69440f7600059d2ebf338b1592bde25d139937651b",
+        "bytes": 5038,
         "rel_path": ".matched_v2_gen/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7/synth.ys",
         "abs_path": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SYN_BLK_OP_lutram_P8__seed7/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7/synth.ys"
       },
@@ -769,7 +769,7 @@
   "toolchain_verification": {
     "nextpnr_log_device": "xc7a200tsbg484",
     "evidence": "nextpnr_log_parse",
-    "nextpnr_log_sha256": "6c2953cb296347d825950716cd4cf574af334b7068ca7ab4869149fe28aacaf8",
+    "nextpnr_log_sha256": "0972695737bad1b220d2401b924b6667d71f657bde87b3b6d2118562a562287e",
     "attempt_dir": "results/matched_v2/prospective_v2/runs/_attempts/MI2_SYN_BLK_OP_lutram_P8__seed7/prospective_multi_image_v2_MI2_SYN_BLK_P8_lutram_s7",
     "nextpnr_log_commit": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log"
   },
