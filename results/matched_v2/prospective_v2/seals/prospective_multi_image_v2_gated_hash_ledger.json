@@ -358,6 +358,15 @@
       "exit_code": 0,
       "summary": "",
       "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:07Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_B3Q_P8_bram_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
     }
   ]
 }
