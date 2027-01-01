@@ -29,11 +29,8 @@
       },
       "artifacts": {
         "t16_p8_op_original.codes": "results/matched_v2/intervention_definition/t16_p8_op_original.codes",
-        "t16_p8_op_original_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_packed.hex"
-      },
-      "loaded_memory_sha256": {
-        "init_s_P8": "ee6e03811ccd7fb9fc8a6922322f16f05e78a911e944c686f9589c7da77b1c82",
-        "lutram_P8": "ad208a95a0e118f936a5ed0b5ed2b758a1559f418ddd70ed8d1e5747e918495b"
+        "t16_p8_op_original_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_packed.hex",
+        "t16_p8_op_original_weight_words_P8.hex": "results/matched_v2/intervention_definition/t16_p8_op_original_weight_words_P8.hex"
       }
     },
     "rearranged_synthetic": {
@@ -49,11 +46,8 @@
       "changed_positions_vs_original": 10515,
       "artifacts": {
         "t16_p8_op_rearranged_synthetic.codes": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic.codes",
-        "t16_p8_op_rearranged_synthetic_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex"
-      },
-      "loaded_memory_sha256": {
-        "init_s_P8": "6ea955f2d2336edb43e760b27a34deffd42f175276a9dd32508d0ddc7352bac2",
-        "lutram_P8": "cc70fd3edc05ee8d7dc1511f4c9b66185203be2420e0897124bee62c92132ab6"
+        "t16_p8_op_rearranged_synthetic_packed.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_packed.hex",
+        "t16_p8_op_rearranged_synthetic_weight_words_P8.hex": "results/matched_v2/intervention_definition/t16_p8_op_rearranged_synthetic_weight_words_P8.hex"
       }
     }
   },

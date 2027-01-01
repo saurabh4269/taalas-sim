@@ -1,13 +1,51 @@
 {
   "label": "wp02_acceptance",
   "git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-  "git_branch": "cursor/fccm-matched-v2-wp02",
-  "pull_request": 147,
+  "frozen_rtl_git_head": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "frozen_rtl_note": "Do not change matched_weight_unit.sv for prospective acceptance; ADR-129.",
   "adr": [
     "ADR-127",
     "ADR-128",
     "ADR-129"
   ],
+  "codex_audit_rtl": {
+    "pr": 176,
+    "rtl_commit_audited": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+    "report": "docs/matched_v2/audits/codex_audit_rtl_20270101.md"
+  },
+  "scoped_limitations": {
+    "assumptions": [
+      "well_formed_stored_coefficients",
+      "standard_matrix_P8_16_32_64_N16384_T16_PR16",
+      "independent_rsp_ready_sink"
+    ],
+    "findings": [
+      {
+        "id": 1,
+        "lesson": "L-179",
+        "title": "stored_code_fatal_no_tagged_rsp",
+        "in_acceptance_scope": false
+      },
+      {
+        "id": 2,
+        "lesson": "L-180",
+        "title": "partial_final_word_when_N_mod_P_ne_0",
+        "in_acceptance_scope": false
+      },
+      {
+        "id": 3,
+        "lesson": "L-181",
+        "title": "illegal_addr_internal_storage_read",
+        "in_acceptance_scope": "interface_only"
+      },
+      {
+        "id": 4,
+        "lesson": "L-182",
+        "title": "combinational_rsp_ready_req_ready_integration_loop",
+        "in_acceptance_scope": "S0_3_5_with_independent_sink"
+      }
+    ]
+  },
   "ext2_ooc_tagw_port": {
     "pr": 158,
     "commits": [
@@ -20,21 +58,6 @@
     "fpga/matched_v2/rtl/matched_weight_unit.sv": "986ed8b29849349a65bcb7b9c6d5f6d9ca24dc491552c647db94ba80608d486d",
     "fpga/matched_v2/generator/emit_ooc.py": "37436edcd19ea7a6a8513752790af0f769bfe58825ccd33d539f94f8acdab5ca"
   },
-  "rtl_equivalence_notes": {
-    "codex_wp02_single_slot_5ac4cf6": {
-      "matched_weight_unit.sv": "byte_identical_to_acceptance",
-      "emit_ooc.py": "differs_from_acceptance_hash_per_branch_patch"
-    },
-    "per_branch_emit_ooc_example": "LOGIC shadow branches may carry distinct emit_ooc.py hashes (e.g. 2279071e…); only the acceptance hash above defines carry-over codegen"
-  },
-  "carry_over_rule": {
-    "summary": "A receipt from a non-acceptance RTL tip counts toward the final matched_v2 matrix only if regenerated OOC top and every synthesized source byte-match 0a5d430 generator output for that cell.",
-    "verify": "Regenerate at git_head via emit_one_cell; record sha256 of each synthesized file in implementation_closure.wp02_acceptance_codegen; on match relabel matched_v2_accepted and set rtl_commit to 0a5d430; else rerun EDA at 0a5d430.",
-    "synthesized_sources": [
-      "synthesis_manifest.json generated[] entries",
-      "weight_words.hex and weight_words_P{p}.hex when used in synth closure"
-    ]
-  },
   "simulated": {
     "test_emit_ooc_tagw": "pass",
     "stress_240": {
@@ -42,7 +65,7 @@
       "passed_runs": 240,
       "total_runs": 240,
       "receipt": "results/matched_v2/qualification/wp02_stress_sweep_240_04b75966.json",
-      "note": "RTL unit unchanged at EXT2 port; stress not re-run on acceptance tip pass"
+      "note": "RTL unit unchanged at EXT2 port; stress not re-run this pass"
     },
     "full_matrix_40": {
       "status": "pass",
