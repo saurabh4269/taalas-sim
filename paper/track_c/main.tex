@@ -39,8 +39,8 @@ mismatches (\emph{measured\_eda}); \texttt{init\_s} also passes Verilator smoke 
 INIT-P requires per-LUT pin-permutation recovery (global INIT perm matches \textbf{7}/\textbf{512} sites).
 \texttt{bram} independent decode remains open; \texttt{logic\_inferred} is the expected non-reusable
 case under coefficient change.
-Patched \texttt{lutram} passes exhaustive decoded-content MAC/tag co-simulation (\emph{simulated});
-stall-suite and \texttt{fasm2bels} gate-level reconstruction remain in progress.
+Patched \texttt{lutram} and \texttt{init\_p} pass decoded-content RTL cosimulation at both widths
+(exhaustive MAC, stall calibration; \emph{simulated}---not gate-level; \texttt{fasm2bels} unavailable on cloud VM).
 Prospective inventory reuse on one T16/B2Q pair yields \textbf{eight} explicit-storage
 family$\times$width comparisons (four families at $P{\in}\{8,64\}$, three seeds each) with exact
 packed-triplet matches; \texttt{logic\_inferred} differs on \textbf{two} widths with uniform
@@ -219,7 +219,8 @@ inventory-based reuse claims must be separated from timing claims.
 Coefficient swaps on Artix-7 ternary macros decompose into inventory, routing, and functional claims.
 Prospective B2Q shows explicit-storage packed inventories can repeat across one image pair while
 \texttt{logic\_inferred} tracks coefficient content; independent verify closes LUTRAM, INIT-P, and INIT-S INIT patching on B2Q with coefficient-only frame
-deltas; \texttt{bram} decode and full patched-netlist execution gates remain open; \texttt{logic\_inferred}
+deltas; decoded-content cosimulation passes for \texttt{lutram}/\texttt{init\_p} (\emph{simulated});
+\texttt{bram} decode and gate-level \texttt{fasm2bels} fabric sim remain open; \texttt{logic\_inferred}
 remains outside the fixed-template patch model.
 Anonymized exports bundle scored receipts, amendment chronology, and deferred tables.
 

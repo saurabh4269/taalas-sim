@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#178**: **#199** paired LUTRAM benefit full **73.3**/incr **0.51**\,s @ P8 (FASM endpoint, 3 reps); INIT-P verify **pass**; **#198** MAC co-sim pass, stall/fasm2bels pending).**
+**Last updated: 2027-01-01 (PR **#178**: **#198** decoded-content RTL cosim **pass** LUTRAM+INIT-P P8/P64; not gate-level; **#196** INIT-S verify **pass**; BRAM pending).**
 **Last updated: 2027-01-01 (PR **#178**: **#195** `related_work_positioning.tex` + bib wired; anon body **7**/8 after local anon build).**
 **Last updated: 2027-01-01 (PR **#178**: merge **#194** fact sheet; anon body **7**/8 with full Codex 8-page substance; PILOT7 margin caption; WP03 fmax threat **142.78** vs **$\sim$172.56**).**
 **Last updated: 2027-01-01 (PR **#178**: Codex rescore layout — anon body **5**/8; LUTRAM/INIT-P Table~IV–V (`verified_independent_update`); abstract leads update+B2Q effective comps; paths deferred to export; parallel PRs pending for consistency facts + related-work positioning).**

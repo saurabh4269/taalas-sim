@@ -1,0 +1,12 @@
+% patched_implementation_sim.json PR #198; decoded_content_rtl_cosimulation
+\begin{tabular}{@{}l r l l l@{}}
+\toprule
+Family & $P$ & Decode 16384 & MAC/tags & Stall (3-way) \\
+\midrule
+\texttt{lutram} & 8 & pass & pass & pass \\
+\texttt{lutram} & 64 & pass & pass & pass \\
+\texttt{init\_p} & 8 & pass & pass & pass \\
+\texttt{init\_p} & 64 & pass & pass & pass \\
+\bottomrule
+\end{tabular}
+{\footnotesize Seed~7, B2Q; DUT = \texttt{matched\_weight\_unit} RTL + patched primitive decode (\emph{simulated} \texttt{decoded\_content\_rtl\_cosimulation}). Decode reconstruct \emph{measured\_eda}. Neg.\ swap: LUTRAM \textbf{16384} mm; INIT-P \textbf{44} mm (distinct literals). \textbf{Not} gate-level: \texttt{fasm2bels} install failed on cloud VM (Conda TOS); no placed-fabric interconnect delay.}
