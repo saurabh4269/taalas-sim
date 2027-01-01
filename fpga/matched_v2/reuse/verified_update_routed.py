@@ -10,7 +10,7 @@ from fpga.init_decode import _parse_init_value
 from fpga.matched_v2.reuse.bram_yosys_init import init_params_for_ramb_cells
 from fpga.matched_v2.reuse.fasm_physical_decode import _init_param_from_int
 from fpga.p_storage.explicit_init import init_p_leaf_init, init_s_plane_init
-from fpga.p_storage.layout import word_depth
+from fpga.p_storage.layout import coeffs_from_packed_words, word_depth
 
 from fpga.matched_v2.reuse.verified_update_template import _INIT_P_CELL, _INIT_S_CELL
 
@@ -28,13 +28,14 @@ def apply_words_to_routed_doc(
     fam = family.lower()
     updated = 0
     if fam == "init_p":
+        coeffs = coeffs_from_packed_words(words, p, n_trits)
         groups: dict[tuple[int, int], int] = {}
         for ent in template_entries:
             slot = ent["slot"]
             if slot.get("half") != "LUT6":
                 continue
             lane, grp = int(slot["lane"]), int(slot["group"])
-            groups[(lane, grp)] = init_p_leaf_init(words, p, n_trits, lane, grp)
+            groups[(lane, grp)] = init_p_leaf_init(coeffs, p, n_trits, lane, grp)
         for ent in template_entries:
             mod, cn = ent["mod"], ent["cell"]
             slot = ent["slot"]
@@ -53,13 +54,14 @@ def apply_words_to_routed_doc(
         return doc, updated
 
     if fam == "init_s":
+        coeffs = coeffs_from_packed_words(words, p, n_trits)
         dw = word_depth(n_trits, p)
         planes: dict[tuple[int, int, int], int] = {}
         for lane in range(p):
             for grp in range((dw + 63) // 64):
                 for plane in (0, 1):
                     planes[(lane, grp, plane)] = init_s_plane_init(
-                        words, p, n_trits, lane, grp, plane
+                        coeffs, p, n_trits, lane, grp, plane
                     )
         for ent in template_entries:
             slot = ent["slot"]

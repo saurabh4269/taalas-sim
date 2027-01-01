@@ -59,6 +59,7 @@ def coeff_stream_ip(trits: list[int], i: int, j: int) -> list[int]:
 
 
 def trit_at_word(coeffs: list[int], p: int, word: int, lane: int) -> int:
+    """Trit at storage address ``word`` and parallel lane ``lane`` from a flat coefficient stream."""
     idx = word * p + lane
     if idx < 0 or idx >= len(coeffs):
         return 0
@@ -66,6 +67,27 @@ def trit_at_word(coeffs: list[int], p: int, word: int, lane: int) -> int:
     if c > 2:
         raise ValueError(f"illegal code {c} at {idx}")
     return c
+
+
+def trit_at_packed_word(words: list[int], p: int, addr: int, lane: int) -> int:
+    """Trit at ``addr`` lane ``lane`` from OP-style 2P-bit packed ``words`` (readmemh format)."""
+    if addr < 0 or addr >= len(words):
+        return 0
+    c = (int(words[addr]) >> (2 * lane)) & 3
+    if c > 2:
+        raise ValueError(f"illegal code {c} at packed addr={addr} lane={lane}")
+    return c
+
+
+def coeffs_from_packed_words(words: list[int], p: int, n_trits: int) -> list[int]:
+    """Expand packed OP words to the flat trit stream ``init_*_leaf_init`` expects."""
+    trits: list[int] = []
+    for w in words:
+        for lane in range(p):
+            trits.append((int(w) >> (2 * lane)) & 3)
+    if len(trits) < n_trits:
+        trits.extend([0] * (n_trits - len(trits)))
+    return trits[:n_trits]
 
 
 def digest_trits(trits: list[int]) -> str:

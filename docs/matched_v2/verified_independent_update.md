@@ -16,12 +16,12 @@ Bound WP02 T16 parents @ **`0a5d430`**, target **B2Q**, seed **7**:
 
 | family | P | FASM writes | Independent decode (trits / 16384) | Claim |
 |--------|--:|------------:|-------------------------------------|--------|
-| **bram** | 8 | **144** | **687** mismatch | FASM patch + negative controls pass; decode blocked by RAMB18 duplicate-param merge (L-183) |
-| **bram** | 64 | **144** | **172** mismatch | Same |
-| **init_s** | 8 | **0** (deferred) | **1410** mismatch | Routed.json INIT patch only (`lhs_map_deferred`) |
-| **init_s** | 64 | **0** (deferred) | **213** mismatch | Same |
+| **init_s** | 8 | **512** | **0** mismatch | FASM-direct decode + pin perm (L-184); full receipt row **pass** |
+| **init_s** | 64 | **512** | **0** mismatch | Same |
+| **bram** | 8 | **144** (prior run) | **3913** mismatch (FASM self-check; packed scoring fix) | Encode packed readmemh **ok**; decoder open (L-183) |
+| **bram** | 64 | — | calibration **fail** (`INITP_04`) | Injective Y0\|Y1 perm not learned |
 
-Verilator smoke: **unverified** on cloud VM (exit **77**). BRAM encode uses Yosys readmemh closure (`bram_yosys_init.py`).
+Verilator smoke: **pass** on INIT-S (cloud VM, 32 vectors). BRAM encode uses Yosys readmemh closure (`bram_yosys_init.py`) — not the INIT-P/S flat-stream bug.
 
 ## Results (2027-01-01, B2Q, seed 7, bound WP02 @ `0a5d430`)
 

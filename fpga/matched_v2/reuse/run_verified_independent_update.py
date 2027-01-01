@@ -29,6 +29,21 @@ from fpga.matched_v2.reuse.verified_update_encode import (  # noqa: E402
     encode_fasm_values_from_words,
 )
 from fpga.matched_v2.reuse.verified_update_routed import apply_words_to_routed_doc  # noqa: E402
+from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: E402
+    calibrate_bram_yosys_perms,
+    encode_bram_fasm_from_calibration,
+    load_calibration as load_bram_calibration,
+    read_op_words_bram_from_fasm,
+    save_calibration as save_bram_calibration,
+)
+from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: E402
+    calibrate_lut_init_lhs,
+    encode_init_s_fasm_from_calibration,
+    load_calibration as load_lut_calibration,
+    merge_calibration_lhs_into_template,
+    read_op_words_init_s_from_fasm,
+    save_calibration as save_lut_calibration,
+)
 from fpga.matched_v2.reuse.verified_update_template import (  # noqa: E402
     extract_template,
     extract_template_cells_only,
@@ -186,6 +201,60 @@ def run_case(
         }
     save_template(tpl, tpl_path)
 
+    bram_fasm_cal: dict[str, Any] | None = None
+    init_s_fasm_cal: dict[str, Any] | None = None
+    fasm_direct_decode = family in ("bram", "init_s")
+    parent_depth = len(load_words_hex(parent_run / "gen" / f"weight_words_P{p}.hex"))
+    if family == "bram":
+        bram_cal_path = work / f"bram_fasm_calibration_P{p}_s{seed}.json"
+        bram_fasm_cal = (
+            load_bram_calibration(bram_cal_path)
+            if bram_cal_path.is_file()
+            else calibrate_bram_yosys_perms(parent_run, tpl["entries"])
+        )
+        save_bram_calibration(bram_fasm_cal, bram_cal_path)
+        ref_parent = load_words_hex(parent_run / "gen" / f"weight_words_P{p}.hex")
+        parent_doc_pre = json.loads((parent_run / "routed.json").read_text())
+        w_unpatched = read_op_words_bram_from_fasm(
+            parent_run / "routed.fasm",
+            template_entries=tpl["entries"],
+            calibration=bram_fasm_cal,
+            parent_doc=parent_doc_pre,
+            depth_words=parent_depth,
+            p=p,
+        )
+        mm_tpl = trit_mismatch_words(w_unpatched, ref_parent, p=p, depth=parent_depth)
+        steps["template_fasm_decoder_selfcheck"] = {
+            "pass": mm_tpl == 0,
+            "label": "measured_eda",
+            "trit_mismatch_16384": mm_tpl,
+            "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+            "note": "must be 0/16384 before trusting patched decode",
+        }
+    elif family == "init_s":
+        lut_cal_path = work / f"init_s_fasm_calibration_P{p}_s{seed}.json"
+        init_s_fasm_cal = (
+            load_lut_calibration(lut_cal_path)
+            if lut_cal_path.is_file()
+            else calibrate_lut_init_lhs(parent_run, tpl["entries"], storage_style="init_s")
+        )
+        save_lut_calibration(init_s_fasm_cal, lut_cal_path)
+        ref_parent = load_words_hex(parent_run / "gen" / f"weight_words_P{p}.hex")
+        w_unpatched = read_op_words_init_s_from_fasm(
+            parent_run / "routed.fasm", init_s_fasm_cal, p=p, depth_words=parent_depth
+        )
+        mm_tpl = trit_mismatch_words(w_unpatched, ref_parent, p=p, depth=parent_depth)
+        steps["template_fasm_decoder_selfcheck"] = {
+            "pass": mm_tpl == 0,
+            "label": "measured_eda",
+            "trit_mismatch_16384": mm_tpl,
+            "decoder": "lut_fasm_decode (unpatched parent routed.fasm)",
+            "note": "must be 0/16384 before trusting patched decode",
+        }
+        if mm_tpl == 0:
+            merge_calibration_lhs_into_template(tpl["entries"], init_s_fasm_cal)
+            use_routed_json_decode = False
+
     target_words, oracle_gen = _independent_target_oracle(family=family, p=p, work=work)
     steps["logical_oracle"] = {
         "pass": len(target_words) > 0,
@@ -198,11 +267,6 @@ def run_case(
     t_inc0 = time.perf_counter()
     parent_doc = json.loads((parent_run / "routed.json").read_text())
     patched_fasm = work / f"patched_{family}_P{p}_s{seed}.fasm"
-    lhs_to_cell = {
-        e["lhs"]: (e["mod"], e["cell"], e.get("slot") or {})
-        for e in tpl["entries"]
-        if e.get("lhs")
-    }
     writes = 0
     patch_wall = 0.0
     n_applied = 0
@@ -227,16 +291,37 @@ def run_case(
             "patched_fasm": str(patched_fasm),
             "note": f"{family.upper()}: parent-only prjxray LHS map blocked (Yosys INIT ≠ FASM); FASM step deferred",
         }
+        lhs_to_cell: dict[str, tuple[str, str, dict[str, Any]]] = {}
     else:
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-        encoded = encode_fasm_values_from_words(
-            family=family,
-            words=target_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-            parent_fasm_map=parent_map,
-        )
+
+        def _encode_words(wlist: list[int]) -> dict[str, str]:
+            if family == "bram" and bram_fasm_cal is not None:
+                return encode_bram_fasm_from_calibration(
+                    words=wlist,
+                    p=p,
+                    template_entries=tpl["entries"],
+                    calibration=bram_fasm_cal,
+                    parent_fasm_map=parent_map,
+                )
+            if family == "init_s" and init_s_fasm_cal is not None:
+                return encode_init_s_fasm_from_calibration(
+                    words=wlist,
+                    p=p,
+                    n_trits=N_TRITS,
+                    calibration=init_s_fasm_cal,
+                    parent_fasm_map=parent_map,
+                )
+            return encode_fasm_values_from_words(
+                family=family,
+                words=wlist,
+                p=p,
+                n_trits=N_TRITS,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+            )
+
+        encoded = _encode_words(target_words)
         t_patch0 = time.perf_counter()
         parent_lines = (parent_run / "routed.fasm").read_text().splitlines()
         patched_lines, writes = apply_encoded_literals_to_parent_fasm(parent_lines, encoded)
@@ -252,33 +337,85 @@ def run_case(
             else 1,
             "wall_s": round(patch_wall, 3),
         }
+        lhs_to_cell = {
+            e["lhs"]: (e["mod"], e["cell"], e.get("slot") or {})
+            for e in tpl["entries"]
+            if e.get("lhs")
+        }
         merged, n_applied = apply_patched_fasm_to_routed_doc(
             parent_doc,
             patched_fasm=patched_fasm,
             lhs_to_cell=lhs_to_cell,
         )
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
-        tmp.write(json.dumps(merged))
-        merged_path = Path(tmp.name)
-    try:
-        decoded = read_op_words_from_patched_routed(
-            merged_path, family=family, p=p, depth_words=len(target_words)
-        )
-    finally:
-        merged_path.unlink(missing_ok=True)
+
+    def _decode_fasm_words(fasm: Path) -> list[int]:
+        if family == "bram" and bram_fasm_cal is not None:
+            return read_op_words_bram_from_fasm(
+                fasm,
+                template_entries=tpl["entries"],
+                calibration=bram_fasm_cal,
+                parent_doc=parent_doc,
+                depth_words=len(target_words),
+                p=p,
+            )
+        if family == "init_s" and init_s_fasm_cal is not None:
+            return read_op_words_init_s_from_fasm(
+                fasm, init_s_fasm_cal, p=p, depth_words=len(target_words)
+            )
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
+            m, _ = apply_patched_fasm_to_routed_doc(
+                parent_doc, patched_fasm=fasm, lhs_to_cell=lhs_to_cell
+            )
+            tmp.write(json.dumps(m))
+            mp = Path(tmp.name)
+        try:
+            return (
+                read_op_words_from_patched_routed(
+                    mp, family=family, p=p, depth_words=len(target_words)
+                ).get("words")
+                or []
+            )
+        finally:
+            mp.unlink(missing_ok=True)
+
+    if fasm_direct_decode and (
+        (family == "bram" and bram_fasm_cal is not None)
+        or (family == "init_s" and init_s_fasm_cal is not None)
+    ):
+        words_dec = _decode_fasm_words(patched_fasm)
+        decoded = {
+            "words": words_dec,
+            "method": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+        }
+    else:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
+            tmp.write(json.dumps(merged))
+            merged_path = Path(tmp.name)
+        try:
+            decoded = read_op_words_from_patched_routed(
+                merged_path, family=family, p=p, depth_words=len(target_words)
+            )
+        finally:
+            merged_path.unlink(missing_ok=True)
 
     words = decoded.get("words") or []
     trit_mm = trit_mismatch_words(words[: len(target_words)], target_words, p=p, depth=len(target_words))
     steps["independent_decode"] = {
         "pass": trit_mm == 0 and bool(words),
-        "label": "measured_eda" if not use_routed_json_decode else "derived",
+        "label": "measured_eda"
+        if fasm_direct_decode or not use_routed_json_decode
+        else "derived",
         "trit_mismatch_16384": trit_mm,
         "decoder": decoded.get("method"),
         "note": "no target routed.json input to decoder"
         + (
             f"; {family.upper()} routed.json encode pending FASM LHS map"
-            if use_routed_json_decode
-            else ""
+            if use_routed_json_decode and not fasm_direct_decode
+            else (
+                "; supersedes prior routed.json merge decode (687/16384 BRAM tooling bug)"
+                if family == "bram"
+                else ""
+            )
         ),
     }
 
@@ -287,16 +424,35 @@ def run_case(
         corrupt_words[0] ^= 1
     neg_detected = False
     neg_writes = 0
-    if not use_routed_json_decode and lhs_to_cell:
+    if (not use_routed_json_decode or fasm_direct_decode) and (
+        lhs_to_cell or fasm_direct_decode
+    ):
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-        enc_neg = encode_fasm_values_from_words(
-            family=family,
-            words=corrupt_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-            parent_fasm_map=parent_map,
-        )
+        if family == "bram" and bram_fasm_cal is not None:
+            enc_neg = encode_bram_fasm_from_calibration(
+                words=corrupt_words,
+                p=p,
+                template_entries=tpl["entries"],
+                calibration=bram_fasm_cal,
+                parent_fasm_map=parent_map,
+            )
+        elif family == "init_s" and init_s_fasm_cal is not None:
+            enc_neg = encode_init_s_fasm_from_calibration(
+                words=corrupt_words,
+                p=p,
+                n_trits=N_TRITS,
+                calibration=init_s_fasm_cal,
+                parent_fasm_map=parent_map,
+            )
+        else:
+            enc_neg = encode_fasm_values_from_words(
+                family=family,
+                words=corrupt_words,
+                p=p,
+                n_trits=N_TRITS,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+            )
         neg_lines, neg_writes = apply_encoded_literals_to_parent_fasm(
             (parent_run / "routed.fasm").read_text().splitlines(), enc_neg
         )
@@ -308,15 +464,24 @@ def run_case(
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
             tmp.write(json.dumps(merged_neg))
             mp = Path(tmp.name)
-        try:
-            wneg = read_op_words_from_patched_routed(
-                mp, family=family, p=p, depth_words=len(target_words)
-            )["words"] or []
-            neg_detected = trit_mismatch_words(
-                wneg[: len(target_words)], target_words, p=p, depth=len(target_words)
-            ) > 0
-        finally:
-            mp.unlink(missing_ok=True)
+        if fasm_direct_decode:
+            wneg = _decode_fasm_words(neg_fasm)
+            neg_detected = (
+                trit_mismatch_words(
+                    wneg[: len(target_words)], target_words, p=p, depth=len(target_words)
+                )
+                > 0
+            )
+        else:
+            try:
+                wneg = read_op_words_from_patched_routed(
+                    mp, family=family, p=p, depth_words=len(target_words)
+                )["words"] or []
+                neg_detected = trit_mismatch_words(
+                    wneg[: len(target_words)], target_words, p=p, depth=len(target_words)
+                ) > 0
+            finally:
+                mp.unlink(missing_ok=True)
     steps["negative_control"] = {
         "pass": neg_writes > 0 and neg_detected,
         "label": "measured_eda",
@@ -328,16 +493,33 @@ def run_case(
     swap_detected = False
     swap_writes = 0
     ent_list = [e for e in tpl["entries"] if e.get("lhs")]
-    if not use_routed_json_decode and len(ent_list) >= 2:
+    if (not use_routed_json_decode or fasm_direct_decode) and len(ent_list) >= 2:
         parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-        enc_ok = encode_fasm_values_from_words(
-            family=family,
-            words=target_words,
-            p=p,
-            n_trits=N_TRITS,
-            template_entries=tpl["entries"],
-            parent_fasm_map=parent_map,
-        )
+        if family == "bram" and bram_fasm_cal is not None:
+            enc_ok = encode_bram_fasm_from_calibration(
+                words=target_words,
+                p=p,
+                template_entries=tpl["entries"],
+                calibration=bram_fasm_cal,
+                parent_fasm_map=parent_map,
+            )
+        elif family == "init_s" and init_s_fasm_cal is not None:
+            enc_ok = encode_init_s_fasm_from_calibration(
+                words=target_words,
+                p=p,
+                n_trits=N_TRITS,
+                calibration=init_s_fasm_cal,
+                parent_fasm_map=parent_map,
+            )
+        else:
+            enc_ok = encode_fasm_values_from_words(
+                family=family,
+                words=target_words,
+                p=p,
+                n_trits=N_TRITS,
+                template_entries=tpl["entries"],
+                parent_fasm_map=parent_map,
+            )
         a_lhs, b_lhs = ent_list[0]["lhs"], ent_list[1]["lhs"]
         if a_lhs in enc_ok and b_lhs in enc_ok and enc_ok[a_lhs] != enc_ok[b_lhs]:
             enc_swap = dict(enc_ok)
@@ -353,15 +535,24 @@ def run_case(
             with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tmp:
                 tmp.write(json.dumps(merged_swap))
                 mp = Path(tmp.name)
-            try:
-                wswap = read_op_words_from_patched_routed(
-                    mp, family=family, p=p, depth_words=len(target_words)
-                )["words"] or []
-                swap_detected = trit_mismatch_words(
-                    wswap[: len(target_words)], target_words, p=p, depth=len(target_words)
-                ) > 0
-            finally:
-                mp.unlink(missing_ok=True)
+            if fasm_direct_decode:
+                wswap = _decode_fasm_words(swap_fasm)
+                swap_detected = (
+                    trit_mismatch_words(
+                        wswap[: len(target_words)], target_words, p=p, depth=len(target_words)
+                    )
+                    > 0
+                )
+            else:
+                try:
+                    wswap = read_op_words_from_patched_routed(
+                        mp, family=family, p=p, depth_words=len(target_words)
+                    )["words"] or []
+                    swap_detected = trit_mismatch_words(
+                        wswap[: len(target_words)], target_words, p=p, depth=len(target_words)
+                    ) > 0
+                finally:
+                    mp.unlink(missing_ok=True)
     steps["negative_control_swapped_site"] = {
         "pass": swap_writes > 0 and swap_detected,
         "label": "measured_eda",

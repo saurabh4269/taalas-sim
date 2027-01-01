@@ -20,6 +20,28 @@ from fpga.matched_v2.reuse.bound_wp02_routes import bound_t16_attempt_dir
 ROOT = Path(__file__).resolve().parents[3]
 
 
+class PackedWordLayoutTests(unittest.TestCase):
+    def test_coeffs_from_packed_words_matches_pack_words(self) -> None:
+        from fpga.p_storage.layout import (
+            coeffs_from_packed_words,
+            pack_words,
+            trit_at_packed_word,
+            trit_at_word,
+        )
+
+        p = 8
+        trits = [(i * 3 + j) % 3 for i in range(200) for j in range(3)][:16384]
+        words = pack_words(trits, p)
+        coeffs = coeffs_from_packed_words(words, p, len(trits))
+        for addr in range(len(words)):
+            for lane in range(p):
+                idx = addr * p + lane
+                if idx >= len(trits):
+                    break
+                self.assertEqual(trit_at_word(coeffs, p, addr, lane), trits[idx])
+                self.assertEqual(trit_at_packed_word(words, p, addr, lane), trits[idx])
+
+
 class VerifiedUpdateBramTests(unittest.TestCase):
     def test_ival_pack_inv_roundtrip(self) -> None:
         for sample in (0, 1, 0xABCD, (1 << 16) - 1, (1 << 18) - 1):

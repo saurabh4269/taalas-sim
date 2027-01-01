@@ -35,7 +35,7 @@ from fpga.matched_v2.reuse.fasm_coefficient import patch_parent_fasm_from_donor_
 from fpga.matched_v2.generator.images import REARRANGED_SYNTHETIC_IMAGE_ID  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import FEASIBILITY_SEED, attempt_dir_for, run_wp03_single  # noqa: E402
 from fpga.matched_v2.sim.analyze_synth_netlist import _count_json_doc  # noqa: E402
-from fpga.p_storage.layout import trit_at_word  # noqa: E402
+from fpga.p_storage.layout import trit_at_packed_word  # noqa: E402
 
 RESULTS = ROOT / "results" / "matched_v2" / "reuse"
 N_TRITS = 16384
@@ -46,7 +46,9 @@ def _trit_mismatches(words_a: list[int], words_b: list[int], *, p: int) -> int:
     mm = 0
     for addr in range(depth):
         for lane in range(p):
-            if trit_at_word(words_a, p, addr, lane) != trit_at_word(words_b, p, addr, lane):
+            if trit_at_packed_word(words_a, p, addr, lane) != trit_at_packed_word(
+                words_b, p, addr, lane
+            ):
                 mm += 1
     return mm
 
