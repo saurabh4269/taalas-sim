@@ -78,3 +78,17 @@ Machine-readable: `results/matched_v2/core/init_p/fix_candidate_shadow/delta_vs_
 For all **18 core** cells and the **WP09** intervention cell, **Δfmax = 0 MHz** and **Δlut_cells = 0** (Yosys `lut_cells` and `packed_lutx` unchanged). The WP08 P16 block has no `a270789` baseline in this family; reported as absolute fmax/LUT only.
 
 Interpretation: the stall-replay RTL change does not alter the synthesized INIT-P OOC netlist on these cells; timing and resource deltas are null within receipt precision.
+
+---
+
+# INIT-P bound T16 prospective core (WP02 @ `0a5d430`)
+
+**Label:** WP03 bound `resolved_sources` (runner [PR #179](https://github.com/saurabh4269/taalas-sim/pull/179) @ `2598777…`, validator [PR #144](https://github.com/saurabh4269/taalas-sim/pull/144) @ `5d7a012` `validate_bound_core_receipt`).  
+**Branch:** `cursor/fccm-single-slot-shadow-init-p-3fc7` ([PR #173](https://github.com/saurabh4269/taalas-sim/pull/173)).
+
+- **Cells:** T16 × P8, P64 × seeds 7, 13, 29 → **6** canonical flat receipts under `results/matched_v2/core/init_p/P<P>/s<seed>/T16/p_storage_P<P>_init_p_s<seed>.json`.
+- **Driver:** `results/matched_v2/core/init_p/run_bound_t16_init_p.sh` → `fpga/matched_v2/runner/run_bound_cell.sh` (`ATTEMPT_ID=bound_init_p_P<P>_s<seed>`).
+- **Provisional unbound** receipts moved to `.../T16/provisional_unbound/` (not at flat level).
+- **Summary:** `results/matched_v2/core/init_p/bound_rerun/bound_publish_summary.json`; failed first-pass attempts documented in `bound_rerun/archived_failures_summary.json` (worktrees gitignored).
+
+**Outcome (2027-01-01 cloud):** **6/6** `validate_bound_core_receipt` → `[]`; **Δslice_lutx = 0** vs provisional on every cell; routed fmax unchanged vs provisional on this VM (same nextpnr-timed path, not a separate LOGIC-style fmax regression).
