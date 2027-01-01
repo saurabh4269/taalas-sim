@@ -1,0 +1,159 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-v2",
+  "phase": "protocol",
+  "status": "frozen",
+  "cohort": "prospective_multi_image_v2",
+  "created_at_utc": "2027-01-01T11:28:09Z",
+  "git_head_at_freeze": "dfa43380992a091dad0c9e6b92da3a5f823d088d",
+  "motivation": "Codex PC review: one T16/B2Q image pair is insufficient to test geometry reuse across content; preregister multi-image holdout before any v2 routing.",
+  "geometry": {
+    "n_trits": 16384,
+    "inputs": 128,
+    "outputs": 128,
+    "layout": "S0_OP_rowmajor"
+  },
+  "reference_calibration": {
+    "image_id": "T16",
+    "attempt": "t16_clean_v1",
+    "receipt_glob": "results/p_storage_P{P}_{style}_s{seed}_t16_clean_v1.json",
+    "role": "Packed triplet source for non-logic copy rule at prediction seal time."
+  },
+  "holdout_images": [
+    {
+      "image_id": "MI2_B0K",
+      "projection": "b0_k",
+      "kind": "trained_unused_projection",
+      "n_trits": 16384,
+      "inputs": 128,
+      "outputs": 128,
+      "logical_trits_sha256": "d3ffcfe2d9a958fb34b1fc2cbc954fa6902bd3672f4c9e404edadae7a84bd108",
+      "zero_fraction": 0.34259,
+      "pattern_note": "Primary checkpoint layer-0 K projection; not T16/PR16/B2Q q_proj holdouts.",
+      "falsification_boundary": false,
+      "checkpoint_dir": "model/checkpoint"
+    },
+    {
+      "image_id": "MI2_B3Q",
+      "projection": "b3_q",
+      "kind": "trained_unused_projection",
+      "n_trits": 16384,
+      "inputs": 128,
+      "outputs": 128,
+      "logical_trits_sha256": "647192b689524c68475417239ffc825190a82857470f3c5a2242ce1059c3608e",
+      "zero_fraction": 0.342712,
+      "pattern_note": "Primary checkpoint layer-3 Q projection (unused in prior geometry-reuse holdouts).",
+      "falsification_boundary": false,
+      "checkpoint_dir": "model/checkpoint"
+    },
+    {
+      "image_id": "MI2_SPQ",
+      "projection": "b0_q",
+      "kind": "sparse_checkpoint",
+      "n_trits": 16384,
+      "inputs": 128,
+      "outputs": 128,
+      "logical_trits_sha256": "0caa010ad7d7d0eea61555bfe17923bba4672b0b340951d569d48bcc588aa40f",
+      "zero_fraction": 0.847351,
+      "pattern_note": "Pinned sparse checkpoint (`model/checkpoint_sparse`); substitutes absent second HF checkpoint.",
+      "falsification_boundary": false,
+      "checkpoint_dir": "model/checkpoint_sparse"
+    },
+    {
+      "image_id": "MI2_SYN_BLK",
+      "projection": "synthetic_block8",
+      "kind": "synthetic_structured",
+      "n_trits": 16384,
+      "inputs": 128,
+      "outputs": 128,
+      "logical_trits_sha256": "22d894686bed55d52d4357263f5ce5e7d8022f19afe2141ca9d508c80e853d20",
+      "zero_fraction": 0.390625,
+      "pattern_note": "Deterministic 8\u00d78 tile repeat at 128\u00d7128 (structured regularity probe).",
+      "falsification_boundary": false,
+      "checkpoint_dir": null
+    },
+    {
+      "image_id": "MI2_DEG_Z",
+      "projection": "degenerate_zero",
+      "kind": "degenerate",
+      "n_trits": 16384,
+      "inputs": 128,
+      "outputs": 128,
+      "logical_trits_sha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
+      "zero_fraction": 1.0,
+      "pattern_note": "All-zero coefficients; preregistered constant-folding falsification boundary.",
+      "falsification_boundary": true,
+      "checkpoint_dir": null
+    }
+  ],
+  "second_checkpoint": {
+    "required": true,
+    "resolution": "absent_in_repo",
+    "substitute": "MI2_SPQ uses model/checkpoint_sparse (documented in holdout slot MI2_SPQ)."
+  },
+  "implementation_grid": {
+    "widths_p": [
+      8,
+      64
+    ],
+    "storage_styles": [
+      "bram",
+      "dist",
+      "init_p",
+      "init_s",
+      "logic_inferred"
+    ],
+    "implementation_seeds": [
+      7
+    ],
+    "planned_cells": 50
+  },
+  "hypotheses": {
+    "H1_non_logic_packed_reuse": {
+      "criterion": "exact_triplet_match",
+      "description": "For bram, dist (lutram), init_p, init_s each holdout image must match the frozen prediction (T16 seed-7 packed triplet copy rule)."
+    },
+    "H2_logic_content_sensitive": {
+      "criterion": "reject_exact_match",
+      "description": "logic_inferred packed triplet must differ from frozen T16 baseline prediction for the same (P, seed)."
+    },
+    "H_boundary_degenerate": {
+      "criterion": "registered_only",
+      "description": "MI2_DEG_Z may falsify H1 via constant folding; preregistered boundary class \u2014 not a protocol violation.",
+      "images": [
+        "MI2_DEG_Z"
+      ]
+    }
+  },
+  "exclusions": {
+    "prior_single_image_holdouts": [
+      "T16 b0_q",
+      "PR16 b1_q",
+      "B2Q b2_q (geometry_reuse_corrected_v1)"
+    ],
+    "amendments_after_freeze": "disclosure_only"
+  },
+  "completeness_rule": {
+    "required_gated_cells": 50,
+    "scoring_status_when_incomplete": "awaiting_all_gated_targets",
+    "blinding": "No score report until all target cells gated."
+  },
+  "loaded_memory_archiving_rule": {
+    "required": true,
+    "description": "Each published target receipt must have a loaded_memory_audit sidecar whose loaded_memory_parts is non-empty and whose archived_memory_files lists every literal synthesis memory artifact (path under memory_archives/ + sha256).",
+    "archive_root": "results/matched_v2/prospective_v2/memory_archives",
+    "forbidden": "Empty loaded_memory_parts on gated cells (geometry-reuse v1 gap 15/30)."
+  },
+  "toolchain": {
+    "device": "xc7a200tsbg484",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "attestation": "ADR-130 nextpnr.log sha + device line at publish (when EDA starts)."
+  },
+  "analysis_script": "eval/matched_v2/prospective_v2/score.py",
+  "release_sequence": {
+    "stage_1": "protocol + predictions + analysis script sha (this commit).",
+    "stage_2": "target EDA only after seals pushed.",
+    "stage_3": "score with frozen analysis script only."
+  },
+  "protocol_sha256": "d07f246b65f9e650595444beb65fd6bf5638b97d410737d1d494314fbe70050c",
+  "analysis_script_sha256": "5824116d33cb7b0881a1418edced3d0af050d2523feba83d38b22a4b8622468b"
+}

@@ -68,7 +68,10 @@ class CellSpec:
 
     @property
     def emit_image(self) -> str:
-        return EMIT_IMAGE[self.image_id.upper()]
+        key = self.image_id.upper()
+        if key.startswith("MI2_"):
+            return key.lower()
+        return EMIT_IMAGE[key]
 
     def to_dict(self) -> dict[str, Any]:
         return {

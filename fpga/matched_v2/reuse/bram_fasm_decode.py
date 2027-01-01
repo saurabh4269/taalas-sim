@@ -280,6 +280,8 @@ def calibrate_bram_yosys_perms(
     parent_run = Path(parent_run).resolve()
     gen_hex = sorted((parent_run / "gen").glob("weight_words_P*.hex"))
     if not gen_hex:
+        gen_hex = sorted(parent_run.glob("worktree/.matched_v2_gen/*/weight_words_P*.hex"))
+    if not gen_hex:
         raise ValueError("parent gen weight_words*.hex missing")
     words = load_words_hex(gen_hex[0])
     m = re.search(r"_P(\d+)", gen_hex[0].name)

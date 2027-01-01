@@ -1,0 +1,17 @@
+{
+  "schema": "taalas-experiment-v2",
+  "cohort": "prospective_multi_image_v2",
+  "image_id": "MI2_B0K",
+  "read_parallelism_p": 8,
+  "storage_style": "bram",
+  "seed": {
+    "implementation": 7
+  },
+  "resources": {
+    "routed_physical_bels": {
+      "slice_lutx": 1114,
+      "slice_ffx": 1156,
+      "ramb36e1": 1.0
+    }
+  }
+}

@@ -41,7 +41,6 @@ def build_manifest(
 
     return {
         "schema": "matched_v2_synthesis_manifest_v1",
-        "synthesis_profile": synth_profile,
         "family": family,
         "p": p,
         "layout": "S0_OP",
@@ -53,5 +52,7 @@ def build_manifest(
         "include_dirs": [str(out_dir)],
         "verilator_defines": verilator_defs,
         "synthesis_defines": synth_defs,
+        "synthesis_profile": synth_profile,
         "ooc_top_module": f"matched_v2_{family}_P{p}",
+        "ooc_dynready_top_module": f"matched_v2_{family}_P{p}_dynready",
     }

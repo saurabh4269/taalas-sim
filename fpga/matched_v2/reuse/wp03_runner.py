@@ -189,7 +189,9 @@ def run_wp03_single(
     env["COORDINATOR_ROOT"] = str(EXT2_ROOT.resolve())
     if os.environ.get("MATCHED_SYNTH_PROFILE"):
         env["MATCHED_SYNTH_PROFILE"] = os.environ["MATCHED_SYNTH_PROFILE"]
-    proc = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True)
+    # cwd must be coordinator: Python prepends cwd to sys.path for -m, which would
+    # shadow eval/ and other coordinator-only packages if cwd were the runner wt.
+    proc = subprocess.run(cmd, cwd=EXT2_ROOT, env=env, capture_output=True, text=True)
     adir = attempt_dir_for(out_abs, image_id, family, attempt_id, p=p, seed=seed)
     summary_path = adir / "status_summary.json"
     summary: dict[str, Any] = {}

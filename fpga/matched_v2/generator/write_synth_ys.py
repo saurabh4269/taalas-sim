@@ -25,6 +25,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--repo-root",
+        type=Path,
+        default=None,
+        help="scientific worktree root (runner shell compatibility; paths come from manifest)",
+    )
     args = ap.parse_args()
     man = json.loads(args.manifest.read_text())
     family = man["family"]
@@ -37,7 +43,7 @@ def main() -> int:
         "logic": "logic_inferred",
     }
     legacy_style = style_map[family]
-    defs = matched_synth_defines(family)
+    defs = matched_synth_defines(family, synth_profile=synth_profile)
     read_cmd = _read_frontend(legacy_style, "read_verilog -sv")
     lib = _xilinx_lib_read_verilog()
     inc = [f"-I{p}" for p in man.get("include_dirs", [])]
