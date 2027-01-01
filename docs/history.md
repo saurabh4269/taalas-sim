@@ -960,3 +960,7 @@ Ported `emit_ooc.py` fix from **`6d3a52b`** / **`2695791ee42873f8f78767280a7fa6a
 ## 2027-01-01 — WP02 Codex adversarial RTL audit (PR **#176**, frozen `0a5d430`)
 
 Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner **freezes** acceptance RTL; document scoped limitations **L-179**–**L-182** (**ADR-129**) in `wp02.md` and `wp02_acceptance_record.json`. PR **#175** closes L-171/L-172 test bugs (**40/40** sim). Prototype **(1)+(3)** on `cursor/wp02-fatal-tag-illegal-read-222f` only (no merge).
+
+## 2027-01-01 — PR **#171** merge `origin/main` (WP02 **#147**, WP04 **#145**)
+
+Merged **`main`** into `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90` (**`d80d17e`**). **Kept from `main`:** WP02 generator RTL base pinned with acceptance **`0a5d430`**, `eval/matched_v2/intervention/`, `results/matched_v2/intervention_definition/intervention_manifest.json`, `wp02_acceptance_record.json`. **Kept from branch:** INIT-S **bound** campaign receipts (bytes unchanged; e.g. T16 P8 rearranged intervention SHA **7f17ff42…**), `loaded_memory.py` + **ADR-130** post-synth gates. **Simulated:** `make test` subset + `test_loaded_memory_wp09` / WP04 manifest_io on cloud VM.
