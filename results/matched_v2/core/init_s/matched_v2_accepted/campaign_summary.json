@@ -224,7 +224,7 @@
       "bound": true,
       "classification": null,
       "attempt_count": 1,
-      "routed_fmax_mhz": null,
+      "routed_fmax_mhz": 176.4,
       "dest": "/agent/repos/taalas-sim/results/matched_v2/intervention_runs/init_s/matched_v2_accepted/rearranged_synthetic",
       "failure_archive": null
     },
@@ -238,7 +238,7 @@
       "failure_archive": null
     }
   },
-  "updated_at": "2027-01-01T04:32:12.714803+00:00",
+  "updated_at": "2027-01-01T04:39:24.576034+00:00",
   "qualified_count": 26,
   "cell_count": 26,
   "bound_qualified_count": 26
