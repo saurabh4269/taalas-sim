@@ -916,3 +916,7 @@ Verified CFP: long **≤8 pages excluding references** (fccm.org/call-for-papers
 ## 2027-01-01 — B2Q prospective results in Track C draft (PR **#178**, score #144)
 
 `\S\ref{sec:b2q-geometry-reuse}` + `table_b2q_geometry_reuse.tex`: H1 **23/23**, H2 **6/6**, eight effective family×width comparisons, post-observation analysis disclosure; dropped populations + blind-compare tables (**ADR-126**).
+
+## 2027-01-01 — B2Q 100T exploratory replication (PR **#178**, cite #184)
+
+Table footnote + one sentence: **xc7a100t-csg324-1** H1 **24/24** / H2 **6/6**; exploratory, amendment **073000Z**.

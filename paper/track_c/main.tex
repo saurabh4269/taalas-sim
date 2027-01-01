@@ -515,11 +515,15 @@ plus one exploratory pre-amendment \texttt{bram} $P{=}8$ seed~7 cell that also m
 predictions---\textbf{6/6} differ, with uniform $\Delta\mathrm{SLICE\_LUTX}{=}+86$ at $P{=}8$ and
 $+173$ at $P{=}64$ on every seed (\emph{measured\_eda}).
 We do not extrapolate these counts to other images, widths, or families.
+Exploratory second-device replication on \texttt{xc7a100t-csg324-1} (\textbf{PR \#184} @ \texttt{841d88c},
+freshly routed 100T T16 references \textbf{30/30}, same criteria) yields H1 \textbf{24/24} exact and H2
+\textbf{6/6} differ (Table~\ref{tab:b2q-geometry-reuse}\textsuperscript{a}).
 
 \begin{table}[t]
 \centering
-\caption{B2Q vs.\ frozen T16 predictions at $P=8$ and $P=64$ (seeds 7/13/29; reported measured\_eda packed-triplet checks).
-Eight effective non-logic family$\times$width comparisons; H2 logic rows descriptive only.}
+\caption{B2Q vs.\ frozen T16 predictions at $P=8$ and $P=64$ (seeds 7/13/29; reported measured\_eda).
+200T primary cohort; 100T exploratory column in table footnote\textsuperscript{a}. Eight effective
+non-logic family$\times$width comparisons per device; H2 logic rows descriptive only.}
 \label{tab:b2q-geometry-reuse}
 {\footnotesize\input{generated/table_b2q_geometry_reuse.tex}}
 \end{table}
