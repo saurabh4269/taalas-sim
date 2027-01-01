@@ -29,7 +29,11 @@ from fpga.matched_v2.runner.evidence import (
     write_status_summary,
 )
 from fpga.matched_v2.runner.ledger import Ledger, LedgerState
-from fpga.matched_v2.runner.wp02_pin import WP02_ACCEPTANCE_SHA
+from fpga.matched_v2.runner.wp02_pin import (
+    PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256,
+    WP02_ACCEPTANCE_SHA,
+    WP02_PROTOTYPE_RTL_SHA,
+)
 from fpga.matched_v2.runner.worktree import ensure_worktree
 
 RUN_LEGACY = Path(__file__).resolve().parent / "run_legacy_cell.sh"
@@ -45,13 +49,21 @@ def run_cell(
     attempt_id: str | None = None,
     ledger_path: Path | None = None,
     skip_eda: bool = False,
+    prototype_rtl: bool = False,
 ) -> dict:
     attempt_id = attempt_id or f"{cell.attempt_label}::{uuid.uuid4().hex[:12]}"
-    if cell.closure == CLOSURE_MATCHED_V2 and source_sha != WP02_ACCEPTANCE_SHA:
-        raise ValueError(
-            f"matched_v2 runs require --source-sha {WP02_ACCEPTANCE_SHA} "
-            f"(WP02 acceptance tree); got {source_sha!r}"
-        )
+    if cell.closure == CLOSURE_MATCHED_V2:
+        if prototype_rtl:
+            if source_sha != WP02_PROTOTYPE_RTL_SHA:
+                raise ValueError(
+                    f"prototype matched_v2 requires --source-sha {WP02_PROTOTYPE_RTL_SHA}; "
+                    f"got {source_sha!r}"
+                )
+        elif source_sha != WP02_ACCEPTANCE_SHA:
+            raise ValueError(
+                f"matched_v2 runs require --source-sha {WP02_ACCEPTANCE_SHA} "
+                f"(WP02 acceptance tree); got {source_sha!r}"
+            )
     attempt_dir = (output_root / cell.cell_id.replace("::", "__") / attempt_id).resolve()
     attempt_dir.mkdir(parents=True, exist_ok=True)
 
@@ -108,6 +120,10 @@ def run_cell(
         )
         if cell.candidate_label:
             base_env["CANDIDATE_LABEL"] = cell.candidate_label
+        if prototype_rtl:
+            base_env["PROTOTYPE_RTL"] = "1"
+            base_env["WP02_PIN_SHA"] = WP02_PROTOTYPE_RTL_SHA
+            base_env["WP02_UNIT_SHA"] = PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256
     else:
         base_env.update(
             {

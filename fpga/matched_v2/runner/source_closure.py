@@ -20,6 +20,8 @@ if str(ROOT) not in sys.path:
 
 from fpga.matched_v2.runner.wp02_pin import (  # noqa: E402
     WP02_ACCEPTANCE_SHA,
+    WP02_PROTOTYPE_RTL_SHA,
+    assert_prototype_rtl_generator_tree_or_exit,
     assert_wp02_rtl_generator_tree_or_exit,
 )
 from fpga.p_storage.synthesis_manifest import file_record, git_worktree_status, sha256_file  # noqa: E402
@@ -223,9 +225,15 @@ def build_resolved_sources(
     p: int,
     gates: dict[str, Any],
     chipdb: str | None,
+    prototype_rtl: bool = False,
 ) -> dict[str, Any]:
     checkout_root = checkout_root.resolve()
-    assert_wp02_rtl_generator_tree_or_exit(checkout_root)
+    if prototype_rtl:
+        assert_prototype_rtl_generator_tree_or_exit(checkout_root)
+        pin_sha = WP02_PROTOTYPE_RTL_SHA
+    else:
+        assert_wp02_rtl_generator_tree_or_exit(checkout_root)
+        pin_sha = WP02_ACCEPTANCE_SHA
     git = assert_clean_tree(checkout_root)
     files = collect_synthesis_files(
         checkout_root=checkout_root,
@@ -265,7 +273,7 @@ def build_resolved_sources(
         entries.sort(key=lambda e: str(e.get("path") or ""))
     return {
         "run_checkout_root": str(checkout_root),
-        "wp02_acceptance_sha": WP02_ACCEPTANCE_SHA,
+        "wp02_acceptance_sha": pin_sha,
         "clean_tree": True,
         "git_dirty": False,
         "git_head": git.get("git_head"),
@@ -315,6 +323,7 @@ def main() -> int:
     ap.add_argument("--chipdb", default=None)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--rewrite-manifest", type=Path, default=None)
+    ap.add_argument("--prototype-rtl", action="store_true")
     args = ap.parse_args()
 
     manifest = json.loads(args.manifest.read_text())
@@ -334,6 +343,7 @@ def main() -> int:
         p=args.p,
         gates=gates,
         chipdb=args.chipdb,
+        prototype_rtl=args.prototype_rtl,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(block, indent=2) + "\n")

@@ -128,13 +128,23 @@ if [ -n "$CANDIDATE_LABEL" ]; then
   printf '%s\n' "$CANDIDATE_LABEL" > "$OUT/candidate_label.txt"
 fi
 
-coord -c "
+if [ "${PROTOTYPE_RTL:-0}" = "1" ]; then
+  coord -c "
+from pathlib import Path
+from fpga.matched_v2.runner.source_closure import assert_clean_tree
+from fpga.matched_v2.runner.wp02_pin import assert_prototype_rtl_generator_tree_or_exit
+assert_prototype_rtl_generator_tree_or_exit(Path('$ROOT'))
+assert_clean_tree(Path('$ROOT'))
+"
+else
+  coord -c "
 from pathlib import Path
 from fpga.matched_v2.runner.source_closure import assert_clean_tree
 from fpga.matched_v2.runner.wp02_pin import assert_wp02_rtl_generator_tree_or_exit
 assert_wp02_rtl_generator_tree_or_exit(Path('$ROOT'))
 assert_clean_tree(Path('$ROOT'))
 "
+fi
 
 SYNTH_YS="$GEN_DIR/synth.ys"
 OOC_XDC="$GEN_DIR/ooc.xdc"
@@ -266,6 +276,10 @@ coord fpga/p_storage/write_receipt.py \
   "${WO_ARGS[@]+"${WO_ARGS[@]}"}"
 
 GATES_JSON="$OUT/post_synth_gates.json"
+SC_ARGS=()
+if [ "${PROTOTYPE_RTL:-0}" = "1" ]; then
+  SC_ARGS+=(--prototype-rtl)
+fi
 coord -m fpga.matched_v2.runner.source_closure \
   --checkout-root "$ROOT" \
   --gen-dir "$GEN_DIR" \
@@ -276,7 +290,8 @@ coord -m fpga.matched_v2.runner.source_closure \
   --p "$P" \
   --gates-json "$GATES_JSON" \
   --chipdb "$CHIPDB" \
-  --out "$OUT/resolved_sources.json"
+  --out "$OUT/resolved_sources.json" \
+  "${SC_ARGS[@]}"
 
 coord -c "
 from pathlib import Path
@@ -286,10 +301,20 @@ attach_to_receipt(Path('$receipt_dest'), __import__('json').loads(Path('$OUT/res
 
 coord -c "
 from pathlib import Path
-from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
-import json, sys
+import json, os, sys
+from eval.matched_v2.prospective.source_closure import (
+    PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256,
+    WP02_PROTOTYPE_RTL_SHA,
+    validate_bound_core_receipt,
+)
 doc = json.loads(Path('$receipt_dest').read_text())
-issues = validate_bound_core_receipt(doc)
+pin = os.environ.get('WP02_PIN_SHA') or None
+unit = os.environ.get('WP02_UNIT_SHA') or None
+kwargs = {}
+if pin == WP02_PROTOTYPE_RTL_SHA:
+    kwargs['acceptance_sha'] = pin
+    kwargs['matched_weight_unit_sha256'] = unit or PROTOTYPE_MATCHED_WEIGHT_UNIT_SHA256
+issues = validate_bound_core_receipt(doc, **kwargs)
 if issues:
     for i in issues:
         print(i, file=sys.stderr)

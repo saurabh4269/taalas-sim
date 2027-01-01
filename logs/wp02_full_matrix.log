@@ -1,0 +1,359 @@
+FFFEFEFEFEFFFEF
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=16, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 94, in _run_one
+    exe = build_cosim(cell_dir=cell, family=family, p=p)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_build.py", line 77, in build
+    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=16', '-GFAMILY=2', '-GDEPTH_WORDS=1024', '-GADDR_W=10', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17 -DMATCHED_COSIM_P=16', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_cosim/P16_init_p_aw10_d1024', '--top-module', 'matched_cosim_top', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_cosim_top.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/t16_P16_init_p/weight_init_p_P16.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_cli.cpp']' returned non-zero exit status 2.
+
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=16, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 94, in _run_one
+    exe = build_cosim(cell_dir=cell, family=family, p=p)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_build.py", line 77, in build
+    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=16', '-GFAMILY=4', '-GDEPTH_WORDS=1024', '-GADDR_W=10', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17 -DMATCHED_COSIM_P=16', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_cosim/P16_logic_aw10_d1024', '--top-module', 'matched_cosim_top', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_cosim_top.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/t16_P16_logic/weight_logic_inferred_P16.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_cli.cpp']' returned non-zero exit status 2.
+
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=64, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 94, in _run_one
+    exe = build_cosim(cell_dir=cell, family=family, p=p)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_build.py", line 77, in build
+    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=64', '-GFAMILY=2', '-GDEPTH_WORDS=256', '-GADDR_W=8', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17 -DMATCHED_COSIM_P=64', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_cosim/P64_init_p_aw8_d256', '--top-module', 'matched_cosim_top', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_cosim_top.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/t16_P64_init_p/weight_init_p_P64.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_cli.cpp']' returned non-zero exit status 2.
+
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=16, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 94, in _run_one
+    exe = build_cosim(cell_dir=cell, family=family, p=p)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_build.py", line 77, in build
+    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=16', '-GFAMILY=2', '-GDEPTH_WORDS=1024', '-GADDR_W=10', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17 -DMATCHED_COSIM_P=16', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_cosim/P16_init_p_aw10_d1024', '--top-module', 'matched_cosim_top', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_cosim_top.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P16_init_p/weight_init_p_P16.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_cli.cpp']' returned non-zero exit status 2.
+
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=64, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 94, in _run_one
+    exe = build_cosim(cell_dir=cell, family=family, p=p)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_build.py", line 77, in build
+    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=64', '-GFAMILY=2', '-GDEPTH_WORDS=256', '-GADDR_W=8', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17 -DMATCHED_COSIM_P=64', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_cosim/P64_init_p_aw8_d256', '--top-module', 'matched_cosim_top', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_cosim_top.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P64_init_p/weight_init_p_P64.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_cli.cpp']' returned non-zero exit status 2.
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=8, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=41 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=8, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=7 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=8, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=7 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=16, family='init_s')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=32, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=64, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=16, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=7 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=32, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=32, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=64, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=7 errors=-1 lost=False
+
+----------------------------------------------------------------------
+Ran 1 test in 1112.048s
+
+FAILED (failures=10, errors=5)
+
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=8, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 164, in _run_one
+    st = run_continuous_stress(image=image, p=p, family=family, seed=seed)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/eval/matched_v2/qualification/continuous_req_stress.py", line 76, in run_one
+    shutil.rmtree(mdir)
+  File "/usr/lib/python3.12/shutil.py", line 793, in rmtree
+    _rmtree_safe_fd(fd, path, onexc, dir_fd, None)
+  File "/usr/lib/python3.12/shutil.py", line 719, in _rmtree_safe_fd
+    onexc(os.unlink, fullname, err, direntry=entry, dir_fd=topfd)
+  File "/usr/lib/python3.12/shutil.py", line 717, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+FileNotFoundError: [Errno 2] No such file or directory: 'Vcontinuous_req_stress_tb___024root__DepSet_h250572d7__1.o'
+
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=32, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 94, in _run_one
+    exe = build_cosim(cell_dir=cell, family=family, p=p)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_build.py", line 77, in build
+    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=32', '-GFAMILY=2', '-GDEPTH_WORDS=512', '-GADDR_W=9', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17 -DMATCHED_COSIM_P=32', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_cosim/P32_init_p_aw9_d512', '--top-module', 'matched_cosim_top', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_cosim_top.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/t16_P32_init_p/weight_init_p_P32.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_cli.cpp']' returned non-zero exit status 2.
+
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=8, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 94, in _run_one
+    exe = build_cosim(cell_dir=cell, family=family, p=p)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_build.py", line 77, in build
+    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=8', '-GFAMILY=2', '-GDEPTH_WORDS=2048', '-GADDR_W=11', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17 -DMATCHED_COSIM_P=8', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_cosim/P8_init_p_aw11_d2048', '--top-module', 'matched_cosim_top', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_cosim_top.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P8_init_p/weight_init_p_P8.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_cli.cpp']' returned non-zero exit status 2.
+
+======================================================================
+ERROR: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=32, family='init_p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 94, in _run_one
+    exe = build_cosim(cell_dir=cell, family=family, p=p)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_build.py", line 77, in build
+    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['verilator', '--cc', '--exe', '--build', '--timing', '-Wno-fatal', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-DMATCHED_V2_SIM', '-DMATCHED_V2_USE_LOGIC_ROM', '-GP=32', '-GFAMILY=2', '-GDEPTH_WORDS=512', '-GADDR_W=9', '-GN_TRITS=16384', '-CFLAGS', '-std=c++17 -DMATCHED_COSIM_P=32', '-Mdir', '/agent/repos/taalas-sim/runs/matched_v2_cosim/P32_init_p_aw9_d512', '--top-module', 'matched_cosim_top', '/agent/repos/taalas-sim/fpga/matched_v2/sim/matched_cosim_top.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv', '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_storage.sv', '/agent/repos/taalas-sim/fpga/rtl/lut6_trit_cell.sv', '/agent/repos/taalas-sim/fpga/rtl/ternary_mac_p.sv', '/agent/repos/taalas-sim/runs/matched_v2/matrix/pr16_P32_init_p/weight_init_p_P32.sv', '/agent/repos/taalas-sim/fpga/matched_v2/sim/cosim_cli.cpp']' returned non-zero exit status 2.
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=8, family='init_s')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=41 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=8, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=7 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=16, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=7 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=16, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=41 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=32, family='init_s')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=7 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=64, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='t16', p=64, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=41 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=8, family='logic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=16, family='lutram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=16, family='bram')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=99 errors=-1 lost=False
+
+======================================================================
+FAIL: test_matrix (__main__.TestFullMatrix.test_matrix) (image='pr16', p=32, family='init_s')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 212, in test_matrix
+    self._run_one(image, p, family)
+  File "/agent/repos/taalas-sim/fpga/matched_v2/sim/test_full_matrix.py", line 165, in _run_one
+    self.assertTrue(
+AssertionError: False is not true : continuous_req_stress seed=7 errors=-1 lost=False
+
+----------------------------------------------------------------------
+Ran 1 test in 1113.099s
+
+FAILED (failures=11, errors=4)

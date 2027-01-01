@@ -920,7 +920,7 @@ Rerun remaining **23** cells (PR16 P8/P32/P64, T16 P32, WP08 P16×10, WP09 inter
 
 Rerun `rearranged_synthetic` T16 P8 s7 via `wp09_emit` + bound runner @ WP02 **`0a5d430…`**. Pre-fix receipts archived to `intervention_runs/init_p/invalid_wp09_original_rom/`. **Qualified:** `validate_bound_core_receipt` + `validate_intervention_receipts`; `word_hex.svh` **`62af2fee…`** ≠ control **`22478b26…`**; loaded packed **`e04a1c39…`**.
 
-## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-124)
+## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-132)
 
 Merged on `main` with PR **#146** (**#179**): WP02 worktree at `0a5d4304530…`; qualified receipts pass `validate_bound_core_receipt`. **Measured_eda** proof T16 P8 `logic` seed **7**: **1719** `SLICE_LUTX`, **142.78** MHz nextpnr-timed. **Simulated:** `eval/test_matched_v2_runner_publish.py`, `eval/test_matched_v2_prospective.py`.
 ## 2026-12-31 — WP02 L-167 rsp skid iteration (PR **#147**, base **2350e89**)
@@ -1013,14 +1013,18 @@ Merged **`origin/main`** into `cursor/wp09-intervention-memory-gate-e3a2`; kept 
 
 Merged post-**#147**/**#145** `main`; WP02/WP04 generator + qualification manifests from **`main`**. Sealed LOGIC T16 **6/6** flat receipts verified byte-identical (sha256 unchanged). Bound runner + **29/29** LOGIC results retained. PR **#170** not merged.
 
-## 2027-01-01 — PR **#173** merge `origin/main` (queue **8a51516** post **#171**)
+## 2027-01-01 — PR **#173** merge `origin/main` (queue **1ea08a6** post **#171**/**#188**)
 
-Merged **`main`** into `cursor/fccm-single-slot-shadow-init-p-3fc7` for merge queue after **#171**; WP02/WP04/runner from **`main`**; INIT-P bound receipt bytes unchanged (WP09 json sha256 **`2c97603c…`**); **23/23** qualified.
+Merged latest **`main`** into `cursor/fccm-single-slot-shadow-init-p-3fc7`; INIT-P bound receipt bytes unchanged (WP09 json sha256 **`2c97603c…`**); **23/23** qualified.
 
-## 2027-01-01 — PR **#171** merge `origin/main` (**`dfa4338`**, WP03 **#146**)
+## 2027-01-01 — PR **#171** merge to **`main`** (**`8a515164`**)
 
-Merged **`main`** into `cursor/fccm-matched-v2-shadow-init_s-single-slot-3d90`: keep WP03 prospective hold + bound resolved_sources from **#146**; LOGIC **29/29** and runner from **#170**; INIT-S bound campaign + intervention JSON **`7f17ff42…`** unchanged. **ADR-137**.
+INIT-S shadow campaign (**#171**) landed on **`main`** atop WP03 **#146** and WP09 **#181** closures. **ADR-139**.
 
-## 2027-01-01 — PR **#171** merge `origin/main` (**`4491f50`**, WP09 **#181**)
+## 2027-01-01 — WP02 prototype decision evidence (2 Jan pull-forward, ADR-138)
 
-Merged **`main`** after **#181**: `post_synth_gates` / `loaded_memory` fingerprint from **`main`**; INIT-S **26/26** bound receipts and intervention JSON **`7f17ff42…`** unchanged (byte-identical). **ADR-137** amended.
+Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner replays **30** T16 core cells at **`bfaa8c9`** into `results/matched_v2/prototype_decision/` with prototype pin overrides on `validate_bound_core_receipt`; baseline **`0a5d430`** from the same runner. **Measured_eda / nextpnr_timed:** prototype **30/30** qualified; pooled ΔLUTX **+22.5**, ΔFFX **+2**, mean Δfmax **−17.9 MHz**. **Simulated:** Icarus formal audit **PASS**. Report: [matched_v2/wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **No merge** of prototype into acceptance seal.
+
+## 2027-01-01 — ADR-138 **decided**: keep `0a5d430`; prototype campaign-only
+
+Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. Merged **`origin/main`** (**#181** `4491f501`, then **#171** `8a515164`) into PR **#188** for mergeable status.

@@ -77,8 +77,10 @@ def run_one(
     mdir.mkdir(parents=True)
 
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
+    inc_dirs: list[str] = []
     if family in ("bram", "lutram"):
         defs.append("-DMATCHED_V2_USE_WORD_HEX")
+        inc_dirs.append(f"-I{cell.resolve()}")
     prim = False
 
     sv = [
@@ -103,6 +105,7 @@ def run_one(
         "--build",
         "--timing",
         "-Wno-fatal",
+        *inc_dirs,
         *defs,
         f"-GP={p}",
         f"-GFAMILY={FAMILY_IX[family]}",
