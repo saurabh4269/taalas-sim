@@ -92,14 +92,6 @@
       "recorded_at_utc": "2027-01-01T12:14:29Z"
     },
     {
-      "cell_key": "MI2_B3Q/P8/s7/init_s",
-      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
-      "receipt_sha256": "e1796d599a62b1d9c4fd4ca2e47cccd461e73fb807c818b32e8f86c64ce71ccb",
-      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.nextpnr.log",
-      "nextpnr_log_sha256": "536babe334acb89bf1ef6d53db95e0628d052fb0d302a9d910a737af2d4b41ef",
-      "recorded_at_utc": "2027-01-01T12:14:25Z"
-    },
-    {
       "cell_key": "MI2_B3Q/P8/s7/logic_inferred",
       "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.json",
       "receipt_sha256": "87d2e97cec7257ad9aad9e4eb7b4766e36860bc6d28e539f9193cf1beef4270d",
@@ -124,7 +116,7 @@
       "recorded_at_utc": "2027-01-01T11:43:52Z"
     }
   ],
-  "entry_count": 15,
+  "entry_count": 14,
   "corrections": [
     {
       "correction_id": "2027-01-01T12:30:00Z",
@@ -156,6 +148,14 @@
       "action": "retract_orphan_ledger_row",
       "prior_ledger_receipt_sha256": "f060ce24b141d777cac6a5fe7fe4024a08ee6e3c833087cd13d1c801da356ea0",
       "prior_ledger_nextpnr_log_sha256": "5d8ff71ea3e2e6aa746d0956a8885ff5fa15ef612324cf1eabcd75ed80310b2e",
+      "note": "Ledger committed without durable archive copy; allow re-route."
+    },
+    {
+      "correction_id": "2027-01-01T13:15:00Z",
+      "cell_key": "MI2_B3Q/P8/s7/init_s",
+      "action": "retract_orphan_ledger_row",
+      "prior_ledger_receipt_sha256": "e1796d599a62b1d9c4fd4ca2e47cccd461e73fb807c818b32e8f86c64ce71ccb",
+      "prior_ledger_nextpnr_log_sha256": "536babe334acb89bf1ef6d53db95e0628d052fb0d302a9d910a737af2d4b41ef",
       "note": "Ledger committed without durable archive copy; allow re-route."
     }
   ]
