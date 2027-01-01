@@ -1,0 +1,48 @@
+# Prospective multi-image v2 (preregistered)
+
+Addresses Codex PC review: **one T16/B2Q pair is not enough** to test geometry-style reuse across content. This cohort is fully preregistered **before** any new target routing.
+
+## Cohort id
+
+`prospective_multi_image_v2`
+
+## Holdout images (128×128 = 16 384 trits)
+
+| image_id | Source |
+|---|---|
+| `MI2_B0K` | Primary checkpoint `b0_k` (unused in prior q_proj holdouts) |
+| `MI2_B3Q` | Primary checkpoint `b3_q` |
+| `MI2_SPQ` | `model/checkpoint_sparse` `b0_q` (no second HF checkpoint in repo) |
+| `MI2_SYN_BLK` | Deterministic 8×8 block-repeat synthetic |
+| `MI2_DEG_Z` | All-zero (preregistered **boundary** / constant-folding probe) |
+
+Prior routed exclusions: T16 `b0_q`, PR16 `b1_q`, B2Q `b2_q` (v1). Pickaxe audit: `results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_prior_routing_audit.json`.
+
+## Grid
+
+- **5** images × **5** families × **P∈{8,64}** × **seed 7** → **50** cells
+- Toolchain: **xc7a200tsbg484**, ADR-130 log attestation at publish (when EDA starts)
+- **Loaded memory:** every gated cell must archive literal synthesis memory files under `results/matched_v2/prospective_v2/memory_archives/` (non-empty `loaded_memory_parts` + `archived_memory_files`).
+
+## Hypotheses (frozen before EDA)
+
+- **H1 (non-logic):** packed triplet **exact match** to frozen prediction (T16 `t16_clean_v1` copy rule at seal time).
+- **H2 (logic):** packed triplet **must differ** from frozen T16 baseline for same (P, seed).
+- **H boundary (`MI2_DEG_Z`):** H1 mismatch is a **registered boundary** result, not a protocol failure.
+
+## Seals (stage 1 — no target EDA until pushed)
+
+```bash
+PYTHONPATH=. python3 eval/matched_v2/prospective_v2/freeze_seals.py
+PYTHONPATH=. python3 -m pytest eval/test_prospective_multi_image_v2.py -q
+```
+
+Artifacts:
+
+- `results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_protocol.json` (+ `.sha256`)
+- `results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_predictions.json` (+ `.sha256`)
+- Scorer: `eval/matched_v2/prospective_v2/score.py` (sha pinned in protocol)
+
+## Stage 2 (not started in preregistration PR)
+
+Parallel bound runs on cloud VM (`run_matched_cell` / prospective_v2 driver TBD), blinded until **50/50** gated + memory archives, then `score.py` only.
