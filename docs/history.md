@@ -896,3 +896,7 @@ Six flat T16 receipts at WP02 **`0a5d430…`** re-run with bound `resolved_sourc
 ## 2027-01-01 — INIT-P bound `matched_v2_accepted` matrix (23 cells, PR **#173**)
 
 Rerun remaining **23** cells (PR16 P8/P32/P64, T16 P32, WP08 P16×10, WP09 intervention) with bound runner; **23/23** pass `validate_bound_core_receipt`; prior unbound publish JSON under `provisional_unbound/`. With earlier T16 P8/P64 bound prospective (**6/6**), audit-qualified INIT-P `matched_v2_accepted` is **29/29**. Summary: `results/matched_v2/core/init_p/bound_accepted/bound_accepted_summary.json`. WP03 delta: `fpga/matched_v2/runner/BOUND_RUNNER_EXTENSIONS.md` (**ADR-170**).
+
+## 2027-01-01 — WP09 INIT-P bound rerun (PR **#173**, fix cherry-pick **#181** `cc04e109`)
+
+Cherry-picked WP04 `load_variant_scheduled_stream` + `validate_intervention_receipts.py` (not `main`). Rerun `rearranged_synthetic` T16 P8 s7 via `emit_one_cell(intervention_variant=…)` + `run_bound_intervention.sh` @ WP02 **`0a5d430…`**. Pre-**#181** receipts archived to `intervention_runs/init_p/invalid_wp09_original_rom/`. **Qualified:** `validate_bound_core_receipt` + `validate_intervention_receipts`; `word_hex.svh` **`62af2fee…`** ≠ control **`22478b26…`**; loaded packed **`e04a1c39…`**.
