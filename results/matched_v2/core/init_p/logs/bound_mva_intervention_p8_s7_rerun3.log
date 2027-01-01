@@ -1,0 +1,23 @@
+Preparing worktree (detached HEAD 0a5d430)
+HEAD is now at 0a5d430 WP02 acceptance record: tip SHA after 40/40 matrix closure.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/agent/repos/taalas-sim/fpga/matched_v2/runner/intervention_bound.py", line 113, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/runner/intervention_bound.py", line 39, in main
+    meta = emit_one_cell(
+           ^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/generator/emit_cell.py", line 264, in emit_one_cell
+    manifest = build_manifest(
+               ^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/generator/manifest.py", line 58, in build_manifest
+    "rtl": [_rel(pth, repo_root) for pth in static],
+            ^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/taalas-sim/fpga/matched_v2/generator/manifest.py", line 18, in _rel
+    return path.relative_to(repo_root).as_posix()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 682, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/agent/repos/taalas-sim/fpga/matched_v2/rtl/matched_weight_unit.sv' is not in the subpath of '/agent/repos/taalas-sim/results/matched_v2/core/init_p/bound_accepted/intervention_t16_p8_s7/bound_mva_intervention_p8_s7/attempt/worktree'

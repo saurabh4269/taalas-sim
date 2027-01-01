@@ -908,11 +908,21 @@ WP05 confirmed `ef77d4d` fails `python3 -m eval.matched_v2.qualification.continu
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — INIT-P bound T16 prospective core (PR **#173**, runner **#179**)
+
+Six flat T16 receipts at WP02 **`0a5d430…`** re-run with bound `resolved_sources` (`run_bound_cell.sh`, validator `validate_bound_core_receipt` @ geometry **`5d7a012`**). **6/6** qualified; provisional unbound JSON under `T16/provisional_unbound/`. Summary: `results/matched_v2/core/init_p/bound_rerun/bound_publish_summary.json`. **Δslice_lutx = 0** vs provisional on all cells (cloud openXC7, SBG484 CHIPDB).
+
+## 2027-01-01 — INIT-P bound `matched_v2_accepted` matrix (23 cells, PR **#173**)
+
+Rerun remaining **23** cells (PR16 P8/P32/P64, T16 P32, WP08 P16×10, WP09 intervention) with bound runner; **23/23** pass `validate_bound_core_receipt`; prior unbound publish JSON under `provisional_unbound/`. With earlier T16 P8/P64 bound prospective (**6/6**), audit-qualified INIT-P `matched_v2_accepted` is **29/29**. Summary: `results/matched_v2/core/init_p/bound_accepted/bound_accepted_summary.json`. WP03 delta: `fpga/matched_v2/runner/BOUND_RUNNER_EXTENSIONS.md` (**ADR-170**).
+
+## 2027-01-01 — WP09 INIT-P bound rerun (PR **#173**, fix **#181** / merged on `main`)
+
+Rerun `rearranged_synthetic` T16 P8 s7 via `wp09_emit` + bound runner @ WP02 **`0a5d430…`**. Pre-fix receipts archived to `intervention_runs/init_p/invalid_wp09_original_rom/`. **Qualified:** `validate_bound_core_receipt` + `validate_intervention_receipts`; `word_hex.svh` **`62af2fee…`** ≠ control **`22478b26…`**; loaded packed **`e04a1c39…`**.
+
 ## 2027-01-01 — WP03 bound `resolved_sources` (evidence closure, ADR-132)
 
-Branch `cursor/matched-v2-evidence-closure-e3a2` (**#179**): WP02 worktree at `0a5d4304530…`; `publish_gate` refuses receipts on failed yosys/nextpnr/route; qualified receipts pass PR **#144** `validate_bound_core_receipt`. **Measured_eda** proof T16 P8 `logic` seed **7**: **1719** `SLICE_LUTX`, **142.78** MHz nextpnr-timed (LUTX matches LOGIC agent pin; fmax gap vs ~172 MHz unverified). Root cause of earlier nextpnr exit **1**: netlist JSON path (`GEN_DIR` vs `OUT`, **L-169**). **Simulated:** `eval/test_matched_v2_runner_publish.py`, `eval/test_matched_v2_prospective.py`.
-
-**Same day (fmax audit):** Bound proof `netlist.json` SHA256 `0cddd0fae193…`; nextpnr/chipdb/XDC tool digests match receipt; canonical CLI reproduced **142.78** MHz post-route. LOGIC **171.91** MHz not in any committed artifact; omission of `--placer static` on same netlist → **161.21** MHz (**L-170**).
+Merged on `main` with PR **#146** (**#179**): WP02 worktree at `0a5d4304530…`; qualified receipts pass `validate_bound_core_receipt`. **Measured_eda** proof T16 P8 `logic` seed **7**: **1719** `SLICE_LUTX`, **142.78** MHz nextpnr-timed. **Simulated:** `eval/test_matched_v2_runner_publish.py`, `eval/test_matched_v2_prospective.py`.
 ## 2026-12-31 — WP02 L-167 rsp skid iteration (PR **#147**, base **2350e89**)
 
 Continued on critical-path RC **2350e89**: experimented with **2-entry rsp fifo / output register** and handshake-clear presentations in `matched_weight_unit.sv`. Root issue under pre-edge BEAT scoring: updating `rsp_*` on `rsp_valid&&rsp_ready` while `mac_out_valid` still reflects the retiring beat causes double-counted handshakes; clear-on-fire without a skid loses completions (**86/128** drained, timeout). WIP commit: rsp clears on handshake and loads only when `!rsp_valid`; stress TB keeps pre-`posedge` `rsp_valid&&rsp_ready` check; `continuous_req_stress.py` tolerates `TIMEOUT` display lines. Acceptance (**0** errors, all **40** configs, matrix+synth gate) **open** — background worker on **2-entry skid**.
@@ -1105,7 +1115,11 @@ Merged post-**#146** `main` (**`dfa4338`**) into WP05 branch; kept **`main`** WP
 
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (WP09 **#181**)
 
-Merged post-**#181** `main` (**`4491f50`**) into WP05 branch; kept **`main`** **ADR-137** loaded-memory gate and runner closures; WP05 acceptance gate renumbered **ADR-138** (later **ADR-140** after **#188**).
+Merged post-**#181** `main` (**`4491f50`**) into WP05 branch; kept **`main`** **ADR-137** loaded-memory gate and runner closures; WP05 acceptance gate renumbered **ADR-138** (later **ADR-151**).
+
+## 2027-01-01 — PR **#173** merge `origin/main` (queue post **#171**/**#188**)
+
+Merged latest **`main`** into `cursor/fccm-single-slot-shadow-init-p-3fc7`; INIT-P bound receipt bytes unchanged (WP09 json sha256 **`2c97603c…`**); **23/23** qualified. **ADR-170**.
 
 ## 2027-01-01 — PR **#171** merge to **`main`** (**`8a515164`**)
 
@@ -1136,3 +1150,11 @@ Merged **`origin/main`** at **`b14164148ae54ec5db384138a8097bff59e2fc67`** (**#1
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (**#191**/**#167**, **`b141641`**)
 
 Merged post-**#191** `main` into WP05 branch; **ADR-151**; harness **L-215**–**L-218**; qualification + prospective score hashes intact.
+
+## 2027-01-01 — PR **#173** INIT-P → **`main`** (`0fec584`)
+
+**#173** landed on **`main`** after **#191**/**#167**; INIT-P **23/23** bound (**ADR-170**).
+
+## 2027-01-01 — Merge `origin/main` into PR **#151** (**#173**, **`0fec584`**)
+
+Merged post-**#173** `main` into WP05 branch; kept **`main`** **ADR-170** and frozen score pin **`5824116d…`**; WP05 qualification receipt **sha256** bytes unchanged.

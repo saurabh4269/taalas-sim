@@ -1,0 +1,8 @@
+{
+  "schema": "matched_v2_accepted_terminal_v1",
+  "scope": "bound",
+  "terminal_status": "qualified",
+  "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/core/init_p/matched_v2_accepted/P32/s29/T16/p_storage_P32_init_p_s29_bound_mva_T16_P32_s29.json",
+  "nextpnr_fmax_mhz": 160.95,
+  "bound": true
+}
