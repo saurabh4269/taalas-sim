@@ -1,0 +1,85 @@
+{
+  "label": "fix_candidate_shadow",
+  "status": "qualified",
+  "classification": null,
+  "cell_id": "T16_OP_init_s_P32::seed29",
+  "implementation_closure": {
+    "label": "fix_candidate_shadow",
+    "campaign": "fix_candidate_shadow",
+    "rtl_commit": "1266d14",
+    "rtl_parent_commit": "8095c4c",
+    "wp02_change": "fpga/matched_v2/rtl/matched_weight_unit.sv only",
+    "generator_commit": "a270789",
+    "runner_commit": "fda3e11",
+    "wp04_manifest_commit": "a31a6d4",
+    "device": "xc7a200tsbg484-1",
+    "constraint": "OOC 10 ns",
+    "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+    "chipdb_path": "/nix/store/aikwnf09py87fy07w2mciwbncncx9cy5-nextpnr-xilinx-chipdb-1.0.0/xc7a200tsbg484.bin",
+    "chipdb_sha256": "3de06982745b44f6ece2aab03667239436392bbd3f292aeccd6e9355814b4224",
+    "baseline_compare_rtl": "a270789"
+  },
+  "wall_s": {
+    "yosys": 8,
+    "nextpnr": 111,
+    "total": 119
+  },
+  "peak_rss_kib": 2396364,
+  "delta_vs_baseline_a270789": {
+    "baseline_path": "/agent/repos/taalas-sim/results/matched_v2/core/init_s/P32/s29/T16/terminal_receipt.json",
+    "baseline_fmax_mhz": 162.0,
+    "candidate_fmax_mhz": 156.37,
+    "delta_fmax_mhz": -5.6299999999999955,
+    "baseline_lut_cells_yosys": 3166,
+    "candidate_lut_cells_yosys": 4300,
+    "delta_lut_cells_yosys": 1134
+  },
+  "measured_eda": {
+    "cells_by_type": {
+      "INV": 2439,
+      "LUT2": 1132,
+      "LUT3": 57,
+      "LUT4": 1122,
+      "LUT5": 89,
+      "LUT6": 1900,
+      "FDRE": 267,
+      "CARRY4": 8,
+      "BUFG": 1,
+      "IBUF": 3,
+      "OBUF": 8
+    },
+    "cells_by_type_label": "measured_eda",
+    "lut_cells_yosys": 4300,
+    "ff": 267,
+    "weight_init_leaves": 512,
+    "yosys_synth_cells": {
+      "cells_by_type": {
+        "INV": 2439,
+        "LUT2": 1132,
+        "LUT3": 57,
+        "LUT4": 1122,
+        "LUT5": 89,
+        "LUT6": 1900,
+        "FDRE": 267,
+        "CARRY4": 8,
+        "BUFG": 1,
+        "IBUF": 3,
+        "OBUF": 8
+      },
+      "cells_by_type_label": "measured_eda",
+      "cells_parse": "text-0.62",
+      "lut_cells": 4300,
+      "ff": 267,
+      "ramb36e1": null,
+      "ramb18e1": null,
+      "dsp48e1": null,
+      "carry4": 8,
+      "muxf7": null,
+      "muxf8": null,
+      "note": "Pre-route Yosys synthesis cell inventory; not a placed BEL census."
+    }
+  },
+  "nextpnr_timed_fmax_mhz": 156.37,
+  "nextpnr_timed_label": "nextpnr_timed",
+  "legal_route": true
+}
