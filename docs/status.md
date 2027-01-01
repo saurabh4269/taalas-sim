@@ -1,14 +1,16 @@
 # Status
 
+**Last updated: 2027-01-01 (Prospective **multi-image v2** **#191** → **`main`**, merge-prep after **`main`@`86bf27f6`** + integrity **#203** @ **`1f3080f1`**). **Final frozen primary** @ **`6f9d3650`** (`scored_cohort_complete`, **`score.py`** **`5824116d…`**): **H1** holdout **0/32** exact reuse; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** any_difference. Artifacts: `prospective_multi_image_v2_score_primary_frozen.json`, annotated score sidecar, WP02 supplementary **50/50** ref `ok`, POST-HOC geometry table, disclosure seals. **Geometry #144:** amendment **`100000Z`** — Table III **`2/2 primary + 1/1 exploratory`**.**
+
 > **Plan pointer (2026-12-13):** Venue retargeted to **FCCM 2027 long paper** (abstract 10 Jan 2027 AoE, paper 17 Jan 2027 AoE, verified on fccm.org). Plan: [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (GPT-6.3 Astra; projected schedule, gates G0-G12, fallback Tracks A-D, cloud briefs in section 12). Proposed S0 execution amendment: [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md); daily dashboard: [fccm-dashboard.md](fccm-dashboard.md). Supersedes the FPL timeline in [../plans/publication-plan-2026-12-12.md](../plans/publication-plan-2026-12-12.md) for scheduling only; S0 thresholds unchanged until G0. Planning only; no EDA run.
 
 > **Spec pointer (2026-12-13):** S0 experiment contract (W03): [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md). Candidate for G0; owner/orchestrator acceptance pending. No EDA run, no `fpga/` edits.
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (PR **#173** merge queue: `main` **1ea08a6** incl. **#171**/**#188**; INIT-P **23/23** bound; receipt bytes unchanged).**
-**Last updated: 2027-01-01 (PR **#188** on `main`: ADR-138 keep **`0a5d430`**; prototype **`bfaa8c9`** campaign-only).**
-**Last updated: 2027-01-01 (PR **#171** on `main`: INIT-S **26/26** bound; **ADR-139**).**
+**Last updated: 2027-01-01 (PR **#173** merge queue: `main` **b141641** incl. **#191** prospective v2; INIT-P **23/23** bound; receipt bytes unchanged).**
+**Last updated: 2027-01-01 (PR **#191** on `main`: prospective multi-image v2 **50/50** scored — **ADR-149**).**
+**Last updated: 2027-01-01 (PR **#171** on `main`: INIT-S **26/26**; **ADR-139**).**
 **Last updated: 2027-01-01** — WP02 frozen **`0a5d430`** (**ADR-129**); **40/40** sim. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**

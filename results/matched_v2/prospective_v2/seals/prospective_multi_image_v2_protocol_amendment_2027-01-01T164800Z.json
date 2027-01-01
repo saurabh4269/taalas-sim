@@ -1,0 +1,21 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v2",
+  "cohort": "prospective_multi_image_v2",
+  "amendment_kind": "disclosure_only",
+  "amendment_id": "2027-01-01T16:48:00Z",
+  "created_at_utc": "2027-01-01T16:48:00Z",
+  "summary": "Duplicate qualified archive pushes: canonical ledger hash wins; superseded bytes under superseded_gated_receipts/ with manifest; integrity sidecar reports route determinism.",
+  "duplicate_qualified_policy": {
+    "canonical_rule": "docs/matched_v2/prospective_v2_canonical_gated_receipt.md",
+    "selection": "first_gated_ledger_entry_wins",
+    "archive_branch_head": "Must match ledger receipt_sha256 when bytes exist.",
+    "superseded_storage": "results/matched_v2/prospective_v2/superseded_gated_receipts/<cell_key>/manifest.json"
+  },
+  "cells": [
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/logic_inferred",
+      "manifest": "results/matched_v2/prospective_v2/superseded_gated_receipts/MI2_DEG_Z/P64/s7/logic_inferred/manifest.json",
+      "route_metrics_materially_differ": false
+    }
+  ]
+}
