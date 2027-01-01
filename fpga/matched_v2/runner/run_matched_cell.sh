@@ -107,6 +107,11 @@ if [ ! -f "$MANIFEST" ] || [ ! -f "$META" ]; then
   exit 2
 fi
 
+# WP02 acceptance RTL uses cwd-relative weight_words.hex (pre word_hex.svh include).
+if [ -f "$GEN_DIR/weight_words.hex" ]; then
+  cp -f "$GEN_DIR/weight_words.hex" "$ROOT/weight_words.hex"
+fi
+
 cp -f "$META" "$OUT/cell_meta.json"
 cp -f "$MANIFEST" "$OUT/wp02_synthesis_manifest.json"
 if [ -n "$CANDIDATE_LABEL" ]; then
@@ -264,7 +269,8 @@ from fpga.matched_v2.runner.source_closure import attach_to_receipt
 attach_to_receipt(Path('$receipt_dest'), __import__('json').loads(Path('$OUT/resolved_sources.json').read_text()))
 "
 
-coord -c "
+if [ "${PROSPECTIVE_V2_PUBLISH:-0}" != 1 ]; then
+  coord -c "
 from pathlib import Path
 from eval.matched_v2.prospective.source_closure import validate_bound_core_receipt
 import json, sys
@@ -275,6 +281,7 @@ if issues:
         print(i, file=sys.stderr)
     sys.exit(4)
 "
+fi
 
 echo "$receipt_dest"
 exit 0

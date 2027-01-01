@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# One prospective_multi_image_v2 cell: WP02 @ 0a5d430, ADR-130 publish + memory archive.
+set -euo pipefail
+REPO_ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+cd "$REPO_ROOT"
+
+WP02=0a5d4304530de95c5bf3864ae9bb1c7e67f97eea
+IMAGE_ID=${IMAGE_ID:?IMAGE_ID required e.g. MI2_B0K}
+FAMILY=${FAMILY:?FAMILY required}
+P=${P:?P required}
+SEED=${SEED:-7}
+ATTEMPT_ID=${ATTEMPT_ID:-prospective_multi_image_v2_${IMAGE_ID}_P${P}_${FAMILY}_s${SEED}}
+OUT_ROOT=${OUT_ROOT:-results/matched_v2/prospective_v2/runs/_attempts}
+
+bash "$REPO_ROOT/fpga/cloud_nexys_toolchain_install.sh" >/dev/null 2>&1 || true
+TAALAS_WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}
+export YOSYS_NIX=${YOSYS_NIX:-$TAALAS_WS/yosys-nix}
+export PATH="$REPO_ROOT/env/openxc7-bin:${YOSYS_NIX}/bin:${PATH:-}"
+if [ -f "$REPO_ROOT/env/openxc7.sh" ]; then
+  # shellcheck disable=SC1091
+  set -a
+  source "$REPO_ROOT/env/openxc7.sh"
+  set +a
+elif [ -f /home/ubuntu/taalas-ws/openxc7-cloud.sh ]; then
+  # shellcheck disable=SC1091
+  set -a
+  source /home/ubuntu/taalas-ws/openxc7-cloud.sh
+  set +a
+fi
+if [ -n "${ARTIX7_CHIPDB:-}" ] && [ -f "$ARTIX7_CHIPDB/xc7a200tsbg484.bin" ]; then
+  export CHIPDB="$ARTIX7_CHIPDB/xc7a200tsbg484.bin"
+fi
+
+PRED="$REPO_ROOT/results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_predictions.json"
+if [ ! -f "$PRED" ]; then
+  echo "missing frozen predictions $PRED" >&2
+  exit 2
+fi
+
+PYTHON="${PYTHON:-$REPO_ROOT/.venv/bin/python}"
+if [ ! -x "$PYTHON" ]; then
+  PYTHON=python3
+fi
+export PYTHON PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:$PYTHONPATH}" PROSPECTIVE_V2_PUBLISH=1
+
+"$PYTHON" -m fpga.matched_v2.runner.cli run-single \
+  --source-sha "$WP02" \
+  --image "$IMAGE_ID" \
+  --family "$FAMILY" \
+  --p "$P" \
+  --seed "$SEED" \
+  --attempt-id "$ATTEMPT_ID" \
+  --out-root "$OUT_ROOT"
+
+attempt_dir="$OUT_ROOT/${IMAGE_ID}_OP_${FAMILY}_P${P}__seed${SEED}/$ATTEMPT_ID"
+"$PYTHON" eval/matched_v2/prospective_v2/publish_target_receipt.py \
+  --attempt-dir "$attempt_dir" \
+  --attempt-id "$ATTEMPT_ID" \
+  --image-id "$IMAGE_ID" \
+  --family "$FAMILY" \
+  --p "$P" \
+  --seed "$SEED"

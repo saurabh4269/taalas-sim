@@ -29,6 +29,8 @@ def build_manifest(
     repo_root: Path | None = None,
 ) -> dict[str, Any]:
     repo_root = (repo_root or ROOT).resolve()
+    rtl_dir = repo_root / "fpga" / "matched_v2" / "rtl"
+    shared_dir = repo_root / "fpga" / "rtl"
     gen_files: list[Path] = [out_dir / f"top_{family}_P{p}.sv"]
     if family == "init_p":
         gen_files.append(out_dir / f"weight_init_p_P{p}.sv")
@@ -40,10 +42,10 @@ def build_manifest(
         gen_files.append(out_dir / "word_hex.svh")
 
     static = [
-        RTL / "matched_weight_unit.sv",
-        RTL / "matched_weight_storage.sv",
-        SHARED / "lut6_trit_cell.sv",
-        SHARED / "ternary_mac_p.sv",
+        rtl_dir / "matched_weight_unit.sv",
+        rtl_dir / "matched_weight_storage.sv",
+        shared_dir / "lut6_trit_cell.sv",
+        shared_dir / "ternary_mac_p.sv",
     ]
 
     return {
