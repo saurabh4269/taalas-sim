@@ -1,0 +1,99 @@
+{
+  "detail": {
+    "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/init_p/B2Q_OP_init_p_P8__seed7/ext2_target_b2q_s7",
+    "family": "init_p",
+    "in_place_reuse_ok": false,
+    "init_p_topology": {
+      "coefficient_storage": {
+        "distributed_ram": 0,
+        "expected_init_leaves": 512,
+        "leaf_mismatch": false,
+        "lut6_2_explicit_planes": 512,
+        "lut6_explicit_planes": 0,
+        "named_init_leaves": 512,
+        "ramb18": 0,
+        "ramb36": 0
+      },
+      "note": "512 u_p LUT6_2 leaves are fixed; decode LUT6 cloud differs under ABC.",
+      "topology_fingerprint": {
+        "weight_init_p_read_p": {
+          "LUT6": 330,
+          "LUT6_2": 512
+        }
+      },
+      "weight_init_p_cell_count": 951
+    },
+    "p": 8,
+    "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_runs_wp03/init_p/T16_OP_init_p_P8__seed7/ext2_t16_init_p_s7",
+    "placement_fasm": {
+      "bel_binding_jaccard": 0.191472,
+      "coefficient_fasm_only_differences": false,
+      "device": "xc7a200tsbg484-1",
+      "fasm_category_symmetric_diff_features": {
+        "lut_init": 1970,
+        "other": 15,
+        "routing_pip": 48015,
+        "site_bel_config": 27594
+      },
+      "fasm_category_value_mismatch_on_shared_keys": {
+        "lut_init": 980
+      },
+      "interpretation": "At fixed placement seed, identical BEL+PIP binding and zero non-coefficient FASM symdiff: reuse is placement-equivalent to re-implementing the donor image; engineering value is wall-time saved and keeping a known-good seed/timing lottery.",
+      "label": "measured_eda",
+      "label_a": "T16",
+      "label_b": "B2Q",
+      "legacy_ext2_inflated_symdiff_count": 82481,
+      "method": "eval.matched_v2.topology.fasm_adjudication (WP11 non-INIT keys + BEL/PIP Jaccard); legacy EXT2 token-strip symdiff retained as legacy_ext2_inflated_symdiff_count",
+      "nextpnr_fmax_mhz_a": 167.11,
+      "nextpnr_fmax_mhz_b": 145.52,
+      "noninit_feature_key_symdiff_count": 75624,
+      "noninit_multiset_symmetric_difference_count": 75624,
+      "noninit_multiset_symmetric_difference_sample": [],
+      "noninit_positional_byte_identical": false,
+      "ok": false,
+      "pip_set_jaccard": 0.048907,
+      "placement_routing_identical_non_coefficient_fasm": false,
+      "placement_seed": 7
+    },
+    "readback": {
+      "fasm_coefficient_keys_donor": 1858,
+      "fasm_coefficient_keys_parent": 2096,
+      "fasm_common_site_keys": 992,
+      "fasm_donor_keys_missing_on_parent": 866,
+      "fasm_patched_writes": 980,
+      "fasm_readback_mismatch_keys": 1970,
+      "fasm_target_readback_ok": false,
+      "json_patch_error": "structural fingerprint mismatch after excluding INIT; reuse would require re-place/re-route or SMatch-style matching",
+      "n_trits": 16384,
+      "routed_json_cells_grafted": 1074,
+      "trit_mismatch_cell_name_init_graft_vs_target": 0,
+      "trit_mismatch_parent_routed_vs_target": 1370
+    },
+    "seed": 7,
+    "status": "failure_receipt",
+    "synth_struct": {
+      "fingerprint_donor": "5bd0d481ff39b9e02967544c11a950897ee9022b47c8e572b90a640d706c2766",
+      "fingerprint_parent": "930b5744df78840f9dc32b8327a2a14e3edbdfcdbdf05e87eeaede192ce7237c",
+      "fingerprints_match_excl_init": false,
+      "global_cell_type_delta": {
+        "$paramod$3ca398934aa68d1ee1dfb25302fc882b1e9bfa68\\matched_weight_unit_p": 1,
+        "$paramod$a31c60274013835833a37db064f53314e39c9ee0\\matched_weight_unit_p": -1,
+        "FDRE": 69,
+        "INV": -7,
+        "LUT2": -10,
+        "LUT3": -4,
+        "LUT4": 7,
+        "LUT5": 8,
+        "LUT6": -314
+      },
+      "storage_module_compare": {},
+      "verdict": "weight_dependent_yosys_abc_recluster"
+    },
+    "target_image": "B2Q"
+  },
+  "label": "measured_eda",
+  "reason": "json_patch_failed",
+  "recorded_at_utc": "2027-01-01T06:13:04Z",
+  "schema": "matched_v2_ext2_stream_reuse_failure_v1",
+  "status": "failed"
+}

@@ -1,0 +1,11 @@
+{
+  "p": 8,
+  "seed": 7,
+  "cells": {
+    "REARRANGED_SYNTHETIC": {
+      "status": "failed",
+      "fasm_writes": null
+    }
+  },
+  "all_ok": false
+}

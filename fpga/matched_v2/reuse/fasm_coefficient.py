@@ -62,15 +62,19 @@ def patch_parent_fasm_from_donor_coefficients(
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text("\n".join(out_lines) + ("\n" if out_lines else ""))
     patched_map = coefficient_map_from_fasm(dest)
-    readback_ok = all(patched_map.get(k) == donor_map[k] for k in donor_map)
-    mismatched = [k for k in donor_map if patched_map.get(k) != donor_map[k]][:20]
+    mismatched_donor = [k for k in donor_map if patched_map.get(k) != donor_map[k]]
+    mismatched_extra = sorted(set(patched_map) - set(donor_map))
+    readback_ok = not mismatched_donor and not mismatched_extra
     return {
         "donor_coefficient_keys": len(donor_map),
         "parent_coefficient_keys": len(parent_map),
         "keys_requiring_edit": len(keys_requiring_edit),
         "patched_init_feature_writes": patched_writes,
         "donor_keys_missing_on_parent": len(donor_only),
+        "target_coefficient_readback_ok": readback_ok,
         "pr16_coefficient_readback_ok": readback_ok,
-        "readback_mismatch_keys_sample": mismatched,
+        "readback_mismatch_count": len(mismatched_donor) + len(mismatched_extra),
+        "readback_mismatch_keys": mismatched_donor[:50] + mismatched_extra[:50],
+        "readback_mismatch_keys_sample": (mismatched_donor + mismatched_extra)[:20],
         "lines": len(out_lines),
     }

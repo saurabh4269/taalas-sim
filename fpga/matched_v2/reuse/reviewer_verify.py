@@ -45,7 +45,9 @@ def verify_fasm_placement_and_content(
 
     coeffs = patch_parent_fasm_from_donor_coefficients(parent_fasm, donor_fasm, patched_fasm)
     placement_ok = noninit_placement_kv_equal(parent_fasm, patched_fasm)
-    readback_ok = bool(coeffs.get("pr16_coefficient_readback_ok"))
+    readback_ok = bool(
+        coeffs.get("target_coefficient_readback_ok") or coeffs.get("pr16_coefficient_readback_ok")
+    )
     writes = int(coeffs.get("patched_init_feature_writes") or 0)
     keys_edit = int(coeffs.get("keys_requiring_edit") or 0)
     zero_write_gate_failed = (keys_edit > 0 and writes == 0) or (
