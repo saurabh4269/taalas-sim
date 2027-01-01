@@ -322,6 +322,15 @@
         "MI2_B3Q/P8/s7/init_s"
       ],
       "note": "Archive branch receipt+log SHA256 match retract_orphan prior hashes; do not re-route."
+    },
+    {
+      "correction_id": "2027-01-01T15:45:54Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SPQ/P8/s7/dist",
+      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_lutram_s7",
+      "exit_code": 0,
+      "summary": "scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory scripts/launch_prospective_v2_50.sh: line 95: /usr/bin/time: No such file or directory ",
+      "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_lutram_s7.log"
     }
   ]
 }
