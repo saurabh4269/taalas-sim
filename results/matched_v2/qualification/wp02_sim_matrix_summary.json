@@ -1,11 +1,12 @@
 {
   "label": "simulated",
-  "git_head": "526b63630f3a21d122e497cbb0749d75c024ed69",
+  "git_head": "bb8a562dea12bea0868f7942e3a8804c54b21987",
   "cells": 40,
   "passed": 40,
   "stall_qualification": "pass",
   "continuous_req_stress": "pass",
   "latency_cycles": 6,
+  "wall_s": 1042.73,
   "families": [
     "bram",
     "init_p",

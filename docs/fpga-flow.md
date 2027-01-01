@@ -224,7 +224,7 @@ Local RTL on `8095c4c`, ADR-126. **Simulated** with Verilator 5.032 and Icarus 1
 | baseline | Original T16 P8 seed 41, 128 accepted and drained per family. LUTRAM and BRAM had 0 errors, each generated reader had 119. INIT-P LAT 7. | 15.59 | 270668 |
 | control | Patched T16 P8 seed 41 with replay alone removed in a temporary copy. INIT-P, INIT-S and LOGIC each returned to 119 errors. | 4.69 | 236952 |
 | stress | `wp02_stress_sweep_240.py`: 40 cells × SEED 41/7/99, stock + `+verilator+seed+` replay. **240/240** pass, **15,360** responses drained (simulated, this VM). | 1308.54 | 258308 |
-| cosims | `test_full_matrix.py` **40/40**: exhaustive + `--stall-suite` + continuous stress (3 seeds) + latency **6** all families. **Simulated** this VM. | 2507.72 | 258348 |
+| cosims | `test_full_matrix.py` **40/40**: exhaustive + `--stall-suite` + continuous stress (3 seeds) + latency **6** all families. **Simulated** this VM (post–EXT2 `TAG_W`, acceptance **`bb8a562`**). | 1042.73 | unverified |
 | extra | Local Icarus pre-edge monitor, 5,000 cycles per T16 P8 family plus LUTRAM depth 1500. All six passed full response, bubble, stall, II and reset checks. Each accepted 2,311, drained 2,295 and flushed 16 on reset. The last case included 959 illegal requests. | 2.50 | 21604 |
 | acceptance | `test_matched_acceptance.py` passed 4/4. | 33.31 | 301976 |
 | addr | `test_addr_domain.py` **3/3** after L-172 legal packed words (no `11` trits in last-word OK case). | unverified | unverified |

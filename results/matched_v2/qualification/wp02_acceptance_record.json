@@ -1,6 +1,6 @@
 {
   "label": "wp02_acceptance",
-  "git_head": "257942f362a209c86011e99b2f17d321292c3686",
+  "git_head": "bb8a562dea12bea0868f7942e3a8804c54b21987",
   "adr": [
     "ADR-127",
     "ADR-128"
@@ -27,8 +27,12 @@
       "note": "RTL unit unchanged at EXT2 port; stress not re-run this pass"
     },
     "full_matrix_40": {
-      "status": "in_progress",
-      "receipt": "runs/matched_v2/matrix/sim_matrix_results.json"
+      "status": "pass",
+      "passed": 40,
+      "total": 40,
+      "wall_s": 1042.73,
+      "receipt": "runs/matched_v2/matrix/sim_matrix_results.json",
+      "summary": "results/matched_v2/qualification/wp02_sim_matrix_summary.json"
     }
   },
   "measured_eda": {
