@@ -17,9 +17,15 @@ goldens (\emph{simulated}).
 INIT-P corruption controls detect a flipped packed word (\textbf{1} trit) and a swapped distinct-content
 LHS pair (\textbf{44} trits) when pin-permutation calibration is enabled (\emph{measured\_eda}).
 A retracted \textbf{1410}/\textbf{16384} scoreboard count was a packed-vs-flat indexing bug (L-184).
-\textbf{BRAM} has a parent template and encode path but independent FASM decode is \textbf{not} certified on
-this anchor; \texttt{logic\_inferred} is excluded---coefficient change re-infers ROM/LUT structure rather
-than patching a fixed leaf template (\S\ref{sec:b2q-geometry-reuse}, H2).
+\textbf{BRAM} (\#196): at $P{=}8$, template decoder self-check and independent
+\texttt{patched\_fasm\_direct} decode are each \textbf{0}/\textbf{16384} (\emph{measured\_eda});
+\textbf{136} coefficient FASM writes with $\mathrm{symdiff}{=}0$, negative controls pass, and
+Verilator smoke passes (\emph{simulated}); incremental encode+patch+decode+verify averages
+\textbf{29.3}\,s (\emph{measured\_wall-clock}, template pre-exists).
+$P{=}64$ is \textbf{pending} (dual RAMB36, 72-bit read path; decode not certified---do not extrapolate
+from $P{=}8$).
+\texttt{logic\_inferred} is excluded---coefficient change re-infers ROM/LUT structure rather than
+patching a fixed leaf template (\S\ref{sec:b2q-geometry-reuse}, H2).
 
 INIT-P pin-permutation calibration: per-LUT \texttt{X\_ORIG\_PORT\_*} maps yield \textbf{512}/\textbf{512}
 template self-check versus \textbf{7}/\textbf{512} naïve global merge (\emph{measured\_eda}).
@@ -34,7 +40,7 @@ Mode is \emph{simulated} \texttt{decoded\_content\_rtl\_cosimulation}---storage 
 decode into Yosys \texttt{matched\_weight\_unit} RTL, \textbf{not} placed-and-routed fabric.
 \texttt{fasm2bels} gate-level reconstruction was unavailable on the cloud VM (install failed; Conda
 channel TOS); post-route interconnect delay and board timing are \textbf{not} covered.
-\texttt{init\_s} (\#196) passes independent verify + smoke; only \texttt{bram} decode remains open.
+\texttt{init\_s} (\#196) passes at both widths; \texttt{bram} closes at $P{=}8$ only.
 
 \textbf{Paired incremental benefit (\#199, \texttt{lutram}).}
 On the same anchor we compare a full B2Q synth/place/route/FASM rebuild against the verified

@@ -1,4 +1,4 @@
-% verified_independent_update.json + init_s receipts (@ 0107a1bf); measured_eda + simulated smoke
+% verified_independent_update.json (@ 8dabfd5); measured_eda + simulated smoke
 \begin{tabular}{@{}l r r l r l@{}}
 \toprule
 Family & $P$ & Writes & $\Delta$non-INIT & Decode & Smoke \\
@@ -9,6 +9,8 @@ Family & $P$ & Writes & $\Delta$non-INIT & Decode & Smoke \\
 \texttt{init\_p} & 64 & 512 & 0 & 0/16384 & pass$^\dagger$ \\
 \texttt{init\_s} & 8 & 512 & 0 & 0/16384 & pass \\
 \texttt{init\_s} & 64 & 512 & 0 & 0/16384 & pass \\
+\texttt{bram} & 8 & 136 & 0 & 0/16384 & pass \\
+\texttt{bram} & 64 & --- & --- & pending$^\ddagger$ & --- \\
 \bottomrule
 \end{tabular}
-{\footnotesize B2Q, seed~7, bound\_wp02 @ \texttt{0a5d430}; decode \emph{measured\_eda}; smoke \emph{simulated} where shown. $^\dagger$Full patched-path cosim in Table~\ref{tab:patched-impl-sim}. \texttt{bram}: decode not certified. \texttt{logic\_inferred}: not a fixed-template INIT patch target.}
+{\footnotesize B2Q, seed~7, bound\_wp02 @ \texttt{0a5d430}; decode \emph{measured\_eda}; smoke \emph{simulated} where shown. $^\dagger$Full patched-path cosim in Table~\ref{tab:patched-impl-sim}. $^\ddagger$\texttt{bram} $P{=}64$: dual RAMB36 / 72-bit read path; decode not certified. \texttt{logic\_inferred}: not a fixed-template INIT patch target.}

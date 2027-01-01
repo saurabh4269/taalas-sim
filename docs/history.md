@@ -941,6 +941,10 @@ Removed forced column breaks and duplicate census/Pareto/ridge tables; stripped 
 
 Cloud agent on `cursor/fccm-consistency-facts-1c3c` (base `cursor/codex-evidence-audit-track-c-7dba`): added [docs/paper/fccm_consistency_facts.md](paper/fccm_consistency_facts.md) — eight Codex-audit items with path+commit sources (PILOT7/T2 margin table generator, B2Q `routed_physical_bels` vs “post-synth” prose, T32 **90/75/74/59**, tournament **9+3**, WP02 **`0a5d430`** vs **`bfaa8c9`**, exact-path **13+2** @ **`8e186da9`**, unlabeled/withdrawn numerics, WP03 **L-170** T16 P8 fmax **142.78** vs preroute **178.16** vs seed **~172**). **No** `.tex` edits. PR **#194** targets audit branch only.
 
+## 2027-01-01 — BRAM verified update P8 pass (PR **#178**, cite **#196** @ **8dabfd5**)
+
+\texttt{verified\_independent\_update.json}: \texttt{bram} $P{=}8$ template/decode **0/16384**, negatives + smoke pass, incr.\ **29.3**\,s; $P{=}64$ \textbf{open} (dual RAMB36). Table~VI row; no $P{=}64$ claim. **No merge**.
+
 ## 2027-01-01 — Patched-path RTL cosim pass (PR **#178**, cite **#198**)
 
 \texttt{patched\_implementation\_sim.json}: \texttt{lutram}/\texttt{init\_p} P8/P64 decode **16384** pass, exhaustive MAC, stall 3-way calibration, negative swap detected; \emph{simulated} \texttt{decoded\_content\_rtl\_cosimulation}; \texttt{fasm2bels} unavailable (cloud VM). Table in Sec.~V; body **8/8**. **No merge**.
