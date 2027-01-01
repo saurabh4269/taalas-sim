@@ -106,15 +106,17 @@ T16 parent reference @ seed 7: fmax **167.11 MHz**, full route wall **~50 s**. R
 
 Separate from frozen WP02 **`0a5d430`** and the prospective B2Q sweep. `MATCHED_SYNTH_PROFILE=opaque` (`-DMATCHED_V2_WEIGHT_OPAQUE`): placeholder INIT in generated leaves, `keep_hierarchy` on storage modules, no `readmemh` weight bind during Yosys. Real `weight_words.hex` still emitted for readback oracle.
 
-| Family | Opaque synth fingerprint ≡ T16 / B2Q / WP04? | T16 opaque parent fmax (MHz) | WP02 canonical T16 fmax (MHz) | B2Q graft trit mm | WP04 graft trit mm |
-|--------|---------------------------------------------|------------------------------|-------------------------------|-------------------|---------------------|
-| **init_p** | **yes** (all three) | **145.52** | **167.11** | **0** / 16384 | **0** / 16384 |
-| **lutram** | **yes** | **174.92** | **140.21** | **0** / 16384 | **0** / 16384 |
-| **bram** | **yes** | **216.50** | **217.44** | **0** / 16384 | **0** / 16384 |
+| Family | Opaque synth fingerprint ≡ T16 / B2Q / WP04? | T16 opaque fmax (MHz) | Bound **0a5d430** T16 fmax (MHz) | Legacy **wp03** ext2 T16 fmax (MHz) | B2Q graft trit mm | WP04 graft trit mm |
+|--------|---------------------------------------------|----------------------|--------------------------------|-------------------------------|-------------------|---------------------|
+| **init_p** | **yes** (all three) | **145.52** | **145.52** (PR **#173**) | **167.11** | **0** / 16384 | **0** / 16384 |
+| **lutram** | **yes** | **174.92** | **174.92** (PR **#167**) | **140.21** | **0** / 16384 | **0** / 16384 |
+| **bram** | **yes** | **216.50** | **216.50** (PR **#172**) | **217.44** | **0** / 16384 | **0** / 16384 |
+
+**Digest audit:** `committed/digest_compare_P8_s7.json` — opaque T16 **netlist/routed/fasm** sha256 **≠** canonical reruns at **`0a5d430`** (`run_bound_wp02_t16.py`); verdict **`opaque_route_differs_from_bound_wp02`** (routes are **not** bound-receipt copies). **Canonical cross-stream parent:** `committed/root_cause_bound_wp02_0a5d430_P8_s7.json`.
 
 Route opaque T16 parent once per family; coefficient-only **FASM site patch** (no reroute) with **non-INIT symdiff = 0**; exhaustive post-route decode vs target `weight_words.hex`. **Committed record:** `results/matched_v2/reuse/opaque_eval/committed/opaque_eval_P8_s7.json` plus per-target `readback/` and `patched_fasm/` ( **`measured_eda`** ). Opaque T16 timing proof carries **own** `nextpnr.log` digest and **netlist.json** sha256 (not WP02 ext2 receipts). **INIT-P** opaque B2Q/WP04 full routes vs T16 parent: **BEL/PIP Jaccard 1.0** (init_p @ seed 7). Driver: `fpga/matched_v2/reuse/run_opaque_eval.py`; unit test `fpga/matched_v2/generator/test_opaque_synth.py`.
 
-**Functional:** 16384-trit post-route decode is authoritative. Canonical B2Q Verilator smoke (32 vectors): **lutram/bram PASS**; **init_p FAIL** — receipt `committed/verilator_init_p_P8_FAILURE.json` (**61** scoreboard mismatches; INIT-P `weight_init_p_read_p` vs `matched_weight_unit_p` pipeline under investigation).
+**Functional:** 16384-trit post-route decode is authoritative. Verilator smoke: **lutram/bram PASS**; **init_p FAIL** (`verilator_init_p_P8_FAILURE.json`, **61** errors) — `rom_addr`/`cap_word` pipeline vs `matched_unit_tb` mem ref; **`gates_opaque_eval=false`**.
 
 ## Handoff
 

@@ -132,17 +132,10 @@ def emit_init_p_read_sv(coeffs: list[int], p: int, n_trits: int, *, depth_label:
 
     lines += [
         "  integer k;",
-        "`ifdef MATCHED_V2_SIM",
-        "  always_comb begin",
-        "    for (k = 0; k < P; k = k + 1)",
-        "      trit_pack[2*k +: 2] = {lane_o6[k], lane_o5[k]};",
-        "  end",
-        "`else",
         "  always_ff @(posedge clk) begin",
         "    for (k = 0; k < P; k = k + 1)",
         "      trit_pack[2*k +: 2] <= {lane_o6[k], lane_o5[k]};",
         "  end",
-        "`endif",
         "endmodule",
         "`default_nettype wire",
         "",

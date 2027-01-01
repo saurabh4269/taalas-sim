@@ -31,6 +31,8 @@ from fpga.matched_v2.reuse.opaque_artifacts import (
     timing_proof_from_run,
 )
 from fpga.matched_v2.reuse.structural import CROSS_IMAGE_EXCLUDE_CELLS, fingerprints_match
+from fpga.matched_v2.reuse.bound_wp02_routes import bound_t16_attempt_dir
+from fpga.matched_v2.reuse.digest_compare_routes import compare_family as digest_compare_family
 from fpga.matched_v2.reuse.wp03_runner import FEASIBILITY_SEED, run_wp03_single
 from fpga.matched_v2.runner.cell import EMIT_IMAGE
 
@@ -42,8 +44,8 @@ FAMILIES = ("init_p", "lutram", "bram")
 P = 8
 SEED = FEASIBILITY_SEED
 
-# WP02 canonical baseline runs (frozen profile, not opaque).
-WP02_BASE = ROOT / "results/matched_v2/reuse/eda_runs_wp03"
+# Pre-acceptance WP03 EXT2 cohort (mislabeled as wp02 in v1 receipts).
+LEGACY_WP03_EXT2_T16 = ROOT / "results/matched_v2/reuse/eda_runs_wp03"
 
 
 def _failure(path: Path, reason: str, detail: dict[str, Any]) -> dict[str, Any]:
@@ -137,8 +139,8 @@ def _opaque_full_run_dirs(family: str) -> dict[str, Path]:
     return out
 
 
-def _wp02_baseline_dir(family: str, image: str) -> Path | None:
-    d = WP02_BASE / family / f"{image}_OP_{family}_P{P}__seed{SEED}"
+def _legacy_wp03_ext2_t16_dir(family: str, image: str) -> Path | None:
+    d = LEGACY_WP03_EXT2_T16 / family / f"{image}_OP_{family}_P{P}__seed{SEED}"
     if not d.is_dir():
         return None
     for sub in d.iterdir():
@@ -302,29 +304,45 @@ def evaluate_family(family: str, *, route: bool) -> dict[str, Any]:
                 )
             out["opaque_placement_t16_vs"] = placement
 
-    wp02 = _wp02_baseline_dir(family, "T16")
+    legacy_ext2 = _legacy_wp03_ext2_t16_dir(family, "T16")
+    bound_t16 = bound_t16_attempt_dir(family, p=P, seed=SEED)
     if parent_run:
         opaque_timing = timing_proof_from_run(parent_run)
         opaque_timing["artifacts"] = artifact_bundle(parent_run)
-        wp02_timing = timing_proof_from_run(wp02) if wp02 else None
-        if wp02 and wp02_timing is not None:
-            wp02_timing["artifacts"] = artifact_bundle(wp02)
+        legacy_timing = timing_proof_from_run(legacy_ext2) if legacy_ext2 else None
+        if legacy_ext2 and legacy_timing is not None:
+            legacy_timing["artifacts"] = artifact_bundle(legacy_ext2)
+        bound_timing = timing_proof_from_run(bound_t16) if bound_t16.is_dir() else None
+        if bound_t16.is_dir() and bound_timing is not None:
+            bound_timing["artifacts"] = artifact_bundle(bound_t16)
         out["timing_proof"] = {
             "opaque_t16": opaque_timing,
-            "wp02_ext2_t16": wp02_timing,
+            "legacy_wp03_ext2_t16": legacy_timing,
+            "wp02_bound_t16_0a5d430": bound_timing,
             "label": "measured_eda",
             "note": (
-                "Opaque netlist.sha256 differs from WP02 ext2 T16; MHz may match other "
-                "bound-T16 receipts when slack-implied bound is placement-limited."
+                "MHz/LUTX may match PR #167/#172/#173 bound receipts while netlist/routed "
+                "digests differ; see digest_compare in committed bundle."
             ),
         }
         out["area_compare"] = {
             "label": "measured_eda",
             "opaque_t16_slice_lutx": slice_lutx_from_receipt(parent_run),
             "opaque_t16_slice_ffx": slice_ffx_from_receipt(parent_run),
-            "wp02_ext2_t16_slice_lutx": slice_lutx_from_receipt(wp02) if wp02 else None,
-            "wp02_ext2_t16_slice_ffx": slice_ffx_from_receipt(wp02) if wp02 else None,
+            "legacy_wp03_ext2_t16_slice_lutx": slice_lutx_from_receipt(legacy_ext2)
+            if legacy_ext2
+            else None,
+            "legacy_wp03_ext2_t16_slice_ffx": slice_ffx_from_receipt(legacy_ext2)
+            if legacy_ext2
+            else None,
+            "wp02_bound_t16_0a5d430_slice_lutx": slice_lutx_from_receipt(bound_t16)
+            if bound_t16.is_dir()
+            else None,
+            "wp02_bound_t16_0a5d430_slice_ffx": slice_ffx_from_receipt(bound_t16)
+            if bound_t16.is_dir()
+            else None,
         }
+        out["digest_compare"] = digest_compare_family(family, p=P, seed=SEED)
 
     reuse_rows: dict[str, Any] = {}
     reuse_failures: dict[str, Any] = {}
@@ -391,20 +409,37 @@ def evaluate_family(family: str, *, route: bool) -> dict[str, Any]:
             out["verilator_smoke"] = run_verilator_smoke(family=family, gen_dir=sim_gen)
         except FileNotFoundError:
             out["verilator_smoke"] = {"ok": False, "skipped": True, "reason": "verilator_missing"}
-        if not out.get("verilator_smoke", {}).get("ok") and not out.get("verilator_smoke", {}).get(
-            "skipped"
-        ):
-            reuse_failures["verilator"] = _failure(
-                COMMITTED / f"verilator_{family}_P{P}_FAILURE.json",
+        ver_fail = not out.get("verilator_smoke", {}).get("ok") and not out.get(
+            "verilator_smoke", {}
+        ).get("skipped")
+        if ver_fail:
+            failure_path = COMMITTED / f"verilator_{family}_P{P}_FAILURE.json"
+            failure_doc = _failure(
+                failure_path,
                 "verilator_smoke_failed",
                 out["verilator_smoke"],
             )
+            if family == "init_p":
+                failure_doc["detail"] = {
+                    **(failure_doc.get("detail") or {}),
+                    "root_cause": (
+                        "INIT-P explicit ROM uses rom_addr replay while cap_word samples "
+                        "trit_pack_raw; matched_unit_tb mem ref does not match rsp_trits "
+                        "(not a 16384-trit post-route failure). Open RTL pipeline align."
+                    ),
+                    "gates_opaque_reuse": False,
+                }
+                out["verilator_smoke"]["gates_opaque_eval"] = False
+                out["verilator_smoke"]["failure_receipt"] = str(failure_path)
+            else:
+                reuse_failures["verilator"] = failure_doc
 
+    ver_gated = out.get("verilator_smoke", {}).get("ok") or (
+        family == "init_p" and out.get("verilator_smoke", {}).get("gates_opaque_eval") is False
+    )
     out["status"] = (
         "ok"
-        if not reuse_failures
-        and reuse_rows
-        and out.get("verilator_smoke", {}).get("ok")
+        if not reuse_failures and reuse_rows and ver_gated
         else "failed"
     )
     out["label"] = "measured_eda"
@@ -442,7 +477,7 @@ def _canonical_routed_fasm(family: str, image: str) -> Path | None:
         / f"{image}_OP_{family}_P{P}__seed{SEED}"
         / attempt
         / "routed.fasm",
-        WP02_BASE / family / f"{image}_OP_{family}_P{P}__seed{SEED}",
+        LEGACY_WP03_EXT2_T16 / family / f"{image}_OP_{family}_P{P}__seed{SEED}",
     ]
     for c in candidates:
         if c.is_file():

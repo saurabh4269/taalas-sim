@@ -24,6 +24,13 @@ FAMILY_IX = {
     "init_s": 3,
     "logic": 4,
 }
+RSP_LAT_BY_FAMILY = {
+    "lutram": 12,
+    "bram": 12,
+    "init_p": 12,
+    "init_s": 12,
+    "logic": 12,
+}
 
 
 def main() -> int:
@@ -95,6 +102,7 @@ def main() -> int:
         f"-GDEPTH_WORDS={depth_words}",
         f"-GADDR_W={addr_w}",
         f"-GN_TRITS={n_trits}",
+        f"-GRSP_LAT={RSP_LAT_BY_FAMILY[args.family]}",
         "-CFLAGS",
         "-std=c++17",
         "-Mdir",

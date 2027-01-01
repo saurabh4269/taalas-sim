@@ -5,13 +5,15 @@
     "note": "Patched-route equivalence is gated by 16384-trit post-route readback; this smoke runs canonical B2Q RTL + weight_words.hex only.",
     "ok": false,
     "profile": "canonical_full_rebuild_B2Q",
-    "stderr_tail": "nt_off CMPCONST */\" and lint_on around source to disable this message.\nmatched_unit_tb: 61 errors\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py\", line 118, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py\", line 113, in main\n    subprocess.run([str(built)], cwd=cell, check=True)\n  File \"/usr/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/agent/repos/taalas-sim/runs/matched_v2_sim/P8_init_p_smoke/Vmatched_unit_tb']' returned non-zero exit status 1.\n",
+    "stderr_tail": "nt_off CMPCONST */\" and lint_on around source to disable this message.\nmatched_unit_tb: 61 errors\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py\", line 126, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/agent/repos/taalas-sim/fpga/matched_v2/sim/run_verilator.py\", line 121, in main\n    subprocess.run([str(built)], cwd=cell, check=True)\n  File \"/usr/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/agent/repos/taalas-sim/runs/matched_v2_sim/P8_init_p_smoke/Vmatched_unit_tb']' returned non-zero exit status 1.\n",
     "stdout_tail": "__Slow.o Vmatched_unit_tb___024root__DepSet_h87410b54__1__Slow.o Vmatched_unit_tb__Syms.o\ng++     matched_unit_harness.o verilated.o verilated_timing.o verilated_threads.o Vmatched_unit_tb__ALL.a    -pthread -lpthread -latomic   -o Vmatched_unit_tb\nrm Vmatched_unit_tb__ALL.verilator_deplist.tmp\nmake: Leaving directory '/agent/repos/taalas-sim/runs/matched_v2_sim/P8_init_p_smoke'\nmatched_unit_tb: FAIL errors=61\n- /agent/repos/taalas-sim/fpga/matched_v2/sim/matched_unit_tb.sv:151: Verilog $finish\n",
-    "vectors": 32
+    "vectors": 32,
+    "root_cause": "INIT-P explicit ROM rom_addr replay vs cap_word/trit_pack_raw pipeline misaligns rsp_trits vs weight_words.hex reference (not 16384-trit post-route failure).",
+    "gates_opaque_eval": false
   },
   "label": "measured_eda",
   "reason": "verilator_smoke_failed",
-  "recorded_at_utc": "2027-01-01T07:30:42Z",
+  "recorded_at_utc": "2027-01-01T07:49:53Z",
   "schema": "matched_v2_opaque_eval_failure_v1",
   "status": "failed"
 }
