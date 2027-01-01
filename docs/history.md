@@ -1022,3 +1022,7 @@ Coordinator VM lost all `runs/MI2_*` canonical files when an agent **`git add -A
 ## 2027-01-01 — Prospective v2 three orphan ledger retractions + scorer re-route flags (**ADR-146**)
 
 `MI2_B3Q/P64/s7/init_s`, `MI2_B3Q/P8/s7/dist`, `MI2_B3Q/P8/s7/init_s`: ledger rows committed before durable archive copies existed; receipt bytes not recovered. Append-only `retract_orphan_ledger_row` corrections retain prior receipt/log SHA256; additional `reroute_disclosure` block lists each key with **`receipt lost before archive existed, no metrics inspected`**. At **50/50**, `score.py` emits `rerouted_cells` and per-row `rerouted` from ledger only (no metrics inspection for disclosure). Amendment **`2027-01-01T13:30:00Z`**.
+
+## 2027-01-01 — Prospective v2 B3Q orphan retraction reversed (shard 2 restore)
+
+Shard 2 (**bc-15d5d346**) had gated receipts on-VM; archive push **`fc483ae4`** + ledger backfill **`b525c358`**. Verified: `cursor/prospective-v2-receipt-archive` receipt+log SHA256 **match** `prior_ledger_*` in `retract_orphan_ledger_row`. Appended `restore_original_receipt` + `supersede_reroute_disclosure`; amendment **`2027-01-01T14:00:00Z`** withdraws re-route wording; `ledger_publish_gate` **skips** ledger rows without local files so shards do not re-run EDA.

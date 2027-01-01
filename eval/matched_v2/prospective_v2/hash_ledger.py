@@ -147,20 +147,33 @@ REROUTE_REASON_ARCHIVE_LOSS = (
 def reroute_integrity_records(
     ledger_path: Path = GATED_HASH_LEDGER_PATH,
 ) -> list[dict[str, Any]]:
-    """Cells retracted for orphan ledger rows + disclosed re-route reason (append-only ledger)."""
+    """Active re-route disclosures only (append-only ledger; restores/supersedes win)."""
     doc = load_ledger(ledger_path)
+    suppressed: set[str] = set()
     by_key: dict[str, dict[str, Any]] = {}
     for correction in doc.get("corrections", []):
-        if correction.get("action") == "reroute_disclosure":
+        action = correction.get("action")
+        if action == "supersede_reroute_disclosure":
+            for ck in correction.get("cell_keys") or []:
+                suppressed.add(str(ck))
+        elif action == "restore_original_receipt":
             for cell in correction.get("cells") or []:
                 ck = cell.get("cell_key")
                 if ck:
-                    by_key[ck] = dict(cell)
-        elif correction.get("action") == "retract_orphan_ledger_row":
+                    suppressed.add(str(ck))
+    for correction in doc.get("corrections", []):
+        action = correction.get("action")
+        if action == "reroute_disclosure":
+            for cell in correction.get("cells") or []:
+                ck = cell.get("cell_key")
+                if not ck or str(ck) in suppressed:
+                    continue
+                by_key[str(ck)] = dict(cell)
+        elif action == "retract_orphan_ledger_row":
             ck = correction.get("cell_key")
-            if not ck or ck in by_key:
+            if not ck or str(ck) in suppressed or str(ck) in by_key:
                 continue
-            by_key[ck] = {
+            by_key[str(ck)] = {
                 "cell_key": ck,
                 "prior_ledger_receipt_sha256": correction.get(
                     "prior_ledger_receipt_sha256"

@@ -45,10 +45,12 @@ def dispatch_action(
         image_id=image_id, family=family, p=p, seed=seed, runs_root=runs_root
     )
     row = ledger_row_for_key(key)
-    if not published.is_file():
-        return "run"
     if row is None:
+        if not published.is_file():
+            return "run"
         return "skip_published_no_ledger"
+    if not published.is_file():
+        return "skip"
     on_disk = sha256_file(published)
     if on_disk == row.get("receipt_sha256"):
         return "skip"

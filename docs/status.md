@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2027-01-01 (Prospective **multi-image v2** **#191**: **14/50** ledger gated (3 cells **re-routed** after orphan retraction **ADR-146**); **ADR-145** archive branch; **ADR-144** bram ledger fix; **4-shard** routing; disclosures **`2027-01-01T13:00:00Z`**, **`2027-01-01T13:30:00Z`**; seals **`796ca554`**; [prospective_multi_image_v2.md](matched_v2/prospective_multi_image_v2.md)).**
+**Last updated: 2027-01-01 (Prospective **multi-image v2** **#191**: **18/50** ledger gated; **3** `MI2_B3Q` cells **restored** from shard 2 archive (not re-routed, **ADR-146** amendment **`2027-01-01T14:00:00Z`**); **ADR-145** archive branch; **ADR-144** bram ledger fix; **4-shard** routing; disclosures **`2027-01-01T13:00:00Z`**, **`2027-01-01T13:30:00Z`**; seals **`796ca554`**; [prospective_multi_image_v2.md](matched_v2/prospective_multi_image_v2.md)).**
 
 > **Plan pointer (2026-12-13):** Venue retargeted to **FCCM 2027 long paper** (abstract 10 Jan 2027 AoE, paper 17 Jan 2027 AoE, verified on fccm.org). Plan: [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (GPT-6.3 Astra; projected schedule, gates G0-G12, fallback Tracks A-D, cloud briefs in section 12). Proposed S0 execution amendment: [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md); daily dashboard: [fccm-dashboard.md](fccm-dashboard.md). Supersedes the FPL timeline in [../plans/publication-plan-2026-12-12.md](../plans/publication-plan-2026-12-12.md) for scheduling only; S0 thresholds unchanged until G0. Planning only; no EDA run.
 

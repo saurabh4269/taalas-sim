@@ -56,3 +56,4 @@ Post-freeze operational fixes are recorded beside the frozen seals, not by rewri
 - `…T123000Z.json` — `MI2_B0K/P64/s7/bram` ledger correction (**ADR-144**).
 - `…T130000Z.json` — receipt archive branch (**ADR-145**).
 - `…T133000Z.json` — three orphan ledger retractions disclosed; `score.py` integrity fields `rerouted_cells` / `rows[].rerouted` at **50/50** (**ADR-146**).
+- `…T140000Z.json` — shard 2 restore: archive hashes match prior ledger; supersede re-route for those three keys; gate skips ledger-gated cells without local receipt (**ADR-146** amended).
