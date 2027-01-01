@@ -1,0 +1,1 @@
+"""WP04: controlled histogram-preserving coefficient intervention (matched_v2)."""
