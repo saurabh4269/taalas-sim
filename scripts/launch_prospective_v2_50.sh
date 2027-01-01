@@ -58,11 +58,23 @@ run_one() {
   local image=$1 fam=$2 p=$3 seed=$4
   local style
   style=$(style_for_family "$fam")
-  local published="$ROOT/results/matched_v2/prospective_v2/runs/${image}/P${p}/s${seed}/p_storage_P${p}_${style}_s${seed}_prospective_multi_image_v2.json"
-  if [ -f "$published" ]; then
-    echo "skip published $published" >&2
-    return 0
-  fi
+  local   gate=$(PYTHONPATH="$ROOT" python3 -m eval.matched_v2.prospective_v2.ledger_publish_gate \
+    --image-id "$image" --family "$fam" --p "$p" --seed "$seed")
+  case "$gate" in
+    skip|skip_published_no_ledger)
+      echo "skip $gate ${image}_P${p}_${fam}_s${seed}" >&2
+      return 0
+      ;;
+    refuse_ledger_mismatch)
+      echo "refuse republish: ledger/hash mismatch ${image}_P${p}_${fam}_s${seed}" >&2
+      return 0
+      ;;
+    run) ;;
+    *)
+      echo "unknown ledger gate $gate" >&2
+      return 1
+      ;;
+  esac
   local tag="${image}_P${p}_${fam}_s${seed}"
   local log="$LOG_DIR/${tag}.log"
   local tlog="$LOG_DIR/${tag}.time"

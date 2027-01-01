@@ -37,6 +37,8 @@ def _empty_ledger() -> dict[str, Any]:
             "(receipt + nextpnr.log sha256). No P&R metrics — blinded until 50/50."
         ),
         "entries": [],
+        "corrections": [],
+        "canonical_rule_doc": "docs/matched_v2/prospective_v2_canonical_gated_receipt.md",
     }
 
 
@@ -108,3 +110,52 @@ def append_gated_hashes(
         ledger_path.write_text(json.dumps(doc, indent=2) + "\n")
         write_sha256_sidecar(ledger_path)
     return True, key
+
+
+def apply_ledger_correction(
+    *,
+    correction: dict[str, Any],
+    updated_entry: dict[str, Any],
+    ledger_path: Path = GATED_HASH_LEDGER_PATH,
+) -> None:
+    """Append correction row and replace matching entry (same cell_key)."""
+    key = updated_entry["cell_key"]
+    with ledger_lock(ledger_path):
+        doc = load_ledger(ledger_path)
+        corrections = doc.setdefault("corrections", [])
+        corrections.append(correction)
+        entries = doc.setdefault("entries", [])
+        replaced = False
+        for i, row in enumerate(entries):
+            if row.get("cell_key") == key:
+                entries[i] = updated_entry
+                replaced = True
+                break
+        if not replaced:
+            entries.append(updated_entry)
+        entries.sort(key=lambda r: r["cell_key"])
+        doc["entry_count"] = len(entries)
+        ledger_path.write_text(json.dumps(doc, indent=2) + "\n")
+        write_sha256_sidecar(ledger_path)
+
+
+def audit_ledger_vs_disk(ledger_path: Path = GATED_HASH_LEDGER_PATH) -> list[dict[str, str]]:
+    """Return mismatch rows (empty if all on-disk files match ledger)."""
+    doc = load_ledger(ledger_path)
+    bad: list[dict[str, str]] = []
+    for row in doc.get("entries", []):
+        rp = ROOT / row["receipt_path"]
+        lp = ROOT / row["nextpnr_log_path"]
+        rs = sha256_file(rp) if rp.is_file() else "MISSING"
+        ls = sha256_file(lp) if lp.is_file() else "MISSING"
+        if rs != row.get("receipt_sha256") or ls != row.get("nextpnr_log_sha256"):
+            bad.append(
+                {
+                    "cell_key": row["cell_key"],
+                    "ledger_receipt_sha256": row.get("receipt_sha256", ""),
+                    "disk_receipt_sha256": rs,
+                    "ledger_log_sha256": row.get("nextpnr_log_sha256", ""),
+                    "disk_log_sha256": ls,
+                }
+            )
+    return bad
