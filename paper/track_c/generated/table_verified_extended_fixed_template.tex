@@ -4,12 +4,13 @@
 \toprule
 Image & Cells & Pass & Decode & $\Delta$non-INIT & Notes \\
 \midrule
-\texttt{MI2\_B0K} & 10 & \textbf{10}/10 & 0/16384 & 0 &  \\
-\texttt{MI2\_DEG\_Z} & 10 & \textbf{8}/10 & 0/16384 & 0 & bram swap n/a \\
-\texttt{MI2\_DEG\_P} & 10 & \textbf{10}/10 & 0/16384 & 0 &  \\
-\texttt{MI2\_CHK\_ALT} & 10 & \textbf{10}/10 & 0/16384 & 0 &  \\
-\texttt{MI2\_RND\_DEN} & 10 & \textbf{10}/10 & 0/16384 & 0 &  \\
+\texttt{MI2\_B0K} & 8 & \textbf{8}/8 & 0/16384 & 0 &  \\
+\texttt{MI2\_DEG\_Z} & 8 & \textbf{6}/8 & 0/16384 & 0 & bram swap n/a \\
+\texttt{MI2\_DEG\_P} & 8 & \textbf{8}/8 & 0/16384 & 0 &  \\
+\texttt{MI2\_CHK\_ALT} & 8 & \textbf{8}/8 & 0/16384 & 0 &  \\
+\texttt{MI2\_RND\_DEN} & 8 & \textbf{8}/8 & 0/16384 & 0 &  \\
 \midrule
-\textbf{Total} & 50 & \textbf{48}/50 & 0/16384 & 0 &  \\
+\textbf{Total} & 40 & \textbf{38}/40 & 0/16384 & 0 &  \\
 \bottomrule
 \end{tabular}
+{\footnotesize 50 executions, 40 distinct image$\times$implementation$\times P$ cases (40/40 zero decode/non-INIT; 38/40 composite pass; 2 all-zero BRAM swap controls n/a). \TrackCExtNewImages\ new images beyond frozen v2 (\texttt{MI2\_B0K}, \texttt{MI2\_DEG\_Z}). Functional pipeline smoke: skipped on all 50 rows.}

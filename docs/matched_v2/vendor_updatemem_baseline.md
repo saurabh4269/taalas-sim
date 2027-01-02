@@ -1,6 +1,6 @@
 # Vendor UpdateMEM vs openXC7 FASM-path baseline
 
-Generated: `2027-01-02T06:32:02Z`
+Generated: `2027-01-02T17:59:30Z`
 
 ## openXC7 timing source
 
@@ -33,8 +33,8 @@ Generated: `2027-01-02T06:32:02Z`
 | lutram | 64 | 3.089 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
 | bram | 8 | 5.782 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
 | bram | 64 | 4.238 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
-| init_s | 8 | 0.359 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
-| init_s | 64 | 1.537 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| init_s | 8 | None | not_measured |  |
+| init_s | 64 | None | not_measured |  |
 | init_p | 8 | 0.684 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
 | init_p | 64 | 2.529 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
 

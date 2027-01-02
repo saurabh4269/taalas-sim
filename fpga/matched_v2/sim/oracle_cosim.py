@@ -351,7 +351,8 @@ def run_stall_qualification(
     inflight: list[tuple[WeightTransaction, int]] = []
     max_cycles = len(sample) * 40 + 500
     for cyc in range(max_cycles):
-        if rng.randint(0, 4095) == 0:
+        # Exercise mid-stream reset/backpressure (was ~1/4096/cycle → often 0 resets on short streams).
+        if cyc > 0 and cyc % 32 == 0 and rng.randint(0, 3) == 0:
             _cmd(proc, "REQVAL 0")
             req_on = False
             _cmd(proc, "RESET")

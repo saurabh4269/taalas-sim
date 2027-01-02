@@ -137,6 +137,9 @@ jobs:
             -q
           .venv/bin/python -m fpga.matched_v2.reuse.render_paper_ext2_tables
           .venv/bin/python -m pytest fpga/matched_v2/reuse/test_paper_ext2_tables_byte_identity.py -q
+          .venv/bin/python -m pytest fpga/matched_v2/reuse/test_paper_table_metrics.py -q
+          .venv/bin/python -m eval.track_c.fccm_committed_tables
+          .venv/bin/python eval/test_vendor_updatemem_baseline.py
 
   # FCCM double-blind export dry run (informational; does not gate merge).
   anon-export:

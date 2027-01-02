@@ -273,11 +273,19 @@ def install_fasm2bels_probe(root: Path | None = None) -> dict[str, Any]:
         return {"label": "derived", "status": "timeout", "step": "make env", "error": str(exc)}
     py = src / "env" / "conda" / "envs" / "f4pga_xc_fasm2bels" / "bin" / "python"
     if py.is_file():
+        script = src / "env" / "conda" / "envs" / "f4pga_xc_fasm2bels" / "bin" / "fasm2bels"
+        if script.is_file():
+            return {
+                "label": "derived",
+                "status": "installed",
+                "binary": str(script),
+                "invoke": str(script),
+            }
         return {
             "label": "derived",
             "status": "installed",
             "python": str(py),
-            "invoke": f"{py} -mfasm2bels",
+            "invoke": f"{py} -m fasm2bels",
         }
     return {
         "label": "derived",
@@ -321,22 +329,33 @@ def attempt_fasm2bels_netlist(
     log = work / "fasm2bels.log"
     env = os.environ.copy()
     db_root = env.get("PRJXRAY_DB_ROOT") or env.get("XRAY_DB_DIR")
-    if invoke and db_root:
-        cmd = [
-            *invoke.split(),
-            "--connection_database",
-            str(work / "conn.db"),
-            "--db_root",
-            db_root,
-            "--part",
-            part,
-            "--fasm_file",
-            str(patched_fasm),
-            str(verilog_out),
-            str(tcl_out),
-        ]
+    if not db_root:
+        out["status"] = "unavailable"
+        out["error"] = (
+            "PRJXRAY_DB_ROOT or XRAY_DB_DIR required for fasm2bels; "
+            "refusing silent fallback without --db_root"
+        )
+        return out
+    entry = invoke.split() if invoke else [f2b]
+    if len(entry) >= 2 and entry[1] == "-m" and len(entry) >= 3:
+        base_cmd = entry[:3]
+    elif entry[0].endswith("fasm2bels"):
+        base_cmd = [entry[0]]
     else:
-        cmd = [f2b, "--part", part, str(patched_fasm), str(verilog_out)]
+        base_cmd = [entry[0], "-m", "fasm2bels"]
+    cmd = [
+        *base_cmd,
+        "--connection_database",
+        str(work / "conn.db"),
+        "--db_root",
+        db_root,
+        "--part",
+        part,
+        "--fasm_file",
+        str(patched_fasm),
+        str(verilog_out),
+        str(tcl_out),
+    ]
     try:
         proc = subprocess.run(
             cmd,

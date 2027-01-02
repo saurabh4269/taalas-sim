@@ -68,6 +68,14 @@ class PatchedImplementationReceiptTests(unittest.TestCase):
                     f"{fam} P{p} {key}: negative_control_pass with mac_mm=0 and sb_mm=0",
                 )
 
+    def test_audit_requires_complete_positive_and_negative_keys(self) -> None:
+        path = ROOT / "results/matched_v2/reuse/committed/patched_implementation_sim.json"
+        row = json.loads(path.read_text())["rows"][0]
+        partial = json.loads(json.dumps(row))
+        del partial["positive_simulation"]["exhaustive_mac_scoreboard"]
+        overall, _audit = audit_overall_pass(partial)
+        self.assertFalse(overall)
+
     def test_synthetic_failing_arm_blocks_overall(self) -> None:
         row = {
             "reconstruction": {"decode_ok": True},
@@ -89,20 +97,19 @@ class PatchedImplementationReceiptTests(unittest.TestCase):
 
 class OracleRegressionTests(unittest.TestCase):
     def test_harness_regression_tests_pass(self) -> None:
-        proc = subprocess.run(
+        from eval.matched_v2.oracle import test_scoreboard_protocol
+        from fpga.matched_v2.sim import test_oracle_cosim_harness
+
+        loader = unittest.TestLoader()
+        combined = unittest.TestSuite(
             [
-                str(ROOT / ".venv/bin/python"),
-                "-m",
-                "pytest",
-                "fpga/matched_v2/sim/test_oracle_cosim_harness.py",
-                "eval/matched_v2/oracle/test_scoreboard_protocol.py",
-                "-q",
-            ],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
+                loader.loadTestsFromModule(test_oracle_cosim_harness),
+                loader.loadTestsFromModule(test_scoreboard_protocol),
+            ]
         )
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        res = unittest.TextTestRunner(verbosity=0).run(combined)
+        self.assertEqual(res.errors, [])
+        self.assertEqual(res.failures, [])
 
 
 if __name__ == "__main__":

@@ -13,6 +13,17 @@ CALIBRATION_ARM_KEYS = (
     "unpatched_parent_t16",
 )
 
+REQUIRED_POSITIVE_SIM_KEYS = (
+    "exhaustive_mac_scoreboard",
+    "stall_backpressure_reset",
+)
+
+REQUIRED_NEGATIVE_CONTROL_KEYS = (
+    "neg_flip_coeff_bit",
+    "neg_swapped_patch_sites",
+    "neg_unpatched_template",
+)
+
 
 def calibration_arm_pass(cal: dict[str, Any], key: str) -> bool | None:
     sub = cal.get(key)
@@ -41,31 +52,32 @@ def audit_overall_pass(row: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     negs = row.get("negative_controls") or {}
 
     decode_ok = bool(patch.get("decode_ok"))
-    pos_checks = [
-        bool(v.get("pass"))
-        for v in pos.values()
-        if isinstance(v, dict) and "pass" in v
-    ]
-    positive_ok = bool(pos_checks) and all(pos_checks)
-    stall_suite_ok = bool(pos.get("stall_backpressure_reset", {}).get("pass"))
+    positive_ok = True
+    positive_detail: dict[str, bool] = {}
+    for key in REQUIRED_POSITIVE_SIM_KEYS:
+        block = pos.get(key)
+        ok = isinstance(block, dict) and block.get("pass") is True
+        positive_detail[key] = ok
+        positive_ok = positive_ok and ok
     cal_ok, arm_pass = calibration_all_arms_pass(cal)
-    neg_ok = bool(negs) and all(
-        negative_control_pass(v, key=str(k))
-        if isinstance(v, dict)
-        else False
-        for k, v in negs.items()
-        if k in ("neg_flip_coeff_bit", "neg_swapped_patch_sites", "neg_unpatched_template")
-    )
+    neg_ok = True
+    for key in REQUIRED_NEGATIVE_CONTROL_KEYS:
+        block = negs.get(key)
+        if not isinstance(block, dict):
+            neg_ok = False
+            continue
+        if not negative_control_pass(block, key=key):
+            neg_ok = False
 
     components: dict[str, Any] = {
         "decode_ok": decode_ok,
         "positive_simulation": positive_ok,
-        "stall_backpressure_reset": stall_suite_ok,
+        "positive_simulation_blocks": positive_detail,
         "stall_calibration_all": cal_ok,
         "stall_calibration_arms": arm_pass,
         "negative_controls": neg_ok,
     }
-    overall = decode_ok and positive_ok and stall_suite_ok and cal_ok and neg_ok
+    overall = decode_ok and positive_ok and cal_ok and neg_ok
     return overall, components
 
 

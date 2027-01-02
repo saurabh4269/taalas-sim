@@ -115,10 +115,20 @@ def _load_incremental_benefit_v3() -> dict[str, Any]:
     return doc
 
 
-def _v3_outer_timing(*, family: str, p: int) -> dict[str, Any]:
+def _v3_outer_timing(
+    *,
+    family: str,
+    p: int,
+    require_fasm_path: bool = True,
+) -> dict[str, Any] | None:
     doc = _load_incremental_benefit_v3()
     for row in doc.get("rows") or []:
         if row.get("family") != family or int(row.get("p") or 0) != p:
+            continue
+        is_json = bool(row.get("use_routed_json_decode"))
+        if require_fasm_path and is_json:
+            continue
+        if not require_fasm_path and not is_json:
             continue
         outer = (row.get("incremental_update") or {}).get("outer_wall") or {}
         samples = outer.get("samples_s") or []
@@ -128,6 +138,12 @@ def _v3_outer_timing(*, family: str, p: int) -> dict[str, Any]:
         n = outer.get("n")
         if n is None and samples:
             n = len(samples)
+        scope = (
+            "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on "
+            "encode+patch+decode+verify (ADR-155)."
+        )
+        if is_json:
+            scope += " Parent FASM unchanged; routed.json decode-only JSON update."
         return {
             "median_s": median_s,
             "mean_s": outer.get("mean_s"),
@@ -137,12 +153,17 @@ def _v3_outer_timing(*, family: str, p: int) -> dict[str, Any]:
             "label": outer.get("label", "measured_wall-clock"),
             "receipt": str(INCREMENTAL_BENEFIT.relative_to(ROOT)),
             "receipt_schema": INCREMENTAL_BENEFIT_SCHEMA,
-            "scope": (
-                "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on "
-                "encode+patch+decode+verify (ADR-155)."
-            ),
+            "scope": scope,
+            "use_routed_json_decode": is_json,
         }
-    raise KeyError(f"no v3 row for family={family} P={p}")
+    return None
+
+
+def _v3_outer_timing_or_raise(*, family: str, p: int) -> dict[str, Any]:
+    got = _v3_outer_timing(family=family, p=p, require_fasm_path=True)
+    if got is None:
+        raise KeyError(f"no v3 FASM-path row for family={family} P={p}")
+    return got
 
 
 def build_capability_rows() -> list[dict[str, Any]]:
@@ -204,13 +225,17 @@ def build_measured_comparison() -> list[dict[str, Any]]:
     tooling = _vivado_tooling_probe()
     for family in OPENXC7_FAMILIES:
         for p in (8, 64):
+            fasm_path = _v3_outer_timing(family=family, p=p, require_fasm_path=True)
             entry: dict[str, Any] = {
                 "family": family,
                 "p": p,
                 "updatemem": {"label": "not_measured"},
                 "vivado_incremental_lutram": {"label": "not_measured"},
-                "openxc7_fasm_path": _v3_outer_timing(family=family, p=p),
+                "openxc7_fasm_path": fasm_path or {"label": "not_measured"},
             }
+            json_path = _v3_outer_timing(family=family, p=p, require_fasm_path=False)
+            if json_path:
+                entry["openxc7_routed_json_decode"] = json_path
             if not tooling["available"]:
                 entry["updatemem"]["reason"] = tooling["note"]
                 entry["vivado_incremental_lutram"]["reason"] = tooling["note"]
@@ -267,7 +292,7 @@ def build_document() -> dict[str, Any]:
 
 def _fmt_time(cell: dict[str, Any] | None) -> str:
     if not cell:
-        return "---"
+        return "n.m."
     lab = cell.get("label", "")
     if lab == "not_measured":
         return "n.m."
@@ -320,10 +345,17 @@ def write_table_tex(doc: dict[str, Any], path: Path) -> None:
     ]
     for family in OPENXC7_FAMILIES:
         t8, t64 = _p8_p64_times(cmp_rows, family, "openxc7_fasm_path")
-        lines.append(
-            f"openXC7 FASM ({_family_label(family)}) & Task C v3 outer & {t8} & {t64} & "
-            f"measured\\_wall-clock \\\\"
-        )
+        if t8 != "n.m." or t64 != "n.m.":
+            lines.append(
+                f"openXC7 FASM ({_family_label(family)}) & Task C v3 outer & {t8} & {t64} & "
+                f"measured\\_wall-clock \\\\"
+            )
+        j8, j64 = _p8_p64_times(cmp_rows, family, "openxc7_routed_json_decode")
+        if j8 != "n.m." or j64 != "n.m.":
+            lines.append(
+                f"openXC7 JSON upd.\\ ({_family_label(family)}) & routed.json decode & {j8} & {j64} & "
+                f"measured\\_wall-clock \\\\"
+            )
     v8, v64 = _p8_p64_times(cmp_rows, "lutram", "vivado_incremental_lutram")
     lines.extend(
         [
@@ -331,8 +363,10 @@ def write_table_tex(doc: dict[str, Any], path: Path) -> None:
             r"\bottomrule",
             r"\end{tabular}",
             r"{\footnotesize openXC7: median outer wall-clock, $n{=}5$ fresh-process reps per "
-            r"(\texttt{matched\_v2\_incremental\_benefit\_v3}, ADR-155). UpdateMEM not run: "
-            r"no Vivado on cloud VM.}",
+            r"(\texttt{matched\_v2\_incremental\_benefit\_v3}, ADR-155). "
+            r"INIT-S JSON rows: parent FASM unchanged (\texttt{use\_routed\_json\_decode}). "
+            r"UpdateMEM not run: no Vivado on cloud VM. Receipt: "
+            r"\texttt{vendor\_updatemem\_baseline.json}.}",
         ]
     )
     path.parent.mkdir(parents=True, exist_ok=True)

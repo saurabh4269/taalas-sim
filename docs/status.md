@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2027-01-02 (PR **#209**: merged **`main`** @ **`e560abc6`** (**#213**); vendor UpdateMEM **ADR-161** / **L-245**; `fccm_committed_tables` 11 numeric; anon body ≤8 pp **ADR-154** gate).**
+**Last updated: 2027-01-02 (Codex re-score 0102c PR **`cursor/codex-rescore-table-fixes-7688`**: **`paper_table_metrics.py`** + 11-table regen; supplementary **10/10**; extended **40**/**38/40**; functional audit key set; vendor INIT-S JSON rows; **ADR-169**, **L-260**–**L-264**; anon body **8**/8 gate pending CI).**
 **Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213** merge **`main`** @ **`e560abc6`**): **8/8** simulated patched impl + verified-update evidence; **ADR-165**, **L-240**–**L-244**; matrix `docs/matched_v2/functional_evidence_reviewer_notes.md`.**
 **Last updated: 2027-01-02 (PR **#216** / **#212**: extended fixed-template table **ADR-160**; **48/50** receipt; **L-238**–**L-239**; anon body **8**/8).**
 **Last updated: 2027-01-02 (PR **#192** merged **`main`** @ **`9268f750`**: **ADR-154**/**155**/**157**/**158**, **L-230**–**L-237**; anon body **8**/8 gate).**

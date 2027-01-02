@@ -5,13 +5,18 @@ from __future__ import annotations
 
 import argparse
 import json
-import statistics
 from pathlib import Path
 from typing import Any
 
 from fpga.matched_v2.reuse.patched_implementation_receipt import (
     CALIBRATION_ARM_KEYS,
+    REQUIRED_NEGATIVE_CONTROL_KEYS,
+    REQUIRED_POSITIVE_SIM_KEYS,
     calibration_all_arms_pass,
+)
+from fpga.matched_v2.reuse.paper_table_metrics import (
+    incremental_lutram_medians,
+    require_keys,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -34,15 +39,36 @@ def _load(path: Path) -> dict[str, Any]:
 def _verified_rows(doc: dict[str, Any]) -> list[dict[str, Any]]:
     nested = doc.get("verified_independent_update")
     if isinstance(nested, dict):
-        return list(nested.get("rows") or [])
-    return list(doc.get("rows") or [])
+        rows = list(nested.get("rows") or [])
+    else:
+        rows = list(doc.get("rows") or [])
+    for row in rows:
+        require_keys(row, ("family", "p", "steps"), ctx="verified_independent_update row")
+        require_keys(row["steps"], ("physical_patch", "independent_decode"), ctx="verified steps")
+    if len(rows) != 8:
+        raise ValueError(f"verified_independent_update expected 8 rows, got {len(rows)}")
+    return rows
 
 
 def _patched_rows(doc: dict[str, Any]) -> list[dict[str, Any]]:
     nested = doc.get("patched_implementation_sim")
     if isinstance(nested, dict):
-        return list(nested.get("rows") or [])
-    return list(doc.get("rows") or [])
+        rows = list(nested.get("rows") or [])
+    else:
+        rows = list(doc.get("rows") or [])
+    for row in rows:
+        require_keys(
+            row,
+            ("family", "p", "reconstruction", "positive_simulation", "stall_calibration", "negative_controls"),
+            ctx="patched_implementation_sim row",
+        )
+        pos = row["positive_simulation"]
+        for key in REQUIRED_POSITIVE_SIM_KEYS:
+            require_keys(pos, (key,), ctx=f"patched positive_simulation {row['family']} P{row['p']}")
+        negs = row["negative_controls"]
+        for key in REQUIRED_NEGATIVE_CONTROL_KEYS:
+            require_keys(negs, (key,), ctx=f"patched negative_controls {row['family']} P{row['p']}")
+    return rows
 
 
 def _smoke_cell(row: dict[str, Any]) -> str:
@@ -122,21 +148,8 @@ def render_table_vii(patched: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _median_iqr(samples: list[float]) -> tuple[float, float]:
-    if not samples:
-        return 0.0, 0.0
-    s = sorted(float(x) for x in samples)
-    med = statistics.median(s)
-    if len(s) < 4:
-        iqr = max(s) - min(s)
-    else:
-        qs = statistics.quantiles(s, n=4)
-        iqr = qs[2] - qs[0]
-    rnd = (lambda v: round(v, 1) if v >= 10 else round(v, 2 if v < 1 else 1))
-    return rnd(med), rnd(iqr)
-
-
 def render_table_viii(incr: dict[str, Any]) -> str:
+    medians = incremental_lutram_medians(incr)
     lines = [
         "% incremental_benefit_measure.json v3 (ADR-155); LUTRAM B2Q seed 7; 5 fresh-process reps; outer timers; median [IQR]",
         "\\begin{tabular}{@{}r r r r r@{}}",
@@ -144,23 +157,22 @@ def render_table_viii(incr: dict[str, Any]) -> str:
         "$P$ & Full median [IQR] (s) & Incr.\\ outer median [IQR] (s) & Cold tmpl.\\ (s) & RSS (GiB) \\\\",
         "\\midrule",
     ]
-    by_p = {int(r["p"]): r for r in incr.get("rows", []) if r.get("family") == "lutram"}
     for p in (8, 64):
-        row = by_p.get(p)
-        if not row:
-            continue
-        full_s = (row.get("full_target_rebuild") or {}).get("outer_wall", {}).get("samples_s") or []
-        inc_s = (row.get("incremental_update") or {}).get("outer_wall", {}).get("samples_s") or []
-        f_med, f_iqr = _median_iqr(full_s)
-        i_med, i_iqr = _median_iqr(inc_s)
-        cold = round(float((row.get("cold_template_creation") or {}).get("outer_wall_s", 0)), 1)
-        rb = (row.get("full_target_rebuild") or {}).get("peak_rss", {}).get("mean_peak_rss_gib", 0)
-        inc_r = (row.get("incremental_update") or {}).get("peak_rss", {}).get("mean_peak_rss_gib", 0)
+        m = medians[p]
         lines.append(
-            f"{p} & {f_med} [{f_iqr}] & {i_med} [{i_iqr}] & {cold} & {round(rb, 2)}/{round(inc_r, 2)} \\\\"
+            f"{p} & {m['full_median']} [{m['full_iqr']}] & {m['incr_median']} [{m['incr_iqr']}] "
+            f"& {m['cold_template_s']} & {m['rebuild_rss_gib']}/{m['incr_rss_gib']} \\\\"
         )
     lines += ["\\bottomrule", "\\end{tabular}"]
     return "\n".join(lines) + "\n"
+
+
+def render_patched_sim_footnote() -> str:
+    return (
+        "{\\footnotesize All MAC lanes + tags/trits scored; flip, swap, and unpatched-template negatives "
+        "use Verilator DUT corruption checks on the loaded patched decode (\\texttt{dut\\_corruption}, "
+        "ADR-165). Not gate-level (\\texttt{fasm2bels} unavailable on cloud VM).}\n"
+    )
 
 
 def render_table_ix(legacy: dict[str, Any]) -> str:
@@ -253,6 +265,9 @@ def write_all(
     }
     out["table_V"].write_text(render_table_v(verified))
     out["table_VII"].write_text(render_table_vii(patched))
+    (gen_dir / "table_patched_implementation_sim_footnote.tex").write_text(
+        render_patched_sim_footnote()
+    )
     if incr.get("rows"):
         out["table_VIII"].write_text(render_table_viii(incr))
     if legacy.get("rows"):
