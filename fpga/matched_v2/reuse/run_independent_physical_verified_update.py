@@ -35,7 +35,10 @@ from fpga.matched_v2.reuse.bram_physical_pairing import (  # noqa: E402
     dual_tile_assignment_report,
 )
 from fpga.matched_v2.reuse.decode_words import load_words_hex, trit_mismatch_words  # noqa: E402
-from fpga.matched_v2.reuse.fasm_coefficient import coefficient_map_from_fasm  # noqa: E402
+from fpga.matched_v2.reuse.fasm_coefficient import (  # noqa: E402
+    coefficient_map_from_fasm,
+    patch_parent_fasm_from_donor_coefficients,
+)
 from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal  # noqa: E402
 from fpga.matched_v2.reuse.fasm_physical_decode import apply_patched_fasm_to_routed_doc  # noqa: E402
 from fpga.matched_v2.reuse.init_p_prjxray_calib import calibrate_from_parent  # noqa: E402
@@ -277,6 +280,80 @@ def _xc7_artix7_part_paths() -> tuple[str, str, Path | None]:
             part_yaml = cand
             break
     return part, artix, part_yaml
+
+
+def _prjxray_python_share() -> Path | None:
+    import shutil
+
+    bit2fasm = shutil.which("bit2fasm")
+    if not bit2fasm:
+        return None
+    resolved = Path(bit2fasm).resolve()
+    for parent in resolved.parents:
+        cand = parent / "usr" / "share" / "python3"
+        if (cand / "prjxray").is_dir():
+            return cand
+    return None
+
+
+def _fasm_python_for_bit2fasm() -> tuple[str, str]:
+    """Return (python executable, extra PYTHONPATH prefix) for prjxray bit2fasm."""
+    import shutil
+    import sysconfig
+
+    venv_fasm = os.environ.get("VENV_FASM", "")
+    if venv_fasm:
+        py = Path(venv_fasm) / "bin" / "python"
+        if py.is_file():
+            sp = sysconfig.get_paths()["purelib"]
+            if "site-packages" not in sp:
+                sp = str(Path(venv_fasm) / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages")
+            return str(py), sp
+    py = shutil.which("python3") or sys.executable
+    sp = sysconfig.get_paths()["purelib"]
+    return py, sp
+
+
+def _bit2fasm_readback(*, bit_path: Path, out_fasm: Path) -> dict[str, Any]:
+    """Disassemble configured bitstream to FASM via prjxray (independent of encode map)."""
+    import subprocess
+
+    rep: dict[str, Any] = {"label": "measured_eda", "attempted": False}
+    _source_openxc7_env()
+    if not bit_path.is_file():
+        rep["note"] = "missing_bitstream"
+        return rep
+    prjx_share = _prjxray_python_share()
+    if not prjx_share:
+        rep["note"] = "prjxray python tree not found (bit2fasm missing)"
+        return rep
+    part, artix_db, _ = _xc7_artix7_part_paths()
+    if not artix_db:
+        rep["note"] = "PRJXRAY_DB_DIR unset"
+        return rep
+    py, fasm_sp = _fasm_python_for_bit2fasm()
+    rep["attempted"] = True
+    env = {**os.environ, "PYTHONPATH": f"{prjx_share}{os.pathsep}{fasm_sp}"}
+    proc = subprocess.run(
+        [py, "-m", "prjxray.bit2fasm", "--part", part, "--db-root", artix_db, str(bit_path)],
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=str(ROOT),
+        timeout=900,
+    )
+    rep["bit2fasm_exit"] = proc.returncode
+    rep["bit2fasm_python"] = py
+    if proc.returncode != 0:
+        rep["note"] = (proc.stderr or proc.stdout or "")[:500]
+        return rep
+    out_fasm.parent.mkdir(parents=True, exist_ok=True)
+    out_fasm.write_text(proc.stdout)
+    rep["readback_fasm_path"] = str(out_fasm)
+    rep["readback_lines"] = sum(1 for _ in out_fasm.open())
+    rep["readback_fasm_sha256"] = _sha256_file(out_fasm)
+    rep["pass"] = True
+    return rep
 
 
 def _attempt_frame_readback(patched_fasm: Path, work: Path) -> dict[str, Any]:
@@ -603,11 +680,22 @@ def run_bram_case(
         summarize_parent_primitive_selfcheck,
     )
 
+    row["parent_primitive_mm"] = parent_prim_mm
     row["parent_primitive_selfcheck_trit_mismatch_16384"] = parent_prim_mm
     row["parent_primitive_selfcheck_verdict"] = summarize_parent_primitive_selfcheck(
         parent_primitive_mm=parent_prim_mm,
         parent_calibrated_mm=parent_cal_mm,
     )
+    row["independence_anchor"] = {
+        "label": "measured_eda",
+        "parent_primitive_mm": parent_prim_mm,
+        "parent_calibrated_encode_mm": parent_cal_mm,
+        "note": (
+            "Unpatched parent routed.fasm is synthesis/nextpnr output (T16), not holdout encoder "
+            "output. primitive decode with adjudicated segment perm must be 0 vs T16 packed words "
+            "before patched literals are blamed for nonzero primitive mm."
+        ),
+    }
     decoded_encoder = read_op_words_bram_from_fasm(
         patched_fasm,
         calibration=adjudicated_cal,
@@ -687,6 +775,31 @@ def run_bram_case(
         p=p,
         work=work,
     )
+    if p == 64:
+        wrong_dec = read_op_words_bram_primitive_from_fasm(
+            patched_fasm,
+            parent_doc=parent_doc,
+            template_entries=tpl["entries"],
+            depth_words=depth,
+            p=p,
+            segment_perm_calibration=cal,
+        )
+        mm_wrong_perm = trit_mismatch_words(
+            wrong_dec[:depth], target_words, p=p, depth=depth
+        )
+        row["wrong_segment_perm_control"] = {
+            "label": "measured_eda",
+            "calibration": "independent_dual_tile",
+            "wrong_segment_perm_primitive_mm": mm_wrong_perm,
+            "pass": mm_wrong_perm >= 1024,
+            "note": "Patched FASM encoded with adjudicated perm; primitive decode with independent perm must fail loudly",
+        }
+    else:
+        row["wrong_segment_perm_control"] = {
+            "label": "derived",
+            "pass": True,
+            "note": "P8 single-tile; wrong-segment-perm control scored at P64 only",
+        }
     row["beyond_fasm"] = {
         "fasm2bels": attempt_fasm2bels_netlist(
             patched_fasm=patched_fasm, work=work / "fasm2bels"
@@ -694,7 +807,41 @@ def run_bram_case(
         "fasm2frames": _attempt_frame_readback(patched_fasm, work / "frames"),
         "fasm2bels_probe": probe_fasm2bels(),
     }
-    bit_path = (row["beyond_fasm"].get("fasm2frames") or {}).get("bitstream_path")
+    fr_early = row["beyond_fasm"].get("fasm2frames") or {}
+    bit_path = fr_early.get("bitstream_path")
+    bit_rb_rep: dict[str, Any] = {"label": "derived", "attempted": False, "note": "no bitstream"}
+    mm_bit_rt = None
+    if bit_path and Path(bit_path).is_file():
+        rb_fasm = work / "bit2fasm_readback.fasm"
+        bit_rb_rep = _bit2fasm_readback(bit_path=Path(bit_path), out_fasm=rb_fasm)
+        row["beyond_fasm"]["bit2fasm"] = bit_rb_rep
+        if bit_rb_rep.get("pass") and rb_fasm.is_file():
+            merged_rt = work / "bit2fasm_merged_into_patched_skeleton.fasm"
+            merge_rep = patch_parent_fasm_from_donor_coefficients(
+                patched_fasm, rb_fasm, merged_rt
+            )
+            bit_rb_rep["coefficient_merge"] = merge_rep
+            rt_dec = read_op_words_bram_primitive_from_fasm(
+                merged_rt,
+                parent_doc=parent_doc,
+                template_entries=tpl["entries"],
+                depth_words=depth,
+                p=p,
+                segment_perm_calibration=seg_cal,
+            )
+            mm_bit_rt = trit_mismatch_words(rt_dec[:depth], target_words, p=p, depth=depth)
+    row["bitstream_roundtrip"] = {
+        "label": bit_rb_rep.get("label", "measured_eda"),
+        "attempted": bool(bit_rb_rep.get("attempted")),
+        "bit2fasm_pass": bool(bit_rb_rep.get("pass")),
+        "bitstream_roundtrip_primitive_mm": mm_bit_rt,
+        "pass": mm_bit_rt == 0 if mm_bit_rt is not None else True,
+        "note": (
+            "fasm2frames → xc7frames2bit → bit2fasm (prjxray DB); INIT literals merged into "
+            "patched placement skeleton, then primitive decode (segment perm applied at decode only)"
+        ),
+    }
+    bit_path = fr_early.get("bitstream_path")
     row["artifact_hashes"] = bind_artifact_hashes(
         parent_fasm=parent_fasm_path,
         patched_fasm=patched_fasm,
@@ -739,10 +886,15 @@ def run_bram_case(
         "label": fr.get("label", "measured_eda"),
     }
     row["physical_map_verdict"] = p64_arbiter.get("verdict")
+    wsp = row.get("wrong_segment_perm_control") or {}
+    brt = row.get("bitstream_roundtrip") or {}
     row["decode_pass"] = (
         mm_primitive == 0
+        and parent_prim_mm == 0
         and mm_self == 0
         and bool(row["negative_control"].get("pass"))
+        and bool(wsp.get("pass"))
+        and bool(brt.get("pass"))
         and row["adjudicated_map_source"] is not None
     )
     row["pass"] = row["decode_pass"] and (frames_ok or not frames_attempted)
@@ -916,6 +1068,16 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
         depth=len(parent_t16_words),
     )
     row["parent_selfcheck_trit_mismatch_16384"] = parent_mm
+    row["parent_primitive_mm"] = parent_mm
+    row["independence_anchor"] = {
+        "label": "measured_eda",
+        "parent_primitive_mm": parent_mm,
+        "note": (
+            "Unpatched parent routed.fasm is synthesis/nextpnr output (T16). "
+            "INIT-P primitive decode (FASM+pin_perm) must match T16 packed words before "
+            "patched literals are blamed."
+        ),
+    }
     row["permuted_lane_circular_control"] = {"pass": True, "note": "not run for init_p", "label": "derived"}
     row["beyond_fasm"] = {
         "fasm2frames": _attempt_frame_readback(patched_fasm, work / "frames"),
@@ -938,6 +1100,7 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
     row["decode_pass"] = (
         mm_primitive == 0
         and parent_mm == 0
+        and row.get("parent_primitive_mm") == 0
         and pin_match >= 512
         and bool(lvi.get("pass"))
     )
@@ -1085,9 +1248,10 @@ def main() -> int:
             "Labels: measured_eda when bound parent routed.fasm exists; derived when tools missing. "
             "Pass path consumes results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json "
             "(schema p64_adjudicated_bram_map_v1) by sha256 pin; regenerate via "
-            "python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map when arbiter groups land. "
-            "Patch encode uses only that adjudicated/learned calibration on holdout oracle words "
-            "(B2Q / MI2_SPQ). Primitive FASM decode must match oracle; parent self-check is T16 vs T16. "
+            "python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map when arbiter groups land "
+            "(rerun driver when coordinator publishes 64/64 hash). "
+            "Non-circular anchor: unpatched parent parent_primitive_mm under same perm (not holdout encoder). "
+            "P64 also scores wrong-segment-perm (independent cal) and bit2fasm round-trip primitive decode. "
             "INIT-P pass uses FASM+pin_perm primitive decode; routed.json merge is audit-only."
         ),
         "rows": rows,

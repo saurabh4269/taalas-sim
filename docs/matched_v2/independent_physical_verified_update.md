@@ -17,13 +17,26 @@ Dual **RAMB36** P64: tile order from **physical** `(X,Y)` on `BRAM_*` tiles, not
 
 ### Primitive decode vs checker (P64 RW72)
 
-**Verdict (2027-01-02 root-cause):** Large P64 `primitive_decode` mismatches on an otherwise **encoder-calibrated 0/16384** B2Q row were a **checker bug**, not a patch encoding bug. Raw `linear_nine_bit_from_fasm` ignores the adjudicated **INIT/INITP segment permutation** that RW72 FASM carries; parent T16 calibrated decode was **0** while the old primitive path showed **~9644/16384** on the **unpatched** parent. The pass-path primitive reader now applies the hash-pinned `p64_adjudicated_bram_map.json` segment perms while still reading **only** the FASM file (no `routed.json` merge). **Missing 4/64** map keys (~1024 trits if entire keys were absent) cannot explain **~9k** mismatches.
+**Verdict (2027-01-02 root-cause):** Large P64 `primitive_decode` mismatches on an otherwise **encoder-calibrated 0/16384** B2Q row were a **checker bug**, not a patch encoding bug. Raw `linear_nine_bit_from_fasm` ignores the adjudicated **INIT/INITP segment permutation** that RW72 FASM carries; parent T16 calibrated decode was **0** while the old primitive path showed **~9644/16384** on the **unpatched** parent. The pass-path primitive reader now applies the hash-pinned `p64_adjudicated_bram_map.json` segment perms while still reading **only** the FASM file (no `routed.json` merge). **Missing 4/64** map keys (~1024 trits if entire keys were absent) cannot explain **~9k** mismatches (**L-270**).
 
-**Gates:** `decode_pass` (primitive + T16 parent self-check + negatives) is separate from `bitstream_gate` (`fasm2frames` + `xc7frames2bit`, requires `openxc7-cloud.sh` / `PRJXRAY_DB_DIR`). INIT-P calibration needs the same prjxray DB for `tilegrid.json` LHS resolution (**L-256**). INIT-P **decode_pass** is primitive **0/16384**, T16 parent **0**, **512/512** `pin_perm`, and learned-vs-independent pin map agreement (not routed-probe sample; **`no_bel`** there is non-gating).
+### Non-circular anchor (encoder vs primitive)
+
+Holdout **encode** and patched **primitive decode** both use the adjudicated segment perm at P64. The falsifiable anchor is the **unpatched T16 parent** `routed.fasm` (nextpnr/synthesis output, not our encoder): `parent_primitive_mm` must be **0** under the same perm before patch literals are blamed. Receipt rows carry `independence_anchor` + `parent_primitive_mm`.
+
+Additional checks that do not consume the adjudicated map:
+
+1. **Bitstream round-trip:** `fasm2frames` → `xc7frames2bit` → `bit2fasm` (prjxray DB + `VENV_FASM`) → primitive decode on readback FASM; `bitstream_roundtrip_primitive_mm` must be **0** when attempted.
+2. **Wrong segment perm (P64):** decode patched FASM with **independent** calibration perms (not adjudicated); expect large `wrong_segment_perm_primitive_mm` (pass when ≫ holdout **0**).
+
+**Gates:** `decode_pass` (primitive + `parent_primitive_mm` + negatives + round-trip / wrong-perm when applicable) is separate from `bitstream_gate` (`fasm2frames` + `xc7frames2bit`, requires `openxc7-cloud.sh` / `PRJXRAY_DB_DIR`). INIT-P calibration needs the same prjxray DB (**L-271**). INIT-P **decode_pass** is primitive **0/16384**, T16 parent **0**, **512/512** `pin_perm`, and learned-vs-independent pin map agreement (not routed-probe sample; **`no_bel`** there is non-gating).
 
 ### INIT-P root-cause (2027-01-02)
 
-Earlier `init_p_calibration_failed` was **environment**, not `pin_perm` regression: without `PRJXRAY_DB_DIR`, `build_pin_perm_calib` reported **1024** `missing_lhs` and **0** sites. After sourcing `openxc7-cloud.sh`, calibration returns **512/512** and primitive decode **0/16384** at P8 and P64 on the template LHS map.
+Earlier `init_p_calibration_failed` was **environment**, not `pin_perm` regression: without `PRJXRAY_DB_DIR`, `build_pin_perm_calib` reported **1024** `missing_lhs` and **0** sites. After sourcing `openxc7-cloud.sh`, calibration returns **512/512** and primitive decode **0/16384** at P8 and P64 on the template LHS map (**L-271**).
+
+### Adjudicated map completeness (**#202**)
+
+Pass path pins `p64_adjudicated_bram_map.json` `sha256` on the receipt. When closeout lands **64/64** cases (new hash from coordinator), re-run the driver and commit the updated receipt — no code change required if export schema is unchanged.
 
 ## Adjudicated BRAM map (`p64_adjudicated_bram_map.json`)
 

@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2027-01-02 (PR **#223** **ADR-167** root-cause: P64 primitive checker fixed via adjudicated **segment perm** (**L-255**); cloud **6/6** independent physical rows **pass** with openXC7 bitstreams; receipt sha **`5a185a96…`**; prior P64 **9629**/**3663** were checker not patch).**
+**Last updated: 2027-01-02 (PR **#223** **ADR-167**: P64 checker **L-270**; **6/6** cloud rows; `parent_primitive_mm` + bit2fasm round-trip + wrong-segment-perm negative; adjudicated map **60/64** — rerun on new hash when **#202** closes).**
 **Last updated: 2027-01-02 (PR **#209**: merged **`main`** @ **`e560abc6`** (**#213**); vendor UpdateMEM **ADR-161** / **L-245**; `fccm_committed_tables` 11 numeric; anon body ≤8 pp **ADR-154** gate).**
 **Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213** merge **`main`** @ **`e560abc6`**): **8/8** simulated patched impl + verified-update evidence; **ADR-165**, **L-240**–**L-244**; matrix `docs/matched_v2/functional_evidence_reviewer_notes.md`.**
 **Last updated: 2027-01-02 (PR **#216** / **#212**: extended fixed-template table **ADR-160**; **48/50** receipt; **L-238**–**L-239**; anon body **8**/8).**
