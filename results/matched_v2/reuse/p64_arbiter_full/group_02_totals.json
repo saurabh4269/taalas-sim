@@ -1,0 +1,10 @@
+{
+  "group": 2,
+  "totals": {
+    "n_probes": 1024,
+    "agree_learned": 1024,
+    "agree_indep_routed_convention": 512,
+    "agree_indep_internal": 64
+  },
+  "sample_y_step": 1
+}

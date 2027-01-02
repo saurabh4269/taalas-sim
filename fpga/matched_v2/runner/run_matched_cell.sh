@@ -6,6 +6,13 @@ ROOT=${WORKTREE_ROOT:?WORKTREE_ROOT required}
 COORDINATOR_ROOT=${COORDINATOR_ROOT:-$ROOT}
 cd "$ROOT"
 
+# Coordinator generator may emit RTL that expects current fpga/p_storage (WP02 worktree pin is older).
+if [ "$COORDINATOR_ROOT" != "$ROOT" ] && [ -d "$COORDINATOR_ROOT/fpga/p_storage" ]; then
+  mkdir -p "$ROOT/fpga"
+  rm -rf "$ROOT/fpga/p_storage"
+  cp -a "$COORDINATOR_ROOT/fpga/p_storage" "$ROOT/fpga/p_storage"
+fi
+
 PYTHON=${PYTHON:-python3}
 if [ -x "${COORDINATOR_ROOT:-$ROOT}/.venv/bin/python" ]; then
   PYTHON="${COORDINATOR_ROOT:-$ROOT}/.venv/bin/python"

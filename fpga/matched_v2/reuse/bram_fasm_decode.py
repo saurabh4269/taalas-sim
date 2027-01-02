@@ -94,6 +94,32 @@ def bram_tiles_for_store_blocks(
     return tiles
 
 
+def bram_ramb36_loc_for_tile(
+    parent_doc: dict[str, Any],
+    pmap: dict[str, str],
+    tile: str,
+) -> str | None:
+    """RAMB36 site LOC for walking-one probes (e.g. ``RAMB36_X4Y26`` for ``BRAM_R_X51Y130``)."""
+    from fpga.matched_v2.reuse.fasm_physical_decode import _coeff_cell_sort_key, _iter_coeff_cells
+
+    tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+    if tile not in tiles:
+        return None
+    idx = tiles.index(tile)
+    cells = sorted(
+        _iter_coeff_cells(parent_doc, family="bram", init_p_lut6_only=False),
+        key=_coeff_cell_sort_key,
+    )
+    if idx >= len(cells):
+        return None
+    attrs = cells[idx][2].get("attributes") or {}
+    bel = attrs.get("NEXTPNR_BEL") or attrs.get("BEL") or ""
+    if not isinstance(bel, str):
+        return None
+    site = bel.split("/", 1)[0].strip()
+    return site if site.startswith("RAMB36_") else None
+
+
 def bram_read_width_a_from_doc(parent_doc: dict[str, Any] | None) -> int:
     if not parent_doc:
         return 18
@@ -297,22 +323,23 @@ def calibrate_bram_yosys_perms(
 ) -> dict[str, Any]:
     """Load parent gen hex and calibrate FASM → Yosys INIT strings."""
     parent_run = Path(parent_run).resolve()
-    gen_hex = _parent_weight_words_hex(parent_run)
-    if not gen_hex:
-        gen_hex = sorted(parent_run.glob("worktree/.matched_v2_gen/*/weight_words_P*.hex"))
-    if not gen_hex:
-        raise ValueError("parent gen weight_words*.hex missing")
-    words = load_words_hex(gen_hex[0])
-    m = re.search(r"_P(\d+)", gen_hex[0].name)
-    p = int(m.group(1)) if m else 8
     parent_doc = json.loads((parent_run / "routed.json").read_text())
     pmap = coefficient_map_from_fasm(parent_run / "routed.fasm")
     blocks = _ramb36_store_cells(parent_doc)
     read_width = bram_read_width_a_from_doc(parent_doc)
-    if len(blocks) >= 2 and read_width >= 72:
+    if blocks:
         from fpga.matched_v2.reuse.ram_post_route import _yosys_unslice_init_params
+        from fpga.matched_v2.reuse.bram_physical_pairing import bram_tiles_physical_from_parent
 
-        tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+        dual_rw72 = len(blocks) >= 2 and read_width >= 72
+        if dual_rw72:
+            tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+        else:
+            tile0 = bram_tile_from_template_entries(template_entries)
+            if not tile0:
+                phys = bram_tiles_physical_from_parent(parent_doc, pmap)
+                tile0 = phys[0] if phys else ""
+            tiles = [tile0] if tile0 else []
         merged_perms: dict[str, Any] = {}
         for tile, (_cn, params) in zip(tiles, blocks):
             linear = _yosys_unslice_init_params(params)
@@ -320,16 +347,34 @@ def calibrate_bram_yosys_perms(
                 parent_run, tile=tile, parent_linear=linear
             )
             for key, spec in sub["perms"].items():
-                merged_perms[f"{tile}:{key}"] = {**spec, "tile": tile, "param": key}
+                lk = f"{tile}:{key}" if dual_rw72 else key
+                merged_perms[lk] = (
+                    {**spec, "tile": tile, "param": key} if dual_rw72 else spec
+                )
+        schema = (
+            "bram_fasm_dual_rw72_v1"
+            if dual_rw72
+            else (sub.get("schema") if tiles else "bram_fasm_yosys_perm_v2")
+        )
         return {
-            "schema": "bram_fasm_dual_rw72_v1",
-            "label": "derived",
-            "tiles": tiles,
-            "tile": tiles[0],
+            "schema": schema,
+            "label": "parent_linear_greedy_subseq",
+            "tiles": tiles if dual_rw72 else None,
+            "tile": tiles[0] if tiles else "",
             "n_params": len(merged_perms),
             "perms": merged_perms,
-            "method": "dual-tile perm from post-route INIT linear + RW72 bus merge decode",
+            "method": (
+                "dual-tile perm from post-route INIT linear + RW72 bus merge decode"
+                if dual_rw72
+                else "post-route INIT linear + greedy subseq perm (no gen hex)"
+            ),
         }
+    gen_hex = sorted((parent_run / "gen").glob("weight_words_P*.hex"))
+    if not gen_hex:
+        raise ValueError("parent gen weight_words*.hex missing")
+    words = load_words_hex(gen_hex[0])
+    m = re.search(r"_P(\d+)", gen_hex[0].name)
+    p = int(m.group(1)) if m else 8
     tile = bram_tile_from_template_entries(template_entries)
     if not tile:
         raise ValueError("template entries missing BRAM tile")
@@ -460,6 +505,79 @@ def read_op_words_bram_from_fasm(
             if "BRAM_" in lhs:
                 resolved_tile = lhs.split(".", 1)[0]
                 break
+    if not resolved_tile:
+        raise ValueError("BRAM tile not found in FASM")
+    linear = linear_nine_bit_from_fasm(
+        pmap,
+        resolved_tile,
+        depth_words=depth_words,
+        read_width=read_width,
+        store_width=2 * p,
+    )
+    return read_op_words_from_bram_linear(
+        linear,
+        depth_words=depth_words,
+        p=p,
+        fabric_layout=True,
+        read_width=read_width,
+    )
+
+
+def read_op_words_bram_primitive_from_fasm(
+    fasm_path: Path,
+    *,
+    parent_doc: dict[str, Any] | None = None,
+    template_entries: list[dict[str, Any]] | None = None,
+    depth_words: int,
+    p: int,
+    tile: str | None = None,
+    segment_perm_calibration: dict[str, Any] | None = None,
+) -> list[int]:
+    """Decode packed OP words from FASM via prjxray INIT/INITP zip (no routed.json merge).
+
+    For dual RAMB36 RW72 (P64), RAMB36 segments are permuted on the fabric; pass the hash-pinned
+    adjudicated segment permutation as ``segment_perm_calibration`` (not learned on the fly).
+    Single-tile P8 uses direct ``linear_nine_bit_from_fasm`` when no calibration is supplied.
+    """
+    pmap = coefficient_map_from_fasm(fasm_path)
+    entries = template_entries or []
+    read_width = bram_read_width_a_from_doc(parent_doc)
+    blocks = _ramb36_store_cells(parent_doc) if parent_doc else []
+    if (
+        segment_perm_calibration
+        and len(blocks) >= 2
+        and read_width >= 72
+        and parent_doc is not None
+    ):
+        return read_op_words_bram_from_fasm(
+            fasm_path,
+            calibration=segment_perm_calibration,
+            parent_doc=parent_doc,
+            template_entries=template_entries,
+            depth_words=depth_words,
+            p=p,
+            tile=tile,
+        )
+    if len(blocks) >= 2 and read_width >= 72 and parent_doc is not None:
+        from fpga.matched_v2.reuse.ram_post_route import _read_op_words_dual_ramb36_rw72
+
+        tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+        linears = [
+            linear_nine_bit_from_fasm(
+                pmap,
+                t,
+                depth_words=depth_words,
+                read_width=read_width,
+                store_width=2 * p,
+            )
+            for t in tiles
+        ]
+        return _read_op_words_dual_ramb36_rw72(linears, depth_words=depth_words, p=p)
+    resolved_tile = (
+        tile
+        or bram_tile_from_template_entries(entries)
+        or next((lhs.split(".", 1)[0] for lhs in pmap if "BRAM_" in lhs), "")
+    )
     if not resolved_tile:
         raise ValueError("BRAM tile not found in FASM")
     linear = linear_nine_bit_from_fasm(
@@ -668,22 +786,27 @@ def template_selfcheck_mismatches(
     template_entries: list[dict[str, Any]],
     *,
     calibration: dict[str, Any] | None = None,
+    words: list[int] | None = None,
+    p: int | None = None,
 ) -> tuple[int, dict[str, Any]]:
     parent_run = Path(parent_run).resolve()
     parent_doc = json.loads((parent_run / "routed.json").read_text())
-    gen_dir = parent_run / "gen"
-    gen_hex = sorted(gen_dir.glob("weight_words_P*.hex"))
-    if not gen_hex and (gen_dir / "weight_words.hex").is_file():
-        gen_hex = [gen_dir / "weight_words.hex"]
-    if not gen_hex:
-        gen_hex = sorted((parent_run / "worktree").glob(".matched_v2_gen/*/weight_words_P*.hex"))
-    if not gen_hex:
-        gen_hex = sorted((parent_run / "worktree").glob(".matched_v2_gen/*/weight_words.hex"))
-    if not gen_hex:
-        raise FileNotFoundError(f"no weight_words hex under {gen_dir} or worktree/.matched_v2_gen")
-    words = load_words_hex(gen_hex[0])
-    m = re.search(r"_P(\d+)", gen_hex[0].name)
-    p = int(m.group(1)) if m else 8
+    if words is None:
+        gen_dir = parent_run / "gen"
+        gen_hex = sorted(gen_dir.glob("weight_words_P*.hex"))
+        if not gen_hex and (gen_dir / "weight_words.hex").is_file():
+            gen_hex = [gen_dir / "weight_words.hex"]
+        if not gen_hex:
+            gen_hex = sorted((parent_run / "worktree").glob(".matched_v2_gen/*/weight_words_P*.hex"))
+        if not gen_hex:
+            gen_hex = sorted((parent_run / "worktree").glob(".matched_v2_gen/*/weight_words.hex"))
+        if not gen_hex:
+            raise FileNotFoundError(f"no weight_words hex under {gen_dir} or worktree/.matched_v2_gen")
+        words = load_words_hex(gen_hex[0])
+        m = re.search(r"_P(\d+)", gen_hex[0].name)
+        p = int(m.group(1)) if m else 8
+    elif p is None:
+        p = 8
     cal = calibration or calibrate_bram_yosys_perms(parent_run, template_entries)
     decoded = read_op_words_bram_from_fasm(
         parent_run / "routed.fasm",

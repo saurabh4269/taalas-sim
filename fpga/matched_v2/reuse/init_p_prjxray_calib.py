@@ -633,6 +633,57 @@ def encode_init_p_fasm_from_words(
     return out
 
 
+def read_op_words_init_p_primitive_from_fasm(
+    patched_fasm: Path,
+    *,
+    template_entries: list[dict[str, Any]],
+    calib_lut6: InitPCalib | None,
+    calib_lut5: InitPCalib | None,
+    p: int,
+    depth_words: int,
+) -> list[int]:
+    """Decode INIT-P packed words from FASM literals + pin_perm calibration only (no routed.json)."""
+    from fpga.init_decode import decode_lut_init
+
+    pmap = coefficient_map_from_fasm(patched_fasm)
+    halves: dict[tuple[int, int], dict[str, int]] = {}
+    calib = calib_lut6 or calib_lut5
+    for ent in template_entries:
+        lhs = ent.get("lhs")
+        if not lhs or lhs not in pmap:
+            continue
+        half = (ent.get("slot") or {}).get("half")
+        if half not in ("LUT6", "LUT5"):
+            continue
+        lane = int(ent["slot"]["lane"])
+        grp = int(ent["slot"]["group"])
+        fasm64 = _parse_fasm_literal(pmap[lhs])
+        if calib and calib.method == "pin_perm":
+            y6, y5 = calib.fasm64_to_yosys_params(lhs, fasm64)
+            yval = y6 if half == "LUT6" else y5
+        else:
+            c = calib_lut6 if half == "LUT6" else calib_lut5 if half == "LUT5" else None
+            yval = _parse_init_value(fasm_literal_to_yosys_param(pmap[lhs], calib=c)) or 0
+        halves.setdefault((lane, grp), {})[half] = int(yval or 0) & ((1 << 32) - 1)
+
+    inits: dict[tuple[int, int], int] = {}
+    for key, h in halves.items():
+        if "LUT6" not in h or "LUT5" not in h:
+            continue
+        inits[key] = (int(h["LUT6"]) << 32) | int(h["LUT5"])
+    words: list[int] = []
+    for word_addr in range(depth_words):
+        grp = word_addr >> 5
+        col = word_addr & 31
+        val = 0
+        for lane in range(p):
+            init = inits.get((lane, grp), 0)
+            code = decode_lut_init(init)[col] if init else 0
+            val |= (code & 3) << (2 * lane)
+        words.append(val)
+    return words
+
+
 def extract_init_p_template_bel(
     parent_run: Path,
 ) -> dict[str, Any]:

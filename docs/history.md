@@ -1325,3 +1325,23 @@ Functional-evidence ADR for **PR #213** moved **ADR-163 → ADR-165**; **ADR-164
 ## 2027-01-02 — PR **#209**: merge **`main`** @ **`e560abc6`**; vendor UpdateMEM baseline (**ADR-161**)
 
 Merged **#213** functional-evidence receipts and **11**-table `fccm_committed_tables` gate. **ADR-161** / **L-245** (vendor lesson renumbered after **#213** **L-240**–**L-244**): `vendor_updatemem_baseline.py` openXC7 v3 medians; `table_vendor_updatemem_baseline.tex` byte-identical CI; UpdateMEM **not_measured** on cloud VM.
+
+## 2027-01-02 — PR **#223** merge **`main`**: independent physical verified update (**ADR-167**)
+
+Driver `run_independent_physical_verified_update.py` (**schema v2**): hash-pinned `p64_adjudicated_bram_map.json` (**60** cases, `learned_greedy_subseq`); primitive BRAM/INIT-P decode; B2Q + **MI2_SPQ** @ P8/P64; receipt binds parent/patch/oracle/decoded word digests. Cloud rerun documents honest failures (P64 primitive nonzero; bitstream gate absent without `fasm2frames`).
+
+## 2027-01-02 — PR **#223** root-cause closure (**ADR-167** amendments **L-270**–**L-272**)
+
+P64 **~9k/16384** primitive mismatches traced to RW72 checker omitting adjudicated **segment perm** (**checker bug**, not B2Q patch encode); parent T16 primitive self-check **0** after fix. openXC7 on cloud VM restores `fasm2frames` bitstreams and INIT-P `pin_perm` calibration (**L-271**). Full driver **6/6** rows pass; receipt **`5a185a968ce780b264426666dd7b924cd2f832530408e2e936d683aaa6c7f519`** (**measured_eda** on bound parents). Default **off** live P64 nextpnr arbiter per row (**hours**); consume committed arbiter map only.
+
+## 2027-01-02 — PR **#223** independence hardening (**ADR-167**)
+
+Renumber lessons **L-270**–**L-272** (avoid **#221** **L-255**–**L-259**). Receipt adds `parent_primitive_mm`, `independence_anchor`, P64 wrong-segment-perm negative, and bit2fasm round-trip primitive decode. Rerun on new adjudicated map hash when **#202** reaches **64/64**.
+
+## 2027-01-02 — PR **#223** bit2fasm round-trip honesty
+
+Removed patched-skeleton merge from round-trip scoring (was circular when `patched_init_feature_writes=0`). Score path uses readback-only BRAM tile INIT lines; receipts report `readback_only_primitive_mm` and INIT LHS set diffs. Chip-wide `readback_mismatch_count` retained as audit-only explanation.
+
+## 2027-01-02 — PR **#223** bit-level FASM round-trip (**L-273**)
+
+`bram_fasm_bit_canonical.py`: expand patched/readback INIT/INITP to `(tile, RAMB18_Y0/Y1, feature, bit)` ones (sparse ranges, `INIT_xx[n]` set-bit lines); compare on store tiles; zero-fill full `[255:0]` reconstruction for readback-only primitive decode. `bitstream_roundtrip.pass` gates `decode_pass` when bit2fasm succeeds.
