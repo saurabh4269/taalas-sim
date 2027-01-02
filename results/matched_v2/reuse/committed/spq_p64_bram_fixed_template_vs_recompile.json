@@ -1,21 +1,31 @@
 {
-  "contrast_note": "Fixed-template patch keeps T16 parent BRAM primitive packing; full MI2_SPQ recompile may repack (e.g. 3\u00d7 RAMB18 vs 2\u00d7 RAMB36) while both encode SPQ weights.",
+  "contrast_note": "Fixed-template patch keeps T16 parent packing (nextpnr: 2\u00d7 RAMB36E1, 0\u00d7 RAMB18E1); full MI2_SPQ recompile packs as 3\u00d7 RAMB18E1 only (0\u00d7 RAMB36E1 per nextpnr.log).",
   "family": "bram",
   "fixed_template_inventory": {
-    "noninit_placement_unchanged": false,
-    "parent_fasm": {
-      "RAMB18E1": 4,
-      "RAMB36E1": 2
+    "noninit_note": "INIT-only FASM literal patch; non-INIT placement KV set identical to parent",
+    "noninit_placement_unchanged": true,
+    "parent": {
+      "nextpnr_log": {
+        "RAMB18E1": 0,
+        "RAMB36E1": 2
+      },
+      "reported": {
+        "RAMB18E1": 0,
+        "RAMB36E1": 2
+      },
+      "routed_fasm": {
+        "RAMB18E1": 0,
+        "RAMB36E1": 2
+      }
     },
-    "patched_fasm": {
-      "RAMB18E1": 4,
+    "patched_fasm_tile_parse": {
+      "RAMB18E1": 0,
       "RAMB36E1": 2
     }
   },
   "fixed_template_update": {
-    "claim_scope": "routed_json_oracle_fasm_literals_deferred",
     "family": "bram",
-    "overall_pass": false,
+    "overall_pass": true,
     "p": 64,
     "seed": 7,
     "steps": {
@@ -29,14 +39,14 @@
       "incremental_update_timing": {
         "label": "measured_wall-clock",
         "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
-        "wall_s": 8.103
+        "wall_s": 3.781
       },
       "independent_decode": {
-        "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
-        "label": "derived",
-        "note": "no target routed.json input to decoder; INIT-P routed.json encode pending FASM LHS map",
-        "pass": false,
-        "trit_mismatch_16384": 3283
+        "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+        "label": "measured_eda",
+        "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+        "pass": true,
+        "trit_mismatch_16384": 0
       },
       "logical_oracle": {
         "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/bram/logical_oracle/MI2_SPQ",
@@ -48,19 +58,32 @@
       "negative_control": {
         "coeff_flip_detected": true,
         "label": "measured_eda",
-        "nonzero_fasm_writes": 0,
+        "nonzero_fasm_writes": 144,
         "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
         "pass": true,
-        "routed_json_init_writes": 288
+        "routed_json_init_writes": 0
+      },
+      "negative_control_swapped_site": {
+        "label": "measured_eda",
+        "nonzero_fasm_writes": 144,
+        "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+        "pass": true,
+        "swapped_coeff_detected": true
       },
       "physical_patch": {
         "label": "measured_eda",
-        "nonzero_fasm_writes": 0,
-        "note": "routed.json coefficient parameter writes (bram); FASM literal map deferred",
+        "noninit_symdiff": 0,
+        "nonzero_fasm_writes": 144,
         "pass": true,
         "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/MI2_SPQ/P64_s7/bram/patched_bram_P64_s7.fasm",
-        "routed_json_init_writes": 288,
-        "wall_s": 7.654
+        "wall_s": 0.197
+      },
+      "template_fasm_decoder_selfcheck": {
+        "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+        "label": "measured_eda",
+        "note": "must be 0/16384 before trusting patched decode",
+        "pass": true,
+        "trit_mismatch_16384": 0
       },
       "template_mapping": {
         "label": "measured_eda",
@@ -81,23 +104,37 @@
   "full_target_recompile": {
     "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7",
     "decode_trit_mismatch_16384": null,
+    "ramb_inventory": {
+      "nextpnr_log": {
+        "RAMB18E1": 3,
+        "RAMB36E1": 0
+      },
+      "reported": {
+        "RAMB18E1": 3,
+        "RAMB36E1": 0
+      },
+      "routed_fasm": {
+        "RAMB18E1": 1,
+        "RAMB36E1": 1
+      }
+    },
     "receipt": {
       "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7",
       "cli_stderr_tail": "",
-      "cli_stdout_tail": "507230\n    }\n  },\n  \"receipt_path\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/receipt_publish/p_storage_P64_bram_s7_full_recompile_mi2_spq_bram_P64_s7.json\",\n  \"raw_archive\": null,\n  \"wp02_cell_meta\": {\n    \"package\": \"WP02\",\n    \"image\": \"MI2_SPQ\",\n    \"p\": 64,\n    \"family\": \"bram\",\n    \"n_trits\": 16384,\n    \"depth_words\": 256,\n    \"addr_w\": 8,\n    \"layout\": \"S0_OP\",\n    \"rowmajor_logical_digest\": \"4b49b736e6db7003a04a00bd6707ff0e098695d732e9636512e08e63d2a7922c\",\n    \"op_stream_digest\": \"b3f46f1c10a5006328754b7093d76b3f8f31a0c075bbbd50a2a137cc036b0792\",\n    \"word_digest\": \"a60f2dc6ccd0655b105309aeadbd528b69d8de5f39a914f371e3058ca845ec3d\",\n    \"source_commit\": \"0a5d4304530de95c5bf3864ae9bb1c7e67f97eea\",\n    \"synth_profile\": \"canonical\",\n    \"private_out_dir\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/worktree/.matched_v2_gen/full_recompile_mi2_spq_bram_P64_s7\",\n    \"init_p_leaves\": 512,\n    \"init_s_leaves\": 512,\n    \"loaded_memory_sha256\": \"3538133415af24031e4804e2dda44e11c7bc9305f3c2fcdf1d692b761f92f1da\",\n    \"loaded_memory_parts\": [\n      {\n        \"role\": \"readmemh_hex\",\n        \"path\": \"weight_words.hex\",\n        \"sha256\": \"ab8f81f251bb51321c8c4fbc3ef23cd84d5a21fe57ce54c8ccc704c9e4e8ee97\"\n      }\n    ],\n    \"manifest\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/worktree/.matched_v2_gen/full_recompile_mi2_spq_bram_P64_s7/synthesis_manifest.json\",\n    \"primitive_audit\": \"RAMB18E1/RAMB36E1 via (* ram_style = block *) aligned packed ROM\"\n  },\n  \"candidate_label\": \"MI2_SPQ P64 BRAM full recompile inventory contrast\",\n  \"receipt_sha256\": \"03dbae3ec4674775479b588ea2afb87f2de9d384fb58ef5d8ce1a693d838bb92\",\n  \"finished_at_utc\": \"2027-01-01T20:09:19Z\"\n}\n",
+      "cli_stdout_tail": "507230\n    }\n  },\n  \"receipt_path\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/receipt_publish/p_storage_P64_bram_s7_full_recompile_mi2_spq_bram_P64_s7.json\",\n  \"raw_archive\": null,\n  \"wp02_cell_meta\": {\n    \"package\": \"WP02\",\n    \"image\": \"MI2_SPQ\",\n    \"p\": 64,\n    \"family\": \"bram\",\n    \"n_trits\": 16384,\n    \"depth_words\": 256,\n    \"addr_w\": 8,\n    \"layout\": \"S0_OP\",\n    \"rowmajor_logical_digest\": \"4b49b736e6db7003a04a00bd6707ff0e098695d732e9636512e08e63d2a7922c\",\n    \"op_stream_digest\": \"b3f46f1c10a5006328754b7093d76b3f8f31a0c075bbbd50a2a137cc036b0792\",\n    \"word_digest\": \"a60f2dc6ccd0655b105309aeadbd528b69d8de5f39a914f371e3058ca845ec3d\",\n    \"source_commit\": \"0a5d4304530de95c5bf3864ae9bb1c7e67f97eea\",\n    \"synth_profile\": \"canonical\",\n    \"private_out_dir\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/worktree/.matched_v2_gen/full_recompile_mi2_spq_bram_P64_s7\",\n    \"init_p_leaves\": 512,\n    \"init_s_leaves\": 512,\n    \"loaded_memory_sha256\": \"3538133415af24031e4804e2dda44e11c7bc9305f3c2fcdf1d692b761f92f1da\",\n    \"loaded_memory_parts\": [\n      {\n        \"role\": \"readmemh_hex\",\n        \"path\": \"weight_words.hex\",\n        \"sha256\": \"ab8f81f251bb51321c8c4fbc3ef23cd84d5a21fe57ce54c8ccc704c9e4e8ee97\"\n      }\n    ],\n    \"manifest\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/worktree/.matched_v2_gen/full_recompile_mi2_spq_bram_P64_s7/synthesis_manifest.json\",\n    \"primitive_audit\": \"RAMB18E1/RAMB36E1 via (* ram_style = block *) aligned packed ROM\"\n  },\n  \"candidate_label\": \"MI2_SPQ P64 BRAM full recompile inventory contrast\",\n  \"receipt_sha256\": \"c4e14fa0d6190914ccfa3804be2e879f5004fce9951334b13c99c8d942627407\",\n  \"finished_at_utc\": \"2027-01-01T20:41:25Z\"\n}\n",
       "closure": "matched_v2",
       "exit_code": 0,
       "family": "bram",
       "image_id": "MI2_SPQ",
-      "implementation_wall_s": 131.0,
+      "implementation_wall_s": 137.0,
       "implementation_wall_s_label": "measured_eda",
       "label": "measured_eda",
       "nextpnr": {
         "exit_code": 0,
         "name": "nextpnr",
-        "peak_rss_kib": 2406512,
+        "peak_rss_kib": 2406476,
         "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/nextpnr.time",
-        "wall_s": 120
+        "wall_s": 126
       },
       "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/receipt_publish/p_storage_P64_bram_s7_full_recompile_mi2_spq_bram_P64_s7.json",
       "terminal_status": "qualified",
@@ -105,21 +142,17 @@
       "yosys": {
         "exit_code": 0,
         "name": "yosys",
-        "peak_rss_kib": 187940,
+        "peak_rss_kib": 188476,
         "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/MI2_SPQ/MI2_SPQ_OP_bram_P64__seed7/full_recompile_mi2_spq_bram_P64_s7/yosys.time",
         "wall_s": 11
       }
     },
-    "routed_fasm_inventory": {
-      "RAMB18E1": 3,
-      "RAMB36E1": 1
-    },
-    "wall_s": 176.875
+    "wall_s": 184.704
   },
   "label": "measured_eda",
-  "overall_pass": false,
+  "overall_pass": true,
   "p": 64,
-  "recorded_at_utc": "2027-01-01T20:09:19Z",
+  "recorded_at_utc": "2027-01-01T20:41:25Z",
   "schema": "matched_v2_spq_p64_bram_packing_contrast_v1",
   "seed": 7,
   "target_image": "MI2_SPQ",

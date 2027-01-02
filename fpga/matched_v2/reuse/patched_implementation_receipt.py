@@ -65,6 +65,16 @@ def audit_overall_pass(row: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     return overall, components
 
 
+def negative_control_mac_mismatches(nc: dict[str, Any]) -> int:
+    """MAC mismatch count from dut_cosim or flat cosim row (flip/unpatched)."""
+    dut = nc.get("dut_cosim")
+    if isinstance(dut, dict) and "mac_mismatches" in dut:
+        return int(dut.get("mac_mismatches") or 0)
+    if "mac_mismatches" in nc:
+        return int(nc.get("mac_mismatches") or 0)
+    return 0
+
+
 def assert_overall_matches_audit(row: dict[str, Any]) -> None:
     computed, audit = audit_overall_pass(row)
     if bool(row.get("overall_pass")) != computed:

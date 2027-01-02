@@ -359,7 +359,15 @@ def fasm_to_ramb36_params(
         ybits = "".join(f_seg[j] for j in perm)
         out[key] = ybits
     if parent_doc is not None:
-        _, parent_params = _ramb36_store_cells(parent_doc)[0]
+        blocks = _ramb36_store_cells(parent_doc)
+        block_idx = 0
+        if tile_s and len(blocks) > 1:
+            tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+            try:
+                block_idx = tiles.index(tile_s)
+            except ValueError:
+                block_idx = 0
+        _, parent_params = blocks[block_idx]
         renamed: dict[str, str] = {}
         for k, v in out.items():
             pk = next((x for x in parent_params if str(x).upper() == k.upper()), k)
@@ -388,8 +396,11 @@ def read_op_words_bram_from_fasm(
             _yosys_unslice_init_params,
         )
 
-        tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
         cal = calibration or {}
+        if cal.get("schema") == "bram_fasm_dual_rw72_v1" and cal.get("tiles"):
+            tiles = list(cal["tiles"])
+        else:
+            tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
         linears: list[dict[int, int]] = []
         for idx, t in enumerate(tiles):
             params = fasm_to_ramb36_params(
@@ -641,7 +652,16 @@ def template_selfcheck_mismatches(
 ) -> tuple[int, dict[str, Any]]:
     parent_run = Path(parent_run).resolve()
     parent_doc = json.loads((parent_run / "routed.json").read_text())
-    gen_hex = sorted((parent_run / "gen").glob("weight_words_P*.hex"))
+    gen_dir = parent_run / "gen"
+    gen_hex = sorted(gen_dir.glob("weight_words_P*.hex"))
+    if not gen_hex and (gen_dir / "weight_words.hex").is_file():
+        gen_hex = [gen_dir / "weight_words.hex"]
+    if not gen_hex:
+        gen_hex = sorted((parent_run / "worktree").glob(".matched_v2_gen/*/weight_words_P*.hex"))
+    if not gen_hex:
+        gen_hex = sorted((parent_run / "worktree").glob(".matched_v2_gen/*/weight_words.hex"))
+    if not gen_hex:
+        raise FileNotFoundError(f"no weight_words hex under {gen_dir} or worktree/.matched_v2_gen")
     words = load_words_hex(gen_hex[0])
     m = re.search(r"_P(\d+)", gen_hex[0].name)
     p = int(m.group(1)) if m else 8

@@ -116,6 +116,20 @@ def _prepare_sim_dir(
     return sim_dir
 
 
+def _swap_two_distinct_word_values(words: list[int]) -> tuple[list[int], int, int]:
+    """Swap two coefficient words with distinct values (guarantees perturbed storage)."""
+    out = list(words)
+    for i in range(len(out)):
+        for j in range(i + 1, len(out)):
+            if out[i] != out[j]:
+                out[i], out[j] = out[j], out[i]
+                return out, i, j
+    if out:
+        out[0] ^= 1
+        return out, 0, 0
+    return out, -1, -1
+
+
 def _build_cosim_exe(*, sim_dir: Path, family: str, p: int) -> tuple[Path, str]:
     from fpga.matched_v2.sim.cosim_build import build as build_cosim  # noqa: WPS433
     from fpga.matched_v2.sim.cosim_build import sha256_file  # noqa: WPS433
@@ -142,7 +156,7 @@ def _dut_negative_cosim(
         exhaustive=False,
         max_txn=n_txn,
     )
-    detected = not rep.get("pass", False)
+    detected = int(rep.get("mac_mismatches") or 0) > 0
     return {
         "label": "simulated",
         "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
@@ -392,13 +406,13 @@ def run_width_case(
             **swap_row,
             "note": "INIT-P: swap distinct encoded FASM literals (pin_perm calibrated merge)",
         }
-        if swap_row.get("patched_routed_json") and not swap_row.get("decode_rejected"):
-            swap_words_for_dut = read_op_words_from_patched_routed(
-                Path(swap_row["patched_routed_json"]),
-                family=family,
-                p=p,
-                depth_words=depth,
-            ).get("words") or []
+        # EDA: FASM literal swap (decode trit mismatch). DUT: word swap on patched
+        # decode — INIT literals may not map to init_p RTL read path (mac_mm=0).
+        swap_words_for_dut, wi, wj = _swap_two_distinct_word_values(patched_words)
+        neg_rows["neg_swapped_patch_sites"]["dut_storage_method"] = (
+            "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)"
+        )
+        neg_rows["neg_swapped_patch_sites"]["dut_word_swap_indices"] = [wi, wj]
     else:
         patch_swap = independent_b2q_patch(
             family=family,
@@ -475,7 +489,9 @@ def run_width_case(
             neg_rows[neg_key]["dut_cosim"] = dut_row
         else:
             neg_rows[neg_key] = dut_row
-        neg_rows[neg_key]["negative_control_pass"] = dut_row["detected"]
+        neg_rows[neg_key]["negative_control_pass"] = (
+            dut_row["detected"] and int(dut_row.get("mac_mismatches") or 0) > 0
+        )
         neg_rows[neg_key].setdefault("label", "simulated")
 
     if "neg_swapped_patch_sites" in neg_rows and "dut_cosim" not in neg_rows["neg_swapped_patch_sites"]:

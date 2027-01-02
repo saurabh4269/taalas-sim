@@ -1089,6 +1089,10 @@ Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner re
 
 Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. Merged **`origin/main`** (**#181** `4491f501`, then **#171** `8a515164`) into PR **#188** for mergeable status.
 
+## 2027-01-02 — PR **#207** merge **`eb58c56d`** + INIT-P swap negative MAC
+
+Merged **`cursor/independent-verified-update-c7fa`** @ **`eb58c56d`** (**#206** MI2 **30/30**). INIT-P swap table **mac_mm=0** was cosim checking DUT-internal MAC consistency; fixed golden-lane compare + word-level DUT storage swap. Receipt test requires **mac_mismatches>0** on passing negatives.
+
 ## 2027-01-01 — Task A stall-cal gating + table fix (post-**#200** `6afa163d`)
 
 **Symptom:** `patched_implementation_sim_table.md` showed init_p **fail (fail/fail/pass)** and lutram **fail (pass/pass/pass)** with **overall pass**; exhaustive `P=?` without `mac_lanes_checked` on legacy rows.
@@ -1101,3 +1105,45 @@ Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented a
 
 **Simulated:** ERROR/FATAL and pending-at-reset regressions; `trit_mismatch_words` length gate; cosim `pass` bit; DUT sim dirs from patched FASM decode. **Cloud measured_eda:** `run_patched_implementation_sim` + `run_verified_independent_update` lutram/init_p P8/P64 **4/4** `overall_pass`; stall calibration **3/3** arms pass per row; exhaustive MAC **0** (all lanes); DUT negatives **pass**; **`fasm2bels`** install attempted, gate-level **no** (--part CLI). WP03 bootstrap: `COORDINATOR_ROOT`; exhaustive cosim hang fix L-207 (`cosim_cli.cpp` REQ guard).
 
+**Follow-up (same day):** openXC7 install completed on cloud VM (`env/openxc7.sh`, pin **68a64b2**). Detached relaunch via `run_codex_rescore_eda_campaign.sh` **failed**: WP03 lutram T16 P8/P64 `nextpnr_exit_1` / missing `routed.json` (`runner_stderr.log`: `ModuleNotFoundError: eval.matched_v2.oracle` during emit). **Fix (L-199):** coordinator `PYTHONPATH` + WP03 CLI `cwd` at repo root (**`e93932a2`**).
+
+**Follow-up (same day, measured):** Cloud VM `run_codex_rescore_eda_campaign` **exit 0** (**24:17** wall, peak RSS **2412168** KiB) — receipt commit **`9384cae1`**. **#193** lutram B2Q P8/P64: legacy + template **`trit_mismatch_16384` 0/0**. **#199** Task C: incremental mean **0.535** s (P8) / **2.65** s (P64); full rebuild mean **51.543** / **221.097** s; break-even **1** cold and existing both P. Committed receipts **`measured_eda`**.
+## 2027-01-01 — PR **#167** merge `main` post **#188** (`1ea08a6d`)
+
+Merged **`origin/main`** at **`1ea08a6dd09594d887ab49e5f40ade4fcae919db`**. Took **`main`** WP02 prototype decision docs/evidence; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-144**.
+
+## 2027-01-01 — PR **#167** merge `main` post **#171** (`8a515164`)
+
+Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipts and runner/docs closures; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-143**.
+
+## 2027-01-01 — PR **#191** merge-prep: `main` into prospective multi-image v2
+
+Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained. Runner merge keeps **`MATCHED_V2_DEGENERATE_BRAM_BOUNDARY`** plus main **`CONTROL_GEN_DIR`** / **`PROTOTYPE_RTL`** paths.
+
+## 2027-01-02 — BRAM FASM fixed-template **30/30** + dist rows (integration **#205** → **`8d1b8270`**)
+
+**Measured_eda** (cloud VM): reran **`run_verified_multi_image_update`** with **#196** BRAM FASM path (**ADR-151**, **L-217** dual-RAMB36 tile order); added **dist** (**6** cells, `storage_impl_family: lutram`). **30/30** `overall_pass` (0/16384 + negatives + BRAM swapped-site). **`spq_p64_bram_fixed_template_vs_recompile.json`:** fixed-template **2× RAMB36E1** / **0× RAMB18E1** (nextpnr); recompile **0× RAMB36E1** / **3× RAMB18E1**; `noninit_placement_unchanged: true` (prior `false` was missing `noninit_symdiff` on routed-json stub path).
+
+## 2027-01-01 — Fixed-template MI2 verify + bound_wp02 bootstrap (cloud VM)
+
+**Measured_eda:** Completed **`bound_wp02_0a5d430`** T16 parents (**lutram/init_p/init_s/bram**, P8/P64, seed **7**) via `run_bound_wp02_t16.py` after WP03 runner `cwd` + generator contract fixes (**L-219**). **Verified multi-image fixed-template** (`run_verified_multi_image_update`): **18/24** `overall_pass` — all **lutram**, **init_p**, **init_s** for **MI2_SPQ**, **MI2_SYN_BLK**, **MI2_B3Q** at P8/P64; **bram** fails `independent_decode` on all six MI2×P cells (**L-220**). **SPQ P64 BRAM contrast:** parent patched FASM keeps **2× RAMB36** / **4× RAMB18** halves vs full MI2_SPQ recompile **1× RAMB36** / **3× RAMB18** halves; fixed-template update `overall_pass` false on decode. Artifacts: `results/matched_v2/reuse/committed/verified_multi_image_fixed_template_update.json`, `spq_p64_bram_fixed_template_vs_recompile.json`.
+
+## 2027-01-01 — Prospective v2 ledger disk reconcile (post **#203**)
+
+`scripts/reconcile_prospective_v2_ledger_disk.py`: three gated-hash rows (**`MI2_SPQ/P64/s7/init_p`**, **`MI2_SYN_BLK/P8/s7/init_s`**, **`MI2_SYN_BLK/P8/s7/logic_inferred`**) updated to canonical on-disk receipt/log SHA256; `prospective_multi_image_v2_gated_hash_ledger.json.sha256` refreshed.
+
+## 2027-01-01 — PR **#150** merge **`origin/main`** (**`7ab4cf76`**, **#173**)
+
+Merged **`origin/main`** at **`7ab4cf76`** (WP11 device + INIT-P shadow **#173**) into PR **#192** integration; device ADRs **151**/**152**; 100T score JSON sha256 unchanged (**H1 24/24**, **H2 6/6**).
+
+## 2027-01-01 — PR **#192**: fix push-triggered GitHub Actions (L-222)
+
+Push events on **`cursor/independent-verified-update-c7fa`** at **`736eaf89`** completed in **0 s** with workflow-file rejection: **`branches`** and **`branches-ignore`** on the same **`push`** block. Replaced with negated branch pattern in **`ci.yml`**, **`artifact.yml`**, **`frozen-checkpoint.yml`** (same fix as **`916bf529`** on Track C evidence branch).
+
+## 2027-01-01 — PR **#192**: CI **`test`** prospective v2 subprocess (L-223)
+
+**`a46ce44f`** full **`ci.yml`** failed **`eval/test_prospective_multi_image_v2.py`** (bare **`python3`** → **`numpy`** / **`eval`** import errors). Patched tests to use **`sys.executable`** and **`PYTHONPATH=ROOT`** in subprocess helpers.
+
+## 2027-01-01 — PR **#192** **READY** **`99598246`**
+
+**`mergeable_state: clean`** on **`main` @ `7ab4cf76`**. CI run **53203771601**: **`test`**, **`t32-freeze-replay`**, **`anon-export`**, replay matrix **20/20** pass. Posted PR **#192** **READY** with verified-update **8/8** table and **`9384cae1`** **measured_eda** receipts.

@@ -14,6 +14,7 @@ from fpga.matched_v2.reuse.patched_implementation_receipt import (  # noqa: E402
     assert_overall_matches_audit,
     audit_overall_pass,
     calibration_all_arms_pass,
+    negative_control_mac_mismatches,
 )
 
 
@@ -47,6 +48,25 @@ class PatchedImplementationReceiptTests(unittest.TestCase):
                 self.assertIn("pass (pass/pass/pass)", line.replace("**", ""))
             else:
                 self.assertIn("**fail**", line)
+
+    def test_negative_controls_require_mac_mismatches(self) -> None:
+        path = ROOT / "results/matched_v2/reuse/committed/patched_implementation_sim.json"
+        doc = json.loads(path.read_text())
+        for row in doc.get("rows", []):
+            fam, p = row["family"], row["p"]
+            negs = row.get("negative_controls") or {}
+            for key, nc in negs.items():
+                if not isinstance(nc, dict) or not nc.get("negative_control_pass"):
+                    continue
+                mm = negative_control_mac_mismatches(nc)
+                dut = nc.get("dut_cosim") or nc
+                if dut.get("status") in ("blocked", "skipped"):
+                    continue
+                self.assertGreater(
+                    mm,
+                    0,
+                    f"{fam} P{p} {key}: negative_control_pass with mac_mismatches=0",
+                )
 
     def test_synthetic_failing_arm_blocks_overall(self) -> None:
         row = {

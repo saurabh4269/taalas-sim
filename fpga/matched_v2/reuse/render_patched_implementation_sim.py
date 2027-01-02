@@ -10,6 +10,7 @@ from pathlib import Path
 from fpga.matched_v2.reuse.patched_implementation_receipt import (
     CALIBRATION_ARM_KEYS,
     calibration_all_arms_pass,
+    negative_control_mac_mismatches,
 )
 
 
@@ -53,10 +54,11 @@ def _neg_dut(row: dict, key: str) -> str:
     if dut.get("status") == "skipped":
         eda = nc.get("eda_negative_detected", nc.get("pass"))
         return f"eda {_yn(eda)} / dut skip"
-    det = dut.get("detected")
+    det = dut.get("detected", nc.get("detected"))
     if det is not None:
-        mm = dut.get("mac_mismatches", 0)
-        return f"{_yn(det)} simulated mm={mm}"
+        mm = negative_control_mac_mismatches(nc)
+        sb = dut.get("mismatch_count", nc.get("mismatch_count", 0))
+        return f"{_yn(det)} simulated mac_mm={mm} sb_mm={sb}"
     return _yn(nc.get("negative_control_pass"))
 
 

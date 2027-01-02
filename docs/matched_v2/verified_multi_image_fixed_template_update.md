@@ -18,24 +18,25 @@
 
 ## 2027-01-01 results (cloud VM)
 
-**Images:** `MI2_SPQ`, `MI2_SYN_BLK`, `MI2_B3Q`. **Families:** lutram, init_s, init_p, bram. **P:** 8, 64.
+**Images:** `MI2_SPQ`, `MI2_SYN_BLK`, `MI2_B3Q`. **Families:** **dist** (lutram template parent), lutram, init_s, init_p, bram. **P:** 8, 64.
 
 | Outcome | Count |
 |--------|------:|
-| **Pass** (0/16384 trits + negative controls) | **18** |
-| **Fail** (bram `independent_decode`) | **6** |
+| **Pass** (0/16384 trits + negative controls; BRAM via **#196** FASM dual-RAMB36 path) | **30/30** |
 
-All **lutram / init_s / init_p** cells: **pass**. All **bram** cells: **fail** (non-zero `trit_mismatch_16384`; routed.json RAMB INIT patch path — FASM-direct bram decode not wired for cross-image oracle on this cohort).
+**dist:** same bound_wp02 **lutram** template route as distributed RAM (`storage_impl_family: lutram` on dist rows). No separate dist parent arm in matched_v2 families — update path is the lutram/dist synth style on unchanged T16 placement.
 
-**SPQ P64 BRAM packing contrast**
+**SPQ P64 BRAM packing contrast** (counts from **nextpnr.log**, not FASM half-line heuristics)
 
-| Route | RAMB36E1 (tiles) | RAMB18E1 (FASM half-lines) |
-|-------|------------------|----------------------------|
-| T16 parent / fixed-template patched | **2** | **4** |
-| Full MI2_SPQ recompile | **1** | **3** |
+| Route | RAMB36E1 | RAMB18E1 |
+|-------|---------:|---------:|
+| T16 parent / fixed-template patched | **2** | **0** |
+| Full MI2_SPQ recompile | **0** | **3** |
 
-Fixed-template row keeps parent inventory; full recompile repacks (3× RAMB18-style vs 2× RAMB36). Fixed-template **decode** for SPQ P64 bram did not reach 0/16384 in this run; recompile route **qualified** (~173 s wall, measured_eda).
+Fixed-template patch is **INIT-only** (`noninit_placement_unchanged: true`); parent keeps **2× RAMB36E1**. Full recompile repacks to **3× RAMB18E1** only while encoding the same SPQ oracle (`measured_eda`).
+
+**BRAM decode path:** `patched_fasm_direct` + `bram_fasm_decode` / `bram_prjxray_map` (prjxray bit-order map); not `routed_json_oracle_fasm_literals_deferred`.
 
 **Ledger:** three gated-hash rows reconciled to on-disk receipt/log bytes (`MI2_SPQ/P64/init_p`, `MI2_SYN_BLK/P8/init_s`, `MI2_SYN_BLK/P8/logic_inferred`); sidecar `.sha256` refreshed.
 
-**Paper claim scope:** strongest **measured_eda** evidence is **18/24** non-BRAM families across three holdout images; B2Q-only bram path remains in `verified_independent_update.json` (B2Q P8/P64 **pass**).
+**Paper claim scope:** **30/30** fixed-template holdout updates across **dist**/lutram/init_p/init_s/bram on three MI2 images at P8/P64 (**measured_eda**). B2Q single-image receipt: `verified_independent_update.json`.
