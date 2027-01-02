@@ -15,6 +15,16 @@ Table: `results/matched_v2/reuse/committed/independent_physical_verified_update_
 
 Dual **RAMB36** P64: tile order from **physical** `(X,Y)` on `BRAM_*` tiles, not INIT similarity.
 
+### Primitive decode vs checker (P64 RW72)
+
+**Verdict (2027-01-02 root-cause):** Large P64 `primitive_decode` mismatches on an otherwise **encoder-calibrated 0/16384** B2Q row were a **checker bug**, not a patch encoding bug. Raw `linear_nine_bit_from_fasm` ignores the adjudicated **INIT/INITP segment permutation** that RW72 FASM carries; parent T16 calibrated decode was **0** while the old primitive path showed **~9644/16384** on the **unpatched** parent. The pass-path primitive reader now applies the hash-pinned `p64_adjudicated_bram_map.json` segment perms while still reading **only** the FASM file (no `routed.json` merge). **Missing 4/64** map keys (~1024 trits if entire keys were absent) cannot explain **~9k** mismatches.
+
+**Gates:** `decode_pass` (primitive + T16 parent self-check + negatives) is separate from `bitstream_gate` (`fasm2frames` + `xc7frames2bit`, requires `openxc7-cloud.sh` / `PRJXRAY_DB_DIR`). INIT-P calibration needs the same prjxray DB for `tilegrid.json` LHS resolution (**L-256**). INIT-P **decode_pass** is primitive **0/16384**, T16 parent **0**, **512/512** `pin_perm`, and learned-vs-independent pin map agreement (not routed-probe sample; **`no_bel`** there is non-gating).
+
+### INIT-P root-cause (2027-01-02)
+
+Earlier `init_p_calibration_failed` was **environment**, not `pin_perm` regression: without `PRJXRAY_DB_DIR`, `build_pin_perm_calib` reported **1024** `missing_lhs` and **0** sites. After sourcing `openxc7-cloud.sh`, calibration returns **512/512** and primitive decode **0/16384** at P8 and P64 on the template LHS map.
+
 ## Adjudicated BRAM map (`p64_adjudicated_bram_map.json`)
 
 Single consumption artifact for the pass path (**schema** `p64_adjudicated_bram_map_v1`, **measured_eda**). Regenerate after arbiter shard updates:

@@ -1329,3 +1329,7 @@ Merged **#213** functional-evidence receipts and **11**-table `fccm_committed_ta
 ## 2027-01-02 — PR **#223** merge **`main`**: independent physical verified update (**ADR-167**)
 
 Driver `run_independent_physical_verified_update.py` (**schema v2**): hash-pinned `p64_adjudicated_bram_map.json` (**60** cases, `learned_greedy_subseq`); primitive BRAM/INIT-P decode; B2Q + **MI2_SPQ** @ P8/P64; receipt binds parent/patch/oracle/decoded word digests. Cloud rerun documents honest failures (P64 primitive nonzero; bitstream gate absent without `fasm2frames`).
+
+## 2027-01-02 — PR **#223** root-cause closure (**ADR-167** amendments **L-255**–**L-257**)
+
+P64 **~9k/16384** primitive mismatches traced to RW72 checker omitting adjudicated **segment perm** (**checker bug**, not B2Q patch encode); parent T16 primitive self-check **0** after fix. openXC7 on cloud VM restores `fasm2frames` bitstreams and INIT-P `pin_perm` calibration (**L-256**). Full driver **6/6** rows pass; receipt **`5a185a968ce780b264426666dd7b924cd2f832530408e2e936d683aaa6c7f519`** (**measured_eda** on bound parents). Default **off** live P64 nextpnr arbiter per row (**hours**); consume committed arbiter map only.

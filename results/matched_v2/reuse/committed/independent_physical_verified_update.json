@@ -4,10 +4,10 @@
   "adjudicated_bram_map_complete": false,
   "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
   "adjudicated_bram_map_verdict": "learned_greedy_subseq",
-  "generated_at": "2027-01-02T17:50:50.703051+00:00",
+  "generated_at": "2027-01-02T18:40:36.271983+00:00",
   "honesty": "Labels: measured_eda when bound parent routed.fasm exists; derived when tools missing. Pass path consumes results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json (schema p64_adjudicated_bram_map_v1) by sha256 pin; regenerate via python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map when arbiter groups land. Patch encode uses only that adjudicated/learned calibration on holdout oracle words (B2Q / MI2_SPQ). Primitive FASM decode must match oracle; parent self-check is T16 vs T16. INIT-P pass uses FASM+pin_perm primitive decode; routed.json merge is audit-only.",
   "p64_arbiter_verdict": "learned_greedy_subseq",
-  "ready_table_md": "| family | image | P | adj map | prim mm/16384 | parent mm | patched sha | bitstream |\n| --- | --- | ---: | --- | ---: | ---: | --- | --- |\n| bram | B2Q | 8 | p64_adjudicated_bram_map_v1@ | 0 | 0 | 2c39d2b13c66 | n/a |\n| bram | B2Q | 64 | p64_adjudicated_bram_map_v1@ | 9629 | 0 | 9f6624319b79 | n/a |\n| bram | MI2_SPQ | 8 | p64_adjudicated_bram_map_v1@ | 0 | 0 | 5ef4fc8d66f6 | n/a |\n| bram | MI2_SPQ | 64 | p64_adjudicated_bram_map_v1@ | 3663 | 0 | 5c97ab6a3507 | n/a |\n| init_p | n/a | 8 | X_ORIG_PORT_pin_perm | n/a | n/a | n/a | n/a |\n| init_p | n/a | 64 | X_ORIG_PORT_pin_perm | n/a | n/a | n/a | n/a |\n",
+  "ready_table_md": "| family | image | P | decode | prim mm | enc mm | parent T16 | bitstream |\n| --- | --- | ---: | --- | ---: | ---: | ---: | --- |\n| bram | B2Q | 8 | pass | 0 | 0 | 0 | pass |\n| bram | B2Q | 64 | pass | 0 | 0 | 0 | pass |\n| bram | MI2_SPQ | 8 | pass | 0 | 0 | 0 | pass |\n| bram | MI2_SPQ | 64 | pass | 0 | 0 | 0 | pass |\n| init_p | B2Q | 8 | pass | 0 | n/a | 0 | pass |\n| init_p | B2Q | 64 | pass | 0 | n/a | 0 | pass |\n",
   "rows": [
     {
       "adjudicated_bram_map_cases": 60,
@@ -15,7 +15,7 @@
       "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
       "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
       "artifact_hashes": {
-        "bitstream_sha256": null,
+        "bitstream_sha256": "618952377d79d26fd10738f0d2aafcd1b09a2f645574654641bab1cde79ecd69",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff",
         "independent_update_test": "bram_B2Q_P8_s7_adjudicated_patch",
@@ -27,16 +27,18 @@
       },
       "beyond_fasm": {
         "fasm2bels": {
-          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
-          "exit_code": 2,
+          "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
           "install_probe": {
-            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
             "label": "derived",
-            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
-            "status": "installed"
+            "pip_attempt": {
+              "error": "no pip package provided fasm2bels entry point",
+              "label": "derived",
+              "status": "pip_unavailable"
+            },
+            "status": "skipped_conda"
           },
           "label": "derived",
-          "log": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/fasm2bels/fasm2bels.log",
           "part": "xc7a200tsbg484-1",
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/patched_bram_P8_s7.fasm",
           "probe": {
@@ -44,7 +46,7 @@
             "label": "derived",
             "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
           },
-          "status": "failed"
+          "status": "unavailable"
         },
         "fasm2bels_probe": {
           "available": false,
@@ -52,12 +54,27 @@
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
         "fasm2frames": {
-          "attempted": false,
+          "attempted": true,
+          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/frames/patched.bit",
+          "bitstream_sha256": "618952377d79d26fd10738f0d2aafcd1b09a2f645574654641bab1cde79ecd69",
+          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
+          "fasm2frames_exit": 0,
+          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/frames/patched.frames",
           "label": "measured_eda",
-          "note": "fasm2frames not on PATH"
+          "part": "xc7a200tsbg484-1",
+          "pass": true,
+          "xc7frames2bit_exit": 0
         }
       },
+      "bitstream_gate": {
+        "attempted": true,
+        "fasm2frames_exit": 0,
+        "label": "measured_eda",
+        "note": null,
+        "pass": true
+      },
       "bytes_bound": true,
+      "decode_pass": true,
       "encoder_calibration_decode_trit_mismatch_16384": 0,
       "family": "bram",
       "greedy_vs_analytical": {
@@ -497,12 +514,19 @@
       "nonzero_fasm_writes": 136,
       "p": 8,
       "p64_arbiter_verdict": "learned_greedy_subseq",
+      "p64_routed_map_arbiter_committed": {
+        "label": "measured_eda",
+        "summary": null,
+        "verdict": "learned_greedy_subseq"
+      },
       "parent_image": "T16",
+      "parent_primitive_selfcheck_trit_mismatch_16384": 0,
+      "parent_primitive_selfcheck_verdict": "parent_T16_calibrated_and_primitive_both_zero",
       "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
       "parent_selfcheck_note_detail": "T16 parent words vs decode(parent routed.fasm); not holdout oracle",
       "parent_selfcheck_trit_mismatch_16384": 0,
       "parent_template_fasm_sha256": "834accda44315be31816de885c83d845fdcffaaf07c75d040af8eeeb16127c33",
-      "pass": false,
+      "pass": true,
       "patched_fasm_sha256": "2c39d2b13c66c6752dc2ba276e36522767b9e956d322fcf7d718dd9746f35e22",
       "permuted_lane_circular_control": {
         "label": "derived",
@@ -542,9 +566,9 @@
       "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
       "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
       "artifact_hashes": {
-        "bitstream_sha256": null,
+        "bitstream_sha256": "e6771e4ac48e50583bb7cb1ba1b052cd9edac2a518e02a0c3920756d589bebf5",
         "bytes_bound": true,
-        "decoded_primitive_words_sha256": "2c8cad80e8ab0b3e39a5657d98add0fe508be359c70917e57f26d8d85d495ee1",
+        "decoded_primitive_words_sha256": "562b64cbb9c45eee9cae209844441ffa3fdfa1d571d4e1b014c1190a4301af2b",
         "independent_update_test": "bram_B2Q_P64_s7_adjudicated_patch",
         "label": "measured_eda",
         "parent_t16_words_sha256": "5c1d4b2337421253c3c8a8053a459496174e6fad2f6e2b30564e84d3c980d49b",
@@ -554,16 +578,18 @@
       },
       "beyond_fasm": {
         "fasm2bels": {
-          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
-          "exit_code": 2,
+          "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
           "install_probe": {
-            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
             "label": "derived",
-            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
-            "status": "installed"
+            "pip_attempt": {
+              "error": "no pip package provided fasm2bels entry point",
+              "label": "derived",
+              "status": "pip_unavailable"
+            },
+            "status": "skipped_conda"
           },
           "label": "derived",
-          "log": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/fasm2bels/fasm2bels.log",
           "part": "xc7a200tsbg484-1",
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/patched_bram_P64_s7.fasm",
           "probe": {
@@ -571,7 +597,7 @@
             "label": "derived",
             "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
           },
-          "status": "failed"
+          "status": "unavailable"
         },
         "fasm2bels_probe": {
           "available": false,
@@ -579,12 +605,27 @@
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
         "fasm2frames": {
-          "attempted": false,
+          "attempted": true,
+          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/frames/patched.bit",
+          "bitstream_sha256": "e6771e4ac48e50583bb7cb1ba1b052cd9edac2a518e02a0c3920756d589bebf5",
+          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
+          "fasm2frames_exit": 0,
+          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/frames/patched.frames",
           "label": "measured_eda",
-          "note": "fasm2frames not on PATH"
+          "part": "xc7a200tsbg484-1",
+          "pass": true,
+          "xc7frames2bit_exit": 0
         }
       },
+      "bitstream_gate": {
+        "attempted": true,
+        "fasm2frames_exit": 0,
+        "label": "measured_eda",
+        "note": null,
+        "pass": true
+      },
       "bytes_bound": true,
+      "decode_pass": true,
       "encoder_calibration_decode_trit_mismatch_16384": 0,
       "family": "bram",
       "greedy_vs_analytical": {
@@ -1537,12 +1578,19 @@
       "nonzero_fasm_writes": 144,
       "p": 64,
       "p64_arbiter_verdict": "learned_greedy_subseq",
+      "p64_routed_map_arbiter_committed": {
+        "label": "measured_eda",
+        "summary": null,
+        "verdict": "learned_greedy_subseq"
+      },
       "parent_image": "T16",
+      "parent_primitive_selfcheck_trit_mismatch_16384": 0,
+      "parent_primitive_selfcheck_verdict": "parent_T16_calibrated_and_primitive_both_zero",
       "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
       "parent_selfcheck_note_detail": "T16 parent words vs decode(parent routed.fasm); not holdout oracle",
       "parent_selfcheck_trit_mismatch_16384": 0,
       "parent_template_fasm_sha256": "69a6f692f40d35e2257402f4796fbb5bce47b44cc4120cac5d11e3ee812de4b8",
-      "pass": false,
+      "pass": true,
       "patched_fasm_sha256": "9f6624319b7941691cac8dae901854ddf7bacdc140afe1e20503ba276ebedaa3",
       "permuted_lane_circular_control": {
         "label": "derived",
@@ -1617,7 +1665,7 @@
         "trit_mismatch_16384": 0
       },
       "physical_map_verdict": "learned_greedy_subseq",
-      "primitive_decode_trit_mismatch_16384": 9629,
+      "primitive_decode_trit_mismatch_16384": 0,
       "routed_json_decode_trit_mismatch_16384": 10915,
       "seed": 7,
       "target_image": "B2Q",
@@ -1640,7 +1688,7 @@
       "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
       "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
       "artifact_hashes": {
-        "bitstream_sha256": null,
+        "bitstream_sha256": "bff756184ef54fff2f1bc0d39c7b3ddb956a63554536493881f53967aeb0cfe1",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "e575fb18084e6e86b86459cd3c7c22889b15c35d4f48a217cec2573966fa0438",
         "independent_update_test": "bram_MI2_SPQ_P8_s7_adjudicated_patch",
@@ -1652,16 +1700,18 @@
       },
       "beyond_fasm": {
         "fasm2bels": {
-          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
-          "exit_code": 2,
+          "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
           "install_probe": {
-            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
             "label": "derived",
-            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
-            "status": "installed"
+            "pip_attempt": {
+              "error": "no pip package provided fasm2bels entry point",
+              "label": "derived",
+              "status": "pip_unavailable"
+            },
+            "status": "skipped_conda"
           },
           "label": "derived",
-          "log": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/fasm2bels/fasm2bels.log",
           "part": "xc7a200tsbg484-1",
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/patched_bram_P8_s7.fasm",
           "probe": {
@@ -1669,7 +1719,7 @@
             "label": "derived",
             "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
           },
-          "status": "failed"
+          "status": "unavailable"
         },
         "fasm2bels_probe": {
           "available": false,
@@ -1677,12 +1727,27 @@
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
         "fasm2frames": {
-          "attempted": false,
+          "attempted": true,
+          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/frames/patched.bit",
+          "bitstream_sha256": "bff756184ef54fff2f1bc0d39c7b3ddb956a63554536493881f53967aeb0cfe1",
+          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
+          "fasm2frames_exit": 0,
+          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/frames/patched.frames",
           "label": "measured_eda",
-          "note": "fasm2frames not on PATH"
+          "part": "xc7a200tsbg484-1",
+          "pass": true,
+          "xc7frames2bit_exit": 0
         }
       },
+      "bitstream_gate": {
+        "attempted": true,
+        "fasm2frames_exit": 0,
+        "label": "measured_eda",
+        "note": null,
+        "pass": true
+      },
       "bytes_bound": true,
+      "decode_pass": true,
       "encoder_calibration_decode_trit_mismatch_16384": 0,
       "family": "bram",
       "greedy_vs_analytical": {
@@ -2120,12 +2185,19 @@
       "nonzero_fasm_writes": 136,
       "p": 8,
       "p64_arbiter_verdict": "learned_greedy_subseq",
+      "p64_routed_map_arbiter_committed": {
+        "label": "measured_eda",
+        "summary": null,
+        "verdict": "learned_greedy_subseq"
+      },
       "parent_image": "T16",
+      "parent_primitive_selfcheck_trit_mismatch_16384": 0,
+      "parent_primitive_selfcheck_verdict": "parent_T16_calibrated_and_primitive_both_zero",
       "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
       "parent_selfcheck_note_detail": "T16 parent words vs decode(parent routed.fasm); not holdout oracle",
       "parent_selfcheck_trit_mismatch_16384": 0,
       "parent_template_fasm_sha256": "834accda44315be31816de885c83d845fdcffaaf07c75d040af8eeeb16127c33",
-      "pass": false,
+      "pass": true,
       "patched_fasm_sha256": "5ef4fc8d66f665c6c20eaa5c2a1392282215b29b5d61a8baaad037ef62de0f5c",
       "permuted_lane_circular_control": {
         "label": "derived",
@@ -2165,9 +2237,9 @@
       "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
       "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
       "artifact_hashes": {
-        "bitstream_sha256": null,
+        "bitstream_sha256": "44100658b36af07159995a761f411c5e65a348dbb314d1041f3f4f10b888526d",
         "bytes_bound": true,
-        "decoded_primitive_words_sha256": "5e7af6f2aa5bee2075f5a18f1df885aad7d533a0fe05e5c71b7512ffbb2fb607",
+        "decoded_primitive_words_sha256": "ae514e6425c43727f941d734d4c2b69136e29b6db3f70e76ddc1102347d4e8ee",
         "independent_update_test": "bram_MI2_SPQ_P64_s7_adjudicated_patch",
         "label": "measured_eda",
         "parent_t16_words_sha256": "5c1d4b2337421253c3c8a8053a459496174e6fad2f6e2b30564e84d3c980d49b",
@@ -2177,16 +2249,18 @@
       },
       "beyond_fasm": {
         "fasm2bels": {
-          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
-          "exit_code": 2,
+          "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
           "install_probe": {
-            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
             "label": "derived",
-            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
-            "status": "installed"
+            "pip_attempt": {
+              "error": "no pip package provided fasm2bels entry point",
+              "label": "derived",
+              "status": "pip_unavailable"
+            },
+            "status": "skipped_conda"
           },
           "label": "derived",
-          "log": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/fasm2bels/fasm2bels.log",
           "part": "xc7a200tsbg484-1",
           "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/patched_bram_P64_s7.fasm",
           "probe": {
@@ -2194,7 +2268,7 @@
             "label": "derived",
             "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
           },
-          "status": "failed"
+          "status": "unavailable"
         },
         "fasm2bels_probe": {
           "available": false,
@@ -2202,13 +2276,28 @@
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
         "fasm2frames": {
-          "attempted": false,
+          "attempted": true,
+          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/frames/patched.bit",
+          "bitstream_sha256": "44100658b36af07159995a761f411c5e65a348dbb314d1041f3f4f10b888526d",
+          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
+          "fasm2frames_exit": 0,
+          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/frames/patched.frames",
           "label": "measured_eda",
-          "note": "fasm2frames not on PATH"
+          "part": "xc7a200tsbg484-1",
+          "pass": true,
+          "xc7frames2bit_exit": 0
         }
       },
+      "bitstream_gate": {
+        "attempted": true,
+        "fasm2frames_exit": 0,
+        "label": "measured_eda",
+        "note": null,
+        "pass": true
+      },
       "bytes_bound": true,
-      "encoder_calibration_decode_trit_mismatch_16384": 3639,
+      "decode_pass": true,
+      "encoder_calibration_decode_trit_mismatch_16384": 0,
       "family": "bram",
       "greedy_vs_analytical": {
         "greedy_fail": [],
@@ -3160,12 +3249,19 @@
       "nonzero_fasm_writes": 144,
       "p": 64,
       "p64_arbiter_verdict": "learned_greedy_subseq",
+      "p64_routed_map_arbiter_committed": {
+        "label": "measured_eda",
+        "summary": null,
+        "verdict": "learned_greedy_subseq"
+      },
       "parent_image": "T16",
+      "parent_primitive_selfcheck_trit_mismatch_16384": 0,
+      "parent_primitive_selfcheck_verdict": "parent_T16_calibrated_and_primitive_both_zero",
       "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
       "parent_selfcheck_note_detail": "T16 parent words vs decode(parent routed.fasm); not holdout oracle",
       "parent_selfcheck_trit_mismatch_16384": 0,
       "parent_template_fasm_sha256": "69a6f692f40d35e2257402f4796fbb5bce47b44cc4120cac5d11e3ee812de4b8",
-      "pass": false,
+      "pass": true,
       "patched_fasm_sha256": "5c97ab6a350777fde0bd8ba3d4cf13ff2016b912422b1a8045d45eec7865dec3",
       "permuted_lane_circular_control": {
         "label": "derived",
@@ -3240,7 +3336,7 @@
         "trit_mismatch_16384": 0
       },
       "physical_map_verdict": "learned_greedy_subseq",
-      "primitive_decode_trit_mismatch_16384": 3663,
+      "primitive_decode_trit_mismatch_16384": 0,
       "routed_json_decode_trit_mismatch_16384": 3228,
       "seed": 7,
       "target_image": "MI2_SPQ",
@@ -3258,16 +3354,80 @@
       }
     },
     {
-      "bytes_bound": false,
+      "artifact_hashes": {
+        "bitstream_sha256": "734dd18f9c0f7185932317cfae34180599a2e39304938fa4f518276e564a42ae",
+        "bytes_bound": true,
+        "decoded_primitive_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff",
+        "independent_update_test": "init_p_B2Q_P8_s7_adjudicated_patch",
+        "label": "measured_eda",
+        "parent_t16_words_sha256": "e5f68f04e6e7c542e7423822ae238cc45be122ec13531a911655f86073180dfe",
+        "parent_template_fasm_sha256": "f07c7107027397aad8ba0d10763cdd35010eac4becaa812d0a61c15fb5a6218f",
+        "patched_fasm_sha256": "0741b6e99bfe6bb28a31ee69d3021a70a4193e27cd2bc7a699b97f03eb313d2e",
+        "target_oracle_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff"
+      },
+      "beyond_fasm": {
+        "fasm2bels": {
+          "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
+          "install_probe": {
+            "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
+            "label": "derived",
+            "pip_attempt": {
+              "error": "no pip package provided fasm2bels entry point",
+              "label": "derived",
+              "status": "pip_unavailable"
+            },
+            "status": "skipped_conda"
+          },
+          "label": "derived",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/patched_init_p_P8_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "unavailable"
+        },
+        "fasm2bels_probe": {
+          "available": false,
+          "label": "derived",
+          "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+        },
+        "fasm2frames": {
+          "attempted": true,
+          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/frames/patched.bit",
+          "bitstream_sha256": "734dd18f9c0f7185932317cfae34180599a2e39304938fa4f518276e564a42ae",
+          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
+          "fasm2frames_exit": 0,
+          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/frames/patched.frames",
+          "label": "measured_eda",
+          "part": "xc7a200tsbg484-1",
+          "pass": true,
+          "xc7frames2bit_exit": 0
+        }
+      },
+      "bitstream_gate": {
+        "attempted": true,
+        "fasm2frames_exit": 0,
+        "label": "measured_eda",
+        "note": null,
+        "pass": true
+      },
+      "bytes_bound": true,
+      "decode_pass": true,
       "family": "init_p",
       "init_p_naive_identity": {
         "equal_512_naive_merge": 0,
         "fasm_writes": 512,
         "half_cell_mappings": 1024,
         "label": "measured_eda",
-        "mismatch_512_naive_merge": 0,
+        "mismatch_512_naive_merge": 512,
         "note": "1024 LUT5+LUT6 half-cells mapped to 512 prjxray INIT[63:0] BEL sites; naive Yosys=FASM merge counts vs pin_perm calibrated path",
-        "pin_perm_calibrated_match": 0
+        "pin_perm_calibrated_match": 512
+      },
+      "init_p_routed_probe": {
+        "pass": false,
+        "reason": "no_bel"
       },
       "label": "measured_eda",
       "learned_vs_independent": {
@@ -3275,11 +3435,11 @@
           "failure_sample": [],
           "label": "measured_eda",
           "method": "pin_perm",
-          "missing_lhs": 1024,
+          "missing_lhs": 0,
           "n_fail": 0,
-          "n_match": 0,
-          "n_sites": 0,
-          "pass": false
+          "n_match": 512,
+          "n_sites": 512,
+          "pass": true
         },
         "label": "measured_eda",
         "learned_global_bit_perm_head": [],
@@ -3287,36 +3447,111 @@
           "failure_sample": [],
           "label": "measured_eda",
           "method": "pin_perm",
-          "missing_lhs": 1024,
+          "missing_lhs": 0,
           "n_fail": 0,
-          "n_match": 0,
-          "n_sites": 0,
-          "pass": false
+          "n_match": 512,
+          "n_sites": 512,
+          "pass": true
         },
         "mismatch_sample": [],
-        "n_lhs_compared": 0,
-        "n_pin_perm_equal": 0,
+        "n_lhs_compared": 512,
+        "n_pin_perm_equal": 512,
         "n_pin_perm_mismatch": 0,
         "note": "When calibrate_from_parent uses pin_perm, learned and independent both derive LUT6/LUT5 X_ORIG_PORT from routed.json attributes; global_bit_perm is the fallback fingerprint when pin_perm sites fail.",
-        "pass": false
+        "pass": true
       },
       "map_source": "X_ORIG_PORT_pin_perm",
+      "nonzero_fasm_writes": 512,
       "p": 8,
-      "pass": false,
-      "reason": "init_p_calibration_failed",
-      "seed": 7
+      "parent_selfcheck_trit_mismatch_16384": 0,
+      "pass": true,
+      "patched_fasm_sha256": "0741b6e99bfe6bb28a31ee69d3021a70a4193e27cd2bc7a699b97f03eb313d2e",
+      "permuted_lane_circular_control": {
+        "label": "derived",
+        "note": "not run for init_p",
+        "pass": true
+      },
+      "primitive_decode_trit_mismatch_16384": 0,
+      "routed_json_decode_note": "Audit only: merges FASM into parent routed.json (shared pin attributes); pass uses FASM+pin_perm primitive path",
+      "routed_json_decode_trit_mismatch_16384": 0,
+      "seed": 7,
+      "target_image": "B2Q"
     },
     {
-      "bytes_bound": false,
+      "artifact_hashes": {
+        "bitstream_sha256": "83911473e81a90d66ef5ba8f4f2f66d5ac386963272be60e69f9a10b4c960d45",
+        "bytes_bound": true,
+        "decoded_primitive_words_sha256": "562b64cbb9c45eee9cae209844441ffa3fdfa1d571d4e1b014c1190a4301af2b",
+        "independent_update_test": "init_p_B2Q_P64_s7_adjudicated_patch",
+        "label": "measured_eda",
+        "parent_t16_words_sha256": "5c1d4b2337421253c3c8a8053a459496174e6fad2f6e2b30564e84d3c980d49b",
+        "parent_template_fasm_sha256": "85409e49cc340f316abefd67ff581dc9c77862fd3006cf48f06f9d1bf0729d34",
+        "patched_fasm_sha256": "a49667b8f795b1e78cf6f8c29a4840c3246707d20a35c2b330c16e54e7d51d3b",
+        "target_oracle_words_sha256": "562b64cbb9c45eee9cae209844441ffa3fdfa1d571d4e1b014c1190a4301af2b"
+      },
+      "beyond_fasm": {
+        "fasm2bels": {
+          "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
+          "install_probe": {
+            "error": "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); pip/venv did not yield fasm2bels",
+            "label": "derived",
+            "pip_attempt": {
+              "error": "no pip package provided fasm2bels entry point",
+              "label": "derived",
+              "status": "pip_unavailable"
+            },
+            "status": "skipped_conda"
+          },
+          "label": "derived",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/patched_init_p_P64_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "unavailable"
+        },
+        "fasm2bels_probe": {
+          "available": false,
+          "label": "derived",
+          "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+        },
+        "fasm2frames": {
+          "attempted": true,
+          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/frames/patched.bit",
+          "bitstream_sha256": "83911473e81a90d66ef5ba8f4f2f66d5ac386963272be60e69f9a10b4c960d45",
+          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
+          "fasm2frames_exit": 0,
+          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/frames/patched.frames",
+          "label": "measured_eda",
+          "part": "xc7a200tsbg484-1",
+          "pass": true,
+          "xc7frames2bit_exit": 0
+        }
+      },
+      "bitstream_gate": {
+        "attempted": true,
+        "fasm2frames_exit": 0,
+        "label": "measured_eda",
+        "note": null,
+        "pass": true
+      },
+      "bytes_bound": true,
+      "decode_pass": true,
       "family": "init_p",
       "init_p_naive_identity": {
-        "equal_512_naive_merge": 0,
+        "equal_512_naive_merge": 5,
         "fasm_writes": 512,
         "half_cell_mappings": 1024,
         "label": "measured_eda",
-        "mismatch_512_naive_merge": 0,
+        "mismatch_512_naive_merge": 507,
         "note": "1024 LUT5+LUT6 half-cells mapped to 512 prjxray INIT[63:0] BEL sites; naive Yosys=FASM merge counts vs pin_perm calibrated path",
-        "pin_perm_calibrated_match": 0
+        "pin_perm_calibrated_match": 512
+      },
+      "init_p_routed_probe": {
+        "pass": false,
+        "reason": "no_bel"
       },
       "label": "measured_eda",
       "learned_vs_independent": {
@@ -3324,11 +3559,11 @@
           "failure_sample": [],
           "label": "measured_eda",
           "method": "pin_perm",
-          "missing_lhs": 1024,
+          "missing_lhs": 0,
           "n_fail": 0,
-          "n_match": 0,
-          "n_sites": 0,
-          "pass": false
+          "n_match": 512,
+          "n_sites": 512,
+          "pass": true
         },
         "label": "measured_eda",
         "learned_global_bit_perm_head": [],
@@ -3336,27 +3571,38 @@
           "failure_sample": [],
           "label": "measured_eda",
           "method": "pin_perm",
-          "missing_lhs": 1024,
+          "missing_lhs": 0,
           "n_fail": 0,
-          "n_match": 0,
-          "n_sites": 0,
-          "pass": false
+          "n_match": 512,
+          "n_sites": 512,
+          "pass": true
         },
         "mismatch_sample": [],
-        "n_lhs_compared": 0,
-        "n_pin_perm_equal": 0,
+        "n_lhs_compared": 512,
+        "n_pin_perm_equal": 512,
         "n_pin_perm_mismatch": 0,
         "note": "When calibrate_from_parent uses pin_perm, learned and independent both derive LUT6/LUT5 X_ORIG_PORT from routed.json attributes; global_bit_perm is the fallback fingerprint when pin_perm sites fail.",
-        "pass": false
+        "pass": true
       },
       "map_source": "X_ORIG_PORT_pin_perm",
+      "nonzero_fasm_writes": 512,
       "p": 64,
-      "pass": false,
-      "reason": "init_p_calibration_failed",
-      "seed": 7
+      "parent_selfcheck_trit_mismatch_16384": 0,
+      "pass": true,
+      "patched_fasm_sha256": "a49667b8f795b1e78cf6f8c29a4840c3246707d20a35c2b330c16e54e7d51d3b",
+      "permuted_lane_circular_control": {
+        "label": "derived",
+        "note": "not run for init_p",
+        "pass": true
+      },
+      "primitive_decode_trit_mismatch_16384": 0,
+      "routed_json_decode_note": "Audit only: merges FASM into parent routed.json (shared pin attributes); pass uses FASM+pin_perm primitive path",
+      "routed_json_decode_trit_mismatch_16384": 0,
+      "seed": 7,
+      "target_image": "B2Q"
     }
   ],
   "schema": "independent_physical_verified_update_v2",
   "template_parent_sha": "0a5d4304530d",
-  "wall_s": 107.917
+  "wall_s": 308.082
 }

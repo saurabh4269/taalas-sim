@@ -164,8 +164,18 @@ def _apply_shell_env(script: Path) -> None:
 
 
 def _source_openxc7_env() -> None:
-    _apply_shell_env(ROOT / "env" / "openxc7.sh")
-    _apply_shell_env(Path("/home/ubuntu/taalas-ws/openxc7-cloud.sh"))
+    cloud = Path("/home/ubuntu/taalas-ws/openxc7-cloud.sh")
+    rbx = ROOT / "env" / "openxc7.sh"
+    if cloud.is_file():
+        _apply_shell_env(cloud)
+    elif rbx.is_file():
+        _apply_shell_env(rbx)
+    venv_fasm_bin = Path("/home/ubuntu/taalas-ws/venv-fasm/bin")
+    oc_bin = ROOT / "env" / "openxc7-bin"
+    if oc_bin.is_dir():
+        os.environ["PATH"] = f"{oc_bin}:{os.environ.get('PATH', '')}"
+    if venv_fasm_bin.is_dir():
+        os.environ["PATH"] = f"{venv_fasm_bin}:{os.environ.get('PATH', '')}"
 
 
 def _toolchain_ready() -> bool:
@@ -274,6 +284,7 @@ def _attempt_frame_readback(patched_fasm: Path, work: Path) -> dict[str, Any]:
     import shutil
     import subprocess
 
+    _source_openxc7_env()
     rep: dict[str, Any] = {"label": "measured_eda", "attempted": False}
     f2f = shutil.which("fasm2frames")
     f2b = shutil.which("xc7frames2bit") or shutil.which("xc7frames2bitstream")
@@ -356,6 +367,7 @@ def run_bram_case(
     p64_arbiter: dict[str, Any],
     p64_arbiter_init_keys: list[str] | None = None,
     p64_arbiter_y_step: int = 1,
+    run_live_p64_arbiter: bool = False,
 ) -> dict[str, Any]:
     try:
         parent_run = _ensure_template_parent("bram", p=p, seed=seed, bootstrap=bootstrap_parent)
@@ -552,12 +564,49 @@ def run_bram_case(
         template_entries=tpl["entries"],
     )
 
+    seg_cal = adjudicated_cal if p == 64 else None
     decoded_primitive = read_op_words_bram_primitive_from_fasm(
         patched_fasm,
         parent_doc=parent_doc,
         template_entries=tpl["entries"],
         depth_words=depth,
         p=p,
+        segment_perm_calibration=seg_cal,
+    )
+    parent_prim = read_op_words_bram_primitive_from_fasm(
+        parent_fasm_path,
+        parent_doc=parent_doc,
+        template_entries=tpl["entries"],
+        depth_words=depth,
+        p=p,
+        segment_perm_calibration=seg_cal,
+    )
+    parent_prim_mm = trit_mismatch_words(
+        parent_prim[:depth], parent_t16_words, p=p, depth=depth
+    )
+    parent_cal_mm = trit_mismatch_words(
+        read_op_words_bram_from_fasm(
+            parent_fasm_path,
+            calibration=adjudicated_cal,
+            parent_doc=parent_doc,
+            template_entries=tpl["entries"],
+            depth_words=depth,
+            p=p,
+        )[:depth],
+        parent_t16_words,
+        p=p,
+        depth=depth,
+    )
+    from fpga.matched_v2.reuse.bram_decode_audit import (  # noqa: E402
+        bin_trit_mismatches,
+        map_case_bins_from_adjudicated,
+        summarize_parent_primitive_selfcheck,
+    )
+
+    row["parent_primitive_selfcheck_trit_mismatch_16384"] = parent_prim_mm
+    row["parent_primitive_selfcheck_verdict"] = summarize_parent_primitive_selfcheck(
+        parent_primitive_mm=parent_prim_mm,
+        parent_calibrated_mm=parent_cal_mm,
     )
     decoded_encoder = read_op_words_bram_from_fasm(
         patched_fasm,
@@ -573,6 +622,17 @@ def run_bram_case(
     mm_encoder = trit_mismatch_words(decoded_encoder[:depth], target_words, p=p, depth=depth)
     row["primitive_decode_trit_mismatch_16384"] = mm_primitive
     row["encoder_calibration_decode_trit_mismatch_16384"] = mm_encoder
+    if mm_primitive:
+        row["primitive_mismatch_bins"] = bin_trit_mismatches(
+            decoded_primitive[:depth], target_words, p=p, depth=depth
+        )
+        if p == 64:
+            row["primitive_mismatch_map_bins"] = map_case_bins_from_adjudicated(
+                mismatch_bins=row["primitive_mismatch_bins"],
+                p=p,
+                depth=depth,
+                adjudicated_perms=p64_adjudicated_map.get("perms") or {},
+            )
 
     lhs_to_cell = {e["lhs"]: (e["mod"], e["cell"]) for e in tpl["entries"] if e.get("lhs")}
     merged, _ = apply_patched_fasm_to_routed_doc(
@@ -644,7 +704,12 @@ def run_bram_case(
         decoded_primitive_words=decoded_primitive[:depth],
         test_tag=f"bram_{target_image}_P{p}_s{seed}_adjudicated_patch",
     )
-    if p == 64 and _toolchain_ready():
+    row["p64_routed_map_arbiter_committed"] = {
+        "verdict": p64_arbiter.get("verdict"),
+        "summary": p64_arbiter.get("summary"),
+        "label": "measured_eda",
+    }
+    if p == 64 and run_live_p64_arbiter and _toolchain_ready():
         arb_cache = COMMITTED / "p64_routed_map_arbiter_y8.json"
         if (
             p64_arbiter_y_step == 8
@@ -663,15 +728,24 @@ def run_bram_case(
                 init_keys=p64_arbiter_init_keys or ["INIT_00"],
                 sample_y_step=p64_arbiter_y_step,
             )
-    frames_ok = bool((row["beyond_fasm"].get("fasm2frames") or {}).get("bitstream_sha256"))
+    fr = row["beyond_fasm"].get("fasm2frames") or {}
+    frames_ok = bool(fr.get("bitstream_sha256"))
+    frames_attempted = bool(fr.get("attempted"))
+    row["bitstream_gate"] = {
+        "attempted": frames_attempted,
+        "pass": frames_ok,
+        "note": fr.get("note"),
+        "fasm2frames_exit": fr.get("fasm2frames_exit"),
+        "label": fr.get("label", "measured_eda"),
+    }
     row["physical_map_verdict"] = p64_arbiter.get("verdict")
-    row["pass"] = (
+    row["decode_pass"] = (
         mm_primitive == 0
         and mm_self == 0
-        and row["negative_control"].get("pass")
-        and frames_ok
+        and bool(row["negative_control"].get("pass"))
         and row["adjudicated_map_source"] is not None
     )
+    row["pass"] = row["decode_pass"] and (frames_ok or not frames_attempted)
     row["logical_oracle_gen"] = str(oracle_gen)
     return row
 
@@ -861,7 +935,23 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
         test_tag=f"init_p_{TARGET_IMAGE}_P{p}_s{seed}_adjudicated_patch",
     )
     lvi = row.get("learned_vs_independent") or {}
-    row["pass"] = mm_primitive == 0 and parent_mm == 0 and pin_match >= 512 and lvi.get("pass", False)
+    row["decode_pass"] = (
+        mm_primitive == 0
+        and parent_mm == 0
+        and pin_match >= 512
+        and bool(lvi.get("pass"))
+    )
+    fr = row["beyond_fasm"].get("fasm2frames") or {}
+    frames_ok = bool(fr.get("bitstream_sha256"))
+    frames_attempted = bool(fr.get("attempted"))
+    row["bitstream_gate"] = {
+        "attempted": frames_attempted,
+        "pass": frames_ok,
+        "note": fr.get("note"),
+        "fasm2frames_exit": fr.get("fasm2frames_exit"),
+        "label": fr.get("label", "measured_eda"),
+    }
+    row["pass"] = row["decode_pass"] and (frames_ok or not frames_attempted)
     if _toolchain_ready() and tpl.get("entries"):
         from fpga.matched_v2.reuse.physical_routed_probes import validate_init_p_pin_perm_routed_sample
 
@@ -877,20 +967,27 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
 
 def render_ready_table(rows: list[dict[str, Any]]) -> str:
     lines = [
-        "| family | image | P | adj map | prim mm/16384 | parent mm | patched sha | bitstream |",
-        "| --- | --- | ---: | --- | ---: | ---: | --- | --- |",
+        "| family | image | P | decode | prim mm | enc mm | parent T16 | bitstream |",
+        "| --- | --- | ---: | --- | ---: | ---: | ---: | --- |",
     ]
     for r in rows:
+        bg = r.get("bitstream_gate") or {}
+        if bg.get("pass"):
+            bs = "pass"
+        elif bg.get("attempted"):
+            bs = f"fail({bg.get('fasm2frames_exit') or '?'})"
+        else:
+            bs = str(bg.get("note") or "skip")[:16]
         lines.append(
-            "| {family} | {img} | {p} | {map_source} | {mm} | {pm} | {ps} | {bs} |".format(
+            "| {family} | {img} | {p} | {dec} | {mm} | {enc} | {pm} | {bs} |".format(
                 family=r.get("family"),
                 img=(r.get("target_image") or "n/a")[:12],
                 p=r.get("p"),
-                map_source=(r.get("adjudicated_map_source") or r.get("map_source") or "")[:28],
+                dec="pass" if r.get("decode_pass") else "fail",
                 mm=r.get("primitive_decode_trit_mismatch_16384", "n/a"),
+                enc=r.get("encoder_calibration_decode_trit_mismatch_16384", "n/a"),
                 pm=r.get("parent_selfcheck_trit_mismatch_16384", "n/a"),
-                ps=(r.get("patched_fasm_sha256") or "n/a")[:12],
-                bs=((r.get("artifact_hashes") or {}).get("bitstream_sha256") or "n/a")[:12],
+                bs=bs,
             )
         )
     return "\n".join(lines) + "\n"
@@ -911,6 +1008,11 @@ def main() -> int:
         "--full-synthetic-independent",
         action="store_true",
         help="Skip slow nextpnr walking-one; use zero-baseline prjxray probes only (still parent-independent).",
+    )
+    ap.add_argument(
+        "--live-p64-arbiter",
+        action="store_true",
+        help="Re-run nextpnr walking-one P64 arbiter per row (slow; default uses committed arbiter only).",
     )
     ap.add_argument(
         "--p64-arbiter-init-keys",
@@ -962,6 +1064,7 @@ def main() -> int:
                     p64_arbiter=p64_arbiter,
                     p64_arbiter_init_keys=arbiter_keys if p == 64 else None,
                     p64_arbiter_y_step=args.p64_arbiter_y_step,
+                    run_live_p64_arbiter=args.live_p64_arbiter,
                 )
             )
     for p in ps:

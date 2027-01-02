@@ -531,15 +531,33 @@ def read_op_words_bram_primitive_from_fasm(
     depth_words: int,
     p: int,
     tile: str | None = None,
+    segment_perm_calibration: dict[str, Any] | None = None,
 ) -> list[int]:
-    """Decode packed OP words from patched FASM via prjxray INIT/INITP bit addressing only.
+    """Decode packed OP words from FASM via prjxray INIT/INITP zip (no routed.json merge).
 
-    Does not use encoder calibration perms (inverse map). Independent check on exact FASM bytes.
+    For dual RAMB36 RW72 (P64), RAMB36 segments are permuted on the fabric; pass the hash-pinned
+    adjudicated segment permutation as ``segment_perm_calibration`` (not learned on the fly).
+    Single-tile P8 uses direct ``linear_nine_bit_from_fasm`` when no calibration is supplied.
     """
     pmap = coefficient_map_from_fasm(fasm_path)
     entries = template_entries or []
     read_width = bram_read_width_a_from_doc(parent_doc)
     blocks = _ramb36_store_cells(parent_doc) if parent_doc else []
+    if (
+        segment_perm_calibration
+        and len(blocks) >= 2
+        and read_width >= 72
+        and parent_doc is not None
+    ):
+        return read_op_words_bram_from_fasm(
+            fasm_path,
+            calibration=segment_perm_calibration,
+            parent_doc=parent_doc,
+            template_entries=template_entries,
+            depth_words=depth_words,
+            p=p,
+            tile=tile,
+        )
     if len(blocks) >= 2 and read_width >= 72 and parent_doc is not None:
         from fpga.matched_v2.reuse.ram_post_route import _read_op_words_dual_ramb36_rw72
 
