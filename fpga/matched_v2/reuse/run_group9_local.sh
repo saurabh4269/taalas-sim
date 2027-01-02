@@ -33,7 +33,8 @@ while python3 -c "import json,sys; d=json.load(open('$SHARD_DIR/BRAM_R_X51Y130_I
   echo "wait in-flight BRAM_R_X51Y130 INIT_48"
   sleep 30
 done
-printf '%s\n' "BRAM_R_X51Y130	INITP_09" "BRAM_R_X51Y125	INIT_48" "BRAM_R_X51Y125	INITP_09" \
-  | xargs -P 3 -I {} bash -c 'pair="$1"; run_one "${pair%%	*}" "${pair#*	}"' _ {}
+run_one BRAM_R_X51Y130 INITP_09 &
+run_one BRAM_R_X51Y125 INIT_48 &
+run_one BRAM_R_X51Y125 INITP_09 &
 wait
 bash "$ROOT/fpga/matched_v2/reuse/run_p64_arbiter_group_parallel.sh" 9 1
