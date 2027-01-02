@@ -1,0 +1,12 @@
+% Legacy vs template decode equivalence; sub-phase wall in receipt only (not headline benefit)
+\begin{tabular}{@{}l r r l l@{}}
+\toprule
+$P$ & Path & Writes & Trits & Placement \\
+\midrule
+8 & Legacy donor-map & 512 & 0/16384 & unchanged \\
+8 & Template encode+patch & 512 & 0/16384 & unchanged \\
+64 & Legacy donor-map & 512 & 0/16384 & unchanged \\
+64 & Template encode+patch & 512 & 0/16384 & unchanged \\
+\bottomrule
+\end{tabular}
+{\footnotesize B2Q \texttt{lutram}, seed~7; packed all-lane checker; legacy vs.\ template wall \textbf{0.25}/\textbf{0.16}\,s ($P{=}8$) and \textbf{1.37}/\textbf{0.30}\,s ($P{=}64$) omit route/FASM---see Table~\ref{tab:incremental-benefit}.}

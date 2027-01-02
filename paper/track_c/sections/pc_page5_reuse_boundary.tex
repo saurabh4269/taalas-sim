@@ -1,0 +1,68 @@
+\section{Why physical reuse fails and how to preserve it}
+\label{sec:reuse-boundary}
+% evidence-label: measured_eda
+
+\textbf{Resource vs.\ routing vs.\ function.}
+Prospective B2Q shows non-\texttt{logic} families can exhibit \textbf{packed inventory}
+equality across images while \texttt{logic\_inferred} does not---resource-count invariance
+without logical equivalence (\S\ref{sec:b2q-geometry-reuse}).
+Routing invariance is stricter: archived FASM/init comparisons are family-dependent and
+were not universal on exploratory EXT2 patches (\S\ref{sec:ext2-results}).
+Functional correctness requires independent datapath checks; we do \textbf{not} infer MAC
+equivalence from inventory matches (audit register, \S\ref{sec:evidence-audit}).
+
+\textbf{Descriptive $\mathrm{DF}_{\max}$ (historical T2 census).}
+For width $P$ and storage family $f$, post-route \texttt{nextpnr\_timed} $f_{\max}$ on
+\texttt{u\_unit.clk} and routed BEL inventories enter the three-coordinate fraction
+$\mathrm{DF}_{\max}$ in \S\ref{sec:model} (\texttt{eval/track\_c/attribution.py}: LUTX/\textbf{134{,}600},
+RAMB36-equiv./\textbf{365}, FFX/\textbf{269{,}200}~\cite{amd7series_docs}); we summarize
+$\mathrm{DF}_{\max}(f)=\max_P \mathrm{DF}_{\max}(P,f)$ among routed T2 seed~7 cells.
+
+\textbf{LUT-based coefficient patching vs.\ synthesis reclustering.}
+For INIT-P/INIT-S, coefficient edits flow through Yosys INIT clustering; on bound WP02
+parents a B2Q image swap can change only the \texttt{matched\_unit\_p} wrapper connectivity in the
+INIT-stripped structural fingerprint while \textbf{512} coefficient leaf sites remain fixed---so
+post-place \emph{non-INIT} FASM is often unchanged and only INIT coefficient lines move
+(\emph{measured\_eda}).
+Non-circular INIT-P FASM update closes when encode expands packed OP words and recovers each LUT's
+nextpnr input pin permutation on the parent template (\S\ref{sec:ext2-results}).
+\texttt{bram} independent decode is certified at both $P{=}8$ and $P{=}64$.
+LUTRAM aligns with UpdateMEM-class \emph{post-route} memory init when maps are
+stable~\cite{amdupdatemem}; our open nextpnr path tests FASM/init-field patching without a vendor MMI file.
+
+\textbf{Bitstream frame audit (B2Q $P{=}8$, seed~7).}
+Comparing parent T16 and patched B2Q bitstreams reports differing frame lines only in INIT/BRAM
+coefficient regions; \texttt{noninit\_placement\_kv\_equal} is true and
+\texttt{non\_coeff\_routing\_keys}${=}0$ for \texttt{lutram}, \texttt{bram}, and \texttt{init\_p}
+(Table~\ref{tab:frame-audit}; INIT-S not separately frame-scored in this audit).
+
+\textbf{Verified independent update (\S\ref{sec:ext2-results}).}
+Legacy weight-sensitive B2Q patches failed closed on several families; the scored independent-verify
+protocol (Table~\ref{tab:ext2-grid}) separates template anchors from coefficient delivery through
+INIT or BRAM fields.
+Headline paired benefit uses measured full-rebuild vs incremental FASM endpoints on
+\texttt{lutram} only (\S\ref{sec:ext2-results}, Table~\ref{tab:incremental-benefit}).
+We do \textbf{not} claim withdrawn 37--46\,s / 136\,s savings or extrapolate ratios to other designs.
+SMatch-style structural P\&R reuse addresses RTL edits, not ternary coefficient swaps without
+policy changes~\cite{smatch2019}.
+
+\subsection{Mechanism: storage leaves vs.\ MAC shell}
+Packed \texttt{SLICE\_LUTX} on these OOC macros is often dominated by \texttt{weight\_unit\_p}
+and \texttt{ternary\_mac\_p} control, not storage leaves alone
+(Fig.~\ref{fig:cost-stack}; \emph{measured\_eda} attribution).
+Inventory triplet equality therefore concerns the \emph{integrated} macro, not isolated RAM
+primitives.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{generated/figures/track_c_storage_common_stack.png}
+\caption{T2 seed~7: storage-leaf vs.\ MAC/control LUT proxy (\emph{measured\_eda} routed BEL census).}
+\label{fig:cost-stack}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Bitstream frame audit: coefficient-only deltas (B2Q $P{=}8$, seed~7; \emph{measured\_eda}).}
+\label{tab:frame-audit}
+{\footnotesize\input{generated/table_frame_audit_summary.tex}}
+\end{table}

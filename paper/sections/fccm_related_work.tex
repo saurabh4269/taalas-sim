@@ -6,23 +6,9 @@
 
 \subsection{Immutable and ROM-resident weights}
 
-Commercial hardwired inference (Taalas HC1) and patent filings describe model
-weights encoded in mask ROM with a small mutable overlay; published product
-throughput and die details are author- or press-reported and outside our
-measurement scope~\cite{taalas-blog,taalas-patent,taalas-eetimes,taalas-nextplatform}.
-Ankhdjet compiles ternary checkpoints into SKY130 mask-ROM geometry with
-open-tool signoff at macro scale; we pin that compiler and do not claim
-novelty over it~\cite{ankhdjet}.
-Digital compute-in-ROM lines (DCiROM, QLC macro, DSC-ROM, SPIDER) store
-quantized activations or weights in ROM arrays at commercial nodes, evaluated
-with layout or task-level energy models rather than an open Xilinx
-flow~\cite{dcirom,qlccirom,dscrom,spider}.
-BitROM and TOM target billion-parameter ternary LLMs in ROM-centric ASICs with
-simulation- or synthesis-based energy and throughput
-reports~\cite{bitrom,tom}.
-FixyNN splits a CNN into a fixed-weight feature extractor and a programmable
-tail, illustrating a specialization trade-off distinct from per-layer storage
-selection on one FPGA~\cite{fixynn}.
+Mask-ROM and hardwired-inference ASICs freeze weights at layout (Ankhdjet on
+SKY130; commercial HC1 press claims outside our measurement scope)~\cite{ankhdjet,taalas-eetimes}.
+We cite them only as motivation for slice-local FPGA storage, not as reroute baselines.
 
 \subsection{FPGA weight mapping and lookup arithmetic}
 
@@ -40,13 +26,6 @@ without a storage-family allocation study across LUT, LUTRAM, and
 BRAM~\cite{tridgell2019}.
 Table-Lookup MAC embeds quantised products in soft-logic tables and reports
 routing-limited scaling on small CNNs~\cite{tlmac}.
-Recent LLM-oriented FPGA work (LUT-LLM, LEAF, LL-ViT, BitLogic, DWN) shifts
-layers toward memory-based or LUT-native compute while weights remain
-programmable or retrained~\cite{lutllm,leaf,llvit,bitlogic,dwn}.
-GateGPT, ZyboGPT, and Baked-Weights are open repositories that map small
-transformers to Xilinx fabric; they do not publish a preregistered resource
-predictor for heterogeneous immutable
-storage~\cite{gategpt,zybogpt,bakedweights}.
 Sekertzis and Dimitrakopoulos partition synaptic weight \emph{bits} between BRAM
 and LUTs for SNNs using a heuristic mapper---directly adjacent to our question,
 but on spiking models, without ternary LLM projection geometry or blind
@@ -68,6 +47,17 @@ against those systems.
 Prior art establishes (i)~ternary LLM quantization, (ii)~LUT-as-neuron and
 table-lookup MAC arithmetic, (iii)~ROM-resident or hardwired weights at ASIC
 scale, and (iv)~memory-fed FPGA LLM accelerators.
-\begingroup\footnotesize
 \input{../track_c/sections/related_work_additions}
-\endgroup
+Our novelty is not throughput ranking: we document \emph{where} coefficient-only
+mapping fails on matched slices, a non-circular INIT-P pin-permutation recovery
+path, and a validation boundary between packed inventory, FASM/init patching, and
+decoded-content functional checks.
+
+\begin{table}[!t]
+\centering
+\caption{Ternary storage families and coefficient content sensitivity (\emph{descriptive}).}
+\label{tab:family-taxonomy}
+\resizebox{\columnwidth}{!}{%
+\input{../track_c/generated/table_I_storage_families.tex}%
+}
+\end{table}
