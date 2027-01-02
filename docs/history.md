@@ -1326,3 +1326,7 @@ Branch `cursor/p64-arbiter-shards-8ec6`: merged **`origin/main`** and remote sha
 ## 2027-01-02 — P64 full BRAM arbiter shard **group 01** (measured_eda)
 
 **Worker group 1:** `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter` with **`--sample-y-step 1`** on **INIT_08** / **INITP_01** × **BRAM_R_X51Y130** + **BRAM_R_X51Y125** (**256** Y per tile-key). Artifacts: `results/matched_v2/reuse/p64_arbiter_full/shards/g01_*.json`, rollup `shards/group_01.json`. **Probe_count totals:** **1024** probes; **agree_learned 1024**; **agree_indep_routed_convention 512**; **agree_indep_internal 64**; wall **~11545** s (cloud openXC7; probe workdirs gitignored).
+
+## 2027-01-02 — P64 arbiter shard group 9 measured_eda (INIT_48 / INITP_09)
+
+Coordinator `run_p64_arbiter_shard_group.sh 9` on cloud openXC7 (**`sample_y_step=1`**). **Measured_eda:** **1024/1024** → **`learned_greedy_subseq`** (**512/1024** independent routed-convention). `groups/group_09.json` SHA **`6fa655797bb359fc…`** + four `shards/BRAM_R_*_{INIT_48,INITP_09}.json`. Wall **13996** s; peak RSS **~2.2** GiB per shard (`logs/group_9_*.time`, gitignored). **L-200** routed probe tile metadata.
