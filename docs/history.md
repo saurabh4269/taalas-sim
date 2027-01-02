@@ -1341,3 +1341,7 @@ Renumber lessons **L-270**–**L-272** (avoid **#221** **L-255**–**L-259**). R
 ## 2027-01-02 — PR **#223** bit2fasm round-trip honesty
 
 Removed patched-skeleton merge from round-trip scoring (was circular when `patched_init_feature_writes=0`). Score path uses readback-only BRAM tile INIT lines; receipts report `readback_only_primitive_mm` and INIT LHS set diffs. Chip-wide `readback_mismatch_count` retained as audit-only explanation.
+
+## 2027-01-02 — PR **#223** bit-level FASM round-trip (**L-273**)
+
+`bram_fasm_bit_canonical.py`: expand patched/readback INIT/INITP to `(tile, RAMB18_Y0/Y1, feature, bit)` ones (sparse ranges, `INIT_xx[n]` set-bit lines); compare on store tiles; zero-fill full `[255:0]` reconstruction for readback-only primitive decode. `bitstream_roundtrip.pass` gates `decode_pass` when bit2fasm succeeds.

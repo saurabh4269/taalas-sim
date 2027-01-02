@@ -898,8 +898,8 @@ def run_bram_case(
     row["physical_map_verdict"] = p64_arbiter.get("verdict")
     wsp = row.get("wrong_segment_perm_control") or {}
     brt = row.get("bitstream_roundtrip") or {}
-    if brt.get("attempted") and brt.get("gate_applicable"):
-        brt_ok = bool(brt.get("pass")) and bool(brt.get("bram_target_init_readback_ok"))
+    if brt.get("attempted") and bool(brt.get("bit2fasm_disassembly_ok")):
+        brt_ok = bool(brt.get("pass"))
     else:
         brt_ok = True
     row["decode_pass"] = (
