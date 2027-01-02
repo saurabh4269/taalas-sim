@@ -1302,6 +1302,10 @@ Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/
 
 Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; expanded prospective v2 disclosure prose. Tables for v2 primary/supplementary, incremental benefit, and patched cosim remained in body throughout. Inventory: `paper/track_c/generated/fccm_body_vs_artifact.md`.
 
+## 2027-01-02 — Track C paper: extended fixed-template table (**ADR-160**)
+
+Tenth committed numeric table `table_verified_extended_fixed_template.tex` from `verified_extended_fixed_template_update.json`; EXT2 + prospective v2 cross-ref; anon body **8**/8. Branch **`cursor/fccm-extended-fixed-template-paper-8bed`** (opens after **#212** on **`main`**).
+
 ## 2027-01-02 — PR **#212**: fixed-template extension + merge **`main`** @ **`9268f750`** (**#192**)
 
 **ADR-159**, **L-238**–**L-239**: `verified_extended_fixed_template_update.json` **48/50**; **MI2_DEG_Z** bram swap negative `negative_control_not_applicable_degenerate_image`. Renumbered to avoid **#192** **ADR-155**/**157**/**158**, **L-230**–**L-235**.
