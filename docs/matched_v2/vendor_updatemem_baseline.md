@@ -1,6 +1,13 @@
 # Vendor UpdateMEM vs openXC7 FASM-path baseline
 
-Generated: `2027-01-02T04:09:28Z`
+Generated: `2027-01-02T06:32:02Z`
+
+## openXC7 timing source
+
+- Receipt: `results/matched_v2/reuse/committed/incremental_benefit_measure.json` (`matched_v2_incremental_benefit_v3`)
+- Statistic: **median_s**, `5` reps
+- Recorded: `2027-01-02T03:37:57Z` (ADR-155)
+- Not used: Single-rep verified_independent_update.json incremental_update_timing (unequal-arm harness; not used in this table).
 
 ## Tooling on this host
 
@@ -18,14 +25,18 @@ Generated: `2027-01-02T04:09:28Z`
 - [ug901_incr](https://docs.amd.com/r/2025.2-English/ug901-vivado-synthesis/Incremental-Synthesis): Partition-level re-synthesis for small RTL edits; not an updatemem substitute for LUT INIT.
 - [ug901_ooc](https://docs.amd.com/r/2025.2-English/ug901-vivado-synthesis/Incremental-Synthesis): Incremental synthesis is not supported for out-of-context runs (matched OOC macros).
 
-## Measured openXC7 timings (committed receipts)
+## Measured openXC7 timings (v3 fair Task C)
 
-| family | P | openXC7 FASM path | label | receipt |
-|--------|--:|-------------------|-------|---------|
-| bram | 8 | 29.413 | measured_wall-clock | results/matched_v2/reuse/committed/verified_independent_update.json |
-| bram | 64 | 18.71 | measured_wall-clock | results/matched_v2/reuse/committed/verified_independent_update.json |
-| lutram | 8 | 0.572 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
-| lutram | 64 | 2.872 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| family | P | median outer (s) | label | receipt |
+|--------|--:|------------------:|-------|---------|
+| lutram | 8 | 0.655 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| lutram | 64 | 3.089 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| bram | 8 | 5.782 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| bram | 64 | 4.238 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| init_s | 8 | 0.359 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| init_s | 64 | 1.537 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| init_p | 8 | 0.684 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
+| init_p | 64 | 2.529 | measured_wall-clock | results/matched_v2/reuse/committed/incremental_benefit_measure.json |
 
 ## Not measured
 

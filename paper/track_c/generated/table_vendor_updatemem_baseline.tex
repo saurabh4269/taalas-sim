@@ -4,9 +4,11 @@
 Baseline & Scope (doc) & $P{=}8$ (s) & $P{=}64$ (s) & Time label \\
 \midrule
 AMD UpdateMEM & BRAM + MMI & n.m. & n.m. & not\_measured \\
-openXC7 FASM (BRAM) & RAMB INIT @ template & 29.413 & 18.710 & measured\_wall-clock \\
-openXC7 FASM (LUTRAM) & outer harness & 0.572 (n=3) & 2.872 (n=3) & measured\_wall-clock \\
+openXC7 FASM (LUTRAM) & Task C v3 outer & 0.655 (n=5) & 3.089 (n=5) & measured\_wall-clock \\
+openXC7 FASM (BRAM) & Task C v3 outer & 5.782 (n=5) & 4.238 (n=5) & measured\_wall-clock \\
+openXC7 FASM (INIT-S) & Task C v3 outer & 0.359 (n=5) & 1.537 (n=5) & measured\_wall-clock \\
+openXC7 FASM (INIT-P) & Task C v3 outer & 0.684 (n=5) & 2.529 (n=5) & measured\_wall-clock \\
 Vivado incr.\ synth & LUTRAM RTL (OOC n/a) & n.m. & n.m. & not\_measured \\
 \bottomrule
 \end{tabular}
-{\footnotesize LUTRAM openXC7: mean outer timer, $n{=}3$ reps (ADR-146). BRAM openXC7: single-rep verified-update harness. UpdateMEM not run: no Vivado on cloud VM.}
+{\footnotesize openXC7: median outer wall-clock, $n{=}5$ fresh-process reps per (\texttt{matched\_v2\_incremental\_benefit\_v3}, ADR-155). UpdateMEM not run: no Vivado on cloud VM.}

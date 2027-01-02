@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import statistics
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,11 +18,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 
 INCREMENTAL_BENEFIT = ROOT / "results/matched_v2/reuse/committed/incremental_benefit_measure.json"
-VERIFIED_UPDATE = ROOT / "results/matched_v2/reuse/committed/verified_independent_update.json"
+INCREMENTAL_BENEFIT_SCHEMA = "matched_v2_incremental_benefit_v3"
 
 COMMITTED_JSON = ROOT / "results/matched_v2/reuse/committed/vendor_updatemem_baseline.json"
 DOC_MD = ROOT / "docs/matched_v2/vendor_updatemem_baseline.md"
 DEFAULT_TEX = ROOT / "paper/track_c/generated/table_vendor_updatemem_baseline.tex"
+
+OPENXC7_FAMILIES = ("lutram", "bram", "init_s", "init_p")
 
 DOC_REFERENCES: list[dict[str, str]] = [
     {
@@ -100,41 +103,46 @@ def _vivado_tooling_probe() -> dict[str, Any]:
     }
 
 
-def _row_from_verified(*, family: str, p: int) -> dict[str, Any] | None:
-    if not VERIFIED_UPDATE.is_file():
-        return None
-    doc = json.loads(VERIFIED_UPDATE.read_text())
-    for row in doc.get("rows") or []:
-        if row.get("family") == family and int(row.get("p") or 0) == p:
-            timing = (row.get("steps") or {}).get("incremental_update_timing") or {}
-            return {
-                "wall_s": timing.get("wall_s"),
-                "label": timing.get("label", "measured_wall-clock"),
-                "reps": 1,
-                "scope": timing.get("note", "verified independent update harness"),
-                "receipt": str(VERIFIED_UPDATE.relative_to(ROOT)),
-            }
-    return None
-
-
-def _lutram_outer_timing(p: int) -> dict[str, Any] | None:
+def _load_incremental_benefit_v3() -> dict[str, Any]:
     if not INCREMENTAL_BENEFIT.is_file():
-        return None
+        raise FileNotFoundError(INCREMENTAL_BENEFIT)
     doc = json.loads(INCREMENTAL_BENEFIT.read_text())
+    schema = doc.get("schema", "")
+    if schema != INCREMENTAL_BENEFIT_SCHEMA:
+        raise ValueError(
+            f"Expected {INCREMENTAL_BENEFIT_SCHEMA} in {INCREMENTAL_BENEFIT.name}, got {schema!r}"
+        )
+    return doc
+
+
+def _v3_outer_timing(*, family: str, p: int) -> dict[str, Any]:
+    doc = _load_incremental_benefit_v3()
     for row in doc.get("rows") or []:
-        if row.get("family") != "lutram" or int(row.get("p") or 0) != p:
+        if row.get("family") != family or int(row.get("p") or 0) != p:
             continue
         outer = (row.get("incremental_update") or {}).get("outer_wall") or {}
+        samples = outer.get("samples_s") or []
+        median_s = outer.get("median_s")
+        if median_s is None and samples:
+            median_s = float(statistics.median(samples))
+        n = outer.get("n")
+        if n is None and samples:
+            n = len(samples)
         return {
+            "median_s": median_s,
             "mean_s": outer.get("mean_s"),
             "min_s": outer.get("min_s"),
             "max_s": outer.get("max_s"),
-            "n": outer.get("n"),
+            "n": n,
             "label": outer.get("label", "measured_wall-clock"),
             "receipt": str(INCREMENTAL_BENEFIT.relative_to(ROOT)),
-            "note": "Outer harness timer in fresh processes; equal-arm campaign (ADR-146).",
+            "receipt_schema": INCREMENTAL_BENEFIT_SCHEMA,
+            "scope": (
+                "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on "
+                "encode+patch+decode+verify (ADR-155)."
+            ),
         }
-    return None
+    raise KeyError(f"no v3 row for family={family} P={p}")
 
 
 def build_capability_rows() -> list[dict[str, Any]]:
@@ -193,25 +201,27 @@ def build_capability_rows() -> list[dict[str, Any]]:
 
 def build_measured_comparison() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    for family, p in (("bram", 8), ("bram", 64), ("lutram", 8), ("lutram", 64)):
-        entry: dict[str, Any] = {"family": family, "p": p, "updatemem": {"label": "not_measured"}}
-        entry["vivado_incremental_lutram"] = {"label": "not_measured"}
-        tooling = _vivado_tooling_probe()
-        if not tooling["available"]:
-            entry["updatemem"]["reason"] = tooling["note"]
-            entry["vivado_incremental_lutram"]["reason"] = tooling["note"]
-        if family == "lutram":
-            outer = _lutram_outer_timing(p)
-            entry["openxc7_fasm_path"] = outer or {"label": "unverified"}
-        else:
-            entry["openxc7_fasm_path"] = _row_from_verified(family=family, p=p) or {"label": "unverified"}
-        rows.append(entry)
+    tooling = _vivado_tooling_probe()
+    for family in OPENXC7_FAMILIES:
+        for p in (8, 64):
+            entry: dict[str, Any] = {
+                "family": family,
+                "p": p,
+                "updatemem": {"label": "not_measured"},
+                "vivado_incremental_lutram": {"label": "not_measured"},
+                "openxc7_fasm_path": _v3_outer_timing(family=family, p=p),
+            }
+            if not tooling["available"]:
+                entry["updatemem"]["reason"] = tooling["note"]
+                entry["vivado_incremental_lutram"]["reason"] = tooling["note"]
+            rows.append(entry)
     return rows
 
 
 def build_document() -> dict[str, Any]:
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     tooling = _vivado_tooling_probe()
+    v3 = _load_incremental_benefit_v3()
     return {
         "schema": "vendor_updatemem_baseline_v1",
         "recorded_at_utc": now,
@@ -221,6 +231,18 @@ def build_document() -> dict[str, Any]:
             "device": "xc7a200tsbg484",
             "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
             "note": "Fair baseline for EXT2: vendor BRAM bit-merge vs open FASM patch on matched P-storage OOC.",
+        },
+        "openxc7_timing_source": {
+            "receipt": str(INCREMENTAL_BENEFIT.relative_to(ROOT)),
+            "schema": INCREMENTAL_BENEFIT_SCHEMA,
+            "recorded_at_utc": v3.get("recorded_at_utc"),
+            "statistic": "median_s",
+            "reps_per_cell": 5,
+            "adr": "ADR-155",
+            "supersedes": (
+                "Single-rep verified_independent_update.json incremental_update_timing "
+                "(unequal-arm harness; not used in this table)."
+            ),
         },
         "doc_references": DOC_REFERENCES,
         "capability_rows": build_capability_rows(),
@@ -251,6 +273,10 @@ def _fmt_time(cell: dict[str, Any] | None) -> str:
         return "n.m."
     if lab == "unverified":
         return "unver."
+    if cell.get("median_s") is not None:
+        n = cell.get("n")
+        suffix = f" (n={n})" if n else ""
+        return f"{cell['median_s']:.3f}{suffix}"
     if "mean_s" in cell and cell["mean_s"] is not None:
         n = cell.get("n")
         suffix = f" (n={n})" if n else ""
@@ -271,12 +297,18 @@ def _p8_p64_times(
     return _fmt_time(by_p.get(8)), _fmt_time(by_p.get(64))
 
 
+def _family_label(family: str) -> str:
+    return {
+        "lutram": "LUTRAM",
+        "bram": "BRAM",
+        "init_s": "INIT-S",
+        "init_p": "INIT-P",
+    }.get(family, family)
+
+
 def write_table_tex(doc: dict[str, Any], path: Path) -> None:
     cmp_rows = doc.get("measured_comparisons") or []
     upd8, upd64 = _p8_p64_times(cmp_rows, "bram", "updatemem")
-    br8, br64 = _p8_p64_times(cmp_rows, "bram", "openxc7_fasm_path")
-    lut8, lut64 = _p8_p64_times(cmp_rows, "lutram", "openxc7_fasm_path")
-    v8, v64 = _p8_p64_times(cmp_rows, "lutram", "vivado_incremental_lutram")
 
     lines = [
         "% auto-generated from vendor_updatemem_baseline.json",
@@ -285,14 +317,24 @@ def write_table_tex(doc: dict[str, Any], path: Path) -> None:
         r"Baseline & Scope (doc) & $P{=}8$ (s) & $P{=}64$ (s) & Time label \\",
         r"\midrule",
         f"AMD UpdateMEM & BRAM + MMI & {upd8} & {upd64} & not\\_measured \\\\",
-        f"openXC7 FASM (BRAM) & RAMB INIT @ template & {br8} & {br64} & measured\\_wall-clock \\\\",
-        f"openXC7 FASM (LUTRAM) & outer harness & {lut8} & {lut64} & measured\\_wall-clock \\\\",
-        f"Vivado incr.\\ synth & LUTRAM RTL (OOC n/a) & {v8} & {v64} & not\\_measured \\\\",
-        r"\bottomrule",
-        r"\end{tabular}",
-        r"{\footnotesize LUTRAM openXC7: mean outer timer, $n{=}3$ reps (ADR-146). BRAM openXC7: "
-        r"single-rep verified-update harness. UpdateMEM not run: no Vivado on cloud VM.}",
     ]
+    for family in OPENXC7_FAMILIES:
+        t8, t64 = _p8_p64_times(cmp_rows, family, "openxc7_fasm_path")
+        lines.append(
+            f"openXC7 FASM ({_family_label(family)}) & Task C v3 outer & {t8} & {t64} & "
+            f"measured\\_wall-clock \\\\"
+        )
+    v8, v64 = _p8_p64_times(cmp_rows, "lutram", "vivado_incremental_lutram")
+    lines.extend(
+        [
+            f"Vivado incr.\\ synth & LUTRAM RTL (OOC n/a) & {v8} & {v64} & not\\_measured \\\\",
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"{\footnotesize openXC7: median outer wall-clock, $n{=}5$ fresh-process reps per "
+            r"(\texttt{matched\_v2\_incremental\_benefit\_v3}, ADR-155). UpdateMEM not run: "
+            r"no Vivado on cloud VM.}",
+        ]
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
 
@@ -300,10 +342,18 @@ def write_table_tex(doc: dict[str, Any], path: Path) -> None:
 def write_doc_md(doc: dict[str, Any], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tooling = doc.get("vivado_tooling") or {}
+    src = doc.get("openxc7_timing_source") or {}
     lines = [
         "# Vendor UpdateMEM vs openXC7 FASM-path baseline",
         "",
         f"Generated: `{doc.get('recorded_at_utc')}`",
+        "",
+        "## openXC7 timing source",
+        "",
+        f"- Receipt: `{src.get('receipt')}` (`{src.get('schema')}`)",
+        f"- Statistic: **{src.get('statistic')}**, `{src.get('reps_per_cell')}` reps",
+        f"- Recorded: `{src.get('recorded_at_utc')}` ({src.get('adr')})",
+        f"- Not used: {src.get('supersedes')}",
         "",
         "## Tooling on this host",
         "",
@@ -317,14 +367,13 @@ def write_doc_md(doc: dict[str, Any], path: Path) -> None:
     ]
     for ref in doc.get("doc_references") or []:
         lines.append(f"- [{ref['id']}]({ref['url']}): {ref['fact']}")
-    lines.extend(["", "## Measured openXC7 timings (committed receipts)", ""])
-    lines.append("| family | P | openXC7 FASM path | label | receipt |")
-    lines.append("|--------|--:|-------------------|-------|---------|")
+    lines.extend(["", "## Measured openXC7 timings (v3 fair Task C)", ""])
+    lines.append("| family | P | median outer (s) | label | receipt |")
+    lines.append("|--------|--:|------------------:|-------|---------|")
     for row in doc.get("measured_comparisons") or []:
         oxc = row.get("openxc7_fasm_path") or {}
-        val = oxc.get("mean_s") if oxc.get("mean_s") is not None else oxc.get("wall_s")
         lines.append(
-            f"| {row.get('family')} | {row.get('p')} | {val} | {oxc.get('label')} | "
+            f"| {row.get('family')} | {row.get('p')} | {oxc.get('median_s')} | {oxc.get('label')} | "
             f"{oxc.get('receipt', '')} |"
         )
     lines.extend(

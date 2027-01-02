@@ -1,12 +1,21 @@
 {
   "schema": "vendor_updatemem_baseline_v1",
-  "recorded_at_utc": "2027-01-02T04:09:28Z",
+  "recorded_at_utc": "2027-01-02T06:32:02Z",
   "design_context": {
     "image": "B2Q",
     "seed": 7,
     "device": "xc7a200tsbg484",
     "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
     "note": "Fair baseline for EXT2: vendor BRAM bit-merge vs open FASM patch on matched P-storage OOC."
+  },
+  "openxc7_timing_source": {
+    "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+    "schema": "matched_v2_incremental_benefit_v3",
+    "recorded_at_utc": "2027-01-02T03:37:57Z",
+    "statistic": "median_s",
+    "reps_per_cell": 5,
+    "adr": "ADR-155",
+    "supersedes": "Single-rep verified_independent_update.json incremental_update_timing (unequal-arm harness; not used in this table)."
   },
   "doc_references": [
     {
@@ -138,44 +147,6 @@
   },
   "measured_comparisons": [
     {
-      "family": "bram",
-      "p": 8,
-      "updatemem": {
-        "label": "not_measured",
-        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
-      },
-      "vivado_incremental_lutram": {
-        "label": "not_measured",
-        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
-      },
-      "openxc7_fasm_path": {
-        "wall_s": 29.413,
-        "label": "measured_wall-clock",
-        "reps": 1,
-        "scope": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
-        "receipt": "results/matched_v2/reuse/committed/verified_independent_update.json"
-      }
-    },
-    {
-      "family": "bram",
-      "p": 64,
-      "updatemem": {
-        "label": "not_measured",
-        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
-      },
-      "vivado_incremental_lutram": {
-        "label": "not_measured",
-        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
-      },
-      "openxc7_fasm_path": {
-        "wall_s": 18.71,
-        "label": "measured_wall-clock",
-        "reps": 1,
-        "scope": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
-        "receipt": "results/matched_v2/reuse/committed/verified_independent_update.json"
-      }
-    },
-    {
       "family": "lutram",
       "p": 8,
       "updatemem": {
@@ -187,13 +158,15 @@
         "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
       },
       "openxc7_fasm_path": {
-        "mean_s": 0.572,
-        "min_s": 0.568,
-        "max_s": 0.58,
-        "n": 3,
+        "median_s": 0.655,
+        "mean_s": 0.683,
+        "min_s": 0.637,
+        "max_s": 0.743,
+        "n": 5,
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
-        "note": "Outer harness timer in fresh processes; equal-arm campaign (ADR-146)."
+        "receipt_schema": "matched_v2_incremental_benefit_v3",
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
       }
     },
     {
@@ -208,13 +181,153 @@
         "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
       },
       "openxc7_fasm_path": {
-        "mean_s": 2.872,
-        "min_s": 2.833,
-        "max_s": 2.946,
-        "n": 3,
+        "median_s": 3.089,
+        "mean_s": 3.134,
+        "min_s": 3.002,
+        "max_s": 3.433,
+        "n": 5,
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
-        "note": "Outer harness timer in fresh processes; equal-arm campaign (ADR-146)."
+        "receipt_schema": "matched_v2_incremental_benefit_v3",
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+      }
+    },
+    {
+      "family": "bram",
+      "p": 8,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "median_s": 5.782,
+        "mean_s": 5.841,
+        "min_s": 5.718,
+        "max_s": 6.107,
+        "n": 5,
+        "label": "measured_wall-clock",
+        "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+        "receipt_schema": "matched_v2_incremental_benefit_v3",
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+      }
+    },
+    {
+      "family": "bram",
+      "p": 64,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "median_s": 4.238,
+        "mean_s": 4.368,
+        "min_s": 3.998,
+        "max_s": 5.01,
+        "n": 5,
+        "label": "measured_wall-clock",
+        "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+        "receipt_schema": "matched_v2_incremental_benefit_v3",
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+      }
+    },
+    {
+      "family": "init_s",
+      "p": 8,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "median_s": 0.359,
+        "mean_s": 0.362,
+        "min_s": 0.341,
+        "max_s": 0.391,
+        "n": 5,
+        "label": "measured_wall-clock",
+        "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+        "receipt_schema": "matched_v2_incremental_benefit_v3",
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+      }
+    },
+    {
+      "family": "init_s",
+      "p": 64,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "median_s": 1.537,
+        "mean_s": 1.535,
+        "min_s": 1.409,
+        "max_s": 1.697,
+        "n": 5,
+        "label": "measured_wall-clock",
+        "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+        "receipt_schema": "matched_v2_incremental_benefit_v3",
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+      }
+    },
+    {
+      "family": "init_p",
+      "p": 8,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "median_s": 0.684,
+        "mean_s": 0.691,
+        "min_s": 0.678,
+        "max_s": 0.714,
+        "n": 5,
+        "label": "measured_wall-clock",
+        "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+        "receipt_schema": "matched_v2_incremental_benefit_v3",
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+      }
+    },
+    {
+      "family": "init_p",
+      "p": 64,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "median_s": 2.529,
+        "mean_s": 2.576,
+        "min_s": 2.484,
+        "max_s": 2.785,
+        "n": 5,
+        "label": "measured_wall-clock",
+        "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+        "receipt_schema": "matched_v2_incremental_benefit_v3",
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
       }
     }
   ]

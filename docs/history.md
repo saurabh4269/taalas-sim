@@ -1304,3 +1304,7 @@ Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–*
 ## 2027-01-02 — PR **#178**: merge **`origin/main`** **`db6b5a0f`** after anon-export fix
 
 Re-merge **`main`** after **`b303fe22`** (**L-223** `.log` scrub); keep negated `ci.yml` push filter.
+
+## 2027-01-02 — Track C UpdateMEM baseline aligned to fair Task C v3
+
+**ADR-156** / **L-230**: `vendor_updatemem_baseline.py` now sources openXC7 median outer wall-clock from `incremental_benefit_measure.json` (`matched_v2_incremental_benefit_v3`, $n{=}5$, ADR-155); table adds INIT-S/INIT-P rows; drops unequal-arm **29.413**/**18.710**\,s BRAM headline from vendor comparison. UpdateMEM/Vivado incr.\ remain **not_measured** on cloud VM.
