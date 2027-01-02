@@ -1,0 +1,20 @@
+{
+  "steps": 2500,
+  "final_loss": 1.0219522714614868,
+  "best_loss": 1.040015697479248,
+  "seconds": 885.35,
+  "vocab_size": 32,
+  "corpus_chars": 6000000,
+  "val_chars": 300000,
+  "seed": 101,
+  "seq": 127,
+  "batch": 32,
+  "lr": 0.003,
+  "dataset": "TinyStories",
+  "training_regime": "matched_primary_train_real_ternary_only",
+  "eval_every": 100,
+  "wall_seconds_including_export": 890.02,
+  "export_parity": {
+    "skipped": "No module named 'ankhdjet'"
+  }
+}

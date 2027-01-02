@@ -1,0 +1,95 @@
+{
+  "schema": "taalas-matched-v2-ext1-population-manifest-v1",
+  "image_id": "indep_ts_seed_101_b0_q",
+  "evidence_label": "derived",
+  "geometry": {
+    "n_trits": 16384,
+    "i_dim": 128,
+    "j_dim": 128
+  },
+  "projection": {
+    "layer": 0,
+    "suffix": "q",
+    "name": "b0_q"
+  },
+  "preregistration_row": {
+    "image_id": "indep_ts_seed_101_b0_q",
+    "source": "independent_training_tinystories",
+    "projection": "b0_q",
+    "training_seed": 101,
+    "role": "exploration",
+    "hypothesis_mechanism": "Primary-regime TinyStories retrain; exploration replicate.",
+    "checkpoint_dir": "results/matched_v2/populations/checkpoints/tinystories_seed_101"
+  },
+  "widths": {
+    "P8": {
+      "p": 8,
+      "canonical_logical_trits_sha256": "3ad6380d04eab76ef6ab05bd4f0167c0da581706e3fbf3952e3b77a57e3145e8",
+      "scheduled_op_codes_sha256": "9f5e840e67c1a352709a50f191c99ae674aa2c58e43932fcba5409592e35cc59",
+      "packed_words_op_payload_sha256": "7ec5bdb7587223544185c7a80734fce67b49661134fd6c3aca61045a593980d8",
+      "trit_histogram_op_stream": {
+        "0": 5904,
+        "1": 5158,
+        "2": 5322
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P16": {
+      "p": 16,
+      "canonical_logical_trits_sha256": "3ad6380d04eab76ef6ab05bd4f0167c0da581706e3fbf3952e3b77a57e3145e8",
+      "scheduled_op_codes_sha256": "caf0c55aff453c4838cf3605b6268b197dec1050b5ba7248bfd6aa0d1b17c7b2",
+      "packed_words_op_payload_sha256": "7bc300338a8c95891b2ee7f095807f326d796468194ddc5feb2cacac943d2478",
+      "trit_histogram_op_stream": {
+        "0": 5904,
+        "1": 5158,
+        "2": 5322
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P32": {
+      "p": 32,
+      "canonical_logical_trits_sha256": "3ad6380d04eab76ef6ab05bd4f0167c0da581706e3fbf3952e3b77a57e3145e8",
+      "scheduled_op_codes_sha256": "97c92c950c114203bfbe64d7ebf3a168fc237fac3b12ce3ceb0a06f7b93652c8",
+      "packed_words_op_payload_sha256": "ea731d15add4e434e66e8ee5dca2bb59fe35260baa075eab1f7dc8c2b5e46d77",
+      "trit_histogram_op_stream": {
+        "0": 5904,
+        "1": 5158,
+        "2": 5322
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    },
+    "P64": {
+      "p": 64,
+      "canonical_logical_trits_sha256": "3ad6380d04eab76ef6ab05bd4f0167c0da581706e3fbf3952e3b77a57e3145e8",
+      "scheduled_op_codes_sha256": "f590bf2363097be2b228a0079c8da7b42d7386500ec4074546de0546ede0c339",
+      "packed_words_op_payload_sha256": "c3068fd5d5a6244963655c41d2f19add89333c6a9b5e7d73ce0e6ed954ef54cd",
+      "trit_histogram_op_stream": {
+        "0": 5904,
+        "1": 5158,
+        "2": 5322
+      },
+      "init_payload_stats": {
+        "distinct_init_p_payloads": 512,
+        "nominal_init_p_leaves": 512,
+        "distinct_init_s_payloads": 512,
+        "nominal_init_s_leaves": 512
+      }
+    }
+  },
+  "role": "exploration"
+}

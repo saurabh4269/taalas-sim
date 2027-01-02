@@ -1,0 +1,28 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ternary step     1  train 3.4465  val 3.1821  ppl 24.1  1s
+ternary step   100  train 2.0694  val 2.0191  ppl 7.5  35s
+ternary step   200  train 1.6880  val 1.7203  ppl 5.6  70s
+ternary step   300  train 1.4976  val 1.5022  ppl 4.5  106s
+ternary step   400  train 1.4011  val 1.4122  ppl 4.1  143s
+ternary step   500  train 1.3359  val 1.3764  ppl 4.0  176s
+ternary step   600  train 1.3106  val 1.2792  ppl 3.6  209s
+ternary step   700  train 1.2876  val 1.2224  ppl 3.4  242s
+ternary step   800  train 1.2549  val 1.2457  ppl 3.5  272s
+ternary step   900  train 1.2450  val 1.2086  ppl 3.3  307s
+ternary step  1000  train 1.2713  val 1.2277  ppl 3.4  343s
+ternary step  1100  train 1.1359  val 1.1693  ppl 3.2  378s
+ternary step  1200  train 1.1895  val 1.1845  ppl 3.3  414s
+ternary step  1300  train 1.1196  val 1.1748  ppl 3.2  450s
+ternary step  1400  train 1.1230  val 1.0984  ppl 3.0  486s
+ternary step  1500  train 1.1822  val 1.0967  ppl 3.0  524s
+ternary step  1600  train 1.1224  val 1.0292  ppl 2.8  563s
+ternary step  1700  train 1.0804  val 1.0818  ppl 3.0  602s
+ternary step  1800  train 1.0584  val 1.0789  ppl 2.9  643s
+ternary step  1900  train 1.1199  val 1.0720  ppl 2.9  680s
+ternary step  2000  train 1.1174  val 1.0584  ppl 2.9  715s
+ternary step  2100  train 1.0862  val 0.9781  ppl 2.7  752s
+ternary step  2200  train 1.0501  val 1.0538  ppl 2.9  789s
+ternary step  2300  train 1.0658  val 1.0431  ppl 2.8  826s
+ternary step  2400  train 1.1105  val 1.0441  ppl 2.8  863s
+ternary step  2500  train 1.0540  val 1.0036  ppl 2.7  900s
+wrote /agent/repos/taalas-sim/results/matched_v2/populations/checkpoints/tinystories_seed_202 final_val_loss=0.9856 wall=904.07s

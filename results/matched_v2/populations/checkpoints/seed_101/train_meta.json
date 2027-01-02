@@ -1,0 +1,18 @@
+{
+  "steps": 200,
+  "final_loss": 0.0035646683536469936,
+  "best_loss": 0.0035646683536469936,
+  "seconds": 51.13,
+  "vocab_size": 32,
+  "corpus_chars": 699,
+  "seed": 101,
+  "seq": 0,
+  "batch": 4,
+  "lr": 0.003,
+  "ternary_weights": 655360,
+  "ternary_nonzero": 436996,
+  "expected_ternary_weights": 655360,
+  "export_parity": {
+    "note": "run export_parity() after write"
+  }
+}
