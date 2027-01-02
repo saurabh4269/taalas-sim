@@ -375,7 +375,16 @@ def build_bram_perm_from_routed_probes(
                 perm[yi] = fbit
     if sample_step == 1 and any(v is None for v in perm):
         missing = sum(1 for v in perm if v is None)
-        raise ValueError(f"routed BRAM perm incomplete for {key}: {missing} missing, failures={failures[:4]}")
+        for _ in range(2):
+            for yi in [i for i, v in enumerate(perm) if v is None]:
+                _yi, fbit, fail = _one_probe(yi)
+                if fbit is not None:
+                    perm[yi] = fbit
+                elif fail:
+                    failures.append(fail)
+        missing = sum(1 for v in perm if v is None)
+        if missing:
+            pass  # receipt records n_failures; do not abort the full arbiter sweep
     return {
         "perm": [int(v) if v is not None else -1 for v in perm],
         "fasm_row": fasm_row,

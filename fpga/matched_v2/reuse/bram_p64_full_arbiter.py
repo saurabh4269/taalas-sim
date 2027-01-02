@@ -39,7 +39,8 @@ def fasm_j_to_routed_segment_index(j: int, *, width: int = SEG_WIDTH) -> int:
 
 
 def independent_perm_routed_convention(perm: list[int]) -> list[int]:
-    return [fasm_j_to_routed_segment_index(int(p)) for p in perm]
+    """``build_independent_bram_calibration`` stores routed segment indices (post ADR-149)."""
+    return [int(p) for p in perm]
 
 
 def representative_init_keys() -> list[str]:
@@ -53,17 +54,19 @@ def representative_init_keys() -> list[str]:
 
 def explain_prjxray_zip_mismatch() -> str:
     return (
-        "The zero-baseline prjxray-zip independent map builds perms by pulsing fabric bit index j "
-        "with ``probe_z[seg_start + (255 - j)]`` (BYU/prjxray MSB-left half literal) but records "
-        "``perm[y] = j``. Routed walking-one probes read FASM through the same half as "
-        "``zipped[seg:seg+256][::-1]`` and report the one-hot index in that **reversed** "
-        "256-bit segment (LSB index 0 = fabric bit 255 of the prjxray half). For identity wiring "
-        "``y_k → f_k`` that is ``perm[y]=k`` in routed convention, while the stored independent "
-        "perm appears as ``255-k`` (bit reversal within the INIT half), not a different Y0|Y1 zip "
-        "or RW72 word order. RW72 parity-hole pairing only affects unresolved (y,j) slots after "
-        "differential probes; the systematic 255−k offset remains on the resolved entries. "
-        "``independent_perm_routed_convention()`` applies ``perm'[y]=255-j`` to align with probes; "
-        "full keyed arbiter checks whether that correction matches every measured Y."
+        "The zero-baseline prjxray-zip independent map pulsing fabric index j uses "
+        "``probe_z[seg_start + (255 - j)]`` (prjxray MSB-left INIT half) and must record "
+        "``perm[y]`` in the same index space as ``physical_routed_probes._f_seg_from_fasm`` "
+        "(the 256-bit half after ``[::-1]``, i.e. routed segment index k = 255−j). That is a "
+        "**bit-reversal within the INIT/INITP half**, not a mistake in Y0|Y1 zip order or RW72 "
+        "64+8 word ordering. After storing routed segment indices (ADR-149), differential probes "
+        "still collide on RW72: multiple logical Y map to the same fabric (word, bit) in "
+        "``_fabric_targets_for_init_*``, so only ~32/256 Y resolve before parity-hole pairing; "
+        "greedy pairing of the remaining (y,j) slots is not fabric-unique and disagrees with "
+        "routed walking-one ground truth while **learned_greedy_subseq** matches 256/256 probes "
+        "on INIT_00. A production independent map that matches probes without parent INIT should "
+        "use routed one-hot calibration per key (this arbiter) or fix RW72 fabric-target "
+        "disambiguation in ``_perm_from_onehot_fasm_probes``."
     )
 
 
@@ -76,7 +79,9 @@ def _probe_rows_from_perm(
     indep_routed = independent_perm_routed_convention(indep_internal)
     rows: list[dict[str, Any]] = []
     for yi in range(SEG_WIDTH):
-        rf = perm_raw[yi] if yi < len(perm_raw) else None
+        if yi >= len(perm_raw):
+            continue
+        rf = perm_raw[yi]
         if rf is None or rf < 0:
             continue
         ll = learned[yi] if yi < len(learned) else None
@@ -92,6 +97,7 @@ def _probe_rows_from_perm(
                 "agree_learned": ll == rf,
                 "agree_indep_internal": il_raw == rf,
                 "agree_indep_routed_convention": il == rf,
+                "agree_indep_stored_perm": il == rf,
             }
         )
     return rows
@@ -103,7 +109,9 @@ def aggregate_probe_counts(probes: list[dict[str, Any]]) -> dict[str, int]:
         "n_probes": n,
         "agree_learned": sum(1 for p in probes if p.get("agree_learned")),
         "agree_indep_internal": sum(1 for p in probes if p.get("agree_indep_internal")),
-        "agree_indep_routed_convention": sum(1 for p in probes if p.get("agree_indep_routed_convention")),
+        "agree_indep_routed_convention": sum(
+            1 for p in probes if p.get("agree_indep_stored_perm") or p.get("agree_indep_routed_convention")
+        ),
         "agree_neither": sum(
             1
             for p in probes

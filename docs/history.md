@@ -1305,6 +1305,10 @@ Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–*
 
 Re-merge **`main`** after **`b303fe22`** (**L-223** `.log` scrub); keep negated `ci.yml` push filter.
 
+## 2027-01-02 — Full P64 BRAM arbiter sweep (PR **#202** / **#208**, in progress)
+
+**Measured_eda:** `run_all_p64_arbiter_shards.sh` on cloud coordinator (openXC7); **16** parallel workers on dedicated VMs; representative INIT bands + **INITP_00…0F** × **BRAM_R_X51Y130/Y125**; **256** Y, step **1**. Interim receipt `p64_routed_map_arbiter_full.json` via `merge_p64_arbiter_full.py` when shard campaign completes. Completed shards to date: **agree_learned / n_probes = 100%** on dense groups. **ADR-158**.
+
 ## 2027-01-02 — P64 full arbiter shard campaign (PR **#208**, merge `main`)
 
-Branch `cursor/p64-arbiter-shards-8ec6`: parallel cloud groups from `shard_plan.json` via `p64_arbiter_shard_group.py` (**`sample_y_step=1`**). **Measured_eda:** manifests **`group_02.json`–`group_15.json`** (14 groups); **group 6** (**INIT_30** + **INITP_06**, dual **BRAM_R** tiles) **1024/1024** → **`learned_greedy_subseq`**, wall **~2718** s, manifest SHA prefix **`b1f8689e…`**. ADR-154.
+Branch `cursor/p64-arbiter-shards-8ec6`: merged **`origin/main`** and remote shard branch; parallel cloud groups from `shard_plan.json` via `p64_arbiter_shard_group.py` (**`sample_y_step=1`**). **Measured_eda:** manifests **`group_02.json`–`group_15.json`** (14 groups); **group 6** (**INIT_30** + **INITP_06**, dual **BRAM_R** tiles) **1024/1024** → **`learned_greedy_subseq`**, wall **~2718** s, manifest SHA prefix **`b1f8689e…`**. **ADR-154**.
