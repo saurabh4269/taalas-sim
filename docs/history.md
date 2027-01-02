@@ -1326,3 +1326,7 @@ Branch `cursor/p64-arbiter-shards-8ec6`: merged **`origin/main`** and remote sha
 ## 2027-01-02 — P64 full BRAM arbiter shard **group 01** (measured_eda)
 
 **Worker group 1:** `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter` with **`--sample-y-step 1`** on **INIT_08** / **INITP_01** × **BRAM_R_X51Y130** + **BRAM_R_X51Y125** (**256** Y per tile-key). Artifacts: `results/matched_v2/reuse/p64_arbiter_full/shards/g01_*.json`, rollup `shards/group_01.json`. **Probe_count totals:** **1024** probes; **agree_learned 1024**; **agree_indep_routed_convention 512**; **agree_indep_internal 64**; wall **~11545** s (cloud openXC7; probe workdirs gitignored).
+
+## 2027-01-02 — P64 arbiter closeout ownership (groups 9–11)
+
+Owner: **group 0** already **1024/1024** on probe — Helper B cancelled; coordinator disarmed **group-0** timer fallback. **Group 9** coordinator VM (`run_group9_local.sh`); prefer merge from worker **bc-11996c39** if its probe PR passes verifier first (stop local). **Group 10** original worker **bc-65b1ccf1** finishes **step=1** PR into probe; spare g10 VM cancelled. **Group 11** worker **bc-ac2a4e16** at **step=1**. Final **`merge_p64_arbiter_full`** + **`READY`** on **#202** when **0–15** verify and CI green.
