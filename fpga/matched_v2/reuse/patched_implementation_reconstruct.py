@@ -459,7 +459,24 @@ def _resolve_template_and_calib(
                     f"INIT-P pin_perm calibration failed on {parent_run}: {cal_rep}"
                 )
         return tpl, init_p_cal6, init_p_cal5, cal_rep
-    tpl = extract_template(parent_run, family=family)
+    try:
+        tpl = extract_template(parent_run, family=family)
+    except ValueError as exc:
+        if family == "init_s":
+            from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+                calibrate_lut_init_lhs,
+                merge_calibration_lhs_into_template,
+            )
+
+            tpl = extract_template_cells_only(parent_run, family=family)
+            init_s_cal = calibrate_lut_init_lhs(
+                parent_run, tpl["entries"], storage_style="init_s"
+            )
+            merge_calibration_lhs_into_template(tpl["entries"], init_s_cal)
+            tpl["lhs_map_method"] = "lut_pin_perm_calibration(init_s)"
+            tpl["note"] = f"fallback from init-literal map failure: {exc}"
+            return tpl, init_p_cal6, init_p_cal5, cal_rep
+        raise
     return tpl, init_p_cal6, init_p_cal5, cal_rep
 
 
@@ -543,15 +560,46 @@ def independent_b2q_patch(
     entries = list(tpl["entries"])
 
     parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
-    encoded = _encode_target_words(
-        family=family,
-        target_words=target_words,
-        p=p,
-        entries=entries,
-        parent_map=parent_map,
-        init_p_cal6=init_p_cal6,
-        init_p_cal5=init_p_cal5,
-    )
+    if family == "bram":
+        from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
+            calibrate_bram_yosys_perms,
+            encode_bram_fasm_from_calibration,
+        )
+
+        bram_cal = calibrate_bram_yosys_perms(parent_run, entries)
+        encoded = encode_bram_fasm_from_calibration(
+            words=target_words,
+            p=p,
+            calibration=bram_cal,
+            parent_fasm_map=parent_map,
+            template_entries=entries,
+        )
+    elif family == "init_s":
+        from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+            calibrate_lut_init_lhs,
+            encode_init_s_fasm_from_calibration,
+            merge_calibration_lhs_into_template,
+        )
+
+        init_s_cal = calibrate_lut_init_lhs(parent_run, entries, storage_style="init_s")
+        merge_calibration_lhs_into_template(entries, init_s_cal)
+        encoded = encode_init_s_fasm_from_calibration(
+            words=target_words,
+            p=p,
+            n_trits=N_TRITS,
+            calibration=init_s_cal,
+            parent_fasm_map=parent_map,
+        )
+    else:
+        encoded = _encode_target_words(
+            family=family,
+            target_words=target_words,
+            p=p,
+            entries=entries,
+            parent_map=parent_map,
+            init_p_cal6=init_p_cal6,
+            init_p_cal5=init_p_cal5,
+        )
     patched_fasm = work / f"patched_{family}_P{p}_s{seed}.fasm"
     patched_lines, writes = apply_encoded_literals_to_parent_fasm(
         (parent_run / "routed.fasm").read_text().splitlines(),
