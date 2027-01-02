@@ -13,13 +13,22 @@ def parse_time_verbose(path: Path) -> dict[str, Any]:
         return {"label": "unverified", "wall_s": None, "peak_rss_kib": None}
     text = path.read_text(errors="replace")
     out: dict[str, Any] = {"label": "measured_eda", "path": str(path)}
-    m = re.search(r"Elapsed \(wall clock\) time.*?: ([0-9:]+)", text)
+    m = re.search(r"Elapsed \(wall clock\) time.*?: ([0-9:.]+)", text)
     if m:
-        parts = [int(x) for x in m.group(1).split(":")]
-        while len(parts) < 3:
-            parts.insert(0, 0)
-        h, mn, s = parts[-3], parts[-2], parts[-1]
-        out["wall_s"] = round(h * 3600 + mn * 60 + s, 3)
+        raw = m.group(1).strip()
+        if ":" in raw:
+            h_part, _, tail = raw.rpartition(":")
+            h_seg, m_seg = 0, 0
+            if h_part:
+                sub = [x for x in h_part.split(":") if x != ""]
+                if len(sub) == 2:
+                    h_seg, m_seg = int(sub[0]), int(sub[1])
+                elif len(sub) == 1:
+                    m_seg = int(sub[0])
+            sec = float(tail)
+            out["wall_s"] = round(h_seg * 3600 + m_seg * 60 + sec, 3)
+        else:
+            out["wall_s"] = round(float(raw), 3)
     m = re.search(r"Maximum resident set size \(kbytes\): (\d+)", text)
     if m:
         out["peak_rss_kib"] = int(m.group(1))

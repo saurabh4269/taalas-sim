@@ -182,6 +182,8 @@ STORAGE=bram IMAGE=t16 P=16 IMPLEMENTATION_SEED=7 CLK_NS=40 fpga/nexys_fallback/
 
 **2026-12-30 measured_eda** (ADR-115): T16 `t16_clean_v1` **P=64** paired **INIT-S** vs **BRAM**, implementation seeds **1, 2, 3, 5, 7, 11, 13, 17, 23, 29** on `xc7a200tsbg484`, `CLK_NS=10`. Driver `fpga/p_storage/run_t16_p64_init_s_bram_seed10.sh` + report `eval/track_c/t16_p64_paired_replication.py`. Receipts `results/p_storage_P64_{init_s,bram}_s{seed}_t16_clean_v1.json`; paired summary `results/t16_p64_init_s_bram_paired_seed10.json`. Cloud VM wall **unverified** ~**4.96 h** (INIT-S sweep) + ~**1.87 h** (BRAM top-up after L-155); `/usr/bin/time` peak RSS **~2.41 GiB** per route. All **20** corners `wire_overuse=0`.
 
+**2027-01-01:** Codex re-score physical rerun driver `fpga/matched_v2/reuse/run_codex_rescore_eda_campaign.{py,sh}` — bootstrap `bound_wp02_0a5d430` T16 + B2Q oracle lutram P8/P64 seed **7**, then legacy/template compare and Task C benefit measure (openXC7 **68a64b2**); logs under `logs/codex_rescore_eda.*` on cloud VM (not git).
+
 **2026-12-29 measured_eda** (seed 7, 40 ns core clock): T16 P=16 **storage-only** OOC routes — `results/nexys_fallback_t16_p16_*.json` (`stage=nexys_fallback_storage_ooc`, `storage_reference` → `results/p_storage_P16_*_s7_nexys_fb.json`). **Checker top** (`run_build.sh`): L-121 fixed via single-pass `write_json -noscopeinfo` after `synth_xilinx -flatten` (no `write_verilog` re-import; `chparam` before `hierarchy -check`; exclude `top_*` OOC probes); gate `fpga/nexys_fallback/verify_checker_netlist.py`. **2026-12-31:** T16 P=16/P=8 BRAM checker campaign **closed** (**L-163**) — `results/nexys_fallback_t16_p{16,8}_bram_checker.json` (`stage=nexys_fallback_checker`, `route_failure=route_incomplete`; P=16 iter **8** `overuse=13183` hard cap; P=8 iter **5** `overuse=12193` stagnation kill, route log stale **~4 h**). No checker bitstream; **nextpnr-timed** fmax **not** claimed. **No further** checker routes scheduled.
 
 Pins and clocks: `fpga/constraints/nexys_fallback.xdc` (R4/G4/V18/AA19; board 100 MHz, core 25 MHz projected). Golden vectors: `fpga/nexys_fallback/gen_golden.py` → `fpga/gen/nexys_fallback/golden_params.svh`. Host: `fpga/host/nexys_fallback_program.sh`, `fpga/host/nexys_fallback_uart_check.py`. Routed fmax is **nextpnr-timed**, not board-measured.
@@ -211,9 +213,9 @@ Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr
 
 **2026-12-30 measured_eda:** **Seeds 7/29** — **29** receipts each; **seed 13** — **30** (`#116` **25** + **#120** P=64 five scoring families). Manifests: `write_sealed_manifest.py --attempt pr16_prospective_v1 --image-id PR16 --preregistered-manifest paper/track_c/preregistered/prospective_v1/manifest.json` → `c06735f6f38c8a17…` (seed **7**), `2525d0338d743050…` (seed **13**), `0b1b9d81120fb680…` (seed **29**). **P=64** batch wall **4789** s (`PARALLEL_JOBS=4`). Summary: [logs/prospective_v1_p64_summary.md](../logs/prospective_v1_p64_summary.md). Do not open preregistered prediction bytes under `paper/track_c/preregistered/prospective_v1/` during EDA.
 
-## P64 full BRAM routed-map arbiter shards (matched_v2, ADR-148/154)
+## Verified independent cross-stream update (matched_v2, 2027-01-01)
 
-After `source /home/ubuntu/taalas-ws/openxc7-cloud.sh` (or `env/openxc7.sh`), plan `results/matched_v2/reuse/p64_arbiter_full/shard_plan.json` splits **64** tile×INIT shards into **16** groups. Run one group: `python3 -m fpga.matched_v2.reuse.p64_arbiter_shard_group --group N --sample-y-step 1` (or `bash fpga/matched_v2/reuse/run_p64_arbiter_shard_group.sh N` detached), or per shard `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter --tile TILE --key KEY --sample-y-step 1 --shard-out results/matched_v2/reuse/p64_arbiter_full/shards/gNN_TILE_KEY.json`. Outputs `groups/group_NN.json` / `shards/group_NN.json` + per-shard JSON. **Full receipt (Codex rescore 5 / ADR-164):** `python3 -m fpga.matched_v2.reuse.merge_p64_arbiter_full --groups-only` → `results/matched_v2/reuse/committed/p64_routed_map_arbiter_full.json` (**only** from **`groups/group_XX.json`**, never loose **`shards/`** glob); then `export_p64_adjudicated_bram_map` + `export_p64_arbiter_fasm_attestation` or `bash fpga/matched_v2/reuse/closeout_p64_arbiter_receipt.sh`. Gate: `verify_p64_arbiter_groups --expect 0 1 … 15`. **Measured_eda (2027-01-02 cloud):** PR **#208** **group 1** (**INIT_08**/**INITP_01**) **agree_learned 1024/1024**; groups **2–15**; **group 6** (**INIT_30**/**INITP_06**) **1024/1024** **`agree_learned`**. **L-224 Y130 reruns:** **groups 0–1** (`run_y130_g00_g01_rerun.sh`, wall **~3615** s); **groups 2 & 12** Y130 keys — **`verify_p64_arbiter_groups`**. **Group 11** rerun (**INIT_58**/**INITP_0B**): wall **5038** s; manifest `groups/group_11.json`.
+Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,init_p,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Simulated (2027-01-01):** exhaustive B2Q cosim (all MAC lanes) + `stall_calibration.b2q_independent_oracle` per row; **~312 s** wall on cloud VM for **8/8** families P8+P64. Decode **0/16384** trits; `functional_sim.exit_code=0` and `stall_calibration.all_calibration_pass=true` on all rows. Receipt: `results/matched_v2/reuse/committed/verified_independent_update.json` (**`2027-01-01T20:25:59Z`**). BRAM still uses FASM calibration self-check + `patched_fasm_direct` decode (L-185 dual **`RAMB36`** @ P64).
 
 ## WP11 XC7A100T bound device matrix (matched_v2 @ 0a5d430)
 
@@ -300,3 +302,32 @@ Counts from hierarchical netlist JSON. The four component columns count local LU
 | probe | Allowing the FIFO control's extra cycle exposed an all-zero mapped first beat instead of the expected nonzero tag and trits. Expected failure at index 8. | 1.78 / 187088 |
 
 Independent re-qualification on ADR-127 (this VM) updates rows above when complete. See `docs/matched_v2/codex_wp02_area_review.md`.
+
+### Codex re-score EDA campaign (2027-01-01, cloud VM)
+
+| Step | Tool | Wall | Peak RSS (KiB) | Label |
+|---|---|---:|---:|---|
+| Full campaign | `fpga/matched_v2/reuse/run_codex_rescore_eda_campaign.py` | **24:17** | **2412168** | **measured_eda** |
+| Bootstrap T16 lutram P8/P64 + B2Q oracle routes | WP03 `run_wp03_single` @ `0a5d430` | (included) | (included) | **measured_eda** qualified |
+| Legacy vs template (#193) | `run_legacy_vs_template_compare` | (included) | — | **measured_eda** |
+| Task C benefit (#199) | `run_incremental_benefit_measure` ×3 reps | (included) | P8 rebuild **2269266** mean; P64 **2412021** mean | **measured_eda** / **measured_wall-clock** |
+
+Log: `logs/codex_rescore_eda.time` on agent VM (not in git). Receipts: `results/matched_v2/reuse/committed/incremental_benefit_measure.json`, `legacy_vs_template_update.json`.
+
+### Codex re-score 3 fair Task C benefit (2027-01-02, cloud VM)
+
+| Step | Tool | Wall | Peak RSS (KiB) | Label |
+|---|---|---:|---:|---|
+| Fair benefit campaign | `run_incremental_benefit_measure` lutram/bram/init_s/init_p P8/P64 ×5 reps | **6:32:05** | **2412268** | **measured_eda** |
+| Per-rep arms | `benefit_measure_worker` subprocesses | (included) | incremental **~108–337** MiB mean; rebuild **~2.14–2.30** GiB mean | **measured_eda** / **measured_wall-clock** |
+
+Log: `logs/benefit_fair_measure.time` on agent VM (not in git). Receipt: `incremental_benefit_measure.json` schema **v3**; table [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md).
+
+### Codex re-score 4 item 2 functional evidence (2027-01-02, cloud VM)
+
+| Step | Tool | Wall | Label |
+|---|---|---:|---|
+| Patched impl + verified-update ×8 | `run_full_functional_evidence.sh` (bootstrap parents, exhaustive cosim, 3-arm stall, DUT negatives) | **~43** min (08:00:55–08:43:40Z) | **simulated** cosim; **measured_eda** decode/patch |
+| Nested receipt + paper Tables V/VII–IX | `write_functional_evidence_receipt.py`, `render_paper_ext2_tables.py` | (included) | **simulated** |
+
+Log: `logs/patched_impl_full_run_20270102f.log` (not in git). Committed: `functional_evidence_receipt.json`, `patched_implementation_sim.json`, `verified_independent_update.json` (**8/8** pass each). Reviewer MAC/swap semantics: [functional_evidence_reviewer_notes.md](matched_v2/functional_evidence_reviewer_notes.md), matrix [functional_evidence_matrix.md](matched_v2/functional_evidence_matrix.md) (**L-244**, **ADR-165**).

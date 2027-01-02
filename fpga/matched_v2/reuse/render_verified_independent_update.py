@@ -42,6 +42,8 @@ def main() -> int:
             st = steps.get(s)
             if not st:
                 cells.append("—")
+            elif st.get("not_applicable"):
+                cells.append("n/a")
             elif "pass" in st:
                 cells.append("pass" if st["pass"] else "**fail**")
             else:

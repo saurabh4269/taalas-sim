@@ -149,11 +149,14 @@ def emit_one_cell(
     scheduled_codes_file: Path | None = None,
     intervention_variant: str | None = None,
     image_codes_file: Path | None = None,
+    synth_profile: str = "canonical",
 ) -> dict:
     if family not in ALL_FAMILIES:
         raise SystemExit(f"unknown family {family!r}")
     if p not in (8, 16, 32, 64):
         raise SystemExit("matched_v2 WP02 supports P in 8,16,32,64")
+    if synth_profile not in ("canonical", "opaque"):
+        raise SystemExit(f"unknown synth_profile {synth_profile!r}")
 
     repo_root = _coordinator_root()
     image_id, codes, i_ext, j_ext = load_image_codes(image, codes_file=image_codes_file)
@@ -232,6 +235,7 @@ def emit_one_cell(
         "op_stream_digest": stream_dig,
         "word_digest": word_dig,
         "source_commit": source_commit,
+        "synth_profile": synth_profile,
         "private_out_dir": str(out_dir),
     }
     if intervention_variant:
@@ -283,7 +287,8 @@ def emit_one_cell(
         out_dir=out_dir,
         layout=layout,
         verilator_defs=verilator_defines(family),
-        synth_defs=synth_defines(family),
+        synth_defs=synth_defines(family, synth_profile=synth_profile),
+        synth_profile=synth_profile,
     )
     manifest["generated"].append(str(out_dir / f"top_{family}_P{p}_dynready.sv"))
     manifest_path = out_dir / "synthesis_manifest.json"

@@ -95,6 +95,12 @@ def load_pr16_b1_q(ckpt_dir: str | Path) -> ProjectionMatrix:
     )
 
 
+def load_b2_q(ckpt_dir: str | Path) -> ProjectionMatrix:
+    return load_projection(
+        ckpt_dir, layer=2, suffix="q", module_path="self_attn.q_proj", n_in=128, n_out=128
+    )
+
+
 def load_wp01_projection(image: str, ckpt_dir: str | Path) -> ProjectionMatrix:
     """WP01 checkpoint slice for matched image id (t16 or pr16)."""
     key = image.strip().lower()

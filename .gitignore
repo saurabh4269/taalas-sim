@@ -49,3 +49,5 @@ results/archive_manifest.json
 logs/*.log
 logs/p64_arbiter_*.log
 logs/p64_arbiter_*.time
+logs/toolchain-install.log
+

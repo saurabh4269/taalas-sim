@@ -44,7 +44,8 @@ N_TRITS = 16384
 def _trit_mismatches(words_a: list[int], words_b: list[int], *, p: int) -> int:
     from fpga.matched_v2.reuse.decode_words import trit_mismatch_words
 
-    return trit_mismatch_words(words_a, words_b, p=p, depth=min(len(words_a), len(words_b)))
+    n = min(len(words_a), len(words_b))
+    return trit_mismatch_words(words_a[:n], words_b[:n], p=p, depth=n)
 
 
 def _init_p_leaf_topology(doc_path: Path, *, p: int) -> dict[str, Any]:

@@ -1,12 +1,12 @@
-% verified_independent_update.json + bram receipt @ 56d9218b; measured_eda + simulated smoke
+% verified_independent_update.json; measured_eda + simulated smoke
 \begin{tabular}{@{}l r r l r l@{}}
 \toprule
 Family & $P$ & Writes & $\Delta$non-INIT & Decode & Smoke \\
 \midrule
 \texttt{lutram} & 8 & 512 & 0 & 0/16384 & pass \\
 \texttt{lutram} & 64 & 512 & 0 & 0/16384 & pass \\
-\texttt{init\_p} & 8 & 512 & 0 & 0/16384 & fail$^\ddagger$ \\
-\texttt{init\_p} & 64 & 512 & 0 & 0/16384 & fail$^\ddagger$ \\
+\texttt{init\_p} & 8 & 512 & 0 & 0/16384 & pass \\
+\texttt{init\_p} & 64 & 512 & 0 & 0/16384 & pass \\
 \texttt{init\_s} & 8 & 512 & 0 & 0/16384 & pass \\
 \texttt{init\_s} & 64 & 512 & 0 & 0/16384 & pass \\
 \texttt{bram} & 8 & 136 & 0 & 0/16384 & pass \\

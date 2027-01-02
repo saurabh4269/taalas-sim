@@ -21,12 +21,21 @@ from fpga.p_storage.write_synth_ys import (  # noqa: E402
 from fpga.matched_v2.generator.emit_ooc import synth_defines as matched_synth_defines
 
 
+def _resolve_source(path: str, repo_root: Path) -> str:
+    p = Path(path)
+    if p.is_absolute():
+        return str(p.resolve())
+    return str((repo_root / p).resolve())
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--repo-root", type=Path, default=None)
     args = ap.parse_args()
     man = json.loads(args.manifest.read_text())
+    repo_root = (args.repo_root or ROOT).resolve()
     family = man["family"]
     synth_profile = str(man.get("synthesis_profile") or "canonical")
     style_map = {
@@ -40,11 +49,15 @@ def main() -> int:
     defs = matched_synth_defines(family)
     read_cmd = _read_frontend(legacy_style, "read_verilog -sv")
     lib = _xilinx_lib_read_verilog()
-    inc = [f"-I{p}" for p in man.get("include_dirs", [])]
+    inc = [f"-I{_resolve_source(p, repo_root)}" for p in man.get("include_dirs", [])]
     define_flags = " ".join(defs)
     inc_flags = " ".join(inc)
     files = man["rtl"] + man["generated"]
-    read_files = "\n".join(f"{read_cmd} {define_flags} {inc_flags} {p}" for p in files)
+    # Hex memory images are loaded via readmemh in generated SV, not Yosys frontends.
+    yosys_files = [p for p in files if not str(p).lower().endswith(".hex")]
+    read_files = "\n".join(
+        f"{read_cmd} {define_flags} {inc_flags} {_resolve_source(p, repo_root)}" for p in yosys_files
+    )
     top = man["ooc_top_module"]
     if family in ("init_p", "init_s"):
         abc = _abc_lut6_body()
