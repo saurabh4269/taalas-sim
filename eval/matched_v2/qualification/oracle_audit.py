@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from eval.matched_v2.oracle.checkpoint import load_t16_b0_q
+from eval.matched_v2.oracle.checkpoint import load_wp01_projection
 from eval.matched_v2.oracle.streams import pack_op_words
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -25,15 +25,25 @@ class CheckResult:
 def _read_words_hex(path: Path, p: int) -> list[int]:
     width = 2 * p
     mask = (1 << width) - 1
-    lines = [ln.strip() for ln in path.read_text().splitlines() if ln.strip()]
-    return [int(ln, 16) & mask for ln in lines]
+    words: list[int] = []
+    for ln in path.read_text().splitlines():
+        ln = ln.strip()
+        if not ln or ln.startswith("//") or ln.startswith("@"):
+            continue
+        words.append(int(ln, 16) & mask)
+    return words
+
+
+def _cell_image_id(cell_dir: Path) -> str:
+    meta = json.loads((cell_dir / "cell_meta.json").read_text())
+    return str(meta.get("image", "t16")).lower()
 
 
 def verify_word_identity(*, cell_dir: Path, p: int, ckpt: Path | None = None) -> CheckResult:
     """Every packed word matches WP01 OP schedule (independent decode)."""
     label = "derived"
     ck = ckpt or ROOT / "model" / "checkpoint"
-    pw = load_t16_b0_q(ck)
+    pw = load_wp01_projection(_cell_image_id(cell_dir), ck)
     expected = pack_op_words(pw, p)
     hex_path = cell_dir / f"weight_words_P{p}.hex"
     if not hex_path.is_file():
@@ -72,7 +82,7 @@ def verify_init_p_leaves(*, cell_dir: Path, p: int) -> CheckResult:
     from fpga.p_storage.explicit_init import init_p_leaf_init
 
     label = "derived"
-    image_id, codes, i_ext, j_ext = load_image_codes("t16")
+    image_id, codes, i_ext, j_ext = load_image_codes(_cell_image_id(cell_dir))
     layout = build_op_layout(image_id, codes, i_extent=i_ext, j_extent=j_ext, p=p)
     coeffs = list(layout.op_stream)
     sv = (cell_dir / f"weight_init_p_P{p}.sv").read_text()

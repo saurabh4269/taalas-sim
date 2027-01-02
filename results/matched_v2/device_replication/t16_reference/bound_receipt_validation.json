@@ -1,0 +1,188 @@
+{
+  "validated": 30,
+  "failed": 0,
+  "total": 30,
+  "runs_root": "results/matched_v2/device_replication/t16_reference",
+  "cells": [
+    {
+      "cell": "T16 bram P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_bram_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 lutram P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_dist_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_p P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_init_p_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_s P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_init_s_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 logic P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s7/T16/p_storage_P8_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 bram P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_bram_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 lutram P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_dist_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_p P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_init_p_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_s P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_init_s_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 logic P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s7/T16/p_storage_P64_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 bram P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_bram_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 lutram P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_dist_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_p P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_init_p_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_s P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_init_s_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 logic P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s13/T16/p_storage_P8_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 bram P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_bram_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 lutram P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_dist_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_p P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_init_p_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_s P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_init_s_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 logic P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s13/T16/p_storage_P64_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 bram P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_bram_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 lutram P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_dist_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_p P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_init_p_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_s P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_init_s_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 logic P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P8/s29/T16/p_storage_P8_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 bram P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_bram_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 lutram P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_dist_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_p P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_init_p_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 init_s P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_init_s_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "T16 logic P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/t16_reference/T16/P64/s29/T16/p_storage_P64_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "ok": true,
+      "issues": []
+    }
+  ]
+}

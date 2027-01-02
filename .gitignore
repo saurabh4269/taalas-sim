@@ -2,6 +2,8 @@ build/
 third_party/
 runs/**
 !runs/.keep
+results/matched_v2/reuse/p64_arbiter_full/probe_cache/
+results/matched_v2/reuse/p64_arbiter_full/BRAM_R_*/
 *.gds
 *.oas
 *.vcd
@@ -19,10 +21,15 @@ fpga/gen/weight_rom_lut.sv
 fpga/gen/p_storage/
 fpga/gen/obj/
 results/stage_receipts/
+results/matched_v2/reuse/p64_arbiter_full/group_*/probe_*/
+results/matched_v2/reuse/p64_arbiter_full/*.log
+results/matched_v2/reuse/p64_arbiter_full/*.time
 results/matched_v2/synth/cells/
 results/matched_v2/synth/**/yosys.log
 results/matched_v2/prototype_decision/baseline_cells/
 results/matched_v2/prototype_decision/bound_cells/
+results/matched_v2/reuse/p64_arbiter_full/group_*/
+results/matched_v2/reuse/p64_arbiter_full/BRAM_R_*/
 fpga/matched_v2/formal/sim.out
 fpga/matched_v2/formal/weight_words*.hex
 fpga/matched_v2/formal/word_hex.svh
@@ -39,3 +46,6 @@ receipts/**
 results/archive_manifest.json
 .eda-workspace/
 .matched_v2_gen/
+logs/*.log
+logs/p64_arbiter_*.log
+logs/p64_arbiter_*.time

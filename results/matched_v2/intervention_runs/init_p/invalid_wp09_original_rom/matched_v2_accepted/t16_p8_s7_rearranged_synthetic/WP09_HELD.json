@@ -1,0 +1,5 @@
+{
+  "status": "held",
+  "reason": "WP09 intervention bound rerun paused; compare word_digest vs T16 P8 s7 control",
+  "control_word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734"
+}

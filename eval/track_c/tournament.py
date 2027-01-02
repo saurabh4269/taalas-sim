@@ -1383,6 +1383,17 @@ def _fmt_bl(value: float | None) -> str:
     return f"{value:.5f}" if value is not None else "---"
 
 
+def _tex_plain(s: str) -> str:
+    """Escape unescaped underscores for LaTeX text mode."""
+    out: list[str] = []
+    for i, ch in enumerate(s):
+        if ch == "_" and (i == 0 or s[i - 1] != "\\"):
+            out.append("\\_")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def _fmt_wtl(counts: dict[str, int] | None) -> str:
     if not counts:
         return "---"
@@ -1492,7 +1503,7 @@ def _write_tournament_population_summary(report: dict[str, Any], out_dir: Path) 
         f"PRIMARY ($n={pri_n}$ fit-disjoint): T2 $P\\in\\{{4,16\\}}$, T16 $P\\in\\{{4,16\\}}$, "
         f"T32 all five widths; `independent\\_workload\\_count`={indep}. \\\\",
         f"RETROSPECTIVE ($n={retro_n}$, overlap {overlap} T16 $P\\in\\{{8,32,64\\}}$ in fit). \\\\",
-        f"{note} \\\\",
+        f"{_tex_plain(note)} \\\\",
         *res_lines,
         "Comparators per scenario: `always\\_bram`, best fixed family, fixed LUTRAM "
         "(`always\\_lutram`$\\equiv$dist), fixed INIT-S; strict W/T/L per evaluable oracle "

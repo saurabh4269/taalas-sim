@@ -1,0 +1,37 @@
+{
+  "schema": "prospective-multi-image-v2-loaded-memory-audit",
+  "image_id": "MI2_B3Q",
+  "family": "init_p",
+  "p": 64,
+  "seed": 7,
+  "loaded_memory_parts": [
+    {
+      "role": "init_p_literals",
+      "expected_sha256": "a1b9968e4acd7983fc6672d094517ae9b9e443606e52bb1113bca3f220f26cc9",
+      "observed_sha256": "a1b9968e4acd7983fc6672d094517ae9b9e443606e52bb1113bca3f220f26cc9",
+      "match": true
+    }
+  ],
+  "archived_memory_files": [
+    {
+      "role": "init_p_literals",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_B3Q/init_p/P64/s7/init_p_literals__weight_init_p_P64.sv",
+      "sha256": "5a5d4fd4331e64f3ac6d2ec27335a388171fce11a6b52dbfa463a328402bf4e3",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_B3Q_OP_init_p_P64__seed7/prospective_multi_image_v2_MI2_B3Q_P64_init_p_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_B3Q_P64_init_p_s7/weight_init_p_P64.sv"
+    },
+    {
+      "role": "weight_words_P64",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_B3Q/init_p/P64/s7/weight_words_P64__weight_words_P64.hex",
+      "sha256": "050c266fa551438fa65a52523b45b903e92a6852da3387b20122e6931036b555",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_B3Q_OP_init_p_P64__seed7/prospective_multi_image_v2_MI2_B3Q_P64_init_p_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_B3Q_P64_init_p_s7/weight_words_P64.hex"
+    },
+    {
+      "role": "rtl_word_hex",
+      "repo_rel": "results/matched_v2/prospective_v2/memory_archives/MI2_B3Q/init_p/P64/s7/rtl_word_hex__word_hex.svh",
+      "sha256": "66bc153989bca6d3f241a0b6f1edd8fe80d65aa87bfd6e97d00af804cc32a3c4",
+      "source": "/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_B3Q_OP_init_p_P64__seed7/prospective_multi_image_v2_MI2_B3Q_P64_init_p_s7/worktree/.matched_v2_gen/prospective_multi_image_v2_MI2_B3Q_P64_init_p_s7/word_hex.svh"
+    }
+  ],
+  "gate_ok": true,
+  "attempt_id": "prospective_multi_image_v2_MI2_B3Q_P64_init_p_s7"
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v2",
+  "cohort": "prospective_multi_image_v2",
+  "amendment_kind": "disclosure_only",
+  "amendment_id": "2027-01-01T16:45:00Z",
+  "created_at_utc": "2027-01-01T16:45:00Z",
+  "summary": "MI2_DEG_Z BRAM cells: Yosys-stage boundary receipts when nextpnr is blocked by all-zero constant-fold (RAMB primitives 0). S7 misleading routing_attempt_failed invalidations.",
+  "deg_z_bram_boundary": {
+    "image_id": "MI2_DEG_Z",
+    "storage_style": "bram",
+    "widths_p": [8, 64],
+    "implementation_seed": 7,
+    "mechanism": "Yosys synthesizes; family_primitive_check fails (ramb18=0, ramb36=0); nextpnr skipped by design.",
+    "receipt_label": "yosys_boundary_degenerate",
+    "terminal_status": "yosys_boundary_qualified",
+    "ledger": "Hash-gated receipt + boundary nextpnr.log stub (discloses skip).",
+    "scoring": "Counted toward 50-cell completeness; reported under H_boundary_degenerate / score_integrity_sidecar, not holdout H1.",
+    "do_not": "Force BRAM primitives or fake nextpnr routes for all-zero MI2_DEG_Z."
+  },
+  "integrity": {
+    "invalidations_spec": "results/matched_v2/prospective_v2/seals/s7_misleading_failure_invalidations_2027-01-01T164500Z.json",
+    "shard_s7_agent": "bc-594e9afd"
+  },
+  "completeness_rule_amendment": "Gated yosys_boundary_qualified MI2_DEG_Z BRAM cells satisfy the 50-cell rule when receipt, audit, archive, and ledger hashes are present."
+}

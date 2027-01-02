@@ -53,8 +53,9 @@ jobs:
           make -C paper/track_c anon
       - name: Lint Track C numbers and anon hygiene
         env:
-          # PR #124: report-only until paper trim (PR #115); set to 1 after 8-page body fits.
-          TRACK_C_ENFORCE_BODY_PAGES: "0"
+          # FCCM 2027 long: 8 pages excluding references (fccm.org/call-for-papers-2027).
+          TRACK_C_ENFORCE_BODY_PAGES: "1"
+          TRACK_C_ENFORCE_TOTAL_PAGE_CAP: "0"
         run: |
           make lint-paper
           python3 eval/lint_track_c_manifest.py

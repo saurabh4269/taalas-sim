@@ -1,0 +1,11 @@
+% LUTRAM lane map; evidence: measured_eda (decoder contract)
+\begin{tabular}{@{}p{0.22\linewidth}p{0.72\linewidth}@{}}
+\toprule
+Logical (OP layout) & Physical INIT field (post-route) \\
+\midrule
+Coefficient word index, trit lane & \texttt{LUT6\_2}/\texttt{RAM256X1S}: bank $\mathrm{idx}{=}\mathrm{group}{\times}32{+}\mathrm{bit}$; address bit $255{-}a$ \\
+SLICE site & Template maps each coeff.\ site to fixed BEL; patch updates INIT only \\
+\midrule
+\texttt{init\_p} word & $\mathrm{grp}{=}\lfloor\mathrm{addr}/32\rfloor$, $\mathrm{col}{=}\mathrm{addr}\bmod 32$ $\rightarrow$ split \texttt{LUT5}/\texttt{LUT6\_2} INIT + per-LUT pin perm \\
+\bottomrule
+\end{tabular}
