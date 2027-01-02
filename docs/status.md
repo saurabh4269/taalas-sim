@@ -1,5 +1,6 @@
 # Status
 
+**Last updated: 2027-01-02 (follow-up **`cursor/fccm-extended-fixed-template-paper-8bed`**: commit extended receipt table in `fccm_committed_tables` + EXT2 **48/50** prose; **ADR-160**; anon body **8**/8).**
 **Last updated: 2027-01-02 (PR **#212** fixed-template extension: **48/50** `verified_extended_fixed_template_update.json`; **MI2_DEG_Z bram** swap-negative N/A **L-239**; **ADR-159**).**
 **Last updated: 2027-01-02 (PR **#192** merged **`main`** @ **`9268f750`**: **ADR-154**/**155**/**157**/**158**, **L-230**–**L-237**; anon body **8**/8 gate).**
 **Last updated: 2027-01-02 (PR **#211**: Track C anon body **8**/8 after restoring headline figures; committed-table CI **ADR-154**).**

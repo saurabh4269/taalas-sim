@@ -58,6 +58,16 @@ Verified-update pipeline smoke for \texttt{init\_s} and \texttt{bram} is scored 
 Table~\ref{tab:ext2-grid} (\texttt{verified\_independent\_update.json}, eight rows).
 \texttt{init\_p} pipeline smoke there remains \textbf{unsuccessful} (exit~\textbf{77}).
 
+\textbf{Extended fixed-template cohort (five additional MI2 images).}
+On the same bound WP02 @ \texttt{0a5d430} parents we reran encode/patch/independent decode without
+reroute for \texttt{MI2\_B0K}, \texttt{MI2\_DEG\_Z}, \texttt{MI2\_DEG\_P}, \texttt{MI2\_CHK\_ALT}, and
+\texttt{MI2\_RND\_DEN} across \texttt{dist}/\texttt{lutram}/\texttt{init\_s}/\texttt{init\_p}/\texttt{bram}
+at $P{\in}\{8,64\}$ (seed~7; \emph{measured\_eda}; \texttt{verified\_extended\_fixed\_template\_update.json}).
+\textbf{48}/\textbf{50} cells pass \texttt{overall\_pass}; every cell reports \textbf{0}/\textbf{16384} independent
+decode trits and $\mathrm{symdiff}{=}0$ on non-INIT placement.
+The two failures are \texttt{MI2\_DEG\_Z} \texttt{bram} at both widths: swapped-site negatives are marked
+\textbf{not applicable} on the degenerate all-zero image (primary gates still pass; Table~\ref{tab:ext2-extended-fixed-template}).
+
 \textbf{Paired incremental benefit (\texttt{lutram}).}
 On the same anchor we compare a full B2Q synth/place/route/FASM rebuild against the verified
 incremental path (encode+patch+decode+verify, excluding negative controls and RTL smoke).
@@ -100,6 +110,15 @@ $P{\in}\{8,64\}$ with unchanged placement (\emph{measured\_eda}; Table~\ref{tab:
 {\footnotesize\input{generated/table_V_verified_independent_update.tex}}
 \par\vspace{0.5ex}
 {\footnotesize B2Q @ \texttt{0a5d430}; decode \emph{measured\_eda}; smoke \emph{simulated}. $^\ddagger$\texttt{init\_p} smoke unsuccessful (exit \textbf{77}); cosim Table~\ref{tab:patched-impl-sim}. \texttt{bram} $P{=}64$: dual RAMB36 RW72.}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Extended fixed-template verify on five holdout/adversarial images (seed~7; \emph{measured\_eda}).}
+\label{tab:ext2-extended-fixed-template}
+{\footnotesize\input{generated/table_verified_extended_fixed_template.tex}}
+\par\vspace{0.5ex}
+{\footnotesize Ten cells per image ($5$ families $\times$ $P{\in}\{8,64\}$). ``bram swap n/a'': swap negative \texttt{negative\_control\_not\_applicable\_degenerate\_image} on \texttt{MI2\_DEG\_Z}.}
 \end{table}
 
 \begin{table}[!t]
