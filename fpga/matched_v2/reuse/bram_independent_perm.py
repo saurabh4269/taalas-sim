@@ -168,7 +168,7 @@ def _perm_from_onehot_fasm_probes(
             yi = flips[0]
             if perm[yi] is not None:
                 return None
-            perm[yi] = j
+            perm[yi] = 255 - j  # routed/_f_seg_from_fasm segment index (MSB-left half [::-1])
             used_j.add(j)
         elif len(flips) > 1:
             return None
@@ -177,7 +177,7 @@ def _perm_from_onehot_fasm_probes(
     if len(unassigned) != len(unused_j):
         return None
     for yi, j in zip(unassigned, unused_j):
-        perm[yi] = j
+        perm[yi] = 255 - j
     if any(v is None for v in perm):
         return None
     return {

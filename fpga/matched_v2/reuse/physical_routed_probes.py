@@ -345,7 +345,7 @@ def build_bram_perm_from_routed_probes(
         except Exception as exc:  # noqa: BLE001
             return y_index, None, {"y_index": y_index, "reason": str(exc)[:200]}
 
-    workers = min(4, max(1, len(indices)))
+    workers = min(8, max(1, len(indices)))
     if workers > 1 and len(indices) > 8:
         from concurrent.futures import ThreadPoolExecutor, as_completed
 
