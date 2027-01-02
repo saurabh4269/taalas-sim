@@ -1,0 +1,26 @@
+[
+  {
+    "image": "T16",
+    "family": "bram",
+    "seed": 13,
+    "role": "parent",
+    "ok": true,
+    "top": "d65cf90aa0db2aceb91e7e30d2e4ffdd75529320c5da47758bf33dc87e3cdebb"
+  },
+  {
+    "image": "PR16",
+    "family": "bram",
+    "seed": 7,
+    "role": "donor",
+    "ok": true,
+    "top": "d65cf90aa0db2aceb91e7e30d2e4ffdd75529320c5da47758bf33dc87e3cdebb"
+  },
+  {
+    "image": "PR16",
+    "family": "bram",
+    "seed": 13,
+    "role": "donor",
+    "ok": true,
+    "top": "d65cf90aa0db2aceb91e7e30d2e4ffdd75529320c5da47758bf33dc87e3cdebb"
+  }
+]

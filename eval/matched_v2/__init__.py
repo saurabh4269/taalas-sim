@@ -1,1 +1,1 @@
-"""matched_v2 evaluation helpers."""
+"""Matched v2 eval helpers (oracle lives in eval.matched_v2.oracle)."""

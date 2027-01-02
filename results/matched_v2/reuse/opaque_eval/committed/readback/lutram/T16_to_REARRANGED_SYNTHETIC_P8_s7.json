@@ -1,0 +1,85 @@
+{
+  "physical_fasm_reuse": {
+    "bel_jaccard_parent_vs_donor": 1.0,
+    "coeff_cells_updated_from_fasm": 2588,
+    "coeff_lhs_mapped": 0,
+    "decode_method": "patched_fasm_site_patch_no_reroute \u2192 routed.json INIT decode",
+    "decode_scoreboard": {
+      "label": "simulated",
+      "method": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+      "ok": true
+    },
+    "donor_canonical_artifacts": {
+      "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7",
+      "netlist.json": {
+        "bytes": 12336802,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7/netlist.json",
+        "present": true,
+        "sha256": "bd93c675470f5c1dd81e6d6e4fdd894d35de8711cffab9f1e2a52d241709e9cf"
+      },
+      "nextpnr.log": {
+        "bytes": 231436,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7/nextpnr.log",
+        "present": true,
+        "sha256": "9c0dc621de8304483fb3c19bd77777a63cf7e0b5bbb91e208f115cba96528e8f"
+      },
+      "nextpnr.time": {
+        "bytes": 1603,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7/nextpnr.time",
+        "present": true,
+        "sha256": "e3ba49b2b58a72f32e214d84e0e951607aaeda82fb0203e188199ec6d9baf5af"
+      },
+      "receipt_publish": {
+        "bytes": 14312,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7/receipt_publish/p_storage_P8_dist_s7_ext2_target_rearranged_synthetic_s7.json",
+        "present": true,
+        "sha256": "ca02c3abb79691923d3b5d6250acbcb337e21447de04553d1748a5f8a1c48f93"
+      },
+      "routed.fasm": {
+        "bytes": 1961167,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7/routed.fasm",
+        "present": true,
+        "sha256": "8d6f2d82590dd213a21eaaf4e98dd1f227964ff16953f0b34315e9b33d8f74bc"
+      },
+      "routed.json": {
+        "bytes": 7939434,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7/routed.json",
+        "present": true,
+        "sha256": "382df31171882411be07688b22bc5426791c3e54fbff0b4301db2ac58dbfd1e2"
+      },
+      "yosys.time": {
+        "bytes": 1059,
+        "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7/yosys.time",
+        "present": true,
+        "sha256": "007d9e7bc9ae1de8fdf87ccc6a6bd10c5c0e5dc91cb562bfb9894f7ecd1312ab"
+      }
+    },
+    "fasm_patch_report": {
+      "donor_coefficient_keys": 1538,
+      "donor_keys_missing_on_parent": 0,
+      "keys_requiring_edit": 512,
+      "lines": 51601,
+      "parent_coefficient_keys": 1538,
+      "patched_init_feature_writes": 512,
+      "pr16_coefficient_readback_ok": true,
+      "readback_mismatch_count": 0,
+      "readback_mismatch_keys": [],
+      "readback_mismatch_keys_sample": [],
+      "target_coefficient_readback_ok": true
+    },
+    "graft_routed_init": {
+      "grafted_cells": 2588,
+      "grafted_init_fields": 2588,
+      "method": "graft_routed_init_by_cell_name"
+    },
+    "label": "measured_eda",
+    "method": "patched_fasm_site_patch_no_reroute",
+    "noninit_fasm_symdiff_parent_vs_patched": 0,
+    "noninit_placement_bits_match": true,
+    "ok": true,
+    "patched_fasm_coeff_map_matches_donor": true,
+    "trit_mismatch_16384_fasm_decode": 0,
+    "words_independent_patched_fasm": true
+  },
+  "readback_ok_physical": true
+}

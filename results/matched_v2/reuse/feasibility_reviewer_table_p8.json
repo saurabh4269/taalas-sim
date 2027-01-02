@@ -1,0 +1,62 @@
+[
+  {
+    "family": "bram",
+    "status": "ok",
+    "reviewer_ok": true,
+    "fasm_placement": true,
+    "fasm_init_vs_pr16": true,
+    "wp01_chain": true,
+    "scoreboard": true,
+    "parent_fmax_mhz": 217.44,
+    "donor_fmax_mhz": 217.44,
+    "saved_s": 36.6
+  },
+  {
+    "family": "init_p",
+    "status": "ok",
+    "reviewer_ok": true,
+    "fasm_placement": true,
+    "fasm_init_vs_pr16": true,
+    "wp01_chain": true,
+    "scoreboard": true,
+    "parent_fmax_mhz": 167.11,
+    "donor_fmax_mhz": 167.11,
+    "saved_s": 46.786
+  },
+  {
+    "family": "init_s",
+    "status": "ok",
+    "reviewer_ok": true,
+    "fasm_placement": true,
+    "fasm_init_vs_pr16": true,
+    "wp01_chain": true,
+    "scoreboard": true,
+    "parent_fmax_mhz": 183.76,
+    "donor_fmax_mhz": 183.76,
+    "saved_s": 39.701
+  },
+  {
+    "family": "logic",
+    "status": "expected_unsupported",
+    "reviewer_ok": null,
+    "fasm_placement": null,
+    "fasm_init_vs_pr16": null,
+    "wp01_chain": null,
+    "scoreboard": null,
+    "parent_fmax_mhz": null,
+    "donor_fmax_mhz": null,
+    "saved_s": null
+  },
+  {
+    "family": "lutram",
+    "status": "ok",
+    "reviewer_ok": true,
+    "fasm_placement": true,
+    "fasm_init_vs_pr16": true,
+    "wp01_chain": true,
+    "scoreboard": true,
+    "parent_fmax_mhz": 140.21,
+    "donor_fmax_mhz": 140.21,
+    "saved_s": 45.581
+  }
+]

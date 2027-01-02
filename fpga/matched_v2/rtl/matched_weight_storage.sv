@@ -2,6 +2,9 @@
 // No trit-linear two-word wrapper; full ADDR_W on every family.
 `default_nettype none
 
+`ifdef MATCHED_V2_WEIGHT_OPAQUE
+(* keep_hierarchy = "yes" *)
+`endif
 module matched_storage_bram_p #(
     parameter int P = 8,
     parameter int N_TRITS = 16384,
@@ -20,7 +23,12 @@ module matched_storage_bram_p #(
     (* ram_style = "block", rom_style = "block" *)
     logic [STORE_W-1:0] mem [0:DEPTH_WORDS-1];
 
-`ifdef MATCHED_V2_USE_WORD_HEX
+`ifdef MATCHED_V2_WEIGHT_OPAQUE
+    initial begin
+        for (int i = 0; i < DEPTH_WORDS; i++)
+            mem[i] = '0;
+    end
+`elsif MATCHED_V2_USE_WORD_HEX
 `include "word_hex.svh"
     initial $readmemh(`MATCHED_V2_WORD_HEX, mem);
 `endif
@@ -33,6 +41,9 @@ module matched_storage_bram_p #(
     end
 endmodule
 
+`ifdef MATCHED_V2_WEIGHT_OPAQUE
+(* keep_hierarchy = "yes" *)
+`endif
 module matched_storage_lutram_p #(
     parameter int P = 8,
     parameter int N_TRITS = 16384,
@@ -52,7 +63,12 @@ module matched_storage_lutram_p #(
     (* ram_style = "distributed", rom_style = "distributed" *)
     logic [STORE_W-1:0] mem [0:DEPTH_WORDS-1];
 
-`ifdef MATCHED_V2_USE_WORD_HEX
+`ifdef MATCHED_V2_WEIGHT_OPAQUE
+    initial begin
+        for (int i = 0; i < DEPTH_WORDS; i++)
+            mem[i] = '0;
+    end
+`elsif MATCHED_V2_USE_WORD_HEX
 `include "word_hex.svh"
     initial $readmemh(`MATCHED_V2_WORD_HEX, mem);
 `endif
@@ -73,6 +89,9 @@ module matched_storage_lutram_p #(
 endmodule
 
 // Explicit INIT-P / INIT-S / LOGIC aligned readers (generated per cell).
+`ifdef MATCHED_V2_WEIGHT_OPAQUE
+(* keep_hierarchy = "yes" *)
+`endif
 module matched_storage_init_p_p #(
     parameter int P = 8,
     parameter int N_TRITS = 16384,
@@ -86,7 +105,7 @@ module matched_storage_init_p_p #(
     output logic [2*P-1:0]     trit_pack
 );
     weight_init_p_read_p #(.P(P), .N_TRITS(N_TRITS), .ADDR_W(ADDR_W)) u (
-        .clk(clk), .word_addr(word_addr), .trit_pack(trit_pack)
+        .clk(clk), .advance(advance), .word_addr(word_addr), .trit_pack(trit_pack)
     );
 endmodule
 
@@ -103,7 +122,7 @@ module matched_storage_init_s_p #(
     output logic [2*P-1:0]     trit_pack
 );
     weight_init_s_read_p #(.P(P), .N_TRITS(N_TRITS), .ADDR_W(ADDR_W)) u (
-        .clk(clk), .word_addr(word_addr), .trit_pack(trit_pack)
+        .clk(clk), .advance(advance), .word_addr(word_addr), .trit_pack(trit_pack)
     );
 endmodule
 

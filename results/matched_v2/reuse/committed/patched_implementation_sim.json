@@ -1,7 +1,22 @@
 {
-  "recorded_at_utc": "2027-01-01T13:21:24Z",
+  "eda_full_rerun": {
+    "bootstrap_parent": true,
+    "completed_at_utc": "2027-01-02T01:04:05Z",
+    "fast_smoke_vectors": false,
+    "label": "measured_eda",
+    "status": "completed"
+  },
+  "recorded_at_utc": "2027-01-02T01:04:05Z",
   "rows": [
     {
+      "cosim_binary_sha256": {
+        "dut_neg_flip_coeff_bit": "e2d337807bab4a6a7bec2ef6408c8741684528b15870827fd458c559f1cad5ad",
+        "dut_neg_swapped_patch_sites": "d5fe590c44776a8e1830534f7b1e8adc4383f50bb6e99df01e0a4c03fe98265e",
+        "dut_neg_unpatched_template": "2fef63407d2a43ba146e148b1a5495aca000afaf5d080f20dd9e58c11314bd9d",
+        "patched_positive": "02c9aa032c18294d630da1af6e4a452d0d8014ff47e48e55187312e3bc068f6b",
+        "rtl_emit_b2q": "02c9aa032c18294d630da1af6e4a452d0d8014ff47e48e55187312e3bc068f6b",
+        "unpatched_parent_t16": "2fef63407d2a43ba146e148b1a5495aca000afaf5d080f20dd9e58c11314bd9d"
+      },
       "coverage": {
         "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
         "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
@@ -13,19 +28,21 @@
       "dut_mode": "decoded_content_rtl_cosimulation",
       "family": "init_p",
       "fasm2bels_attempt": {
-        "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+        "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
         "exhaustive_mac_gate_level": {
           "label": "simulated",
           "reason": "no gate-level netlist",
           "status": "skipped"
         },
+        "exit_code": 2,
         "install_probe": {
-          "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+          "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
           "label": "derived",
-          "status": "install_failed",
-          "step": "make env"
+          "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+          "status": "installed"
         },
         "label": "derived",
+        "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/fasm2bels/fasm2bels.log",
         "part": "xc7a200tsbg484-1",
         "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/patched_init_p_P8_s7.fasm",
         "probe": {
@@ -33,76 +50,125 @@
           "label": "derived",
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
-        "status": "unavailable"
+        "status": "failed"
       },
+      "label": "simulated",
       "labels_summary": {
         "negative_controls_decode": "measured_eda",
         "negative_controls_scoreboard": "simulated",
         "positive_simulation": "simulated",
         "reconstruction": "measured_eda"
       },
+      "mode": "patched_decode_fasm_rtl_cosim",
       "negative_controls": {
         "neg_flip_coeff_bit": {
+          "detected": true,
           "label": "simulated",
-          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mac_lanes_checked": 8,
+          "mac_mismatches": 1,
+          "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
           "mismatch_count": 1,
           "n_transactions": 512,
           "negative_control_pass": true,
-          "ok": false
+          "ok": false,
+          "storage_source": "neg_flip_coeff_bit",
+          "wall_s": 0.048
         },
         "neg_swapped_patch_sites": {
+          "decode_error": null,
           "decode_ok": false,
-          "decode_trit_mismatch_16384": 44,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 36,
+          "dut_cosim": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 12,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 2,
+            "n_transactions": 2048,
+            "ok": false,
+            "storage_source": "neg_swapped_patch_sites",
+            "wall_s": 0.114
+          },
+          "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)",
+          "dut_word_swap_indices": [
+            0,
+            1
+          ],
           "encoded_literals": {
-            "a": 72110508576604233,
-            "b": 1915195205937153034
+            "a": 4418471632883549296,
+            "b": 9392143319460488192
           },
           "label": "measured_eda",
           "lhs_pair": [
-            "CLBLL_L_X52Y108.SLICEL_X0.BLUT.INIT[63:0]",
-            "CLBLL_L_X52Y109.SLICEL_X0.ALUT.INIT[63:0]"
+            "CLBLL_L_X52Y111.SLICEL_X0.ALUT.INIT[63:0]",
+            "CLBLL_L_X52Y112.SLICEL_X0.ALUT.INIT[63:0]"
           ],
           "method": "swap two distinct prjxray FASM literal values before calibrated merge",
           "negative_control_pass": true,
           "nonzero_fasm_writes": 512,
           "note": "INIT-P: swap distinct encoded FASM literals (pin_perm calibrated merge)",
           "pair_init_distinct": true,
-          "pass": true
+          "pass": true,
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/swap_lhs_map/patched_routed_swap_literals_8.json"
         },
         "neg_unpatched_template": {
+          "detected": true,
           "label": "simulated",
-          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mac_lanes_checked": 8,
+          "mac_mismatches": 2246,
+          "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
           "mismatch_count": 512,
           "n_transactions": 512,
           "negative_control_pass": true,
-          "ok": false
+          "ok": false,
+          "storage_source": "neg_unpatched_template",
+          "wall_s": 0.047
         }
       },
       "overall_pass": true,
+      "overall_pass_audit": {
+        "decode_ok": true,
+        "negative_controls": true,
+        "positive_simulation": true,
+        "stall_backpressure_reset": true,
+        "stall_calibration_all": true,
+        "stall_calibration_arms": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        }
+      },
       "p": 8,
       "positive_simulation": {
         "exhaustive_mac_scoreboard": {
           "label": "simulated",
+          "mac_lanes_checked": 8,
           "mac_mismatches": 0,
+          "mid_stream_reset_events": 43,
           "mismatch_count": 0,
           "n_vectors": "all legal op transactions",
           "pass": true,
           "pending": 0,
-          "wall_s": 3.703
+          "wall_s": 0.142
         },
         "stall_backpressure_reset": {
           "burst_mismatch_count": 0,
           "label": "simulated",
+          "mid_stream_reset_events": 0,
           "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
           "pass": true,
           "sample_txns": 256,
           "violations": [],
-          "wall_s": 0.043
+          "wall_s": 0.031
         }
       },
       "reconstruction": {
         "apply_cell_target_swap": false,
+        "decode_error": null,
         "decode_ok": true,
+        "decode_rejected": false,
         "decode_trit_mismatch_16384": 0,
         "fasm2bels_probe": {
           "available": false,
@@ -112,9 +178,9 @@
         "init_fields_applied": 1024,
         "init_p_pin_perm_calibration": {
           "label": "measured_eda",
-          "lut6_2_equal_count_naive_merge": 7,
+          "lut6_2_equal_count_naive_merge": 0,
           "lut6_2_global_bit_perm": null,
-          "lut6_2_mismatch_count_naive_merge": 505,
+          "lut6_2_mismatch_count_naive_merge": 512,
           "missing_lhs": 0,
           "n_pairs": 512,
           "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
@@ -143,28 +209,34 @@
       },
       "seed": 7,
       "stall_calibration": {
-        "diagnosis": "stall outcomes differ across calibration configs; see per-row pass/burst",
+        "all_calibration_pass": true,
+        "calibration_arm_pass": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        },
+        "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
         "patched_decode_b2q_golden": {
-          "burst_mismatch_count": 10,
+          "burst_mismatch_count": 0,
           "golden_image": "b2q",
           "label": "simulated",
-          "pass": false,
+          "pass": true,
           "pending": 0,
-          "scoreboard_mismatches": 60,
+          "scoreboard_mismatches": 0,
           "storage_source": "patched post-route decode",
           "violations": [],
-          "wall_s": 0.034
+          "wall_s": 0.044
         },
         "rtl_emit_b2q_no_patch": {
-          "burst_mismatch_count": 10,
+          "burst_mismatch_count": 0,
           "golden_image": "b2q",
           "label": "simulated",
-          "pass": false,
+          "pass": true,
           "pending": 0,
-          "scoreboard_mismatches": 60,
+          "scoreboard_mismatches": 0,
           "storage_source": "emit_cell B2Q weight_words.hex",
           "violations": [],
-          "wall_s": 0.035
+          "wall_s": 0.034
         },
         "unpatched_parent_t16": {
           "burst_mismatch_count": 0,
@@ -175,12 +247,20 @@
           "scoreboard_mismatches": 0,
           "storage_source": "parent route decode T16 template",
           "violations": [],
-          "wall_s": 0.034
+          "wall_s": 0.04
         }
       },
       "target_image": "B2Q"
     },
     {
+      "cosim_binary_sha256": {
+        "dut_neg_flip_coeff_bit": "6c4193f6402aa87664485e69413806034e74896dd91b96447a2d7689aaf7c2a7",
+        "dut_neg_swapped_patch_sites": "3b1b7a88b24c5514914ad1ea217482be6e16a271a8ab31e9aff2e2cf218efef3",
+        "dut_neg_unpatched_template": "4391834aa008410df5171afaf22b613ad649ee65102fe2069efc2911573c2544",
+        "patched_positive": "81163f2dc1b1f844aa52629fe77dcd1b65995248ed0d866d3dd9c2d3b8743cab",
+        "rtl_emit_b2q": "c42ccf078d35ad4f0a202fc181b29fa7ff4f1f1c3017c085ac74f7368392887b",
+        "unpatched_parent_t16": "186a0e078f9fcc9e51281cb36c1d528d9b9bb6b2bb19154996c9ce6bd3957cc0"
+      },
       "coverage": {
         "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
         "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
@@ -192,19 +272,21 @@
       "dut_mode": "decoded_content_rtl_cosimulation",
       "family": "lutram",
       "fasm2bels_attempt": {
-        "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+        "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
         "exhaustive_mac_gate_level": {
           "label": "simulated",
           "reason": "no gate-level netlist",
           "status": "skipped"
         },
+        "exit_code": 2,
         "install_probe": {
-          "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+          "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
           "label": "derived",
-          "status": "install_failed",
-          "step": "make env"
+          "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+          "status": "installed"
         },
         "label": "derived",
+        "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/fasm2bels/fasm2bels.log",
         "part": "xc7a200tsbg484-1",
         "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/patched_lutram_P8_s7.fasm",
         "probe": {
@@ -212,83 +294,126 @@
           "label": "derived",
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
-        "status": "unavailable"
+        "status": "failed"
       },
+      "label": "simulated",
       "labels_summary": {
         "negative_controls_decode": "measured_eda",
         "negative_controls_scoreboard": "simulated",
         "positive_simulation": "simulated",
         "reconstruction": "measured_eda"
       },
+      "mode": "patched_decode_fasm_rtl_cosim",
       "negative_controls": {
         "neg_flip_coeff_bit": {
+          "detected": true,
           "label": "simulated",
-          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mac_lanes_checked": 8,
+          "mac_mismatches": 1,
+          "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
           "mismatch_count": 1,
           "n_transactions": 512,
           "negative_control_pass": true,
-          "ok": false
+          "ok": false,
+          "storage_source": "neg_flip_coeff_bit",
+          "wall_s": 0.046
         },
         "neg_swapped_patch_sites": {
           "cells": [
             [
               "top",
-              "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.161.genblk1.genblk1[0].genblk1.slice/ADDR3"
+              "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.138.genblk1.genblk1[0].genblk1.slice/ADDR3"
             ],
             [
               "top",
-              "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.175.genblk1.genblk1[0].genblk1.slice/ADDR3"
+              "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.193.genblk1.genblk1[0].genblk1.slice/ADDR3"
             ]
           ],
+          "decode_error": null,
           "decode_ok": false,
-          "decode_trit_mismatch_16384": 16384,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 58,
+          "dut_cosim": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 6648,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1663,
+            "n_transactions": 2048,
+            "ok": false,
+            "storage_source": "neg_swapped_patch_sites",
+            "wall_s": 42.831
+          },
+          "eda_negative_detected": true,
           "encoded_literals": {
-            "a": 10163543851253519154,
-            "b": 1026901050350649438
+            "a": 4755837508691047528,
+            "b": 1729508196115141494
           },
           "label": "measured_eda",
           "lhs_pair": [
-            "CLBLM_L_X42Y136.SLICEM_X0.ALUT.INIT[63:0]",
-            "CLBLM_L_X44Y113.SLICEM_X0.ALUT.INIT[63:0]"
+            "CLBLM_L_X42Y111.SLICEM_X0.ALUT.INIT[63:0]",
+            "CLBLM_L_X42Y112.SLICEM_X0.ALUT.INIT[63:0]"
           ],
           "negative_control_pass": true,
-          "note": "distinct INIT literals swapped between apply-cell targets; decode must diverge",
-          "pass": true
+          "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
         },
         "neg_unpatched_template": {
+          "detected": true,
           "label": "simulated",
-          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mac_lanes_checked": 8,
+          "mac_mismatches": 2246,
+          "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
           "mismatch_count": 512,
           "n_transactions": 512,
           "negative_control_pass": true,
-          "ok": false
+          "ok": false,
+          "storage_source": "neg_unpatched_template",
+          "wall_s": 0.061
         }
       },
       "overall_pass": true,
+      "overall_pass_audit": {
+        "decode_ok": true,
+        "negative_controls": true,
+        "positive_simulation": true,
+        "stall_backpressure_reset": true,
+        "stall_calibration_all": true,
+        "stall_calibration_arms": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        }
+      },
       "p": 8,
       "positive_simulation": {
         "exhaustive_mac_scoreboard": {
           "label": "simulated",
+          "mac_lanes_checked": 8,
           "mac_mismatches": 0,
+          "mid_stream_reset_events": 43,
           "mismatch_count": 0,
           "n_vectors": "all legal op transactions",
           "pass": true,
           "pending": 0,
-          "wall_s": 0.096
+          "wall_s": 0.19
         },
         "stall_backpressure_reset": {
           "burst_mismatch_count": 0,
           "label": "simulated",
+          "mid_stream_reset_events": 0,
           "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
           "pass": true,
           "sample_txns": 256,
           "violations": [],
-          "wall_s": 0.029
+          "wall_s": 0.038
         }
       },
       "reconstruction": {
         "apply_cell_target_swap": false,
+        "decode_error": null,
         "decode_ok": true,
+        "decode_rejected": false,
         "decode_trit_mismatch_16384": 0,
         "fasm2bels_probe": {
           "available": false,
@@ -311,6 +436,12 @@
       },
       "seed": 7,
       "stall_calibration": {
+        "all_calibration_pass": true,
+        "calibration_arm_pass": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        },
         "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
         "patched_decode_b2q_golden": {
           "burst_mismatch_count": 0,
@@ -321,7 +452,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "patched post-route decode",
           "violations": [],
-          "wall_s": 0.047
+          "wall_s": 0.059
         },
         "rtl_emit_b2q_no_patch": {
           "burst_mismatch_count": 0,
@@ -332,7 +463,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "emit_cell B2Q weight_words.hex",
           "violations": [],
-          "wall_s": 0.041
+          "wall_s": 0.059
         },
         "unpatched_parent_t16": {
           "burst_mismatch_count": 0,
@@ -343,12 +474,20 @@
           "scoreboard_mismatches": 0,
           "storage_source": "parent route decode T16 template",
           "violations": [],
-          "wall_s": 0.046
+          "wall_s": 0.06
         }
       },
       "target_image": "B2Q"
     },
     {
+      "cosim_binary_sha256": {
+        "dut_neg_flip_coeff_bit": "30f5ff25003e322eb8f58f068b8358e6898a1082e08a5dc58d72bcdd0e13a098",
+        "dut_neg_swapped_patch_sites": "0bd743b99d8fc0ea15c08c4d7df95e3e8c3d9fc6307aada70d5063fbd0a0347b",
+        "dut_neg_unpatched_template": "610849a6645861b100d9c7fc6f3d95d008b1d3768f00b20bb8382629d31ec3c8",
+        "patched_positive": "65e115cafc4ab2c29769af83911acadfcff23a7076de49017e7c31ab316dca60",
+        "rtl_emit_b2q": "65e115cafc4ab2c29769af83911acadfcff23a7076de49017e7c31ab316dca60",
+        "unpatched_parent_t16": "610849a6645861b100d9c7fc6f3d95d008b1d3768f00b20bb8382629d31ec3c8"
+      },
       "coverage": {
         "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
         "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
@@ -360,19 +499,21 @@
       "dut_mode": "decoded_content_rtl_cosimulation",
       "family": "init_p",
       "fasm2bels_attempt": {
-        "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+        "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
         "exhaustive_mac_gate_level": {
           "label": "simulated",
           "reason": "no gate-level netlist",
           "status": "skipped"
         },
+        "exit_code": 2,
         "install_probe": {
-          "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+          "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
           "label": "derived",
-          "status": "install_failed",
-          "step": "make env"
+          "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+          "status": "installed"
         },
         "label": "derived",
+        "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/fasm2bels/fasm2bels.log",
         "part": "xc7a200tsbg484-1",
         "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/patched_init_p_P64_s7.fasm",
         "probe": {
@@ -380,76 +521,125 @@
           "label": "derived",
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
-        "status": "unavailable"
+        "status": "failed"
       },
+      "label": "simulated",
       "labels_summary": {
         "negative_controls_decode": "measured_eda",
         "negative_controls_scoreboard": "simulated",
         "positive_simulation": "simulated",
         "reconstruction": "measured_eda"
       },
+      "mode": "patched_decode_fasm_rtl_cosim",
       "negative_controls": {
         "neg_flip_coeff_bit": {
+          "detected": true,
           "label": "simulated",
-          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mac_lanes_checked": 64,
+          "mac_mismatches": 1,
+          "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
           "mismatch_count": 1,
           "n_transactions": 256,
           "negative_control_pass": true,
-          "ok": false
+          "ok": false,
+          "storage_source": "neg_flip_coeff_bit",
+          "wall_s": 0.061
         },
         "neg_swapped_patch_sites": {
+          "decode_error": null,
           "decode_ok": false,
-          "decode_trit_mismatch_16384": 44,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 40,
+          "dut_cosim": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 68,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 2,
+            "n_transactions": 256,
+            "ok": false,
+            "storage_source": "neg_swapped_patch_sites",
+            "wall_s": 0.052
+          },
+          "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)",
+          "dut_word_swap_indices": [
+            0,
+            1
+          ],
           "encoded_literals": {
-            "a": 306739855676538880,
-            "b": 4910627673821786661
+            "a": 228352110005365313,
+            "b": 5524083582615028228
           },
           "label": "measured_eda",
           "lhs_pair": [
-            "CLBLL_L_X52Y138.SLICEL_X0.BLUT.INIT[63:0]",
-            "CLBLL_L_X52Y139.SLICEL_X0.BLUT.INIT[63:0]"
+            "CLBLL_R_X57Y141.SLICEL_X0.CLUT.INIT[63:0]",
+            "CLBLL_R_X57Y145.SLICEL_X0.BLUT.INIT[63:0]"
           ],
           "method": "swap two distinct prjxray FASM literal values before calibrated merge",
           "negative_control_pass": true,
           "nonzero_fasm_writes": 512,
           "note": "INIT-P: swap distinct encoded FASM literals (pin_perm calibrated merge)",
           "pair_init_distinct": true,
-          "pass": true
+          "pass": true,
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/swap_lhs_map/patched_routed_swap_literals_64.json"
         },
         "neg_unpatched_template": {
+          "detected": true,
           "label": "simulated",
-          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mac_lanes_checked": 64,
+          "mac_mismatches": 8890,
+          "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
           "mismatch_count": 256,
           "n_transactions": 256,
           "negative_control_pass": true,
-          "ok": false
+          "ok": false,
+          "storage_source": "neg_unpatched_template",
+          "wall_s": 0.047
         }
       },
       "overall_pass": true,
+      "overall_pass_audit": {
+        "decode_ok": true,
+        "negative_controls": true,
+        "positive_simulation": true,
+        "stall_backpressure_reset": true,
+        "stall_calibration_all": true,
+        "stall_calibration_arms": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        }
+      },
       "p": 64,
       "positive_simulation": {
         "exhaustive_mac_scoreboard": {
           "label": "simulated",
+          "mac_lanes_checked": 64,
           "mac_mismatches": 0,
+          "mid_stream_reset_events": 5,
           "mismatch_count": 0,
           "n_vectors": "all legal op transactions",
           "pass": true,
           "pending": 0,
-          "wall_s": 0.046
+          "wall_s": 0.044
         },
         "stall_backpressure_reset": {
           "burst_mismatch_count": 0,
           "label": "simulated",
+          "mid_stream_reset_events": 0,
           "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
           "pass": true,
           "sample_txns": 256,
           "violations": [],
-          "wall_s": 0.041
+          "wall_s": 0.059
         }
       },
       "reconstruction": {
         "apply_cell_target_swap": false,
+        "decode_error": null,
         "decode_ok": true,
+        "decode_rejected": false,
         "decode_trit_mismatch_16384": 0,
         "fasm2bels_probe": {
           "available": false,
@@ -459,9 +649,9 @@
         "init_fields_applied": 1024,
         "init_p_pin_perm_calibration": {
           "label": "measured_eda",
-          "lut6_2_equal_count_naive_merge": 3,
+          "lut6_2_equal_count_naive_merge": 5,
           "lut6_2_global_bit_perm": null,
-          "lut6_2_mismatch_count_naive_merge": 509,
+          "lut6_2_mismatch_count_naive_merge": 507,
           "missing_lhs": 0,
           "n_pairs": 512,
           "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P64__seed7/bound_wp02_t16_init_p_s7",
@@ -490,28 +680,34 @@
       },
       "seed": 7,
       "stall_calibration": {
-        "diagnosis": "stall outcomes differ across calibration configs; see per-row pass/burst",
+        "all_calibration_pass": true,
+        "calibration_arm_pass": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        },
+        "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
         "patched_decode_b2q_golden": {
-          "burst_mismatch_count": 10,
+          "burst_mismatch_count": 0,
           "golden_image": "b2q",
           "label": "simulated",
-          "pass": false,
+          "pass": true,
           "pending": 0,
-          "scoreboard_mismatches": 256,
+          "scoreboard_mismatches": 0,
           "storage_source": "patched post-route decode",
           "violations": [],
-          "wall_s": 0.036
+          "wall_s": 0.044
         },
         "rtl_emit_b2q_no_patch": {
-          "burst_mismatch_count": 10,
+          "burst_mismatch_count": 0,
           "golden_image": "b2q",
           "label": "simulated",
-          "pass": false,
+          "pass": true,
           "pending": 0,
-          "scoreboard_mismatches": 256,
+          "scoreboard_mismatches": 0,
           "storage_source": "emit_cell B2Q weight_words.hex",
           "violations": [],
-          "wall_s": 0.035
+          "wall_s": 0.051
         },
         "unpatched_parent_t16": {
           "burst_mismatch_count": 0,
@@ -522,12 +718,20 @@
           "scoreboard_mismatches": 0,
           "storage_source": "parent route decode T16 template",
           "violations": [],
-          "wall_s": 0.031
+          "wall_s": 0.048
         }
       },
       "target_image": "B2Q"
     },
     {
+      "cosim_binary_sha256": {
+        "dut_neg_flip_coeff_bit": "5df70c4805e416d2210b8254c6a8eb30eabc7a1c3d0e6214882d40acadf96d11",
+        "dut_neg_swapped_patch_sites": "d966ee4f154678d0e4aaa607b184b95535dc871000363eeb604c90e48c3a5bc7",
+        "dut_neg_unpatched_template": "0e13fb09112ee8dbed1ec403d4bcbcfdce9e422ca1c64d9a17497b9e889d86e0",
+        "patched_positive": "3cc8657b39f8b35dfcba042ea7e2a2f3ccab789cc149846b2dd761c8e2b11155",
+        "rtl_emit_b2q": "7311a9e50bdff79d99abc5d3f3e0a500d7f21e7b8cefb0a86b988a409ccc3a8a",
+        "unpatched_parent_t16": "720df1190f2731fdd902177d837c00a169970a19d3b4b0433d2fe6b4110698e3"
+      },
       "coverage": {
         "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
         "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
@@ -539,19 +743,21 @@
       "dut_mode": "decoded_content_rtl_cosimulation",
       "family": "lutram",
       "fasm2bels_attempt": {
-        "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+        "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
         "exhaustive_mac_gate_level": {
           "label": "simulated",
           "reason": "no gate-level netlist",
           "status": "skipped"
         },
+        "exit_code": 2,
         "install_probe": {
-          "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+          "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
           "label": "derived",
-          "status": "install_failed",
-          "step": "make env"
+          "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+          "status": "installed"
         },
         "label": "derived",
+        "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/fasm2bels/fasm2bels.log",
         "part": "xc7a200tsbg484-1",
         "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/patched_lutram_P64_s7.fasm",
         "probe": {
@@ -559,83 +765,126 @@
           "label": "derived",
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
-        "status": "unavailable"
+        "status": "failed"
       },
+      "label": "simulated",
       "labels_summary": {
         "negative_controls_decode": "measured_eda",
         "negative_controls_scoreboard": "simulated",
         "positive_simulation": "simulated",
         "reconstruction": "measured_eda"
       },
+      "mode": "patched_decode_fasm_rtl_cosim",
       "negative_controls": {
         "neg_flip_coeff_bit": {
+          "detected": true,
           "label": "simulated",
-          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mac_lanes_checked": 64,
+          "mac_mismatches": 1,
+          "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
           "mismatch_count": 1,
           "n_transactions": 256,
           "negative_control_pass": true,
-          "ok": false
+          "ok": false,
+          "storage_source": "neg_flip_coeff_bit",
+          "wall_s": 0.047
         },
         "neg_swapped_patch_sites": {
           "cells": [
             [
               "top",
-              "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.115.genblk1.genblk1[0].genblk1.slice/ADDR3"
+              "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.95.genblk1.genblk1[0].genblk1.slice/ADDR3"
             ],
             [
               "top",
-              "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.125.genblk1.genblk1[0].genblk1.slice/ADDR3"
+              "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.14.genblk1.genblk1[0].genblk1.slice/ADDR3"
             ]
           ],
+          "decode_error": null,
           "decode_ok": false,
-          "decode_trit_mismatch_16384": 16384,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 46,
+          "dut_cosim": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 3206,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 104,
+            "n_transactions": 256,
+            "ok": false,
+            "storage_source": "neg_swapped_patch_sites",
+            "wall_s": 3.862
+          },
+          "eda_negative_detected": true,
           "encoded_literals": {
-            "a": 511304365174031521,
-            "b": 4827893985268025353
+            "a": 894263869198181504,
+            "b": 15578068021158102080
           },
           "label": "measured_eda",
           "lhs_pair": [
-            "CLBLM_L_X56Y149.SLICEM_X0.ALUT.INIT[63:0]",
-            "CLBLM_L_X56Y150.SLICEM_X0.ALUT.INIT[63:0]"
+            "CLBLM_L_X56Y150.SLICEM_X0.ALUT.INIT[63:0]",
+            "CLBLM_L_X60Y147.SLICEM_X0.ALUT.INIT[63:0]"
           ],
           "negative_control_pass": true,
-          "note": "distinct INIT literals swapped between apply-cell targets; decode must diverge",
-          "pass": true
+          "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
         },
         "neg_unpatched_template": {
+          "detected": true,
           "label": "simulated",
-          "method": "WP01 oracle scoreboard on supplied coefficient words (no DUT)",
+          "mac_lanes_checked": 64,
+          "mac_mismatches": 8890,
+          "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
           "mismatch_count": 256,
           "n_transactions": 256,
           "negative_control_pass": true,
-          "ok": false
+          "ok": false,
+          "storage_source": "neg_unpatched_template",
+          "wall_s": 0.059
         }
       },
       "overall_pass": true,
+      "overall_pass_audit": {
+        "decode_ok": true,
+        "negative_controls": true,
+        "positive_simulation": true,
+        "stall_backpressure_reset": true,
+        "stall_calibration_all": true,
+        "stall_calibration_arms": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        }
+      },
       "p": 64,
       "positive_simulation": {
         "exhaustive_mac_scoreboard": {
           "label": "simulated",
+          "mac_lanes_checked": 64,
           "mac_mismatches": 0,
+          "mid_stream_reset_events": 5,
           "mismatch_count": 0,
           "n_vectors": "all legal op transactions",
           "pass": true,
           "pending": 0,
-          "wall_s": 0.04
+          "wall_s": 0.059
         },
         "stall_backpressure_reset": {
           "burst_mismatch_count": 0,
           "label": "simulated",
+          "mid_stream_reset_events": 0,
           "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
           "pass": true,
           "sample_txns": 256,
           "violations": [],
-          "wall_s": 0.034
+          "wall_s": 0.065
         }
       },
       "reconstruction": {
         "apply_cell_target_swap": false,
+        "decode_error": null,
         "decode_ok": true,
+        "decode_rejected": false,
         "decode_trit_mismatch_16384": 0,
         "fasm2bels_probe": {
           "available": false,
@@ -658,6 +907,12 @@
       },
       "seed": 7,
       "stall_calibration": {
+        "all_calibration_pass": true,
+        "calibration_arm_pass": {
+          "patched_decode_b2q_golden": true,
+          "rtl_emit_b2q_no_patch": true,
+          "unpatched_parent_t16": true
+        },
         "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
         "patched_decode_b2q_golden": {
           "burst_mismatch_count": 0,
@@ -668,7 +923,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "patched post-route decode",
           "violations": [],
-          "wall_s": 0.025
+          "wall_s": 0.05
         },
         "rtl_emit_b2q_no_patch": {
           "burst_mismatch_count": 0,
@@ -679,7 +934,7 @@
           "scoreboard_mismatches": 0,
           "storage_source": "emit_cell B2Q weight_words.hex",
           "violations": [],
-          "wall_s": 0.039
+          "wall_s": 0.059
         },
         "unpatched_parent_t16": {
           "burst_mismatch_count": 0,
@@ -690,12 +945,12 @@
           "scoreboard_mismatches": 0,
           "storage_source": "parent route decode T16 template",
           "violations": [],
-          "wall_s": 0.035
+          "wall_s": 0.058
         }
       },
       "target_image": "B2Q"
     }
   ],
-  "schema": "matched_v2_patched_implementation_sim_v1",
+  "schema": "matched_v2_patched_implementation_sim_v2_harness_fix",
   "task": "A_patched_implementation_simulation"
 }

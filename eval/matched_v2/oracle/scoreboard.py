@@ -55,8 +55,16 @@ class Scoreboard:
             self.mismatches.append(Mismatch("fatal", "response after fatal latch", resp.tag))
         if resp.fatal:
             self.fatal_latched = True
+            self.mismatches.append(Mismatch("fatal", "DUT fatal response", resp.tag))
+            if advance and self.pending and self.pending[0].tag == resp.tag:
+                self.pending.pop(0)
+                self.expected_activation = None
             return
         if resp.error:
+            self.mismatches.append(Mismatch("error", "DUT error response", resp.tag))
+            if advance and self.pending and self.pending[0].tag == resp.tag:
+                self.pending.pop(0)
+                self.expected_activation = None
             return
         if not self.pending:
             self.mismatches.append(Mismatch("unexpected_rsp", "no pending transaction", resp.tag))
@@ -88,9 +96,19 @@ class Scoreboard:
         """No request accepted; pipeline may still advance empty stage."""
         pass
 
-    def after_reset(self, *, response_seen: bool) -> None:
+    def after_reset(self, *, response_seen: bool, record_pending: bool = True) -> None:
+        """Clear in-flight state after DUT reset. Never clears ``mismatches``."""
+        del record_pending  # pending-at-reset is always recorded (L-204 / re-score 4)
         if response_seen:
             self.mismatches.append(Mismatch("reset", "stale response after reset", None))
+        if self.pending:
+            self.mismatches.append(
+                Mismatch(
+                    "reset",
+                    f"{len(self.pending)} transactions pending at reset",
+                    self.pending[0].tag,
+                )
+            )
         self.pending.clear()
         self.expected_activation = None
         self.group_acc.clear()

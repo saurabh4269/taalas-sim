@@ -1,0 +1,61 @@
+{
+  "schema": "ext2_prior_art_v1",
+  "verified_at_utc": "2026-12-31",
+  "note": "Bibliography entries verified via publisher pages or project documentation in this planning pass. Not a literature survey commit.",
+  "entries": [
+    {
+      "key": "smatch_dac19",
+      "title": "SMatch: Structural Matching for Fast Resynthesis in FPGAs",
+      "venue": "DAC 2019",
+      "doi": "10.1145/3316781.3317912",
+      "url": "https://dl.acm.org/doi/10.1145/3316781.3317912",
+      "relevance": "Structural matching to reuse placement/routing while updating LUT function; closest academic analogue to EXT2.",
+      "ext2_relation": "General netlist diff; we target coefficient-only INIT fields on matched storage macros."
+    },
+    {
+      "key": "rapidwright_fccm18",
+      "title": "RapidWright: Enabling Custom Crafted Implementations for FPGAs",
+      "venue": "FCCM 2018",
+      "doi": "10.1109/FCCM.2018.00030",
+      "url": "https://doi.org/10.1109/fccm.2018.00030",
+      "relevance": "Pre-implemented tiles, relocation, and reuse of placed/routed modules in Vivado flows."
+    },
+    {
+      "key": "heart21_rapidwright_shell",
+      "title": "Software-like Compilation for Data Center FPGA Accelerators",
+      "venue": "HEART 2021",
+      "doi": "10.1145/3468044.3468047",
+      "url": "https://doi.org/10.1145/3468044.3468047",
+      "relevance": "RapidWright-based shell stitching; reports order-of-magnitude compile reduction vs monolithic place-and-route."
+    },
+    {
+      "key": "amd_updatemem_ug1580",
+      "title": "UltraFast Design Methodology Guide for the Vivado Design Suite (UpdateMEM / Data2MEM)",
+      "venue": "AMD documentation UG1580 (2022.2 cited in orchestration plan)",
+      "url": "https://docs.amd.com/r/en-US/ug1580-updatemem/Introduction",
+      "relevance": "Vendor-supported update of block-memory initialization in implemented designs; commercial baseline for BRAM content swap."
+    },
+    {
+      "key": "prjxray_fasm",
+      "title": "Project X-Ray (prjxray) and FASM",
+      "venue": "Open-source 7-series bitstream documentation",
+      "url": "https://github.com/f4pga/prjxray",
+      "relevance": "Canonical INIT feature naming for 7-series; underpins openXC7 FASM read/write."
+    },
+    {
+      "key": "symbiflow_nextpnr",
+      "title": "nextpnr-xilinx / openXC7 place-and-route",
+      "venue": "openXC7 toolchain (rev 68a64b2 pinned in this study)",
+      "url": "https://github.com/openXC7/openXC7",
+      "relevance": "Produces routed JSON and FASM used in our patch-without-reroute experiment."
+    },
+    {
+      "key": "exhipr_trets23",
+      "title": "ExHiPR: Extended High-Level Partial Reconfiguration for Fast Incremental FPGA Compilation",
+      "venue": "ACM TRETS 2023",
+      "doi": "10.1145/3617837",
+      "url": "https://doi.org/10.1145/3617837",
+      "relevance": "Partial reconfiguration and incremental compile; boundary for when full reroute is unavoidable."
+    }
+  ]
+}

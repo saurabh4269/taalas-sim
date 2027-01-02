@@ -19,13 +19,31 @@ from fpga.p_storage.explicit_init import (  # noqa: E402
     init_s_plane_init,
     word_depth,
 )
-from fpga.p_storage.layout import PRIMARY_P_VALUES, build_bank_layout, trit_at_word  # noqa: E402
+from fpga.p_storage.layout import (  # noqa: E402
+    PRIMARY_P_VALUES,
+    build_bank_layout,
+    coeffs_from_packed_words,
+    pack_words,
+    trit_at_word,
+)
 from fpga.p_storage import emit  # noqa: E402
 
 
 def _random_trits(n: int, seed: int) -> list[int]:
     rng = random.Random(seed)
     return [rng.randint(0, 2) for _ in range(n)]
+
+
+def test_init_p_leaf_from_packed_words_roundtrip():
+    """Encoder must expand OP packed words before init_p_leaf_init (L-184)."""
+    p = 8
+    n = 2048
+    flat = _random_trits(n, 0x1A2)
+    words = pack_words(flat, p)
+    coeffs = coeffs_from_packed_words(words, p, n)
+    assert coeffs[:n] == flat[:n]
+    lane, group = 3, 5
+    assert init_p_leaf_init(coeffs, p, n, lane, group) == init_p_leaf_init(flat, p, n, lane, group)
 
 
 def test_leaf_counts_n2048_table():

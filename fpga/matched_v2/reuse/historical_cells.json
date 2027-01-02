@@ -1,0 +1,165 @@
+{
+  "cells": [
+    {
+      "cell_id": "T16_linear_bram_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "T16",
+      "implementation_attempt": "t16_clean_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "bram",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "bram"
+    },
+    {
+      "cell_id": "T16_linear_lutram_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "T16",
+      "implementation_attempt": "t16_clean_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "dist",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "lutram"
+    },
+    {
+      "cell_id": "T16_linear_init_p_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "T16",
+      "implementation_attempt": "t16_clean_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "init_p",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "init_p"
+    },
+    {
+      "cell_id": "T16_linear_init_s_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "T16",
+      "implementation_attempt": "t16_clean_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "init_s",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "init_s"
+    },
+    {
+      "cell_id": "T16_linear_logic_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "T16",
+      "implementation_attempt": "t16_clean_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "logic_inferred",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "logic"
+    },
+    {
+      "cell_id": "PR16_linear_bram_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "PR16",
+      "implementation_attempt": "pr16_prospective_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "bram",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "bram"
+    },
+    {
+      "cell_id": "PR16_linear_lutram_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "PR16",
+      "implementation_attempt": "pr16_prospective_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "dist",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "lutram"
+    },
+    {
+      "cell_id": "PR16_linear_init_p_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "PR16",
+      "implementation_attempt": "pr16_prospective_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "init_p",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "init_p"
+    },
+    {
+      "cell_id": "PR16_linear_init_s_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "PR16",
+      "implementation_attempt": "pr16_prospective_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "init_s",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "init_s"
+    },
+    {
+      "cell_id": "PR16_linear_logic_P8::seed7",
+      "coefficient_layout": "historical_linear",
+      "image_id": "PR16",
+      "implementation_attempt": "pr16_prospective_v1",
+      "implementation_seed": 7,
+      "label_note": "historical linear layout (row-major stream); not corrected OP WP02",
+      "legacy_style": "logic_inferred",
+      "read_parallelism_p": 8,
+      "series": "ext2_historical_linear",
+      "storage_family": "logic"
+    }
+  ],
+  "clock_ns": 10.0,
+  "coefficient_change_pairs": {
+    "bram": {
+      "donor_image": "PR16",
+      "family": "bram",
+      "p": 8,
+      "seed": 7,
+      "source_image": "T16"
+    },
+    "init_p": {
+      "donor_image": "PR16",
+      "family": "init_p",
+      "p": 8,
+      "seed": 7,
+      "source_image": "T16"
+    },
+    "init_s": {
+      "donor_image": "PR16",
+      "family": "init_s",
+      "p": 8,
+      "seed": 7,
+      "source_image": "T16"
+    },
+    "logic": {
+      "donor_image": "PR16",
+      "family": "logic",
+      "p": 8,
+      "seed": 7,
+      "source_image": "T16"
+    },
+    "lutram": {
+      "donor_image": "PR16",
+      "family": "lutram",
+      "p": 8,
+      "seed": 7,
+      "source_image": "T16"
+    }
+  },
+  "device": "xc7a200t-sbg484-1",
+  "openxc7_rev": "68a64b2137d6229599ae149f43c8dfa43235cd26",
+  "schema": "matched_v2_ext2_historical_cells_v1"
+}
