@@ -1248,6 +1248,10 @@ Merged post-**#173** `main` into WP05 branch; kept **`main`** **ADR-170** and fr
 
 Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained.
 
+## 2027-01-02 — Track C paper restructure (Codex re-score **5**, fix **#3**)
+
+Anonymous `paper/track_c/main.tex`: physical-update **§** moved before prospective inventory; SPQ P64 BRAM repack vs two-RAMB36 template patch as headline argument; INIT-P **grp/col** pin recovery; **8/8** `functional_evidence_receipt.json` cosim through abstract/conclusion; failed v2 primary H1 kept separate; cut ridge/prototype/audit inventory tables; timing and UpdateMEM endpoint scope narrowed (**ADR-170**, **L-265**). Recompile oracle decode still **null** in committed `spq_p64_bram_fixed_template_vs_recompile.json`.
+
 ## 2027-01-02 — BRAM FASM fixed-template **30/30** + dist rows (integration **#205** → **`8d1b8270`**)
 
 **Measured_eda** (cloud VM): reran **`run_verified_multi_image_update`** with **#196** BRAM FASM path (**ADR-151**, **L-217** dual-RAMB36 tile order); added **dist** (**6** cells, `storage_impl_family: lutram`). **30/30** `overall_pass` (0/16384 + negatives + BRAM swapped-site). **`spq_p64_bram_fixed_template_vs_recompile.json`:** fixed-template **2× RAMB36E1** / **0× RAMB18E1** (nextpnr); recompile **0× RAMB36E1** / **3× RAMB18E1**; `noninit_placement_unchanged: true` (prior `false` was missing `noninit_symdiff` on routed-json stub path).

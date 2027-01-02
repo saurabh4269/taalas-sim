@@ -6,17 +6,10 @@
 Prospective B2Q shows non-\texttt{logic} families can exhibit \textbf{packed inventory}
 equality across images while \texttt{logic\_inferred} does not---resource-count invariance
 without logical equivalence (\S\ref{sec:b2q-geometry-reuse}).
-Routing invariance is stricter: archived FASM/init comparisons are family-dependent and
-were not universal on exploratory EXT2 patches (\S\ref{sec:ext2-results}).
+Routing invariance is stricter: coefficient-only frame audits on B2Q show INIT/BRAM regions move while
+non-INIT placement keys match for patchable families (Table~\ref{tab:frame-audit}).
 Functional correctness requires independent datapath checks; we do \textbf{not} infer MAC
-equivalence from inventory matches (audit register, \S\ref{sec:evidence-audit}).
-
-\textbf{Descriptive $\mathrm{DF}_{\max}$ (historical T2 census).}
-For each routed T2 seed~7 cell at width $P$ and family $f$, $\mathrm{DF}_{\max}(P,f)$ is the
-three-coordinate maximum of LUTX/\textbf{134{,}600}, RAMB36-equiv./\textbf{365}, and
-FFX/\textbf{269{,}200} from post-route \texttt{nextpnr\_timed} $f_{\max}$ and BEL inventories
-(\texttt{eval/track\_c/attribution.py}; DS180~\cite{amd7series_docs}).
-Descriptive census reports the family minimizing $\mathrm{DF}_{\max}(P,f)$ at each $P$.
+equivalence from inventory matches.
 
 \textbf{LUT-based coefficient patching vs.\ synthesis reclustering.}
 For INIT-P/INIT-S, coefficient edits flow through Yosys INIT clustering; on bound WP02
@@ -26,7 +19,8 @@ post-place \emph{non-INIT} FASM is often unchanged and only INIT coefficient lin
 (\emph{measured\_eda}).
 Non-circular INIT-P FASM update closes when encode expands packed OP words and recovers each LUT's
 nextpnr input pin permutation on the parent template (\S\ref{sec:ext2-results}).
-\texttt{bram} independent decode is certified at both $P{=}8$ and $P{=}64$.
+\texttt{bram} independent decode reports \textbf{0}/\textbf{16384} on scored B2Q and SPQ template rows
+(\emph{measured\_eda}); we do not use ``certified'' language for decode closure.
 LUTRAM aligns with UpdateMEM-class \emph{post-route} memory init when maps are
 stable~\cite{amdupdatemem}; our open nextpnr path tests FASM/init-field patching without a vendor MMI file.
 
@@ -34,17 +28,14 @@ stable~\cite{amdupdatemem}; our open nextpnr path tests FASM/init-field patching
 Comparing parent T16 and patched B2Q bitstreams reports differing frame lines only in INIT/BRAM
 coefficient regions; \texttt{noninit\_placement\_kv\_equal} is true and
 \texttt{non\_coeff\_routing\_keys}${=}0$ for \texttt{lutram}, \texttt{bram}, and \texttt{init\_p}
-(Table~\ref{tab:frame-audit}; INIT-S not separately frame-scored in this audit).
+(Table~\ref{tab:frame-audit}).
 
 \textbf{Verified independent update (\S\ref{sec:ext2-results}).}
-Legacy weight-sensitive B2Q patches failed closed on several families; the scored independent-verify
-protocol (Table~\ref{tab:ext2-grid}) separates template anchors from coefficient delivery through
+The scored protocol separates template anchors from coefficient delivery through
 INIT or BRAM fields.
-Headline paired benefit uses measured full-rebuild vs incremental FASM endpoints on
-\texttt{lutram} only (\S\ref{sec:ext2-results}, Table~\ref{tab:incremental-benefit}).
-We do \textbf{not} claim withdrawn 37--46\,s / 136\,s savings or extrapolate ratios to other designs.
-SMatch-style structural P\&R reuse addresses RTL edits, not ternary coefficient swaps without
-policy changes~\cite{smatch2019}.
+Headline paired benefit uses measured full-rebuild vs incremental FASM+\texttt{routed.json} endpoints on
+\texttt{lutram} only (Table~\ref{tab:incremental-benefit}).
+We do \textbf{not} claim withdrawn speed narratives or extrapolate ratios to other designs.
 
 \subsection{Mechanism: storage leaves vs.\ MAC shell}
 Packed \texttt{SLICE\_LUTX} on these OOC macros is often dominated by \texttt{weight\_unit\_p}

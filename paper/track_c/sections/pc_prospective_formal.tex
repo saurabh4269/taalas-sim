@@ -1,24 +1,21 @@
-\subsection{Formal H1/H2 criteria and effective comparisons}
+\subsection{Formal H1/H2 criteria (B2Q and v2)}
 \label{sec:formal-criteria}
 % evidence-label: measured_eda
 Let $r$ be a routed receipt cell for (image, $P$, family, seed) and $\pi_{T16}(r)$ the
 frozen packed triplet prediction copied from the T16 reference run.
 \textbf{H1} (non-\texttt{logic\_inferred}): observed packed
-$(\mathrm{SLICE\_LUTX},\mathrm{SLICE\_FFX},\mathrm{RAMB36\_eq})$ on B2Q equals $\pi_{T16}(r)$.
+$(\mathrm{SLICE\_LUTX},\mathrm{SLICE\_FFX},\mathrm{RAMB36\_eq})$ on holdout equals $\pi_{T16}(r)$.
 \textbf{H2} (\texttt{logic\_inferred}): observed triplets must differ from $\pi_{T16}(r)$ on every scored cell.
 Seeds $\{7,13,29\}$ repeat placement draws; when routing geometry is unchanged they reproduce
-the same triplet, so we report \textbf{eight} effective family$\times$width comparisons (four
+the same triplet, so B2Q reports \textbf{eight} effective family$\times$width comparisons (four
 non-\texttt{logic} families at $P\in\{8,64\}$) rather than treating seeds as independent Bernoulli trials.
 We explicitly disallow binomial confidence intervals over receipt rows.
-Table~\ref{tab:prospective-inventory} rolls up amended-primary (\textbf{23/23} H1, \textbf{6/6} H2),
-all valid canonical keys (\textbf{24/24}, \textbf{6/6}), and effective comparison counts (\textbf{8/8}, \textbf{2/2} logic widths).
-Amendment chronology (five sealed edits, one in-place protocol change) remains in artifact JSON only.
+Five-image v2 primary scores H1/H2 against frozen predictions at git \texttt{6f9d3650}
+(\S\ref{sec:prospective-v2}); amendment chronology remains in artifact JSON.
 
 \subsection{EXT2 protocol sketch}
 Donor receipts route the T16 (or matched-v2) reference image; holdout receipts swap coefficient
 bytes while preserving macro $(P,N)$ and storage family.
-The legacy path attempts in-place FASM/INIT patching before reopening synthesis; the weight-opaque
-target keeps placement anchors fixed and restricts coefficient delivery to init fields with verified closure.
-Functional verification reruns spot datapath checks where archived; physical verification compares packed
-triplets and optional FASM diffs.
-Scored independent-verify rows are in Table~\ref{tab:ext2-grid} (\S\ref{sec:ext2-results}).
+The template path keeps placement anchors fixed and restricts coefficient delivery to init fields with
+verified closure (\S\ref{sec:ext2-results}).
+Scored rows appear in Tables~\ref{tab:ext2-grid}--\ref{tab:patched-impl-sim}.

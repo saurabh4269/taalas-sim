@@ -6,12 +6,12 @@ documentation does not cover LUT, LUTRAM, or distributed-ROM INIT
 updates~\cite{amdupdatemem,amdug898updatemem,xilinxdata2mem}.
 Vivado incremental synthesis can re-touch LUT INIT via RTL edits but is not an UpdateMEM-class
 bit merge and is unsupported for our out-of-context macros~\cite{vivadoincremental}.
-On B2Q seed~7, fair Task~C openXC7 FASM patching at fixed template sites (no vendor MMI) reports
-median outer wall-clock \textbf{0.655}\,s / \textbf{3.089}\,s (\texttt{lutram}),
-\textbf{5.782}\,s / \textbf{4.238}\,s (\texttt{bram}),
-\textbf{0.359}\,s / \textbf{1.537}\,s (\texttt{init\_s}),
-\textbf{0.684}\,s / \textbf{2.529}\,s (\texttt{init\_p}) at $P{=}8$/64 ($n{=}5$, schema
-\texttt{matched\_v2\_incremental\_benefit\_v3}, \emph{measured\_wall-clock}; ADR-155).
+On B2Q seed~7, Task~C openXC7 medians ($n{=}5$, schema \texttt{matched\_v2\_incremental\_benefit\_v3},
+\emph{measured\_wall-clock}; ADR-155) report LUTRAM FASM-patch outer walls
+\textbf{0.655}\,s / \textbf{3.089}\,s at $P{=}8$/64 (Table~\ref{tab:incremental-benefit}; bitstream excluded).
+Other families in \texttt{vendor\_updatemem\_baseline.json} include rows where the harness sets
+\texttt{use\_routed\_json\_decode=true} (JSON INIT merge, parent FASM unchanged)---those are
+\textbf{not} comparable to pure FASM-patch LUTRAM medians without endpoint relabeling.
 \textbf{UpdateMEM} and \textbf{Vivado incremental LUTRAM} wall clocks are \textbf{not measured} here
 (no Vivado on the cloud VM); the committed comparison table is
 \texttt{paper/track\_c/generated/table\_vendor\_updatemem\_baseline.tex} (receipt
