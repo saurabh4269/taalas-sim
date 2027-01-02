@@ -940,6 +940,86 @@ WP05 confirmed `ef77d4d` fails `python3 -m eval.matched_v2.qualification.continu
 
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
+## 2027-01-01 — Merge `main` + INIT-P receipt honesty (PR **#178**)
+
+Merged **`origin/main`** (**`1ea08a6d`**, **#171**/**#188**); **ADR-140**: \texttt{init\_p} \texttt{overall\_pass=false} (pipeline smoke exit **77**); paper splits decode/negatives (\emph{measured\_eda}) from **#198** cosim. **No merge**.
+
+## 2027-01-01 — Codex evidence audit applied to Track C draft (PR #177, ADR-124)
+
+Branch **`cursor/codex-evidence-audit-track-c-7dba`** from `main` **e0d3450**: vendored `docs/matched_v2/audits/codex_audit_receipts_20270101.md` (+ receipt pins from **PR #177** tip); retracted matched functional ranking, LOGIC intervention effect, Vivado **6**/**10** claims, EXT2 reuse savings; corrected T32 stage accounting (**90** attempts / **75** routed / **74** met / **59** scored); labeled historical `*_clean_v1` cohorts **historical linear-layout microbenchmarks**; `eval/track_c/claim_register_audit_20270101.py` → `paper/track_c/generated/track_c_claim_register_20270101.{md,json}` and docs copy. **No merge** (user instruction).
+
+## 2027-01-01 — PR **#178** anon-export CI (LaTeX `DF_max`)
+
+`table_tournament_populations.tex` reserve note used raw `DF_max` underscores; `eval/track_c/tournament.py` `_tex_plain()` escapes reservation narrative for text mode (fixes `anon-export` PDF rebuild).
+
+## 2027-01-01 — PR **#178** track-c-anon lint
+
+Func-equiv table caption gains \textbf{Descriptive} evidence keyword; tournament populations summary dropped from PDF body (prose + generated TeX still in claim register).
+
+## 2027-01-01 — FCCM page gate (ADR-125, PR **#178**)
+
+Verified CFP: long **≤8 pages excluding references** (fccm.org/call-for-papers-2027); no appendix category. `lint_track_c_anon_pages.py` + enforced body cap in `lint-paper`; restored populations table in body for honest overflow measurement.
+
+## 2027-01-01 — FCCM trim plan (PR **#178**, no trim yet)
+
+`paper/track_c/generated/fccm_trim_plan.md`: 8-page body section budget, anonymised artifact appendix map, compression tactics, claim-supported vs retracted tables, placeholder for weight-dependent synthesis blocking B2Q in-place EXT2 patch (T16→PR16 reuse contrast).
+
+## 2027-01-01 — anon-export page gate report-only (PR **#178**)
+
+`verify_anon_paper_rebuild.sh` measures body overflow via `lint_track_c_anon_pages.py` with `TRACK_C_ENFORCE_BODY_PAGES=0`; `make lint-paper` / `paper.yml` track-c-anon stay fatal until trim.
+
+## 2027-01-01 — B2Q prospective results in Track C draft (PR **#178**, score #144)
+
+`\S\ref{sec:b2q-geometry-reuse}` + `table_b2q_geometry_reuse.tex`: H1 **23/23**, H2 **6/6**, eight effective family×width comparisons, post-observation analysis disclosure; dropped populations + blind-compare tables (**ADR-126**).
+
+## 2027-01-01 — B2Q 100T exploratory replication (PR **#178**, cite #184)
+
+Table footnote + one sentence: **xc7a100t-csg324-1** H1 **24/24** / H2 **6/6**; exploratory, amendment **073000Z**.
+
+## 2027-01-01 — Codex PC reframe Track C draft (PR **#178**, ADR-128)
+
+Rebuilt `paper/track_c/main.tex` per Codex PC plan: title ``When Can Ternary FPGA Weights Change Without Rerouting?''; implementation-study framing (B2Q inventory + EXT2 boundary); restored `fccm_related_work.tex` with SMatch/UpdateMEM/Table~I; measured anon body **8**/8; AI disclosure in anon acknowledgment (owner sign-off flagged). **No merge**.
+
+## 2027-01-01 — FCCM ≤8-page body trim executed (PR **#178**, ADR-127)
+
+`paper/track_c/main.tex` restructured: lead B2Q + EXT2; merged Methods; cohort summary tables only; `sections/ext2_weight_swap_placeholder.tex` (60-row **PLACEHOLDER**); `generated/fccm_deferred_artifact_index.md`. Measured anon PDF body **3**/8 (`lint_track_c_anon_pages.py`); `lint_paper_numbers` ok. **No merge**.
+
+## 2027-01-01 — Expand Track C to ~8 pages + PR #194 consistency (PR **#178**)
+
+Fast-forward merged `cursor/fccm-consistency-facts-1c3c` (`docs/paper/fccm_consistency_facts.md`). Restored substance: Table~I pointer, experimental-contract + LUTRAM lane figures, frame audit, verified + legacy/template tables, PILOT7 margin table (caption fix), WP02 unit-scheduling cost, threats **8d**, boxed pending slots. Measured anon body **7**/8. **No merge**.
+
+## 2027-01-01 — Codex rescore layout + PR #192 physical update (PR **#178**)
+
+Removed forced column breaks and duplicate census/Pareto/ridge tables; stripped raw paths from body (export bundle only). Replaced EXT2 placeholder with `verified_independent_update` Table~IV–V (LUTRAM pass; INIT-P fail). Abstract leads update question + effective B2Q comparisons. Measured anon body **5**/8; page PNG inspection clean. Parallel PRs pending: `fccm_consistency_facts.md`, `related_work_positioning.tex`. **No merge**.
+
+## 2027-01-01 — FCCM consistency fact sheet (audit branch companion)
+
+Cloud agent on `cursor/fccm-consistency-facts-1c3c` (base `cursor/codex-evidence-audit-track-c-7dba`): added [docs/paper/fccm_consistency_facts.md](paper/fccm_consistency_facts.md) — eight Codex-audit items with path+commit sources (PILOT7/T2 margin table generator, B2Q `routed_physical_bels` vs “post-synth” prose, T32 **90/75/74/59**, tournament **9+3**, WP02 **`0a5d430`** vs **`bfaa8c9`**, exact-path **13+2** @ **`8e186da9`**, unlabeled/withdrawn numerics, WP03 **L-170** T16 P8 fmax **142.78** vs preroute **178.16** vs seed **~172**). **No** `.tex` edits. PR **#194** targets audit branch only.
+
+## 2027-01-01 — BRAM verified update P64 pass (PR **#178**, cite **#196** @ **56d9218b**)
+
+All four explicit-storage families pass verified independent update at $P{\in}\{8,64\}$; BRAM $P{=}64$ dual RAMB36 RW72, decode **0/16384**, incr.\ **18.7**\,s. **No merge**.
+
+## 2027-01-01 — BRAM verified update P8 pass (PR **#178**, cite **#196** @ **8dabfd5**)
+
+\texttt{verified\_independent\_update.json}: \texttt{bram} $P{=}8$ template/decode **0/16384**, negatives + smoke pass, incr.\ **29.3**\,s; $P{=}64$ \textbf{open} (dual RAMB36). Table~VI row; no $P{=}64$ claim. **No merge**.
+
+## 2027-01-01 — Patched-path RTL cosim pass (PR **#178**, cite **#198**)
+
+\texttt{patched\_implementation\_sim.json}: \texttt{lutram}/\texttt{init\_p} P8/P64 decode **16384** pass, exhaustive MAC, stall 3-way calibration, negative swap detected; \emph{simulated} \texttt{decoded\_content\_rtl\_cosimulation}; \texttt{fasm2bels} unavailable (cloud VM). Table in Sec.~V; body **8/8**. **No merge**.
+
+## 2027-01-01 — INIT-S verified update pass (PR **#178**, cite **#196** @ `0107a1bf`)
+
+\texttt{init\_s} joins \texttt{lutram}/\texttt{init\_p}: P8/P64, **512** FASM writes, decode **0/16384** (\emph{measured\_eda}), Verilator smoke **pass** (\emph{simulated}). Table~V and Sec.~V updated; \texttt{bram} decode still open; \texttt{logic\_inferred} non-reusable by design. **No merge**.
+
+## 2027-01-01 — Paired incremental benefit (PR **#178**, cite **#199**)
+
+Task C `incremental_benefit_measure.json` / `incremental_benefit_table.md`: LUTRAM B2Q seed **7**, **3** reps, same cloud VM, openXC7 **68a64b2**, \texttt{xc7a200tsbg484}. Full rebuild **73.3** / **261.3**\,s ($P{=}8$/64); incremental **0.51** / **2.66**\,s; template **75.9** / **295.0**\,s; break-even **2** updates; peak RSS **$\sim$2.27** / **2.41**\,GiB. Paper Table incremental benefit replaces sub-phase **0.16/0.31**\,s headlines. **No merge**.
+
+## 2027-01-01 — INIT-P verify pass + manuscript retract (PR **#178**, cite **#197**)
+
+Receipts `init_p_boundary_P{8,64}_s7.json` and merged `verified_independent_update.json` (LUTRAM + INIT-P rows): BEL→FASM **1024/1024**, pin-perm **512/512**, **512** INIT writes, decode **0/16384**, negative controls (flip **1** trit; swapped pair **44** trits, distinct INIT). Prior **1410** INIT-P decode count retracted as packed-vs-flat scoreboard bug (L-184). Track C TeX: abstract, reuse boundary, Sec.~V/VI, Table~V, threats/discussion/pending; pin-perm calibration table; **#198** LUTRAM exhaustive MAC co-sim **pass**, stall/`fasm2bels` pending. **Simulated:** `make -C paper/track_c anon`, paper lints. **No merge** (superseded by **ADR-140** pipeline-smoke wording).
+
 ## 2027-01-01 — INIT-P bound T16 prospective core (PR **#173**, runner **#179**)
 
 Six flat T16 receipts at WP02 **`0a5d430…`** re-run with bound `resolved_sources` (`run_bound_cell.sh`, validator `validate_bound_core_receipt` @ geometry **`5d7a012`**). **6/6** qualified; provisional unbound JSON under `T16/provisional_unbound/`. Summary: `results/matched_v2/core/init_p/bound_rerun/bound_publish_summary.json`. **Δslice_lutx = 0** vs provisional on all cells (cloud openXC7, SBG484 CHIPDB).
@@ -1197,6 +1277,22 @@ Merged post-**#173** `main` into WP05 branch; kept **`main`** **ADR-170** and fr
 
 Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained.
 
+## 2027-01-02 — PR **#178**: merge **`main`** **`7ab4cf76`** (**#150** 100T)
+
+Merged **`origin/main`** at **`7ab4cf76`** into **`cursor/codex-evidence-audit-track-c-7dba`** for mergeability after **#150** landed 100T device replication on **`main`**.
+
+## 2027-01-02 — PR **#178**: Codex re-score 3 manuscript hygiene
+
+Per owner box note `codex_rescore_0102.md`: INIT-P stall **fail/fail/pass**; outer incremental **0.572**/**2.872**\,s; no cold break-even claim; v2 **48**+**2** synth-only; **ADR-148**/**ADR-153**. **Simulated:** `make -C paper/track_c anon`, lints.
+
+## 2027-01-02 — PR **#178**: CI `push` trigger + prospective v2 subprocess tests
+
+**`916bf529`**: fix invalid `branches`+`branches-ignore` in `ci.yml` (**L-222**). **`eval/test_prospective_multi_image_v2.py`**: child processes use `sys.executable` and `PYTHONPATH` so `ci` `test` job subprocess gates see the venv.
+
+## 2027-01-02 — PR **#178**: anon-export scrub for v2 `nextpnr.log` paths
+
+**L-223:** mirror manifest `results/matched_v2/prospective_v2/runs/` left Cloud Agent `/agent/repos/…` in unstripped `.log` files; add `.log` to `scrub_anon_mirror.py` text suffixes.
+
 ## 2027-01-01 — PR **#150** merge **`origin/main`** (**`0fec584`**, **#173**)
 
 After **`d194361`** CI green, **`main`** advanced with **#173** INIT-P shadow. Merged into `cursor/fccm-matched-v2-wp11-device`; device ADRs **151**/**152**; 100T score JSON sha256 unchanged (**H1 24/24**, **H2 6/6**).
@@ -1204,3 +1300,7 @@ After **`d194361`** CI green, **`main`** advanced with **#173** INIT-P shadow. M
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (**#150**/**#173**, **`7ab4cf7`**)
 
 Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–**L-221**; qualification receipt bytes unchanged.
+
+## 2027-01-02 — PR **#178**: merge **`origin/main`** **`db6b5a0f`** after anon-export fix
+
+Re-merge **`main`** after **`b303fe22`** (**L-223** `.log` scrub); keep negated `ci.yml` push filter.

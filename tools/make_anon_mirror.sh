@@ -68,6 +68,14 @@ if [[ -d "$ROOT/results" ]]; then
       cp -f "$jf" "$DEST/results/$(basename "$jf")"
     done
 fi
+# Matched-v2 reuse campaign receipts (independent verify, cosim, incremental benefit, frame audits).
+if [[ -d "$ROOT/results/matched_v2/reuse/committed" ]]; then
+  mkdir -p "$DEST/results/matched_v2/reuse/committed"
+  find "$ROOT/results/matched_v2/reuse/committed" -maxdepth 1 -name '*.json' -print0 |
+    while IFS= read -r -d '' jf; do
+      cp -f "$jf" "$DEST/results/matched_v2/reuse/committed/$(basename "$jf")"
+    done
+fi
 if [[ -d "$DEST/sealed/prospective_v1" ]]; then
   find "$DEST/sealed/prospective_v1" -name 'p_storage_*.json' -print0 |
     while IFS= read -r -d '' jf; do

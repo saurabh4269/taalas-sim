@@ -1,0 +1,44 @@
+\section{Background and system model}
+\label{sec:background}
+% evidence-label: published
+
+\subsection{Immutable ternary weights and study scope}
+BitNet~b1.58 trains LLMs with ternary weights and higher-precision
+activations~\cite{bitnet}.
+We freeze a 4-layer character transformer slice (OOC projection macro on
+\texttt{xc7a200t-sbg484-1}) and compare storage families under one streaming
+read contract.
+Coefficients load once; we study \textbf{historical linear-layout}
+\texttt{*\_clean\_v1} microbenchmarks and matched-v2 B2Q/EXT2 cohorts pinned at
+checkpoint git \texttt{0a5d430} without claiming cross-family functional MAC
+equivalence (audit register, \S\ref{sec:evidence-audit}).
+
+\subsection{Storage families and matched OOC envelope}
+Xilinx 7-series slices expose heterogeneous sites:
+\begin{itemize}
+\item \textbf{INIT-P} --- \texttt{LUT6\_2} dual INIT fields (two ternary symbols per site).
+\item \textbf{INIT-S} --- \texttt{LUT6} with one symbol per site.
+\item \textbf{LOGIC} --- Yosys-inferred ROM from \texttt{\$readmemh} without forced RAM primitives.
+\item \textbf{LUTRAM} (\texttt{dist}) --- distributed RAM with verified primitive gates (ADR-080).
+\item \textbf{BRAM} --- \texttt{RAMB18E1}/\texttt{RAMB36E1} block RAM.
+\item \textbf{FREE} --- LFSR diagnostic read; not fit-eligible.
+\end{itemize}
+Fig.~\ref{fig:matched-ooc} shows the shared envelope: pluggable immutable
+realization $\rightarrow$ \texttt{weight\_unit\_p} (II{=}1) $\rightarrow$
+\texttt{ternary\_mac\_p} under a 100\,MHz OOC clock.
+Receipts are integrated storage+MAC units (\S\ref{sec:setup-ooc-macro}); nextpnr
+$f_{\max}$ includes MAC and unit routing (\emph{measured\_eda}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_fig1_matched_datapath.png}
+\caption{Matched storage-plus-MAC OOC schematic (\texttt{weight\_unit\_p} + \texttt{ternary\_mac\_p}).
+Architectural, not measured.}
+\label{fig:matched-ooc}
+\end{figure}
+
+Post-route census (\texttt{routed\_physical\_bels}, mechanism labels) separates
+storage leaves from packed \texttt{SLICE\_LUTX} MAC/control overhead
+(\emph{measured\_eda}, ADR-079).
+Modeled BRAM preconsumption in tournament tables is a \textbf{projected} policy
+layer, not verified floorplan reservation.

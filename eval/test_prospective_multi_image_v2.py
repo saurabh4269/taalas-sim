@@ -160,13 +160,6 @@ def test_scorer_on_synthetic_fixtures() -> None:
     receipts = sorted((FIXTURE_DIR / "receipts").glob(f"*_{COHORT}.json"))
     assert len(receipts) >= 4
     out = SEALS_DIR / "test_fixture_score.json"
-    argv = [
-        "score",
-        "--fixtures-only",
-        "--score-out",
-        str(out),
-    ]
-    # invoke via module
     old = sys.argv
     try:
         sys.argv = ["score.py", *[f"--fixture-receipt={r}" for r in receipts], "--fixtures-only", "--score-out", str(out)]

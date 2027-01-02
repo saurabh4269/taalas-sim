@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
-# CI gate: anonymised Track C PDF has no deanonymising strings and respects page budget.
+# CI gate: anonymised Track C PDF has no deanonymising strings and respects FCCM page budget.
+# FCCM 2027 long papers: at most 8 pages EXCLUDING references
+# (https://www.fccm.org/call-for-papers-2027/, https://fccm27.hotcrp.com/).
+# The CFP does not cap reference length; optional TRACK_C_ENFORCE_TOTAL_PAGE_CAP=1 keeps a
+# legacy total-PDF cap for experiments (default off).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PDF="${1:-${ROOT}/paper/track_c/main_anon.pdf}"
-# FCCM long papers: 8 pages excluding references; allow two pages for bibliography in CI.
-MAX_PAGES="${TRACK_C_MAX_PAGES:-10}"
 MAX_BODY_PAGES="${TRACK_C_MAX_BODY_PAGES:-8}"
-ENFORCE_BODY="${TRACK_C_ENFORCE_BODY_PAGES:-0}"
+ENFORCE_BODY="${TRACK_C_ENFORCE_BODY_PAGES:-1}"
+ENFORCE_TOTAL="${TRACK_C_ENFORCE_TOTAL_PAGE_CAP:-0}"
+MAX_PAGES="${TRACK_C_MAX_PAGES:-10}"
+SKIP_TOTAL="${TRACK_C_SKIP_TOTAL_PAGE_CAP:-0}"
 
 if [[ ! -f "$PDF" ]]; then
   echo "missing PDF: $PDF" >&2
@@ -22,18 +27,9 @@ for bin in pdftotext pdfinfo; do
 done
 
 PAGES="$(pdfinfo "$PDF" | awk '/^Pages:/ {print $2}')"
-# Temporary: verify_anon_paper_rebuild.sh sets SKIP=1 until PR #115 lands (see comment there).
-SKIP_TOTAL="${TRACK_C_SKIP_TOTAL_PAGE_CAP:-0}"
-if [[ "$SKIP_TOTAL" != "1" ]]; then
-  if [[ -z "$PAGES" ]] || [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
-    echo "page count ${PAGES:-?} exceeds limit ${MAX_PAGES}" >&2
-    exit 1
-  fi
-elif [[ -z "$PAGES" ]]; then
+if [[ -z "$PAGES" ]]; then
   echo "could not read PDF page count" >&2
   exit 1
-elif [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
-  echo "WARNING: page count ${PAGES} exceeds limit ${MAX_PAGES} (TRACK_C_SKIP_TOTAL_PAGE_CAP=1; paper.yml still enforces cap)" >&2
 fi
 
 AUX="${PDF%.pdf}.aux"
@@ -50,12 +46,29 @@ if [[ -z "$BODY_PAGES" ]]; then
   echo "could not read body_pages from ${AUX}" >&2
   exit 1
 fi
-if [[ "$BODY_PAGES" -gt "$MAX_BODY_PAGES" ]]; then
-  if [[ "$ENFORCE_BODY" == "1" ]]; then
-    echo "body page count ${BODY_PAGES} (\\label{lastbodypage} in ${AUX}) exceeds limit ${MAX_BODY_PAGES}" >&2
+
+REF_PAGES=0
+if [[ -n "$REF_PAGE" ]] && [[ "$REF_PAGE" =~ ^[0-9]+$ ]] && (( REF_PAGE <= PAGES )); then
+  REF_PAGES=$((PAGES - REF_PAGE + 1))
+fi
+BODY_OVER=$((BODY_PAGES > MAX_BODY_PAGES ? BODY_PAGES - MAX_BODY_PAGES : 0))
+
+echo "FCCM page budget: total=${PAGES} body=${BODY_PAGES}/${MAX_BODY_PAGES} (lastbodypage=${LAST_BODY_AUX}) references~${REF_PAGES}p from pdf p${REF_PAGE:-?} body_overflow=${BODY_OVER}"
+
+if [[ "$ENFORCE_BODY" == "1" ]] && [[ "$BODY_PAGES" -gt "$MAX_BODY_PAGES" ]]; then
+  echo "body page count ${BODY_PAGES} (\\label{lastbodypage} in ${AUX}) exceeds FCCM limit ${MAX_BODY_PAGES} (excluding references)" >&2
+  exit 1
+elif [[ "$BODY_PAGES" -gt "$MAX_BODY_PAGES" ]]; then
+  echo "WARNING: body ${BODY_PAGES} exceeds ${MAX_BODY_PAGES}; TRACK_C_ENFORCE_BODY_PAGES=0" >&2
+fi
+
+if [[ "$ENFORCE_TOTAL" == "1" ]]; then
+  if [[ "$SKIP_TOTAL" == "1" ]] && [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
+    echo "WARNING: total ${PAGES} exceeds legacy cap ${MAX_PAGES} (TRACK_C_SKIP_TOTAL_PAGE_CAP=1)" >&2
+  elif [[ "$PAGES" -gt "$MAX_PAGES" ]]; then
+    echo "total page count ${PAGES} exceeds legacy cap ${MAX_PAGES}" >&2
     exit 1
   fi
-  echo "WARNING: body page count ${BODY_PAGES} (\\label{lastbodypage} in ${AUX}) exceeds limit ${MAX_BODY_PAGES}; TRACK_C_ENFORCE_BODY_PAGES=0 (report-only)" >&2
 fi
 
 TEXT="$(pdftotext "$PDF" -)"
@@ -67,10 +80,9 @@ for needle in saurabh gupta iitb taalas-sim /home/ /workspace/; do
   fi
 done
 
-# IEEE double-blind: no github.com author repo URLs in body text.
 if echo "$TEXT" | grep -qiE 'github\.com/[^/]+/taalas'; then
   echo "forbidden github repo URL in anonymised PDF" >&2
   exit 1
 fi
 
-echo "anon PDF ok: pages=${PAGES} (limit ${MAX_PAGES}); body=${BODY_PAGES} (limit ${MAX_BODY_PAGES}, lastbodypage label=${LAST_BODY_AUX}); references_page=${REF_PAGE}"
+echo "anon PDF ok: pages=${PAGES}; body=${BODY_PAGES} (FCCM limit ${MAX_BODY_PAGES} excl. refs); references_page=${REF_PAGE}"

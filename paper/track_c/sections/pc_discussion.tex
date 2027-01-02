@@ -1,0 +1,26 @@
+\section{Discussion}
+% evidence-label: projected
+Three implementation properties stay deliberately separate because audit evidence showed they do not
+covary: B2Q can repeat post-route packed triplets on one image pair while v2 primary H1 failed on a
+frozen \texttt{t16\_clean\_v1} vs WP02 reference mismatch; post-hoc WP02-matched geometry shows broad
+INIT/LUTRAM reuse with bounded BRAM exceptions including \texttt{MI2\_SPQ} $P{=}64$ RAMB18 repacking
+(\S\ref{sec:prospective-v2});
+\texttt{logic\_inferred} still tracks coefficient content; LUTRAM, INIT-S, and BRAM pass the scored
+independent-verify pipeline; INIT-P passes FASM decode and negative controls (\emph{measured\_eda}) with
+per-LUT pin permutation while pipeline smoke remains unsuccessful;
+decoded-content cosimulation passes decode/MAC for \texttt{init\_p} but INIT-P three-way stall calibration
+remains \textbf{fail}/\textbf{fail}/\textbf{pass} on B2Q-patched configs;
+and historical exact-path tests fail functional closure even when Yosys inventories look legal.
+Patched \texttt{lutram} passes full decoded-content RTL checks including stalls (\emph{simulated});
+gate-level \texttt{fasm2bels} fabric and interconnect delay are not scored.
+UpdateMEM-class flows assume a frozen memory map after place-and-route~\cite{amdupdatemem}; our
+open receipts characterize when FASM-level reuse is \emph{not} closed under a weight swap without
+claiming incremental P\&R hours saved (withdrawn speed narratives).
+Open items: combined independent-verify receipt refresh, \texttt{fasm2bels} gate-level
+fabric closure, and broader multi-image geometry beyond T16/B2Q (indexed in the export claim
+register).
+
+Readers should treat this study as an implementation characterization of coefficient-change survival on
+Artix-7 OOC macros---not as a reusable FPGA NN compiler, a predictor benchmark, or evidence that
+openXC7 incremental place-and-route avoids multi-hour reruns (motivation only; no receipt-backed hours
+claim).
