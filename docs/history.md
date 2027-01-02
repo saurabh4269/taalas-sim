@@ -1358,3 +1358,7 @@ Cherried **`29876c59`** artifacts onto **`cursor/independent-physical-bram-probe
 ## 2027-01-02 — P64 arbiter **groups 2 & 12** Y130 identity rerun (**L-224**, measured_eda)
 
 On **`cursor/independent-physical-bram-probe-8ec6`**: reran **`bram_p64_full_arbiter`** with **`--tile BRAM_R_X51Y130`**, **`--sample-y-step 1`** (256 probes each) for shard-plan **group 2** (**INIT_10**, **INITP_02**) and **group 12** (**INIT_60**, **INITP_0C**). **Y125** shards for **group 12** split out of the prior manifest into `shards/BRAM_R_X51Y125_INIT_{60}.json` / **INITP_0C** (unchanged probe counts). **FASM:** **256/256** probes per Y130 shard carry **BRAM_R_X51Y130** lines in `routed.fasm`. **`verify_p64_arbiter_groups --expect 2 12`** pass with identity + FASM gate. Per-shard **agree_learned:** **256** each (**1024** per group). Peak RSS **~2241** MiB (cloud openXC7; parallel pairs).
+
+## 2027-01-02 — Y130/INIT_50 parallel shard + cleanup guard (**L-233**)
+
+**Group 10:** coordinator **`run_y130_init50_parallel.sh`** (four **y** chunks × **`P64_PROBE_WORKERS=4`**, merge via **`merge_p64_arbiter_shard_partials.py`**) races owner backup VM; **`try_install_p64_shard.sh`** installs the first passing **`BRAM_R_X51Y130_INIT_50.json`**. **`p64_arbiter_work_guard`** + **`cleanup_stale_l224_probe_trees.py`** — no **`rm -rf`** on active **`work/`** or locked trees.
