@@ -44,7 +44,18 @@ run_one() {
 }
 export -f run_one
 export ROOT WORK_ROOT SHARD_DIR LOG_DIR GROUP
-printf '%s\n' "${PAIRS[@]}" | xargs -P "$PAR" -I {} bash -c 'pair="$1"; run_one "${pair%%$'"'"'\t'"'"'*}" "${pair#*$'"'"'\t'"'"'}"' _ {}
+active=0
+for pair in "${PAIRS[@]}"; do
+  tile="${pair%%	*}"
+  key="${pair#*	}"
+  while [ "$active" -ge "$PAR" ]; do
+    wait -n 2>/dev/null || wait
+    active=$((active - 1))
+  done
+  run_one "$tile" "$key" &
+  active=$((active + 1))
+done
+wait
 GROUP_OUT="$GROUP_DIR/group_$(printf '%02d' "$GROUP").json"
 export GROUP_OUT GROUP t0
 python3 - <<'PY'
