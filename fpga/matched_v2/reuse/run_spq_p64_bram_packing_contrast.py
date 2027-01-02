@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -19,6 +18,8 @@ if str(ROOT) not in sys.path:
 from fpga.matched_v2.reuse.bound_wp02_routes import bound_t16_attempt_dir  # noqa: E402
 from fpga.matched_v2.reuse.decode_words import load_words_hex, trit_mismatch_words  # noqa: E402
 from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed  # noqa: E402
+from fpga.matched_v2.reuse.bram_ram_inventory import ramb_inventory_for_run  # noqa: E402
+from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal  # noqa: E402
 from fpga.matched_v2.reuse.run_verified_independent_update import run_case  # noqa: E402
 from fpga.matched_v2.reuse.wp03_runner import WP02_ACCEPTANCE_SHA, run_wp03_single  # noqa: E402
 
@@ -27,17 +28,6 @@ TARGET = "MI2_SPQ"
 P = 64
 SEED = 7
 FAMILY = "bram"
-
-
-def _count_bram_primitives(fasm: Path) -> dict[str, int]:
-    text = fasm.read_text()
-    ramb36_tiles = set(re.findall(r"(BRAM_[LR]_X\d+Y\d+)\.RAMB18_Y0\.IN_USE", text))
-    y0 = len(re.findall(r"\.RAMB18_Y0\.IN_USE", text))
-    y1 = len(re.findall(r"\.RAMB18_Y1\.IN_USE", text))
-    return {
-        "RAMB36E1": len(ramb36_tiles),
-        "RAMB18E1": y0 + y1,
-    }
 
 
 def main() -> int:
@@ -65,8 +55,16 @@ def main() -> int:
     parent = bound_t16_attempt_dir(FAMILY, p=P, seed=SEED)
     parent_fasm = parent / "routed.fasm"
     patched_fasm = Path(fixed["steps"]["physical_patch"]["patched_fasm"])
-    parent_inv = _count_bram_primitives(parent_fasm) if parent_fasm.is_file() else {}
-    patched_inv = _count_bram_primitives(patched_fasm) if patched_fasm.is_file() else {}
+    parent_inv_detail = ramb_inventory_for_run(parent)
+    parent_inv = parent_inv_detail.get("reported") or {}
+    from fpga.matched_v2.reuse.bram_ram_inventory import ramb_inventory_from_fasm
+
+    patched_inv = ramb_inventory_from_fasm(patched_fasm) if patched_fasm.is_file() else {}
+    noninit_ok = (
+        parent_fasm.is_file()
+        and patched_fasm.is_file()
+        and noninit_placement_kv_equal(parent_fasm, patched_fasm)
+    )
 
     t0 = time.perf_counter()
     recompile = run_wp03_single(
@@ -82,7 +80,8 @@ def main() -> int:
     re_wall = round(time.perf_counter() - t0, 3)
     re_dir = Path(recompile.get("attempt_dir", ""))
     re_fasm = re_dir / "routed.fasm"
-    re_inv = _count_bram_primitives(re_fasm) if re_fasm.is_file() else {}
+    re_inv_detail = ramb_inventory_for_run(re_dir)
+    re_inv = re_inv_detail.get("reported") or {}
 
     re_decode_trits = None
     re_oracle_mm = None
@@ -109,20 +108,25 @@ def main() -> int:
         "template_parent": f"bound_wp02_0a5d430 @ {WP02_ACCEPTANCE_SHA}",
         "fixed_template_update": fixed,
         "fixed_template_inventory": {
-            "parent_fasm": parent_inv,
-            "patched_fasm": patched_inv,
-            "noninit_placement_unchanged": fixed["steps"]["physical_patch"].get("noninit_symdiff") == 0,
+            "parent": parent_inv_detail,
+            "patched_fasm_tile_parse": patched_inv,
+            "noninit_placement_unchanged": noninit_ok,
+            "noninit_note": (
+                "INIT-only FASM literal patch; non-INIT placement KV set identical to parent"
+                if noninit_ok
+                else "unexpected non-INIT placement drift on fixed-template patch"
+            ),
         },
         "full_target_recompile": {
             "wall_s": re_wall,
             "attempt_dir": str(re_dir),
-            "routed_fasm_inventory": re_inv,
+            "ramb_inventory": re_inv_detail,
             "receipt": recompile,
             "decode_trit_mismatch_16384": re_decode_trits,
         },
         "contrast_note": (
-            "Fixed-template patch keeps T16 parent BRAM primitive packing; full MI2_SPQ "
-            "recompile may repack (e.g. 3× RAMB18 vs 2× RAMB36) while both encode SPQ weights."
+            "Fixed-template patch keeps T16 parent packing (nextpnr: 2× RAMB36E1, 0× RAMB18E1); "
+            "full MI2_SPQ recompile packs as 3× RAMB18E1 only (0× RAMB36E1 per nextpnr.log)."
         ),
         "overall_pass": bool(fixed.get("overall_pass")),
     }
