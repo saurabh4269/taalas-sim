@@ -49,9 +49,16 @@ policy changes~\cite{smatch2019}.
 \subsection{Mechanism: storage leaves vs.\ MAC shell}
 Packed \texttt{SLICE\_LUTX} on these OOC macros is often dominated by \texttt{weight\_unit\_p}
 and \texttt{ternary\_mac\_p} control, not storage leaves alone
-(\emph{measured\_eda} attribution; deferred cost-decomposition figure in export).
+(Fig.~\ref{fig:cost-stack}; \emph{measured\_eda} attribution).
 Inventory triplet equality therefore concerns the \emph{integrated} macro, not isolated RAM
 primitives.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{generated/figures/track_c_storage_common_stack.png}
+\caption{T2 seed~7: storage-leaf vs.\ MAC/control LUT proxy (\emph{measured\_eda} routed BEL census).}
+\label{fig:cost-stack}
+\end{figure}
 
 \begin{table}[!t]
 \centering

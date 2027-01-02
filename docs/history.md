@@ -1308,3 +1308,7 @@ Re-merge **`main`** after **`b303fe22`** (**L-223** `.log` scrub); keep negated 
 ## 2027-01-02 — Codex re-score 4: Track C anon **7**/8 body, committed-table CI
 
 Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/8 budget report. Trimmed `main.tex`/section inputs; unified **DF\_max** (/365); `fccm_committed_tables.py` regenerates nine numeric `generated/table_*.tex` from pinned reuse/prospective JSON; `paper.yml` runs clean build + body-page gate. Measured on cloud VM: **7**/8 body, **0** overflow (**L-229**). Wider anon manifest: `fpga/matched_v2/reuse/`, prospective seals/score, device replication.
+
+## 2027-01-02 — PR **#211**: restore evidentiary figures/tables → anon body **8**/8
+
+Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; expanded prospective v2 disclosure prose. Tables for v2 primary/supplementary, incremental benefit, and patched cosim remained in body throughout. Inventory: `paper/track_c/generated/fccm_body_vs_artifact.md`.

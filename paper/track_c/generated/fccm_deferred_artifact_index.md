@@ -1,6 +1,10 @@
 # Deferred from FCCM 8-page body (anon export supplemental)
 
-Trim executed on PR **#178** per `fccm_trim_plan.md`.
+PR **#211** body is **8/8** (`fccm_page_budget_report.md`). Headline tables/figures for
+prospective v2, EXT2 verify, incremental benefit, and patched cosim stay in-body; see index below.
+
+Trim executed on PR **#178** per `fccm_trim_plan.md`. Re-score 4 temporarily dropped
+experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; **#211** restored them.
 
 | Former in-body content | Artifact path |
 |------------------------|---------------|

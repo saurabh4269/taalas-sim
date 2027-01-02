@@ -5,8 +5,8 @@ Source: [FCCM 2027 CFP](https://www.fccm.org/call-for-papers-2027/) — long pap
 | Metric | Count | Limit |
 |--------|------:|------:|
 | Total PDF pages | 8 | (references uncapped by CFP) |
-| Body pages (`\\label{lastbodypage}`) | 7 | 8 |
-| Reference pages (heuristic from page 7) | 2 | — |
+| Body pages (`\\label{lastbodypage}`) | 8 | 8 |
+| Reference pages (heuristic from page 8) | 1 | — |
 | Body overflow | 0 | must be 0 for submission |
 
 **Body fits** the FCCM 8-page excluding-references limit.

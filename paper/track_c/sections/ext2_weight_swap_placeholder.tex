@@ -17,7 +17,7 @@ Naïve global 64-bit INIT permutation (identity merge, no search) matches only \
 LUT6\_2 sites at $P{=}8$ and \textbf{3}/\textbf{512} at $P{=}64$; calibrated per-LUT permutations
 reach \textbf{512}/\textbf{512} template self-check (\emph{measured\_eda}).
 LUTRAM maps logical word indices to distributed-RAM INIT banks at fixed BEL sites without pin
-recovery (export Table~VI).
+recovery (Fig.~\ref{fig:lutram-lane-map}, Table~\ref{tab:logical-physical-init}).
 
 \textbf{Independent verify (combined receipt + BRAM/INIT-S rows).}
 \texttt{lutram} and \texttt{init\_s} at $P{=}8$ and $P{=}64$ (seed~7) patch \textbf{512} INIT/FASM lines
@@ -122,8 +122,19 @@ $P{\in}\{8,64\}$ with unchanged placement (\emph{measured\_eda}; Table~\ref{tab:
 {\footnotesize\input{generated/table_legacy_vs_template_update.tex}}
 \end{table}
 
-LUTRAM logical-lane to physical INIT mapping (figure and Table~VI in the anonymized export) follows
-the decoder contract cited in \texttt{legacy\_vs\_template\_update.json}.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{generated/figures/track_c_lutram_lane_map.png}
+\caption{LUTRAM logical lanes $\rightarrow$ physical INIT fields (\emph{measured\_eda} decoder contract).}
+\label{fig:lutram-lane-map}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Logical $\rightarrow$ physical INIT field map (companion to Fig.~\ref{fig:lutram-lane-map}).}
+\label{tab:logical-physical-init}
+{\footnotesize\input{generated/table_VI_logical_to_physical_init.tex}}
+\end{table}
 
 Vendor UpdateMEM-class BRAM refresh~\cite{amdupdatemem} assumes a fixed memory map; this work tests
 whether open FASM/init patching closes under a non-circular logical oracle plus parent template
