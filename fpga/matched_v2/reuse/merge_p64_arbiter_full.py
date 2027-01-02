@@ -75,6 +75,8 @@ def merge_groups(shard_dir: Path, groups_dir: Path | None = None) -> dict:
         _maybe_add(by_case, json.loads(path.read_text()))
     for path in sorted(shard_dir.glob("BRAM_R_*.json")):
         _maybe_add(by_case, json.loads(path.read_text()))
+    for path in sorted(shard_dir.glob("g[0-9][0-9]_*.json")):
+        _maybe_add(by_case, json.loads(path.read_text()))
     for path in sorted(shard_dir.glob("group_*.json")):
         _ingest_group_doc(json.loads(path.read_text()), by_case)
     if groups_dir.is_dir():
