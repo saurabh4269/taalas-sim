@@ -13,8 +13,11 @@ from fpga.matched_v2.reuse.bram_fasm_decode import (
 )
 from fpga.matched_v2.reuse.bram_prjxray_map import (
     _fasm_init_keys,
+    _fabric_targets_for_init_yrow,
+    _fabric_targets_for_initp_yrow,
     _zipped_y0_y1_bits,
-    linear_nine_bit_from_fasm,
+    init_yrow_bits_from_fasm,
+    logical_bit_from_fasm,
 )
 
 
@@ -32,6 +35,24 @@ def _zero_baseline_map(pmap: dict[str, str]) -> dict[str, str]:
         else:
             out[lhs] = "0"
     return out
+
+
+def _probe_depth_for_init_key(
+    idx: int, *, read_width: int, depth_words: int, parity: bool
+) -> int:
+    """Minimum storage depth so linear_nine sees fabric words for INIT/INITP row *idx*."""
+    init_string_len = 512
+    if read_width == 72:
+        slice_w = 64 if not parity else 8
+    elif read_width == 36:
+        slice_w = 32 if not parity else 4
+    elif read_width == 18:
+        slice_w = 16 if not parity else 2
+    else:
+        slice_w = max(1, read_width - (read_width // 9 if parity else 0))
+    n_words_per_row = max(1, init_string_len // slice_w)
+    need_fabric_words = (idx + 1) * n_words_per_row
+    return min(int(depth_words), max(32, need_fabric_words + 2))
 
 
 def _perm_from_onehot_fasm_probes(
@@ -58,7 +79,57 @@ def _perm_from_onehot_fasm_probes(
         idx_for_y = idx
 
     zero_map = _zero_baseline_map(pmap)
+    row_idx = idx_for_y
+    probe_depth = _probe_depth_for_init_key(
+        row_idx, read_width=read_width, depth_words=depth_words, parity=parity
+    )
+    addr_beg = 0
+    addr_end = addr_beg + probe_depth * max(
+        1, (store_width + max(1, read_width - read_width // 9) - 1) // max(1, read_width - read_width // 9)
+    ) - 1
+    slice_beg, slice_end = 0, read_width - 1
+    if parity:
+        fab_targets = _fabric_targets_for_initp_yrow(
+            idx_for_y,
+            depth_words=probe_depth,
+            read_width=read_width,
+            store_width=store_width,
+            addr_beg=addr_beg,
+        )
+    else:
+        fab_targets = _fabric_targets_for_init_yrow(
+            row_idx,
+            depth_words=probe_depth,
+            read_width=read_width,
+            store_width=store_width,
+            addr_beg=addr_beg,
+        )
+    y_by_fabric: dict[tuple[int, int], list[int]] = {}
+    for yi, (fw, fb) in enumerate(fab_targets):
+        y_by_fabric.setdefault((fw, fb), []).append(yi)
+
+    def _y_char_at(probe_map: dict[str, str], yi: int) -> str:
+        fw, fb = fab_targets[yi]
+        return str(
+            int(
+                logical_bit_from_fasm(
+                    probe_map,
+                    keys,
+                    word=fw,
+                    bit=fb,
+                    read_width=read_width,
+                    addr_beg=addr_beg,
+                    addr_end=addr_end,
+                    slice_beg=slice_beg,
+                    slice_end=slice_end,
+                    ramb36=True,
+                )
+            )
+        )
+
+    base_chars = [_y_char_at(zero_map, yi) for yi in range(256)]
     perm: list[int | None] = [None] * 256
+    used_j: set[int] = set()
     for j in range(256):
         zipped = _zipped_y0_y1_bits(zero_map, keys, init_row=fasm_row, parity=parity)
         if len(zipped) < 512:
@@ -73,21 +144,40 @@ def _perm_from_onehot_fasm_probes(
             parity=parity,
             zipped=probe_z,
         )
-        linear = linear_nine_bit_from_fasm(
-            probe_map,
-            tile,
-            depth_words=depth_words,
-            read_width=read_width,
-            store_width=store_width,
-        )
-        if parity:
-            y = _initp_row_ybits_from_linear(linear, idx_for_y)
+        fasm_bit = seg_start + (255 - j)
+        if read_width == 72:
+            slice_w = 64 if not parity else 8
+        elif read_width == 36:
+            slice_w = 32 if not parity else 4
+        elif read_width == 18:
+            slice_w = 16 if not parity else 2
         else:
-            y = _init_row_ybits_from_linear(linear, idx_for_y)
-        ones = [i for i, ch in enumerate(y) if ch == "1"]
-        if len(ones) != 1:
+            slice_w = max(1, read_width - (read_width // 9 if parity else 0))
+        num_words_per_init = max(1, 512 // slice_w)
+        word_offset = fasm_bit // slice_w
+        b_in_slice = fasm_bit % slice_w
+        fabric_word = addr_beg + fasm_row * num_words_per_init + word_offset
+        fabric_bit = b_in_slice
+        flip_candidates = y_by_fabric.get((fabric_word, fabric_bit), [])
+        flips = [
+            yi
+            for yi in flip_candidates
+            if _y_char_at(probe_map, yi) != base_chars[yi]
+        ]
+        if len(flips) == 1:
+            yi = flips[0]
+            if perm[yi] is not None:
+                return None
+            perm[yi] = j
+            used_j.add(j)
+        elif len(flips) > 1:
             return None
-        perm[ones[0]] = j
+    unassigned = sorted(i for i in range(256) if perm[i] is None)
+    unused_j = sorted(j for j in range(256) if j not in used_j)
+    if len(unassigned) != len(unused_j):
+        return None
+    for yi, j in zip(unassigned, unused_j):
+        perm[yi] = j
     if any(v is None for v in perm):
         return None
     return {
@@ -142,8 +232,9 @@ def build_independent_bram_calibration(
     perms: dict[str, Any] = {}
     failed: list[str] = []
     base_map = copy.deepcopy(pmap)
-    for idx in range(128):
-        key = f"INIT_{idx:02X}"
+    key_list = [f"INIT_{idx:02X}" for idx in range(128)] + [f"INITP_{pidx:02X}" for pidx in range(16)]
+
+    def _one_key(key: str) -> tuple[str, dict[str, Any] | None]:
         spec = _perm_from_onehot_fasm_probes(
             base_map,
             keys,
@@ -153,25 +244,27 @@ def build_independent_bram_calibration(
             read_width=read_width,
             store_width=store_width,
         )
-        if spec is None:
-            failed.append(key)
-        else:
-            perms[key] = spec
-    for pidx in range(16):
-        key = f"INITP_{pidx:02X}"
-        spec = _perm_from_onehot_fasm_probes(
-            base_map,
-            keys,
-            tile=tile,
-            key=key,
-            depth_words=depth_words,
-            read_width=read_width,
-            store_width=store_width,
-        )
-        if spec is None:
-            failed.append(key)
-        else:
-            perms[key] = spec
+        return key, spec
+
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    workers = min(8, max(1, len(key_list)))
+    if workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(_one_key, k) for k in key_list]
+            for fut in as_completed(futs):
+                key, spec = fut.result()
+                if spec is None:
+                    failed.append(key)
+                else:
+                    perms[key] = spec
+    else:
+        for key in key_list:
+            _, spec = _one_key(key)
+            if spec is None:
+                failed.append(key)
+            else:
+                perms[key] = spec
     if failed:
         raise ValueError(
             f"independent BRAM perm incomplete: {failed[:6]}{'...' if len(failed) > 6 else ''}"
@@ -197,16 +290,20 @@ def greedy_vs_analytical_perm_report(
     depth_words: int,
     read_width: int,
     store_width: int,
+    independent_cal: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compare greedy _learn_subseq_perm to independent one-hot probe map."""
     keys = _fasm_init_keys(pmap, tile)
-    independent = build_independent_bram_calibration(
+    independent = independent_cal or build_independent_bram_calibration(
         pmap,
         tile=tile,
         depth_words=depth_words,
         read_width=read_width,
         store_width=store_width,
     )
+    from fpga.matched_v2.reuse.bram_fasm_decode import _calibration_for_tile
+
+    indep_tile = _calibration_for_tile(independent, tile)
     mism_keys: list[str] = []
     greedy_fail: list[str] = []
     for idx in range(128):
@@ -217,7 +314,7 @@ def greedy_vs_analytical_perm_report(
         seg_start = 0 if (idx % 2) == 0 else 256
         f_seg = "".join(str(b) for b in zipped[seg_start : seg_start + 256][::-1])
         gperm = _learn_subseq_perm(y, f_seg)
-        aperm = independent["perms"][key]["perm"]
+        aperm = indep_tile["perms"][key]["perm"]
         if gperm is None:
             greedy_fail.append(key)
         elif gperm != aperm:

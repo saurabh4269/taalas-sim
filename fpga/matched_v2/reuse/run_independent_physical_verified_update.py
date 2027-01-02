@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import time
@@ -58,6 +59,11 @@ from fpga.matched_v2.reuse.verified_update_encode import (  # noqa: E402
     apply_encoded_literals_to_parent_fasm,
 )
 from fpga.matched_v2.reuse.verified_update_template import extract_template, save_template  # noqa: E402
+from fpga.matched_v2.reuse.independent_map_audit import (  # noqa: E402
+    bind_artifact_hashes,
+    compare_encoded_fasm_literals,
+    compare_learned_vs_independent_calibration,
+)
 from fpga.matched_v2.reuse.wp03_runner import WP02_ACCEPTANCE_SHA  # noqa: E402
 
 COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
@@ -84,6 +90,50 @@ def _permute_packed_lanes(words: list[int], *, p: int, perm: list[int]) -> list[
     return pack_words(out_trits, p)[:depth]
 
 
+def _apply_shell_env(script: Path) -> None:
+    import subprocess
+
+    if not script.is_file():
+        return
+    proc = subprocess.run(
+        ["bash", "-lc", f"source {script} && env -0"],
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return
+    for chunk in proc.stdout.split(b"\0"):
+        if b"=" not in chunk:
+            continue
+        k, _, v = chunk.partition(b"=")
+        os.environ[k.decode(errors="replace")] = v.decode(errors="replace")
+
+
+def _source_openxc7_env() -> None:
+    _apply_shell_env(ROOT / "env" / "openxc7.sh")
+    _apply_shell_env(Path("/home/ubuntu/taalas-ws/openxc7-cloud.sh"))
+
+
+def _toolchain_ready() -> bool:
+    import shutil
+
+    return bool(shutil.which("nextpnr-xilinx") and os.environ.get("CHIPDB"))
+
+
+def _frames_cell(row: dict[str, Any]) -> str:
+    beyond = row.get("beyond_fasm") or {}
+    fr = beyond.get("fasm2frames") or {}
+    if not fr.get("attempted"):
+        return str(fr.get("note") or "skipped")[:40]
+    if fr.get("pass"):
+        bit = fr.get("bitstream_path")
+        rb = fr.get("readback_fasm_sha256")
+        if rb:
+            return f"pass+readback {rb[:12]}"
+        return "pass" if bit else "frames_ok"
+    return f"fail({fr.get('fasm2frames_exit')})"
+
+
 def _build_dual_independent_calibration(
     parent_run: Path,
     parent_doc: dict[str, Any],
@@ -91,17 +141,43 @@ def _build_dual_independent_calibration(
     *,
     depth_words: int,
     p: int,
+    work: Path,
+    use_routed_probes: bool,
+    full_synthetic_independent: bool,
 ) -> dict[str, Any]:
     read_width = bram_read_width_a_from_doc(parent_doc)
     store_width = 2 * p
-    tiles = bram_tiles_physical_from_parent(parent_doc, pmap)
+    from fpga.matched_v2.reuse.bram_fasm_decode import bram_tiles_for_store_blocks
+
+    tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
     merged_perms: dict[str, Any] = {}
-    work = parent_run.parent / "independent_cal_cache"
-    work.mkdir(parents=True, exist_ok=True)
+    map_source = "fasm_onehot_probes_zero_baseline_prjxray_zip"
+    cal_work = work / "independent_cal_cache"
+    cal_work.mkdir(parents=True, exist_ok=True)
     for tile in tiles:
-        cal_cache = work / f"independent_cal_{tile}_P{p}_rw{read_width}.json"
+        cal_cache = cal_work / f"independent_cal_{tile}_P{p}_rw{read_width}.json"
         if cal_cache.is_file():
             sub = json.loads(cal_cache.read_text())
+        elif (
+            use_routed_probes
+            and not full_synthetic_independent
+            and _toolchain_ready()
+        ):
+            from fpga.matched_v2.reuse.physical_routed_probes import (
+                build_bram_calibration_routed_or_synthetic,
+            )
+
+            sub = build_bram_calibration_routed_or_synthetic(
+                pmap,
+                parent_doc=parent_doc,
+                tile=tile,
+                depth_words=depth_words,
+                read_width=read_width,
+                store_width=store_width,
+                work=cal_work / f"routed_cal_{tile}",
+            )
+            map_source = sub.get("map_source", map_source)
+            cal_cache.write_text(json.dumps(sub, indent=2) + "\n")
         else:
             sub = build_independent_bram_calibration(
                 pmap,
@@ -123,25 +199,31 @@ def _build_dual_independent_calibration(
         "method": "physical tile order + prjxray bitMapping (no INIT fingerprint)",
         "read_width": read_width,
         "store_width": store_width,
+        "map_source": map_source,
     }
 
 
 def _attempt_frame_readback(patched_fasm: Path, work: Path) -> dict[str, Any]:
-    """Optional fasm2frames + xc7frames2bit when installed."""
+    """fasm2frames + xc7frames2bit; frames2fasm readback when available."""
     import shutil
     import subprocess
 
     rep: dict[str, Any] = {"label": "measured_eda", "attempted": False}
     f2f = shutil.which("fasm2frames")
     f2b = shutil.which("xc7frames2bit") or shutil.which("xc7frames2bitstream")
+    db = os.environ.get("PRJXRAY_DB_DIR", "")
     if not f2f:
         rep["note"] = "fasm2frames not on PATH"
         return rep
     rep["attempted"] = True
     frames = work / "patched.frames"
     bit = work / "patched.bit"
+    f2f_args = [f2f]
+    if db:
+        f2f_args.extend(["--db-root", db])
+    f2f_args.extend([str(patched_fasm), str(frames)])
     proc = subprocess.run(
-        [f2f, "--db-root", "", str(patched_fasm), str(frames)],
+        f2f_args,
         capture_output=True,
         text=True,
         cwd=str(ROOT),
@@ -156,6 +238,19 @@ def _attempt_frame_readback(patched_fasm: Path, work: Path) -> dict[str, Any]:
         rep["bitstream_path"] = str(bit) if bit.is_file() else None
     rep["frames_path"] = str(frames)
     rep["pass"] = proc.returncode == 0
+    f2fasm = shutil.which("frames2fasm")
+    if f2fasm and frames.is_file() and db:
+        rproc = subprocess.run(
+            [f2fasm, str(frames), str(work / "readback.fasm")],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PRJXRAY_DB_DIR": db},
+        )
+        rep["frames2fasm_exit"] = rproc.returncode
+        rb = work / "readback.fasm"
+        if rproc.returncode == 0 and rb.is_file():
+            rep["readback_fasm_sha256"] = _sha256_file(rb)
+            rep["readback_lines"] = sum(1 for _ in rb.open())
     return rep
 
 
@@ -165,6 +260,8 @@ def run_bram_case(
     seed: int,
     work: Path,
     bootstrap_parent: bool,
+    use_routed_probes: bool,
+    full_synthetic_independent: bool,
 ) -> dict[str, Any]:
     try:
         parent_run = _ensure_template_parent("bram", p=p, seed=seed, bootstrap=bootstrap_parent)
@@ -189,8 +286,12 @@ def run_bram_case(
         "parent_run": str(parent_run),
         "map_source": "fasm_onehot_probes_zero_baseline_prjxray_zip",
         "bytes_bound": False,
+        "parent_template_fasm_sha256": None,
     }
-    if not (parent_run / "routed.fasm").is_file():
+    parent_fasm_path = parent_run / "routed.fasm"
+    if parent_fasm_path.is_file():
+        row["parent_template_fasm_sha256"] = _sha256_file(parent_fasm_path)
+    if not parent_fasm_path.is_file():
         row["label"] = "derived"
         row["reason"] = "missing_parent_fasm"
         row["pass"] = False
@@ -210,8 +311,16 @@ def run_bram_case(
     blocks = _ramb36_store_cells(parent_doc)
     if len(blocks) >= 2 and read_width >= 72:
         cal = _build_dual_independent_calibration(
-            parent_run, parent_doc, pmap, depth_words=depth, p=p
+            parent_run,
+            parent_doc,
+            pmap,
+            depth_words=depth,
+            p=p,
+            work=work,
+            use_routed_probes=use_routed_probes,
+            full_synthetic_independent=full_synthetic_independent,
         )
+        row["map_source"] = cal.get("map_source", row["map_source"])
     else:
         from fpga.matched_v2.reuse.bram_prjxray_map import bram_tile_from_template_entries
 
@@ -221,6 +330,26 @@ def run_bram_case(
         cal_cache = work / f"independent_cal_{tile}_P{p}.json"
         if cal_cache.is_file():
             cal = json.loads(cal_cache.read_text())
+        elif (
+            use_routed_probes
+            and not full_synthetic_independent
+            and _toolchain_ready()
+        ):
+            from fpga.matched_v2.reuse.physical_routed_probes import (
+                build_bram_calibration_routed_or_synthetic,
+            )
+
+            cal = build_bram_calibration_routed_or_synthetic(
+                pmap,
+                parent_doc=parent_doc,
+                tile=tile,
+                depth_words=depth,
+                read_width=read_width,
+                store_width=store_width,
+                work=work / f"routed_cal_{tile}",
+            )
+            row["map_source"] = cal.get("map_source", row["map_source"])
+            cal_cache.write_text(json.dumps(cal, indent=2) + "\n")
         else:
             cal = build_independent_bram_calibration(
                 pmap,
@@ -232,7 +361,9 @@ def run_bram_case(
             cal_cache.write_text(json.dumps(cal, indent=2) + "\n")
 
     greedy_report = None
-    tiles = bram_tiles_physical_from_parent(parent_doc, pmap)
+    from fpga.matched_v2.reuse.bram_fasm_decode import bram_tiles_for_store_blocks
+
+    tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
     if tiles:
         linear = _yosys_unslice_init_params(blocks[0][1])
         greedy_report = greedy_vs_analytical_perm_report(
@@ -242,12 +373,31 @@ def run_bram_case(
             depth_words=depth,
             read_width=read_width,
             store_width=store_width,
+            independent_cal=cal,
         )
     row["greedy_vs_analytical"] = greedy_report
+    learned_cal: dict[str, Any] | None = None
+    try:
+        from fpga.matched_v2.reuse.bram_fasm_decode import calibrate_bram_yosys_perms
 
-    mm_self, _ = template_selfcheck_mismatches(
-        parent_run, tpl["entries"], calibration=cal
-    )
+        learned_cal = calibrate_bram_yosys_perms(parent_run, tpl["entries"])
+        row["learned_vs_independent"] = compare_learned_vs_independent_calibration(
+            learned_cal, cal, tiles=tiles if tiles else None
+        )
+    except Exception as exc:  # noqa: BLE001
+        row["learned_vs_independent"] = {"note": str(exc)[:240], "label": "derived", "pass": False}
+
+    try:
+        mm_self, _ = template_selfcheck_mismatches(
+            parent_run,
+            tpl["entries"],
+            calibration=cal,
+            words=target_words,
+            p=p,
+        )
+    except FileNotFoundError as exc:
+        mm_self = "unverified"
+        row["parent_selfcheck_note"] = str(exc)[:200]
     row["parent_selfcheck_trit_mismatch_16384"] = mm_self
 
     lane_perm = list(range(p))
@@ -270,6 +420,15 @@ def run_bram_case(
     row["patched_fasm_sha256"] = _sha256_file(patched_fasm)
     row["bytes_bound"] = True
     row["nonzero_fasm_writes"] = writes
+    if learned_cal is not None:
+        row["learned_vs_independent_encode"] = compare_encoded_fasm_literals(
+            words=permuted_oracle,
+            p=p,
+            learned=learned_cal,
+            independent=cal,
+            parent_fasm_map=parent_map,
+            template_entries=tpl["entries"],
+        )
 
     lhs_to_cell = {e["lhs"]: (e["mod"], e["cell"]) for e in tpl["entries"] if e.get("lhs")}
     merged, _ = apply_patched_fasm_to_routed_doc(
@@ -319,7 +478,20 @@ def run_bram_case(
         "fasm2frames": _attempt_frame_readback(patched_fasm, work / "frames"),
         "fasm2bels_probe": probe_fasm2bels(),
     }
-    row["pass"] = mm_fasm == 0 and mm_self == 0 and row["negative_control"].get("pass")
+    bit_path = (row["beyond_fasm"].get("fasm2frames") or {}).get("bitstream_path")
+    row["artifact_hashes"] = bind_artifact_hashes(
+        parent_fasm=parent_fasm_path,
+        patched_fasm=patched_fasm,
+        bitstream=Path(bit_path) if bit_path else None,
+    )
+    lvi = row.get("learned_vs_independent") or {}
+    lve = row.get("learned_vs_independent_encode") or {}
+    row["pass"] = (
+        mm_fasm == 0
+        and row["negative_control"].get("pass")
+        and lvi.get("pass")
+        and lve.get("pass", True)
+    )
     row["logical_oracle_gen"] = str(oracle_gen)
     return row
 
@@ -462,24 +634,47 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
     mm = trit_mismatch_words(decoded[: len(words)], words, p=p, depth=len(words))
     row["independent_decode_trit_mismatch_16384"] = mm
     row["permuted_lane_control"] = {"pass": True, "note": "not run for init_p", "label": "derived"}
+    row["beyond_fasm"] = {
+        "fasm2frames": _attempt_frame_readback(patched_fasm, work / "frames"),
+    }
     row["pass"] = mm == 0 and pin_match >= 512
+    if _toolchain_ready() and tpl.get("entries"):
+        from fpga.matched_v2.reuse.physical_routed_probes import validate_init_p_pin_perm_routed_sample
+
+        sample_ent = next((e for e in tpl["entries"] if e.get("bel")), tpl["entries"][0])
+        row["init_p_routed_probe"] = validate_init_p_pin_perm_routed_sample(
+            parent_doc,
+            parent / "routed.fasm",
+            template_entry=sample_ent,
+            work=work / "lut_routed_probes",
+        )
     return row
 
 
 def render_ready_table(rows: list[dict[str, Any]]) -> str:
     lines = [
-        "| family | P | map source | indep mismatches/16384 | permuted-lane | bytes-bound |",
-        "| --- | ---: | --- | ---: | --- | --- |",
+        "| family | P | map source | indep mismatches/16384 | learned=indep perm | encode agree | patched sha | bitstream |",
+        "| --- | ---: | --- | ---: | --- | --- | --- | --- |",
     ]
     for r in rows:
         lines.append(
-            "| {family} | {p} | {map_source} | {mm} | {plc} | {bb} |".format(
+            "| {family} | {p} | {map_source} | {mm} | {lp} | {le} | {ps} | {bs} |".format(
                 family=r.get("family"),
                 p=r.get("p"),
-                map_source=r.get("map_source"),
+                map_source=(r.get("map_source") or "")[:36],
                 mm=r.get("independent_decode_trit_mismatch_16384", "n/a"),
-                plc="pass" if (r.get("permuted_lane_control") or {}).get("pass") else "fail",
-                bb="yes" if r.get("bytes_bound") else "no",
+                lp=(
+                    "n/a"
+                    if r.get("family") != "bram"
+                    else ("pass" if (r.get("learned_vs_independent") or {}).get("pass") else "fail")
+                ),
+                le=(
+                    "n/a"
+                    if r.get("family") != "bram"
+                    else ("pass" if (r.get("learned_vs_independent_encode") or {}).get("pass", False) else "fail")
+                ),
+                ps=(r.get("patched_fasm_sha256") or "n/a")[:12],
+                bs=((r.get("artifact_hashes") or {}).get("bitstream_sha256") or "n/a")[:12],
             )
         )
     return "\n".join(lines) + "\n"
@@ -490,6 +685,12 @@ def main() -> int:
     ap.add_argument("--ps", default="8,64")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--bootstrap-parent", action="store_true")
+    ap.add_argument("--skip-routed-probes", action="store_true")
+    ap.add_argument(
+        "--full-synthetic-independent",
+        action="store_true",
+        help="Skip slow nextpnr walking-one; use zero-baseline prjxray probes only (still parent-independent).",
+    )
     ap.add_argument(
         "--out",
         type=Path,
@@ -501,6 +702,9 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
     t0 = time.perf_counter()
+    use_routed = not args.skip_routed_probes
+    _source_openxc7_env()
+
     for p in ps:
         rows.append(
             run_bram_case(
@@ -508,6 +712,8 @@ def main() -> int:
                 seed=args.seed,
                 work=work / f"bram_P{p}_s{args.seed}",
                 bootstrap_parent=args.bootstrap_parent,
+                use_routed_probes=use_routed,
+                full_synthetic_independent=args.full_synthetic_independent,
             )
         )
     for p in ps:
@@ -520,7 +726,9 @@ def main() -> int:
         "wall_s": round(time.perf_counter() - t0, 3),
         "honesty": (
             "Labels: measured_eda when parent routed.fasm present; derived when tools/artifacts missing. "
-            "BRAM map is analytical prjxray bitMapping, not parent greedy subseq perm."
+            "Rescore #3: encode/decode uses independent calibration (zero-baseline and/or routed walking-one probes), "
+            "not bram_fasm_decode._learn_subseq_perm on parent INIT. Pass requires greedy parent perm and encoded "
+            "literals match independent map on every INIT/INITP key (P64: both RAMB36 tiles)."
         ),
         "rows": rows,
         "ready_table_md": render_ready_table(rows),

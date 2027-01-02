@@ -6,7 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-01 (Independent physical BRAM perm — `independent_physical_verified_update.json`; **simulated** probe tests; **measured_eda** pending bound parent routes on cloud/box — ADR-146).**
+**Last updated: 2027-01-02 (Codex rescore **#3** / PR **#202**: `independent_physical_verified_update.json` **measured_eda** on cloud openXC7 — bound parents `bound_wp02_0a5d430` P8+P64 seed **7**; **P8** bram learned=indep perm+encode **pass**, decode **0/16384**; **P64** bram independent decode **0/16384** but greedy subseq ≠ one-hot perm (**256** INIT keys × dual tile); bitstream **n/a** (fasm2frames exit **2**); ADR-146/147).**
 **Last updated: 2027-01-01 (PR **#192** integration @ **`main` `1ea08a6d`**; **R1** owns lutram/init_p **functional_sim** receipt — orchestrator merges **R1**/**R2**/**R3** child PRs as CI greens).**
 **Last updated: 2027-01-01 (PR **#192** `verified_independent_update.json`: **8/8** families P8/P64 seed **7** `overall_pass` after Verilator functional_sim rerun for **lutram** + **init_p**; decode **0/16384**).**
 **Last updated: 2027-01-01 (PR **#188** merge **`origin/main`** incl. **#171** **`8a515164`**; ADR-138 **decided**: keep WP02 acceptance **`0a5d430`**; prototype **`bfaa8c9`** campaign-only; sim matrix **40/40** @ acceptance — [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md)).**

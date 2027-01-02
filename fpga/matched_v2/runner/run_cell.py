@@ -100,9 +100,11 @@ def run_cell(
 
     script = RUN_MATCHED if cell.closure == CLOSURE_MATCHED_V2 else RUN_LEGACY
     env = os.environ.copy()
+    coord_root = os.environ.get("COORDINATOR_ROOT")
+    coordinator = Path(coord_root).resolve() if coord_root else repo_root.resolve()
     base_env = {
         "WORKTREE_ROOT": str(worktree),
-        "COORDINATOR_ROOT": str(repo_root.resolve()),
+        "COORDINATOR_ROOT": str(coordinator),
         "CELL_ATTEMPT_DIR": str(attempt_dir),
         "S0_IMAGE_ID": cell.image_id,
         "IMPLEMENTATION_SEED": str(cell.implementation_seed),

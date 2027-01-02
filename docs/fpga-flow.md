@@ -215,7 +215,7 @@ Content holdout (**PR16** `b1_q`, partition `holdout_content`, `attempt_tag` `pr
 
 Cloud VM driver: `python3 -m fpga.matched_v2.reuse.run_verified_independent_update --families bram,init_s,lutram --ps 8,64 --seed 7`. Template parents: bound_wp02 @ **`0a5d430`** (`bound_t16_attempt_dir`). **Measured_eda:** BRAM **P8/P64** parent FASM self-check **0/16384** trits; independent B2Q patch+decode **0/16384**; incremental update **29.3** s (P8) / **20.1** s (P64) wall-clock (encode+patch+decode). P64 uses dual **`RAMB36`** **`READ_WIDTH_A=72`** decode/encode (**288** template coeff sites, L-185). Receipt: `results/matched_v2/reuse/committed/verified_independent_update_bram_init_s.json`.
 
-Independent **physical** BRAM perm (zero-baseline one-hot FASM probes, ADR-146): `bash fpga/matched_v2/reuse/run_independent_physical_verified_update.sh` or `python3 -m fpga.matched_v2.reuse.run_independent_physical_verified_update --bootstrap-parent`. Receipt: `independent_physical_verified_update.json` (**measured_eda** requires bound parent `routed.fasm`).
+Independent **physical** BRAM perm (zero-baseline one-hot FASM probes, ADR-146/147): `python3 -m fpga.matched_v2.reuse.run_independent_physical_verified_update --ps 8,64 --seed 7 --full-synthetic-independent` (after `source env/openxc7.sh` or `/home/ubuntu/taalas-ws/openxc7-cloud.sh` on cloud). Parents: `bound_wp02_0a5d430` T16 OP routes. Receipt: `independent_physical_verified_update.json`. **Measured_eda (2027-01-02 cloud):** wall **63.4** s; **P8** bram audit **pass**; **P64** decode **0/16384** but greedy≠independent perm on RW72 INIT keys; **fasm2frames** exit **2** (bitstream unverified).
 
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 

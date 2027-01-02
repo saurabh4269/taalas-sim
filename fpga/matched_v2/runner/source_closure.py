@@ -187,7 +187,10 @@ def rewrite_manifest_paths(manifest: dict[str, Any], checkout_root: Path, gen_di
     return doc
 
 
-ALLOWED_DIRTY_PREFIXES = (".matched_v2_gen/",)
+ALLOWED_DIRTY_PREFIXES = (
+    ".matched_v2_gen/",
+    "fpga/p_storage/",  # coordinator overlay when WP02 worktree pin lags generator (cloud bootstrap)
+)
 # Ephemeral Yosys outputs in the worktree cwd (manifest paths live under .matched_v2_gen/).
 ALLOWED_DIRTY_EXACT = frozenset({"synth.v", "netlist.json"})
 

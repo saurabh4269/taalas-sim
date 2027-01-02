@@ -148,6 +148,183 @@ def _parity_bit_positions(read_width: int) -> list[int]:
     return [i * 9 + 8 for i in range(read_width // 9)]
 
 
+def _fabric_targets_for_init_yrow(
+    yrow_idx: int,
+    *,
+    depth_words: int,
+    read_width: int,
+    store_width: int,
+    addr_beg: int = 0,
+) -> list[tuple[int, int]]:
+    """For INIT_xx row *yrow_idx*, map each of 256 Yosys bits → (fabric_word, read_bit)."""
+    addr_end = addr_beg + depth_words * max(1, (store_width + _data_bits_per_read(read_width) - 1) // _data_bits_per_read(read_width)) - 1
+    slice_beg, slice_end = 0, read_width - 1
+    want_lin: dict[int, int] = {
+        (yrow_idx * 32 + i) * 9 + j: i * 8 + j for i in range(32) for j in range(8)
+    }
+    inv: dict[int, tuple[int, int]] = {}
+    if read_width == 18:
+        for w in range(depth_words):
+            word = addr_beg + w
+            for d in range(store_width):
+                ipos = _ival_pos_for_store_bit(d, read_width=read_width)
+                lane = w * 2 + ipos // 9
+                j = ipos % 9
+                li = lane * 9 + j
+                if li in want_lin and want_lin[li] not in inv:
+                    inv[want_lin[li]] = (word, d)
+            for parity_bit in (16, 17):
+                ipos = parity_bit
+                lane = w * 2 + ipos // 9
+                j = ipos % 9
+                li = lane * 9 + j
+                if li in want_lin and want_lin[li] not in inv:
+                    inv[want_lin[li]] = (word, parity_bit)
+    else:
+        bits_per_read = _data_bits_per_read(read_width)
+        lanes_per_read = read_width // 9
+        for w in range(depth_words):
+            word = addr_beg + w
+            for d in range(store_width):
+                sub = d // bits_per_read
+                d_sub = d % bits_per_read
+                fabric_word = word + sub
+                bit_in_read = _ival_pos_for_store_bit(d_sub, read_width=read_width)
+                lane_base = fabric_word * lanes_per_read
+                lane = lane_base + bit_in_read // 9
+                j = bit_in_read % 9
+                li = lane * 9 + j
+                if li in want_lin and want_lin[li] not in inv:
+                    inv[want_lin[li]] = (fabric_word, bit_in_read)
+            for sub in range((store_width + bits_per_read - 1) // bits_per_read):
+                fabric_word = word + sub
+                lane_base = fabric_word * lanes_per_read
+                for li in range(lanes_per_read):
+                    lin_idx = (lane_base + li) * 9 + 8
+                    if lin_idx in want_lin and want_lin[lin_idx] not in inv:
+                        inv[want_lin[lin_idx]] = (
+                            fabric_word,
+                            sub * bits_per_read + (li + 1) * 9 - 1,
+                        )
+    del addr_end, slice_beg, slice_end  # depth bounds checked in logical_bit_from_fasm
+    return [inv.get(yi, (0, 0)) for yi in range(256)]
+
+
+def _fabric_targets_for_initp_yrow(
+    pidx: int,
+    *,
+    depth_words: int,
+    read_width: int,
+    store_width: int,
+    addr_beg: int = 0,
+) -> list[tuple[int, int]]:
+    """INITP_xx: 256 Yosys parity bits → (fabric_word, read_bit)."""
+    want_lin: dict[int, int] = {(pidx * 256 + i) * 9 + 8: i for i in range(256)}
+    inv: dict[int, tuple[int, int]] = {}
+    if read_width == 18:
+        for w in range(depth_words):
+            word = addr_beg + w
+            for ipos, rb in ((8, 16), (17, 17)):
+                lane = w * 2 + ipos // 9
+                li = lane * 9 + 8
+                if li in want_lin and want_lin[li] not in inv:
+                    inv[want_lin[li]] = (word, rb)
+    else:
+        bits_per_read = _data_bits_per_read(read_width)
+        lanes_per_read = read_width // 9
+        for w in range(depth_words):
+            word = addr_beg + w
+            for sub in range((store_width + bits_per_read - 1) // bits_per_read):
+                fabric_word = word + sub
+                lane_base = fabric_word * lanes_per_read
+                for li in range(lanes_per_read):
+                    lin_idx = (lane_base + li) * 9 + 8
+                    if lin_idx in want_lin and want_lin[lin_idx] not in inv:
+                        inv[want_lin[lin_idx]] = (
+                            fabric_word,
+                            sub * bits_per_read + (li + 1) * 9 - 1,
+                        )
+    return [inv.get(i, (0, 0)) for i in range(256)]
+
+
+def init_yrow_bits_from_fasm(
+    pmap: dict[str, str],
+    keys: dict[tuple[int, str, bool], str],
+    *,
+    tile: str,
+    yrow_idx: int,
+    depth_words: int,
+    read_width: int,
+    store_width: int,
+    parity: bool,
+    pidx: int = 0,
+) -> str:
+    """256-bit INIT/INITP row without building the full linear map."""
+    addr_beg = 0
+    addr_end = addr_beg + depth_words * max(
+        1, (store_width + _data_bits_per_read(read_width) - 1) // _data_bits_per_read(read_width)
+    ) - 1
+    slice_beg, slice_end = 0, read_width - 1
+
+    if parity:
+        targets = _fabric_targets_for_initp_yrow(
+            pidx,
+            depth_words=depth_words,
+            read_width=read_width,
+            store_width=store_width,
+            addr_beg=addr_beg,
+        )
+        bits = []
+        for fw, fb in targets:
+            bits.append(
+                str(
+                    int(
+                        logical_bit_from_fasm(
+                            pmap,
+                            keys,
+                            word=fw,
+                            bit=fb,
+                            read_width=read_width,
+                            addr_beg=addr_beg,
+                            addr_end=addr_end,
+                            slice_beg=slice_beg,
+                            slice_end=slice_end,
+                            ramb36=True,
+                        )
+                    )
+                )
+            )
+        return "".join(bits)[::-1]
+
+    targets = _fabric_targets_for_init_yrow(
+        yrow_idx,
+        depth_words=depth_words,
+        read_width=read_width,
+        store_width=store_width,
+        addr_beg=addr_beg,
+    )
+    byte_parts: list[str] = []
+    for i in range(32):
+        byte_val = 0
+        for j in range(8):
+            fw, fb = targets[i * 8 + j]
+            b = logical_bit_from_fasm(
+                pmap,
+                keys,
+                word=fw,
+                bit=fb,
+                read_width=read_width,
+                addr_beg=addr_beg,
+                addr_end=addr_end,
+                slice_beg=slice_beg,
+                slice_end=slice_end,
+                ramb36=True,
+            )
+            byte_val |= int(b) << j
+        byte_parts.append("".join(str((byte_val >> b) & 1) for b in range(8)))
+    return "".join(byte_parts)[::-1]
+
+
 def linear_nine_bit_from_fasm(
     pmap: dict[str, str],
     tile: str,
