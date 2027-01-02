@@ -223,8 +223,7 @@ Independent **physical** BRAM perm (zero-baseline one-hot FASM probes + routed a
 
 **P64 full arbiter sharding (2027-01-02 cloud):** Representative INIT keys split across **16** groups in `results/matched_v2/reuse/p64_arbiter_full/shard_plan.json`. Per-shard: `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter --sample-y-step 1 --tile TILE --key KEY --shard-out …`. Group driver: `python3 -m fpga.matched_v2.reuse.p64_arbiter_shard_group --group N --sample-y-step 1` → `groups/group_NN.json` (+ `group_NN.json` 4-shard array for group **02**). **Group 02 measured_eda:** **1024** probes, **`agree_learned` 1024**. OOC probes record **`routed_probe_tile`** (no BEL **LOC**); group **02** placed **`BRAM_R_X51Y125`** for every shard (**L-200**).
 
-Full **256**-Y arbiter shards: `export YOSYS_NIX=/home/ubuntu/taalas-ws/yosys-nix`; `python3 -m fpga.matched_v2.reuse.p64_arbiter_shard_group --group N --sample-y-step 1` (plan `shard_plan.json` → `groups/group_NN.json` + `shards/*.json`; probe trees gitignored). **Group 4** measured: wall **~3960** s cold / **~32** s cached reread, SHA **`7e38e330…`**. **Group 8** (**INIT_40**/**INITP_08**): SHA **`84f5d21b…`**, wall **~3330** s. Dual **RAMB36** probes use parent **RAMB36** LOC (**L-200**).
-
+Full **256**-Y arbiter shards: `export YOSYS_NIX=/home/ubuntu/taalas-ws/yosys-nix`; `python3 -m fpga.matched_v2.reuse.p64_arbiter_shard_group --group N --sample-y-step 1` (plan `shard_plan.json` → `groups/group_NN.json` + `shards/*.json`; probe trees gitignored). **Group 4** measured: wall **~3960** s cold / **~32** s cached reread, SHA **`7e38e330…`**. **Group 8** (**INIT_40**/**INITP_08**): SHA **`84f5d21b…`**, wall **~3330** s. **Group 13** (**INIT_68**/**INITP_0D**): SHA **`abab8e24…`**, wall **3745** s, peak RSS **2240860** KiB. Dual **RAMB36** probes use parent **RAMB36** LOC (**L-200**).
 
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 

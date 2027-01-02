@@ -1149,3 +1149,7 @@ Branch `cursor/p64-arbiter-shards-8ec6`: dense **RW72** walking-one probes (**IN
 
 Branch `cursor/p64-arbiter-shards-8ec6`: dense **RW72** walking-one probes (**INIT_40** + **INITP_08** × **BRAM_R_X51Y130** / **BRAM_R_X51Y125**), **`sample_y_step=1`**. **Measured_eda (cloud openXC7, Nix openXC7 + nixpkgs yosys):** **1024/1024** → **`learned_greedy_subseq`** (**512/1024** independent routed-convention). Manifest `groups/group_08.json` SHA **`84f5d21b7808edd207a9a4be288464d080412c409ac27fac7d745feb26f32a8f`** + four `shards/*.json`. Cold nextpnr wall **3330.2** s; **BRAM_R_X51Y125** **INIT_40** needed **3×** per-Y retry after intermittent router2 flake (**L-200**).
 
+## 2027-01-02 — P64 arbiter shard group 13 measured_eda (INIT_68 / INITP_0D)
+
+Branch `cursor/p64-arbiter-shards-8ec6`: dense **RW72** walking-one probes (**INIT_68** + **INITP_0D** × **BRAM_R_X51Y130** / **BRAM_R_X51Y125**), **`sample_y_step=1`**. **Measured_eda (cloud openXC7):** **1024/1024** → **`learned_greedy_subseq`** (**512/1024** independent routed-convention on **INIT_68** rows). Manifest `groups/group_13.json` SHA **`3e2a62fd786b0f067e597182569940972b5b872748bbaf498f71077145a7d3fc`** + four `shards/*.json`. Wall **3745.3** s, peak RSS **2240860** KiB (`logs/p64_arbiter_group13.time`, not in git). ADR-149.
+
