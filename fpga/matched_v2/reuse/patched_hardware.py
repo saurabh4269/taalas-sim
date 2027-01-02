@@ -120,6 +120,25 @@ def read_op_words_from_patched_routed(
         }
     if fam in ("init_s", "init-s"):
         words = read_op_words_init_s(doc, p=p, depth_words=depth_words)
+        from fpga.p_storage.layout import trit_at_packed_word
+
+        try:
+            for addr in range(len(words)):
+                for lane in range(p):
+                    trit_at_packed_word(words, p, addr, lane)
+        except ValueError as exc:
+            return {
+                "ok": False,
+                "words": None,
+                "simulate_blocked": True,
+                "reason": (
+                    "init_s routed.json plane read produced illegal packed codes; "
+                    "use pin-perm FASM decode (read_op_words_init_s_from_fasm): "
+                    f"{exc}"
+                ),
+                "label": "measured_eda",
+                "target": "patched_post_route_json",
+            }
         return {
             "ok": True,
             "words": words,
@@ -219,3 +238,88 @@ def read_op_words_from_patched_routed(
         "reason": f"family {family!r} not supported for post-route scoreboard",
         "label": "unverified",
     }
+
+
+def read_patched_storage_words_for_cosim(
+    *,
+    family: str,
+    p: int,
+    depth_words: int,
+    parent_run: Path,
+    patched_fasm: Path,
+    patched_routed_json: Path,
+    template_path: Path | None = None,
+) -> dict[str, Any]:
+    """Load coefficient words for Task A cosim (must match independent_b2q_patch decode)."""
+    fam = family.lower()
+    if fam == "init_s":
+        from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+            calibrate_lut_init_lhs,
+            read_op_words_init_s_from_fasm,
+        )
+        from fpga.matched_v2.reuse.verified_update_template import load_template  # noqa: WPS433
+
+        if not template_path or not template_path.is_file():
+            return {
+                "ok": False,
+                "words": None,
+                "simulate_blocked": True,
+                "reason": "init_s cosim requires template_path for pin_perm calibration",
+                "label": "unverified",
+            }
+        entries = list(load_template(template_path)["entries"])
+        init_s_cal = calibrate_lut_init_lhs(parent_run, entries, storage_style="init_s")
+        words = read_op_words_init_s_from_fasm(
+            patched_fasm,
+            init_s_cal,
+            p=p,
+            depth_words=depth_words,
+        )
+        return {
+            "ok": True,
+            "words": words,
+            "method": "patched_fasm_direct init_s pin_perm (not routed.json Y0/Y1 merge)",
+            "label": "measured_eda",
+        }
+    if fam == "bram":
+        from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
+            calibrate_bram_yosys_perms,
+            read_op_words_bram_from_fasm,
+        )
+        from fpga.matched_v2.reuse.verified_update_template import load_template  # noqa: WPS433
+
+        if not template_path or not template_path.is_file():
+            return {
+                "ok": False,
+                "words": None,
+                "simulate_blocked": True,
+                "reason": "bram cosim requires template_path for Yosys perm calibration",
+                "label": "unverified",
+            }
+        entries = list(load_template(template_path)["entries"])
+        parent_doc = json.loads((parent_run / "routed.json").read_text())
+        bram_cal = calibrate_bram_yosys_perms(parent_run, entries)
+        words = read_op_words_bram_from_fasm(
+            patched_fasm,
+            calibration=bram_cal,
+            parent_doc=parent_doc,
+            template_entries=entries,
+            depth_words=depth_words,
+            p=p,
+        )
+        return {
+            "ok": True,
+            "words": words,
+            "method": "patched_fasm_direct bram (not routed.json RAMB36 merge)",
+            "label": "measured_eda",
+        }
+    gen_dir = template_path.parent if template_path and template_path.is_file() else None
+    donor = parent_run / "routed.json"
+    return read_op_words_from_patched_routed(
+        patched_routed_json,
+        family=family,
+        p=p,
+        depth_words=depth_words,
+        gen_dir=gen_dir if gen_dir and (gen_dir / "cell_meta.json").is_file() else None,
+        donor_routed=donor if donor.is_file() else None,
+    )

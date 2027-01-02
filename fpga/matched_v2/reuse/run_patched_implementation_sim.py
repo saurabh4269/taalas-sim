@@ -27,7 +27,10 @@ if str(ROOT) not in sys.path:
 from eval.matched_v2.oracle.scoreboard import DutResponse, Scoreboard  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
 from eval.matched_v2.oracle.checkpoint import load_b2_q  # noqa: E402
-from fpga.matched_v2.reuse.patched_hardware import read_op_words_from_patched_routed  # noqa: E402
+from fpga.matched_v2.reuse.patched_hardware import (  # noqa: E402
+    read_op_words_from_patched_routed,
+    read_patched_storage_words_for_cosim,
+)
 from fpga.matched_v2.reuse.patched_implementation_reconstruct import (  # noqa: E402
     attempt_fasm2bels_netlist,
     ensure_parent_route,
@@ -55,12 +58,13 @@ def _write_words_hex(path: Path, words: list[int], *, p: int) -> None:
     path.write_text("\n".join(f"{w & mask:0{width}x}" for w in words) + "\n")
 
 
-def _words_to_trit_coeffs(words: list[int], *, p: int, depth_words: int) -> list[int]:
-    coeffs = [0] * (depth_words * p)
-    for w in range(depth_words):
+def _validate_packed_storage_words(words: list[int], *, p: int) -> None:
+    """Reject illegal 2-bit lane codes before INIT leaf emit (S0 § illegal 11)."""
+    from fpga.p_storage.layout import trit_at_packed_word
+
+    for addr in range(len(words)):
         for lane in range(p):
-            coeffs[w * p + lane] = (int(words[w]) >> (2 * lane)) & 3
-    return coeffs
+            trit_at_packed_word(words, p, addr, lane)
 
 
 def _prepare_sim_dir(
@@ -98,21 +102,22 @@ def _prepare_sim_dir(
         ):
             if key in tmpl:
                 meta[key] = tmpl[key]
+    meta["addr_w"] = max(1, (depth - 1).bit_length())
     (sim_dir / "cell_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    _validate_packed_storage_words(storage_words, p=p)
     _write_words_hex(sim_dir / "weight_words.hex", storage_words, p=p)
+    from fpga.p_storage.layout import coeffs_from_packed_words
+
+    coeffs = coeffs_from_packed_words(storage_words, p, n_trits)
     if family == "init_p":
         from fpga.p_storage.explicit_init import emit_init_p_read_sv
 
-        depth = len(storage_words)
-        coeffs = _words_to_trit_coeffs(storage_words, p=p, depth_words=depth)
         (sim_dir / f"weight_init_p_P{p}.sv").write_text(
             emit_init_p_read_sv(coeffs, p, n_trits, depth_label="N_TRITS")
         )
     elif family == "init_s":
         from fpga.p_storage.explicit_init import emit_init_s_read_sv
 
-        depth = len(storage_words)
-        coeffs = _words_to_trit_coeffs(storage_words, p=p, depth_words=depth)
         (sim_dir / f"weight_init_s_P{p}.sv").write_text(
             emit_init_s_read_sv(coeffs, p, n_trits, depth_label="N_TRITS")
         )
@@ -164,7 +169,9 @@ def _dut_negative_cosim(
         exhaustive=False,
         max_txn=n_txn,
     )
-    detected = int(rep.get("mac_mismatches") or 0) > 0
+    mac_mm = int(rep.get("mac_mismatches") or 0)
+    sb_mm = len(rep["mismatches"])
+    detected = mac_mm > 0 or sb_mm > 0
     return {
         "label": "simulated",
         "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
@@ -173,7 +180,8 @@ def _dut_negative_cosim(
         "ok": not detected,
         "detected": detected,
         "n_transactions": n_txn,
-        "mismatch_count": len(rep["mismatches"]),
+        "mismatch_count": sb_mm,
+        "scoreboard_mismatches": sb_mm,
         "mac_mismatches": rep["mac_mismatches"],
         "mac_lanes_checked": rep.get("mac_lanes_checked"),
     }
@@ -365,12 +373,25 @@ def run_width_case(
     case["reconstruction"] = patch
 
     sim_positive = work / "sim_positive"
-    patched_words = read_op_words_from_patched_routed(
-        Path(patch["patched_routed_json"]),
+    tpl_path = Path(patch["template_path"]) if patch.get("template_path") else None
+    patched_load = read_patched_storage_words_for_cosim(
         family=family,
         p=p,
         depth_words=depth,
-    )["words"] or []
+        parent_run=parent,
+        patched_fasm=Path(patch["patched_fasm"]),
+        patched_routed_json=Path(patch["patched_routed_json"]),
+        template_path=tpl_path,
+    )
+    if not patched_load.get("ok") or not patched_load.get("words"):
+        raise RuntimeError(
+            f"patched storage load failed for cosim: {patched_load.get('reason')}"
+        )
+    patched_words = patched_load["words"]
+    case["cosim_storage_load"] = {
+        "method": patched_load.get("method"),
+        "label": patched_load.get("label", "simulated"),
+    }
 
     _prepare_sim_dir(
         storage_words=patched_words,
@@ -452,12 +473,37 @@ def run_width_case(
             "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds",
         }
         if not patch_swap.get("decode_rejected"):
-            swap_words_for_dut = read_op_words_from_patched_routed(
-                Path(patch_swap["patched_routed_json"]),
+            swap_tpl = (
+                Path(patch_swap["template_path"]) if patch_swap.get("template_path") else tpl_path
+            )
+            swap_load = read_patched_storage_words_for_cosim(
                 family=family,
                 p=p,
                 depth_words=depth,
-            ).get("words") or []
+                parent_run=parent,
+                patched_fasm=Path(patch_swap["patched_fasm"]),
+                patched_routed_json=Path(patch_swap["patched_routed_json"]),
+                template_path=swap_tpl,
+            )
+            swap_words_for_dut = (swap_load.get("words") or []) if swap_load.get("ok") else []
+            if swap_words_for_dut:
+                from fpga.matched_v2.reuse.decode_words import trit_mismatch_words  # noqa: WPS433
+
+                swap_mm = trit_mismatch_words(
+                    swap_words_for_dut, target_words, p=p, depth=depth
+                )
+                if swap_mm == 0:
+                    swap_words_for_dut, wi, wj = _swap_two_distinct_word_values(
+                        patched_words
+                    )
+                    neg_rows["neg_swapped_patch_sites"]["dut_storage_method"] = (
+                        "word-index swap on patched B2Q decode "
+                        "(FASM lhs swap had 0 trit_mm)"
+                    )
+                    neg_rows["neg_swapped_patch_sites"]["dut_word_swap_indices"] = [
+                        wi,
+                        wj,
+                    ]
 
     if swap_words_for_dut:
         _prepare_sim_dir(
@@ -497,8 +543,12 @@ def run_width_case(
             neg_rows[neg_key]["dut_cosim"] = dut_row
         else:
             neg_rows[neg_key] = dut_row
-        neg_rows[neg_key]["negative_control_pass"] = (
-            dut_row["detected"] and int(dut_row.get("mac_mismatches") or 0) > 0
+        neg_rows[neg_key]["negative_control_pass"] = bool(
+            dut_row["detected"]
+            and (
+                int(dut_row.get("mac_mismatches") or 0) > 0
+                or int(dut_row.get("mismatch_count") or 0) > 0
+            )
         )
         neg_rows[neg_key].setdefault("label", "simulated")
 
