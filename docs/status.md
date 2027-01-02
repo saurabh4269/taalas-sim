@@ -1,5 +1,6 @@
 # Status
 
+**Last updated: 2027-01-02 (Codex re-score 3 fix #3 extension on `cursor/codex-rescore3-fix3-more-images-8bed`): extended fixed-template verify **48/50** pass (`verified_extended_fixed_template_update.json`; **MI2_DEG_Z bram** swap-control only — **L-225**). Prior cohort **30/30** (`verified_multi_image_fixed_template_update.json`) unchanged.**
 **Last updated: 2027-01-02 (PR **#207** follow-up: merge **`eb58c56d`** / **#206** MI2 **30/30**; INIT-P swap neg uses word-level DUT storage + golden MAC lane check; neg receipt test forbids **mac_mm=0**).**
 **Last updated: 2027-01-02 (Codex re-score 3 BRAM FASM + dist on **`cursor/independent-verified-update-c7fa`**): fixed-template verify **30/30** pass (**dist**/lutram/init_p/init_s/bram × MI2_SPQ/SYN_BLK/B3Q × P8/P64) via **#196** `patched_fasm_direct` BRAM path (**ADR-151**, **L-217** tile-order fix). SPQ P64 contrast: parent **2× RAMB36E1** vs recompile **3× RAMB18E1** (nextpnr); `noninit_placement_unchanged` true. Receipts refreshed: `verified_multi_image_fixed_template_update.json`, `spq_p64_bram_fixed_template_vs_recompile.json`.
 

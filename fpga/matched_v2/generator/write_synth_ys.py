@@ -52,7 +52,11 @@ def main() -> int:
     inc = [f"-I{_resolve_source(p, repo_root)}" for p in man.get("include_dirs", [])]
     define_flags = " ".join(defs)
     inc_flags = " ".join(inc)
-    files = man["rtl"] + man["generated"]
+    files = [
+        p
+        for p in man["rtl"] + man["generated"]
+        if not str(p).endswith(".hex")
+    ]
     read_files = "\n".join(
         f"{read_cmd} {define_flags} {inc_flags} {_resolve_source(p, repo_root)}" for p in files
     )

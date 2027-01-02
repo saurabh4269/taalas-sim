@@ -1281,3 +1281,7 @@ Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–*
 ## 2027-01-02 — PR **#192**: merge **`#207`** + **`origin/main` @ `db6b5a0f`** (**#151** WP05)
 
 Fast-forward **`09eb5de7`** (**#207** calibration-gated receipts + INIT-P swap fix) onto **`eb58c56d`**; merged **`origin/main`** @ **`db6b5a0f`**; union ADRs **150**–**153**; **`9384cae1`** `legacy_vs_template_update.json` + `incremental_benefit_measure.json` bytes unchanged.
+
+## 2027-01-02 — Codex re-score 3 fix #3 extension (cloud VM, measured_eda)
+
+Extended fixed-template verified update: **5** image populations (`MI2_B0K`, adversarial `MI2_DEG_Z`/`MI2_DEG_P`/`MI2_CHK_ALT`/`MI2_RND_DEN`) × **dist**/lutram/init_s/init_p/bram × P8/P64 → **50** cases in `verified_extended_fixed_template_update.json` (**48/50** pass). Cloud bootstrap: `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for remaining families after **L-223**. Failures: **`MI2_DEG_Z` bram P8/P64** — swap-site negative control only (**L-225**). **ADR-154**.

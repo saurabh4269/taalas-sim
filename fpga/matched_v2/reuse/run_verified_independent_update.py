@@ -55,6 +55,18 @@ def _normalize_image(image: str) -> str:
     return key
 
 
+def _corrupt_target_words(words: list[int], *, p: int) -> list[int]:
+    """Flip one packed trit (legal codes 0..2); word XOR can yield illegal code 3."""
+    from fpga.p_storage.layout import coeffs_from_packed_words, pack_words
+
+    coeffs = list(coeffs_from_packed_words(words, p, N_TRITS))
+    for idx, val in enumerate(coeffs):
+        if val in (0, 1, 2):
+            coeffs[idx] = (val + 1) % 3
+            return pack_words(coeffs, p)
+    raise RuntimeError("no coefficient to corrupt for negative control")
+
+
 def _ensure_template_parent(family: str, *, p: int, seed: int, bootstrap: bool) -> Path:
     adir = bound_t16_attempt_dir(family, p=p, seed=seed)
     if (adir / "routed.json").is_file():
@@ -518,9 +530,9 @@ def run_case(
         "note": decode_note,
     }
 
-    corrupt_words = list(target_words)
-    if corrupt_words:
-        corrupt_words[0] ^= 1
+    corrupt_words = (
+        _corrupt_target_words(target_words, p=p) if target_words else list(target_words)
+    )
     neg_detected = False
     neg_writes = 0
     if use_routed_json_decode:
