@@ -1093,6 +1093,10 @@ Branch `cursor/independent-physical-bram-probe-8ec6` (into `cursor/independent-v
 
 Cloud openXC7: bound parents under `results/matched_v2/reuse/bound_wp02_0a5d430/` (bram/init_p P8+P64 seed **7**). Driver `--full-synthetic-independent` builds perm via **zero-baseline differential one-hot** probes (`init_yrow_bits_from_fasm`, RW72 parity-hole fill); audits vs parent **greedy subseq** + encode literals (`independent_map_audit.py`). **P8 bram:** learned=indep **144/144** keys, encode **pass**, independent decode **0/16384**, patched FASM SHA **`42ded80924e5…`**. **P64 bram:** independent decode **0/16384** but **256** INIT keys × dual tile greedy≠indep (parent **y==f** yields identity subseq while probes measure non-identity wiring, **L-199**); paired tiles via `bram_tiles_for_store_blocks`. **Bitstream:** `fasm2frames` exit **2** (committed receipt: bitstream **n/a**). Receipt SHA **`2e62d41191f410c583ecb789be059639f153e86978198fecb998a1c0455ff40e`**, wall **63.4** s. ADR-147.
 
+## 2027-01-02 — P64 full arbiter shard group 12 (256 Y)
+
+**Measured_eda (cloud openXC7):** `p64_arbiter_shard_group.py --group 12 --sample-y-step 1` — **INIT_60** / **INITP_0C** on **BRAM_R_X51Y130** and **BRAM_R_X51Y125**. Receipt `groups/group_12.json` SHA **`481f2d9f…`**: **1024/1024** `agree_learned`; **INIT_60** rows reject **independent_routed_convention** (255−j), both **INITP_0C** shards match it. Wall **1:45:45**, peak RSS **2240984** KiB.
+
 ## 2027-01-02 — P64 full arbiter shard group 3 (256 Y)
 
 **Measured_eda (cloud openXC7):** `bram_p64_full_arbiter` + `run_p64_arbiter_shard_group.sh 3` — **INIT_18** / **INITP_03** on dual tiles **BRAM_R_X51Y130**, **BRAM_R_X51Y125**, **sample_y_step 1** (**256** routed probes per tile-key). Receipt `results/matched_v2/reuse/p64_arbiter_full/groups/group_03.json`: **totals** **n_probes 1024**, **agree_learned 1024**, **agree_indep_routed_convention 512** (both **INITP_03** shards), **agree_indep_internal 64** (both **INIT_18** shards); all four cases **winner `learned_greedy_subseq`**. Wall **3946** s; shard peak RSS **~2240** MiB each.

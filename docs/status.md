@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-02 (P64 arbiter **group 12** — **INIT_60** + **INITP_0C** dual tiles, **`sample_y_step=1`**, **1024/1024** → **`learned_greedy_subseq`**; `groups/group_12.json` SHA **`481f2d9f…`**; nextpnr wall **1:45:45**, peak RSS **2240984** KiB; branch `cursor/p64-arbiter-shards-8ec6`).**
 **Last updated: 2027-01-02 (**P64 full arbiter** shard **group 3** — `group_03.json`, **sample_y_step 1** / full **256** Y × **4** tile-keys, **1024** probes: **agree_learned 1024**, **agree_indep_routed_convention 512**, **agree_indep_internal 64**; wall **~3946** s cloud openXC7; branch `cursor/p64-arbiter-shards-8ec6`).**
 **Last updated: 2027-01-02 (P64 arbiter **group 6** — **INIT_30** + **INITP_06** dual tiles, **`sample_y_step=1`**, **1024/1024** → **`learned_greedy_subseq`**; `groups/group_06.json` SHA **`b1f8689e…`**; nextpnr wall **~2718** s, peak RSS **~2.2** GiB; branch `cursor/p64-arbiter-shards-8ec6`).**
 **Last updated: 2027-01-02 (P64 arbiter **group 5** — **INIT_28** + **INITP_05** dual tiles, **`sample_y_step=1`**, **1024/1024** → **`learned_greedy_subseq`**; `groups/group_05.json` SHA **`dc5a3143…`**; cold nextpnr wall **59:02**, peak RSS **2240824** KiB; `p64_arbiter_shard_group.py --group 5`).**
