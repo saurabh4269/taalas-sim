@@ -35,10 +35,8 @@ from fpga.matched_v2.reuse.bram_physical_pairing import (  # noqa: E402
     dual_tile_assignment_report,
 )
 from fpga.matched_v2.reuse.decode_words import load_words_hex, trit_mismatch_words  # noqa: E402
-from fpga.matched_v2.reuse.fasm_coefficient import (  # noqa: E402
-    coefficient_map_from_fasm,
-    patch_parent_fasm_from_donor_coefficients,
-)
+from fpga.matched_v2.reuse.fasm_coefficient import coefficient_map_from_fasm  # noqa: E402
+from fpga.matched_v2.reuse.bitstream_bram_readback import score_bitstream_bram_readback  # noqa: E402
 from fpga.matched_v2.reuse.fasm_mechanism import noninit_placement_kv_equal  # noqa: E402
 from fpga.matched_v2.reuse.fasm_physical_decode import apply_patched_fasm_to_routed_doc  # noqa: E402
 from fpga.matched_v2.reuse.init_p_prjxray_calib import calibrate_from_parent  # noqa: E402
@@ -352,7 +350,8 @@ def _bit2fasm_readback(*, bit_path: Path, out_fasm: Path) -> dict[str, Any]:
     rep["readback_fasm_path"] = str(out_fasm)
     rep["readback_lines"] = sum(1 for _ in out_fasm.open())
     rep["readback_fasm_sha256"] = _sha256_file(out_fasm)
-    rep["pass"] = True
+    rep["pass"] = proc.returncode == 0
+    rep["disassembly_ok"] = proc.returncode == 0
     return rep
 
 
@@ -787,6 +786,7 @@ def run_bram_case(
         mm_wrong_perm = trit_mismatch_words(
             wrong_dec[:depth], target_words, p=p, depth=depth
         )
+        row["wrong_segment_perm_primitive_mm"] = mm_wrong_perm
         row["wrong_segment_perm_control"] = {
             "label": "measured_eda",
             "calibration": "independent_dual_tile",
@@ -815,30 +815,40 @@ def run_bram_case(
         rb_fasm = work / "bit2fasm_readback.fasm"
         bit_rb_rep = _bit2fasm_readback(bit_path=Path(bit_path), out_fasm=rb_fasm)
         row["beyond_fasm"]["bit2fasm"] = bit_rb_rep
-        if bit_rb_rep.get("pass") and rb_fasm.is_file():
-            merged_rt = work / "bit2fasm_merged_into_patched_skeleton.fasm"
-            merge_rep = patch_parent_fasm_from_donor_coefficients(
-                patched_fasm, rb_fasm, merged_rt
-            )
-            bit_rb_rep["coefficient_merge"] = merge_rep
-            rt_dec = read_op_words_bram_primitive_from_fasm(
-                merged_rt,
+        if bit_rb_rep.get("disassembly_ok") and rb_fasm.is_file():
+            from fpga.matched_v2.reuse.bram_fasm_decode import bram_tiles_for_store_blocks
+
+            store_tiles = bram_tiles_for_store_blocks(parent_doc, coefficient_map_from_fasm(patched_fasm))
+            brt_score = score_bitstream_bram_readback(
+                patched_fasm=patched_fasm,
+                readback_fasm=rb_fasm,
+                work=work / "bitstream_readback_audit",
                 parent_doc=parent_doc,
                 template_entries=tpl["entries"],
-                depth_words=depth,
+                target_tiles=store_tiles,
+                target_words=target_words,
                 p=p,
                 segment_perm_calibration=seg_cal,
             )
-            mm_bit_rt = trit_mismatch_words(rt_dec[:depth], target_words, p=p, depth=depth)
+            bit_rb_rep["bram_readback_score"] = brt_score
+            mm_bit_rt = brt_score.get("readback_only_primitive_mm")
+    brt_score = (bit_rb_rep.get("bram_readback_score") or {}) if bit_rb_rep else {}
     row["bitstream_roundtrip"] = {
         "label": bit_rb_rep.get("label", "measured_eda"),
         "attempted": bool(bit_rb_rep.get("attempted")),
-        "bit2fasm_pass": bool(bit_rb_rep.get("pass")),
-        "bitstream_roundtrip_primitive_mm": mm_bit_rt,
-        "pass": mm_bit_rt == 0 if mm_bit_rt is not None else True,
-        "note": (
-            "fasm2frames → xc7frames2bit → bit2fasm (prjxray DB); INIT literals merged into "
-            "patched placement skeleton, then primitive decode (segment perm applied at decode only)"
+        "bit2fasm_disassembly_ok": bool(bit_rb_rep.get("disassembly_ok")),
+        "readback_only_primitive_mm": mm_bit_rt,
+        "bram_target_init": brt_score.get("bram_target_init"),
+        "chip_wide_coefficient_merge_audit": brt_score.get("chip_wide_coefficient_merge_audit"),
+        "gate_applicable": brt_score.get("gate_applicable"),
+        "gate_not_applicable_reason": brt_score.get("gate_not_applicable_reason"),
+        "bram_target_init_readback_ok": brt_score.get("bram_target_init_readback_ok"),
+        "data_source": brt_score.get("data_source", "none"),
+        "pass": bool(brt_score.get("pass")) if brt_score else False,
+        "blocks_decode_pass": bool(brt_score.get("blocks_decode_pass")) if brt_score else False,
+        "note": brt_score.get("note")
+        or (
+            "fasm2frames → xc7frames2bit → bit2fasm; score uses readback-only BRAM tile INIT lines"
         ),
     }
     bit_path = fr_early.get("bitstream_path")
@@ -888,13 +898,17 @@ def run_bram_case(
     row["physical_map_verdict"] = p64_arbiter.get("verdict")
     wsp = row.get("wrong_segment_perm_control") or {}
     brt = row.get("bitstream_roundtrip") or {}
+    if brt.get("attempted") and brt.get("gate_applicable"):
+        brt_ok = bool(brt.get("pass")) and bool(brt.get("bram_target_init_readback_ok"))
+    else:
+        brt_ok = True
     row["decode_pass"] = (
         mm_primitive == 0
         and parent_prim_mm == 0
         and mm_self == 0
         and bool(row["negative_control"].get("pass"))
         and bool(wsp.get("pass"))
-        and bool(brt.get("pass"))
+        and brt_ok
         and row["adjudicated_map_source"] is not None
     )
     row["pass"] = row["decode_pass"] and (frames_ok or not frames_attempted)
@@ -1130,8 +1144,8 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
 
 def render_ready_table(rows: list[dict[str, Any]]) -> str:
     lines = [
-        "| family | image | P | decode | prim mm | enc mm | parent T16 | bitstream |",
-        "| --- | --- | ---: | --- | ---: | ---: | ---: | --- |",
+        "| family | image | P | decode | prim mm | enc mm | parent T16 | wsp mm | bit rb mm | bitstream |",
+        "| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for r in rows:
         bg = r.get("bitstream_gate") or {}
@@ -1141,15 +1155,22 @@ def render_ready_table(rows: list[dict[str, Any]]) -> str:
             bs = f"fail({bg.get('fasm2frames_exit') or '?'})"
         else:
             bs = str(bg.get("note") or "skip")[:16]
+        brt = r.get("bitstream_roundtrip") or {}
+        rb_mm = brt.get("readback_only_primitive_mm")
+        if rb_mm is None and brt.get("attempted"):
+            rb_mm = "err"
+        wsp_mm = r.get("wrong_segment_perm_primitive_mm", "n/a")
         lines.append(
-            "| {family} | {img} | {p} | {dec} | {mm} | {enc} | {pm} | {bs} |".format(
+            "| {family} | {img} | {p} | {dec} | {mm} | {enc} | {pm} | {wsp} | {rb} | {bs} |".format(
                 family=r.get("family"),
                 img=(r.get("target_image") or "n/a")[:12],
                 p=r.get("p"),
                 dec="pass" if r.get("decode_pass") else "fail",
                 mm=r.get("primitive_decode_trit_mismatch_16384", "n/a"),
                 enc=r.get("encoder_calibration_decode_trit_mismatch_16384", "n/a"),
-                pm=r.get("parent_selfcheck_trit_mismatch_16384", "n/a"),
+                pm=r.get("parent_primitive_mm", r.get("parent_selfcheck_trit_mismatch_16384", "n/a")),
+                wsp=wsp_mm,
+                rb=rb_mm if rb_mm is not None else "n/a",
                 bs=bs,
             )
         )

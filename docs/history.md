@@ -1337,3 +1337,7 @@ P64 **~9k/16384** primitive mismatches traced to RW72 checker omitting adjudicat
 ## 2027-01-02 — PR **#223** independence hardening (**ADR-167**)
 
 Renumber lessons **L-270**–**L-272** (avoid **#221** **L-255**–**L-259**). Receipt adds `parent_primitive_mm`, `independence_anchor`, P64 wrong-segment-perm negative, and bit2fasm round-trip primitive decode. Rerun on new adjudicated map hash when **#202** reaches **64/64**.
+
+## 2027-01-02 — PR **#223** bit2fasm round-trip honesty
+
+Removed patched-skeleton merge from round-trip scoring (was circular when `patched_init_feature_writes=0`). Score path uses readback-only BRAM tile INIT lines; receipts report `readback_only_primitive_mm` and INIT LHS set diffs. Chip-wide `readback_mismatch_count` retained as audit-only explanation.
