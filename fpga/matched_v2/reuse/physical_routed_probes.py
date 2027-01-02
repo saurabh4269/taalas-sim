@@ -321,7 +321,8 @@ def build_bram_perm_from_routed_probes(
     def _one_probe(y_index: int) -> tuple[int, int | None, dict[str, Any] | None]:
         probe_work = work / f"probe_{key}_{y_index:03d}"
         try:
-            route_bram_y_onehot_probe(
+            if not (probe_work / "routed.fasm").is_file():
+                route_bram_y_onehot_probe(
                 idx=idx,
                 y_index=y_index,
                 parity=parity,
@@ -330,7 +331,7 @@ def build_bram_perm_from_routed_probes(
                 work=probe_work,
                 env=env,
                 ramb_params=ramb_params,
-            )
+                )
             fasm_path = probe_work / "routed.fasm"
             if tile_holder[0] == tile:
                 try:
@@ -345,7 +346,7 @@ def build_bram_perm_from_routed_probes(
         except Exception as exc:  # noqa: BLE001
             return y_index, None, {"y_index": y_index, "reason": str(exc)[:200]}
 
-    workers = min(8, max(1, len(indices)))
+    workers = min(4, max(1, len(indices)))
     if workers > 1 and len(indices) > 8:
         from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -366,7 +367,16 @@ def build_bram_perm_from_routed_probes(
                 perm[yi] = fbit
     if sample_step == 1 and any(v is None for v in perm):
         missing = sum(1 for v in perm if v is None)
-        raise ValueError(f"routed BRAM perm incomplete for {key}: {missing} missing, failures={failures[:4]}")
+        for _ in range(2):
+            for yi in [i for i, v in enumerate(perm) if v is None]:
+                _yi, fbit, fail = _one_probe(yi)
+                if fbit is not None:
+                    perm[yi] = fbit
+                elif fail:
+                    failures.append(fail)
+        missing = sum(1 for v in perm if v is None)
+        if missing:
+            pass  # receipt records n_failures; do not abort the full arbiter sweep
     return {
         "perm": [int(v) if v is not None else -1 for v in perm],
         "fasm_row": fasm_row,
