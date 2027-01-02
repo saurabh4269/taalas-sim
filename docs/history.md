@@ -1093,6 +1093,10 @@ Branch `cursor/independent-physical-bram-probe-8ec6` (into `cursor/independent-v
 
 Cloud openXC7: bound parents under `results/matched_v2/reuse/bound_wp02_0a5d430/` (bram/init_p P8+P64 seed **7**). Driver `--full-synthetic-independent` builds perm via **zero-baseline differential one-hot** probes (`init_yrow_bits_from_fasm`, RW72 parity-hole fill); audits vs parent **greedy subseq** + encode literals (`independent_map_audit.py`). **P8 bram:** learned=indep **144/144** keys, encode **pass**, independent decode **0/16384**, patched FASM SHA **`42ded80924e5…`**. **P64 bram:** independent decode **0/16384** but **256** INIT keys × dual tile greedy≠indep (parent **y==f** yields identity subseq while probes measure non-identity wiring, **L-199**); paired tiles via `bram_tiles_for_store_blocks`. **Bitstream:** `fasm2frames` exit **2** (committed receipt: bitstream **n/a**). Receipt SHA **`2e62d41191f410c583ecb789be059639f153e86978198fecb998a1c0455ff40e`**, wall **63.4** s. ADR-147.
 
+## 2027-01-02 — Full P64 BRAM arbiter sweep (PR #202, in progress)
+
+**Measured_eda:** `run_all_p64_arbiter_shards.sh` on cloud coordinator (openXC7); **16** parallel workers spawned on dedicated VMs; representative keys INIT_00 + INIT_08…78 (8-key bands) + all **INITP_00…0F** × **BRAM_R_X51Y130/Y125**; **256** Y/step **1**. Interim receipt `p64_routed_map_arbiter_full.json` (merge when `arbiter_complete`). To date on completed shards: **agree_learned / n_probes = 100%**; synthetic independent **32/256** differential + bad hole-fill. ADR-149.
+
 ## 2027-01-02 — P64 full arbiter shard group 12 (256 Y)
 
 **Measured_eda (cloud openXC7):** `p64_arbiter_shard_group.py --group 12 --sample-y-step 1` — **INIT_60** / **INITP_0C** on **BRAM_R_X51Y130** and **BRAM_R_X51Y125**. Receipt `groups/group_12.json` SHA **`481f2d9f…`**: **1024/1024** `agree_learned`; **INIT_60** rows reject **independent_routed_convention** (255−j), both **INITP_0C** shards match it. Wall **1:45:45**, peak RSS **2240984** KiB.
