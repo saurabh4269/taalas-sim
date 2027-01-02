@@ -35,4 +35,13 @@ results/matched_v2/prospective/seals/
 results/matched_v2/prospective_v2/score/
 results/matched_v2/prospective_v2/seals/
 results/matched_v2/prospective_v2/runs/
+results/matched_v2/prospective_v2/memory_archives/
+results/matched_v2/qualification/wp02_acceptance_record.json
 results/matched_v2/device_replication/
+eval/matched_v2/oracle/
+model/checkpoint/
+fpga/matched_v2/rtl/
+fpga/matched_v2/sim/
+tools/anon_export_frozen_pins.json
+tools/verify_anon_prospective_v2_score.py
+tools/scrub_anon_json.py

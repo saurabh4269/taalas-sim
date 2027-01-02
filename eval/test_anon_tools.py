@@ -166,6 +166,22 @@ def test_scrub_leaves_pdf_check_script_valid_bash() -> None:
         subprocess.check_call(["bash", "-n", str(copied)])
 
 
+def test_structured_json_scrub_preserves_valid_json() -> None:
+    scrub_json = _load_tool_module("scrub_anon_json.py", "scrub_anon_json")
+    paths = [
+        ROOT / "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_gated_hash_ledger.json",
+        ROOT / "results/matched_v2/reuse/committed/spq_p64_bram_fixed_template_vs_recompile.json",
+        ROOT / "results/matched_v2/reuse/committed/verified_independent_update_p64_lutram.json",
+    ]
+    for path in paths:
+        if not path.is_file():
+            pytest.skip(f"missing fixture {path}")
+        out = scrub_json.scrub_json_bytes(path.read_bytes())
+        scrub_json.verify_json_bytes(out)
+        assert b"/agent/repos/" not in out
+        assert b"github.com" not in out.lower()
+
+
 def test_scan_fails_on_residual_identity(tmp_path: Path) -> None:
     leak = tmp_path / "leak.txt"
     leak.write_text("contact saurabh4269@example.com\n")

@@ -22,6 +22,8 @@ _scrub_mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_scrub_mod)
 scrub_file_bytes = _scrub_mod.scrub_file_bytes
 
+from tools.scrub_anon_json import scrub_json_bytes, verify_json_bytes  # noqa: E402
+
 SKIP_REL = frozenset(
     {
         "tools/scrub_anon_mirror.sh",
@@ -72,10 +74,15 @@ def scrub_tree(dest: Path) -> int:
         if not _should_scrub_file(rel, path, dest, pinned):
             continue
         raw = path.read_bytes()
-        new = scrub_file_bytes(raw)
+        if path.suffix == ".json":
+            new = scrub_json_bytes(raw)
+        else:
+            new = scrub_file_bytes(raw)
         if new != raw:
             path.write_bytes(new)
             changed += 1
+        if path.suffix == ".json":
+            verify_json_bytes(path.read_bytes())
     return changed
 
 

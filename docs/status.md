@@ -1,5 +1,6 @@
 # Status
 
+**Last updated: 2027-01-02 (Anon export prospective v2 replay gate **ADR-168** / **L-255**–**L-259**): scrubbed bundle runs `prospective_v2.score` **50/50** valid; digest prefix **`22620538`**; CI **anon-export** merge-blocking.**
 **Last updated: 2027-01-02 (PR **#209**: merged **`main`** @ **`e560abc6`** (**#213**); vendor UpdateMEM **ADR-161** / **L-245**; `fccm_committed_tables` 11 numeric; anon body ≤8 pp **ADR-154** gate).**
 **Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213** merge **`main`** @ **`e560abc6`**): **8/8** simulated patched impl + verified-update evidence; **ADR-165**, **L-240**–**L-244**; matrix `docs/matched_v2/functional_evidence_reviewer_notes.md`.**
 **Last updated: 2027-01-02 (PR **#216** / **#212**: extended fixed-template table **ADR-160**; **48/50** receipt; **L-238**–**L-239**; anon body **8**/8).**
