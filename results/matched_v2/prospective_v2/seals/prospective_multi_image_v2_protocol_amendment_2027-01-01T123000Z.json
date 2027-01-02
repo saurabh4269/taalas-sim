@@ -1,0 +1,48 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v2",
+  "cohort": "prospective_multi_image_v2",
+  "amendment_kind": "disclosure_only",
+  "amendment_id": "2027-01-01T12:30:00Z",
+  "created_at_utc": "2027-01-01T12:30:00Z",
+  "freeze_git_commit": "796ca554d2ffaa8022df394b7ee493ea68ff4b25",
+  "frozen_protocol_sha256": "d07f246b65f9e650595444beb65fd6bf5638b97d410737d1d494314fbe70050c",
+  "frozen_predictions_sha256": "8d3079422966a3121c53acf0c9e812ce9ebde769483ea50e091a0d6b364ff226",
+  "frozen_analysis_script_sha256": "5824116d33cb7b0881a1418edced3d0af050d2523feba83d38b22a4b8622468b",
+  "unchanged_by_this_amendment": [
+    "holdout_images (5)",
+    "implementation_grid (50 cells)",
+    "hypotheses H1/H2/boundary criteria",
+    "predictions_sha256 and protocol_sha256",
+    "eval/matched_v2/prospective_v2/score.py bytes"
+  ],
+  "summary": "Gated hash ledger correction for MI2_B0K/P64/s7/bram; canonical receipt rule; republish gate.",
+  "changes_disclosed": [
+    {
+      "git_commit": "5624b3923eac013b965a30294dbe4bc5e3dee592",
+      "paths": [
+        "docs/matched_v2/prospective_v2_canonical_gated_receipt.md",
+        "eval/matched_v2/prospective_v2/hash_ledger.py",
+        "eval/matched_v2/prospective_v2/ledger_publish_gate.py",
+        "eval/matched_v2/prospective_v2/publish_target_receipt.py",
+        "scripts/launch_prospective_v2_50.sh",
+        "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_gated_hash_ledger.json",
+        "results/matched_v2/prospective_v2/superseded_gated_receipts/MI2_B0K/P64/s7/bram/"
+      ],
+      "what": "First ledger row for MI2_B0K/P64/s7/bram (git 35747372, 2027-01-01T11:43:58Z) hashed a pre-qualified canonical file (9811029d…) that no longer exists on disk. Qualified bound receipt_publish at 2027-01-01T11:45:16Z (9c504083…) was stamped to canonical f80e9473…/log 42b1fbd9…. Append-only corrections[] + entry replace; archive under superseded_gated_receipts/; rule doc requires first post-aba561f1 qualified stamped receipt as canonical. Launcher and publisher refuse silent republish when ledger sha256 disagrees with canonical path.",
+      "why": "Committed ledger hash differing from on-disk receipt reads as silent re-routing; disclose and lock before further shards."
+    }
+  ],
+  "ledger_correction": {
+    "correction_id": "2027-01-01T12:30:00Z",
+    "cell_key": "MI2_B0K/P64/s7/bram",
+    "canonical_receipt_sha256": "f80e94730c2a245afccc3d3d0ecb1ee71da6b029526fab9400f8dfabc64a7437",
+    "canonical_nextpnr_log_sha256": "42b1fbd9a97dedcb71ddf1d4fb65a72e7a93419cdb3ca2e85174d7547dc3fdd0",
+    "prior_ledger_receipt_sha256": "9811029db97dde1b921e276c3c215f026edac82bb319ad3d0e9451bc136731e9",
+    "archive_manifest": "results/matched_v2/prospective_v2/superseded_gated_receipts/MI2_B0K/P64/s7/bram/manifest.json"
+  },
+  "forbidden_by_policy": [
+    "edit prospective_multi_image_v2_protocol.json predictions fields",
+    "edit prospective_multi_image_v2_predictions.json",
+    "edit eval/matched_v2/prospective_v2/score.py for this cohort"
+  ]
+}

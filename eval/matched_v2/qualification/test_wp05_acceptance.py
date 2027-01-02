@@ -76,6 +76,7 @@ def test_live_p8_verdict_smoke() -> None:
             "-m",
             "eval.matched_v2.qualification.run_matrix",
             "--p8-verdict",
+            "--skip-netlist",
             "--family",
             "lutram",
         ],

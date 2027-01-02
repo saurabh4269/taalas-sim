@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 STORAGE_FAMILIES = ("bram", "lutram", "init_p", "init_s", "logic")
-MATRIX_IMAGES = ("T16", "PR16", "B2Q", "REARRANGED_SYNTHETIC")
+MATRIX_IMAGES = ("T16", "PR16", "B2Q")
 MATRIX_WIDTHS = (8, 32, 64)
 MATRIX_SEEDS = (7, 13, 29)
 # WP08 paired-seed replication set (10 seeds).
@@ -33,7 +33,6 @@ EMIT_IMAGE: dict[str, str] = {
     "T16": "t16",
     "PR16": "pr16",
     "B2Q": "b2q",
-    "REARRANGED_SYNTHETIC": "rearranged_synthetic",
     "PILOT7": "pilot7",
     "T2": "t2",
     "T32": "t32",
@@ -68,7 +67,10 @@ class CellSpec:
 
     @property
     def emit_image(self) -> str:
-        return EMIT_IMAGE[self.image_id.upper()]
+        key = self.image_id.upper()
+        if key.startswith("MI2_"):
+            return key.lower()
+        return EMIT_IMAGE[key]
 
     def to_dict(self) -> dict[str, Any]:
         return {

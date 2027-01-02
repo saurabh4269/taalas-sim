@@ -403,6 +403,8 @@ def figure_crossover_regime(
 
 
 FIG1 = "track_c_fig1_matched_datapath.png"
+FIG_CONTRACT = "track_c_experimental_contract.png"
+FIG_LUTRAM_LANE = "track_c_lutram_lane_map.png"
 FIG2 = "track_c_fig2_resource_frontiers.png"
 FIG3 = "track_c_fig3_paired_seed_timing.png"
 FIG4 = "track_c_fig4_prediction_errors.png"
@@ -472,6 +474,67 @@ def figure_matched_datapath(dest: Path) -> None:
         color="#6c757d",
     )
     ax.set_title("Matched storage-plus-MAC OOC envelope", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def figure_experimental_contract(dest: Path) -> None:
+    """Pins, receipts, and attestation flow (descriptive schematic; not measured)."""
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(6.8, 2.4))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 2.6)
+    ax.axis("off")
+
+    def box(x: float, y: float, w: float, h: float, text: str, fc: str) -> None:
+        patch = FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0.02", linewidth=1.0, edgecolor="#333", facecolor=fc
+        )
+        ax.add_patch(patch)
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7)
+
+    box(0.1, 1.0, 1.5, 0.9, "Checkpoint\ndigest", "#fff3cd")
+    box(1.8, 1.0, 1.4, 0.9, "emit_cell\n(OP layout)", "#e9ecef")
+    box(3.4, 1.0, 1.5, 0.9, "Yosys 0.72\n+ xc7a200t", "#d8f3dc")
+    box(5.1, 1.0, 1.5, 0.9, "nextpnr\nplace+route", "#b7e4c7")
+    box(6.8, 1.0, 1.6, 0.9, "Receipt v2\n(BEL, fmax)", "#cfe2ff")
+    box(8.6, 1.0, 1.2, 0.9, "Attest.\ngates", "#f8d7da")
+    for x0, x1 in ((1.6, 1.8), (3.2, 3.4), (4.9, 5.1), (6.6, 6.8), (8.4, 8.6)):
+        ax.add_patch(
+            FancyArrowPatch((x0, 1.45), (x1, 1.45), arrowstyle="-|>", mutation_scale=10, linewidth=1.0)
+        )
+    ax.text(0.5, 0.25, "openXC7 Nix pin; chipdb SHA in manifest", fontsize=7, color="#495057")
+    ax.text(0.5, 0.05, "measured_eda labels: nextpnr_timed fmax; routed_physical_bels", fontsize=7, color="#2d6a4f")
+    ax.set_title("Experimental contract: pinned toolchain and receipt attestation", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(dest, dpi=150)
+    plt.close(fig)
+
+
+def figure_lutram_lane_map(dest: Path) -> None:
+    """Logical OP coefficient lane to physical INIT (descriptive; matches decoder contract)."""
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(6.5, 2.6))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 3)
+    ax.axis("off")
+
+    def box(x, y, w, h, text, fc="#e9ecef"):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02", edgecolor="#333", facecolor=fc))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7)
+
+    box(0.2, 1.1, 2.0, 1.0, "Logical word $w$\n(trit lanes in OP layout)", "#fff3cd")
+    box(3.0, 1.5, 2.2, 0.7, r"bank idx $= \mathrm{group}\!\times\!32 + \mathrm{bit}$", "#d8f3dc")
+    box(3.0, 0.5, 2.2, 0.7, r"addr bit $255 - a$", "#d8f3dc")
+    box(6.0, 0.9, 3.0, 1.4, "Fixed BEL site\nSLICE_LUTX INIT\n(RAM256X1S)", "#cfe2ff")
+    ax.add_patch(FancyArrowPatch((2.2, 1.6), (3.0, 1.85), arrowstyle="-|>", mutation_scale=10))
+    ax.add_patch(FancyArrowPatch((2.2, 1.4), (3.0, 0.85), arrowstyle="-|>", mutation_scale=10))
+    ax.add_patch(FancyArrowPatch((5.2, 1.6), (6.0, 1.6), arrowstyle="-|>", mutation_scale=10))
+    ax.text(0.2, 0.15, "Template maps coeff. sites; patch updates INIT only (measured_eda decode)", fontsize=7, color="#2d6a4f")
+    ax.set_title("LUTRAM: logical lanes to physical INIT fields", fontsize=10)
     fig.tight_layout()
     fig.savefig(dest, dpi=150)
     plt.close(fig)
@@ -723,11 +786,15 @@ def render_consolidated_publication_bundle(
     out.mkdir(parents=True, exist_ok=True)
     paths = [
         out / FIG1,
+        out / FIG_CONTRACT,
+        out / FIG_LUTRAM_LANE,
         out / FIG2,
         out / FIG3,
         out / FIG4,
     ]
     figure_matched_datapath(paths[0])
+    figure_experimental_contract(paths[1])
+    figure_lutram_lane_map(paths[2])
 
     pool = policy_receipts or calibration_receipts
     t2_s7 = _seed7([r for r in pool if str(r.get("image_id")) == "T2"])
@@ -739,22 +806,22 @@ def render_consolidated_publication_bundle(
     if t32_sealed:
         panels.append(("T32 $b_1$ gate (seed 7)", _seed7(t32_sealed)))
     if panels:
-        figure_multi_image_frontiers(panels, paths[1], regime_doc=regime_doc)
+        figure_multi_image_frontiers(panels, paths[3], regime_doc=regime_doc)
     else:
-        figure_lut_resources(_load_fixture(), paths[1], pending=True, measured=False)
+        figure_lut_resources(_load_fixture(), paths[3], pending=True, measured=False)
 
     paired_doc: dict[str, Any] | None = None
     json_path = paired_replication_json or (ROOT / "results" / "pilot7_p8_bram_lutram_paired.json")
     if json_path.is_file():
         paired_doc = json.loads(json_path.read_text())
-    figure_paired_seed_timing(paired_doc, pilot7_replication, paths[2])
+    figure_paired_seed_timing(paired_doc, pilot7_replication, paths[4])
 
     cohort_reports = [
         ("T2 width holdout", blind_report),
         ("T16 size holdout", t16_blind_report),
         ("T32 freeze gate", t32_blind_report),
     ]
-    figure_prediction_errors(cohort_reports, paths[3])
+    figure_prediction_errors(cohort_reports, paths[5])
 
     status_path = out / "figure_status.json"
     status_path.write_text(

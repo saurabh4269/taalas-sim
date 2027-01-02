@@ -1,0 +1,34 @@
+{
+  "schema": "matched_v2_synthesis_manifest_v1",
+  "family": "lutram",
+  "p": 8,
+  "layout": "S0_OP",
+  "n_trits": 16384,
+  "depth_words": 2048,
+  "addr_w": 11,
+  "generated": [
+    ".matched_v2_gen/bound_lutram_wp09_P8_s7_rearranged/top_lutram_P8.sv",
+    ".matched_v2_gen/bound_lutram_wp09_P8_s7_rearranged/word_hex.svh",
+    ".matched_v2_gen/bound_lutram_wp09_P8_s7_rearranged/weight_words_P8.hex",
+    "/agent/repos/taalas-sim/results/matched_v2/runner_tests/bound_wp09_lutram/T16_OP_lutram_P8__seed7_rearranged_synthetic/bound_lutram_wp09_P8_s7_rearranged/worktree/.matched_v2_gen/bound_lutram_wp09_P8_s7_rearranged/top_lutram_P8_dynready.sv"
+  ],
+  "rtl": [
+    "fpga/matched_v2/rtl/matched_weight_unit.sv",
+    "fpga/matched_v2/rtl/matched_weight_storage.sv",
+    "fpga/rtl/lut6_trit_cell.sv",
+    "fpga/rtl/ternary_mac_p.sv"
+  ],
+  "include_dirs": [
+    ".matched_v2_gen/bound_lutram_wp09_P8_s7_rearranged"
+  ],
+  "verilator_defines": [
+    "-DMATCHED_V2_SIM",
+    "-DMATCHED_V2_USE_WORD_HEX"
+  ],
+  "synthesis_defines": [
+    "-DMATCHED_V2_OOC",
+    "-DWEIGHT_STORAGE_YOSYS_OOC",
+    "-DMATCHED_V2_USE_WORD_HEX"
+  ],
+  "ooc_top_module": "matched_v2_lutram_P8"
+}

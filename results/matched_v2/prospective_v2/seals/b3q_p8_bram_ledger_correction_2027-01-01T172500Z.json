@@ -1,0 +1,12 @@
+{
+  "correction_id": "2027-01-01T17:25:00Z",
+  "cell_key": "MI2_B3Q/P8/s7/bram",
+  "action": "adr_145_ledger_archive_reconcile",
+  "prior_ledger_receipt_sha256": "929cd63c8611c45f193b12c9cb8ed87833c22f4bf76a94d954c143b3716a4555",
+  "prior_note": "S7 publish committed ledger row without archive push; byte-identical receipt to prior hash not recovered on coordinator.",
+  "canonical_receipt_sha256": "a70b9333c9de528a0a89b34d0590e76e3a797e87789b80c9c21f3576d9c6b001",
+  "canonical_nextpnr_log_sha256": "54daac7ebb53028bb84863a5447c8113c152ad6b2c950ad44bb8f6150d376a61",
+  "canonical_source": "coordinator_recovery_attempt prospective_multi_image_v2_MI2_B3Q_P8_bram_s7",
+  "disclosure": "results/matched_v2/prospective_v2/seals/b3q_p8_bram_archive_integrity_2027-01-01.json",
+  "archive_push_git": "f0f5767e"
+}

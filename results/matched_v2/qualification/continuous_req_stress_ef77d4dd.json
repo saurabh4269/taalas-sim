@@ -4,9 +4,9 @@
   "p": 8,
   "families": [
     {
-      "family": "logic",
+      "family": "lutram",
       "passed": false,
-      "errors": 304,
+      "errors": 133,
       "accepted": 128,
       "drained": 128,
       "lost_rsp_pulse": false,
@@ -14,9 +14,9 @@
         "wp02_sha": "ef77d4dd2c8ec529bcc8cc4b2c429725b5c4c22b",
         "hypothesis": "continuous_req_valid_without_rsp_valid_gate",
         "lesson": "L-167",
-        "stdout_tail": "CEX payload_op tag=57348 expect_tag=57348 rsp_trits=0202 expect_trits=4001\ncontinuous_stress: errors=304 accepted=128 drained=128 lost_pulse=0\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/continuous_req_stress_tb.sv:201: Verilog $finish\n",
+        "stdout_tail": "CEX payload_op tag=57345 expect_tag=57344 rsp_trits=8141 expect_trits=2114\ncontinuous_stress: errors=133 accepted=128 drained=128 lost_pulse=0\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/continuous_req_stress_tb.sv:193: Verilog $finish\n",
         "counterexample": {
-          "errors": 304,
+          "errors": 133,
           "accepted": 128,
           "drained": 128,
           "lost_rsp_pulse": false,

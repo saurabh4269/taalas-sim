@@ -1,0 +1,37 @@
+{
+  "schema": "taalas-matched-v2-prospective-protocol-amendment-v2",
+  "cohort": "prospective_multi_image_v2",
+  "amendment_kind": "disclosure_only",
+  "amendment_id": "2027-01-01T15:00:00Z",
+  "created_at_utc": "2027-01-01T15:00:00Z",
+  "freeze_git_commit": "796ca554d2ffaa8022df394b7ee493ea68ff4b25",
+  "frozen_protocol_sha256": "d07f246b65f9e650595444beb65fd6bf5638b97d410737d1d494314fbe70050c",
+  "frozen_predictions_sha256": "8d3079422966a3121c53acf0c9e812ce9ebde769483ea50e091a0d6b364ff226",
+  "frozen_analysis_script_sha256": "5824116d33cb7b0881a1418edced3d0af050d2523feba83d38b22a4b8622468b",
+  "summary": "Restore frozen score.py bytes for primary scoring; move post-freeze integrity annotations to score_integrity_sidecar.py; disclose prediction-reference confound (t16_clean_v1 vs WP02 0a5d430).",
+  "scorer_pin_restoration": {
+    "prior_tree_sha256_after_reroute_edits": "d3c7df51",
+    "restored_bytes_sha256": "5824116d33cb7b0881a1418edced3d0af050d2523feba83d38b22a4b8622468b",
+    "sidecar_script": "eval/matched_v2/prospective_v2/score_integrity_sidecar.py",
+    "policy": "Protocol pin applies to score.py only; sidecar is not pinned and may evolve."
+  },
+  "prediction_reference_confound": {
+    "frozen_prediction_source": "T16 historical linear t16_clean_v1 packed triplets",
+    "target_implementation_closure": "matched_wp02_acceptance_0a5d430",
+    "primary_analysis": "Score frozen predictions unchanged (preregistered contract).",
+    "supplementary_artifact": "eval/matched_v2/prospective_v2/score_supplementary_wp02_matched_reference.py",
+    "doc": "docs/matched_v2/prospective_v2_prediction_reference_mismatch.md"
+  },
+  "boundary_reporting": {
+    "image_id": "MI2_DEG_Z",
+    "policy": "Report all-zero boundary predictions separately from holdout H1 counts via score_integrity_sidecar."
+  },
+  "memory_archive_reconcile": {
+    "script": "eval/matched_v2/prospective_v2/reconcile_gated_memory_archives.py",
+    "policy": "Run before cohort score at 50/50; INIT-P/S and LOGIC archives include emitted RTL/literals when present."
+  },
+  "forbidden_by_policy": [
+    "edit frozen prospective_multi_image_v2_predictions.json bytes for v2 primary scoring",
+    "mutate frozen score.py without new amendment and protocol pin update"
+  ]
+}

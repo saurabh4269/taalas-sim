@@ -1,8 +1,15 @@
 name: ci
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
-    branches: [main, "cursor/**"]
+    branches:
+      - main
+      - "cursor/**"
+      - "!cursor/prospective-v2-receipt-archive"
   pull_request:
 
 jobs:
@@ -100,6 +107,7 @@ jobs:
           .venv/bin/python eval/lint_paper_numbers.py
           .venv/bin/python eval/test_track_c.py
           .venv/bin/python -m pytest eval/test_prospective_v1_verify.py -q
+          .venv/bin/python -m pytest eval/test_prospective_multi_image_v2.py -q
           .venv/bin/python eval/test_score_prospective_v1.py
           .venv/bin/python eval/test_seed_replication.py
           .venv/bin/python eval/test_t16_p64_paired_replication.py
@@ -156,8 +164,5 @@ jobs:
         run: |
           bash tools/verify_anon_export_repro.sh "$RUNNER_TEMP/taalas-anon-export"
       - name: Rebuild anonymised Track C PDF from export tree
-        env:
-          TRACK_C_ENFORCE_BODY_PAGES: "0"
-          TRACK_C_SKIP_TOTAL_PAGE_CAP: "1"
         run: |
           bash tools/verify_anon_paper_rebuild.sh "$RUNNER_TEMP/taalas-anon-export"

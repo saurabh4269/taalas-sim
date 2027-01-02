@@ -1,0 +1,74 @@
+\section{Methods}
+\label{sec:methods}
+% evidence-label: projected
+
+\subsection{Predictive model and mapper}
+\label{sec:model}
+Structural descriptors from \texttt{eval/storage\_model.py} feed grouped ridge
+residuals (\texttt{track\_c\_ridge\_residual\_v2\_selected}: \textbf{6} features
+after forward grouped-CV from a \textbf{13}-feature \texttt{v2} pool; $\lambda{=}1.0$,
+projected).
+Production fit uses \textbf{64} \texttt{multi\_image} calibration rows (T2
+\texttt{t2\_clean\_v1} plus \textbf{15} T16 widths at $P\in\{8,32,64\}$) with
+\texttt{timing\_met=true} and post-ADR-081 integrity gates (ADR-099).
+A balanced-seed sensitivity pool omits seven extra T2 BRAM replication seeds
+(\textbf{57} rows, projected; \texttt{balanced\_model\_sensitivity.json}).
+Holdout partitions (\texttt{holdout\_width} on T2; T16/T32 size holdouts) enter
+blind scorers only---not a refit on measured holdout rows.
+Leave-one-image-size CV (\texttt{loo\_image\_size\_cv.json}) reports honest size
+extrapolation (projected MAE in \S\ref{sec:cohort-summary}).
+
+The storage mapper minimises routed device fraction
+\[
+\mathrm{DF}_{\max}(s)=\max\!\left(
+\frac{\mathrm{LUTX}}{134{,}600},
+\frac{\mathrm{RAMB36\textsubscript{eq}}}{365},
+\frac{\mathrm{FFX}}{269{,}200}
+\right)
+\]
+over fit-eligible families (\texttt{eval/track\_c/attribution.py}; DS180 lists
+\textbf{365} RAMB36-equiv.\ capacity on \texttt{xc7a200t}).
+On T2 seed~7 this $\mathrm{DF}_{\max}$ census is \emph{descriptive} only
+(Fig.~\ref{fig:track-c-crossover}); it does not establish tournament superiority
+(\S\ref{sec:cohort-summary}).
+S0 anchor: \textbf{1.57312} BPC (\emph{measured\_software}).
+
+\subsection{Matched-v2 harness, toolchain, and receipts}
+\label{sec:setup-flow}
+All Track-C arms synthesise with Yosys~0.72 (\texttt{write\_synth\_ys.py}),
+place-and-route with nextpnr-xilinx and device database
+\texttt{xc7a200tsbg484.bin} (openXC7 Nix-pinned flow), and
+\texttt{create\_clock} at $10$\,ns on \texttt{clk}
+(\texttt{fpga/constraints/p\_storage\_ooc.xdc})~\cite{yosysnextpnr2019}.
+Datapath and INIT digest gates run before route (\texttt{verify\_ooc\_datapath.py};
+simulated regressions plus \emph{measured\_eda} receipts).
+Committed receipts use schema \texttt{taalas-experiment-v2}: Yosys inventories,
+\texttt{routed\_physical\_bels}, synthesis manifests, and nextpnr-timed $f_{\max}$
+---not board oscilloscope measurements.
+
+\subsection{OOC macro scope and cohort images}
+\label{sec:setup-ooc-macro}
+Historical \texttt{*\_clean\_v1} cohorts use row-major linear-layout coefficients
+(\textbf{historical linear-layout microbenchmarks}).
+Each OOC top \texttt{p\_storage\_\{family\}\_P\{p\}} pairs streaming
+\texttt{weight\_unit\_p} with \texttt{ternary\_mac\_p} (storage+MAC integrated).
+Matched-v2 prospective B2Q/EXT2 cells pin checkpoint git \texttt{0a5d430}; WP02
+evaluated an OP-packed prototype as an alternative/limitation, not the default
+packing for historical receipts.
+\textbf{PILOT7} ($2048$ trits), \textbf{T2} (\texttt{b0\_k}), \textbf{T16}
+(\texttt{b0\_q}), and sealed \textbf{T32} (\texttt{b1\_gate}) partition calibration
+vs.\ holdout widths per S0 policy; T32 mapper predictions reload the
+\texttt{ce734aa} freeze without refit (\textbf{90}/\textbf{75}/\textbf{74}/\textbf{59}
+stage accounting).
+
+\subsection{Prospective protocol and amendments}
+\label{sec:prospective-protocol}
+Prospective B2Q geometry reuse (\S\ref{sec:b2q-geometry-reuse}) froze predictor
+outputs before holdout implementation; eligibility, confirmatory sets, and scoring
+rules were amended after EDA began (five sealed protocol amendments under
+\texttt{results/matched\_v2/prospective/seals/}, disclosed in score JSON
+\texttt{geometry\_reuse\_corrected\_v1\_score.json}).
+This is \textbf{not} a fully preregistered analysis; effective evidence is
+\textbf{eight} family$\times$width comparisons per device on one T16/B2Q pair.
+EXT2 weight-swap grids follow the same matched-v2 receipt contract; savings claims
+remain withdrawn (\S\ref{sec:evidence-audit}).

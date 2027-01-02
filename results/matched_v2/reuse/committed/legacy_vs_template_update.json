@@ -1,7 +1,7 @@
 {
   "image": "B2Q",
   "note": "Same logical oracle words (emit_cell, no donor routed.json). Legacy uses donor B2Q routed.fasm coefficient map; template encodes from words + parent template.",
-  "recorded_at_utc": "2027-01-01T12:07:05Z",
+  "recorded_at_utc": "2027-01-01T17:59:10Z",
   "rows": [
     {
       "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P8__seed7/oracle_full_b2q_s7",
@@ -15,7 +15,7 @@
         "physical_ok": true,
         "target_coefficient_readback_ok": true,
         "trit_mismatch_16384": 0,
-        "wall_s": 0.2625
+        "wall_s": 0.2502
       },
       "p": 8,
       "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
@@ -23,12 +23,12 @@
       "status": "ok",
       "template_update": {
         "coefficient_map_matches_legacy": true,
-        "encode_wall_s": 0.1171,
+        "encode_wall_s": 0.1202,
         "method": "independent logical encode + template site map (no donor routed.json in encode)",
-        "patch_fasm_wall_s": 0.0437,
+        "patch_fasm_wall_s": 0.0426,
         "routed_json_encode": false,
         "trit_mismatch_16384": 0,
-        "wall_s": 0.1608
+        "wall_s": 0.1628
       }
     },
     {
@@ -43,7 +43,7 @@
         "physical_ok": true,
         "target_coefficient_readback_ok": true,
         "trit_mismatch_16384": 0,
-        "wall_s": 1.4281
+        "wall_s": 1.3713
       },
       "p": 64,
       "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
@@ -51,12 +51,12 @@
       "status": "ok",
       "template_update": {
         "coefficient_map_matches_legacy": true,
-        "encode_wall_s": 0.0926,
+        "encode_wall_s": 0.093,
         "method": "independent logical encode + template site map (no donor routed.json in encode)",
-        "patch_fasm_wall_s": 0.2128,
+        "patch_fasm_wall_s": 0.206,
         "routed_json_encode": false,
         "trit_mismatch_16384": 0,
-        "wall_s": 0.3054
+        "wall_s": 0.299
       }
     }
   ],
