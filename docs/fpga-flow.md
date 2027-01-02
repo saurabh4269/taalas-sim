@@ -219,6 +219,8 @@ Independent **physical** BRAM perm (zero-baseline one-hot FASM probes + routed a
 
 **P64 full arbiter shards** (`shard_plan.json`, **16** groups × **4** tile-key shards = **64**): `python3 -m fpga.matched_v2.reuse.p64_arbiter_shard_group --group N` (`--manifest-only` for paths only). Example group **5**: **INIT_28** + **INITP_05** on **BRAM_R_X51Y130** and **BRAM_R_X51Y125** → `results/matched_v2/reuse/p64_arbiter_full/groups/group_05.json`. Merge: `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter --merge-manifest …/group_NN.json --out …/p64_routed_map_arbiter_full.json`.
 
+**P64 full arbiter shards (256 Y):** after `source /home/ubuntu/taalas-ws/openxc7-cloud.sh`, `bash fpga/matched_v2/reuse/run_p64_arbiter_shard_group.sh <group>` runs four tile×INIT pairs from `results/matched_v2/reuse/p64_arbiter_full/shard_plan.json` via `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter --sample-y-step 1`. **Measured_eda group 3 (2027-01-02):** `INIT_18` + `INITP_03` on **BRAM_R_X51Y130** / **BRAM_R_X51Y125** → `groups/group_03.json` totals **n_probes 1024**, **agree_learned 1024**, **agree_indep_routed_convention 512**, **agree_indep_internal 64**; wall **3946** s; per-shard peak RSS **~2240** MiB.
+
 ## Protocol v2 Yosys elaboration (simulated, 2026-12-21)
 
 Cloud VM: `yosys -p 'read_verilog -sv fpga/rtl/{uart_phy,taalas_counters,taalas_protocol_v2}.sv; hierarchy -check -top taalas_protocol_v2'` — exit **0**, wall ~120 s, Yosys **0.33** (`yosys -V`). Box Yosys **0.72** re-check via `fpga/yosys/check_nexys_elab.sh` remains **unverified** this pass. Evidence label: **simulated** (parse/elab only, not P&R).

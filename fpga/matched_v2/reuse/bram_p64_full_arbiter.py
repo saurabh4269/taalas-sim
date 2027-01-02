@@ -344,7 +344,8 @@ def main() -> int:
             work=work,
             sample_y_step=args.sample_y_step,
         )
-        row = {**row, "tile": args.tile, "key": args.key}
+        routed_tile = row.get("tile")
+        row = {**row, "tile": args.tile, "key": args.key, "routed_probe_tile": routed_tile}
         out = args.shard_out or args.work / f"shard_{args.tile}_{args.key}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(row, indent=2) + "\n")
