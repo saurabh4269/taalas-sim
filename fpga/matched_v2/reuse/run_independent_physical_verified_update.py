@@ -51,11 +51,13 @@ from fpga.matched_v2.reuse.ram_post_route import (  # noqa: E402
 )
 from fpga.matched_v2.reuse.run_init_p_boundary import _encode_init_p_calibrated  # noqa: E402
 from fpga.matched_v2.reuse.run_verified_independent_update import (  # noqa: E402
+    DEFAULT_TARGET_IMAGE,
     N_TRITS,
-    TARGET_IMAGE,
     _ensure_template_parent,
     _independent_target_oracle,
 )
+
+TARGET_IMAGE = DEFAULT_TARGET_IMAGE
 from fpga.matched_v2.reuse.verified_update_encode import (  # noqa: E402
     apply_encoded_literals_to_parent_fasm,
 )

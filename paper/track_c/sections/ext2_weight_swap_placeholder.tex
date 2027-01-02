@@ -17,7 +17,7 @@ Naïve global 64-bit INIT permutation (identity merge, no search) matches only \
 LUT6\_2 sites at $P{=}8$ and \textbf{3}/\textbf{512} at $P{=}64$; calibrated per-LUT permutations
 reach \textbf{512}/\textbf{512} template self-check (\emph{measured\_eda}).
 LUTRAM maps logical word indices to distributed-RAM INIT banks at fixed BEL sites without pin
-recovery (Table~\ref{tab:logical-physical-init}).
+recovery (Fig.~\ref{fig:lutram-lane-map}, Table~\ref{tab:logical-physical-init}).
 
 \textbf{Independent verify (combined receipt + BRAM/INIT-S rows).}
 \texttt{lutram} and \texttt{init\_s} at $P{=}8$ and $P{=}64$ (seed~7) patch \textbf{512} INIT/FASM lines
@@ -51,22 +51,39 @@ Mode is \emph{simulated} \texttt{decoded\_content\_rtl\_cosimulation}---storage 
 decode into Yosys \texttt{matched\_weight\_unit} RTL @ \texttt{0a5d430}, \textbf{not} placed-and-routed fabric.
 \texttt{fasm2bels} gate-level reconstruction was unavailable on the cloud VM (install failed; Conda
 channel TOS); post-route interconnect delay and board timing are \textbf{not} covered.
-LUTRAM, INIT-S, and BRAM pass the scored pipeline at both widths; INIT-P pipeline smoke remains
-\textbf{unsuccessful} while partial decoded-content cosimulation passes decode/MAC but not INIT-P stall calibration.
+Task~A (\texttt{patched\_implementation\_sim.json}) covers \texttt{lutram} and \texttt{init\_p} only: \texttt{lutram}
+passes decode, MAC+tags, and three-way stall calibration; \texttt{init\_p} passes decode/MAC but stall calibration is
+\textbf{fail}/\textbf{fail}/\textbf{pass} (Table~\ref{tab:patched-impl-sim}).
+Verified-update pipeline smoke for \texttt{init\_s} and \texttt{bram} is scored separately in
+Table~\ref{tab:ext2-grid} (\texttt{verified\_independent\_update.json}, eight rows).
+\texttt{init\_p} pipeline smoke there remains \textbf{unsuccessful} (exit~\textbf{77}).
+
+\textbf{Extended fixed-template cohort (five additional MI2 images).}
+On the same bound WP02 @ \texttt{0a5d430} parents we reran encode/patch/independent decode without
+reroute for \texttt{MI2\_B0K}, \texttt{MI2\_DEG\_Z}, \texttt{MI2\_DEG\_P}, \texttt{MI2\_CHK\_ALT}, and
+\texttt{MI2\_RND\_DEN} across \texttt{dist}/\texttt{lutram}/\texttt{init\_s}/\texttt{init\_p}/\texttt{bram}
+at $P{\in}\{8,64\}$ (seed~7; \emph{measured\_eda}; \texttt{verified\_extended\_fixed\_template\_update.json}).
+\textbf{48}/\textbf{50} cells pass \texttt{overall\_pass}; every cell reports \textbf{0}/\textbf{16384} independent
+decode trits and $\mathrm{symdiff}{=}0$ on non-INIT placement.
+The two failures are \texttt{MI2\_DEG\_Z} \texttt{bram} at both widths: swapped-site negatives are marked
+\textbf{not applicable} on the degenerate all-zero image (primary gates still pass; Table~\ref{tab:ext2-extended-fixed-template}).
 
 \textbf{Paired incremental benefit (\texttt{lutram}).}
 On the same anchor we compare a full B2Q synth/place/route/FASM rebuild against the verified
 incremental path (encode+patch+decode+verify, excluding negative controls and RTL smoke).
-Both endpoints stop at FASM---bitstream generation is excluded---with \textbf{three equal-arm repetitions}
-on one cloud VM (\emph{measured\_eda}/\emph{measured\_wall-clock}; Table~\ref{tab:incremental-benefit};
-summary \texttt{docs/matched\_v2/incremental\_benefit\_table.md}).
-At $P{=}8$/$P{=}64$, mean full rebuild is \textbf{51.543}\,s/\textbf{221.097}\,s (mean peak RSS
-\textbf{2.164}/\textbf{2.300}\,GiB rebuild) versus incremental outer harness \textbf{0.572}\,s/\textbf{2.872}\,s
-(\textbf{0.105}/\textbf{0.324}\,GiB); one-time template map is \textbf{3.267}\,s/\textbf{14.853}\,s
-(\texttt{trit\_mismatch\_16384}{=}0 on every rep).
-We do not report a single cold-start break-even update count (the first incremental rep still amortizes template work).
-Timings are post-route phases (encode/patch/decode/FASM or full flow), excluding bitstream write for
-both arms; ratios are descriptive and not extrapolated to other designs.
+Both endpoints stop at FASM---bitstream generation is excluded---with \textbf{five} fresh-process
+repetitions per arm on one cloud VM (\emph{measured\_eda}/\emph{measured\_wall-clock};
+Table~\ref{tab:incremental-benefit}; receipt \texttt{incremental\_benefit\_measure.json} schema \textbf{v3}, \textbf{ADR-155}).
+Timers use \textbf{outer} wall-clock (encode+patch+decode+verify or full rebuild plus matching
+\textbf{0}/\textbf{16384} decoded-trit verification on both arms).
+\textbf{Cold} template creation (full T16 route+map) is measured separately
+(\textbf{48.2}\,s/\textbf{237.9}\,s at $P{=}8$/$P{=}64$ for LUTRAM).
+At $P{=}8$/$P{=}64$, LUTRAM full-rebuild outer medians (IQR) are
+\textbf{50.8}\,s [4.8]/\textbf{220.7}\,s [10.3] (mean peak RSS \textbf{2.164}/\textbf{2.300}\,GiB rebuild)
+versus incremental outer medians \textbf{0.655}\,s [0.10]/\textbf{3.09}\,s [0.25]
+(\textbf{0.105}/\textbf{0.329}\,GiB incremental); derived break-even with cold template charged is
+\textbf{1}/\textbf{2} updates at $P{=}8$/$P{=}64$ (existing-template amortization: \textbf{1} update).
+Timings exclude bitstream write; ratios are descriptive and not extrapolated to other designs.
 
 \textbf{Legacy vs.\ template encode (packed checker).}
 On the same B2Q logical oracle, legacy patching copies coefficient INIT values from a donor
@@ -97,6 +114,15 @@ $P{\in}\{8,64\}$ with unchanged placement (\emph{measured\_eda}; Table~\ref{tab:
 
 \begin{table}[!t]
 \centering
+\caption{Extended fixed-template verify on five holdout/adversarial images (seed~7; \emph{measured\_eda}).}
+\label{tab:ext2-extended-fixed-template}
+{\footnotesize\input{generated/table_verified_extended_fixed_template.tex}}
+\par\vspace{0.5ex}
+{\footnotesize Ten cells per image ($5$ families $\times$ $P{\in}\{8,64\}$). ``bram swap n/a'': swap negative \texttt{negative\_control\_not\_applicable\_degenerate\_image} on \texttt{MI2\_DEG\_Z}.}
+\end{table}
+
+\begin{table}[!t]
+\centering
 \caption{Patched-path cosimulation (\emph{simulated}).}
 \label{tab:patched-impl-sim}
 {\footnotesize\input{generated/table_patched_implementation_sim.tex}}
@@ -112,7 +138,7 @@ $P{\in}\{8,64\}$ with unchanged placement (\emph{measured\_eda}; Table~\ref{tab:
 {\footnotesize\input{generated/table_incremental_benefit_lutram.tex}}%
 }
 \par\vspace{0.5ex}
-{\footnotesize Three equal-arm reps.; incr.\ column is outer harness timer (not phase sums); RSS rebuild/incr.\ in GiB (mean peak). Receipt \texttt{incremental\_benefit\_measure.json}.}
+{\footnotesize Five fresh-process reps.; medians [IQR] on outer timers; cold template column is separate route+map; RSS rebuild/incr.\ in GiB (mean peak). Receipt \texttt{incremental\_benefit\_measure.json} v3.}
 \end{table}
 
 \begin{table}[!t]

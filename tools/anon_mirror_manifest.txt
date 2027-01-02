@@ -28,8 +28,11 @@ eval/lint_paper_numbers.py
 eval/lint_track_c_anon_pages.py
 eval/lint_track_c_manifest.py
 results/matched_v2/reuse/committed/
+fpga/matched_v2/reuse/
 docs/matched_v2/incremental_benefit_table.md
 docs/matched_v2/incremental_benefit_measure.md
+results/matched_v2/prospective/seals/
 results/matched_v2/prospective_v2/score/
 results/matched_v2/prospective_v2/seals/
 results/matched_v2/prospective_v2/runs/
+results/matched_v2/device_replication/

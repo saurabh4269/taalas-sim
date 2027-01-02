@@ -1,9 +1,9 @@
-% incremental_benefit_measure.json; LUTRAM B2Q seed 7; 3 equal-arm reps; outer harness timer
+% incremental_benefit_measure.json v3 (ADR-155); LUTRAM B2Q seed 7; 5 fresh-process reps; outer timers; median [IQR]
 \begin{tabular}{@{}r r r r r@{}}
 \toprule
-$P$ & Full (s) & Incr.\ outer (s) & Tmpl.\ (s) & RSS (GiB) \\
+$P$ & Full median [IQR] (s) & Incr.\ outer median [IQR] (s) & Cold tmpl.\ (s) & RSS (GiB) \\
 \midrule
-8 & 51.5 & 0.572 & 3.27 & 2.16/0.11 \\
-64 & 221.1 & 2.872 & 14.9 & 2.30/0.32 \\
+8 & 50.8 [4.8] & 0.66 [0.1] & 48.2 & 2.16/0.1 \\
+64 & 220.7 [10.3] & 3.1 [0.25] & 237.9 & 2.3/0.33 \\
 \bottomrule
 \end{tabular}

@@ -7,6 +7,7 @@ generated/*
 !generated/fccm_trim_plan.md
 !generated/table_b2q_geometry_reuse.tex
 !generated/fccm_deferred_artifact_index.md
+!generated/fccm_body_vs_artifact.md
 !generated/fccm_trim_executed_report.md
 !generated/table_I_storage_families.tex
 !generated/table_prospective_inventory.tex
@@ -15,6 +16,7 @@ generated/*
 !generated/table_VI_logical_to_physical_init.tex
 !generated/table_legacy_vs_template_update.tex
 !generated/table_incremental_benefit_lutram.tex
+!generated/table_vendor_updatemem_baseline.tex
 !generated/table_patched_implementation_sim.tex
 !generated/table_frame_audit_summary.tex
 !generated/table_track_c_evidence_matrix.tex

@@ -19,7 +19,9 @@ Independent B2Q logical words → prjxray FASM → parent bound WP02 T16 `routed
 | lutram | `apply_patched_fasm_to_routed_doc` |
 | init_p | `apply_calibrated_fasm_to_routed_init_p` after `calibrate_from_parent` / per-LUT pin permutation |
 
-`fasm2bels` is attempted (`attempt_fasm2bels_netlist`); cloud install blocked on `make env` (conda TOS). Gate-level unisim MAC not run when verilog is absent.
+`fasm2bels` is attempted (`attempt_fasm2bels_netlist`): pip/venv first, conda only if `FASM2BELS_ALLOW_CONDA`. Cloud default skips conda (TOS); gate-level unisim MAC not run when verilog is absent.
+
+Regenerate the table: `python -m fpga.matched_v2.reuse.render_patched_implementation_sim` (reads `results/matched_v2/reuse/committed/patched_implementation_sim.json`).
 
 ## Functional simulation (simulated)
 
