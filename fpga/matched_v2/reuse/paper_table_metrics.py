@@ -263,12 +263,12 @@ def render_computed_snippets_tex() -> str:
         f"\\newcommand{{\\TrackCExtNewImages}}{{{ext['new_image_count']}}}",
         f"\\newcommand{{\\TrackCPrimaryHOne}}{{{primary['h1_exact'][0]}/{primary['h1_exact'][1]}}}",
         f"\\newcommand{{\\TrackCPrimaryHTwo}}{{{primary['h2_differ'][0]}/{primary['h2_differ'][1]}}}",
-        f"\\newcommand{{\\TrackCLutramFullMedP8}}{{{medians[8]['full_median']}}}",
-        f"\\newcommand{{\\TrackCLutramIncrMedP8}}{{{medians[8]['incr_median']}}}",
-        f"\\newcommand{{\\TrackCLutramFullMedP64}}{{{medians[64]['full_median']}}}",
-        f"\\newcommand{{\\TrackCLutramIncrMedP64}}{{{medians[64]['incr_median']}}}",
-        f"\\newcommand{{\\TrackCLutramColdP8}}{{{medians[8]['cold_template_s']}}}",
-        f"\\newcommand{{\\TrackCLutramColdP64}}{{{medians[64]['cold_template_s']}}}",
+        f"\\newcommand{{\\TrackCLutramFullMedPeight}}{{{medians[8]['full_median']}}}",
+        f"\\newcommand{{\\TrackCLutramIncrMedPeight}}{{{medians[8]['incr_median']}}}",
+        f"\\newcommand{{\\TrackCLutramFullMedPsixtyfour}}{{{medians[64]['full_median']}}}",
+        f"\\newcommand{{\\TrackCLutramIncrMedPsixtyfour}}{{{medians[64]['incr_median']}}}",
+        f"\\newcommand{{\\TrackCLutramColdPeight}}{{{medians[8]['cold_template_s']}}}",
+        f"\\newcommand{{\\TrackCLutramColdPsixtyfour}}{{{medians[64]['cold_template_s']}}}",
         "",
     ]
     return "\n".join(lines)

@@ -77,10 +77,10 @@ Table~\ref{tab:incremental-benefit}; receipt \texttt{incremental\_benefit\_measu
 Timers use \textbf{outer} wall-clock (encode+patch+decode+verify or full rebuild plus matching
 \textbf{0}/\textbf{16384} decoded-trit verification on both arms).
 \textbf{Cold} template creation (full T16 route+map) is measured separately
-(\textbf{\TrackCLutramColdP8}\,s/\textbf{\TrackCLutramColdP64}\,s at $P{=}8$/$P{=}64$ for LUTRAM).
+(\textbf{\TrackCLutramColdPeight}\,s/\textbf{\TrackCLutramColdPsixtyfour}\,s at $P{=}8$/$P{=}64$ for LUTRAM).
 At $P{=}8$/$P{=}64$, LUTRAM full-rebuild outer medians (IQR) are
-\textbf{\TrackCLutramFullMedP8}\,s/\textbf{\TrackCLutramFullMedP64}\,s (mean peak RSS \textbf{2.164}/\textbf{2.300}\,GiB rebuild)
-versus incremental outer medians \textbf{\TrackCLutramIncrMedP8}\,s/\textbf{\TrackCLutramIncrMedP64}\,s
+\textbf{\TrackCLutramFullMedPeight}\,s/\textbf{\TrackCLutramFullMedPsixtyfour}\,s (mean peak RSS \textbf{2.164}/\textbf{2.300}\,GiB rebuild)
+versus incremental outer medians \textbf{\TrackCLutramIncrMedPeight}\,s/\textbf{\TrackCLutramIncrMedPsixtyfour}\,s
 (\textbf{0.105}/\textbf{0.329}\,GiB incremental); derived break-even with cold template charged is
 \textbf{1}/\textbf{2} updates at $P{=}8$/$P{=}64$ (existing-template amortization: \textbf{1} update).
 Timings exclude bitstream write; ratios are descriptive and not extrapolated to other designs.
