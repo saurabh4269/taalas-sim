@@ -6,6 +6,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-02 (P64 **full arbiter** shard group **9** manifest — **INIT_48** / **INITP_09** × dual **RAMB36** tiles; branch `cursor/p64-arbiter-shards-8ec6`, `group_09.json`; measured_eda shard routing **pending** openXC7 on cloud).**
 **Last updated: 2027-01-02 (Codex rescore **#3** / PR **#202** follow-up: **P64 routed map arbiter** — dual **RAMB36** **SDP RW72** walking-one nextpnr probes agree with **learned_greedy_subseq**, not **independent_zero_baseline** (`p64_routed_map_arbiter_y8.json`, **32** Y samples × **2** tiles, **INIT_00**); receipt **`6897c9d9811c5f51024022815e8c95d7812a26352e19bbbe6d588c0af7591273`** — **fasm2frames**+**xc7frames2bit** bitstream SHA on P8/P64 bram+init_p; **fasm2bels** install still **derived** (conda ToS accepted; `python-sat` link fail). INIT-P learned=indep **pin_perm pass** (X_ORIG_PORT). ADR-147/148, **L-199**).**
 **Last updated: 2027-01-01 (PR **#192** integration @ **`main` `1ea08a6d`**; **R1** owns lutram/init_p **functional_sim** receipt — orchestrator merges **R1**/**R2**/**R3** child PRs as CI greens).**
 **Last updated: 2027-01-01 (PR **#192** `verified_independent_update.json`: **8/8** families P8/P64 seed **7** `overall_pass` after Verilator functional_sim rerun for **lutram** + **init_p**; decode **0/16384**).**
