@@ -1,0 +1,221 @@
+{
+  "schema": "vendor_updatemem_baseline_v1",
+  "recorded_at_utc": "2027-01-02T04:09:28Z",
+  "design_context": {
+    "image": "B2Q",
+    "seed": 7,
+    "device": "xc7a200tsbg484",
+    "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+    "note": "Fair baseline for EXT2: vendor BRAM bit-merge vs open FASM patch on matched P-storage OOC."
+  },
+  "doc_references": [
+    {
+      "id": "ug1580",
+      "title": "UpdateMEM User Guide (UG1580)",
+      "url": "https://docs.amd.com/r/en-US/ug1580-updatemem",
+      "verified_url_fetch": "2027-01-02",
+      "fact": "updatemem merges ELF/MEM data into an existing BIT using an MMI file; targets block RAM init."
+    },
+    {
+      "id": "ug898_ch7",
+      "title": "UG898 Ch.7 (Embedded Processor Hardware Design)",
+      "url": "https://docs.amd.com/api/khub/documents/LMrDynoMIY0C2Ppn86Jj_w/content",
+      "verified_url_fetch": "2027-01-02",
+      "fact": "Documents UpdateMEM inputs: BIT, MMI, ELF/MEM; maps contiguous data across block RAMs only."
+    },
+    {
+      "id": "ug835_write_mem_info",
+      "title": "write_mem_info (UG835)",
+      "url": "https://docs.amd.com/r/en-US/ug835-vivado-tcl-commands/write_mem_info",
+      "verified_url_fetch": "2027-01-02",
+      "fact": "MMI requires an open implemented design with placed BRAM locations."
+    },
+    {
+      "id": "ug658",
+      "title": "Data2MEM User Guide (UG658)",
+      "url": "https://docs.amd.com/v/u/en-US/data2mem",
+      "verified_url_fetch": "2027-01-02",
+      "fact": "Legacy BRAM init refresh in a fixed .bit via a BMM address map (predecessor to UpdateMEM)."
+    },
+    {
+      "id": "ug901_incr",
+      "title": "Incremental Synthesis (UG901, 2025.2)",
+      "url": "https://docs.amd.com/r/2025.2-English/ug901-vivado-synthesis/Incremental-Synthesis",
+      "verified_url_fetch": "2027-01-02",
+      "fact": "Partition-level re-synthesis for small RTL edits; not an updatemem substitute for LUT INIT."
+    },
+    {
+      "id": "ug901_ooc",
+      "title": "UG901 OOC note",
+      "url": "https://docs.amd.com/r/2025.2-English/ug901-vivado-synthesis/Incremental-Synthesis",
+      "verified_url_fetch": "2027-01-02",
+      "fact": "Incremental synthesis is not supported for out-of-context runs (matched OOC macros)."
+    }
+  ],
+  "capability_rows": [
+    {
+      "mechanism": "AMD UpdateMEM",
+      "cite_keys": [
+        "amdupdatemem",
+        "amdug898updatemem"
+      ],
+      "doc_scope": "Block RAM initialization in an existing .bit",
+      "needs_mmi": true,
+      "needs_prior_impl_bit": true,
+      "lut_init": "no (not in UG898/UG1580 scope)",
+      "lutram_init": "no",
+      "distributed_ram": "no",
+      "label": "doc_sourced"
+    },
+    {
+      "mechanism": "Xilinx Data2Mem (legacy)",
+      "cite_keys": [
+        "xilinxdata2mem"
+      ],
+      "doc_scope": "Block RAM init via BMM map into fixed .bit",
+      "needs_mmi": false,
+      "needs_bmm": true,
+      "needs_prior_impl_bit": true,
+      "lut_init": "no",
+      "lutram_init": "no",
+      "distributed_ram": "no",
+      "label": "doc_sourced"
+    },
+    {
+      "mechanism": "Vivado incremental synthesis",
+      "cite_keys": [
+        "vivadoincremental"
+      ],
+      "doc_scope": "Re-synthesize changed RTL partitions; can affect LUT INIT via RTL",
+      "needs_mmi": false,
+      "needs_prior_impl_bit": true,
+      "ooc_supported": false,
+      "lut_init": "yes (via RTL re-synth, not updatemem)",
+      "lutram_init": "partition-dependent",
+      "distributed_ram": "unverified",
+      "label": "doc_sourced"
+    },
+    {
+      "mechanism": "openXC7 FASM init patch (this work)",
+      "cite_keys": [
+        "yosysnextpnr2019"
+      ],
+      "doc_scope": "Post-route FASM INIT/RAMB fields at fixed sites; template map not vendor MMI",
+      "needs_mmi": false,
+      "needs_prior_impl_bit": false,
+      "needs_routed_parent": true,
+      "lut_init": "yes (LUTRAM/INIT families)",
+      "lutram_init": "yes",
+      "distributed_ram": "yes (LUTRAM/DISTROM)",
+      "bram": "yes",
+      "label": "measured_eda"
+    }
+  ],
+  "vivado_tooling": {
+    "vivado_on_path": false,
+    "updatemem_on_path": false,
+    "vivado_version_line": null,
+    "available": false,
+    "label": "unverified",
+    "note": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+  },
+  "updatemem_timed": {
+    "label": "not_measured",
+    "reps_requested": 5,
+    "designs": [
+      "T16_OP_bram_P8",
+      "T16_OP_bram_P64"
+    ],
+    "procedure": "fpga/vivado/run_updatemem_baseline.sh",
+    "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+  },
+  "vivado_incremental_lutram_timed": {
+    "label": "not_measured",
+    "reps_requested": 5,
+    "design": "T16_OP_lutram_P8 (incremental synth checkpoint flow)",
+    "procedure": "unverified (WP11 Vivado branch; cross-check manifests in fpga/vivado/)",
+    "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+  },
+  "measured_comparisons": [
+    {
+      "family": "bram",
+      "p": 8,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "wall_s": 29.413,
+        "label": "measured_wall-clock",
+        "reps": 1,
+        "scope": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+        "receipt": "results/matched_v2/reuse/committed/verified_independent_update.json"
+      }
+    },
+    {
+      "family": "bram",
+      "p": 64,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "wall_s": 18.71,
+        "label": "measured_wall-clock",
+        "reps": 1,
+        "scope": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+        "receipt": "results/matched_v2/reuse/committed/verified_independent_update.json"
+      }
+    },
+    {
+      "family": "lutram",
+      "p": 8,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "mean_s": 0.572,
+        "min_s": 0.568,
+        "max_s": 0.58,
+        "n": 3,
+        "label": "measured_wall-clock",
+        "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+        "note": "Outer harness timer in fresh processes; equal-arm campaign (ADR-146)."
+      }
+    },
+    {
+      "family": "lutram",
+      "p": 64,
+      "updatemem": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "vivado_incremental_lutram": {
+        "label": "not_measured",
+        "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
+      },
+      "openxc7_fasm_path": {
+        "mean_s": 2.872,
+        "min_s": 2.833,
+        "max_s": 2.946,
+        "n": 3,
+        "label": "measured_wall-clock",
+        "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
+        "note": "Outer harness timer in fresh processes; equal-arm campaign (ADR-146)."
+      }
+    }
+  ]
+}

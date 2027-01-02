@@ -8,6 +8,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-02 (Track C: vendor UpdateMEM baseline table + receipt; openXC7 LUTRAM **0.572**/**2.872**\,s outer; UpdateMEM/Vivado incr.\ **not_measured** on cloud VM).**
 **Last updated: 2027-01-02 (PR **#178** READY @ **`b303fe22`**: merge **`main`** **`db6b5a0f`** pending; **L-223** anon `.log` scrub; full `ci`+`paper` green).**
 **Last updated: 2027-01-02 (PR **#178**: Codex re-score 3 — INIT-P stall cal **fail/fail/pass**; incr.\ outer **0.572**/**2.872**\,s; v2 **48** routed + **2** synth-only).**
 **Last updated: 2027-01-01** — PR **#151**: **L-222** fixes `test_prospective_multi_image_v2` subprocess venv/**`PYTHONPATH`** (CI `test`); WP05 **ADR-153** receipt bytes unchanged.

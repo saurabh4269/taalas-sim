@@ -1,0 +1,28 @@
+% Reviewer-critical vendor baseline: UpdateMEM vs openXC7 FASM path (generated table).
+\subsection{Vendor UpdateMEM baseline (EXT2)}
+\label{sec:vendor-updatemem-baseline}
+
+\noindent
+The closest commercial pattern for refreshing \emph{stored coefficients} without
+re-implementing placement is AMD UpdateMEM (legacy UG898 Ch.7; current UG1580) and the older
+Data2Mem flow~\cite{amdupdatemem,amdug898updatemem,xilinxdata2mem}.
+Both require a completed implementation bitstream and a memory-map file (MMI from
+\texttt{write\_mem\_info} after place-and-route, or a legacy BMM): they merge software or MEM
+images into \textbf{block-RAM} initialization fields only---not LUT, LUTRAM, or distributed-ROM
+INIT at arbitrary logic sites~\cite{amdupdatemem,amdug898updatemem}.
+Vivado incremental synthesis (UG901) can re-synthesize RTL partitions after weight edits and
+thus touch LUT INIT indirectly, but it is not an UpdateMEM-class bit merge, is unavailable for
+out-of-context matched macros, and was not timed on our cloud VM~\cite{vivadoincremental}.
+Our openXC7 path patches post-route FASM at fixed template sites without a vendor MMI file.
+
+\begin{table}[t]
+\centering
+\caption{Fair baseline: doc-scoped UpdateMEM vs.\ measured openXC7 FASM-path update (B2Q, seed~7).}
+\label{tab:vendor-updatemem-baseline}
+\resizebox{\columnwidth}{!}{%
+{\footnotesize\input{generated/table_vendor_updatemem_baseline.tex}}%
+}
+\par\vspace{0.5ex}
+{\footnotesize Receipt \texttt{vendor\_updatemem\_baseline.json}; regenerate via \texttt{eval/track\_c/vendor\_updatemem\_baseline.py}.
+UpdateMEM/Vivado incr.\ columns are \textbf{not measured} when Vivado is absent (this checkout).}
+\end{table}

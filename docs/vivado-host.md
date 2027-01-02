@@ -54,6 +54,7 @@ Held-out partitions in the E12 index are gated by `seal_allows_execution` in `fp
 3. Auth: interactive `./xsetup -b AuthTokenGen` once, or set `AMD_EMAIL` / `AMD_PASSWORD` for the install script (token valid ~7 days).
 4. `source /opt/Xilinx/Vivado/*/settings64.sh`
 5. `bash fpga/vivado/run_e12_ooc_crosscheck.sh` then inspect `results/vivado_e12_crosscheck_summary.json`.
+6. Optional EXT2 vendor baseline: after BRAM OOC `impl_1` produces `.bit` + `.mmi`, set `UPDATEMEM_*` env vars and run `bash fpga/vivado/run_updatemem_baseline.sh` (5 outer-timed reps → `results/matched_v2/reuse/vivado_updatemem_timed.json`). Documented in [matched_v2/vendor_updatemem_baseline.md](matched_v2/vendor_updatemem_baseline.md).
 
 Trimmed device list: `fpga/vivado/install_config_artix7_ooc.txt` (Artix-7 + Zynq-7000 only). Expect on the order of tens of GB download and ~70+ GB install footprint even when trimmed.
 
