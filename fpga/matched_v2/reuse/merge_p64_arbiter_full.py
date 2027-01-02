@@ -19,6 +19,7 @@ from fpga.matched_v2.reuse.bram_p64_full_arbiter import (  # noqa: E402
     explain_prjxray_zip_mismatch,
     representative_init_keys,
 )
+from fpga.matched_v2.reuse.p64_arbiter_coverage import coverage_attestation  # noqa: E402
 
 SHARDS = ROOT / "results/matched_v2/reuse/p64_arbiter_full/shards"
 GROUPS = ROOT / "results/matched_v2/reuse/p64_arbiter_full/groups"
@@ -67,8 +68,41 @@ def _maybe_add(sink: dict[tuple[str, str], dict], pk: dict) -> None:
         sink[cid] = pk
 
 
-def merge_groups(shard_dir: Path, groups_dir: Path | None = None) -> dict:
+def merge_from_verified_groups_only(
+    groups_dir: Path,
+    *,
+    group_indices: list[int] | None = None,
+) -> dict:
+    """Merge receipt totals only from group_XX.json manifests (no loose shard glob)."""
+    indices = group_indices if group_indices is not None else list(range(16))
+    by_case: dict[tuple[str, str], dict] = {}
+    for gi in indices:
+        path = groups_dir / f"group_{gi:02d}.json"
+        if not path.is_file():
+            continue
+        doc = json.loads(path.read_text())
+        if doc.get("pending"):
+            continue
+        shards = doc.get("shards") or []
+        if shards and any(s.get("status") == "pending" for s in shards if isinstance(s, dict)):
+            continue
+        if shards and not (doc.get("per_key") or doc.get("totals")):
+            continue
+        _ingest_group_doc(doc, by_case)
+    return _finalize_receipt(by_case, sources={"groups_only": [str(groups_dir)], "group_indices": indices})
+
+
+def merge_groups(
+    shard_dir: Path,
+    groups_dir: Path | None = None,
+    *,
+    groups_only: bool = False,
+    group_indices: list[int] | None = None,
+) -> dict:
     groups_dir = groups_dir or shard_dir.parent / "groups"
+    if groups_only:
+        return merge_from_verified_groups_only(groups_dir, group_indices=group_indices)
+
     by_case: dict[tuple[str, str], dict] = {}
 
     for path in sorted(shard_dir.glob("s_*.json")):
@@ -82,6 +116,14 @@ def merge_groups(shard_dir: Path, groups_dir: Path | None = None) -> dict:
     if groups_dir.is_dir():
         for path in sorted(groups_dir.glob("group_*.json")):
             _ingest_group_doc(json.loads(path.read_text()), by_case)
+    return _finalize_receipt(by_case, sources={"merged_from_shards_and_groups": True})
+
+
+def _finalize_receipt(
+    by_case: dict[tuple[str, str], dict],
+    *,
+    sources: dict,
+) -> dict:
 
     per_key = sorted(by_case.values(), key=lambda x: (_case_id(x) or ("", "")))
     tot = {
@@ -132,6 +174,10 @@ def merge_groups(shard_dir: Path, groups_dir: Path | None = None) -> dict:
         "sample_y_step": 1,
         "init_keys": representative_init_keys(),
         "independent_map_explanation": explain_prjxray_zip_mismatch(),
+        "coverage_attestation": coverage_attestation(
+            n_walks=tot["n_probes"], n_cases=len(per_key), sample_y_step=1
+        ),
+        "merge_sources": sources,
         "per_key": per_key,
         "totals": tot,
         "verdict": verdict,
@@ -145,16 +191,33 @@ def merge_groups(shard_dir: Path, groups_dir: Path | None = None) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shard-dir", type=Path, default=SHARDS)
-    ap.add_argument("--groups-dir", type=Path, default=None)
+    ap.add_argument("--groups-dir", type=Path, default=GROUPS)
+    ap.add_argument(
+        "--groups-only",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Merge only from groups/group_XX.json (never loose shards/ old totals).",
+    )
+    ap.add_argument(
+        "--allow-incomplete",
+        action="store_true",
+        help="Exit 0 even when arbiter_complete is false.",
+    )
     ap.add_argument("--out", type=Path, default=COMMITTED / "p64_routed_map_arbiter_full.json")
     args = ap.parse_args()
-    rep = merge_groups(args.shard_dir, args.groups_dir)
+    rep = merge_groups(
+        args.shard_dir,
+        args.groups_dir,
+        groups_only=args.groups_only,
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
     sha = hashlib.sha256(args.out.read_bytes()).hexdigest()
     print(f"ARBITER_FULL_SHA256={sha}")
     print(f"totals={rep['totals']} verdict={rep['verdict']} cases={len(rep['per_key'])} complete={rep['arbiter_complete']}")
-    return 0 if rep.get("arbiter_complete") else 2
+    if rep.get("arbiter_complete"):
+        return 0
+    return 0 if args.allow_incomplete else 2
 
 
 if __name__ == "__main__":

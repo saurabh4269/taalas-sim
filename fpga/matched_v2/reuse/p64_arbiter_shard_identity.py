@@ -50,11 +50,28 @@ def _shard_work_dirs(work_root: Path, expected_tile: str, expected_key: str) -> 
     safe = f"{expected_tile}_{expected_key}"
     candidates = [
         work_root / "work" / safe,
-        work_root / safe,
-        work_root / safe / safe,
         work_root / "work" / safe / safe,
+        work_root / f"{safe}_y0_64",
+        work_root / f"{safe}_y64_128",
+        work_root / f"{safe}_y128_192",
+        work_root / f"{safe}_y192_256",
+        work_root / "work" / f"{safe}_y0_64",
+        work_root / "work" / f"{safe}_y64_128",
+        work_root / "work" / f"{safe}_y128_192",
+        work_root / "work" / f"{safe}_y192_256",
+        work_root / safe / safe,
+        work_root / safe,
     ]
-    return [p for p in candidates if p.is_dir()]
+    seen: list[Path] = []
+    for p in candidates:
+        if p.is_dir() and p not in seen:
+            seen.append(p)
+    # L-224: mislabeled top-level trees must not shadow work/work/ evidence.
+    canonical = work_root / "work" / safe
+    if canonical.is_dir():
+        stale = {work_root / safe, work_root / safe / safe}
+        seen = [p for p in seen if p not in stale]
+    return seen
 
 
 def fasm_tiles_for_shard(work_root: Path, expected_tile: str, expected_key: str) -> list[str]:
