@@ -1321,3 +1321,7 @@ Renumber **ADR-165** (was 163; **ADR-163**/**164** taken by **#202**/netlist-equ
 ## 2027-01-02 — **ADR-165** renumber (**#202** took **ADR-163**)
 
 Functional-evidence ADR for **PR #213** moved **ADR-163 → ADR-165**; **ADR-164** reserved for netlist-equivalence PR. Harness notes and docs updated; **L-240**–**L-244** unchanged.
+
+## 2027-01-02 — PR **#209**: merge **`main`** @ **`e560abc6`**; vendor UpdateMEM baseline (**ADR-161**)
+
+Merged **#213** functional-evidence receipts and **11**-table `fccm_committed_tables` gate. **ADR-161** / **L-245** (vendor lesson renumbered after **#213** **L-240**–**L-244**): `vendor_updatemem_baseline.py` openXC7 v3 medians; `table_vendor_updatemem_baseline.tex` byte-identical CI; UpdateMEM **not_measured** on cloud VM.

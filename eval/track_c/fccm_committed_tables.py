@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import Any, Iterable
 
+from eval.track_c.vendor_updatemem_baseline import write_table_tex as write_vendor_updatemem_table
+
 ROOT = Path(__file__).resolve().parents[2]
 COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
 DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
@@ -32,6 +34,7 @@ COMMITTED_NUMERIC_TABLES = (
     "table_verified_extended_fixed_template.tex",
     "table_prospective_v2_primary.tex",
     "table_prospective_v2_supplementary.tex",
+    "table_vendor_updatemem_baseline.tex",
 )
 
 
@@ -567,6 +570,10 @@ def regenerate_committed_tables(out_dir: Path | None = None) -> list[Path]:
     write_table_prospective_v2_primary(primary, out / "table_prospective_v2_primary.tex")
     write_table_prospective_v2_supplementary(
         supplementary, out / "table_prospective_v2_supplementary.tex"
+    )
+    write_vendor_updatemem_table(
+        _load(COMMITTED / "vendor_updatemem_baseline.json"),
+        out / "table_vendor_updatemem_baseline.tex",
     )
     write_static_taxonomy_tables(out)
     return [out / name for name in COMMITTED_NUMERIC_TABLES]

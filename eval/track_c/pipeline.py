@@ -75,6 +75,7 @@ from eval.track_c.seed_replication_report import build_report, default_seed10_co
 from eval.track_c.tables import write_matched_seed_tables, write_supplemental_tables, write_tables
 from eval.track_c.logic_exclusion_sensitivity import write_logic_exclusion_bundle
 from eval.track_c.geometry_invariance import write_geometry_bundle
+from eval.track_c.vendor_updatemem_baseline import write_bundle as write_vendor_updatemem_baseline
 from eval.track_c.tournament import run_tournament
 from eval.functional_equivalence_coverage import write_bundle as write_func_equiv_bundle
 
@@ -235,6 +236,9 @@ def run_all(
         replication_receipts=pilot7_rep,
     )
     geometry_paths = write_geometry_bundle(out_dir)
+    vendor_baseline_paths = write_vendor_updatemem_baseline(
+        out_tex=out_dir / "table_vendor_updatemem_baseline.tex",
+    )
 
     t16_loo_blind_report: dict[str, Any] | None = None
     t16_mixed_blind_report: dict[str, Any] | None = None
@@ -448,6 +452,9 @@ def run_all(
             + [_rel(seed_paths["figure"]), _rel(t2_seed_paths["figure"])],
             "mechanism": {k: _rel(v) for k, v in mech_paths.items()},
             "geometry_invariance": {k: _rel(Path(v)) for k, v in geometry_paths.items()},
+            "vendor_updatemem_baseline": {
+                k: _rel(Path(v)) for k, v in vendor_baseline_paths.items()
+            },
         },
     }
     write_logic_exclusion_bundle(out_dir)
