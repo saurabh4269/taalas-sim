@@ -543,21 +543,14 @@ def regenerate_committed_tables(out_dir: Path | None = None) -> list[Path]:
         _load(COMMITTED / "frame_audit_P8_s7_summary.json"),
         out / "table_frame_audit_summary.tex",
     )
-    write_table_incremental_benefit(
-        _load(COMMITTED / "incremental_benefit_measure.json"),
-        out / "table_incremental_benefit_lutram.tex",
-    )
-    write_table_legacy_vs_template(
-        _load(COMMITTED / "legacy_vs_template_update.json"),
-        out / "table_legacy_vs_template_update.tex",
-    )
-    write_table_patched_implementation_sim(
-        _load(COMMITTED / "patched_implementation_sim.json"),
-        out / "table_patched_implementation_sim.tex",
-    )
-    write_table_verified_independent_update(
-        _load(COMMITTED / "verified_independent_update.json"),
-        out / "table_V_verified_independent_update.tex",
+    # EXT2 Tables V/VII–IX: single generator (ADR-158 / render_paper_ext2_tables).
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [sys.executable, "-m", "fpga.matched_v2.reuse.render_paper_ext2_tables"],
+        cwd=str(ROOT),
+        check=True,
     )
     write_table_verified_extended_fixed_template(
         _load(COMMITTED / "verified_extended_fixed_template_update.json"),

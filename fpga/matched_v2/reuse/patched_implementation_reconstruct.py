@@ -560,6 +560,8 @@ def independent_b2q_patch(
     entries = list(tpl["entries"])
 
     parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
+    init_s_cal: dict[str, Any] | None = None
+    bram_cal: dict[str, Any] | None = None
     if family == "bram":
         from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
             calibrate_bram_yosys_perms,
@@ -666,12 +668,41 @@ def independent_b2q_patch(
     merged_path = work / f"patched_routed_{family}_P{p}_s{seed}.json"
     merged_path.write_text(json.dumps(merged))
 
-    decoded = read_op_words_from_patched_routed(
-        merged_path, family=family, p=p, depth_words=len(target_words)
-    )
-    words = decoded.get("words") or []
-    decode_error = decoded.get("error") or decoded.get("decode_error")
-    decode_rejected = not bool(words)
+    if family == "init_s" and init_s_cal:
+        from fpga.matched_v2.reuse.lut_fasm_decode import (  # noqa: WPS433
+            read_op_words_init_s_from_fasm,
+        )
+
+        words = read_op_words_init_s_from_fasm(
+            patched_fasm,
+            init_s_cal,
+            p=p,
+            depth_words=len(target_words),
+        )
+        decode_error = None
+        decode_rejected = False
+    elif family == "bram" and bram_cal:
+        from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
+            read_op_words_bram_from_fasm,
+        )
+
+        words = read_op_words_bram_from_fasm(
+            patched_fasm,
+            calibration=bram_cal,
+            parent_doc=parent_doc,
+            template_entries=entries,
+            depth_words=len(target_words),
+            p=p,
+        )
+        decode_error = None
+        decode_rejected = False
+    else:
+        decoded = read_op_words_from_patched_routed(
+            merged_path, family=family, p=p, depth_words=len(target_words)
+        )
+        words = decoded.get("words") or []
+        decode_error = decoded.get("error") or decoded.get("decode_error")
+        decode_rejected = not bool(words)
     if decode_rejected:
         trit_mm: int | None = None
     else:
