@@ -313,3 +313,12 @@ Independent re-qualification on ADR-127 (this VM) updates rows above when comple
 | Task C benefit (#199) | `run_incremental_benefit_measure` ×3 reps | (included) | P8 rebuild **2269266** mean; P64 **2412021** mean | **measured_eda** / **measured_wall-clock** |
 
 Log: `logs/codex_rescore_eda.time` on agent VM (not in git). Receipts: `results/matched_v2/reuse/committed/incremental_benefit_measure.json`, `legacy_vs_template_update.json`.
+
+### Codex re-score 3 fair Task C benefit (2027-01-02, cloud VM)
+
+| Step | Tool | Wall | Peak RSS (KiB) | Label |
+|---|---|---:|---:|---|
+| Fair benefit campaign | `run_incremental_benefit_measure` lutram/bram/init_s/init_p P8/P64 ×5 reps | **6:32:05** | **2412268** | **measured_eda** |
+| Per-rep arms | `benefit_measure_worker` subprocesses | (included) | incremental **~108–337** MiB mean; rebuild **~2.14–2.30** GiB mean | **measured_eda** / **measured_wall-clock** |
+
+Log: `logs/benefit_fair_measure.time` on agent VM (not in git). Receipt: `incremental_benefit_measure.json` schema **v3**; table [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md).

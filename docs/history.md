@@ -1207,6 +1207,10 @@ Merged **`cursor/independent-verified-update-c7fa`** @ **`eb58c56d`** (**#206** 
 
 **Fix:** `patched_implementation_receipt.py` audit AND; `test_patched_implementation_receipt.py`; render derives summary from arm passes; cloud **simulated** rerun all arms **pass**, exhaustive **mac_mm=0** all lanes.
 
+## 2027-01-02 — Codex re-score 3: fair Task C benefit (v3, PR **#210**)
+
+Branch `cursor/codex-rescore-timing-fair-7c78` → PR **#210** into `cursor/independent-verified-update-c7fa`: subprocess harness (`benefit_measure_worker.py`), outer wall-clock timers, cold-template route+map, decoded-trit endpoint on incremental and full rebuild (LUTRAM, BRAM FASM path, INIT-S cells-only / routed-json, INIT-P calibration). Cloud VM `run_incremental_benefit_measure` **exit 0** (**6:32:05** wall, peak RSS **2412268** KiB per `/usr/bin/time`; log `logs/benefit_fair_measure.time` not in git). Receipt **`matched_v2_incremental_benefit_v3`**, **5** reps, **8/8** rows **`ok`**, `recorded_at_utc` **2027-01-02T03:37:57Z** — table [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md). **Simulated:** `fpga/matched_v2/reuse/test_*.py`. Supersedes v2 LUTRAM-only timing for break-even claims (**ADR-155**, **L-230**).
+
 ## 2027-01-01 — Codex functional verification rescore #3 (PR **#200**, ADR-147)
 
 **Simulated:** ERROR/FATAL and pending-at-reset regressions; `trit_mismatch_words` length gate; cosim `pass` bit; DUT sim dirs from patched FASM decode. **Cloud measured_eda:** `run_patched_implementation_sim` + `run_verified_independent_update` lutram/init_p P8/P64 **4/4** `overall_pass`; stall calibration **3/3** arms pass per row; exhaustive MAC **0** (all lanes); DUT negatives **pass**; **`fasm2bels`** install attempted, gate-level **no** (--part CLI). WP03 bootstrap: `COORDINATOR_ROOT`; exhaustive cosim hang fix L-207 (`cosim_cli.cpp` REQ guard).
@@ -1280,4 +1284,4 @@ Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–*
 
 ## 2027-01-02 — PR **#192**: merge **`#207`** + **`origin/main` @ `db6b5a0f`** (**#151** WP05)
 
-Fast-forward **`09eb5de7`** (**#207** calibration-gated receipts + INIT-P swap fix) onto **`eb58c56d`**; merged **`origin/main`** @ **`db6b5a0f`**; union ADRs **150**–**153**; **`9384cae1`** `legacy_vs_template_update.json` + `incremental_benefit_measure.json` bytes unchanged.
+Fast-forward **`09eb5de7`** (**#207** calibration-gated receipts + INIT-P swap fix) onto **`eb58c56d`**; merged **`origin/main`** @ **`db6b5a0f`**; union ADRs **150**–**153**; **`9384cae1`** `legacy_vs_template_update.json` + v2 `incremental_benefit_measure.json` bytes preserved until PR **#210** lands v3 receipt.
