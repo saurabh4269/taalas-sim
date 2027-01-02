@@ -1362,3 +1362,7 @@ On **`cursor/independent-physical-bram-probe-8ec6`**: reran **`bram_p64_full_arb
 ## 2027-01-02 — Y130/INIT_50 parallel shard + cleanup guard (**L-233**)
 
 **Group 10:** coordinator **`run_y130_init50_parallel.sh`** (four **y** chunks × **`P64_PROBE_WORKERS=4`**, merge via **`merge_p64_arbiter_shard_partials.py`**) races owner backup VM; **`try_install_p64_shard.sh`** installs the first passing **`BRAM_R_X51Y130_INIT_50.json`**. **`p64_arbiter_work_guard`** + **`cleanup_stale_l224_probe_trees.py`** — no **`rm -rf`** on active **`work/`** or locked trees.
+
+## 2027-01-02 — Backup runner **Y130/INIT_50** shard (**measured_eda**, group **10**)
+
+Cloud backup VM on **`cursor/independent-physical-bram-probe-8ec6` @ `9deae546`**: **`openXC7`** install via **`fpga/cloud_nexys_toolchain_install.sh`**, then four **y** partials **`192:256`**, **`128:192`**, **`64:128`**, **`0:64`** (reverse launch order) with **`bram_p64_full_arbiter --probe-workers 4`**, merge **`merge_p64_arbiter_shard_partials.py`** → **`shards/BRAM_R_X51Y130_INIT_50.json`**. **FASM:** **256/256** `routed.fasm` cite **`BRAM_R_X51Y130`**; **`verify_p64_arbiter_groups --expect 10`** OK (**1024/1024** **`agree_learned`** group rollup). Per-shard **agree_learned 256/256**; per-chunk peak RSS **~2241** MiB (**`2240552`–`2240620` KiB**). **L-234:** partial retry scoped to chunk **Y**; worktree prewarm in **`run_y130_init50_parallel.sh`**.

@@ -383,10 +383,10 @@ def build_bram_perm_from_routed_probes(
                 failures.append(fail)
             elif fbit is not None:
                 perm[yi] = fbit
-    if sample_step == 1 and any(v is None for v in perm):
-        missing = sum(1 for v in perm if v is None)
+    allowed_y = set(indices)
+    if sample_step == 1 and any(perm[i] is None for i in allowed_y):
         for _ in range(2):
-            for yi in [i for i, v in enumerate(perm) if v is None]:
+            for yi in [i for i in allowed_y if perm[i] is None]:
                 _yi, fbit, fail = _one_probe(yi)
                 if fbit is not None:
                     perm[yi] = fbit

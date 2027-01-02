@@ -25,6 +25,7 @@ PY="${ROOT}/.venv/bin/python3"
 [ -x "$PY" ] || PY=python3
 
 "$PY" -c "from pathlib import Path; from fpga.matched_v2.reuse.p64_arbiter_work_guard import write_work_lock; write_work_lock(Path('$WORK_ROOT/work/$SAFE'), label='$SAFE')"
+"$PY" -c "from fpga.matched_v2.reuse.wp03_runner import ensure_runner_worktree; ensure_runner_worktree()"
 
 if [ -f "$SHARD_DIR/${SAFE}.json" ] && "$PY" -c "
 import json,sys
@@ -57,10 +58,11 @@ export ROOT WORK_ROOT TILE KEY SAFE SHARD_DIR PART_DIR LOG_DIR PY P64_PROBE_WORK
 
 chunks=( "0 64" "64 128" "128 192" "192 256" )
 if [ "$PAR" -ge 4 ]; then
-  run_chunk 0 64 a &
-  run_chunk 64 128 b &
-  run_chunk 128 192 c &
+  # Tail chunk first when racing a coordinator that starts at y=0.
   run_chunk 192 256 d &
+  run_chunk 128 192 c &
+  run_chunk 64 128 b &
+  run_chunk 0 64 a &
   wait
 else
   for c in "${chunks[@]}"; do
