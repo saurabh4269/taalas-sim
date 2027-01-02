@@ -101,6 +101,16 @@ def load_b2_q(ckpt_dir: str | Path) -> ProjectionMatrix:
     )
 
 
+def load_wp01_projection(image: str, ckpt_dir: str | Path) -> ProjectionMatrix:
+    """WP01 checkpoint slice for matched image id (t16 or pr16)."""
+    key = image.strip().lower()
+    if key == "t16":
+        return load_t16_b0_q(ckpt_dir)
+    if key == "pr16":
+        return load_pr16_b1_q(ckpt_dir)
+    raise ValueError(f"unknown WP01 image {image!r}")
+
+
 def linear_code_stream(pw: ProjectionMatrix) -> list[int]:
     i_dim, j_dim = pw.weights.shape
     out: list[int] = []

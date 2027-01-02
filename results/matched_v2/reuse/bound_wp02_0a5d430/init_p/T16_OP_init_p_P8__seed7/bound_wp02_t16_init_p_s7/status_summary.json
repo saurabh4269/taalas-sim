@@ -1,6 +1,6 @@
 {
   "schema_version": "matched-v2-evidence-v1",
-  "created_at_utc": "2027-01-01T07:47:57Z",
+  "created_at_utc": "2027-01-01T16:22:21Z",
   "series": "matched_v2_core",
   "cell_id": "T16_OP_init_p_P8::seed7",
   "attempt_id": "bound_wp02_t16_init_p_s7",
@@ -16,7 +16,7 @@
     "attempt_label": "matched_v2_v1",
     "emit_image": "t16",
     "closure": "matched_v2",
-    "candidate_label": "WP02 bound T16 audit @ 0a5d4304530d"
+    "candidate_label": "patched-impl sim parent @ 0a5d4304530d"
   },
   "paths": {
     "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
@@ -40,15 +40,15 @@
     {
       "name": "yosys",
       "exit_code": 0,
-      "wall_s": 5,
-      "peak_rss_kib": 153368,
+      "wall_s": 8,
+      "peak_rss_kib": 153284,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/yosys.time"
     },
     {
       "name": "nextpnr",
       "exit_code": 0,
-      "wall_s": 40,
-      "peak_rss_kib": 2254484,
+      "wall_s": 57,
+      "peak_rss_kib": 2255452,
       "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/nextpnr.time"
     }
   ],
@@ -95,18 +95,18 @@
   "artifact_index": {
     "routed.json": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/routed.json",
-      "sha256": "1faa65516cae633be8d32fe1b233808eedf6eaa0267b567e384385011ac1dd74",
-      "bytes": 8643253
+      "sha256": "a89ebf17874f04ab0b5f52b0bff3a97796fc712b01ceb706b526c42243e5fdea",
+      "bytes": 8791863
     },
     "routed.fasm": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/routed.fasm",
-      "sha256": "f2e4aaae3c77b781f1c32678bd418ee1e6b418a680f4d3906946e58da6a5ec23",
-      "bytes": 2106892
+      "sha256": "f07c7107027397aad8ba0d10763cdd35010eac4becaa812d0a61c15fb5a6218f",
+      "bytes": 2125224
     },
     "netlist.json": {
       "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/netlist.json",
-      "sha256": "c5b2b95ab1a807e3185b12c113f2074a2092074b802eeb0fc61a26e37700b671",
-      "bytes": 13145411
+      "sha256": "1170ac5b8e3d786ab5a9e2c0fedf332040a840193ab319ad9f13faafa2d082ca",
+      "bytes": 13247647
     }
   },
   "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/receipt_publish/p_storage_P8_init_p_s7_bound_wp02_t16_init_p_s7.json",
@@ -124,15 +124,15 @@
     "op_stream_digest": "8350bedf0f50f3bad6d510f2b97bc74ca1d84d5c2c860c36c9b73c26fa8558b9",
     "word_digest": "ef7aab84398b27c256b30c1f6df26b83a6f0c49fb5f4dd572967f01303167734",
     "source_commit": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
-    "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/gen",
+    "private_out_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/worktree/.matched_v2_gen/bound_wp02_t16_init_p_s7",
     "synth_profile": "canonical",
     "synth_placeholder_weights": false,
     "init_p_leaves": 512,
     "init_s_leaves": 512,
-    "manifest": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/gen/synthesis_manifest.json",
+    "manifest": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7/worktree/.matched_v2_gen/bound_wp02_t16_init_p_s7/synthesis_manifest.json",
     "primitive_audit": "explicit LUT6_2 with per-lane INIT (WEIGHT_STORAGE_YOSYS_PRIM for synth)"
   },
-  "candidate_label": "WP02 bound T16 audit @ 0a5d4304530d",
-  "receipt_sha256": "dc3de08a3ddc6ef4f2e00b6a2405f18fe4346d908ae7f155a308b7863cb6c9d8",
-  "finished_at_utc": "2027-01-01T07:48:46Z"
+  "candidate_label": "patched-impl sim parent @ 0a5d4304530d",
+  "receipt_sha256": "af19361efd0e1fb6df1a391f0a4118a51f739ed1408a819f105ce4c70571a4fc",
+  "finished_at_utc": "2027-01-01T16:23:32Z"
 }

@@ -6,7 +6,7 @@ Compares **full B2Q rebuild** (synth + place + route + verified decoded-trit end
 **Receipt:** `results/matched_v2/reuse/committed/incremental_benefit_measure.json`  
 **Table:** [incremental_benefit_table.md](incremental_benefit_table.md)
 
-## Methodology (schema **v3**, ADR-147)
+## Methodology (schema **v3**, ADR-154)
 
 - **Fresh Python process** per incremental rep and per full-rebuild rep; shared logical oracle serialized once to `shared_inputs.json` (not double-counted inside a single arm’s outer timer).
 - **Outer wall-clock** (`measured_wall-clock` / `measured_eda`) covers encode + patch + decode + verify for incremental, and WP03 rebuild + verified endpoint for full rebuild.
@@ -21,7 +21,7 @@ Campaign: `run_benefit_fair_measure.sh` → `run_incremental_benefit_measure.py 
 
 See [incremental_benefit_table.md](incremental_benefit_table.md) for cold route+map, incremental **outer** means, phase splits, rebuild **outer** means, peak RSS, dual break-even, and **both endpoints pass** (= **0/16384** on every rep).
 
-Highlight (LUTRAM, outer means): P8 incremental **0.683** s vs rebuild **49.336** s; P64 **3.134** s vs **221.39** s. v2 receipt (LUTRAM-only, phase-sum / oracle-outside-timer) is **superseded** for timing claims (L-200).
+Highlight (LUTRAM, outer means): P8 incremental **0.683** s vs rebuild **49.336** s; P64 **3.134** s vs **221.39** s. v2 receipt (LUTRAM-only, phase-sum / oracle-outside-timer) is **superseded** for timing claims (L-230).
 
 ## BRAM verified-update timings (Task B harness, not Task C outer means)
 

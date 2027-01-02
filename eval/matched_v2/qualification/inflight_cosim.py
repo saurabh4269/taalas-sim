@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 from eval.matched_v2.qualification.wp02_worktree import ensure_wp02_worktree, wp02_env  # noqa: E402
-from eval.matched_v2.oracle.checkpoint import load_t16_b0_q  # noqa: E402
+from eval.matched_v2.oracle.checkpoint import load_wp01_projection  # noqa: E402
 from eval.matched_v2.oracle.codec import trits_from_word  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
 
@@ -34,7 +34,9 @@ def _build_cosim(*, cell_dir: Path, family: str, p: int, wp02_sha: str) -> Path:
     rtl = wt / "fpga/matched_v2/rtl"
     shared = wt / "fpga/rtl"
     meta = json.loads((cell_dir / "cell_meta.json").read_text())
-    mdir = ROOT / "runs/matched_v2/qualification_cosim" / f"P{p}_{family}"
+    image = str(meta.get("image", "t16")).lower()
+    digest8 = str(meta.get("word_digest", ""))[:8] or "na"
+    mdir = ROOT / "runs/matched_v2/qualification_cosim" / f"{image}_P{p}_{family}_{digest8}"
     exe = mdir / "Vmatched_cosim_top"
     if exe.is_file():
         return exe
@@ -124,7 +126,7 @@ def run_inflight_suite(
             CosimResult("inflight_cosim", False, label, "verilator missing"),
         ]
     ckpt = ROOT / "model/checkpoint"
-    pw = load_t16_b0_q(ckpt)
+    pw = load_wp01_projection(image, ckpt)
     txs = list(iter_op_transactions(pw, p))[:48]
     try:
         exe = _build_cosim(cell_dir=cell_dir, family=family, p=p, wp02_sha=wp02_sha)

@@ -1,7 +1,7 @@
 {
   "schema_version": "matched-v2-ledger-v1",
   "campaign": "matched_v2_core",
-  "updated_at_utc": "2026-12-31T18:01:00Z",
+  "updated_at_utc": "2027-01-01T04:08:12Z",
   "counts_by_state": {
     "planned": 90,
     "dispatched": 0,
@@ -1406,7 +1406,7 @@
       "state": "invalid",
       "last_attempt_id": "dev_fixture_run_b",
       "evidence_path": "/agent/repos/taalas-sim/results/matched_v2/runner_tests/acceptance/dev_skip/run_b/PILOT7_OP_bram_P8__seed7/dev_fixture_run_b",
-      "updated_at_utc": "2026-12-31T18:01:00Z"
+      "updated_at_utc": "2027-01-01T04:08:12Z"
     }
   }
 }

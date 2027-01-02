@@ -1,0 +1,222 @@
+{
+  "validated": 30,
+  "failed": 0,
+  "total": 30,
+  "runs_root": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target",
+  "label": "measured_eda / nextpnr_timed",
+  "device": "xc7a100t-csg324-1",
+  "validator_module": "/agent/repos/taalas-sim/eval/matched_v2/prospective/source_closure.py",
+  "validate_bound_core_receipt": "eval.matched_v2.prospective.source_closure.validate_bound_core_receipt",
+  "cells": [
+    {
+      "cell": "B2Q bram P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_bram_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q lutram P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_dist_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_p P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_init_p_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_s P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_init_s_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q logic P8 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s7/B2Q/p_storage_P8_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q bram P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_bram_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q lutram P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_dist_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_p P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_init_p_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_s P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_init_s_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q logic P64 s7",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s7/B2Q/p_storage_P64_logic_inferred_s7_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q bram P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_bram_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q lutram P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_dist_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_p P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_init_p_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_s P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_init_s_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q logic P8 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s13/B2Q/p_storage_P8_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q bram P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_bram_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q lutram P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_dist_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_p P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_init_p_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_s P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_init_s_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q logic P64 s13",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s13/B2Q/p_storage_P64_logic_inferred_s13_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q bram P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_bram_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q lutram P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_dist_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_p P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_init_p_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_s P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_init_s_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q logic P8 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P8/s29/B2Q/p_storage_P8_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q bram P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_bram_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q lutram P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_dist_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_p P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_init_p_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q init_s P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_init_s_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "cell": "B2Q logic P64 s29",
+      "receipt_path": "/agent/repos/taalas-sim/results/matched_v2/device_replication/b2q_target/B2Q/P64/s29/B2Q/p_storage_P64_logic_inferred_s29_geometry_reuse_corrected_v1.json",
+      "gate_ok": true,
+      "ok": true,
+      "issues": []
+    }
+  ]
+}

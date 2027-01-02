@@ -1,0 +1,211 @@
+{
+  "cells": [
+    {
+      "cell_key": "MI2_B0K/P64/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P64/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P64/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P64/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P64/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/init_p",
+      "issues": [
+        "local receipt sha256 != ledger"
+      ]
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/init_s",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/logic_inferred",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/bram",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/dist",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/init_p",
+      "issues": []
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/init_s",
+      "issues": [
+        "local receipt sha256 != ledger"
+      ]
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/logic_inferred",
+      "issues": [
+        "local receipt sha256 != ledger"
+      ]
+    }
+  ],
+  "issue_count": 3
+}

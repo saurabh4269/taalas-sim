@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -91,14 +93,15 @@ def find_swap_lhs_pair_with_decode_impact(
             tmp, family=family, p=p, depth_words=len(target_words)
         )
         words = decoded.get("words") or []
-        try:
+        dec_err = decoded.get("error") or decoded.get("decode_error")
+        if not words:
+            mm = None
+        else:
             mm = trit_mismatch_words(
                 words[: len(target_words)], target_words, p=p, depth=len(target_words)
             )
-        except ValueError:
-            mm = N_TRITS
-        if mm > 0:
-            return a, b, va, vb, mm
+        if mm is None or (isinstance(mm, int) and mm > 0):
+            return a, b, va, vb, mm if isinstance(mm, int) else -1
     return None
 
 
@@ -132,9 +135,78 @@ def find_distinct_swap_lhs_pair(
     return None
 
 
+def try_fasm2bels_pip_or_venv(work: Path) -> dict[str, Any]:
+    """Attempt fasm2bels without conda (pip into isolated venv)."""
+    venv = work / "fasm2bels_venv"
+    py = venv / "bin" / "python"
+    if not py.is_file():
+        proc = subprocess.run(
+            [sys.executable, "-m", "venv", str(venv)],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            return {
+                "label": "derived",
+                "status": "venv_failed",
+                "error": (proc.stderr or proc.stdout or "")[-2000:],
+            }
+    for pkg in ("fasm2bels", "rapidwright", "f4pga-xc-fasm2bels"):
+        proc = subprocess.run(
+            [str(py), "-m", "pip", "install", pkg],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        if proc.returncode == 0:
+            script = venv / "bin" / "fasm2bels"
+            module_py = venv / "bin" / "python"
+            if script.is_file():
+                return {
+                    "label": "derived",
+                    "status": "installed",
+                    "method": f"pip:{pkg}",
+                    "binary": str(script),
+                    "invoke": str(script),
+                }
+            probe = subprocess.run(
+                [str(module_py), "-mfasm2bels", "--help"],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            if probe.returncode == 0:
+                return {
+                    "label": "derived",
+                    "status": "installed",
+                    "method": f"pip:{pkg}",
+                    "invoke": f"{module_py} -mfasm2bels",
+                    "binary": str(module_py),
+                }
+    return {
+        "label": "derived",
+        "status": "pip_unavailable",
+        "error": "no pip package provided fasm2bels entry point",
+    }
+
+
 def install_fasm2bels_probe(root: Path | None = None) -> dict[str, Any]:
-    """Try source build install; capture exact failure for receipts (derived)."""
+    """Try pip/venv then source conda build; capture failure for receipts (derived)."""
     log_lines: list[str] = []
+    pip_try = try_fasm2bels_pip_or_venv(root or Path("/tmp/fasm2bels_pip"))
+    if pip_try.get("status") == "installed":
+        return pip_try
+    log_lines.append(json.dumps(pip_try))
+    if os.environ.get("FASM2BELS_ALLOW_CONDA", "") not in ("1", "true", "yes"):
+        return {
+            "label": "derived",
+            "status": "skipped_conda",
+            "pip_attempt": pip_try,
+            "error": (
+                "conda make env skipped (FASM2BELS_ALLOW_CONDA not set); "
+                "pip/venv did not yield fasm2bels"
+            ),
+        }
     src = root or Path("/tmp/f4pga-xc-fasm2bels")
     if not (src / "README.md").is_file():
         try:
@@ -157,13 +229,36 @@ def install_fasm2bels_probe(root: Path | None = None) -> dict[str, Any]:
                 "status": "clone_failed",
                 "error": (exc.stderr or exc.stdout or str(exc))[-2000:],
             }
+    conda_bin = src / "env" / "conda" / "bin" / "conda"
+    if not conda_bin.is_file():
+        mini = shutil.which("micromamba") or shutil.which("mamba")
+        if mini:
+            conda_bin = Path(mini)
+    if conda_bin.is_file():
+        for channel in (
+            "https://repo.anaconda.com/pkgs/main",
+            "https://repo.anaconda.com/pkgs/r",
+        ):
+            subprocess.run(
+                [
+                    str(conda_bin),
+                    "tos",
+                    "accept",
+                    "--override-channels",
+                    "--channel",
+                    channel,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
     try:
         proc = subprocess.run(
             ["make", "env"],
             cwd=str(src),
             capture_output=True,
             text=True,
-            timeout=300,
+            timeout=1800,
         )
         log_lines.append(proc.stdout or "")
         log_lines.append(proc.stderr or "")
@@ -439,6 +534,7 @@ def independent_b2q_patch(
     swap_lhs_pair: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     """Encode B2Q logical words → patched FASM → merged routed.json (no donor route)."""
+    work.mkdir(parents=True, exist_ok=True)
     tpl_path = work / f"template_{family}_P{p}_s{seed}.json"
     tpl, init_p_cal6, init_p_cal5, init_p_cal_rep = _resolve_template_and_calib(
         parent_run, family=family
@@ -526,12 +622,14 @@ def independent_b2q_patch(
         merged_path, family=family, p=p, depth_words=len(target_words)
     )
     words = decoded.get("words") or []
-    try:
+    decode_error = decoded.get("error") or decoded.get("decode_error")
+    decode_rejected = not bool(words)
+    if decode_rejected:
+        trit_mm: int | None = None
+    else:
         trit_mm = trit_mismatch_words(
             words[: len(target_words)], target_words, p=p, depth=len(target_words)
         )
-    except ValueError:
-        trit_mm = N_TRITS
 
     return {
         "label": "measured_eda",
@@ -547,8 +645,10 @@ def independent_b2q_patch(
         "noninit_symdiff": 0
         if noninit_placement_kv_equal(parent_run / "routed.fasm", patched_fasm)
         else 1,
+        "decode_rejected": decode_rejected,
+        "decode_error": decode_error,
         "decode_trit_mismatch_16384": trit_mm,
-        "decode_ok": trit_mm == 0 and bool(words),
+        "decode_ok": (not decode_rejected) and trit_mm == 0,
         "patched_storage_word_digest_words": len(words[: len(target_words)]),
         "template_path": str(tpl_path),
         "apply_cell_target_swap": swap_apply_cell_targets_for_first_two_lhs or swap_meta.get(
@@ -570,6 +670,7 @@ def init_p_swapped_literals_negative(
     init_p_cal5: Any,
 ) -> dict[str, Any]:
     """Swap two distinct encoded FASM literals (INIT-P pin_perm path)."""
+    work.mkdir(parents=True, exist_ok=True)
     parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
     encoded = _encode_target_words(
         family="init_p",
@@ -618,16 +719,20 @@ def init_p_swapped_literals_negative(
         merged_path, family="init_p", p=p, depth_words=len(target_words)
     )
     words = decoded.get("words") or []
-    try:
+    decode_error = decoded.get("error") or decoded.get("decode_error")
+    decode_rejected = not bool(words)
+    if decode_rejected:
+        trit_mm = None
+    else:
         trit_mm = trit_mismatch_words(
             words[: len(target_words)], target_words, p=p, depth=len(target_words)
         )
-    except ValueError:
-        trit_mm = N_TRITS
     return {
         "label": "measured_eda",
         "method": "swap two distinct prjxray FASM literal values before calibrated merge",
-        "decode_ok": trit_mm == 0,
+        "decode_ok": (not decode_rejected) and trit_mm == 0,
+        "decode_rejected": decode_rejected,
+        "decode_error": decode_error,
         "decode_trit_mismatch_16384": trit_mm,
         "lhs_pair": [a, b],
         "pair_init_distinct": pair_distinct,
@@ -636,7 +741,8 @@ def init_p_swapped_literals_negative(
             "b": _parse_fasm_literal(encoded[b]) if b in encoded else None,
         },
         "nonzero_fasm_writes": writes,
-        "pass": trit_mm > 0 and pair_distinct,
+        "patched_routed_json": str(merged_path),
+        "pass": (trit_mm is not None and trit_mm > 0) or decode_rejected,
     }
 
 

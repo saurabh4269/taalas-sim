@@ -37,11 +37,8 @@ def build(
     addr_w = addr_w or int(meta["addr_w"])
     rtl, shared = resolve_rtl_dirs(WP02_MATRIX_SHA)
     tag = f"P{p}_{family}_aw{addr_w}_d{depth_words}"
-    if family in ("bram", "lutram"):
-        cid = hashlib.sha256(str(cell_dir.resolve()).encode()).hexdigest()[:12]
-        mdir = OBJ / f"{tag}_{cid}"
-    else:
-        mdir = OBJ / tag
+    cid = hashlib.sha256(str(cell_dir.resolve()).encode()).hexdigest()[:12]
+    mdir = OBJ / f"{tag}_{cid}"
     defs = ["-DMATCHED_V2_SIM", "-DMATCHED_V2_USE_LOGIC_ROM"]
     inc_dirs: list[str] = []
     if family in ("bram", "lutram"):
@@ -82,7 +79,6 @@ def build(
         str(mdir),
         "--top-module",
         "matched_cosim_top",
-        *[f"-I{d}" for d in inc_dirs],
         *[str(Path(x).resolve()) for x in sv],
         str((SIM / "cosim_cli.cpp").resolve()),
     ]
@@ -92,6 +88,10 @@ def build(
     if not exe.is_file():
         raise SystemExit(f"cosim build missing {exe}")
     return exe
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main() -> int:

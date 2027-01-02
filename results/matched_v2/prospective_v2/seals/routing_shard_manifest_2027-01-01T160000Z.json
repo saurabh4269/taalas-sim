@@ -1,0 +1,69 @@
+{
+  "schema": "prospective-multi-image-v2-routing-shard-manifest-v1",
+  "created_at_utc": "2027-01-01T16:00:00Z",
+  "ledger_entries_at_launch": 25,
+  "planned_cells": 50,
+  "policy": "Coordinator does not launch EDA; shards own routing only. Hash ledger + archive branch are source of truth.",
+  "shards": [
+    {
+      "shard_id": "S5",
+      "agent_id": "bc-8d095e49",
+      "cells": [
+        "MI2_B0K/P64/s7/logic_inferred",
+        "MI2_B3Q/P64/s7/logic_inferred",
+        "MI2_SPQ/P64/s7/logic_inferred"
+      ]
+    },
+    {
+      "shard_id": "S6",
+      "agent_id": "bc-b11d4070",
+      "cells": [
+        "MI2_SYN_BLK/P64/s7/logic_inferred",
+        "MI2_DEG_Z/P64/s7/logic_inferred",
+        "MI2_SPQ/P8/s7/logic_inferred",
+        "MI2_SYN_BLK/P8/s7/logic_inferred"
+      ]
+    },
+    {
+      "shard_id": "S7",
+      "agent_id": "bc-594e9afd",
+      "cells": [
+        "MI2_B3Q/P8/s7/bram",
+        "MI2_SPQ/P8/s7/bram",
+        "MI2_DEG_Z/P8/s7/bram",
+        "MI2_SYN_BLK/P64/s7/bram",
+        "MI2_DEG_Z/P64/s7/bram",
+        "MI2_SPQ/P8/s7/dist",
+        "MI2_SYN_BLK/P8/s7/dist",
+        "MI2_DEG_Z/P8/s7/dist"
+      ]
+    },
+    {
+      "shard_id": "S8",
+      "agent_id": "bc-3a43876b",
+      "cells": [
+        "MI2_B3Q/P64/s7/dist",
+        "MI2_SYN_BLK/P64/s7/dist",
+        "MI2_SPQ/P8/s7/init_p",
+        "MI2_SYN_BLK/P8/s7/init_p",
+        "MI2_B3Q/P64/s7/init_p",
+        "MI2_SPQ/P64/s7/init_p"
+      ]
+    },
+    {
+      "shard_id": "S9",
+      "agent_id": "bc-9581471e",
+      "cells": [
+        "MI2_SPQ/P8/s7/init_s",
+        "MI2_SYN_BLK/P8/s7/init_s",
+        "MI2_SPQ/P64/s7/init_s",
+        "MI2_DEG_Z/P64/s7/init_s"
+      ]
+    }
+  ],
+  "integrity_notes": [
+    "Verify archive receipt+log sha256 match ledger row before any orphan retract (ADR-146).",
+    "ledger_publish_gate skips cells with existing ledger rows.",
+    "At 50/50: git fetch archive branch, scripts/score_prospective_v2_cohort.sh (frozen score + sidecar + supplementary WP02)."
+  ]
+}

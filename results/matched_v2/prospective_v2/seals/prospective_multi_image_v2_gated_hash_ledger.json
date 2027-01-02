@@ -1,0 +1,814 @@
+{
+  "cohort": "prospective_multi_image_v2",
+  "purpose": "Hash-only continuity ledger after each gated target publish (receipt + nextpnr.log sha256). No P&R metrics \u2014 blinded until 50/50.",
+  "entries": [
+    {
+      "cell_key": "MI2_B0K/P64/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "f80e94730c2a245afccc3d3d0ecb1ee71da6b029526fab9400f8dfabc64a7437",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "42b1fbd9a97dedcb71ddf1d4fb65a72e7a93419cdb3ca2e85174d7547dc3fdd0",
+      "recorded_at_utc": "2027-01-01T12:30:00Z",
+      "canonical_correction_id": "2027-01-01T12:30:00Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P64/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "242c203171d889168ed901ec607757fc467074cc2c3106a364ba7646474b59ed",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "8cb173797f19e3ca574bb0f600770feb4a4485439b6401a1525273a789b8d996",
+      "recorded_at_utc": "2027-01-01T11:43:41Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P64/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "0f9b949f9a9e8d6b1543bb06d6e3a57674605ccbdc88119992b67048c08673ec",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "b1404c1eafbc54b91b0d02f0804bf9b015e9de737e4687d25531a70ec8c8844b",
+      "recorded_at_utc": "2027-01-01T11:48:52Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P64/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "1fed943d2b8e91165f333d6c17e31c8bd6490912cb8da2adc88efb1b43cea8b5",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "9cce019d25214a5e02c84def7960da6a9dc5f28cf324c2a5f2acc910b553e1d3",
+      "recorded_at_utc": "2027-01-01T11:52:18Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P64/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "aaedcde77f9df4ec58811e1e5a659d85bc681c4808ee86f0eed8cd20672da9bc",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "fa5917567d4469f024b88e3de6c4fbcc1978c61c9d2baaa50b5ca9ed9e5dbcb9",
+      "recorded_at_utc": "2027-01-01T16:40:10Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "8d8288deab38fd431249d6864030a3f9102d57e6be23030fa46acb881f76f594",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "653c67d0e609f857e339183eb8946751a5e55191e24b353fc6a8224d7ec8b4df",
+      "recorded_at_utc": "2027-01-01T11:43:52Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "4fc7f7755ea695769e16ba0248c4582336b492871724336c47e5e0a60cfeee15",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "7a935bb0bb9c66e55ef62983185b2aa8648cb49e7f972067700ea8bcec386a34",
+      "recorded_at_utc": "2027-01-01T11:43:52Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "396e2f114aeb183c0d8cbb1bcea2df324215731d03e8f7655c2b76f1ce8ee463",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "9862dc8c8d4cfe0d19ea1784aaf13ebdebeb4600ec3c165d61100b437a3fc980",
+      "recorded_at_utc": "2027-01-01T11:43:52Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "32b14ad5628b12c6e5dcadf0762dfacb167b1a998abb5a360b1e261d5f95da0c",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "0c6f32b99668f76a9497d7a7164f63214bc0f8afc4111290867ce400865e4893",
+      "recorded_at_utc": "2027-01-01T11:43:52Z"
+    },
+    {
+      "cell_key": "MI2_B0K/P8/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "3031125620b22d9d697b02bcea486b9d3153860cd36f286fe44d45deb29aca79",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B0K/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "7e9c5f298356fad1a36e75acd3ef00058cd4ab087ddf01daeb939a6fc451baab",
+      "recorded_at_utc": "2027-01-01T11:43:52Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "6356f63bf2405a995d6e2b41f25a3ff035390b481c47e6621acc44cb0273107f",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "18903d6183cf34968bb400c8fb0da74741f86e2197b8cdc2e82c77fc4ecc04c4",
+      "recorded_at_utc": "2027-01-01T12:06:48Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "ca7664baee9d079fff10aae89f3b68453b3132fd5b494ecb2f8e2716015ede48",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "b2218c0a34573c49aebddacd113e7fa67df123267cd7d1440d9ab5cce75f4a11",
+      "recorded_at_utc": "2027-01-01T17:06:56Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "92bbd3d0618c9d32db5eff19906961a12a779f2710b59045c4477c177281109d",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "a95e9fa37c29e353775011552c3323c3f1a3a0a427b86c530822e0997cc5d6f9",
+      "recorded_at_utc": "2027-01-01T17:06:56Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "86112c73a7d9b01360935d492e580554f11c9333503b12bf46eb54cd3d312ef8",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "1d8decb5c68616c8496d86d5b346e9843c5ba07c73ceb187472d1505d0e00e52",
+      "recorded_at_utc": "2027-01-01T12:24:19Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P64/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "915c77db4cc29c6015c75edb886cb52edb57ef4fbf868164dde668248f9ce730",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "54a7398a549fa50e55612afecd18802171d14e0319caa509303868e351d84586",
+      "recorded_at_utc": "2027-01-01T16:40:10Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "a70b9333c9de528a0a89b34d0590e76e3a797e87789b80c9c21f3576d9c6b001",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "54daac7ebb53028bb84863a5447c8113c152ad6b2c950ad44bb8f6150d376a61",
+      "recorded_at_utc": "2027-01-01T17:23:14Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "f060ce24b141d777cac6a5fe7fe4024a08ee6e3c833087cd13d1c801da356ea0",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "5d8ff71ea3e2e6aa746d0956a8885ff5fa15ef612324cf1eabcd75ed80310b2e",
+      "recorded_at_utc": "2027-01-01T12:24:19Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "fcb5d9d9fd77bfde67ca9ca8cf1e3e4f07682e5921e5c587d9ac9774aec6affa",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "e0a4a3997977bd7f5ac90a240b97b4710c50882e466fcb9d1426787011c5e8a7",
+      "recorded_at_utc": "2027-01-01T12:14:29Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "e1796d599a62b1d9c4fd4ca2e47cccd461e73fb807c818b32e8f86c64ce71ccb",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "536babe334acb89bf1ef6d53db95e0628d052fb0d302a9d910a737af2d4b41ef",
+      "recorded_at_utc": "2027-01-01T12:24:19Z"
+    },
+    {
+      "cell_key": "MI2_B3Q/P8/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "87d2e97cec7257ad9aad9e4eb7b4766e36860bc6d28e539f9193cf1beef4270d",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_B3Q/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "482d85449a5c4506b32540e59ac74cb116c00c66205065a6792413e4e0a66da2",
+      "recorded_at_utc": "2027-01-01T12:16:22Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "1e110c54c0c29d63b487f23cebd6ada7b850ccad23c41687cf3e37affcbabb57",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "627277b136a473de0c3b900429a032766632919073202ff773cef946e4cf459d",
+      "recorded_at_utc": "2027-01-01T17:20:14Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "1a98921057f4b7565e8ed86022e0cb29b133260c7e0dc40eb5f49ad5cdb43785",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "4dc4c84d4389edc5f9cd082f82b5ef7e1d6997a9d98ad2e612777a709d8f9d9f",
+      "recorded_at_utc": "2027-01-01T12:20:09Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "f78a66102890cdf650e5b9066c3a74f2ae9c2275a48f85d23157c27616f57a12",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "df975f57633944d28f596dbde0ce48c8f239f8efff1df048ab58b5a9d6e9d474",
+      "recorded_at_utc": "2027-01-01T12:24:28Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "61a324a1bb982c641a75b881e8f08583182caa1d62ec73a49506e9da696a76c5",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "6b48dd912d4497c94943711c3fd29057cd92a96dbf4ec483eff77b58a007a6ba",
+      "recorded_at_utc": "2027-01-01T16:22:23Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P64/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "3ff2dd6f14705d5f0cb3d5fb189e9e48b28619bba99aea1e198e3ab4860f0e32",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "3bd1580bd1675db52c3dd56304cdf28d4a79d022ab34c08620116568505a8689",
+      "recorded_at_utc": "2027-01-01T16:26:21Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "a5c316420e94bd6d5143051248517613f9bb189e93a738947f1ae1d572eda9d6",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "627277b136a473de0c3b900429a032766632919073202ff773cef946e4cf459d",
+      "recorded_at_utc": "2027-01-01T17:10:26Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "1b40a91090581aff304708a952740b1b91197d8fa5a73f1afaf32a6f7a21b0a2",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "6e6c21752b667170a05c1f982e1e11eaec9c81ead077813d8295b9a807d7a6e8",
+      "recorded_at_utc": "2027-01-01T16:27:57Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "19f89b64423ef9045d91e28791bc01dcf0312208f73a75435c5c27b7df3267cf",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "d0fd38108da223cbe38df0ddae58e1a3356fdb3ab8490914731a62a3d6850535",
+      "recorded_at_utc": "2027-01-01T12:36:15Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "e7d586685262d796ff1a68ad27f11ab7b4aeb119bb95d26ccca4d02a54f2bd6e",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "a4128cffb99058c1c63ae677292b893b14159b13deb038ed7286b429d5d5dcdb",
+      "recorded_at_utc": "2027-01-01T12:39:17Z"
+    },
+    {
+      "cell_key": "MI2_DEG_Z/P8/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "06e643ec53a3cbfd04384b56c93fc53032f67188f24e9320e1be44adf5c38212",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_DEG_Z/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "4a5a895c75462754a0fda67cbea5d13078218fc3e34cbcc786a7c7335880a009",
+      "recorded_at_utc": "2027-01-01T11:43:52Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "cbf326d22909d4e21704fcd809a02e793a47e247994e781abb19ca57d30fc434",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "5fbaa0767f26f94e5b94a8a3502f099af7d38bffdde8600fa932c41080c4f779",
+      "recorded_at_utc": "2027-01-01T12:36:15Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "b157897a71c9774a2fe14c2f0689307c951a398a9e0b0c2c2038113f2596dd71",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "703b6856bcecd51e0e89d205cd054c420549b526d8c7568b034e090bfa0c5f70",
+      "recorded_at_utc": "2027-01-01T12:45:13Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "d40e50c3ca7f1d8c8d3f5a965eeca4500b6b5d06dacea818c2fc55d2191c3a78",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "cc48d78fc4f83509f8d4b461c252386c52625b466735292e6489360f2387e329",
+      "recorded_at_utc": "2027-01-01T19:25:25Z",
+      "reconciled_from_disk": true
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "81fd4abe92676e2506a7166f1dbe8373d1cab829349f9063aced0c6eb9a2ae27",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "64cc69b6277342da97122fe7d3684cb9fb54e9a9dcf907889c591bc4d73926b8",
+      "recorded_at_utc": "2027-01-01T16:34:26Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P64/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "2f1114b9be113cff74a3026aee19b9718c435205a55508a76b927ed56ca05939",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "57508496bf35345b5396b4aa3311da85ef6cb7da4d8f20eb181137c5310047ab",
+      "recorded_at_utc": "2027-01-01T16:34:59Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "27f2701598fe45270906a2fd910b30a02f33484a62a65788ce5e6063d8879340",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "96b40a9fdb6c8b1bdb7f60c2391c9f1574dbc3f1efc649ab854fb6623d10c94e",
+      "recorded_at_utc": "2027-01-01T16:13:20Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "686d98c93339bdab93b5cf66646854398d5f6ad370db3e8151dc59b76adf77a0",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "fd5184bde051fd1632029c7c90bb705ab8171c205d6451e650eb05483043a9ae",
+      "recorded_at_utc": "2027-01-01T16:05:09Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "14c148cc066a897e4fa24aef5543fbb20a824786c45a76850cd9abf22daa0a86",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "952881410491b47ca4b456bb69a4c4c85fc1d67d2f8dc37e18037e08574877ec",
+      "recorded_at_utc": "2027-01-01T16:15:15Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "df801ec38b18ab7e58009237dedd49ad95d9f248a077a9bb54e1f54ba527fe08",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "36cd579f18bf333a23071361318e0368a4a4edb5ff93cc13b80ca91922d3f94e",
+      "recorded_at_utc": "2027-01-01T16:23:46Z"
+    },
+    {
+      "cell_key": "MI2_SPQ/P8/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "22660e216206f31cdbe1a6da5874cc502ff281723c69c3dd33c6b0a13adc5bb3",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SPQ/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "3e428807fb887920729f6436d3b9820d043b06de14aba8c082f6b383ad482072",
+      "recorded_at_utc": "2027-01-01T16:42:32Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "8df4e6a7528402e5a195c2ba6a09145b582f27db52eea5fa60ff5852417270d7",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "cc2841802417f188b81c2356da87b6e14eec1f899b32131bb6dc6aa87d73464a",
+      "recorded_at_utc": "2027-01-01T16:19:19Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "59265945bba8f3e3549717294cae0cd39ad96fe1e98312ceb0c83d28e06e007e",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "e7ceea9fac7dbcc09a3dd54733cfec1400aed1dbd567f3e664012598e1c41cea",
+      "recorded_at_utc": "2027-01-01T16:44:23Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "5e227f8e90fb7777da21c80406ce3fb1da44923d308e999e507c4ea401a02958",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "7a4baee3724cd3fe7a8888fd2cbf1785747deb16853b6136a174b69f2f3d6028",
+      "recorded_at_utc": "2027-01-01T12:35:06Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "e80690c2d55ac30d7a74035c032a9df05ffcc102d71a68d1fc893be4a4f1d6e7",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "8e8a67223c19c1e6da73112393b1733287f117f49a4f2bff855fedc355bdc4eb",
+      "recorded_at_utc": "2027-01-01T12:35:06Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P64/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "d769dd0d64fa4339d9f087938aa5c9e9e3bcf8510b5a84b8f37adf3b180ac088",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P64/s7/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "86aeef203b8eedd401d5c15b8f9f549d89c8553e20c06bf6ea557a1ac7e9b59f",
+      "recorded_at_utc": "2027-01-01T16:42:32Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/bram",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "35dfa9da40a6c72eae8c7e516f494284a965c5ebd04c82fb53dbdef98e1bd9d2",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_bram_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "5ba8dd6b6cc3468dcf16ff7b42312b2a55e3b3145c01f8bbbf36fb7d487ea27b",
+      "recorded_at_utc": "2027-01-01T12:35:06Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/dist",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "e89a041f9a02af015be15839c2096515a2bdd45c1c51fc6841d11daa2ba02020",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_dist_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "0972695737bad1b220d2401b924b6667d71f657bde87b3b6d2118562a562287e",
+      "recorded_at_utc": "2027-01-01T16:27:58Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/init_p",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "3e7eaac125a8902c7a5cf712b22ab6d8bce90deb7dfcb24203c56312bc6f6794",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_p_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "714f8357088d1e78ac2bbe4bad195d20d03c63bd1cf00d7cadb077498441ef1f",
+      "recorded_at_utc": "2027-01-01T16:44:04Z"
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/init_s",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "f4ae6bdce0ac93b1eb52a830bcbab056688725880669c63dc6557365c4bb24db",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_init_s_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "ae89b91ad781ea119aa3c0f7c5e1f4e9411a71798e2f17e05dbf7a6be42e39a4",
+      "recorded_at_utc": "2027-01-01T19:25:25Z",
+      "reconciled_from_disk": true
+    },
+    {
+      "cell_key": "MI2_SYN_BLK/P8/s7/logic_inferred",
+      "receipt_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.json",
+      "receipt_sha256": "0faa0c160be5c5541f56430bda9174087fd275168a67ea426bb07ad0411337b9",
+      "nextpnr_log_path": "results/matched_v2/prospective_v2/runs/MI2_SYN_BLK/P8/s7/p_storage_P8_logic_inferred_s7_prospective_multi_image_v2.nextpnr.log",
+      "nextpnr_log_sha256": "963573ee104322e65fe7d53e845b3117fff6a1f647e1b775c03705992bcda033",
+      "recorded_at_utc": "2027-01-01T19:25:25Z",
+      "reconciled_from_disk": true
+    }
+  ],
+  "entry_count": 50,
+  "corrections": [
+    {
+      "correction_id": "2027-01-01T12:30:00Z",
+      "cell_key": "MI2_B0K/P64/s7/bram",
+      "action": "supersede_premature_ledger_capture",
+      "prior_ledger_receipt_sha256": "9811029db97dde1b921e276c3c215f026edac82bb319ad3d0e9451bc136731e9",
+      "prior_ledger_nextpnr_log_sha256": "127581accdb5374e4dc7222950c895e083668319b98bd5122ec78e7d01ec523c",
+      "prior_recorded_at_utc": "2027-01-01T11:43:58Z",
+      "prior_ledger_git_commit": "3574737244b65d7ff407c8abbdd22f26a4e4add7",
+      "prior_bytes_retained": false,
+      "prior_note": "Ledger commit captured canonical path at 2027-01-01T11:43:58Z before qualified run finished at 2027-01-01T11:45:16Z; receipt bytes not retained on disk.",
+      "bound_receipt_sha256": "9c5040833753566e4c0ee462d1a5ba44b93ead823d55254678f540898a42bf74",
+      "bound_source": "receipt_publish after qualified run (coordinator contains aba561f1+)",
+      "qualified_finished_at_utc": "2027-01-01T11:45:16Z",
+      "archive_manifest": "results/matched_v2/prospective_v2/superseded_gated_receipts/MI2_B0K/P64/s7/bram/manifest.json",
+      "canonical_rule_doc": "docs/matched_v2/prospective_v2_canonical_gated_receipt.md"
+    },
+    {
+      "correction_id": "2027-01-01T13:15:00Z",
+      "cell_key": "MI2_B3Q/P64/s7/init_s",
+      "action": "retract_orphan_ledger_row",
+      "prior_ledger_receipt_sha256": "86112c73a7d9b01360935d492e580554f11c9333503b12bf46eb54cd3d312ef8",
+      "prior_ledger_nextpnr_log_sha256": "1d8decb5c68616c8496d86d5b346e9843c5ba07c73ceb187472d1505d0e00e52",
+      "note": "Ledger committed without durable archive copy; allow re-route."
+    },
+    {
+      "correction_id": "2027-01-01T13:15:00Z",
+      "cell_key": "MI2_B3Q/P8/s7/dist",
+      "action": "retract_orphan_ledger_row",
+      "prior_ledger_receipt_sha256": "f060ce24b141d777cac6a5fe7fe4024a08ee6e3c833087cd13d1c801da356ea0",
+      "prior_ledger_nextpnr_log_sha256": "5d8ff71ea3e2e6aa746d0956a8885ff5fa15ef612324cf1eabcd75ed80310b2e",
+      "note": "Ledger committed without durable archive copy; allow re-route."
+    },
+    {
+      "correction_id": "2027-01-01T13:15:00Z",
+      "cell_key": "MI2_B3Q/P8/s7/init_s",
+      "action": "retract_orphan_ledger_row",
+      "prior_ledger_receipt_sha256": "e1796d599a62b1d9c4fd4ca2e47cccd461e73fb807c818b32e8f86c64ce71ccb",
+      "prior_ledger_nextpnr_log_sha256": "536babe334acb89bf1ef6d53db95e0628d052fb0d302a9d910a737af2d4b41ef",
+      "note": "Ledger committed without durable archive copy; allow re-route."
+    },
+    {
+      "correction_id": "2027-01-01T13:30:00Z",
+      "amendment_id": "2027-01-01T13:30:00Z",
+      "action": "reroute_disclosure",
+      "cells": [
+        {
+          "cell_key": "MI2_B3Q/P64/s7/init_s",
+          "prior_ledger_receipt_sha256": "86112c73a7d9b01360935d492e580554f11c9333503b12bf46eb54cd3d312ef8",
+          "prior_ledger_nextpnr_log_sha256": "1d8decb5c68616c8496d86d5b346e9843c5ba07c73ceb187472d1505d0e00e52",
+          "reroute_reason": "receipt lost before archive existed, no metrics inspected"
+        },
+        {
+          "cell_key": "MI2_B3Q/P8/s7/dist",
+          "prior_ledger_receipt_sha256": "f060ce24b141d777cac6a5fe7fe4024a08ee6e3c833087cd13d1c801da356ea0",
+          "prior_ledger_nextpnr_log_sha256": "5d8ff71ea3e2e6aa746d0956a8885ff5fa15ef612324cf1eabcd75ed80310b2e",
+          "reroute_reason": "receipt lost before archive existed, no metrics inspected"
+        },
+        {
+          "cell_key": "MI2_B3Q/P8/s7/init_s",
+          "prior_ledger_receipt_sha256": "e1796d599a62b1d9c4fd4ca2e47cccd461e73fb807c818b32e8f86c64ce71ccb",
+          "prior_ledger_nextpnr_log_sha256": "536babe334acb89bf1ef6d53db95e0628d052fb0d302a9d910a737af2d4b41ef",
+          "reroute_reason": "receipt lost before archive existed, no metrics inspected"
+        }
+      ]
+    },
+    {
+      "correction_id": "2027-01-01T14:00:00Z",
+      "amendment_id": "2027-01-01T14:00:00Z",
+      "action": "restore_original_receipt",
+      "cells": [
+        {
+          "cell_key": "MI2_B3Q/P64/s7/init_s",
+          "receipt_sha256": "86112c73a7d9b01360935d492e580554f11c9333503b12bf46eb54cd3d312ef8",
+          "nextpnr_log_sha256": "1d8decb5c68616c8496d86d5b346e9843c5ba07c73ceb187472d1505d0e00e52",
+          "restoration_note": "restored: original receipt recovered from shard 2 VM, identical hash",
+          "shard_agent": "bc-15d5d346",
+          "archive_push_commits": [
+            "fc483ae4",
+            "b525c358"
+          ]
+        },
+        {
+          "cell_key": "MI2_B3Q/P8/s7/dist",
+          "receipt_sha256": "f060ce24b141d777cac6a5fe7fe4024a08ee6e3c833087cd13d1c801da356ea0",
+          "nextpnr_log_sha256": "5d8ff71ea3e2e6aa746d0956a8885ff5fa15ef612324cf1eabcd75ed80310b2e",
+          "restoration_note": "restored: original receipt recovered from shard 2 VM, identical hash",
+          "shard_agent": "bc-15d5d346",
+          "archive_push_commits": [
+            "fc483ae4",
+            "b525c358"
+          ]
+        },
+        {
+          "cell_key": "MI2_B3Q/P8/s7/init_s",
+          "receipt_sha256": "e1796d599a62b1d9c4fd4ca2e47cccd461e73fb807c818b32e8f86c64ce71ccb",
+          "nextpnr_log_sha256": "536babe334acb89bf1ef6d53db95e0628d052fb0d302a9d910a737af2d4b41ef",
+          "restoration_note": "restored: original receipt recovered from shard 2 VM, identical hash",
+          "shard_agent": "bc-15d5d346",
+          "archive_push_commits": [
+            "fc483ae4",
+            "b525c358"
+          ]
+        }
+      ]
+    },
+    {
+      "correction_id": "2027-01-01T14:00:00Z",
+      "amendment_id": "2027-01-01T14:00:00Z",
+      "action": "supersede_reroute_disclosure",
+      "supersedes_correction_id": "2027-01-01T13:30:00Z",
+      "cell_keys": [
+        "MI2_B3Q/P64/s7/init_s",
+        "MI2_B3Q/P8/s7/dist",
+        "MI2_B3Q/P8/s7/init_s"
+      ],
+      "note": "Archive branch receipt+log SHA256 match retract_orphan prior hashes; do not re-route."
+    },
+    {
+      "correction_id": "2027-01-01T15:48:30Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_B0K/P64/s7/logic_inferred",
+      "attempt_id": "prospective_multi_image_v2_MI2_B0K_P64_logic_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:02Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_B3Q/P64/s7/dist",
+      "attempt_id": "prospective_multi_image_v2_MI2_B3Q_P64_lutram_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:04Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_B3Q/P64/s7/init_p",
+      "attempt_id": "prospective_multi_image_v2_MI2_B3Q_P64_init_p_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:05Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_B3Q/P64/s7/logic_inferred",
+      "attempt_id": "prospective_multi_image_v2_MI2_B3Q_P64_logic_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:07Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_B3Q_P8_bram_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:08Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_DEG_Z/P64/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_DEG_Z_P64_bram_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:57:10Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_DEG_Z/P64/s7/init_s",
+      "attempt_id": "prospective_multi_image_v2_MI2_DEG_Z_P64_init_s_s7",
+      "exit_code": 0,
+      "summary": "",
+      "log_path": null
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:48:30Z",
+      "cell_key": "MI2_B0K/P64/s7/logic_inferred",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:02Z",
+      "cell_key": "MI2_B3Q/P64/s7/dist",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:04Z",
+      "cell_key": "MI2_B3Q/P64/s7/init_p",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:05Z",
+      "cell_key": "MI2_B3Q/P64/s7/logic_inferred",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:07Z",
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:08Z",
+      "cell_key": "MI2_DEG_Z/P64/s7/bram",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:57:10Z",
+      "cell_key": "MI2_DEG_Z/P64/s7/init_s",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z."
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:46:00Z",
+      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z. (original routing_attempt_failed absent after rebase)"
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:46:01Z",
+      "cell_key": "MI2_SYN_BLK/P64/s7/dist",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z. (original routing_attempt_failed absent after rebase)"
+    },
+    {
+      "correction_id": "2027-01-01T15:59:33Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T15:46:02Z",
+      "cell_key": "MI2_SYN_BLK/P64/s7/logic_inferred",
+      "reason": "Spurious record: launcher bash bug set exit_code=0 after failed if-test; and/or missing log_path (log redirect failed, /usr/bin/time missing on coordinator VM). Coordinator tmux prospective-v2-missing-s1 ONLY_MISSING launcher stopped 2027-01-01T16:10Z. (original routing_attempt_failed absent after rebase)"
+    },
+    {
+      "correction_id": "2027-01-01T16:09:05Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SPQ/P64/s7/logic_inferred",
+      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P64_logic_s7",
+      "exit_code": 1,
+      "summary": "  \"receipt_path\": \"/agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_logic_P64__seed7/prospective_multi_image_v2_MI2_SPQ_P64_logic_s7/receipt_publish/p_storage_P64_logic_inferred_s7_prospective_multi_image_v2_MI2_SPQ_P64_logic_s7.json\",   \"raw_archive\": null,   \"wp02_cell_meta\": {     \"package\": \"WP02\",     \"image\": \"MI2_SPQ\", ",
+      "log_path": "logs/prospective_v2_routing/MI2_SPQ_P64_logic_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:15:20Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SPQ/P8/s7/init_s",
+      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_init_s_s7",
+      "exit_code": 1,
+      "summary": "  \"receipt_path\": null,   \"raw_archive\": null,   \"finished_at_utc\": \"2027-01-01T16:15:20Z\" } no receipt json in /agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_init_s_P8__seed7/prospective_multi_image_v2_MI2_SPQ_P8_init_s_s7/receipt_publish ",
+      "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_init_s_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:15:24Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SPQ/P8/s7/logic_inferred",
+      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_logic_s7",
+      "exit_code": 1,
+      "summary": "  \"receipt_path\": null,   \"raw_archive\": null,   \"finished_at_utc\": \"2027-01-01T16:15:23Z\" } no receipt json in /agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_logic_P8__seed7/prospective_multi_image_v2_MI2_SPQ_P8_logic_s7/receipt_publish ",
+      "log_path": "logs/prospective_v2_routing/MI2_SPQ_P8_logic_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:15:27Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7",
+      "exit_code": 1,
+      "summary": "  \"receipt_path\": null,   \"raw_archive\": null,   \"finished_at_utc\": \"2027-01-01T16:15:27Z\" } no receipt json in /agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_SYN_BLK_OP_bram_P64__seed7/prospective_multi_image_v2_MI2_SYN_BLK_P64_bram_s7/receipt_publish ",
+      "log_path": "logs/prospective_v2_routing/MI2_SYN_BLK_P64_bram_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:16:55Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_SPQ/P8/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_SPQ_P8_bram_s7",
+      "exit_code": 1,
+      "summary": "    \"image\": \"MI2_SPQ\",     \"p\": 8,     \"family\": \"bram\",     \"n_trits\": 16384,     \"depth_words\": 2048,     \"addr_w\": 11,     \"layout\": \"S0_OP\",     \"rowmajor_logical_digest\": \"4b49b736e6db7003a04a00bd6707ff0e098695d732e9636512e08e63d2a7922c\",     \"op_stream_digest\": \"f51305e152832a6981484aceec507b24bb35069ab5681e3d940984ab2962a49a\",     \"word_digest\": \"73d31f53841179f4e988af24899c493c43defe62e0adcb42c535b98f49d4cd20\",     \"source_commit\": \"0a5d4304530de95c5bf3864ae9bb1c7e67f97eea\",     \"privat",
+      "log_path": "results/matched_v2/prospective_v2/runs/_attempts/MI2_SPQ_OP_bram_P8__seed7/prospective_multi_image_v2_MI2_SPQ_P8_bram_s7/nextpnr.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:26:31Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_DEG_Z/P8/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_DEG_Z_P8_bram_s7",
+      "exit_code": 1,
+      "summary": "  },   \"receipt_path\": null,   \"raw_archive\": null,   \"wp02_cell_meta\": {     \"package\": \"WP02\", ",
+      "log_path": "logs/prospective_v2_routing/MI2_DEG_Z_P8_bram_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:27:14Z",
+      "action": "routing_attempt_failed",
+      "cell_key": "MI2_DEG_Z/P8/s7/bram",
+      "attempt_id": "prospective_multi_image_v2_MI2_DEG_Z_P8_bram_s7",
+      "exit_code": 1,
+      "summary": "no receipt json in /agent/repos/taalas-sim/results/matched_v2/prospective_v2/runs/_attempts/MI2_DEG_Z_OP_bram_P8__seed7/prospective_multi_image_v2_MI2_DEG_Z_P8_bram_s7/receipt_publish Command exited with non-zero status 1 wall 6.37 s ",
+      "log_path": "logs/prospective_v2_routing/MI2_DEG_Z_P8_bram_s7.log"
+    },
+    {
+      "correction_id": "2027-01-01T16:42:47Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T16:16:55Z",
+      "cell_key": "MI2_SPQ/P8/s7/bram",
+      "reason": "Misleading routing_attempt_failed: nextpnr succeeded; failure was duplicate publish/ledger conflict after cell was already gated (receipt_sha256 27f27015\u2026 at 16:13:20Z). Shard S7 (bc-594e9afd)."
+    },
+    {
+      "correction_id": "2027-01-01T16:42:47Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T16:15:20Z",
+      "cell_key": "MI2_SPQ/P8/s7/init_s",
+      "reason": "Publish-stage failure (no receipt json in receipt_publish), not a nextpnr miss; cell later gated at 16:23:46Z. Shard S7."
+    },
+    {
+      "correction_id": "2027-01-01T16:42:47Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T16:15:24Z",
+      "cell_key": "MI2_SPQ/P8/s7/logic_inferred",
+      "reason": "Publish-stage failure (no receipt in receipt_publish), not a documented nextpnr exit-1 miss with standalone routing log. Shard S7."
+    },
+    {
+      "correction_id": "2027-01-01T16:42:47Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T16:15:27Z",
+      "cell_key": "MI2_SYN_BLK/P64/s7/bram",
+      "reason": "Publish-stage failure before receipt publish; cell gated at 16:19:19Z with legal nextpnr receipt. Shard S7."
+    },
+    {
+      "correction_id": "2027-01-01T16:42:47Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T16:26:31Z",
+      "cell_key": "MI2_DEG_Z/P8/s7/bram",
+      "reason": "Misclassified as routing_attempt_failed: Yosys-stage degenerate BRAM boundary (constant-fold RAMB=0); superseded by yosys_boundary gate receipt per amendment 2027-01-01T16:45:00Z."
+    },
+    {
+      "correction_id": "2027-01-01T16:42:47Z",
+      "action": "invalid_failure_record",
+      "invalidates_correction_id": "2027-01-01T16:27:14Z",
+      "cell_key": "MI2_DEG_Z/P8/s7/bram",
+      "reason": "Duplicate publish-stage failure on same boundary cell; superseded by yosys_boundary gate receipt per amendment 2027-01-01T16:45:00Z."
+    },
+    {
+      "correction_id": "2027-01-01T17:25:00Z",
+      "cell_key": "MI2_B3Q/P8/s7/bram",
+      "action": "adr_145_ledger_archive_reconcile",
+      "prior_ledger_receipt_sha256": "929cd63c8611c45f193b12c9cb8ed87833c22f4bf76a94d954c143b3716a4555",
+      "prior_note": "Ledger hash from S7 publish without archive push; byte-identical receipt not recovered.",
+      "canonical_receipt_sha256": "a70b9333c9de528a0a89b34d0590e76e3a797e87789b80c9c21f3576d9c6b001",
+      "canonical_nextpnr_log_sha256": "54daac7ebb53028bb84863a5447c8113c152ad6b2c950ad44bb8f6150d376a61",
+      "canonical_source": "coordinator_recovery_attempt prospective_multi_image_v2_MI2_B3Q_P8_bram_s7",
+      "disclosure": "results/matched_v2/prospective_v2/seals/b3q_p8_bram_archive_integrity_2027-01-01.json"
+    },
+    {
+      "action": "disk_bytes_reconciliation",
+      "cell_key": "MI2_SPQ/P64/s7/init_p",
+      "amendment": "2027-01-01Tpost-203-disk-reconcile",
+      "prior_ledger_receipt_sha256": "ba0f9f4715c3003a4f4505f0e0e3efe3eb1025a8c825cfd86ba828f8c771fcea",
+      "prior_ledger_nextpnr_log_sha256": "3d56e008bbc9ed7ebf3a8ba3fd9caa065346a57e6fd3e13124839aa1efb3c6ee",
+      "note": "Codex re-score 3: ledger row updated to canonical on-disk receipt/log after #203"
+    },
+    {
+      "action": "disk_bytes_reconciliation",
+      "cell_key": "MI2_SYN_BLK/P8/s7/init_s",
+      "amendment": "2027-01-01Tpost-203-disk-reconcile",
+      "prior_ledger_receipt_sha256": "4a15c810764a6921f068818f225857df74a40553bfcd7f7519b19088221e769c",
+      "prior_ledger_nextpnr_log_sha256": "b4849c78af37508a0f59c686dffddfca04b7b7ed27c2b58efca7e00ced7250e1",
+      "note": "Codex re-score 3: ledger row updated to canonical on-disk receipt/log after #203"
+    },
+    {
+      "action": "disk_bytes_reconciliation",
+      "cell_key": "MI2_SYN_BLK/P8/s7/logic_inferred",
+      "amendment": "2027-01-01Tpost-203-disk-reconcile",
+      "prior_ledger_receipt_sha256": "c063addd5783adb49100144347ed92f861b76a396a773a4968d62e0253cf7a18",
+      "prior_ledger_nextpnr_log_sha256": "aa46431981d22d3bd2e8cc2e31642f50cb1d1e010e03a9b73f003a7981c04b68",
+      "note": "Codex re-score 3: ledger row updated to canonical on-disk receipt/log after #203"
+    }
+  ],
+  "utilization_entry_disclosures": {
+    "amendment": "results/matched_v2/prospective_v2/seals/prospective_multi_image_v2_ledger_wording_amendment_2027-01-01T180000Z.json",
+    "MI2_DEG_Z/P8/s7/bram": {
+      "utilization_stage": "synth_only_yosys_boundary",
+      "not_routed_utilization": true
+    },
+    "MI2_DEG_Z/P64/s7/bram": {
+      "utilization_stage": "synth_only_yosys_boundary",
+      "not_routed_utilization": true
+    }
+  }
+}
