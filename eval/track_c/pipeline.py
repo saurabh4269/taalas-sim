@@ -394,6 +394,10 @@ def run_all(
         except ValueError:
             return str(p)
 
+    from fpga.matched_v2.reuse.paper_table_metrics import write_computed_snippets
+
+    snippet_path = write_computed_snippets(out_dir=out_dir)
+
     manifest = {
         "status": fit_doc.get("status"),
         "eligible_calibration_count": len(cal),
@@ -455,6 +459,7 @@ def run_all(
             "vendor_updatemem_baseline": {
                 k: _rel(Path(v)) for k, v in vendor_baseline_paths.items()
             },
+            "track_c_computed_snippets": _rel(snippet_path),
         },
     }
     write_logic_exclusion_bundle(out_dir)

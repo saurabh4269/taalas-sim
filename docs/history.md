@@ -1325,3 +1325,11 @@ Functional-evidence ADR for **PR #213** moved **ADR-163 → ADR-165**; **ADR-164
 ## 2027-01-02 — PR **#209**: merge **`main`** @ **`e560abc6`**; vendor UpdateMEM baseline (**ADR-161**)
 
 Merged **#213** functional-evidence receipts and **11**-table `fccm_committed_tables` gate. **ADR-161** / **L-245** (vendor lesson renumbered after **#213** **L-240**–**L-244**): `vendor_updatemem_baseline.py` openXC7 v3 medians; `table_vendor_updatemem_baseline.tex` byte-identical CI; UpdateMEM **not_measured** on cloud VM.
+
+## 2027-01-02 — Codex re-score 0102c: committed table integrity (**ADR-169**)
+
+**`fpga/matched_v2/reuse/paper_table_metrics.py`** drives supplementary WP02 (**10/10** dist/INIT-S/INIT-P, **7/10** bram), extended deduped rollup (**40** cases, **38/40** composite), LUTRAM benefit medians, and **`track_c_computed_snippets.tex`**. Functional **`audit_overall_pass`** requires exhaustive MAC + stall suite + flip/swap/unpatched negatives; stall qualification resets exercised (**simulated** oracle change); **fasm2bels** invoke/DB guard (**L-264**). Vendor table splits INIT-S **JSON** rows from FASM comparison (**ADR-161** amend). **`test_paper_table_metrics.py`** independent of tex byte identity (**L-260**–**L-264**). CI: `test_paper_table_metrics`, `fccm_committed_tables`, `test_vendor_updatemem_baseline` on matched-v2 job.
+
+## 2027-01-02 — Codex re-score 0102c table repair PR (**`cursor/codex-rescore-table-fixes-7688`**)
+
+Open PR to **`main`**: regenerates committed Tables V supplementary, extended fixed-template, vendor baseline, patched-sim footnote, computed snippets; wires abstract/caption macros; **8**-page anon body per **ADR-154** (`paper.yml`). **`track-c-pipeline`** now emits **`track_c_computed_snippets.tex`** so anon export rebuild defines abstract macros (**L-260**).

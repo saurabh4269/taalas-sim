@@ -58,12 +58,12 @@ Verified-update pipeline smoke for \texttt{init\_s} and \texttt{bram} is scored 
 Table~\ref{tab:ext2-grid} (\texttt{verified\_independent\_update.json}, eight rows).
 \texttt{init\_p} pipeline smoke there remains \textbf{unsuccessful} (exit~\textbf{77}).
 
-\textbf{Extended fixed-template cohort (five additional MI2 images).}
+\textbf{Extended fixed-template cohort (\TrackCExtNewImages\ additional MI2 images beyond frozen v2).}
 On the same bound WP02 @ \texttt{0a5d430} parents we reran encode/patch/independent decode without
 reroute for \texttt{MI2\_B0K}, \texttt{MI2\_DEG\_Z}, \texttt{MI2\_DEG\_P}, \texttt{MI2\_CHK\_ALT}, and
 \texttt{MI2\_RND\_DEN} across \texttt{dist}/\texttt{lutram}/\texttt{init\_s}/\texttt{init\_p}/\texttt{bram}
 at $P{\in}\{8,64\}$ (seed~7; \emph{measured\_eda}; \texttt{verified\_extended\_fixed\_template\_update.json}).
-\textbf{48}/\textbf{50} cells pass \texttt{overall\_pass}; every cell reports \textbf{0}/\textbf{16384} independent
+\textbf{\TrackCExtComposite}/\textbf{\TrackCExtDistinct} distinct cases pass \texttt{overall\_pass}; every scored cell reports \textbf{0}/\textbf{16384} independent
 decode trits and $\mathrm{symdiff}{=}0$ on non-INIT placement.
 The two failures are \texttt{MI2\_DEG\_Z} \texttt{bram} at both widths: swapped-site negatives are marked
 \textbf{not applicable} on the degenerate all-zero image (primary gates still pass; Table~\ref{tab:ext2-extended-fixed-template}).
@@ -77,10 +77,10 @@ Table~\ref{tab:incremental-benefit}; receipt \texttt{incremental\_benefit\_measu
 Timers use \textbf{outer} wall-clock (encode+patch+decode+verify or full rebuild plus matching
 \textbf{0}/\textbf{16384} decoded-trit verification on both arms).
 \textbf{Cold} template creation (full T16 route+map) is measured separately
-(\textbf{48.2}\,s/\textbf{237.9}\,s at $P{=}8$/$P{=}64$ for LUTRAM).
+(\textbf{\TrackCLutramColdPeight}\,s/\textbf{\TrackCLutramColdPsixtyfour}\,s at $P{=}8$/$P{=}64$ for LUTRAM).
 At $P{=}8$/$P{=}64$, LUTRAM full-rebuild outer medians (IQR) are
-\textbf{50.8}\,s [4.8]/\textbf{220.7}\,s [10.3] (mean peak RSS \textbf{2.164}/\textbf{2.300}\,GiB rebuild)
-versus incremental outer medians \textbf{0.655}\,s [0.10]/\textbf{3.09}\,s [0.25]
+\textbf{\TrackCLutramFullMedPeight}\,s/\textbf{\TrackCLutramFullMedPsixtyfour}\,s (mean peak RSS \textbf{2.164}/\textbf{2.300}\,GiB rebuild)
+versus incremental outer medians \textbf{\TrackCLutramIncrMedPeight}\,s/\textbf{\TrackCLutramIncrMedPsixtyfour}\,s
 (\textbf{0.105}/\textbf{0.329}\,GiB incremental); derived break-even with cold template charged is
 \textbf{1}/\textbf{2} updates at $P{=}8$/$P{=}64$ (existing-template amortization: \textbf{1} update).
 Timings exclude bitstream write; ratios are descriptive and not extrapolated to other designs.
@@ -118,7 +118,7 @@ $P{\in}\{8,64\}$ with unchanged placement (\emph{measured\_eda}; Table~\ref{tab:
 \label{tab:ext2-extended-fixed-template}
 {\footnotesize\input{generated/table_verified_extended_fixed_template.tex}}
 \par\vspace{0.5ex}
-{\footnotesize Ten cells per image ($5$ families $\times$ $P{\in}\{8,64\}$). ``bram swap n/a'': swap negative \texttt{negative\_control\_not\_applicable\_degenerate\_image} on \texttt{MI2\_DEG\_Z}.}
+{\footnotesize Eight cells per image (four explicit-storage families $\times$ $P{\in}\{8,64\}$; \texttt{dist}/\texttt{lutram} aliases deduped). ``bram swap n/a'': swap negative \texttt{negative\_control\_not\_applicable\_degenerate\_image} on \texttt{MI2\_DEG\_Z}.}
 \end{table}
 
 \begin{table}[!t]
@@ -127,7 +127,7 @@ $P{\in}\{8,64\}$ with unchanged placement (\emph{measured\_eda}; Table~\ref{tab:
 \label{tab:patched-impl-sim}
 {\footnotesize\input{generated/table_patched_implementation_sim.tex}}
 \par\vspace{0.5ex}
-{\footnotesize Lane-0 arithmetic + all tags/trits; DUT RTL + patched decode. INIT-P stall: fail/fail/pass on three calibrations. Neg.\ swap: LUTRAM sentinel \textbf{16384}; INIT-P \textbf{44} literals; flip/unpatched via oracle scoreboard (no DUT). Not gate-level (\texttt{fasm2bels} unavailable).}
+\input{generated/table_patched_implementation_sim_footnote.tex}
 \end{table}
 
 \begin{table}[!t]

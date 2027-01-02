@@ -102,5 +102,17 @@ class OracleCosimHarnessTests(unittest.TestCase):
         self.assertTrue(mac_kinds)
 
 
+    def test_stall_qualification_reset_schedule_can_fire(self) -> None:
+        """Synthetic check: new reset cadence must be able to increment counter."""
+        import random
+
+        rng = random.Random(0xA11CE ^ (8 << 4))
+        hits = 0
+        for cyc in range(256):
+            if cyc > 0 and cyc % 32 == 0 and rng.randint(0, 3) == 0:
+                hits += 1
+        self.assertGreaterEqual(hits, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -31,10 +31,12 @@ def test_bram_openxc7_from_v3_median() -> None:
     assert br64["openxc7_fasm_path"]["median_s"] == 4.238
 
 
-def test_init_families_present() -> None:
+def test_init_s_routed_json_not_fasm_comparison() -> None:
     doc = build_document()
-    families = {r["family"] for r in doc["measured_comparisons"]}
-    assert families == {"lutram", "bram", "init_s", "init_p"}
+    is8 = next(r for r in doc["measured_comparisons"] if r["family"] == "init_s" and r["p"] == 8)
+    assert is8["openxc7_fasm_path"]["label"] == "not_measured"
+    assert is8["openxc7_routed_json_decode"]["use_routed_json_decode"] is True
+    assert is8["openxc7_routed_json_decode"]["median_s"] == 0.359
 
 
 def test_updatemem_not_measured_without_vivado() -> None:

@@ -1,6 +1,6 @@
 {
   "schema": "vendor_updatemem_baseline_v1",
-  "recorded_at_utc": "2027-01-02T06:32:02Z",
+  "recorded_at_utc": "2027-01-02T17:59:30Z",
   "design_context": {
     "image": "B2Q",
     "seed": 7,
@@ -166,7 +166,8 @@
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
         "receipt_schema": "matched_v2_incremental_benefit_v3",
-        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155).",
+        "use_routed_json_decode": false
       }
     },
     {
@@ -189,7 +190,8 @@
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
         "receipt_schema": "matched_v2_incremental_benefit_v3",
-        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155).",
+        "use_routed_json_decode": false
       }
     },
     {
@@ -212,7 +214,8 @@
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
         "receipt_schema": "matched_v2_incremental_benefit_v3",
-        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155).",
+        "use_routed_json_decode": false
       }
     },
     {
@@ -235,7 +238,8 @@
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
         "receipt_schema": "matched_v2_incremental_benefit_v3",
-        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155).",
+        "use_routed_json_decode": false
       }
     },
     {
@@ -250,6 +254,9 @@
         "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
       },
       "openxc7_fasm_path": {
+        "label": "not_measured"
+      },
+      "openxc7_routed_json_decode": {
         "median_s": 0.359,
         "mean_s": 0.362,
         "min_s": 0.341,
@@ -258,7 +265,8 @@
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
         "receipt_schema": "matched_v2_incremental_benefit_v3",
-        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155). Parent FASM unchanged; routed.json decode-only JSON update.",
+        "use_routed_json_decode": true
       }
     },
     {
@@ -273,6 +281,9 @@
         "reason": "No Vivado install on PATH on this host (see docs/vivado-host.md)."
       },
       "openxc7_fasm_path": {
+        "label": "not_measured"
+      },
+      "openxc7_routed_json_decode": {
         "median_s": 1.537,
         "mean_s": 1.535,
         "min_s": 1.409,
@@ -281,7 +292,8 @@
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
         "receipt_schema": "matched_v2_incremental_benefit_v3",
-        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155). Parent FASM unchanged; routed.json decode-only JSON update.",
+        "use_routed_json_decode": true
       }
     },
     {
@@ -304,7 +316,8 @@
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
         "receipt_schema": "matched_v2_incremental_benefit_v3",
-        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155).",
+        "use_routed_json_decode": false
       }
     },
     {
@@ -327,7 +340,8 @@
         "label": "measured_wall-clock",
         "receipt": "results/matched_v2/reuse/committed/incremental_benefit_measure.json",
         "receipt_schema": "matched_v2_incremental_benefit_v3",
-        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155)."
+        "scope": "Fair Task C v3 subprocess harness: fresh Python per rep; outer wall on encode+patch+decode+verify (ADR-155).",
+        "use_routed_json_decode": false
       }
     }
   ]
