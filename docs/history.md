@@ -1362,3 +1362,7 @@ On **`cursor/independent-physical-bram-probe-8ec6`**: reran **`bram_p64_full_arb
 ## 2027-01-02 — Y130/INIT_50 parallel shard + cleanup guard (**L-233**)
 
 **Group 10:** coordinator **`run_y130_init50_parallel.sh`** (four **y** chunks × **`P64_PROBE_WORKERS=4`**, merge via **`merge_p64_arbiter_shard_partials.py`**) races owner backup VM; **`try_install_p64_shard.sh`** installs the first passing **`BRAM_R_X51Y130_INIT_50.json`**. **`p64_arbiter_work_guard`** + **`cleanup_stale_l224_probe_trees.py`** — no **`rm -rf`** on active **`work/`** or locked trees.
+
+## 2027-01-02 — Codex rescore 5 closeout artifacts on **#202** (groups-only merge)
+
+**`merge_p64_arbiter_full --groups-only`** replaced the stale **12 576**-probe aggregate with **15/16**-group totals (**15 360** walks, **`verdict=learned_greedy_subseq`**, **`arbiter_complete: false`** until group **10**). Receipt includes **`coverage_attestation`** (walks ≠ model trits). Committed **`p64_adjudicated_bram_map.json`** (+ **`sha256`**) and **`p64_arbiter_fasm_attestation.json`** (per-probe FASM hashes on disk; full **`tar.xz`** optional). Removed stale top-level **`BRAM_R_X51Y130_INIT_48`** tree shadowing **`work/work/`**; **`verify_p64_arbiter_groups --expect 9`** OK. **ADR-164**, **L-234**.

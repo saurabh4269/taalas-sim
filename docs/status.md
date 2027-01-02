@@ -1,5 +1,7 @@
 # Status
 
+**Last updated: 2027-01-02 (Codex rescore **5** / **#202**: **`merge_p64_arbiter_full --groups-only`** interim receipt **15 360** walks / **60** tile×keys (**`ARBITER_FULL_SHA256=1719fcf4…`**), **`coverage_attestation`**, **`p64_adjudicated_bram_map.json`**, **`p64_arbiter_fasm_attestation.json`**; group **10** pending; **ADR-164**).**
+
 **Last updated: 2027-01-02 (P64 arbiter **L-224** Y130 reruns on probe: **groups 0–1** [#218](https://github.com/saurabh4269/taalas-sim/pull/218), **2 & 12** [#219](https://github.com/saurabh4269/taalas-sim/pull/219) merged; **`verify_p64_arbiter_groups` 0–1, 2, 12** OK after stale probe-tree cleanup).**
 
 **Last updated: 2027-01-02 (P64 arbiter **group 11** — **INIT_58** + **INITP_0B** dual **RAMB36** **SDP RW72** tiles **BRAM_R_X51Y130/Y125**, **`sample_y_step=1`**, **1024/1024** → **`learned_greedy_subseq`**; `g11_*.json` + `groups/group_11.json` SHA **`d84fa43c…`**; parallel cloud nextpnr wall **~5038** s, per-shard peak RSS **~2241** MiB; **agree_indep_routed_convention 64**).**

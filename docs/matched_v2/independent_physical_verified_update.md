@@ -23,6 +23,12 @@ Dense **16384**-probe campaign (**64** tile×INIT keys × **256** Y, `sample_y_s
 
 Early shard exports (**~groups 0–2, 12**, and a cancelled **`BRAM_R_X51Y130_INIT_50`** `s_` copy) sometimes recorded **`tile`/`routed_probe_tile`=`BRAM_R_X51Y125`** on filenames meant for **`BRAM_R_X51Y130`** (dual-RAMB36 `tile_holder` metadata). **Wrong physical tile** (Y125 FASM under a Y130 filename) required **re-measured_eda** reruns; **metadata-only** mislabels where **`routed.fasm`** shows the filename tile (e.g. **group 9** `INIT_48` / `INITP_09` on Y130) were repaired with FASM evidence and `metadata_repair` stamps — probe perm counts unchanged. Full **Y130** tile-key reruns for groups **0–1**, **2**, **12** landed via helper PRs into **#202**; coordinator reran **Y130/INIT_50** for group **10**. Receipt **`arbiter_complete: true`** is published only after all **16** groups pass identity + **1024/1024**.
 
+**Merge policy (Codex rescore 5):** `merge_p64_arbiter_full.py --groups-only` (default) ingests **only** `p64_arbiter_full/groups/group_XX.json` manifests. It **never** glob loose `shards/BRAM_R_*.json` or legacy totals (**12 576** probes). Interim receipts carry **`coverage_attestation`**: **16 384** walks = **64** tile×key cases × **256** logical Y bit positions on two physical tiles (**`BRAM_R_X51Y130`**, **`BRAM_R_X51Y125`**); this is **not** a 1:1 map to **16 384** model trit coefficients.
+
+**Consumer map:** `results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json` (`schema` **`p64_adjudicated_bram_map_v1`**, top-level **`sha256`**) is the single learned-greedy perm package for `run_independent_physical_verified_update.py` after arbiter closeout. Regenerate: `python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map`.
+
+**FASM attestation:** `p64_arbiter_fasm_attestation.json` lists per-probe **`fasm_sha256`**, tile/key/y, and **`bram_sites`** for every `routed.fasm` still under the arbiter work tree on disk. Full raw FASM trees may be packaged as **`p64_arbiter_fasm_bundle.tar.xz`** (`export_p64_arbiter_fasm_attestation --bundle-tar …`) as a release asset when the bundle is too large for git. Orchestrator: `bash fpga/matched_v2/reuse/closeout_p64_arbiter_receipt.sh`.
+
 ## Bootstrap
 
 ```bash
