@@ -1312,3 +1312,7 @@ Re-merge **`main`** after **`b303fe22`** (**L-223** `.log` scrub); keep negated 
 ## 2027-01-02 — P64 full arbiter shard campaign (PR **#208**, merge `main`)
 
 Branch `cursor/p64-arbiter-shards-8ec6`: merged **`origin/main`** and remote shard branch; parallel cloud groups from `shard_plan.json` via `p64_arbiter_shard_group.py` (**`sample_y_step=1`**). **Measured_eda:** manifests **`group_02.json`–`group_15.json`** (14 groups); **group 6** (**INIT_30** + **INITP_06**, dual **BRAM_R** tiles) **1024/1024** → **`learned_greedy_subseq`**, wall **~2718** s, manifest SHA prefix **`b1f8689e…`**. **ADR-154**.
+
+## 2027-01-02 — P64 full BRAM arbiter shard **group 01** (measured_eda)
+
+**Worker group 1:** `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter` with **`--sample-y-step 1`** on **INIT_08** / **INITP_01** × **BRAM_R_X51Y130** + **BRAM_R_X51Y125** (**256** Y per tile-key). Artifacts: `results/matched_v2/reuse/p64_arbiter_full/shards/g01_*.json`, rollup `shards/group_01.json`. **Probe_count totals:** **1024** probes; **agree_learned 1024**; **agree_indep_routed_convention 512**; **agree_indep_internal 64**; wall **~11545** s (cloud openXC7; probe workdirs gitignored).
