@@ -1129,3 +1129,7 @@ Branch `cursor/p64-arbiter-shards-8ec6`: dense **RW72** walking-one probes (**IN
 
 Branch `cursor/p64-arbiter-shards-8ec6`: `p64_arbiter_shard_group.py --group 15 --sample-y-step 1` (**INIT_78** + **INITP_0F** × **BRAM_R_X51Y130** / **BRAM_R_X51Y125**). **Measured_eda (cloud openXC7):** **1024/1024** dense Y probes → **`learned_greedy_subseq`** (**512/1024** independent routed-convention — **INIT** bands show **255−y** offset, **INITP** matches). Manifest `groups/group_15.json` SHA **`ab79b51f5d6e2da696cdf503626d6c680762631445ed49fb9246d7b5767b6299`** + four `shards/*.json`. Cold nextpnr wall **~3540** s (`/usr/bin/time`), peak RSS **~2.2** GiB; cached FASM re-read **~30** s after probe-tree reuse (**L-200**, `physical_routed_probes` skip when `routed.fasm` exists).
 
+## 2027-01-02 — P64 arbiter shard group 7 measured_eda (INIT_38 / INITP_07)
+
+Branch `cursor/p64-arbiter-shards-8ec6`: dense **RW72** walking-one probes (**INIT_38** + **INITP_07** × **BRAM_R_X51Y130** / **BRAM_R_X51Y125**), **`sample_y_step=1`**. **Measured_eda (cloud openXC7):** **1024/1024** → **`learned_greedy_subseq`** (**512/1024** independent routed-convention). Manifest `groups/group_07.json` SHA **`ecbca580fd515e634f47e4ce707e8bf66a8f83c0e71ae54de89cdf954e62239c`** + four `shards/*.json`. Cold nextpnr wall **1:39:08** (GNU time), peak RSS **2240948** KiB (`logs/p64_arbiter_group_07.time`, not in git); cached manifest rebuild **~29** s via `p64_arbiter_shard_group.py --group 7` after probe-tree reuse (**L-200**).
+
