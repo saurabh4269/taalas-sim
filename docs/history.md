@@ -1105,6 +1105,10 @@ Branch `cursor/p64-arbiter-shards-8ec6`: `shard_plan.json` (**16** groups, **64*
 
 Branch `cursor/p64-arbiter-shards-8ec6`: **group 10** manifest `results/matched_v2/reuse/p64_arbiter_full/groups/group_10.json` (**INIT_50** + **INITP_0A** on **BRAM_R_X51Y130** and **BRAM_R_X51Y125**). **Simulated:** `eval/test_p64_arbiter_shard_group.py` group **10** cases. **Measured_eda:** per-shard nextpnr probes **`pending`** (openXC7 install in progress on cloud VM).
 
+## 2027-01-02 — P64 arbiter shard group 6 measured_eda (INIT_30 / INITP_06)
+
+Branch `cursor/p64-arbiter-shards-8ec6`: **group 6** **`sample_y_step=1`** (**INIT_30** + **INITP_06** × **BRAM_R_X51Y130** / **BRAM_R_X51Y125**). **Measured_eda (cloud openXC7):** **1024/1024** routed probes → **`learned_greedy_subseq`** (**512/1024** independent routed-convention on **INITP** rows). Manifest `groups/group_06.json` SHA **`b1f8689e5d6e2da6…`** + four `shards/*.json`. Wall **2718** s (`logs/p64_arbiter_group06.time`, not in git), peak RSS **~2.2** GiB.
+
 ## 2027-01-02 — P64 arbiter shard group 11 measured_eda (INIT_58 / INITP_0B)
 
 Branch `cursor/p64-arbiter-shards-8ec6`: `p64_arbiter_shard_group.py --group 11 --sample-y-step 8` over shard plan group **11** (**INIT_58** + **INITP_0B** × dual **BRAM_R** tiles). **Measured_eda (cloud openXC7, post-toolchain install):** **128/128** Y probes agree **learned_greedy_subseq**; **64/128** also match independent routed-convention half-band. Group receipt + four shard JSONs under `results/matched_v2/reuse/p64_arbiter_full/`; probe trees gitignored. Driver wall **473.4** s (`/usr/bin/time`), peak RSS **2 241 052** KiB.

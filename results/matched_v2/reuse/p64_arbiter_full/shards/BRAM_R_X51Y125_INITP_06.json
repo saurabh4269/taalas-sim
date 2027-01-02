@@ -1,0 +1,97 @@
+{
+  "fasm_row": 3,
+  "seg_start": 0,
+  "parity": true,
+  "method": "routed_walking_one_yosys_y",
+  "tile": "BRAM_R_X51Y125",
+  "loc": null,
+  "parent_tile_hint": "BRAM_R_X51Y125",
+  "n_probes": 256,
+  "n_failures": 0,
+  "failure_sample": [],
+  "sample_step": 1,
+  "ramb_params": {
+    "READ_WIDTH_A": "72",
+    "READ_WIDTH_B": "0",
+    "WRITE_WIDTH_A": "0",
+    "WRITE_WIDTH_B": "0",
+    "RAM_MODE": "SDP",
+    "WRITE_MODE_A": "READ_FIRST",
+    "WRITE_MODE_B": "READ_FIRST"
+  },
+  "label": "measured_eda",
+  "vs_learned": {
+    "keys_equal": true,
+    "subset_equal": true,
+    "y_indices_compared": 256,
+    "bit_mismatches": 0,
+    "mismatch_y_indices_sample": []
+  },
+  "vs_independent": {
+    "keys_equal": false,
+    "subset_equal": false,
+    "y_indices_compared": 256,
+    "bit_mismatches": 256,
+    "mismatch_y_indices_sample": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "winner": "learned_greedy_subseq",
+  "learned_perm_head": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "indep_perm_head": [
+    255,
+    254,
+    253,
+    252,
+    251,
+    250,
+    249,
+    248
+  ],
+  "routed_perm_head": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "pass": true,
+  "probe_counts": {
+    "n_probes": 256,
+    "agree_learned": 256,
+    "agree_indep_internal": 0,
+    "agree_indep_routed_convention": 256,
+    "agree_neither": 0,
+    "disagree_both_maps": 0
+  },
+  "disagreement_sample_learned": [],
+  "disagreement_sample_indep_routed": [],
+  "key": "INITP_06"
+}
