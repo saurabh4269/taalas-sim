@@ -54,6 +54,6 @@ Fixed-template patch is **INIT-only** (`noninit_placement_unchanged: true`); par
 | Pass (0/16384 trit decode + coeff-flip negative control + `noninit_placement_unchanged`) | **48/50** |
 | Fail | **2/50** |
 
-**Failures (honest):** `MI2_DEG_Z` × **bram** × P8/P64 only — primary decode **0/16384** and placement check pass; **`negative_control_swapped_site`** fails because all-zero coefficients make swapped BRAM INIT sites **identical** (`swapped_coeff_detected: false`). Root cause: degenerate image symmetry, not decode regression (**L-231**).
+**Failures (honest):** `MI2_DEG_Z` × **bram** × P8/P64 only — primary decode **0/16384** and placement check pass; **`negative_control_swapped_site`** fails because all-zero coefficients make swapped BRAM INIT sites **identical** (`swapped_coeff_detected: false`). Root cause: degenerate image symmetry, not decode regression (**L-232**).
 
-**Template bootstrap (cloud VM):** `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for lutram/bram/init_s after **`write_synth_ys.py`** hex read fix (**L-229**).
+**Template bootstrap (cloud VM):** `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for lutram/bram/init_s after **`write_synth_ys.py`** hex read fix (**L-230**).

@@ -1303,8 +1303,16 @@ Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–*
 
 ## 2027-01-02 — PR **#178**: merge **`origin/main`** **`db6b5a0f`** after anon-export fix
 
-Re-merge **`main`** after **`b303fe22`** (**L-224** `.log` scrub); keep negated `ci.yml` push filter.
+Re-merge **`main`** after **`b303fe22`** (**L-223** `.log` scrub); keep negated `ci.yml` push filter.
+
+## 2027-01-02 — Codex re-score 4: Track C anon **7**/8 body, committed-table CI
+
+Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/8 budget report. Trimmed `main.tex`/section inputs; unified **DF\_max** (/365); `fccm_committed_tables.py` regenerates nine numeric `generated/table_*.tex` from pinned reuse/prospective JSON; `paper.yml` runs clean build + body-page gate. Measured on cloud VM: **7**/8 body, **0** overflow (**L-229**). Wider anon manifest: `fpga/matched_v2/reuse/`, prospective seals/score, device replication.
+
+## 2027-01-02 — PR **#211**: restore evidentiary figures/tables → anon body **8**/8
+
+Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; expanded prospective v2 disclosure prose. Tables for v2 primary/supplementary, incremental benefit, and patched cosim remained in body throughout. Inventory: `paper/track_c/generated/fccm_body_vs_artifact.md`.
 
 ## 2027-01-02 — Codex re-score 3 fix #3 extension (cloud VM, measured_eda)
 
-Extended fixed-template verified update: **5** image populations (`MI2_B0K`, adversarial `MI2_DEG_Z`/`MI2_DEG_P`/`MI2_CHK_ALT`/`MI2_RND_DEN`) × **dist**/lutram/init_s/init_p/bram × P8/P64 → **50** cases in `verified_extended_fixed_template_update.json` (**48/50** pass). Cloud bootstrap: `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for remaining families after **L-229**. Failures: **`MI2_DEG_Z` bram P8/P64** — swap-site negative control only (**L-231**). **ADR-154**.
+Extended fixed-template verified update: **5** image populations (`MI2_B0K`, adversarial `MI2_DEG_Z`/`MI2_DEG_P`/`MI2_CHK_ALT`/`MI2_RND_DEN`) × **dist**/lutram/init_s/init_p/bram × P8/P64 → **50** cases in `verified_extended_fixed_template_update.json` (**48/50** pass). Cloud bootstrap: `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for remaining families after **L-230**. Failures: **`MI2_DEG_Z` bram P8/P64** — swap-site negative control only (**L-232**). **ADR-155**.

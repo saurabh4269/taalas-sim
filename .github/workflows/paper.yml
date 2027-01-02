@@ -46,11 +46,13 @@ jobs:
             texlive-latex-base texlive-latex-recommended \
             texlive-latex-extra texlive-fonts-recommended \
             texlive-publishers poppler-utils python3-matplotlib
-      - name: Track C pipeline and anonymised PDF
+      - name: Track C clean anon PDF build (committed tables + pipeline figures)
         run: |
           pip install matplotlib
+          make -C paper/track_c clean
+          PYTHONPATH=. python3 -m eval.track_c.fccm_committed_tables
           make track-c-pipeline
-          make -C paper/track_c anon
+          make -C paper/track_c anon-pdf
       - name: Lint Track C numbers and anon hygiene
         env:
           # FCCM 2027 long: 8 pages excluding references (fccm.org/call-for-papers-2027).
@@ -59,6 +61,7 @@ jobs:
         run: |
           make lint-paper
           python3 eval/lint_track_c_manifest.py
+          python3 eval/lint_track_c_anon_pages.py
           bash tools/check_track_c_anon_pdf.sh paper/track_c/main_anon.pdf
       - name: Upload anonymised PDF artifact
         uses: actions/upload-artifact@v4
