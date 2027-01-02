@@ -1313,3 +1313,7 @@ Tenth committed numeric table `table_verified_extended_fixed_template.tex` from 
 ## 2027-01-02 — PR **#192**: merge **`main`** @ **`9268f750`** (**#211** + integration)
 
 Union paper hygiene (**ADR-154**), fair Task C (**ADR-155**), BRAM FASM fixed-template (**ADR-158**), INIT-P swap neg (**ADR-157**), **L-230**–**L-237**; **8**/8 anon gate; **`fccm_committed_tables`** CI green.
+
+## 2027-01-02 — WP05 post-synthesis netlist matrix (**ADR-164**, FCCM/FPL checkpoint)
+
+Cloud VM: `run_post_synth_matrix --forty-config` vs WP02 RTL **`0a5d430`** on **`main`**; closes gap vs PR **#140** exact-path and WP05 source-only **40/40**. Label **`simulated (post-synthesis)`**; BRAM models documented in receipt. Result **32/40** pass (**8**× **bram** functional fail, **L-242**); **lutram**/**init_p**/**init_s**/**logic** all pass incl. negative controls. Table: `results/matched_v2/qualification/post_synth_matrix_table.md`.

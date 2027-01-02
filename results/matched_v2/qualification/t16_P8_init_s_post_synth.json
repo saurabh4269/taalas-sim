@@ -1,0 +1,65 @@
+{
+  "image": "t16",
+  "p": 8,
+  "family": "init_s",
+  "cell_dir": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/t16_P8_init_s",
+  "post_synth_pass": true,
+  "label": "simulated (post-synthesis)",
+  "detail": "scenarios=5/5",
+  "synth_v": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/t16_P8_init_s/synth.v",
+  "bram_sim_model": "n/a",
+  "scenarios": [
+    {
+      "name": "post_synth_exhaustive_legal_words",
+      "passed": true,
+      "label": "simulated (post-synthesis)",
+      "detail": "qual_tb: PASS scenario=0 P=8 family=3\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish\nqual_tb: ok scenario=0"
+    },
+    {
+      "name": "post_synth_sustained_throughput",
+      "passed": true,
+      "label": "simulated (post-synthesis)",
+      "detail": "qual_tb: PASS scenario=1 P=8 family=3\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish\nqual_tb: ok scenario=1"
+    },
+    {
+      "name": "post_synth_address_bank_boundary",
+      "passed": true,
+      "label": "simulated (post-synthesis)",
+      "detail": "qual_tb: PASS scenario=2 P=8 family=3\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish\nqual_tb: ok scenario=2"
+    },
+    {
+      "name": "post_synth_stall_backpressure",
+      "passed": true,
+      "label": "simulated (post-synthesis)",
+      "detail": "qual_tb: PASS scenario=3 P=8 family=3\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish\nqual_tb: ok scenario=3"
+    },
+    {
+      "name": "post_synth_reset_inflight",
+      "passed": true,
+      "label": "simulated (post-synthesis)",
+      "detail": "qual_tb: PASS scenario=4 P=8 family=3\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish\nqual_tb: ok scenario=4"
+    }
+  ],
+  "latency": {
+    "name": "post_synth_uniform_latency",
+    "passed": true,
+    "label": "simulated (post-synthesis)",
+    "detail": "- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_latency_tb.sv:99: Verilog $finish\n"
+  },
+  "negative_control": {
+    "name": "post_synth_negative_control",
+    "passed": true,
+    "label": "simulated (post-synthesis)",
+    "detail": "corrupt storage must fail exhaustive scenario",
+    "corruption": {
+      "corruption": "synth_lut_init_flip",
+      "target": "unknown",
+      "lut_instance_index": 0,
+      "init_before": "00ff33330f0f5555",
+      "init_after": "00ff33330f0f5575"
+    },
+    "exhaustive_errors_detected": true
+  },
+  "counterexample": null,
+  "verdict": "pass"
+}

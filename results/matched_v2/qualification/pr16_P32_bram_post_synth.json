@@ -1,0 +1,93 @@
+{
+  "image": "pr16",
+  "p": 32,
+  "family": "bram",
+  "cell_dir": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/pr16_P32_bram",
+  "post_synth_pass": false,
+  "label": "simulated (post-synthesis)",
+  "detail": "scenarios=0/5",
+  "synth_v": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/pr16_P32_bram/synth.v",
+  "bram_sim_model": "Block RAM: Xilinx RAMB18E1 and RAMB36E1 behavioral models from Yosys `xilinx/cells_sim.v` (unisim-style; SDP/TDP read/write timing per synchronous READ_WIDTH/WRITE_WIDTH). Distributed RAM: RAM32M, RAM64M, RAM32X1D, RAM64X1D, RAMD64E from the same library.",
+  "scenarios": [
+    {
+      "name": "post_synth_exhaustive_legal_words",
+      "passed": false,
+      "label": "simulated (post-synthesis)",
+      "detail": "FAIL rc=1 qual_tb: FAIL scenario=0 errors=1022\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish"
+    },
+    {
+      "name": "post_synth_sustained_throughput",
+      "passed": false,
+      "label": "simulated (post-synthesis)",
+      "detail": "FAIL rc=1 qual_tb: FAIL scenario=1 errors=191\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish"
+    },
+    {
+      "name": "post_synth_address_bank_boundary",
+      "passed": false,
+      "label": "simulated (post-synthesis)",
+      "detail": "FAIL rc=1 qual_tb: FAIL scenario=2 errors=26\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish"
+    },
+    {
+      "name": "post_synth_stall_backpressure",
+      "passed": false,
+      "label": "simulated (post-synthesis)",
+      "detail": "FAIL rc=1 qual_tb: FAIL scenario=3 errors=96\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish"
+    },
+    {
+      "name": "post_synth_reset_inflight",
+      "passed": false,
+      "label": "simulated (post-synthesis)",
+      "detail": "FAIL rc=1 qual_tb: FAIL scenario=4 errors=2\n- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_scenarios_tb.sv:311: Verilog $finish"
+    }
+  ],
+  "latency": {
+    "name": "post_synth_uniform_latency",
+    "passed": true,
+    "label": "simulated (post-synthesis)",
+    "detail": "- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_latency_tb.sv:99: Verilog $finish\n"
+  },
+  "negative_control": {
+    "name": "post_synth_negative_control",
+    "passed": true,
+    "label": "simulated (post-synthesis)",
+    "detail": "corrupt storage must fail exhaustive scenario",
+    "corruption": {
+      "corruption": "synth_lut_init_flip",
+      "target": "unknown",
+      "lut_instance_index": 0,
+      "init_before": "8000000000000000",
+      "init_after": "8000000000000020"
+    },
+    "exhaustive_errors_detected": true
+  },
+  "counterexample": {
+    "failed_scenarios": [
+      "exhaustive_legal_words",
+      "sustained_throughput",
+      "address_bank_boundary",
+      "stall_backpressure",
+      "reset_inflight"
+    ],
+    "latency": {
+      "name": "post_synth_uniform_latency",
+      "passed": true,
+      "label": "simulated (post-synthesis)",
+      "detail": "- /agent/repos/taalas-sim/eval/matched_v2/qualification/post_synth_latency_tb.sv:99: Verilog $finish\n"
+    },
+    "negative": {
+      "name": "post_synth_negative_control",
+      "passed": true,
+      "label": "simulated (post-synthesis)",
+      "detail": "corrupt storage must fail exhaustive scenario",
+      "corruption": {
+        "corruption": "synth_lut_init_flip",
+        "target": "unknown",
+        "lut_instance_index": 0,
+        "init_before": "8000000000000000",
+        "init_after": "8000000000000020"
+      },
+      "exhaustive_errors_detected": true
+    }
+  },
+  "verdict": "fail"
+}
