@@ -5,11 +5,8 @@
 \usepackage{amsmath}
 \usepackage{array}
 \usepackage[hidelinks]{hyperref}
-\usepackage{xcolor}
 \usepackage{placeins}
 \usepackage{float}
-
-\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TODO: #1]}}}
 
 \begin{document}
 
@@ -87,8 +84,15 @@ Our character-scale checkpoint fixes logical trit digests per image; we do not r
 HBM-fed ternary accelerators (\S\ref{sec:fccm-related}).
 All primary evidence uses openXC7 receipts on \texttt{xc7a200t-sbg484-1} with nextpnr-timed timing labels.
 
-\input{../sections/fccm_related_work.tex}
+\section{Related work}
+\label{sec:fccm-related}
 \input{sections/related_work_positioning.tex}
+\begin{table}[!t]
+\centering
+\caption{Ternary storage families and coefficient content sensitivity (\emph{descriptive}).}
+\label{tab:family-taxonomy}
+{\footnotesize\input{generated/table_I_storage_families.tex}}
+\end{table}
 
 \input{sections/pc_page3_contract.tex}
 
@@ -127,9 +131,7 @@ $+173$ at $P{=}64$ on every seed (\emph{measured\_eda}).
 We do not extrapolate these counts to other images, widths, or families.
 Exploratory second-device replication on \texttt{xc7a100t-csg324-1} uses the same criteria
 (Table~\ref{tab:b2q-geometry-reuse}\textsuperscript{a}).
-Amendment chronology (five sealed edits, one in-place protocol change) and confirmatory keys are
-archived in the anonymized export; we report amended-primary rollups alongside effective
-family$\times$width comparisons so readers can separate confirmatory cells from seed replays.
+Amendment chronology and confirmatory keys are in the anonymized export.
 
 \begin{table}[!t]
 \centering
@@ -177,8 +179,8 @@ $\Delta f_{\max}{=}-17.85$\,MHz (\emph{measured\_eda}, \texttt{nextpnr\_timed}) 
 limitation, not the production baseline.
 Historical T2/T32 mapper sweeps and tournament tables are indexed in the anonymized export (non-headline).
 Grouped-ridge calibration pools use \textbf{64} production rows and \textbf{57} balanced-seed sensitivity rows (artifact).
-Descriptive $\mathrm{DF}_{\max}$ uses the \S\ref{sec:model} three-coordinate census (LUTX/\textbf{134{,}600},
-RAMB36-equiv./\textbf{365}, FFX/\textbf{269{,}200}).
+Descriptive $\mathrm{DF}_{\max}$ uses LUTX/134{,}600, RAMB36-equiv./365, and FFX/269{,}200
+(\S\ref{sec:reuse-boundary}).
 
 \input{sections/reproducibility.tex}
 

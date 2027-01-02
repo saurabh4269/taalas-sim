@@ -1293,3 +1293,15 @@ Integration branch carries Track C paper tree and fair Task C **v3** receipt; pa
 ## 2027-01-02 — PR **#192** merge gate **`0d21e92f`**
 
 Restored eight-row **`verified_independent_update.json`** from **`main`** (no EDA regen) after a four-row regression dropped **init\_s**/**bram** rows and misreported **init\_p** smoke pass. EXT2 prose now scopes Task~A cosim (**`patched_implementation_sim.json`**, four rows) to **lutram**/**init\_p**; **init\_s**/**bram** citations stay on verified-update Table~V only.
+
+## 2027-01-02 — Codex re-score 4: Track C anon **7**/8 body, committed-table CI
+
+Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/8 budget report. Trimmed `main.tex`/section inputs; unified **DF\_max** (/365); `fccm_committed_tables.py` regenerates nine numeric `generated/table_*.tex` from pinned reuse/prospective JSON; `paper.yml` runs clean build + body-page gate. Measured on cloud VM: **7**/8 body, **0** overflow (**L-229**). Wider anon manifest: `fpga/matched_v2/reuse/`, prospective seals/score, device replication.
+
+## 2027-01-02 — PR **#211**: restore evidentiary figures/tables → anon body **8**/8
+
+Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; expanded prospective v2 disclosure prose. Tables for v2 primary/supplementary, incremental benefit, and patched cosim remained in body throughout. Inventory: `paper/track_c/generated/fccm_body_vs_artifact.md`.
+
+## 2027-01-02 — PR **#192**: merge **`main`** @ **`f520b8e5`** (**#211**)
+
+Union paper hygiene (**ADR-154**), **8**/8 anon gate, and **`fccm_committed_tables`** CI with integration decoder stack, scoreboard fix, v3 Task C receipt, and EXT2 honesty prose.
