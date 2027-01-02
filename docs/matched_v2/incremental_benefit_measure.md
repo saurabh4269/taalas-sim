@@ -1,29 +1,31 @@
 # Incremental update benefit (Task C)
 
-Compares **full B2Q rebuild** (synth + place + route + FASM) against **independent verified incremental update** on bound WP02 T16 parents @ `0a5d430`, target image **B2Q**, seed **7**, openXC7 pin `68a64b2`, device **xc7a200tsbg484**.
+Compares **full B2Q rebuild** (synth + place + route + verified decoded-trit endpoint) against **independent verified incremental update** on bound WP02 T16 parents @ `0a5d430`, target image **B2Q**, seed **7**, openXC7 pin `68a64b2`, device **xc7a200tsbg484**.
 
-**Drivers:** `fpga/matched_v2/reuse/run_incremental_benefit_measure.py`, `run_verified_independent_update.py` (split timers)  
+**Drivers:** `fpga/matched_v2/reuse/run_incremental_benefit_measure.py`, `benefit_measure_worker.py` (fresh subprocess per rep)  
 **Receipt:** `results/matched_v2/reuse/committed/incremental_benefit_measure.json`  
 **Table:** [incremental_benefit_table.md](incremental_benefit_table.md)
 
-## LUTRAM (3 repetitions each, cloud VM 2027-01-01, **measured_eda** re-run)
+## Methodology (schema **v3**, ADR-147)
 
-Campaign: `run_codex_rescore_eda_campaign.py` after L-199 PYTHONPATH fix; parent routes rebootstrap; equal arms; fractional `/usr/bin/time` seconds.
+- **Fresh Python process** per incremental rep and per full-rebuild rep; shared logical oracle serialized once to `shared_inputs.json` (not double-counted inside a single arm’s outer timer).
+- **Outer wall-clock** (`measured_wall-clock` / `measured_eda`) covers encode + patch + decode + verify for incremental, and WP03 rebuild + verified endpoint for full rebuild.
+- **Cold template** measured in a separate process: full T16 synth+place+route + template map (`bootstrap_parent=true`, nonzero `template_route_wall_s`).
+- **Peak RSS** on incremental: process-lifetime `ru_maxrss` per subprocess; rebuild peaks similarly labeled **`measured_eda`**.
+- **Break-even** derived from **outer** mean rebuild minus **outer** mean incremental (cold charges one template; existing-template scenario omits it).
+- Bitstream production **excluded** both arms.
 
-| P | Template map (measured_wall-clock) | Incremental total mean (s) | encode | patch | decode | verify | Full rebuild mean (measured_eda) | Peak RSS rebuild (GiB) | Break-even cold / existing (derived) |
-|--:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 8 | **3.267** (route **0** — parent already qualified) | **0.535** | 0.189 | 0.296 | 0.045 | 0.004 | **51.543** | **2.164** | **1** / **1** |
-| 64 | **14.853** | **2.65** | 0.62 | 1.835 | 0.19 | 0.004 | **221.097** | **2.3** | **1** / **1** |
+## All families (5 repetitions, cloud VM 2027-01-02, **measured_eda**)
 
-Break-even uses dual scenarios in schema **v2** (`cold_template_charged` vs `existing_template`); **no** extrapolated multi-update savings claims. `trit_mismatch_last` **0** on all incremental reps.
+Campaign: `run_benefit_fair_measure.sh` → `run_incremental_benefit_measure.py --families lutram,bram,init_s,init_p --ps 8,64 --seed 7 --reps 5`. Wall **6:32:05**, driver peak RSS **2412268** KiB (`logs/benefit_fair_measure.time` on agent VM, not in git).
 
-## Timer fix (verified receipt)
+See [incremental_benefit_table.md](incremental_benefit_table.md) for cold route+map, incremental **outer** means, phase splits, rebuild **outer** means, peak RSS, dual break-even, and **both endpoints pass** (= **0/16384** on every rep).
 
-Earlier `incremental_update_timing.wall_s` values (**11.734** P8, **10.754** P64 in the first receipt) included negative-control re-encode/decode and other work outside encode/patch/decode/verify. After the fix, a single verification run reports **0.611** s (P8) and **2.583** s (P64) **measured_wall-clock** totals aligned with the benefit harness means above.
+Highlight (LUTRAM, outer means): P8 incremental **0.683** s vs rebuild **49.336** s; P64 **3.134** s vs **221.39** s. v2 receipt (LUTRAM-only, phase-sum / oracle-outside-timer) is **superseded** for timing claims (L-200).
 
-## BRAM verified-update timings (not Task C #199)
+## BRAM verified-update timings (Task B harness, not Task C outer means)
 
-Separate **`run_verified_independent_update`** harness intervals; **do not** compare to Task C LUTRAM rows above.
+Separate **`run_verified_independent_update`** harness intervals; **do not** compare to Task C **outer** rows above.
 
 | family | P | Receipt file | `incremental_update_timing` (s) | FASM writes (negative control) | Scope label |
 |---|---:|---|---:|---:|---|
@@ -33,4 +35,4 @@ Separate **`run_verified_independent_update`** harness intervals; **do not** com
 
 Write-count **136** vs **144** on P8: negative-control `nonzero_fasm_writes` counts sparse INIT features touched on flip, not `n_coeff_sites` (**144** RAMB coefficient sites). All times **measured_wall-clock**.
 
-Task C re-score (**`incremental_benefit_measure.json`**, schema **v2**): LUTRAM P8/P64 only; bitstream **excluded** both arms; peak RSS GiB uses **KiB / 1048576**; dual break-even (**cold** vs **existing-template**). Receipt **`recorded_at_utc` `2027-01-01T18:13:18Z`** from cloud VM campaign (**measured_eda** / **measured_wall-clock** labels in JSON).
+Task C v3 includes **bram** at P8/P64 with the same outer-timer + decoded-trit endpoint contract as LUTRAM (BRAM uses FASM calibration encode path in `incremental_update_core`).

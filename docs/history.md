@@ -1093,3 +1093,7 @@ Branch `cursor/codex-rescore-verify-timing-7c78` → PR into `cursor/independent
 
 **Follow-up (same day, measured):** Cloud VM `run_codex_rescore_eda_campaign` **exit 0** (**24:17** wall, peak RSS **2412168** KiB). **#193** lutram B2Q P8/P64: legacy + template **`trit_mismatch_16384` 0/0**. **#199** Task C: incremental mean **0.535** s (P8) / **2.65** s (P64); full rebuild mean **51.543** / **221.097** s; break-even **1** cold and existing both P. Committed receipts **`measured_eda`**.
 
+## 2027-01-02 — Codex re-score 3: fair Task C benefit (v3)
+
+Branch `cursor/codex-rescore-timing-fair-7c78` → PR into `cursor/independent-verified-update-c7fa`: subprocess harness (`benefit_measure_worker.py`), outer wall-clock timers, cold-template route+map, decoded-trit endpoint on incremental and full rebuild (LUTRAM, BRAM FASM path, INIT-S cells-only / routed-json, INIT-P calibration). Cloud VM `run_incremental_benefit_measure` **exit 0** (**6:32:05** wall, peak RSS **2412268** KiB per `/usr/bin/time`; log `logs/benefit_fair_measure.time` not in git). Receipt **`matched_v2_incremental_benefit_v3`**, **5** reps, **8/8** rows **`ok`**, `recorded_at_utc` **2027-01-02T03:37:57Z** — table [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md). **Simulated:** `fpga/matched_v2/reuse/test_*.py`. Supersedes v2 LUTRAM-only timing for break-even claims (ADR-147, L-200).
+
