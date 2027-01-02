@@ -92,7 +92,7 @@ def run_scoreboard_suite(
     for idx, tx in enumerate(txs):
         if exhaustive and idx > 0 and idx % 47 == 0:
             _cmd(proc, "RESET")
-            sb.after_reset(response_seen=False, record_pending=False)
+            sb.after_reset(response_seen=False)
             for _ in range(8):
                 _cmd(proc, "TICK 1")
             sb.expect_stream(txs[idx:])
@@ -286,7 +286,7 @@ def run_stall_qualification(
     burst_n = min(pipe_depth + 4, len(sample), 12)
     sb_burst = Scoreboard(p=p)
     _cmd(proc, "RESET")
-    sb_burst.after_reset(response_seen=False, record_pending=False)
+    sb_burst.after_reset(response_seen=False)
     sb_burst.expect_stream(sample[:burst_n])
     _setreq(proc, sample[0], SIGNED_A8_PROBE[0])
     _cmd(proc, "REQVAL 1")
@@ -341,7 +341,7 @@ def run_stall_qualification(
     # --- Full stream: req_valid held until accepted; randomized rsp_ready. ---
     sb = Scoreboard(p=p)
     _cmd(proc, "RESET")
-    sb.after_reset(response_seen=False, record_pending=False)
+    sb.after_reset(response_seen=False)
     sb.expect_stream(sample)
     next_i = 0
     req_on = False
@@ -359,7 +359,9 @@ def run_stall_qualification(
             if len(peek) > 2 and int(peek[2]) != 0:
                 violations.append("rsp_valid_after_reset")
             inflight.clear()
-            sb.after_reset(response_seen=False, record_pending=False)
+            if sb.pending or sb.mismatches:
+                violations.append("scoreboard_dirty_at_reset")
+            sb.after_reset(response_seen=False)
             sb.expect_stream(sample[next_i:])
             mid_stream_reset_events += 1
         if not req_on and next_i < len(sample):

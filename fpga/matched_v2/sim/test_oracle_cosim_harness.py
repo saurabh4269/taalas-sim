@@ -53,9 +53,24 @@ class OracleCosimHarnessTests(unittest.TestCase):
         kinds = [m.kind for m in sb.mismatches]
         self.assertIn("reset", kinds)
 
-    def test_fatal_response_mismatch_persists_across_reset(self) -> None:
+    def test_error_response_not_ok_after_reset(self) -> None:
         p = 8
         txs = self._txs(p, 2)
+        sb = Scoreboard(p=p)
+        sb.expect_stream(txs)
+        sb.accept_request(txs[0], (1,))
+        sb.observe_response(
+            DutResponse(tag=txs[0].tag, trit_word=0, activation=(1,), error=True)
+        )
+        self.assertFalse(sb.ok)
+        sb.after_reset(response_seen=False)
+        self.assertEqual(len(sb.pending), 0)
+        self.assertGreater(len(sb.mismatches), 0)
+        self.assertFalse(sb.ok)
+
+    def test_fatal_response_mismatch_persists_across_reset(self) -> None:
+        p = 8
+        txs = self._txs(p, 1)
         sb = Scoreboard(p=p)
         sb.expect_stream(txs)
         sb.accept_request(txs[0], (1,))

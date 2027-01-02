@@ -1,6 +1,6 @@
 # Patched implementation simulation (Task A)
 
-Receipt: `results/matched_v2/reuse/committed/patched_implementation_sim.json` (cloud VM).
+Receipt: `results/matched_v2/reuse/committed/patched_implementation_sim.json` (cloud VM; auto-rendered after sim).
 
 **DUT mode:** `decoded_content_rtl_cosimulation` — Yosys `matched_weight_unit` RTL with storage loaded from **independent post-route primitive decode**, not placed-and-routed fabric. **fasm2bels** gate-level reconstruct attempted when installable; see receipt `fasm2bels_attempt` (conda TOS blocked on cloud VM at 2027-01-01).
 
@@ -18,3 +18,5 @@ Receipt: `results/matched_v2/reuse/committed/patched_implementation_sim.json` (c
 **Vectors:** exhaustive = all legal B2Q OP transactions per width; negative scoreboard probes use 512 transactions where applicable.
 
 **Not covered:** post-route interconnect delay, fasm2bels→unisim fabric MAC (verilog not produced on cloud), board/`nextpnr_timed` timing.
+
+See `cosim_binary_sha256` in the JSON for per-storage-source Verilator binary digests. Regenerate with `python -m fpga.matched_v2.reuse.render_patched_implementation_sim` after receipt updates.

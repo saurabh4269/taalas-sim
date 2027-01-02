@@ -52,8 +52,8 @@ Fixed-template patch is **INIT-only** (`noninit_placement_unchanged: true`); par
 | Outcome | Count |
 |--------|------:|
 | Pass (0/16384 trit decode + coeff-flip negative control + `noninit_placement_unchanged`) | **48/50** |
-| Fail | **2/50** |
+| Not `overall_pass` (swap negative N/A) | **2/50** |
 
-**Not pass (honest):** `MI2_DEG_Z` × **bram** × P8/P64 only — primary decode **0/16384** and placement check pass; **`negative_control_swapped_site`** is **`negative_control_not_applicable_degenerate_image`** (all-zero → identical encoded literals; swap is a no-op). Not counted as pass; cohort stays **48/50** (**L-235**).
+**Not pass (honest):** `MI2_DEG_Z` × **bram** × P8/P64 only — primary decode **0/16384** and placement check pass; **`negative_control_swapped_site`** is **`negative_control_not_applicable_degenerate_image`** (all-zero → identical encoded literals; swap is a no-op). Not counted as pass; cohort stays **48/50** (**L-239**, **ADR-159**).
 
-**Template bootstrap (cloud VM):** `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for lutram/bram/init_s after **`write_synth_ys.py`** hex read fix (**L-233**).
+**Template bootstrap (cloud VM):** `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for lutram/bram/init_s (**L-232** hex skip on **`write_synth_ys.py`**).

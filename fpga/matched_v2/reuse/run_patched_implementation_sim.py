@@ -108,6 +108,14 @@ def _prepare_sim_dir(
         (sim_dir / f"weight_init_p_P{p}.sv").write_text(
             emit_init_p_read_sv(coeffs, p, n_trits, depth_label="N_TRITS")
         )
+    elif family == "init_s":
+        from fpga.p_storage.explicit_init import emit_init_s_read_sv
+
+        depth = len(storage_words)
+        coeffs = _words_to_trit_coeffs(storage_words, p=p, depth_words=depth)
+        (sim_dir / f"weight_init_s_P{p}.sv").write_text(
+            emit_init_s_read_sv(coeffs, p, n_trits, depth_label="N_TRITS")
+        )
     else:
         wh = sim_dir / "word_hex.svh"
         wh.write_text(
