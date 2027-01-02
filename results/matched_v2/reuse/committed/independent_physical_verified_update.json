@@ -4,7 +4,7 @@
   "adjudicated_bram_map_complete": false,
   "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
   "adjudicated_bram_map_verdict": "learned_greedy_subseq",
-  "generated_at": "2027-01-02T19:01:17.646825+00:00",
+  "generated_at": "2027-01-02T19:07:56.852746+00:00",
   "honesty": "Labels: measured_eda when bound parent routed.fasm exists; derived when tools missing. Pass path consumes results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json (schema p64_adjudicated_bram_map_v1) by sha256 pin; regenerate via python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map when arbiter groups land (rerun driver when coordinator publishes 64/64 hash). Non-circular anchor: unpatched parent parent_primitive_mm under same perm (not holdout encoder). P64 also scores wrong-segment-perm (independent cal) and bit2fasm round-trip primitive decode. INIT-P pass uses FASM+pin_perm primitive decode; routed.json merge is audit-only.",
   "p64_arbiter_verdict": "learned_greedy_subseq",
   "ready_table_md": "| family | image | P | decode | prim mm | enc mm | parent T16 | wsp mm | bit rb mm | bitstream |\n| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |\n| bram | B2Q | 8 | pass | 0 | 0 | 0 | n/a | 10529 | pass |\n| bram | B2Q | 64 | pass | 0 | 0 | 0 | 10412 | err | pass |\n| bram | MI2_SPQ | 8 | pass | 0 | 0 | 0 | n/a | 2501 | pass |\n| bram | MI2_SPQ | 64 | pass | 0 | 0 | 0 | 3295 | err | pass |\n| init_p | B2Q | 8 | pass | 0 | n/a | 0 | n/a | n/a | pass |\n| init_p | B2Q | 64 | pass | 0 | n/a | 0 | n/a | n/a | pass |\n",
@@ -15,7 +15,7 @@
       "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
       "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
       "artifact_hashes": {
-        "bitstream_sha256": "7847ca33f0ca44ab2dfda0c98a9bb85d3c2bd407a58ef160a134bc2701cd2c3c",
+        "bitstream_sha256": "f42a30fed97899f8983da074ffef8ef4f919edbfbfe9f8054367d8db9323f5db",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff",
         "independent_update_test": "bram_B2Q_P8_s7_adjudicated_patch",
@@ -36,6 +36,7 @@
             "bram_target_init": {
               "bram_target_init_readback_ok": false,
               "label": "measured_eda",
+              "note": "LHS strings must match exactly; bit2fasm often emits sparse bus ranges (e.g. INIT_01[248:0]) vs nextpnr INIT_01[255:0] for the same physical word.",
               "only_on_patched_fasm": 126,
               "only_on_readback_fasm": 118,
               "only_patched_sample": [
@@ -258,7 +259,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/frames/patched.bit",
-          "bitstream_sha256": "7847ca33f0ca44ab2dfda0c98a9bb85d3c2bd407a58ef160a134bc2701cd2c3c",
+          "bitstream_sha256": "f42a30fed97899f8983da074ffef8ef4f919edbfbfe9f8054367d8db9323f5db",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/frames/patched.frames",
@@ -282,6 +283,7 @@
         "bram_target_init": {
           "bram_target_init_readback_ok": false,
           "label": "measured_eda",
+          "note": "LHS strings must match exactly; bit2fasm often emits sparse bus ranges (e.g. INIT_01[248:0]) vs nextpnr INIT_01[255:0] for the same physical word.",
           "only_on_patched_fasm": 126,
           "only_on_readback_fasm": 118,
           "only_patched_sample": [
@@ -969,7 +971,7 @@
       "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
       "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
       "artifact_hashes": {
-        "bitstream_sha256": "7b6cbfe65eb83858cb3a12c519f00115c0fe08d66c2ba87720dacbdb476993b7",
+        "bitstream_sha256": "f38900ea110b6f5a8d8c900608ab35d324040a40064fca4a706959ca1564283b",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "562b64cbb9c45eee9cae209844441ffa3fdfa1d571d4e1b014c1190a4301af2b",
         "independent_update_test": "bram_B2Q_P64_s7_adjudicated_patch",
@@ -990,6 +992,7 @@
             "bram_target_init": {
               "bram_target_init_readback_ok": false,
               "label": "measured_eda",
+              "note": "LHS strings must match exactly; bit2fasm often emits sparse bus ranges (e.g. INIT_01[248:0]) vs nextpnr INIT_01[255:0] for the same physical word.",
               "only_on_patched_fasm": 254,
               "only_on_readback_fasm": 110,
               "only_patched_sample": [
@@ -1212,7 +1215,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/frames/patched.bit",
-          "bitstream_sha256": "7b6cbfe65eb83858cb3a12c519f00115c0fe08d66c2ba87720dacbdb476993b7",
+          "bitstream_sha256": "f38900ea110b6f5a8d8c900608ab35d324040a40064fca4a706959ca1564283b",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/frames/patched.frames",
@@ -1236,6 +1239,7 @@
         "bram_target_init": {
           "bram_target_init_readback_ok": false,
           "label": "measured_eda",
+          "note": "LHS strings must match exactly; bit2fasm often emits sparse bus ranges (e.g. INIT_01[248:0]) vs nextpnr INIT_01[255:0] for the same physical word.",
           "only_on_patched_fasm": 254,
           "only_on_readback_fasm": 110,
           "only_patched_sample": [
@@ -2497,7 +2501,7 @@
       "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
       "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
       "artifact_hashes": {
-        "bitstream_sha256": "3ccfec14f792ffe06cabf6d0dde0e2ecc53db4de4b90c0c3c8db43741cac7420",
+        "bitstream_sha256": "3f26f122abd191a507822f3911ce910ad4964a0601de69a518d801bf998d685c",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "e575fb18084e6e86b86459cd3c7c22889b15c35d4f48a217cec2573966fa0438",
         "independent_update_test": "bram_MI2_SPQ_P8_s7_adjudicated_patch",
@@ -2518,6 +2522,7 @@
             "bram_target_init": {
               "bram_target_init_readback_ok": false,
               "label": "measured_eda",
+              "note": "LHS strings must match exactly; bit2fasm often emits sparse bus ranges (e.g. INIT_01[248:0]) vs nextpnr INIT_01[255:0] for the same physical word.",
               "only_on_patched_fasm": 140,
               "only_on_readback_fasm": 131,
               "only_patched_sample": [
@@ -2740,7 +2745,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/frames/patched.bit",
-          "bitstream_sha256": "3ccfec14f792ffe06cabf6d0dde0e2ecc53db4de4b90c0c3c8db43741cac7420",
+          "bitstream_sha256": "3f26f122abd191a507822f3911ce910ad4964a0601de69a518d801bf998d685c",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/frames/patched.frames",
@@ -2764,6 +2769,7 @@
         "bram_target_init": {
           "bram_target_init_readback_ok": false,
           "label": "measured_eda",
+          "note": "LHS strings must match exactly; bit2fasm often emits sparse bus ranges (e.g. INIT_01[248:0]) vs nextpnr INIT_01[255:0] for the same physical word.",
           "only_on_patched_fasm": 140,
           "only_on_readback_fasm": 131,
           "only_patched_sample": [
@@ -3449,7 +3455,7 @@
       "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
       "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
       "artifact_hashes": {
-        "bitstream_sha256": "786f16da8e6fa5b8b2e9c05df235f1e1e2cc9a56f1154fd964194d0667fca8de",
+        "bitstream_sha256": "ff1e624dbeb36aa7fedb785a681933dd2aff706cea0bd48f8ec83c792b010aee",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "ae514e6425c43727f941d734d4c2b69136e29b6db3f70e76ddc1102347d4e8ee",
         "independent_update_test": "bram_MI2_SPQ_P64_s7_adjudicated_patch",
@@ -3470,6 +3476,7 @@
             "bram_target_init": {
               "bram_target_init_readback_ok": false,
               "label": "measured_eda",
+              "note": "LHS strings must match exactly; bit2fasm often emits sparse bus ranges (e.g. INIT_01[248:0]) vs nextpnr INIT_01[255:0] for the same physical word.",
               "only_on_patched_fasm": 288,
               "only_on_readback_fasm": 144,
               "only_patched_sample": [
@@ -3692,7 +3699,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/frames/patched.bit",
-          "bitstream_sha256": "786f16da8e6fa5b8b2e9c05df235f1e1e2cc9a56f1154fd964194d0667fca8de",
+          "bitstream_sha256": "ff1e624dbeb36aa7fedb785a681933dd2aff706cea0bd48f8ec83c792b010aee",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/frames/patched.frames",
@@ -3716,6 +3723,7 @@
         "bram_target_init": {
           "bram_target_init_readback_ok": false,
           "label": "measured_eda",
+          "note": "LHS strings must match exactly; bit2fasm often emits sparse bus ranges (e.g. INIT_01[248:0]) vs nextpnr INIT_01[255:0] for the same physical word.",
           "only_on_patched_fasm": 288,
           "only_on_readback_fasm": 144,
           "only_patched_sample": [
@@ -4973,7 +4981,7 @@
     },
     {
       "artifact_hashes": {
-        "bitstream_sha256": "2d9046a2c6475afba6151836928966bed8b119c4e49a72d1fcc16f42c887a1ca",
+        "bitstream_sha256": "00e5dedfc4da871ef68a4582d99758e35f8204c6eb9c30de76900dcc42bdcbc1",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff",
         "independent_update_test": "init_p_B2Q_P8_s7_adjudicated_patch",
@@ -5014,7 +5022,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/frames/patched.bit",
-          "bitstream_sha256": "2d9046a2c6475afba6151836928966bed8b119c4e49a72d1fcc16f42c887a1ca",
+          "bitstream_sha256": "00e5dedfc4da871ef68a4582d99758e35f8204c6eb9c30de76900dcc42bdcbc1",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/frames/patched.frames",
@@ -5103,7 +5111,7 @@
     },
     {
       "artifact_hashes": {
-        "bitstream_sha256": "8147ee9aee05b068dae58dd78ab10cc1280fc99f914d0de13ca47188f0799aa2",
+        "bitstream_sha256": "928d3172d5b3a5725662370d1172e1609d4ff3ac86a9fc312620332b50f43a90",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "562b64cbb9c45eee9cae209844441ffa3fdfa1d571d4e1b014c1190a4301af2b",
         "independent_update_test": "init_p_B2Q_P64_s7_adjudicated_patch",
@@ -5144,7 +5152,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/frames/patched.bit",
-          "bitstream_sha256": "8147ee9aee05b068dae58dd78ab10cc1280fc99f914d0de13ca47188f0799aa2",
+          "bitstream_sha256": "928d3172d5b3a5725662370d1172e1609d4ff3ac86a9fc312620332b50f43a90",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/frames/patched.frames",
@@ -5234,5 +5242,5 @@
   ],
   "schema": "independent_physical_verified_update_v2",
   "template_parent_sha": "0a5d4304530d",
-  "wall_s": 373.035
+  "wall_s": 377.778
 }
