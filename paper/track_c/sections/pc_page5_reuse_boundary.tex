@@ -26,7 +26,7 @@ post-place \emph{non-INIT} FASM is often unchanged and only INIT coefficient lin
 (\emph{measured\_eda}).
 Non-circular INIT-P FASM update closes when encode expands packed OP words and recovers each LUT's
 nextpnr input pin permutation on the parent template (\S\ref{sec:ext2-results}).
-\texttt{bram} independent decode is certified at both $P{=}8$ and $P{=}64$.
+\texttt{bram} FASM patch decode is scored with adjudicated parent-learned maps (P64 routed arbiter), primitive INIT addressing on the patched FASM bytes, and T16 parent self-checks---not encoder round-trips alone (\S\ref{sec:ext2-results}, independent physical receipt).
 LUTRAM aligns with UpdateMEM-class \emph{post-route} memory init when maps are
 stable~\cite{amdupdatemem}; our open nextpnr path tests FASM/init-field patching without a vendor MMI file.
 

@@ -493,6 +493,61 @@ def read_op_words_bram_from_fasm(
     )
 
 
+def read_op_words_bram_primitive_from_fasm(
+    fasm_path: Path,
+    *,
+    parent_doc: dict[str, Any] | None = None,
+    template_entries: list[dict[str, Any]] | None = None,
+    depth_words: int,
+    p: int,
+    tile: str | None = None,
+) -> list[int]:
+    """Decode packed OP words from patched FASM via prjxray INIT/INITP bit addressing only.
+
+    Does not use encoder calibration perms (inverse map). Independent check on exact FASM bytes.
+    """
+    pmap = coefficient_map_from_fasm(fasm_path)
+    entries = template_entries or []
+    read_width = bram_read_width_a_from_doc(parent_doc)
+    blocks = _ramb36_store_cells(parent_doc) if parent_doc else []
+    if len(blocks) >= 2 and read_width >= 72 and parent_doc is not None:
+        from fpga.matched_v2.reuse.ram_post_route import _read_op_words_dual_ramb36_rw72
+
+        tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+        linears = [
+            linear_nine_bit_from_fasm(
+                pmap,
+                t,
+                depth_words=depth_words,
+                read_width=read_width,
+                store_width=2 * p,
+            )
+            for t in tiles
+        ]
+        return _read_op_words_dual_ramb36_rw72(linears, depth_words=depth_words, p=p)
+    resolved_tile = (
+        tile
+        or bram_tile_from_template_entries(entries)
+        or next((lhs.split(".", 1)[0] for lhs in pmap if "BRAM_" in lhs), "")
+    )
+    if not resolved_tile:
+        raise ValueError("BRAM tile not found in FASM")
+    linear = linear_nine_bit_from_fasm(
+        pmap,
+        resolved_tile,
+        depth_words=depth_words,
+        read_width=read_width,
+        store_width=2 * p,
+    )
+    return read_op_words_from_bram_linear(
+        linear,
+        depth_words=depth_words,
+        p=p,
+        fabric_layout=True,
+        read_width=read_width,
+    )
+
+
 def _linear_set_bus72(linear: dict[int, int], lane_base: int, bus: int) -> None:
     bus &= (1 << 72) - 1
     for li in range(8):

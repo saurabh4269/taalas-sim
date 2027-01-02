@@ -4,12 +4,20 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from typing import Any
 
 from fpga.matched_v2.reuse.bram_fasm_decode import (
     encode_bram_fasm_from_calibration,
 )
+
+COMMITTED_P64_ARBITER_CANDIDATES = (
+    "p64_routed_map_arbiter_full.json",
+    "p64_routed_map_arbiter_y8.json",
+)
+ADJUDICATED_BRAM_MAP_FILENAME = "p64_adjudicated_bram_map.json"
+ADJUDICATED_BRAM_MAP_CASES_COMPLETE = 64
 
 
 def sha256_file(path: Path) -> str:
@@ -142,17 +150,99 @@ def compare_encoded_fasm_literals(
     }
 
 
+def words_list_sha256(words: list[int]) -> str:
+    h = hashlib.sha256()
+    for w in words:
+        h.update(f"{int(w) & 0xFFFFFFFF:08x}\n".encode())
+    return h.hexdigest()
+
+
+def load_committed_p64_arbiter(committed_dir: Path) -> dict[str, Any]:
+    for name in COMMITTED_P64_ARBITER_CANDIDATES:
+        p = committed_dir / name
+        if p.is_file():
+            return json.loads(p.read_text())
+    return {}
+
+
+def load_verified_p64_adjudicated_bram_map(committed_dir: Path) -> dict[str, Any]:
+    """Load committed adjudicated BRAM map; verify embedded sha256 over canonical JSON body."""
+    path = committed_dir / ADJUDICATED_BRAM_MAP_FILENAME
+    if not path.is_file():
+        raise FileNotFoundError(f"missing {path}")
+    doc = json.loads(path.read_text())
+    claimed = doc.pop("sha256", None)
+    body = json.dumps(doc, indent=2, sort_keys=True) + "\n"
+    actual = hashlib.sha256(body.encode()).hexdigest()
+    if not claimed or claimed != actual:
+        raise ValueError(
+            f"{ADJUDICATED_BRAM_MAP_FILENAME} sha256 mismatch "
+            f"(claimed={claimed}, actual={actual})"
+        )
+    doc["sha256"] = str(claimed)
+    doc["committed_path"] = str(path)
+    return doc
+
+
+def pass_path_bram_calibration(
+    *,
+    adjudicated_map: dict[str, Any],
+    learned_parent_cal: dict[str, Any],
+    p: int,
+) -> tuple[dict[str, Any], str]:
+    """Encode/decode calibration for scoring: hash-pinned export at P64, learned parent at other P."""
+    import copy
+
+    verdict = str(adjudicated_map.get("arbiter_verdict") or "")
+    if not verdict.startswith("learned"):
+        raise ValueError(f"adjudicated map verdict {verdict!r} is not pass-path eligible")
+    pin = str(adjudicated_map["sha256"])[:16]
+    label = f"p64_adjudicated_bram_map_v1@{pin}"
+    if p != 64:
+        return learned_parent_cal, f"{label}_P{p}_learned_parent"
+
+    cal = copy.deepcopy(learned_parent_cal)
+    learned_perms: dict[str, Any] = cal.get("perms") or {}
+    adj_perms: dict[str, Any] = adjudicated_map.get("perms") or {}
+    for lk, aspec in adj_perms.items():
+        if lk not in learned_perms:
+            raise KeyError(f"adjudicated key {lk} missing from parent P64 learned calibration")
+        merged = dict(learned_perms[lk])
+        merged["perm"] = list(aspec.get("perm") or [])
+        learned_perms[lk] = merged
+    cal["perms"] = learned_perms
+    cal["adjudicated_map_sha256"] = adjudicated_map["sha256"]
+    cal["adjudicated_map_cases"] = len(adj_perms)
+    return cal, label
+
+
 def bind_artifact_hashes(
     *,
     parent_fasm: Path,
     patched_fasm: Path,
     bitstream: Path | None = None,
+    parent_t16_words: list[int] | None = None,
+    target_oracle_words: list[int] | None = None,
+    decoded_primitive_words: list[int] | None = None,
+    test_tag: str | None = None,
 ) -> dict[str, Any]:
     rep: dict[str, Any] = {
         "label": "measured_eda",
         "parent_template_fasm_sha256": sha256_file(parent_fasm) if parent_fasm.is_file() else None,
         "patched_fasm_sha256": sha256_file(patched_fasm) if patched_fasm.is_file() else None,
         "bitstream_sha256": sha256_file(bitstream) if bitstream and bitstream.is_file() else None,
+        "parent_t16_words_sha256": (
+            words_list_sha256(parent_t16_words) if parent_t16_words is not None else None
+        ),
+        "target_oracle_words_sha256": (
+            words_list_sha256(target_oracle_words) if target_oracle_words is not None else None
+        ),
+        "decoded_primitive_words_sha256": (
+            words_list_sha256(decoded_primitive_words)
+            if decoded_primitive_words is not None
+            else None
+        ),
+        "independent_update_test": test_tag,
     }
     rep["bytes_bound"] = bool(rep["patched_fasm_sha256"])
     return rep

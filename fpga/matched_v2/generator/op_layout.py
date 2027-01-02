@@ -136,3 +136,28 @@ def build_op_layout(
         op_stream=tuple(stream),
         words=tuple(words),
     )
+
+
+def build_op_layout_from_op_stream(
+    image_id: str,
+    op_stream: Sequence[int],
+    *,
+    i_extent: int,
+    j_extent: int,
+    p: int,
+) -> OpLayout:
+    """Build layout when the OP-scheduled coefficient stream is already known."""
+    stream = tuple(int(c) & 3 for c in op_stream)
+    n = i_extent * j_extent
+    if len(stream) != n:
+        raise ValueError(f"op_stream length {len(stream)} != I*J={n}")
+    words = tuple(pack_words(stream, p))
+    return OpLayout(
+        image_id=image_id,
+        p=p,
+        i_extent=i_extent,
+        j_extent=j_extent,
+        rowmajor_codes=(0,) * n,
+        op_stream=stream,
+        words=words,
+    )

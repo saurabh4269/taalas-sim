@@ -15,6 +15,16 @@ Table: `results/matched_v2/reuse/committed/independent_physical_verified_update_
 
 Dual **RAMB36** P64: tile order from **physical** `(X,Y)` on `BRAM_*` tiles, not INIT similarity.
 
+## Adjudicated BRAM map (`p64_adjudicated_bram_map.json`)
+
+Single consumption artifact for the pass path (**schema** `p64_adjudicated_bram_map_v1`, **measured_eda**). Regenerate after arbiter shard updates:
+
+```bash
+python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map
+```
+
+The driver loads `results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json`, verifies embedded `sha256`, and pins that hash on the receipt. **60/64** tile×INIT keys today (`arbiter_complete: false` until group 10); scoring re-runs cleanly when the export reaches **64** cases (new hash, no code change).
+
 ## P64 full arbiter (`p64_routed_map_arbiter_full.json`)
 
 Dense **16384**-probe campaign (**64** tile×INIT keys × **256** Y, `sample_y_step=1`) adjudicates routed walking-one permutations vs learned greedy and independent maps. Gate: `fpga/matched_v2/reuse/verify_p64_arbiter_groups.py` (counts + **`p64_arbiter_shard_identity`**: filename tile/key, optional **`work/*/routed.fasm`** `BRAM_R_*` site).

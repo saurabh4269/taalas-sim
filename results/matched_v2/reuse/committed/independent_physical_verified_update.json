@@ -1,34 +1,50 @@
 {
-  "generated_at": "2027-01-02T01:51:41.643551+00:00",
-  "honesty": "Labels: measured_eda when parent routed.fasm present; derived when tools/artifacts missing. Rescore #3: encode/decode uses independent calibration (zero-baseline and/or routed walking-one probes), not bram_fasm_decode._learn_subseq_perm on parent INIT. Pass requires greedy parent perm and encoded literals match independent map on every INIT/INITP key (P64: both RAMB36 tiles).",
-  "ready_table_md": "| family | P | map source | indep mismatches/16384 | learned=indep perm | encode agree | patched sha | bitstream |\n| --- | ---: | --- | ---: | --- | --- | --- | --- |\n| bram | 8 | fasm_onehot_probes_zero_baseline_prj | 0 | pass | pass | 42ded80924e5 | 82840028a9c7 |\n| bram | 64 | fasm_onehot_probes_zero_baseline_prj | 0 | fail | fail | 8aec26b64b41 | 96b1d01811e8 |\n| init_p | 8 | X_ORIG_PORT_pin_perm | 0 | pass | n/a | 0741b6e99bfe | 3d9aea9961ad |\n| init_p | 64 | X_ORIG_PORT_pin_perm | 0 | pass | n/a | a49667b8f795 | 3c3f99baa3c8 |\n",
+  "adjudicated_bram_map_cases": 60,
+  "adjudicated_bram_map_cases_complete": 64,
+  "adjudicated_bram_map_complete": false,
+  "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
+  "adjudicated_bram_map_verdict": "learned_greedy_subseq",
+  "generated_at": "2027-01-02T17:50:50.703051+00:00",
+  "honesty": "Labels: measured_eda when bound parent routed.fasm exists; derived when tools missing. Pass path consumes results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json (schema p64_adjudicated_bram_map_v1) by sha256 pin; regenerate via python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map when arbiter groups land. Patch encode uses only that adjudicated/learned calibration on holdout oracle words (B2Q / MI2_SPQ). Primitive FASM decode must match oracle; parent self-check is T16 vs T16. INIT-P pass uses FASM+pin_perm primitive decode; routed.json merge is audit-only.",
+  "p64_arbiter_verdict": "learned_greedy_subseq",
+  "ready_table_md": "| family | image | P | adj map | prim mm/16384 | parent mm | patched sha | bitstream |\n| --- | --- | ---: | --- | ---: | ---: | --- | --- |\n| bram | B2Q | 8 | p64_adjudicated_bram_map_v1@ | 0 | 0 | 2c39d2b13c66 | n/a |\n| bram | B2Q | 64 | p64_adjudicated_bram_map_v1@ | 9629 | 0 | 9f6624319b79 | n/a |\n| bram | MI2_SPQ | 8 | p64_adjudicated_bram_map_v1@ | 0 | 0 | 5ef4fc8d66f6 | n/a |\n| bram | MI2_SPQ | 64 | p64_adjudicated_bram_map_v1@ | 3663 | 0 | 5c97ab6a3507 | n/a |\n| init_p | n/a | 8 | X_ORIG_PORT_pin_perm | n/a | n/a | n/a | n/a |\n| init_p | n/a | 64 | X_ORIG_PORT_pin_perm | n/a | n/a | n/a | n/a |\n",
   "rows": [
     {
+      "adjudicated_bram_map_cases": 60,
+      "adjudicated_bram_map_complete": false,
+      "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
+      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
       "artifact_hashes": {
-        "bitstream_sha256": "82840028a9c7ead9b11b6e2e5b6c49057ce420f0e6f5b9b2b49c7ca3fc2460f8",
+        "bitstream_sha256": null,
         "bytes_bound": true,
+        "decoded_primitive_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff",
+        "independent_update_test": "bram_B2Q_P8_s7_adjudicated_patch",
         "label": "measured_eda",
+        "parent_t16_words_sha256": "e5f68f04e6e7c542e7423822ae238cc45be122ec13531a911655f86073180dfe",
         "parent_template_fasm_sha256": "834accda44315be31816de885c83d845fdcffaaf07c75d040af8eeeb16127c33",
-        "patched_fasm_sha256": "42ded80924e59c541414cdcfe1d7c748cfbeef2c2cd1d6268793c8953df3d1e4"
+        "patched_fasm_sha256": "2c39d2b13c66c6752dc2ba276e36522767b9e956d322fcf7d718dd9746f35e22",
+        "target_oracle_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff"
       },
       "beyond_fasm": {
         "fasm2bels": {
-          "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exit_code": 2,
           "install_probe": {
-            "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
             "label": "derived",
-            "status": "install_failed",
-            "step": "make env"
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
           },
           "label": "derived",
+          "log": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/fasm2bels/fasm2bels.log",
           "part": "xc7a200tsbg484-1",
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_P8_s7/patched_bram_P8_s7.fasm",
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/patched_bram_P8_s7.fasm",
           "probe": {
             "available": false,
             "label": "derived",
             "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
           },
-          "status": "unavailable"
+          "status": "failed"
         },
         "fasm2bels_probe": {
           "available": false,
@@ -36,19 +52,13 @@
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
         "fasm2frames": {
-          "attempted": true,
-          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_P8_s7/frames/patched.bit",
-          "bitstream_sha256": "82840028a9c7ead9b11b6e2e5b6c49057ce420f0e6f5b9b2b49c7ca3fc2460f8",
-          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
-          "fasm2frames_exit": 0,
-          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_P8_s7/frames/patched.frames",
+          "attempted": false,
           "label": "measured_eda",
-          "part": "xc7a200tsbg484-1",
-          "pass": true,
-          "xc7frames2bit_exit": 0
+          "note": "fasm2frames not on PATH"
         }
       },
       "bytes_bound": true,
+      "encoder_calibration_decode_trit_mismatch_16384": 0,
       "family": "bram",
       "greedy_vs_analytical": {
         "greedy_fail": [],
@@ -57,27 +67,428 @@
         "pass": true,
         "perm_mismatch_keys": []
       },
-      "independent_decode_trit_mismatch_16384": 0,
       "label": "measured_eda",
       "learned_vs_independent": {
-        "bit_mismatch_total": 0,
+        "bit_mismatch_total": 4096,
         "keys_compared": 144,
         "keys_missing_independent": [],
         "keys_missing_learned": [],
-        "keys_perm_equal": 144,
-        "keys_perm_mismatch": [],
+        "keys_perm_equal": 128,
+        "keys_perm_mismatch": [
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_00",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_01",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_02",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_03",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_04",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_05",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_06",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_07",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_08",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_09",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0A",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0B",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0C",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0D",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0E",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0F",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          }
+        ],
         "label": "measured_eda",
-        "pass": true
+        "pass": false
       },
       "learned_vs_independent_encode": {
         "label": "measured_eda",
-        "literal_mismatch_count": 0,
-        "literal_mismatch_sample": [],
+        "literal_mismatch_count": 16,
+        "literal_mismatch_sample": [
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_00[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_01[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_02[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_03[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_04[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_05[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_06[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_07[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_00[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_01[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_02[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_03[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_04[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_05[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_06[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_07[255:0]"
+        ],
         "literal_sites": 144,
-        "pass": true
+        "pass": false
       },
-      "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_P8_s7/logical_oracle/B2Q",
-      "map_source": "fasm_onehot_probes_zero_baseline_prjxray_zip",
+      "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/logical_oracle/B2Q",
+      "map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
       "negative_control": {
         "coeff_flip_detected": true,
         "label": "measured_eda",
@@ -85,13 +496,16 @@
       },
       "nonzero_fasm_writes": 136,
       "p": 8,
+      "p64_arbiter_verdict": "learned_greedy_subseq",
+      "parent_image": "T16",
       "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
-      "parent_selfcheck_trit_mismatch_16384": 10675,
+      "parent_selfcheck_note_detail": "T16 parent words vs decode(parent routed.fasm); not holdout oracle",
+      "parent_selfcheck_trit_mismatch_16384": 0,
       "parent_template_fasm_sha256": "834accda44315be31816de885c83d845fdcffaaf07c75d040af8eeeb16127c33",
-      "pass": true,
-      "patched_fasm_sha256": "42ded80924e59c541414cdcfe1d7c748cfbeef2c2cd1d6268793c8953df3d1e4",
-      "permuted_lane_control": {
-        "label": "measured_eda",
+      "pass": false,
+      "patched_fasm_sha256": "2c39d2b13c66c6752dc2ba276e36522767b9e956d322fcf7d718dd9746f35e22",
+      "permuted_lane_circular_control": {
+        "label": "derived",
         "lane_perm": [
           7,
           6,
@@ -102,11 +516,15 @@
           1,
           0
         ],
-        "oracle": "fixed B2Q layout with permuted lanes before encode",
-        "pass": true
+        "oracle": "lane-permuted target; independent cal encode+decode (non-scoring circular path)",
+        "pass": false,
+        "trit_mismatch_16384": 699
       },
-      "routed_json_decode_trit_mismatch_16384": 10966,
+      "physical_map_verdict": "learned_greedy_subseq",
+      "primitive_decode_trit_mismatch_16384": 0,
+      "routed_json_decode_trit_mismatch_16384": 10816,
       "seed": 7,
+      "target_image": "B2Q",
       "tile_pairing": {
         "content_similarity_order": [
           "BRAM_R_X51Y120"
@@ -119,31 +537,41 @@
       }
     },
     {
+      "adjudicated_bram_map_cases": 60,
+      "adjudicated_bram_map_complete": false,
+      "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
+      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
       "artifact_hashes": {
-        "bitstream_sha256": "96b1d01811e86216a64b0aa97cd3ad3edad599eb704e4e0902426300f3534662",
+        "bitstream_sha256": null,
         "bytes_bound": true,
+        "decoded_primitive_words_sha256": "2c8cad80e8ab0b3e39a5657d98add0fe508be359c70917e57f26d8d85d495ee1",
+        "independent_update_test": "bram_B2Q_P64_s7_adjudicated_patch",
         "label": "measured_eda",
+        "parent_t16_words_sha256": "5c1d4b2337421253c3c8a8053a459496174e6fad2f6e2b30564e84d3c980d49b",
         "parent_template_fasm_sha256": "69a6f692f40d35e2257402f4796fbb5bce47b44cc4120cac5d11e3ee812de4b8",
-        "patched_fasm_sha256": "8aec26b64b4174b5feb757533c11267dc354160afbbef682ad71919ab66b0548"
+        "patched_fasm_sha256": "9f6624319b7941691cac8dae901854ddf7bacdc140afe1e20503ba276ebedaa3",
+        "target_oracle_words_sha256": "562b64cbb9c45eee9cae209844441ffa3fdfa1d571d4e1b014c1190a4301af2b"
       },
       "beyond_fasm": {
         "fasm2bels": {
-          "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exit_code": 2,
           "install_probe": {
-            "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
             "label": "derived",
-            "status": "install_failed",
-            "step": "make env"
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
           },
           "label": "derived",
+          "log": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/fasm2bels/fasm2bels.log",
           "part": "xc7a200tsbg484-1",
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_P64_s7/patched_bram_P64_s7.fasm",
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/patched_bram_P64_s7.fasm",
           "probe": {
             "available": false,
             "label": "derived",
             "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
           },
-          "status": "unavailable"
+          "status": "failed"
         },
         "fasm2bels_probe": {
           "available": false,
@@ -151,19 +579,13 @@
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
         "fasm2frames": {
-          "attempted": true,
-          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_P64_s7/frames/patched.bit",
-          "bitstream_sha256": "96b1d01811e86216a64b0aa97cd3ad3edad599eb704e4e0902426300f3534662",
-          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
-          "fasm2frames_exit": 0,
-          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_P64_s7/frames/patched.frames",
+          "attempted": false,
           "label": "measured_eda",
-          "part": "xc7a200tsbg484-1",
-          "pass": true,
-          "xc7frames2bit_exit": 0
+          "note": "fasm2frames not on PATH"
         }
       },
       "bytes_bound": true,
+      "encoder_calibration_decode_trit_mismatch_16384": 0,
       "family": "bram",
       "greedy_vs_analytical": {
         "greedy_fail": [],
@@ -235,17 +657,79 @@
           "INIT_3D",
           "INIT_3E",
           "INIT_3F",
-          "INIT_40"
+          "INIT_40",
+          "INIT_41",
+          "INIT_42",
+          "INIT_43",
+          "INIT_44",
+          "INIT_45",
+          "INIT_46",
+          "INIT_47",
+          "INIT_48",
+          "INIT_49",
+          "INIT_4A",
+          "INIT_4B",
+          "INIT_4C",
+          "INIT_4D",
+          "INIT_4E",
+          "INIT_4F",
+          "INIT_50",
+          "INIT_51",
+          "INIT_52",
+          "INIT_53",
+          "INIT_54",
+          "INIT_55",
+          "INIT_56",
+          "INIT_57",
+          "INIT_58",
+          "INIT_59",
+          "INIT_5A",
+          "INIT_5B",
+          "INIT_5C",
+          "INIT_5D",
+          "INIT_5E",
+          "INIT_5F",
+          "INIT_60",
+          "INIT_61",
+          "INIT_62",
+          "INIT_63",
+          "INIT_64",
+          "INIT_65",
+          "INIT_66",
+          "INIT_67",
+          "INIT_68",
+          "INIT_69",
+          "INIT_6A",
+          "INIT_6B",
+          "INIT_6C",
+          "INIT_6D",
+          "INIT_6E",
+          "INIT_6F",
+          "INIT_70",
+          "INIT_71",
+          "INIT_72",
+          "INIT_73",
+          "INIT_74",
+          "INIT_75",
+          "INIT_76",
+          "INIT_77",
+          "INIT_78",
+          "INIT_79",
+          "INIT_7A",
+          "INIT_7B",
+          "INIT_7C",
+          "INIT_7D",
+          "INIT_7E",
+          "INIT_7F"
         ]
       },
-      "independent_decode_trit_mismatch_16384": 0,
       "label": "measured_eda",
       "learned_vs_independent": {
-        "bit_mismatch_total": 33280,
+        "bit_mismatch_total": 69614,
         "keys_compared": 288,
         "keys_missing_independent": [],
         "keys_missing_learned": [],
-        "keys_perm_equal": 158,
+        "keys_perm_equal": 0,
         "keys_perm_mismatch": [
           {
             "indep_perm_sample": [
@@ -257,6 +741,390 @@
               250,
               249,
               248
+            ],
+            "key": "INITP_00",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_01",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_02",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_03",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_04",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_05",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_06",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_07",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_08",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_09",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0A",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0B",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0C",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0D",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0E",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0F",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_00",
             "learned_perm_sample": [
@@ -273,14 +1141,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_01",
             "learned_perm_sample": [
@@ -297,14 +1165,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_02",
             "learned_perm_sample": [
@@ -321,14 +1189,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_03",
             "learned_perm_sample": [
@@ -345,14 +1213,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_04",
             "learned_perm_sample": [
@@ -369,14 +1237,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_05",
             "learned_perm_sample": [
@@ -393,14 +1261,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_06",
             "learned_perm_sample": [
@@ -417,14 +1285,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_07",
             "learned_perm_sample": [
@@ -441,14 +1309,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_08",
             "learned_perm_sample": [
@@ -465,14 +1333,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_09",
             "learned_perm_sample": [
@@ -489,14 +1357,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_0A",
             "learned_perm_sample": [
@@ -513,14 +1381,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_0B",
             "learned_perm_sample": [
@@ -537,14 +1405,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_0C",
             "learned_perm_sample": [
@@ -561,14 +1429,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_0D",
             "learned_perm_sample": [
@@ -585,14 +1453,14 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_0E",
             "learned_perm_sample": [
@@ -609,400 +1477,16 @@
           },
           {
             "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
             "key": "INIT_0F",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_10",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_11",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_12",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_13",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_14",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_15",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_16",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_17",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_18",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_19",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_1A",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_1B",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_1C",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_1D",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_1E",
-            "learned_perm_sample": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7
-            ],
-            "tile": "BRAM_R_X51Y130"
-          },
-          {
-            "indep_perm_sample": [
-              255,
-              254,
-              253,
-              252,
-              251,
-              250,
-              249,
-              248
-            ],
-            "key": "INIT_1F",
             "learned_perm_sample": [
               0,
               1,
@@ -1021,8 +1505,12 @@
       },
       "learned_vs_independent_encode": {
         "label": "measured_eda",
-        "literal_mismatch_count": 128,
+        "literal_mismatch_count": 144,
         "literal_mismatch_sample": [
+          "BRAM_R_X51Y125.RAMB18_Y0.INITP_00[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INITP_01[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INITP_02[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INITP_03[255:0]",
           "BRAM_R_X51Y125.RAMB18_Y0.INIT_00[255:0]",
           "BRAM_R_X51Y125.RAMB18_Y0.INIT_01[255:0]",
           "BRAM_R_X51Y125.RAMB18_Y0.INIT_02[255:0]",
@@ -1034,17 +1522,13 @@
           "BRAM_R_X51Y125.RAMB18_Y0.INIT_08[255:0]",
           "BRAM_R_X51Y125.RAMB18_Y0.INIT_09[255:0]",
           "BRAM_R_X51Y125.RAMB18_Y0.INIT_0A[255:0]",
-          "BRAM_R_X51Y125.RAMB18_Y0.INIT_0B[255:0]",
-          "BRAM_R_X51Y125.RAMB18_Y0.INIT_0C[255:0]",
-          "BRAM_R_X51Y125.RAMB18_Y0.INIT_0D[255:0]",
-          "BRAM_R_X51Y125.RAMB18_Y0.INIT_0E[255:0]",
-          "BRAM_R_X51Y125.RAMB18_Y0.INIT_0F[255:0]"
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_0B[255:0]"
         ],
         "literal_sites": 288,
         "pass": false
       },
-      "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_P64_s7/logical_oracle/B2Q",
-      "map_source": "fasm_onehot_probes_zero_baseline_prjxray_zip",
+      "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/logical_oracle/B2Q",
+      "map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
       "negative_control": {
         "coeff_flip_detected": true,
         "label": "measured_eda",
@@ -1052,671 +1536,16 @@
       },
       "nonzero_fasm_writes": 144,
       "p": 64,
-      "p64_routed_map_arbiter": {
-        "label": "measured_eda",
-        "p": 64,
-        "per_key": [
-          {
-            "failure_sample": [],
-            "fasm_row": 0,
-            "key": "INIT_00",
-            "label": "measured_eda",
-            "loc": null,
-            "method": "routed_walking_one_yosys_y",
-            "n_failures": 0,
-            "n_probes": 32,
-            "parent_tile_hint": "BRAM_R_X51Y130",
-            "parity": false,
-            "pass": true,
-            "perm": [
-              0,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              8,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              16,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              24,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              32,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              40,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              48,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              56,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              64,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              72,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              80,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              88,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              96,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              104,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              112,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              120,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              128,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              136,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              144,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              152,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              160,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              168,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              176,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              184,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              192,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              200,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              208,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              216,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              224,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              232,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              240,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              248,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1
-            ],
-            "ramb_params": {
-              "RAM_MODE": "SDP",
-              "READ_WIDTH_A": "72",
-              "READ_WIDTH_B": "0",
-              "WRITE_MODE_A": "READ_FIRST",
-              "WRITE_MODE_B": "READ_FIRST",
-              "WRITE_WIDTH_A": "0",
-              "WRITE_WIDTH_B": "0"
-            },
-            "routed_perm_head": [
-              0
-            ],
-            "sample_step": 8,
-            "seg_start": 0,
-            "tile": "BRAM_R_X51Y130",
-            "vs_independent": {
-              "bit_mismatches": 32,
-              "keys_equal": false,
-              "mismatch_y_indices_sample": [
-                0,
-                8,
-                16,
-                24,
-                32,
-                40,
-                48,
-                56,
-                64,
-                72,
-                80,
-                88,
-                96,
-                104,
-                112,
-                120
-              ],
-              "subset_equal": false,
-              "y_indices_compared": 32
-            },
-            "vs_learned": {
-              "bit_mismatches": 0,
-              "keys_equal": false,
-              "mismatch_y_indices_sample": [],
-              "subset_equal": true,
-              "y_indices_compared": 32
-            },
-            "winner": "learned_greedy_subseq"
-          },
-          {
-            "failure_sample": [],
-            "fasm_row": 0,
-            "key": "INIT_00",
-            "label": "measured_eda",
-            "loc": null,
-            "method": "routed_walking_one_yosys_y",
-            "n_failures": 0,
-            "n_probes": 32,
-            "parent_tile_hint": "BRAM_R_X51Y125",
-            "parity": false,
-            "pass": true,
-            "perm": [
-              0,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              8,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              16,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              24,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              32,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              40,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              48,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              56,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              64,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              72,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              80,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              88,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              96,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              104,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              112,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              120,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              128,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              136,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              144,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              152,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              160,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              168,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              176,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              184,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              192,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              200,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              208,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              216,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              224,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              232,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              240,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              248,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1,
-              -1
-            ],
-            "ramb_params": {
-              "RAM_MODE": "SDP",
-              "READ_WIDTH_A": "72",
-              "READ_WIDTH_B": "0",
-              "WRITE_MODE_A": "READ_FIRST",
-              "WRITE_MODE_B": "READ_FIRST",
-              "WRITE_WIDTH_A": "0",
-              "WRITE_WIDTH_B": "0"
-            },
-            "routed_perm_head": [
-              0
-            ],
-            "sample_step": 8,
-            "seg_start": 0,
-            "tile": "BRAM_R_X51Y125",
-            "vs_independent": {
-              "bit_mismatches": 32,
-              "keys_equal": false,
-              "mismatch_y_indices_sample": [
-                0,
-                8,
-                16,
-                24,
-                32,
-                40,
-                48,
-                56,
-                64,
-                72,
-                80,
-                88,
-                96,
-                104,
-                112,
-                120
-              ],
-              "subset_equal": false,
-              "y_indices_compared": 32
-            },
-            "vs_learned": {
-              "bit_mismatches": 0,
-              "keys_equal": false,
-              "mismatch_y_indices_sample": [],
-              "subset_equal": true,
-              "y_indices_compared": 32
-            },
-            "winner": "learned_greedy_subseq"
-          }
-        ],
-        "ramb_mode": "SDP",
-        "read_width": 72,
-        "schema": "bram_routed_map_arbiter_v1",
-        "seed": 7,
-        "summary": {
-          "independent_wins": 0,
-          "learned_wins": 2,
-          "n_cases": 2,
-          "neither": 0
-        },
-        "tiles": [
-          "BRAM_R_X51Y130",
-          "BRAM_R_X51Y125"
-        ],
-        "verdict": "learned_greedy_subseq",
-        "zero_baseline_note": "Independent synthetic map uses prjxray zip on zeroed INIT literals; RW72 parity-hole fill can diverge from greedy subseq when parent y==f but causal wiring is permuted."
-      },
+      "p64_arbiter_verdict": "learned_greedy_subseq",
+      "parent_image": "T16",
       "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
-      "parent_selfcheck_trit_mismatch_16384": 11180,
+      "parent_selfcheck_note_detail": "T16 parent words vs decode(parent routed.fasm); not holdout oracle",
+      "parent_selfcheck_trit_mismatch_16384": 0,
       "parent_template_fasm_sha256": "69a6f692f40d35e2257402f4796fbb5bce47b44cc4120cac5d11e3ee812de4b8",
-      "pass": true,
-      "patched_fasm_sha256": "8aec26b64b4174b5feb757533c11267dc354160afbbef682ad71919ab66b0548",
-      "permuted_lane_control": {
-        "label": "measured_eda",
+      "pass": false,
+      "patched_fasm_sha256": "9f6624319b7941691cac8dae901854ddf7bacdc140afe1e20503ba276ebedaa3",
+      "permuted_lane_circular_control": {
+        "label": "derived",
         "lane_perm": [
           63,
           62,
@@ -1783,12 +1612,15 @@
           1,
           0
         ],
-        "oracle": "fixed B2Q layout with permuted lanes before encode",
-        "pass": true
+        "oracle": "lane-permuted target; independent cal encode+decode (non-scoring circular path)",
+        "pass": true,
+        "trit_mismatch_16384": 0
       },
       "physical_map_verdict": "learned_greedy_subseq",
-      "routed_json_decode_trit_mismatch_16384": 10846,
+      "primitive_decode_trit_mismatch_16384": 9629,
+      "routed_json_decode_trit_mismatch_16384": 10915,
       "seed": 7,
+      "target_image": "B2Q",
       "tile_pairing": {
         "content_similarity_order": [
           "BRAM_R_X51Y130",
@@ -1803,31 +1635,41 @@
       }
     },
     {
+      "adjudicated_bram_map_cases": 60,
+      "adjudicated_bram_map_complete": false,
+      "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
+      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
       "artifact_hashes": {
-        "bitstream_sha256": "3d9aea9961ad6c3e0bca83fa16eec9f47c88dd9983bd1b2687128143f485f14b",
+        "bitstream_sha256": null,
         "bytes_bound": true,
+        "decoded_primitive_words_sha256": "e575fb18084e6e86b86459cd3c7c22889b15c35d4f48a217cec2573966fa0438",
+        "independent_update_test": "bram_MI2_SPQ_P8_s7_adjudicated_patch",
         "label": "measured_eda",
-        "parent_template_fasm_sha256": "f07c7107027397aad8ba0d10763cdd35010eac4becaa812d0a61c15fb5a6218f",
-        "patched_fasm_sha256": "0741b6e99bfe6bb28a31ee69d3021a70a4193e27cd2bc7a699b97f03eb313d2e"
+        "parent_t16_words_sha256": "e5f68f04e6e7c542e7423822ae238cc45be122ec13531a911655f86073180dfe",
+        "parent_template_fasm_sha256": "834accda44315be31816de885c83d845fdcffaaf07c75d040af8eeeb16127c33",
+        "patched_fasm_sha256": "5ef4fc8d66f665c6c20eaa5c2a1392282215b29b5d61a8baaad037ef62de0f5c",
+        "target_oracle_words_sha256": "e575fb18084e6e86b86459cd3c7c22889b15c35d4f48a217cec2573966fa0438"
       },
       "beyond_fasm": {
         "fasm2bels": {
-          "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exit_code": 2,
           "install_probe": {
-            "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
             "label": "derived",
-            "status": "install_failed",
-            "step": "make env"
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
           },
           "label": "derived",
+          "log": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/fasm2bels/fasm2bels.log",
           "part": "xc7a200tsbg484-1",
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/patched_init_p_P8_s7.fasm",
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/patched_bram_P8_s7.fasm",
           "probe": {
             "available": false,
             "label": "derived",
             "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
           },
-          "status": "unavailable"
+          "status": "failed"
         },
         "fasm2bels_probe": {
           "available": false,
@@ -1835,33 +1677,1597 @@
           "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
         },
         "fasm2frames": {
-          "attempted": true,
-          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/frames/patched.bit",
-          "bitstream_sha256": "3d9aea9961ad6c3e0bca83fa16eec9f47c88dd9983bd1b2687128143f485f14b",
-          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
-          "fasm2frames_exit": 0,
-          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/frames/patched.frames",
+          "attempted": false,
           "label": "measured_eda",
-          "part": "xc7a200tsbg484-1",
-          "pass": true,
-          "xc7frames2bit_exit": 0
+          "note": "fasm2frames not on PATH"
         }
       },
       "bytes_bound": true,
+      "encoder_calibration_decode_trit_mismatch_16384": 0,
+      "family": "bram",
+      "greedy_vs_analytical": {
+        "greedy_fail": [],
+        "independent_method": "fasm_onehot_probes_prjxray_zip",
+        "n_init_keys": 128,
+        "pass": true,
+        "perm_mismatch_keys": []
+      },
+      "label": "measured_eda",
+      "learned_vs_independent": {
+        "bit_mismatch_total": 4096,
+        "keys_compared": 144,
+        "keys_missing_independent": [],
+        "keys_missing_learned": [],
+        "keys_perm_equal": 128,
+        "keys_perm_mismatch": [
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_00",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_01",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_02",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_03",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_04",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_05",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_06",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_07",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_08",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_09",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0A",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0B",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0C",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0D",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0E",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0F",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y120"
+          }
+        ],
+        "label": "measured_eda",
+        "pass": false
+      },
+      "learned_vs_independent_encode": {
+        "label": "measured_eda",
+        "literal_mismatch_count": 14,
+        "literal_mismatch_sample": [
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_00[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_02[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_03[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_04[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_05[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_06[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y0.INITP_07[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_00[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_02[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_03[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_04[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_05[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_06[255:0]",
+          "BRAM_R_X51Y120.RAMB18_Y1.INITP_07[255:0]"
+        ],
+        "literal_sites": 144,
+        "pass": false
+      },
+      "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/logical_oracle/MI2_SPQ",
+      "map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
+      "negative_control": {
+        "coeff_flip_detected": true,
+        "label": "measured_eda",
+        "pass": true
+      },
+      "nonzero_fasm_writes": 136,
+      "p": 8,
+      "p64_arbiter_verdict": "learned_greedy_subseq",
+      "parent_image": "T16",
+      "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+      "parent_selfcheck_note_detail": "T16 parent words vs decode(parent routed.fasm); not holdout oracle",
+      "parent_selfcheck_trit_mismatch_16384": 0,
+      "parent_template_fasm_sha256": "834accda44315be31816de885c83d845fdcffaaf07c75d040af8eeeb16127c33",
+      "pass": false,
+      "patched_fasm_sha256": "5ef4fc8d66f665c6c20eaa5c2a1392282215b29b5d61a8baaad037ef62de0f5c",
+      "permuted_lane_circular_control": {
+        "label": "derived",
+        "lane_perm": [
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "oracle": "lane-permuted target; independent cal encode+decode (non-scoring circular path)",
+        "pass": false,
+        "trit_mismatch_16384": 88
+      },
+      "physical_map_verdict": "learned_greedy_subseq",
+      "primitive_decode_trit_mismatch_16384": 0,
+      "routed_json_decode_trit_mismatch_16384": 7398,
+      "seed": 7,
+      "target_image": "MI2_SPQ",
+      "tile_pairing": {
+        "content_similarity_order": [
+          "BRAM_R_X51Y120"
+        ],
+        "label": "derived",
+        "physical_site_order": [
+          "BRAM_R_X51Y120"
+        ],
+        "swapped": false
+      }
+    },
+    {
+      "adjudicated_bram_map_cases": 60,
+      "adjudicated_bram_map_complete": false,
+      "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
+      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
+      "artifact_hashes": {
+        "bitstream_sha256": null,
+        "bytes_bound": true,
+        "decoded_primitive_words_sha256": "5e7af6f2aa5bee2075f5a18f1df885aad7d533a0fe05e5c71b7512ffbb2fb607",
+        "independent_update_test": "bram_MI2_SPQ_P64_s7_adjudicated_patch",
+        "label": "measured_eda",
+        "parent_t16_words_sha256": "5c1d4b2337421253c3c8a8053a459496174e6fad2f6e2b30564e84d3c980d49b",
+        "parent_template_fasm_sha256": "69a6f692f40d35e2257402f4796fbb5bce47b44cc4120cac5d11e3ee812de4b8",
+        "patched_fasm_sha256": "5c97ab6a350777fde0bd8ba3d4cf13ff2016b912422b1a8045d45eec7865dec3",
+        "target_oracle_words_sha256": "ae514e6425c43727f941d734d4c2b69136e29b6db3f70e76ddc1102347d4e8ee"
+      },
+      "beyond_fasm": {
+        "fasm2bels": {
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exit_code": 2,
+          "install_probe": {
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "label": "derived",
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
+          },
+          "label": "derived",
+          "log": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/fasm2bels/fasm2bels.log",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/patched_bram_P64_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "failed"
+        },
+        "fasm2bels_probe": {
+          "available": false,
+          "label": "derived",
+          "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+        },
+        "fasm2frames": {
+          "attempted": false,
+          "label": "measured_eda",
+          "note": "fasm2frames not on PATH"
+        }
+      },
+      "bytes_bound": true,
+      "encoder_calibration_decode_trit_mismatch_16384": 3639,
+      "family": "bram",
+      "greedy_vs_analytical": {
+        "greedy_fail": [],
+        "independent_method": "physical tile order + prjxray bitMapping (no INIT fingerprint)",
+        "n_init_keys": 128,
+        "pass": false,
+        "perm_mismatch_keys": [
+          "INIT_00",
+          "INIT_01",
+          "INIT_02",
+          "INIT_03",
+          "INIT_04",
+          "INIT_05",
+          "INIT_06",
+          "INIT_07",
+          "INIT_08",
+          "INIT_09",
+          "INIT_0A",
+          "INIT_0B",
+          "INIT_0C",
+          "INIT_0D",
+          "INIT_0E",
+          "INIT_0F",
+          "INIT_10",
+          "INIT_11",
+          "INIT_12",
+          "INIT_13",
+          "INIT_14",
+          "INIT_15",
+          "INIT_16",
+          "INIT_17",
+          "INIT_18",
+          "INIT_19",
+          "INIT_1A",
+          "INIT_1B",
+          "INIT_1C",
+          "INIT_1D",
+          "INIT_1E",
+          "INIT_1F",
+          "INIT_20",
+          "INIT_21",
+          "INIT_22",
+          "INIT_23",
+          "INIT_24",
+          "INIT_25",
+          "INIT_26",
+          "INIT_27",
+          "INIT_28",
+          "INIT_29",
+          "INIT_2A",
+          "INIT_2B",
+          "INIT_2C",
+          "INIT_2D",
+          "INIT_2E",
+          "INIT_2F",
+          "INIT_30",
+          "INIT_31",
+          "INIT_32",
+          "INIT_33",
+          "INIT_34",
+          "INIT_35",
+          "INIT_36",
+          "INIT_37",
+          "INIT_38",
+          "INIT_39",
+          "INIT_3A",
+          "INIT_3B",
+          "INIT_3C",
+          "INIT_3D",
+          "INIT_3E",
+          "INIT_3F",
+          "INIT_40",
+          "INIT_41",
+          "INIT_42",
+          "INIT_43",
+          "INIT_44",
+          "INIT_45",
+          "INIT_46",
+          "INIT_47",
+          "INIT_48",
+          "INIT_49",
+          "INIT_4A",
+          "INIT_4B",
+          "INIT_4C",
+          "INIT_4D",
+          "INIT_4E",
+          "INIT_4F",
+          "INIT_50",
+          "INIT_51",
+          "INIT_52",
+          "INIT_53",
+          "INIT_54",
+          "INIT_55",
+          "INIT_56",
+          "INIT_57",
+          "INIT_58",
+          "INIT_59",
+          "INIT_5A",
+          "INIT_5B",
+          "INIT_5C",
+          "INIT_5D",
+          "INIT_5E",
+          "INIT_5F",
+          "INIT_60",
+          "INIT_61",
+          "INIT_62",
+          "INIT_63",
+          "INIT_64",
+          "INIT_65",
+          "INIT_66",
+          "INIT_67",
+          "INIT_68",
+          "INIT_69",
+          "INIT_6A",
+          "INIT_6B",
+          "INIT_6C",
+          "INIT_6D",
+          "INIT_6E",
+          "INIT_6F",
+          "INIT_70",
+          "INIT_71",
+          "INIT_72",
+          "INIT_73",
+          "INIT_74",
+          "INIT_75",
+          "INIT_76",
+          "INIT_77",
+          "INIT_78",
+          "INIT_79",
+          "INIT_7A",
+          "INIT_7B",
+          "INIT_7C",
+          "INIT_7D",
+          "INIT_7E",
+          "INIT_7F"
+        ]
+      },
+      "label": "measured_eda",
+      "learned_vs_independent": {
+        "bit_mismatch_total": 69614,
+        "keys_compared": 288,
+        "keys_missing_independent": [],
+        "keys_missing_learned": [],
+        "keys_perm_equal": 0,
+        "keys_perm_mismatch": [
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_00",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_01",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_02",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_03",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_04",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_05",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_06",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_07",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_08",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_09",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0A",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0B",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0C",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0D",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0E",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              255,
+              254,
+              253,
+              252,
+              251,
+              250,
+              249,
+              248
+            ],
+            "key": "INITP_0F",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_00",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_01",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_02",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_03",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_04",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_05",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_06",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_07",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_08",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_09",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_0A",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_0B",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_0C",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_0D",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_0E",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          },
+          {
+            "indep_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "key": "INIT_0F",
+            "learned_perm_sample": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "tile": "BRAM_R_X51Y130"
+          }
+        ],
+        "label": "measured_eda",
+        "pass": false
+      },
+      "learned_vs_independent_encode": {
+        "label": "measured_eda",
+        "literal_mismatch_count": 144,
+        "literal_mismatch_sample": [
+          "BRAM_R_X51Y125.RAMB18_Y0.INITP_00[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INITP_01[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INITP_02[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INITP_03[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_00[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_01[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_02[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_03[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_04[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_05[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_06[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_07[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_08[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_09[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_0A[255:0]",
+          "BRAM_R_X51Y125.RAMB18_Y0.INIT_0B[255:0]"
+        ],
+        "literal_sites": 288,
+        "pass": false
+      },
+      "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/logical_oracle/MI2_SPQ",
+      "map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
+      "negative_control": {
+        "coeff_flip_detected": true,
+        "label": "measured_eda",
+        "pass": true
+      },
+      "nonzero_fasm_writes": 144,
+      "p": 64,
+      "p64_arbiter_verdict": "learned_greedy_subseq",
+      "parent_image": "T16",
+      "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
+      "parent_selfcheck_note_detail": "T16 parent words vs decode(parent routed.fasm); not holdout oracle",
+      "parent_selfcheck_trit_mismatch_16384": 0,
+      "parent_template_fasm_sha256": "69a6f692f40d35e2257402f4796fbb5bce47b44cc4120cac5d11e3ee812de4b8",
+      "pass": false,
+      "patched_fasm_sha256": "5c97ab6a350777fde0bd8ba3d4cf13ff2016b912422b1a8045d45eec7865dec3",
+      "permuted_lane_circular_control": {
+        "label": "derived",
+        "lane_perm": [
+          63,
+          62,
+          61,
+          60,
+          59,
+          58,
+          57,
+          56,
+          55,
+          54,
+          53,
+          52,
+          51,
+          50,
+          49,
+          48,
+          47,
+          46,
+          45,
+          44,
+          43,
+          42,
+          41,
+          40,
+          39,
+          38,
+          37,
+          36,
+          35,
+          34,
+          33,
+          32,
+          31,
+          30,
+          29,
+          28,
+          27,
+          26,
+          25,
+          24,
+          23,
+          22,
+          21,
+          20,
+          19,
+          18,
+          17,
+          16,
+          15,
+          14,
+          13,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "oracle": "lane-permuted target; independent cal encode+decode (non-scoring circular path)",
+        "pass": true,
+        "trit_mismatch_16384": 0
+      },
+      "physical_map_verdict": "learned_greedy_subseq",
+      "primitive_decode_trit_mismatch_16384": 3663,
+      "routed_json_decode_trit_mismatch_16384": 3228,
+      "seed": 7,
+      "target_image": "MI2_SPQ",
+      "tile_pairing": {
+        "content_similarity_order": [
+          "BRAM_R_X51Y130",
+          "BRAM_R_X51Y125"
+        ],
+        "label": "derived",
+        "physical_site_order": [
+          "BRAM_R_X51Y125",
+          "BRAM_R_X51Y130"
+        ],
+        "swapped": true
+      }
+    },
+    {
+      "bytes_bound": false,
       "family": "init_p",
-      "independent_decode_trit_mismatch_16384": 0,
       "init_p_naive_identity": {
         "equal_512_naive_merge": 0,
         "fasm_writes": 512,
         "half_cell_mappings": 1024,
         "label": "measured_eda",
-        "mismatch_512_naive_merge": 512,
+        "mismatch_512_naive_merge": 0,
         "note": "1024 LUT5+LUT6 half-cells mapped to 512 prjxray INIT[63:0] BEL sites; naive Yosys=FASM merge counts vs pin_perm calibrated path",
-        "pin_perm_calibrated_match": 512
-      },
-      "init_p_routed_probe": {
-        "pass": false,
-        "reason": "no_bel"
+        "pin_perm_calibrated_match": 0
       },
       "label": "measured_eda",
       "learned_vs_independent": {
@@ -1869,11 +3275,11 @@
           "failure_sample": [],
           "label": "measured_eda",
           "method": "pin_perm",
-          "missing_lhs": 0,
+          "missing_lhs": 1024,
           "n_fail": 0,
-          "n_match": 512,
-          "n_sites": 512,
-          "pass": true
+          "n_match": 0,
+          "n_sites": 0,
+          "pass": false
         },
         "label": "measured_eda",
         "learned_global_bit_perm_head": [],
@@ -1881,91 +3287,36 @@
           "failure_sample": [],
           "label": "measured_eda",
           "method": "pin_perm",
-          "missing_lhs": 0,
+          "missing_lhs": 1024,
           "n_fail": 0,
-          "n_match": 512,
-          "n_sites": 512,
-          "pass": true
+          "n_match": 0,
+          "n_sites": 0,
+          "pass": false
         },
         "mismatch_sample": [],
-        "n_lhs_compared": 512,
-        "n_pin_perm_equal": 512,
+        "n_lhs_compared": 0,
+        "n_pin_perm_equal": 0,
         "n_pin_perm_mismatch": 0,
         "note": "When calibrate_from_parent uses pin_perm, learned and independent both derive LUT6/LUT5 X_ORIG_PORT from routed.json attributes; global_bit_perm is the fallback fingerprint when pin_perm sites fail.",
-        "pass": true
+        "pass": false
       },
       "map_source": "X_ORIG_PORT_pin_perm",
-      "nonzero_fasm_writes": 512,
       "p": 8,
-      "pass": true,
-      "patched_fasm_sha256": "0741b6e99bfe6bb28a31ee69d3021a70a4193e27cd2bc7a699b97f03eb313d2e",
-      "permuted_lane_control": {
-        "label": "derived",
-        "note": "not run for init_p",
-        "pass": true
-      },
+      "pass": false,
+      "reason": "init_p_calibration_failed",
       "seed": 7
     },
     {
-      "artifact_hashes": {
-        "bitstream_sha256": "3c3f99baa3c84af1e62b60d4406637d8fcc7a3a5fac26640da1a55da2d1f275d",
-        "bytes_bound": true,
-        "label": "measured_eda",
-        "parent_template_fasm_sha256": "85409e49cc340f316abefd67ff581dc9c77862fd3006cf48f06f9d1bf0729d34",
-        "patched_fasm_sha256": "a49667b8f795b1e78cf6f8c29a4840c3246707d20a35c2b330c16e54e7d51d3b"
-      },
-      "beyond_fasm": {
-        "fasm2bels": {
-          "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
-          "install_probe": {
-            "error": "source /tmp/f4pga-xc-fasm2bels/env/conda/bin/activate && conda env update --name f4pga_xc_fasm2bels --file environment.yml\n\n\nCondaToSNonInteractiveError: Terms of Service have not been accepted for the following channels. Please accept or remove them before proceeding:\n    - https://repo.anaconda.com/pkgs/main\n    - https://repo.anaconda.com/pkgs/r\n\nTo accept these channels' Terms of Service, run the following commands:\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main\n    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r\n\nFor information on safely removing channels from your conda configuration,\nplease see the official documentation:\n\n    https://www.anaconda.com/docs/tools/working-with-conda/channels\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
-            "label": "derived",
-            "status": "install_failed",
-            "step": "make env"
-          },
-          "label": "derived",
-          "part": "xc7a200tsbg484-1",
-          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/patched_init_p_P64_s7.fasm",
-          "probe": {
-            "available": false,
-            "label": "derived",
-            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
-          },
-          "status": "unavailable"
-        },
-        "fasm2bels_probe": {
-          "available": false,
-          "label": "derived",
-          "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
-        },
-        "fasm2frames": {
-          "attempted": true,
-          "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/frames/patched.bit",
-          "bitstream_sha256": "3c3f99baa3c84af1e62b60d4406637d8fcc7a3a5fac26640da1a55da2d1f275d",
-          "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
-          "fasm2frames_exit": 0,
-          "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/frames/patched.frames",
-          "label": "measured_eda",
-          "part": "xc7a200tsbg484-1",
-          "pass": true,
-          "xc7frames2bit_exit": 0
-        }
-      },
-      "bytes_bound": true,
+      "bytes_bound": false,
       "family": "init_p",
-      "independent_decode_trit_mismatch_16384": 0,
       "init_p_naive_identity": {
-        "equal_512_naive_merge": 5,
+        "equal_512_naive_merge": 0,
         "fasm_writes": 512,
         "half_cell_mappings": 1024,
         "label": "measured_eda",
-        "mismatch_512_naive_merge": 507,
+        "mismatch_512_naive_merge": 0,
         "note": "1024 LUT5+LUT6 half-cells mapped to 512 prjxray INIT[63:0] BEL sites; naive Yosys=FASM merge counts vs pin_perm calibrated path",
-        "pin_perm_calibrated_match": 512
-      },
-      "init_p_routed_probe": {
-        "pass": false,
-        "reason": "no_bel"
+        "pin_perm_calibrated_match": 0
       },
       "label": "measured_eda",
       "learned_vs_independent": {
@@ -1973,11 +3324,11 @@
           "failure_sample": [],
           "label": "measured_eda",
           "method": "pin_perm",
-          "missing_lhs": 0,
+          "missing_lhs": 1024,
           "n_fail": 0,
-          "n_match": 512,
-          "n_sites": 512,
-          "pass": true
+          "n_match": 0,
+          "n_sites": 0,
+          "pass": false
         },
         "label": "measured_eda",
         "learned_global_bit_perm_head": [],
@@ -1985,33 +3336,27 @@
           "failure_sample": [],
           "label": "measured_eda",
           "method": "pin_perm",
-          "missing_lhs": 0,
+          "missing_lhs": 1024,
           "n_fail": 0,
-          "n_match": 512,
-          "n_sites": 512,
-          "pass": true
+          "n_match": 0,
+          "n_sites": 0,
+          "pass": false
         },
         "mismatch_sample": [],
-        "n_lhs_compared": 512,
-        "n_pin_perm_equal": 512,
+        "n_lhs_compared": 0,
+        "n_pin_perm_equal": 0,
         "n_pin_perm_mismatch": 0,
         "note": "When calibrate_from_parent uses pin_perm, learned and independent both derive LUT6/LUT5 X_ORIG_PORT from routed.json attributes; global_bit_perm is the fallback fingerprint when pin_perm sites fail.",
-        "pass": true
+        "pass": false
       },
       "map_source": "X_ORIG_PORT_pin_perm",
-      "nonzero_fasm_writes": 512,
       "p": 64,
-      "pass": true,
-      "patched_fasm_sha256": "a49667b8f795b1e78cf6f8c29a4840c3246707d20a35c2b330c16e54e7d51d3b",
-      "permuted_lane_control": {
-        "label": "derived",
-        "note": "not run for init_p",
-        "pass": true
-      },
+      "pass": false,
+      "reason": "init_p_calibration_failed",
       "seed": 7
     }
   ],
-  "schema": "independent_physical_verified_update_v1",
+  "schema": "independent_physical_verified_update_v2",
   "template_parent_sha": "0a5d4304530d",
-  "wall_s": 201.74
+  "wall_s": 107.917
 }

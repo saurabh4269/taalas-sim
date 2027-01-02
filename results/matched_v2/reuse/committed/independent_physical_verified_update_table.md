@@ -1,6 +1,8 @@
-| family | P | map source | indep mismatches/16384 | learned=indep perm | encode agree | patched sha | bitstream |
-| --- | ---: | --- | ---: | --- | --- | --- | --- |
-| bram | 8 | fasm_onehot_probes_zero_baseline_prj | 0 | pass | pass | 42ded80924e5 | 82840028a9c7 |
-| bram | 64 | fasm_onehot_probes_zero_baseline_prj | 0 | fail | fail | 8aec26b64b41 | 96b1d01811e8 |
-| init_p | 8 | X_ORIG_PORT_pin_perm | 0 | pass | n/a | 0741b6e99bfe | 3d9aea9961ad |
-| init_p | 64 | X_ORIG_PORT_pin_perm | 0 | pass | n/a | a49667b8f795 | 3c3f99baa3c8 |
+| family | image | P | adj map | prim mm/16384 | parent mm | patched sha | bitstream |
+| --- | --- | ---: | --- | ---: | ---: | --- | --- |
+| bram | B2Q | 8 | p64_adjudicated_bram_map_v1@ | 0 | 0 | 2c39d2b13c66 | n/a |
+| bram | B2Q | 64 | p64_adjudicated_bram_map_v1@ | 9629 | 0 | 9f6624319b79 | n/a |
+| bram | MI2_SPQ | 8 | p64_adjudicated_bram_map_v1@ | 0 | 0 | 5ef4fc8d66f6 | n/a |
+| bram | MI2_SPQ | 64 | p64_adjudicated_bram_map_v1@ | 3663 | 0 | 5c97ab6a3507 | n/a |
+| init_p | n/a | 8 | X_ORIG_PORT_pin_perm | n/a | n/a | n/a | n/a |
+| init_p | n/a | 64 | X_ORIG_PORT_pin_perm | n/a | n/a | n/a | n/a |

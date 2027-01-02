@@ -23,6 +23,7 @@ from fpga.matched_v2.reuse.bound_wp02_routes import bound_t16_attempt_dir  # noq
 from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: E402
     encode_bram_fasm_from_calibration,
     read_op_words_bram_from_fasm,
+    read_op_words_bram_primitive_from_fasm,
     template_selfcheck_mismatches,
 )
 from fpga.matched_v2.reuse.bram_independent_perm import (  # noqa: E402
@@ -60,13 +61,64 @@ from fpga.matched_v2.reuse.verified_update_encode import (  # noqa: E402
 )
 from fpga.matched_v2.reuse.verified_update_template import extract_template, save_template  # noqa: E402
 from fpga.matched_v2.reuse.independent_map_audit import (  # noqa: E402
+    ADJUDICATED_BRAM_MAP_CASES_COMPLETE,
     bind_artifact_hashes,
     compare_encoded_fasm_literals,
     compare_learned_vs_independent_calibration,
+    load_committed_p64_arbiter,
+    load_verified_p64_adjudicated_bram_map,
+    pass_path_bram_calibration,
 )
 from fpga.matched_v2.reuse.wp03_runner import WP02_ACCEPTANCE_SHA  # noqa: E402
 
 COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
+PARENT_IMAGE = "T16"
+
+
+def _write_words_hex(path: Path, words: list[int]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(f"{int(w) & 0xFFFFFFFF:08x}\n" for w in words))
+
+
+def _target_oracle_words(*, target_image: str, family: str, p: int, work: Path) -> tuple[list[int], Path]:
+    key = target_image.upper().replace("-", "_")
+    gen = work / "logical_oracle" / target_image
+    if key.startswith("MI2_"):
+        emit_one_cell(
+            image=target_image,
+            p=p,
+            family=family,
+            out_dir=gen,
+            source_commit=WP02_ACCEPTANCE_SHA,
+        )
+        return load_words_hex(gen / "weight_words.hex"), gen
+    if key in ("B2Q", "B2_Q"):
+        from fpga.matched_v2.generator.op_layout import build_op_layout
+        from fpga.p_storage.memory import B2Q_I, B2Q_J, b2q_trits, digest_trits
+        from fpga.matched_v2.generator.images import B2Q_LOGICAL_TRITS_SHA256
+
+        codes = b2q_trits()
+        dig = digest_trits(codes)
+        if dig != B2Q_LOGICAL_TRITS_SHA256:
+            raise ValueError(f"B2Q checkpoint digest {dig} != sealed holdout")
+        layout = build_op_layout("B2Q", codes, i_extent=B2Q_I, j_extent=B2Q_J, p=p)
+        words = list(layout.words)
+        _write_words_hex(gen / "weight_words.hex", words)
+        return words, gen
+    raise ValueError(f"unsupported target_image {target_image!r}")
+
+
+def _parent_t16_words(*, parent_run: Path, p: int, work: Path) -> list[int]:
+    gen_hex = sorted((parent_run / "gen").glob("weight_words_P*.hex"))
+    if gen_hex:
+        return load_words_hex(gen_hex[0])
+    from fpga.matched_v2.generator.op_layout import build_op_layout
+    from fpga.p_storage.memory import T16_I, T16_J, t16_trits
+
+    layout = build_op_layout(PARENT_IMAGE, t16_trits(), i_extent=T16_I, j_extent=T16_J, p=p)
+    gen = work / "parent_t16_oracle"
+    _write_words_hex(gen / "weight_words.hex", list(layout.words))
+    return list(layout.words)
 
 
 def _sha256_file(path: Path) -> str:
@@ -291,12 +343,15 @@ def _attempt_frame_readback(patched_fasm: Path, work: Path) -> dict[str, Any]:
 
 def run_bram_case(
     *,
+    target_image: str,
     p: int,
     seed: int,
     work: Path,
     bootstrap_parent: bool,
     use_routed_probes: bool,
     full_synthetic_independent: bool,
+    p64_adjudicated_map: dict[str, Any],
+    p64_arbiter: dict[str, Any],
     p64_arbiter_init_keys: list[str] | None = None,
     p64_arbiter_y_step: int = 1,
 ) -> dict[str, Any]:
@@ -305,6 +360,7 @@ def run_bram_case(
     except FileNotFoundError as exc:
         return {
             "family": "bram",
+            "target_image": target_image,
             "p": p,
             "seed": seed,
             "label": "derived",
@@ -312,16 +368,19 @@ def run_bram_case(
             "reason": str(exc),
             "pass": False,
             "bytes_bound": False,
-            "independent_decode_trit_mismatch_16384": "unverified",
-            "permuted_lane_control": {"pass": False, "label": "derived"},
+            "primitive_decode_trit_mismatch_16384": "unverified",
+            "permuted_lane_circular_control": {"pass": False, "label": "derived"},
         }
     row: dict[str, Any] = {
         "family": "bram",
+        "target_image": target_image,
         "p": p,
         "seed": seed,
         "label": "measured_eda",
         "parent_run": str(parent_run),
+        "parent_image": PARENT_IMAGE,
         "map_source": "fasm_onehot_probes_zero_baseline_prjxray_zip",
+        "adjudicated_map_source": None,
         "bytes_bound": False,
         "parent_template_fasm_sha256": None,
     }
@@ -339,7 +398,10 @@ def run_bram_case(
     save_template(tpl, tpl_path)
     parent_doc = json.loads((parent_run / "routed.json").read_text())
     pmap = coefficient_map_from_fasm(parent_run / "routed.fasm")
-    target_words, oracle_gen = _independent_target_oracle(family="bram", p=p, work=work)
+    parent_t16_words = _parent_t16_words(parent_run=parent_run, p=p, work=work / "parent_t16")
+    target_words, oracle_gen = _target_oracle_words(
+        target_image=target_image, family="bram", p=p, work=work
+    )
     depth = len(target_words)
     read_width = bram_read_width_a_from_doc(parent_doc)
     store_width = 2 * p
@@ -423,19 +485,41 @@ def run_bram_case(
         )
     except Exception as exc:  # noqa: BLE001
         row["learned_vs_independent"] = {"note": str(exc)[:240], "label": "derived", "pass": False}
+        learned_cal = None
+
+    row["p64_arbiter_verdict"] = p64_arbiter.get("verdict")
+    row["adjudicated_bram_map_sha256"] = p64_adjudicated_map.get("sha256")
+    row["adjudicated_bram_map_cases"] = len(p64_adjudicated_map.get("perms") or {})
+    row["adjudicated_bram_map_complete"] = bool(p64_adjudicated_map.get("arbiter_complete"))
+    try:
+        if learned_cal is None:
+            raise ValueError("learned calibration unavailable")
+        adjudicated_cal, adjudicated_src = pass_path_bram_calibration(
+            adjudicated_map=p64_adjudicated_map,
+            learned_parent_cal=learned_cal,
+            p=p,
+        )
+    except (ValueError, KeyError) as exc:
+        row["adjudicated_map_error"] = str(exc)
+        row["pass"] = False
+        row["label"] = "derived"
+        return row
+    row["adjudicated_map_source"] = adjudicated_src
+    row["map_source"] = adjudicated_src
 
     try:
         mm_self, _ = template_selfcheck_mismatches(
             parent_run,
             tpl["entries"],
-            calibration=cal,
-            words=target_words,
+            calibration=adjudicated_cal,
+            words=parent_t16_words,
             p=p,
         )
     except FileNotFoundError as exc:
         mm_self = "unverified"
         row["parent_selfcheck_note"] = str(exc)[:200]
     row["parent_selfcheck_trit_mismatch_16384"] = mm_self
+    row["parent_selfcheck_note_detail"] = "T16 parent words vs decode(parent routed.fasm); not holdout oracle"
 
     lane_perm = list(range(p))
     if p >= 4:
@@ -443,9 +527,9 @@ def run_bram_case(
     permuted_oracle = _permute_packed_lanes(target_words, p=p, perm=lane_perm)
     parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
     encoded = encode_bram_fasm_from_calibration(
-        words=permuted_oracle,
+        words=target_words,
         p=p,
-        calibration=cal,
+        calibration=adjudicated_cal,
         parent_fasm_map=parent_map,
         template_entries=tpl["entries"],
     )
@@ -457,15 +541,36 @@ def run_bram_case(
     row["patched_fasm_sha256"] = _sha256_file(patched_fasm)
     row["bytes_bound"] = True
     row["nonzero_fasm_writes"] = writes
-    if learned_cal is not None:
-        row["learned_vs_independent_encode"] = compare_encoded_fasm_literals(
-            words=permuted_oracle,
-            p=p,
-            learned=learned_cal,
-            independent=cal,
-            parent_fasm_map=parent_map,
-            template_entries=tpl["entries"],
-        )
+    row["learned_vs_independent_encode"] = compare_encoded_fasm_literals(
+        words=target_words,
+        p=p,
+        learned=learned_cal,
+        independent=cal,
+        parent_fasm_map=parent_map,
+        template_entries=tpl["entries"],
+    )
+
+    decoded_primitive = read_op_words_bram_primitive_from_fasm(
+        patched_fasm,
+        parent_doc=parent_doc,
+        template_entries=tpl["entries"],
+        depth_words=depth,
+        p=p,
+    )
+    decoded_encoder = read_op_words_bram_from_fasm(
+        patched_fasm,
+        calibration=adjudicated_cal,
+        parent_doc=parent_doc,
+        template_entries=tpl["entries"],
+        depth_words=depth,
+        p=p,
+    )
+    mm_primitive = trit_mismatch_words(
+        decoded_primitive[:depth], target_words, p=p, depth=depth
+    )
+    mm_encoder = trit_mismatch_words(decoded_encoder[:depth], target_words, p=p, depth=depth)
+    row["primitive_decode_trit_mismatch_16384"] = mm_primitive
+    row["encoder_calibration_decode_trit_mismatch_16384"] = mm_encoder
 
     lhs_to_cell = {e["lhs"]: (e["mod"], e["cell"]) for e in tpl["entries"] if e.get("lhs")}
     merged, _ = apply_patched_fasm_to_routed_doc(
@@ -480,31 +585,43 @@ def run_bram_case(
         )["words"] or []
     finally:
         merged_path.unlink(missing_ok=True)
+    mm_route = trit_mismatch_words(decoded_route[:depth], target_words, p=p, depth=depth)
+    row["routed_json_decode_trit_mismatch_16384"] = mm_route
 
-    decoded_fasm = read_op_words_bram_from_fasm(
-        patched_fasm,
+    indep_encoded = encode_bram_fasm_from_calibration(
+        words=permuted_oracle,
+        p=p,
+        calibration=cal,
+        parent_fasm_map=parent_map,
+        template_entries=tpl["entries"],
+    )
+    circ_lines, _ = apply_encoded_literals_to_parent_fasm(
+        (parent_run / "routed.fasm").read_text().splitlines(), indep_encoded
+    )
+    circ_fasm = work / f"permuted_independent_roundtrip_P{p}.fasm"
+    circ_fasm.write_text("\n".join(circ_lines) + "\n")
+    circ_dec = read_op_words_bram_from_fasm(
+        circ_fasm,
         calibration=cal,
         parent_doc=parent_doc,
         template_entries=tpl["entries"],
         depth_words=depth,
         p=p,
     )
-    mm_route = trit_mismatch_words(decoded_route[:depth], permuted_oracle, p=p, depth=depth)
-    mm_fasm = trit_mismatch_words(decoded_fasm[:depth], permuted_oracle, p=p, depth=depth)
-    row["independent_decode_trit_mismatch_16384"] = mm_fasm
-    row["routed_json_decode_trit_mismatch_16384"] = mm_route
-    row["permuted_lane_control"] = {
-        "pass": mm_fasm == 0,
+    mm_circ = trit_mismatch_words(circ_dec[:depth], permuted_oracle, p=p, depth=depth)
+    row["permuted_lane_circular_control"] = {
+        "pass": mm_circ == 0,
         "lane_perm": lane_perm,
-        "oracle": "fixed B2Q layout with permuted lanes before encode",
-        "label": "measured_eda",
+        "oracle": "lane-permuted target; independent cal encode+decode (non-scoring circular path)",
+        "trit_mismatch_16384": mm_circ,
+        "label": "derived",
     }
     row["negative_control"] = _bram_negative_control(
         parent_run=parent_run,
         parent_doc=parent_doc,
         tpl=tpl,
-        cal=cal,
-        target_words=permuted_oracle,
+        cal=adjudicated_cal,
+        target_words=target_words,
         p=p,
         work=work,
     )
@@ -520,6 +637,10 @@ def run_bram_case(
         parent_fasm=parent_fasm_path,
         patched_fasm=patched_fasm,
         bitstream=Path(bit_path) if bit_path else None,
+        parent_t16_words=parent_t16_words,
+        target_oracle_words=target_words,
+        decoded_primitive_words=decoded_primitive[:depth],
+        test_tag=f"bram_{target_image}_P{p}_s{seed}_adjudicated_patch",
     )
     if p == 64 and _toolchain_ready():
         arb_cache = COMMITTED / "p64_routed_map_arbiter_y8.json"
@@ -540,31 +661,15 @@ def run_bram_case(
                 init_keys=p64_arbiter_init_keys or ["INIT_00"],
                 sample_y_step=p64_arbiter_y_step,
             )
-    lvi = row.get("learned_vs_independent") or {}
-    lve = row.get("learned_vs_independent_encode") or {}
-    arb = row.get("p64_routed_map_arbiter") or {}
-    if p == 64 and arb:
-        verdict = arb.get("verdict") or ""
-        learned_phys = verdict.startswith("learned") or verdict.startswith("lean_learned")
-        indep_phys = verdict.startswith("independent") or verdict.startswith("lean_independent")
-        frames_ok = bool((row["beyond_fasm"].get("fasm2frames") or {}).get("bitstream_sha256"))
-        row["physical_map_verdict"] = verdict
-        row["pass"] = (
-            mm_fasm == 0
-            and row["negative_control"].get("pass")
-            and frames_ok
-            and (learned_phys or indep_phys)
-            and arb.get("summary", {}).get("learned_wins", 0)
-            + arb.get("summary", {}).get("independent_wins", 0)
-            > 0
-        )
-    else:
-        row["pass"] = (
-            mm_fasm == 0
-            and row["negative_control"].get("pass")
-            and lvi.get("pass")
-            and lve.get("pass", True)
-        )
+    frames_ok = bool((row["beyond_fasm"].get("fasm2frames") or {}).get("bitstream_sha256"))
+    row["physical_map_verdict"] = p64_arbiter.get("verdict")
+    row["pass"] = (
+        mm_primitive == 0
+        and mm_self == 0
+        and row["negative_control"].get("pass")
+        and frames_ok
+        and row["adjudicated_map_source"] is not None
+    )
     row["logical_oracle_gen"] = str(oracle_gen)
     return row
 
@@ -620,11 +725,13 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
     from fpga.matched_v2.reuse.init_p_prjxray_calib import (
         apply_calibrated_fasm_to_routed_init_p,
         extract_init_p_template_bel,
+        read_op_words_init_p_primitive_from_fasm,
     )
 
     parent = bound_t16_attempt_dir("init_p", p=p, seed=seed)
     row: dict[str, Any] = {
         "family": "init_p",
+        "target_image": TARGET_IMAGE,
         "p": p,
         "seed": seed,
         "map_source": "X_ORIG_PORT_pin_perm",
@@ -658,16 +765,8 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
         ),
         "label": "measured_eda",
     }
-    gen = work / "oracle" / TARGET_IMAGE
-    emit_one_cell(
-        image=TARGET_IMAGE,
-        p=p,
-        family="init_p",
-        out_dir=gen,
-        source_commit=WP02_ACCEPTANCE_SHA,
-        synth_profile="canonical",
-    )
-    words = load_words_hex(gen / "weight_words.hex")
+    words, gen = _target_oracle_words(target_image=TARGET_IMAGE, family="init_p", p=p, work=work)
+    parent_t16_words = _parent_t16_words(parent_run=parent, p=p, work=work / "parent_t16")
     parent_map = coefficient_map_from_fasm(parent / "routed.fasm")
     if cal6 is None or cal5 is None:
         row["pass"] = False
@@ -702,14 +801,46 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
         tmp.write(json.dumps(merged))
         mp = Path(tmp.name)
     try:
-        decoded = read_op_words_from_patched_routed(mp, family="init_p", p=p, depth_words=len(words))[
+        decoded_routed = read_op_words_from_patched_routed(mp, family="init_p", p=p, depth_words=len(words))[
             "words"
         ] or []
     finally:
         mp.unlink(missing_ok=True)
-    mm = trit_mismatch_words(decoded[: len(words)], words, p=p, depth=len(words))
-    row["independent_decode_trit_mismatch_16384"] = mm
-    row["permuted_lane_control"] = {"pass": True, "note": "not run for init_p", "label": "derived"}
+    decoded_primitive = read_op_words_init_p_primitive_from_fasm(
+        patched_fasm,
+        template_entries=tpl["entries"],
+        calib_lut6=cal6,
+        calib_lut5=cal5,
+        p=p,
+        depth_words=len(words),
+    )
+    mm_primitive = trit_mismatch_words(
+        decoded_primitive[: len(words)], words, p=p, depth=len(words)
+    )
+    mm_routed = trit_mismatch_words(
+        decoded_routed[: len(words)], words, p=p, depth=len(words)
+    )
+    row["primitive_decode_trit_mismatch_16384"] = mm_primitive
+    row["routed_json_decode_trit_mismatch_16384"] = mm_routed
+    row["routed_json_decode_note"] = (
+        "Audit only: merges FASM into parent routed.json (shared pin attributes); "
+        "pass uses FASM+pin_perm primitive path"
+    )
+    parent_mm = trit_mismatch_words(
+        read_op_words_init_p_primitive_from_fasm(
+            parent / "routed.fasm",
+            template_entries=tpl["entries"],
+            calib_lut6=cal6,
+            calib_lut5=cal5,
+            p=p,
+            depth_words=len(parent_t16_words),
+        )[: len(parent_t16_words)],
+        parent_t16_words,
+        p=p,
+        depth=len(parent_t16_words),
+    )
+    row["parent_selfcheck_trit_mismatch_16384"] = parent_mm
+    row["permuted_lane_circular_control"] = {"pass": True, "note": "not run for init_p", "label": "derived"}
     row["beyond_fasm"] = {
         "fasm2frames": _attempt_frame_readback(patched_fasm, work / "frames"),
         "fasm2bels": attempt_fasm2bels_netlist(
@@ -722,9 +853,13 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
         parent_fasm=parent / "routed.fasm",
         patched_fasm=patched_fasm,
         bitstream=Path(bit_path) if bit_path else None,
+        parent_t16_words=parent_t16_words,
+        target_oracle_words=words,
+        decoded_primitive_words=decoded_primitive[: len(words)],
+        test_tag=f"init_p_{TARGET_IMAGE}_P{p}_s{seed}_adjudicated_patch",
     )
     lvi = row.get("learned_vs_independent") or {}
-    row["pass"] = mm == 0 and pin_match >= 512 and lvi.get("pass", False)
+    row["pass"] = mm_primitive == 0 and parent_mm == 0 and pin_match >= 512 and lvi.get("pass", False)
     if _toolchain_ready() and tpl.get("entries"):
         from fpga.matched_v2.reuse.physical_routed_probes import validate_init_p_pin_perm_routed_sample
 
@@ -740,38 +875,18 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
 
 def render_ready_table(rows: list[dict[str, Any]]) -> str:
     lines = [
-        "| family | P | map source | indep mismatches/16384 | learned=indep perm | encode agree | patched sha | bitstream |",
-        "| --- | ---: | --- | ---: | --- | --- | --- | --- |",
+        "| family | image | P | adj map | prim mm/16384 | parent mm | patched sha | bitstream |",
+        "| --- | --- | ---: | --- | ---: | ---: | --- | --- |",
     ]
     for r in rows:
         lines.append(
-            "| {family} | {p} | {map_source} | {mm} | {lp} | {le} | {ps} | {bs} |".format(
+            "| {family} | {img} | {p} | {map_source} | {mm} | {pm} | {ps} | {bs} |".format(
                 family=r.get("family"),
+                img=(r.get("target_image") or "n/a")[:12],
                 p=r.get("p"),
-                map_source=(r.get("map_source") or "")[:36],
-                mm=r.get("independent_decode_trit_mismatch_16384", "n/a"),
-                lp=(
-                    "pass"
-                    if (r.get("learned_vs_independent") or {}).get("pass")
-                    else (
-                        "fail"
-                        if r.get("learned_vs_independent") is not None
-                        else "n/a"
-                    )
-                ),
-                le=(
-                    "n/a"
-                    if r.get("family") == "init_p"
-                    else (
-                        "pass"
-                        if (r.get("learned_vs_independent_encode") or {}).get("pass", False)
-                        else (
-                            "fail"
-                            if r.get("learned_vs_independent_encode") is not None
-                            else "n/a"
-                        )
-                    )
-                ),
+                map_source=(r.get("adjudicated_map_source") or r.get("map_source") or "")[:28],
+                mm=r.get("primitive_decode_trit_mismatch_16384", "n/a"),
+                pm=r.get("parent_selfcheck_trit_mismatch_16384", "n/a"),
                 ps=(r.get("patched_fasm_sha256") or "n/a")[:12],
                 bs=((r.get("artifact_hashes") or {}).get("bitstream_sha256") or "n/a")[:12],
             )
@@ -782,6 +897,11 @@ def render_ready_table(rows: list[dict[str, Any]]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--ps", default="8,64")
+    ap.add_argument(
+        "--target-images",
+        default="B2Q,MI2_SPQ",
+        help="Comma-separated holdout images for BRAM patch rows (INIT-P uses B2Q only).",
+    )
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--bootstrap-parent", action="store_true")
     ap.add_argument("--skip-routed-probes", action="store_true")
@@ -821,33 +941,49 @@ def main() -> int:
     _source_openxc7_env()
 
     arbiter_keys = [k.strip() for k in args.p64_arbiter_init_keys.split(",") if k.strip()]
+    p64_arbiter = load_committed_p64_arbiter(COMMITTED)
+    p64_adjudicated_map = load_verified_p64_adjudicated_bram_map(COMMITTED)
+    target_images = [x.strip() for x in args.target_images.split(",") if x.strip()]
 
-    for p in ps:
-        rows.append(
-            run_bram_case(
-                p=p,
-                seed=args.seed,
-                work=work / f"bram_P{p}_s{args.seed}",
-                bootstrap_parent=args.bootstrap_parent,
-                use_routed_probes=use_routed,
-                full_synthetic_independent=args.full_synthetic_independent,
-                p64_arbiter_init_keys=arbiter_keys if p == 64 else None,
-                p64_arbiter_y_step=args.p64_arbiter_y_step,
+    for target_image in target_images:
+        for p in ps:
+            rows.append(
+                run_bram_case(
+                    target_image=target_image,
+                    p=p,
+                    seed=args.seed,
+                    work=work / f"bram_{target_image}_P{p}_s{args.seed}",
+                    bootstrap_parent=args.bootstrap_parent,
+                    use_routed_probes=use_routed,
+                    full_synthetic_independent=args.full_synthetic_independent,
+                    p64_adjudicated_map=p64_adjudicated_map,
+                    p64_arbiter=p64_arbiter,
+                    p64_arbiter_init_keys=arbiter_keys if p == 64 else None,
+                    p64_arbiter_y_step=args.p64_arbiter_y_step,
+                )
             )
-        )
     for p in ps:
         rows.append(run_init_p_case(p=p, seed=args.seed, work=work / f"init_p_P{p}_s{args.seed}"))
 
     receipt = {
-        "schema": "independent_physical_verified_update_v1",
+        "schema": "independent_physical_verified_update_v2",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "template_parent_sha": WP02_ACCEPTANCE_SHA[:12],
         "wall_s": round(time.perf_counter() - t0, 3),
+        "adjudicated_bram_map_sha256": p64_adjudicated_map.get("sha256"),
+        "adjudicated_bram_map_cases": len(p64_adjudicated_map.get("perms") or {}),
+        "adjudicated_bram_map_cases_complete": ADJUDICATED_BRAM_MAP_CASES_COMPLETE,
+        "adjudicated_bram_map_complete": p64_adjudicated_map.get("arbiter_complete"),
+        "adjudicated_bram_map_verdict": p64_adjudicated_map.get("arbiter_verdict"),
+        "p64_arbiter_verdict": p64_arbiter.get("verdict"),
         "honesty": (
-            "Labels: measured_eda when parent routed.fasm present; derived when tools/artifacts missing. "
-            "Rescore #3: encode/decode uses independent calibration (zero-baseline and/or routed walking-one probes), "
-            "not bram_fasm_decode._learn_subseq_perm on parent INIT. Pass requires greedy parent perm and encoded "
-            "literals match independent map on every INIT/INITP key (P64: both RAMB36 tiles)."
+            "Labels: measured_eda when bound parent routed.fasm exists; derived when tools missing. "
+            "Pass path consumes results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json "
+            "(schema p64_adjudicated_bram_map_v1) by sha256 pin; regenerate via "
+            "python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map when arbiter groups land. "
+            "Patch encode uses only that adjudicated/learned calibration on holdout oracle words "
+            "(B2Q / MI2_SPQ). Primitive FASM decode must match oracle; parent self-check is T16 vs T16. "
+            "INIT-P pass uses FASM+pin_perm primitive decode; routed.json merge is audit-only."
         ),
         "rows": rows,
         "ready_table_md": render_ready_table(rows),
