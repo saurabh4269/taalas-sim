@@ -1294,7 +1294,7 @@ Integration branch carries Track C paper tree and fair Task C **v3** receipt; pa
 
 Restored eight-row **`verified_independent_update.json`** from **`main`** (no EDA regen) after a four-row regression dropped **init\_s**/**bram** rows and misreported **init\_p** smoke pass. EXT2 prose now scopes Task~A cosim (**`patched_implementation_sim.json`**, four rows) to **lutram**/**init\_p**; **init\_s**/**bram** citations stay on verified-update Table~V only.
 
-## 2027-01-02 — Anon export prospective v2 science replay (**ADR-166**)
+## 2027-01-02 — Anon export prospective v2 science replay (**ADR-168**, **L-255**–**L-259**)
 
 Codex re-score 5 fix #4: structured JSON scrub (`tools/scrub_anon_json.py`); export mirrors `memory_archives/`, WP02 reference receipts, matched RTL/cosim/oracle/checkpoint; `tools/verify_anon_prospective_v2_score.py` requires **50/50** and score SHA-256 prefix **`22620538`** in scrubbed tree. **Simulated:** `eval/test_anon_tools.py` (**13** passed); measured export build ~**48** MB on cloud VM.
 
