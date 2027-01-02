@@ -107,45 +107,5 @@
     "nextpnr_exit": 125,
     "failure": "combinational loop req_ready <-> rsp_ready (dynamic-ready OOC integration)",
     "receipt": "results/matched_v2/nextpnr/wp02_t16_P8_seed7.json"
-  },
-  "branch": "cursor/fccm-matched-v2-wp02",
-  "pr": "147",
-  "device_carryover_5ac4cf6": {
-    "all_ok": false,
-    "reason": "Synth-effective closure mismatch on generated/top_*_P8.sv (coordinator emit_ooc at 5ac4cf6 matrix run vs acceptance 37436ed…); RTL unit/storage hashes matched — no receipt relabel",
-    "record": "results/matched_v2/qualification/wp02_carryover_5ac4cf6.json"
-  },
-  "device_replication_100t": {
-    "label": "matched_v2_accepted bound (rtl_commit 0a5d430)",
-    "part_stem": "xc7a100tcsg324",
-    "matrix_root": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound",
-    "provisional_archive": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_provisional",
-    "provisional_note": "Coordinator-pin receipts; superseded by bound matrix (PR #179 runner)",
-    "bound_validation": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/bound_receipt_validation.json",
-    "bound_vs_provisional": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/bound_vs_provisional.json",
-    "qualified": 30,
-    "total": 30,
-    "seeds": [
-      7,
-      13,
-      29
-    ],
-    "matrix_summary": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/matrix_summary.json",
-    "wp02_source_pin": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/wp02_source_pin.json",
-    "routing_proof": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/routing_proof.json",
-    "invalid_prior_bound_archive": "results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound_invalid_v966dcf4",
-    "nexys_xdc_template_sha256": "1d8e7c3682ff421dc4ad9b66010b5ab71872aba25b1f61c37b63e5db5db2c7ea",
-    "validator": {
-      "command": ".venv/bin/python fpga/matched_v2/device_replication/validate_bound_matrix_receipts.py --matrix-root results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound --out results/matched_v2/device_replication/runs/wp02_accepted_0a5d430_bound/bound_receipt_validation.json",
-      "module": "eval.matched_v2.prospective.source_closure.validate_bound_core_receipt"
-    },
-    "note": "2027-01-01 rerun: XDC copied into worktree .matched_v2_gen; device xc7a100t-csg324-1; 30/30 validate_bound_core_receipt"
-  },
-  "b2q_device_replication": {
-    "matrix_root": "results/matched_v2/device_replication/b2q_target",
-    "qualified": 30,
-    "t16_reference_root": "results/matched_v2/device_replication/t16_reference",
-    "t16_reference_qualified": 30,
-    "exploratory_score": "results/matched_v2/device_replication/score/b2q_vs_t16_100t_exploratory.json"
   }
 }

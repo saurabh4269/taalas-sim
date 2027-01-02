@@ -983,6 +983,14 @@ Ported `emit_ooc.py` fix from **`6d3a52b`** / **`2695791ee42873f8f78767280a7fa6a
 
 Codex audit of **`5ac4cf6`** datapath (same as acceptance **`0a5d430`**). Owner **freezes** acceptance RTL; document scoped limitations **L-179**–**L-182** (**ADR-129**) in `wp02.md` and `wp02_acceptance_record.json`. PR **#175** closes L-171/L-172 test bugs (**40/40** sim). Prototype **(1)+(3)** on `cursor/wp02-fatal-tag-illegal-read-222f` only (no merge).
 
+## 2027-01-01 — Merge `origin/main` into PR **#151** (WP02 **#147**, WP04 **#145**, **#170**)
+
+Merged post-**#170** `main` into WP05 branch; kept **`main`** WP02/WP04/LOGIC-owned trees and sealed receipt bytes; retained WP05 qualification harness + post-merge pytest/**`run_matrix --p8-verdict --skip-netlist`**. WP05 gate since **ADR-151**; harness **L-215**–**L-218**.
+
+## 2027-01-01 — WP05 independent qualification on WP02 acceptance **`0a5d4304…`** (PR **#151**, **simulated**)
+
+Pinned **`WP02_RTL_SHA`** at acceptance tip; independent **`continuous_req_stress`** **120/120** (40 configs × seeds **41/7/99**); T16 P8 and full **40**-cell **`run_matrix`** **`functional_verdict=pass`** (latency **6**, inflight cosim). Receipts under `results/matched_v2/qualification/`; **ADR-151**. Harness fixes **L-215**–**L-218**.
+
 ## 2027-01-01 — PR **#167** merge `main` post **#146** (`dfa4338`)
 
 Merged **`origin/main`** at **`dfa43380992a091dad0c9e6b92da3a5f823d088d`** (WP03 **#146**). Took **`main`** for `eval/matched_v2/prospective/*` validators and geometry seal protocol; union ADRs **ADR-131**–**ADR-138**. LUTRAM **7** receipt JSON **sha256** verified unchanged.
@@ -1133,19 +1141,29 @@ Closed **`MI2_DEG_Z/P8/s7/bram`** and **`MI2_DEG_Z/P64/s7/bram`** with preregist
 
 Owner accepted frozen primary at **`6f9d3650`**. **No `score.py` / no re-score.** **`MI2_SPQ/P64/s7/bram`:** nextpnr reports **3× RAMB18E1, 0× RAMB36E1** at LUT/FF **5298/7922** (not identical packing vs **2× RAMB36** on other images); frozen primary **`ramb36_equiv=0.0`** from **`packed_triplet`** (counts **`ramb36e1` only**). Sidecar discloses **`ramb36_equiv_post_hoc=1.5`**. **`h1_boundary_degenerate.count=8`** vs sidecar **`all_mi2_deg_z_scored_rows=10`**: **8** = H1 boundary non-logic; **+2** = **`MI2_DEG_Z` `logic_inferred`**. **DEG_Z bram:** ledger utilization amendment **`180000Z`** (synth-only, not routed). WP02 supplementary: vendored **10** WP02 **`0a5d430`** T16 s7 core receipts; **50/50** reference **`ok`**. POST-HOC table: `prospective_multi_image_v2_posthoc_observed_geometry.json`.
 
-## 2027-01-01 — PR **#173** merge `origin/main` (queue **1ea08a6** post **#171**/**#188**)
+## 2027-01-01 — Merge `origin/main` into PR **#151** (WP03 **#146**)
 
-Merged latest **`main`** into `cursor/fccm-single-slot-shadow-init-p-3fc7`; INIT-P bound receipt bytes unchanged (WP09 json sha256 **`2c97603c…`**); **23/23** qualified.
+Merged post-**#146** `main` (**`dfa4338`**) into WP05 branch; kept **`main`** WP03 runner/generator/ADR **131**–**136** and sealed receipts; WP05 gate renumbered **ADR-137** (collision with WP03 **ADR-132**).
+
+## 2027-01-01 — Merge `origin/main` into PR **#151** (WP09 **#181**)
+
+Merged post-**#181** `main` (**`4491f50`**) into WP05 branch; kept **`main`** **ADR-137** loaded-memory gate and runner closures; WP05 acceptance gate renumbered **ADR-138** (later **ADR-151**).
+
+## 2027-01-01 — PR **#173** merge `origin/main` (queue post **#171**/**#188**)
+
+Merged latest **`main`** into `cursor/fccm-single-slot-shadow-init-p-3fc7`; INIT-P bound receipt bytes unchanged (WP09 json sha256 **`2c97603c…`**); **23/23** qualified. **ADR-170**.
 
 ## 2027-01-01 — PR **#171** merge to **`main`** (**`8a515164`**)
 
 INIT-S shadow campaign (**#171**) landed on **`main`** atop WP03 **#146** and WP09 **#181** closures. **ADR-139**.
 
-## 2027-01-01 — WP02 prototype decision evidence (2 Jan pull-forward, ADR-138)
+## 2027-01-01 — WP02 prototype decision evidence (ADR-138)
 
 Branch `cursor/wp02-prototype-decision-222f` (**PR #188**): WP03 bound runner replays **30** T16 core cells at **`bfaa8c9`** into `results/matched_v2/prototype_decision/` with prototype pin overrides on `validate_bound_core_receipt`; baseline **`0a5d430`** from the same runner. **Measured_eda / nextpnr_timed:** prototype **30/30** qualified; pooled ΔLUTX **+22.5**, ΔFFX **+2**, mean Δfmax **−17.9 MHz**. **Simulated:** Icarus formal audit **PASS**. Report: [matched_v2/wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **No merge** of prototype into acceptance seal.
 
-## 2027-01-01 — ADR-138 **decided**: keep `0a5d430`; prototype campaign-only
+## 2027-01-01 — Merge `origin/main` into PR **#151** (**#188**/**#171**, **`1ea08a6`**)
+
+Merged post-**#188** `main` into WP05 branch; retained **`main`** **ADR-138**/**ADR-139** and receipt bytes; WP05 acceptance gate later **ADR-151**.
 
 Orchestrator (1 Jan): acceptance stays **`0a5d430`**; **`bfaa8c9`** documented as evaluated alternative (+22.5 LUTX, −17.9 MHz mean fmax) and threat-to-validity in `wp02_acceptance_record.json` + [wp02_prototype_decision.md](matched_v2/wp02_prototype_decision.md). **Simulated:** `test_full_matrix.py` **40/40** at acceptance RTL (`WP02_MATRIX_SHA=0a5d430…`, worktree via `resolve_rtl_dirs`) → `results/matched_v2/prototype_decision/wp02_sim_matrix_summary.json`. PR **#188** merged to **`main`** as **`1ea08a6d`**.
 
@@ -1157,10 +1175,32 @@ Merged **`origin/main`** at **`1ea08a6dd09594d887ab49e5f40ade4fcae919db`**. Took
 
 Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipts and runner/docs closures; LUTRAM **7** receipt JSON **sha256** verified unchanged. **ADR-143**.
 
-## 2027-01-01 — PR **#191** merge-prep: `main` into prospective multi-image v2
+## 2027-01-01 — PR **#191** prospective multi-image v2 → **`main`** (`b141641`)
 
-Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained. Runner merge keeps **`MATCHED_V2_DEGENERATE_BRAM_BOUNDARY`** plus main **`CONTROL_GEN_DIR`** / **`PROTOTYPE_RTL`** paths.
+Merged **`origin/main`** at **`b14164148ae54ec5db384138a8097bff59e2fc67`** (**#191** v2 after **#167**). Took **`main`** frozen primary **`6f9d3650`**, score pin **`5824116d…`**, and prospective v2 artifacts; WP05 qualification receipt JSON **sha256** unchanged on branch.
+
+## 2027-01-01 — Merge `origin/main` into PR **#151** (**#191**/**#167**, **`b141641`**)
+
+Merged post-**#191** `main` into WP05 branch; WP05 gate later **ADR-153**; qualification + prospective score hashes intact.
+
+## 2027-01-01 — PR **#173** INIT-P → **`main`** (`0fec584`)
+
+**#173** landed on **`main`** after **#191**/**#167**; INIT-P **23/23** bound (**ADR-170**).
+
+## 2027-01-01 — PR **#151** `ci / test`: prospective subprocess interpreter (**L-222**)
+
+Fixed `eval/test_prospective_multi_image_v2.py` subprocesses that called host `python3` without venv deps or repo `PYTHONPATH` (aligned with **#192** `99598246`). WP05 qualification receipt **sha256** unchanged.
+
+## 2027-01-01 — Merge `origin/main` into PR **#151** (**#173**, **`0fec584`**)
+
+Merged post-**#173** `main` into WP05 branch; kept **`main`** **ADR-170** and frozen score pin **`5824116d…`**; WP05 qualification receipt **sha256** bytes unchanged.
+
+Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained.
 
 ## 2027-01-01 — PR **#150** merge **`origin/main`** (**`0fec584`**, **#173**)
 
 After **`d194361`** CI green, **`main`** advanced with **#173** INIT-P shadow. Merged into `cursor/fccm-matched-v2-wp11-device`; device ADRs **151**/**152**; 100T score JSON sha256 unchanged (**H1 24/24**, **H2 6/6**).
+
+## 2027-01-01 — Merge `origin/main` into PR **#151** (**#150**/**#173**, **`7ab4cf7`**)
+
+Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–**L-221**; qualification receipt bytes unchanged.

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from eval.matched_v2.oracle.accumulate import SIGNED_A8_PROBE
-from eval.matched_v2.oracle.checkpoint import load_t16_b0_q
+from eval.matched_v2.oracle.checkpoint import load_wp01_projection
 from eval.matched_v2.oracle.scoreboard import DutResponse, Scoreboard
 from eval.matched_v2.oracle.transactions import iter_op_transactions
 
@@ -21,9 +21,11 @@ class SBResult:
     detail: str
 
 
-def run_op_stream_directed(*, p: int, max_txns: int | None = None) -> list[SBResult]:
+def run_op_stream_directed(
+    *, image: str, p: int, max_txns: int | None = None
+) -> list[SBResult]:
     label = "simulated"
-    pw = load_t16_b0_q(ROOT / "model" / "checkpoint")
+    pw = load_wp01_projection(image, ROOT / "model" / "checkpoint")
     txs = list(iter_op_transactions(pw, p))
     if max_txns is not None:
         txs = txs[:max_txns]
