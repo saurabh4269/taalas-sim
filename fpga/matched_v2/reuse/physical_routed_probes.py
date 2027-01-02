@@ -321,17 +321,18 @@ def build_bram_perm_from_routed_probes(
     def _one_probe(y_index: int) -> tuple[int, int | None, dict[str, Any] | None]:
         probe_work = work / f"probe_{key}_{y_index:03d}"
         try:
-            route_bram_y_onehot_probe(
-                idx=idx,
-                y_index=y_index,
-                parity=parity,
-                read_width=read_width,
-                loc=loc,
-                work=probe_work,
-                env=env,
-                ramb_params=ramb_params,
-            )
             fasm_path = probe_work / "routed.fasm"
+            if not fasm_path.is_file():
+                route_bram_y_onehot_probe(
+                    idx=idx,
+                    y_index=y_index,
+                    parity=parity,
+                    read_width=read_width,
+                    loc=loc,
+                    work=probe_work,
+                    env=env,
+                    ramb_params=ramb_params,
+                )
             if tile_holder[0] == tile:
                 try:
                     tile_holder[0] = _bram_tile_from_probe_fasm(fasm_path, key=key)

@@ -131,7 +131,7 @@ def run_group(
             work=work / f"{tile}_{key}",
             sample_y_step=sample_y_step,
         )
-        row = {"tile": tile, "key": key, **row}
+        row = {**row, "tile": tile, "key": key}
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(row, indent=2) + "\n")
         entry["status"] = "complete"

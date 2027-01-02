@@ -2,6 +2,8 @@ build/
 third_party/
 runs/**
 !runs/.keep
+results/matched_v2/reuse/p64_arbiter_full/probe_cache/
+results/matched_v2/reuse/p64_arbiter_full/BRAM_R_*/
 *.gds
 *.oas
 *.vcd
