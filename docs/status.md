@@ -10,19 +10,11 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-02 (PR **#192**: merged **`#207`** @ **`09eb5de7`** + **`origin/main`** @ **`db6b5a0f`** **#151** WP05; single push pending CI).**
 **Last updated: 2027-01-01 (Task A calibration gating PR **#207**: `overall_pass_audit` ANDs all three stall-cal arms; cloud **simulated** lutram/init_p P8/P64 all cal **pass/pass/pass**).**
-**Last updated: 2027-01-01 (Codex rescore **#3** PR **#200**: ERROR/FATAL + pending-at-reset harness; DUT storage from patched FASM decode — ADR-147).**
-**Last updated: 2027-01-01 (PR **#206** MI2 fixed-template **30/30** on **`eb58c56d`**).**
-**Last updated: 2027-01-01 (PR **#192** **READY** **`99598246`**: verified-update **8/8**; merge **`7ab4cf76`** + **`9384cae1`** measured_eda).**
-**Last updated: 2027-01-01 (Codex re-score cloud EDA @ **`9384cae1`**: `legacy_vs_template_update.json` + `incremental_benefit_measure.json`).**
-**Last updated: 2027-01-01 (PR **#191** prospective multi-image v2 **50/50** — **ADR-149**).**
-**Last updated: 2027-01-01 (PR **#188** WP02 prototype decision **`0a5d430`** acceptance — ADR-138).**
-**Last updated: 2027-01-01 (Independent verified update — `verified_independent_update.json`, ADR-140).**
+**Last updated: 2027-01-01** — PR **#151** on **`main`**: WP05 **ADR-153** qualification receipts byte-identical through integration merge.
+**Last updated: 2027-01-01 (PR **#192** prior **READY** **`99598246`**: verified-update **8/8**; **`9384cae1`** measured_eda receipts preserved).**
 **Last updated: 2027-01-01** — WP02 frozen **`0a5d430`** (**ADR-129**); **40/40** sim. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
-**Last updated: 2026-01-01 (opaque P8 s7: **digest_compare** — opaque vs **0a5d430** bound T16 routes **not** byte-identical; **root_cause_bound_wp02_0a5d430_P8_s7.json**; INIT-P Verilator smoke **PASS** after `layout.op_stream` emit + `advance`-gated read (PR **#183** follow-up); off-merge).**
-**Last updated: 2026-01-01 (EXT2 root-cause B2Q P8 s7: Yosys/ABC recluster not seed noise; BEL Jaccard **0.07–0.19**; `root_cause_B2Q_P8_s7.json`; PR **#182**).**
-**Last updated: 2026-01-01 (cross-stream reuse P8: B2Q `a2423158…` + WP04 `6e4f0c74…` full routes ok; T16-route patch failure receipts; PR branch `cursor/nonzero-edit-stream-reuse-c7fa`).**
-**Last updated: 2026-01-01 (EXT2 PR **#177** §5 audit on **#158**: FASM coefficient gate **512** writes INIT-P P8; `functional_ok` **init_p/lutram/init_s** yes, **bram** no; savings via `end_to_end_reuse_s`; retractions in [ext2_reuse.md](matched_v2/ext2_reuse.md); WP02 **`0a5d430…`**; P64 matrix **#158** in flight).**
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**

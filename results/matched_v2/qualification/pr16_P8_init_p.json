@@ -1,0 +1,107 @@
+{
+  "image": "pr16",
+  "p": 8,
+  "family": "init_p",
+  "cell_dir": "/agent/repos/taalas-sim/runs/matched_v2/qualification_cells/pr16_P8_init_p",
+  "checks": [
+    {
+      "name": "oracle_word_identity",
+      "passed": true,
+      "label": "derived",
+      "detail": "all 2048 words match WP01 OP",
+      "counterexample": null
+    },
+    {
+      "name": "synthesis_closure_defines",
+      "passed": true,
+      "label": "derived",
+      "detail": "synthesis_defines match emitter",
+      "counterexample": null
+    },
+    {
+      "name": "init_p_leaf_audit",
+      "passed": true,
+      "label": "derived",
+      "detail": "512 INIT-P leaves, 512 distinct payloads",
+      "counterexample": null
+    },
+    {
+      "name": "oracle_scoreboard_full_stream",
+      "passed": true,
+      "label": "simulated",
+      "detail": "checked 2048 transactions"
+    },
+    {
+      "name": "oracle_scoreboard_stall_semantics",
+      "passed": true,
+      "label": "simulated",
+      "detail": "stall hold violation must fail scoreboard"
+    },
+    {
+      "name": "source_sim_exhaustive_legal_words",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "source_sim_sustained_throughput",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "source_sim_address_bank_boundary",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "source_sim_stall_backpressure",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "source_sim_reset_inflight",
+      "passed": true,
+      "label": "simulated",
+      "detail": "PASS",
+      "counterexample": null
+    },
+    {
+      "name": "uniform_latency_cycles",
+      "passed": true,
+      "label": "simulated",
+      "detail": "probe LAT cycles [6, 6, 6, 6] (expect uniform 6)",
+      "counterexample": null
+    },
+    {
+      "name": "inflight_inflight_output_stall_stable",
+      "passed": true,
+      "label": "simulated",
+      "detail": "rsp_valid held with TICK 0; PEEK state stable; drained with POLL",
+      "counterexample": null
+    },
+    {
+      "name": "inflight_reset_clears_inflight_rsp",
+      "passed": true,
+      "label": "simulated",
+      "detail": "no rsp_valid immediately after reset following burst REQ",
+      "counterexample": null
+    },
+    {
+      "name": "inflight_inflight_random_backpressure_stream",
+      "passed": true,
+      "label": "simulated",
+      "detail": "drained 16/16 under random rsp_ready",
+      "counterexample": null
+    }
+  ],
+  "verdict": "pass_functional",
+  "functional_verdict": "pass",
+  "wall_s": 149.36
+}

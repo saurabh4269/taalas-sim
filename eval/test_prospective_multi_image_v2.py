@@ -27,11 +27,7 @@ FIXTURE_DIR = ROOT / "eval/matched_v2/prospective_v2/fixtures"
 
 def _subprocess_env() -> dict[str, str]:
     env = os.environ.copy()
-    root = str(ROOT)
-    if env.get("PYTHONPATH"):
-        env["PYTHONPATH"] = root + os.pathsep + env["PYTHONPATH"]
-    else:
-        env["PYTHONPATH"] = root
+    env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
     return env
 
 

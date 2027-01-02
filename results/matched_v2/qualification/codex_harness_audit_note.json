@@ -1,0 +1,21 @@
+{
+  "label": "codex_audit_pending",
+  "status": "report_separately_from_wp05_stress_verdict",
+  "items": [
+    {
+      "id": "L-171",
+      "classification": "test_harness",
+      "symptom": "Python stall qualification ordering/tag/payload failures when scoreboard accept_request tied to wrong retire point",
+      "fix": "accepted_fifo: accept_request on BEAT accept, observe_response on rsp handshake (WP02 oracle_cosim)",
+      "blocks_wp05_stress": false
+    },
+    {
+      "id": "L-172",
+      "classification": "fixture",
+      "symptom": "test_last_word_ok timeout from illegal trit pair 11 in word 0x0bb5",
+      "fix": "_legal_packed_word() in test_addr_domain.py",
+      "blocks_wp05_stress": false
+    }
+  ],
+  "note": "Codex audit deciding test-vs-DUT; WP05 continuous_req_stress uses independent SV TB aligned to cosim BEAT sample point (negedge score, posedge handshake)."
+}
