@@ -1289,3 +1289,7 @@ Fast-forward **`09eb5de7`** (**#207** calibration-gated receipts + INIT-P swap f
 ## 2027-01-02 — PR **#192**: merge **`origin/main`** @ **`0fb8717e`** (**#178** paper) + **`#210`** @ **`f0beed7e`**
 
 Integration branch carries Track C paper tree and fair Task C **v3** receipt; paper Table~\ref{tab:incremental-benefit} and §EXT2 prose use **5**-rep outer medians [IQR] and separate cold-template columns (**ADR-155**).
+
+## 2027-01-02 — PR **#192** merge gate **`0d21e92f`**
+
+Restored eight-row **`verified_independent_update.json`** from **`main`** (no EDA regen) after a four-row regression dropped **init\_s**/**bram** rows and misreported **init\_p** smoke pass. EXT2 prose now scopes Task~A cosim (**`patched_implementation_sim.json`**, four rows) to **lutram**/**init\_p**; **init\_s**/**bram** citations stay on verified-update Table~V only.
