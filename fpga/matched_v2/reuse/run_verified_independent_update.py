@@ -710,13 +710,29 @@ def run_case(
             swapped_mm = trit_mismatch_words(
                 wswap[: len(target_words)], target_words, p=p, depth=len(target_words)
             )
-            steps["negative_control_swapped_site"] = {
-                "pass": sw_writes > 0 and swapped_mm > 0 and pair_distinct,
-                "label": "measured_eda",
-                "nonzero_fasm_writes": sw_writes,
-                "note": "swap encoded literals between two template coefficient sites; decode must diverge",
-                "swapped_coeff_detected": swapped_mm > 0,
-            }
+            if not pair_distinct:
+                steps["negative_control_swapped_site"] = {
+                    "pass": False,
+                    "not_applicable": True,
+                    "verdict": "negative_control_not_applicable_degenerate_image",
+                    "label": "measured_eda",
+                    "nonzero_fasm_writes": sw_writes,
+                    "pair_distinct": False,
+                    "note": (
+                        "swap-site negative not applicable: encoded literals identical at "
+                        "candidate sites (degenerate image); swapping is a no-op"
+                    ),
+                    "swapped_coeff_detected": swapped_mm > 0,
+                }
+            else:
+                steps["negative_control_swapped_site"] = {
+                    "pass": sw_writes > 0 and swapped_mm > 0,
+                    "label": "measured_eda",
+                    "nonzero_fasm_writes": sw_writes,
+                    "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+                    "swapped_coeff_detected": swapped_mm > 0,
+                    "pair_distinct": True,
+                }
 
     steps["negative_control"] = {
         "pass": neg_writes > 0 and neg_detected,

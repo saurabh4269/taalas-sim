@@ -131,6 +131,13 @@ def main() -> int:
             "cases": len(rows),
             "pass": sum(1 for r in rows if r.get("overall_pass")),
             "fail": sum(1 for r in rows if not r.get("overall_pass")),
+            "negative_control_not_applicable": sum(
+                1
+                for r in rows
+                if r.get("steps", {})
+                .get("negative_control_swapped_site", {})
+                .get("not_applicable")
+            ),
         },
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

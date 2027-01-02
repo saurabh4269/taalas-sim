@@ -1313,6 +1313,6 @@ Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/
 
 Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; expanded prospective v2 disclosure prose. Tables for v2 primary/supplementary, incremental benefit, and patched cosim remained in body throughout. Inventory: `paper/track_c/generated/fccm_body_vs_artifact.md`.
 
-## 2027-01-02 — Codex re-score 3 fix #3 extension (cloud VM, measured_eda)
+## 2027-01-02 — Codex re-score 3 fix #3 extension (cloud VM, measured_eda; PR **#212**)
 
-Extended fixed-template verified update: **5** image populations (`MI2_B0K`, adversarial `MI2_DEG_Z`/`MI2_DEG_P`/`MI2_CHK_ALT`/`MI2_RND_DEN`) × **dist**/lutram/init_s/init_p/bram × P8/P64 → **50** cases in `verified_extended_fixed_template_update.json` (**48/50** pass). Cloud bootstrap: `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for remaining families after **L-230**. Failures: **`MI2_DEG_Z` bram P8/P64** — swap-site negative control only (**L-232**). **ADR-155**.
+Extended fixed-template verified update: **5** image populations (`MI2_B0K`, adversarial `MI2_DEG_Z`/`MI2_DEG_P`/`MI2_CHK_ALT`/`MI2_RND_DEN`) × **dist**/lutram/init_s/init_p/bram × P8/P64 → **50** cases in `verified_extended_fixed_template_update.json` (**48/50** pass). Cloud bootstrap: `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for remaining families after **L-233**. **`MI2_DEG_Z` bram P8/P64**: swap negative **not applicable** (degenerate image; **L-235**). **ADR-158**. Renumbered vs **#192** integration (**ADR-155**/**ADR-157**, **L-231**/**L-232**).

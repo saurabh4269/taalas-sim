@@ -2109,9 +2109,12 @@
         "negative_control_swapped_site": {
           "label": "measured_eda",
           "nonzero_fasm_writes": 136,
-          "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+          "note": "swap-site negative not applicable: encoded literals identical at candidate sites (degenerate image); swapping is a no-op",
           "pass": false,
-          "swapped_coeff_detected": false
+          "swapped_coeff_detected": false,
+          "not_applicable": true,
+          "verdict": "negative_control_not_applicable_degenerate_image",
+          "pair_distinct": false
         },
         "physical_patch": {
           "label": "measured_eda",
@@ -2451,9 +2454,12 @@
         "negative_control_swapped_site": {
           "label": "measured_eda",
           "nonzero_fasm_writes": 144,
-          "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+          "note": "swap-site negative not applicable: encoded literals identical at candidate sites (degenerate image); swapping is a no-op",
           "pass": false,
-          "swapped_coeff_detected": false
+          "swapped_coeff_detected": false,
+          "not_applicable": true,
+          "verdict": "negative_control_not_applicable_degenerate_image",
+          "pair_distinct": false
         },
         "physical_patch": {
           "label": "measured_eda",
@@ -3439,8 +3445,9 @@
   "seed": 7,
   "summary": {
     "cases": 50,
+    "pass": 48,
     "fail": 2,
-    "pass": 48
+    "negative_control_not_applicable": 2
   },
   "target_images": [
     "MI2_B0K",
