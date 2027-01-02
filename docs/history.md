@@ -1327,6 +1327,10 @@ Branch `cursor/p64-arbiter-shards-8ec6`: merged **`origin/main`** and remote sha
 
 **Worker group 11** (`cursor/p64-arbiter-group11-a0c1` into `cursor/independent-physical-bram-probe-8ec6`): four parallel `bram_p64_full_arbiter` shards at **`sample_y_step=1`** on **INIT_58** / **INITP_0B** × **BRAM_R_X51Y130** + **BRAM_R_X51Y125** (**256** Y per tile-key). Artifacts: `results/matched_v2/reuse/p64_arbiter_full/shards/g11_*.json`, manifest `groups/group_11.json`. **Probe_count totals:** **1024** probes; **agree_learned 1024**; **agree_indep_routed_convention 64**; **agree_indep_internal 64**; wall **~5038** s; per-shard peak RSS **~2241** MiB (cloud openXC7, 4-way parallel).
 
+## 2027-01-02 — P64 arbiter groups **0–1** **BRAM_R_X51Y130** identity rerun (measured_eda)
+
+**L-224** audit: legacy **Y130** shard JSON / rollups for groups **0** and **1** carried **Y125** `tile` or FASM. Cloud VM reran only the four **Y130** tile-keys from **`shard_plan.json`** (**INIT_00**, **INITP_00**, **INIT_08**, **INITP_01**) with `bram_p64_full_arbiter --sample-y-step 1` (four parallel jobs). **Per-shard:** **agree_learned 256/256** each; **256/256** `routed.fasm` files cite **BRAM_R_X51Y130**; peak RSS **2240832–2240928** KiB. Rebuilt **`groups/group_00.json`** and **`group_01.json`** (**1024/1024** **`agree_learned`**); **`verify_p64_arbiter_groups --expect 0 1`** pass. **`rebuild_p64_arbiter_group_manifest.py`** + stricter **`p64_arbiter_shard_identity`** FASM walk.
+
 ## 2027-01-02 — P64 full BRAM arbiter shard **group 01** (measured_eda)
 
 **Worker group 1:** `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter` with **`--sample-y-step 1`** on **INIT_08** / **INITP_01** × **BRAM_R_X51Y130** + **BRAM_R_X51Y125** (**256** Y per tile-key). Artifacts: `results/matched_v2/reuse/p64_arbiter_full/shards/g01_*.json`, rollup `shards/group_01.json`. **Probe_count totals:** **1024** probes; **agree_learned 1024**; **agree_indep_routed_convention 512**; **agree_indep_internal 64**; wall **~11545** s (cloud openXC7; probe workdirs gitignored).

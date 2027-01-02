@@ -46,15 +46,23 @@ def _check_shard_doc(
     return errs
 
 
-def fasm_tiles_for_shard(work_root: Path, expected_tile: str, expected_key: str) -> list[str]:
+def _shard_work_dirs(work_root: Path, expected_tile: str, expected_key: str) -> list[Path]:
     safe = f"{expected_tile}_{expected_key}"
-    work = work_root / "work" / safe
-    if not work.is_dir():
-        return []
-    fasms = sorted(work.rglob("routed.fasm"))
-    if not fasms:
-        return []
-    return sorted(set(FASM_TILE.findall(fasms[0].read_text())))
+    candidates = [
+        work_root / "work" / safe,
+        work_root / safe,
+        work_root / safe / safe,
+        work_root / "work" / safe / safe,
+    ]
+    return [p for p in candidates if p.is_dir()]
+
+
+def fasm_tiles_for_shard(work_root: Path, expected_tile: str, expected_key: str) -> list[str]:
+    tiles: set[str] = set()
+    for work in _shard_work_dirs(work_root, expected_tile, expected_key):
+        for fasm in work.rglob("routed.fasm"):
+            tiles.update(FASM_TILE.findall(fasm.read_text()))
+    return sorted(tiles)
 
 
 def fasm_errors(
@@ -64,14 +72,23 @@ def fasm_errors(
     *,
     label: str,
 ) -> list[str]:
-    tiles = fasm_tiles_for_shard(work_root, expected_tile, expected_key)
-    if not tiles:
+    fasms: list[Path] = []
+    for work in _shard_work_dirs(work_root, expected_tile, expected_key):
+        fasms.extend(sorted(work.rglob("routed.fasm")))
+    if not fasms:
         return []
-    if expected_tile not in tiles:
-        return [f"{label}: FASM tiles {tiles} lack {expected_tile}"]
-    if len(tiles) > 1:
-        return [f"{label}: FASM mixes tiles {tiles} (expected only {expected_tile})"]
-    return []
+    bad: list[str] = []
+    for fasm in fasms:
+        tiles = set(FASM_TILE.findall(fasm.read_text()))
+        if expected_tile not in tiles:
+            bad.append(f"{label}: {fasm.relative_to(work_root)} lacks {expected_tile} (saw {sorted(tiles)})")
+        elif len(tiles) > 1:
+            bad.append(
+                f"{label}: {fasm.relative_to(work_root)} mixes tiles {sorted(tiles)}"
+            )
+    if len(bad) > 12:
+        return bad[:12] + [f"{label}: … and {len(bad) - 12} more FASM probe failures"]
+    return bad
 
 
 def check_shard_file(
