@@ -1342,3 +1342,7 @@ Cherried **`29876c59`** artifacts onto **`cursor/independent-physical-bram-probe
 ## 2027-01-02 — Integration **#192** on **`main`** (`9268f750`)
 
 **PR #202** closeout (**ADR-162**): after groups **10–11** measured_eda, final arbiter merge, retarget **#202** to base **`main`**, merge **`origin/main`**, resolve conflicts, keep **`main`** Track C gates (**8-page** body enforce, **`eval/track_c/fccm_committed_tables.py`** vs committed receipts), then **`READY`** on green CI.
+
+## 2027-01-02 — P64 arbiter **groups 2 & 12** Y130 identity rerun (**L-224**, measured_eda)
+
+On **`cursor/independent-physical-bram-probe-8ec6`**: reran **`bram_p64_full_arbiter`** with **`--tile BRAM_R_X51Y130`**, **`--sample-y-step 1`** (256 probes each) for shard-plan **group 2** (**INIT_10**, **INITP_02**) and **group 12** (**INIT_60**, **INITP_0C**). **Y125** shards for **group 12** split out of the prior manifest into `shards/BRAM_R_X51Y125_INIT_{60}.json` / **INITP_0C** (unchanged probe counts). **FASM:** **256/256** probes per Y130 shard carry **BRAM_R_X51Y130** lines in `routed.fasm`. **`verify_p64_arbiter_groups --expect 2 12`** pass with identity + FASM gate. Per-shard **agree_learned:** **256** each (**1024** per group). Peak RSS **~2241** MiB (cloud openXC7; parallel pairs).
