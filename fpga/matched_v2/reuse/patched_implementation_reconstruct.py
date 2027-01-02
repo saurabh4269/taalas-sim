@@ -561,6 +561,7 @@ def independent_b2q_patch(
 
     parent_map = coefficient_map_from_fasm(parent_run / "routed.fasm")
     init_s_cal: dict[str, Any] | None = None
+    bram_cal: dict[str, Any] | None = None
     if family == "bram":
         from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
             calibrate_bram_yosys_perms,
@@ -677,6 +678,21 @@ def independent_b2q_patch(
             init_s_cal,
             p=p,
             depth_words=len(target_words),
+        )
+        decode_error = None
+        decode_rejected = False
+    elif family == "bram" and bram_cal:
+        from fpga.matched_v2.reuse.bram_fasm_decode import (  # noqa: WPS433
+            read_op_words_bram_from_fasm,
+        )
+
+        words = read_op_words_bram_from_fasm(
+            patched_fasm,
+            calibration=bram_cal,
+            parent_doc=parent_doc,
+            template_entries=entries,
+            depth_words=len(target_words),
+            p=p,
         )
         decode_error = None
         decode_rejected = False
