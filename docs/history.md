@@ -1325,3 +1325,11 @@ Functional-evidence ADR for **PR #213** moved **ADR-163 → ADR-165**; **ADR-164
 ## 2027-01-02 — PR **#209**: merge **`main`** @ **`e560abc6`**; vendor UpdateMEM baseline (**ADR-161**)
 
 Merged **#213** functional-evidence receipts and **11**-table `fccm_committed_tables` gate. **ADR-161** / **L-245** (vendor lesson renumbered after **#213** **L-240**–**L-244**): `vendor_updatemem_baseline.py` openXC7 v3 medians; `table_vendor_updatemem_baseline.tex` byte-identical CI; UpdateMEM **not_measured** on cloud VM.
+
+## 2027-01-02 — WP05 post-synthesis netlist matrix (**ADR-166**, PR **#220**, FCCM/FPL checkpoint)
+
+Cloud VM: `run_post_synth_matrix --forty-config` vs WP02 RTL **`0a5d430`** on **`main`**; closes gap vs PR **#140** exact-path and WP05 source-only **40/40**. Label **`simulated (post-synthesis)`**; BRAM models documented in receipt. Result **32/40** pass (**8**× **bram** functional fail, **L-248**); **lutram**/**init_p**/**init_s**/**logic** all pass incl. negative controls (**L-246**–**L-247**). Table: `results/matched_v2/qualification/post_synth_matrix_table.md`.
+
+## 2027-01-02 — WP05 BRAM post-synth root cause (**L-248** amended, PR **#220**)
+
+INIT audit (`bram_post_synth.py`, `bram_init_audit.json`): **0** word mismatches vs `weight_words.hex` for **P8/P32/P64** on fabric-layout RAMB36 decode from `netlist.json`; failure was **not** oracle/TB — **Verilator `cells_sim.v` `RAMB36E1` has no read path** + Yosys `write_verilog` DOADO feedback. Cosim uses `synth_cosim.v` (behavioral storage from audited INIT; oracle still golden hex). **6/8** bram cells pass scenarios + latency + negative INIT flip; **t16/pr16 P16** fail audit (**1024/1024** decode ≠ hex at **`READ_WIDTH_A=36`** — documented Yosys packing gap, not cosim-masked). Matrix **38/40** `post_synth_pass`. **L-249**: `32'd18` decimal param parse.
