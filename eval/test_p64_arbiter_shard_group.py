@@ -112,6 +112,7 @@ def test_group_11_measured_totals():
         pytest.skip(f"missing {path}")
     doc = json.loads(path.read_text())
     totals = doc.get("totals") or {}
-    assert totals.get("n_probes") == 128
-    assert totals.get("agree_learned") == 128
+    assert totals.get("n_probes") == 1024
+    assert totals.get("agree_learned") == 1024
+    assert doc.get("header", {}).get("sample_y_step") == 1
     assert all(s.get("status") == "complete" for s in doc.get("shards") or [])
