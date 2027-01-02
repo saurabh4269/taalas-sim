@@ -15,6 +15,9 @@ export PRJXRAY_DB_ROOT="${PRJXRAY_DB_ROOT:-${XRAY_DB_DIR:-}}"
 command -v nextpnr-xilinx
 command -v yosys
 mkdir -p runs/matched_v2_patched_impl_sim logs
+# Drop stale per-family sim dirs so a partial run cannot poison swap negatives.
+rm -rf runs/matched_v2_patched_impl_sim
+mkdir -p runs/matched_v2_patched_impl_sim
 LOG=logs/patched_impl_full_run.log
 exec > >(tee -a "$LOG") 2>&1
 echo "=== patched implementation sim $(date -u +%FT%TZ) ==="
