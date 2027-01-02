@@ -56,6 +56,7 @@ def arbiter_tile_key(
     routed = build_bram_perm_from_routed_probes(
         tile=tile,
         parent_doc=parent_doc,
+        pmap=pmap,
         read_width=read_width,
         depth_words=depth_words,
         store_width=store_width,
@@ -155,7 +156,7 @@ def run_p64_bram_arbiter(
                 independent_cal=indep_sub,
                 sample_y_step=sample_y_step,
             )
-            per_key.append({"tile": tile, "key": key, **rep})
+            per_key.append({**rep, "tile": tile, "key": key})
     learned_wins = sum(1 for r in per_key if r.get("winner") == "learned_greedy_subseq")
     indep_wins = sum(1 for r in per_key if r.get("winner") == "independent_zero_baseline")
     neither = sum(1 for r in per_key if r.get("winner") == "neither_full_match")

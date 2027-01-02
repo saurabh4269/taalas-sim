@@ -94,6 +94,32 @@ def bram_tiles_for_store_blocks(
     return tiles
 
 
+def bram_ramb36_loc_for_tile(
+    parent_doc: dict[str, Any],
+    pmap: dict[str, str],
+    tile: str,
+) -> str | None:
+    """RAMB36 site LOC for walking-one probes (e.g. ``RAMB36_X4Y26`` for ``BRAM_R_X51Y130``)."""
+    from fpga.matched_v2.reuse.fasm_physical_decode import _coeff_cell_sort_key, _iter_coeff_cells
+
+    tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+    if tile not in tiles:
+        return None
+    idx = tiles.index(tile)
+    cells = sorted(
+        _iter_coeff_cells(parent_doc, family="bram", init_p_lut6_only=False),
+        key=_coeff_cell_sort_key,
+    )
+    if idx >= len(cells):
+        return None
+    attrs = cells[idx][2].get("attributes") or {}
+    bel = attrs.get("NEXTPNR_BEL") or attrs.get("BEL") or ""
+    if not isinstance(bel, str):
+        return None
+    site = bel.split("/", 1)[0].strip()
+    return site if site.startswith("RAMB36_") else None
+
+
 def bram_read_width_a_from_doc(parent_doc: dict[str, Any] | None) -> int:
     if not parent_doc:
         return 18

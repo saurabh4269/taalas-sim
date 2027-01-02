@@ -14,6 +14,7 @@ from typing import Any
 from fpga.matched_v2.reuse.bram_fasm_decode import (
     _init_row_ybits_from_linear,
     _initp_row_ybits_from_linear,
+    bram_ramb36_loc_for_tile,
 )
 from fpga.matched_v2.reuse.bram_prjxray_map import _fasm_init_keys, _zipped_y0_y1_bits
 from fpga.matched_v2.reuse.fasm_coefficient import coefficient_map_from_fasm
@@ -134,7 +135,7 @@ write_json {nlist.as_posix()}
     if loc:
         cell = "u_ram" if "RAMB" in loc.upper() else "u_lut"
         site = loc.split("/", 1)[0] if "/" in loc else loc
-        xdc_text += f'\nset_property LOC "{site}" [get_cells {cell}]\n'
+        xdc_text += f"\nset_property LOC {site} [get_cells {cell}]\n"
     xdc.write_text(xdc_text)
     chipdb = env.get("CHIPDB", "")
     if not chipdb or not Path(chipdb).is_file():
@@ -297,6 +298,7 @@ def build_bram_perm_from_routed_probes(
     *,
     tile: str,
     parent_doc: dict[str, Any],
+    pmap: dict[str, str],
     read_width: int,
     depth_words: int,
     store_width: int,
@@ -308,7 +310,7 @@ def build_bram_perm_from_routed_probes(
 ) -> dict[str, Any]:
     """Full 256-entry perm from routed walking-one Y probes (INIT_xx key)."""
     env = env or toolchain_env()
-    loc = None  # static placer rejects parent LOC on this chipdb; tile from routed FASM
+    loc = bram_ramb36_loc_for_tile(parent_doc, pmap, tile)
     parity = key.startswith("INITP")
     idx = int(key.split("_", 1)[1], 16)
     fasm_row = idx // 2
@@ -333,12 +335,13 @@ def build_bram_perm_from_routed_probes(
                     env=env,
                     ramb_params=ramb_params,
                 )
-            if tile_holder[0] == tile:
+            if loc is None and tile_holder[0] == tile:
                 try:
                     tile_holder[0] = _bram_tile_from_probe_fasm(fasm_path, key=key)
                 except ValueError:
                     pass
-            f_seg = _f_seg_from_fasm(fasm_path, tile=tile_holder[0], key=key)
+            f_tile = tile if loc else tile_holder[0]
+            f_seg = _f_seg_from_fasm(fasm_path, tile=f_tile, key=key)
             ones = [i for i, ch in enumerate(f_seg) if ch == "1"]
             if len(ones) != 1:
                 return y_index, None, {"y_index": y_index, "reason": "fasm_not_onehot", "ones": len(ones)}
@@ -374,9 +377,9 @@ def build_bram_perm_from_routed_probes(
         "seg_start": seg_start,
         "parity": parity,
         "method": "routed_walking_one_yosys_y",
-        "tile": tile_holder[0],
+        "tile": tile,
         "loc": loc,
-        "parent_tile_hint": tile,
+        "routed_fasm_tile": tile_holder[0],
         "n_probes": len(indices),
         "n_failures": len(failures),
         "failure_sample": failures[:8],
@@ -406,6 +409,7 @@ def build_bram_calibration_routed_or_synthetic(
     routed_init00 = build_bram_perm_from_routed_probes(
         tile=tile,
         parent_doc=parent_doc,
+        pmap=pmap,
         read_width=read_width,
         depth_words=depth_words,
         store_width=store_width,

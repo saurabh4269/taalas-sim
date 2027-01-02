@@ -21,6 +21,9 @@ fpga/gen/weight_rom_lut.sv
 fpga/gen/p_storage/
 fpga/gen/obj/
 results/stage_receipts/
+results/matched_v2/reuse/p64_arbiter_full/group_*/probe_*/
+results/matched_v2/reuse/p64_arbiter_full/*.log
+results/matched_v2/reuse/p64_arbiter_full/*.time
 results/matched_v2/synth/cells/
 results/matched_v2/synth/**/yosys.log
 results/matched_v2/prototype_decision/baseline_cells/

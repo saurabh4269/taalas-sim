@@ -208,7 +208,7 @@ def run_full_arbiter(
                 work=work / f"{tile}_{key}",
                 sample_y_step=sample_y_step,
             )
-            per_key.append({"tile": tile, "key": key, **slot})
+            per_key.append({**slot, "tile": tile, "key": key})
     tot = {
         "n_probes": 0,
         "agree_learned": 0,
@@ -344,7 +344,7 @@ def main() -> int:
             work=work,
             sample_y_step=args.sample_y_step,
         )
-        routed_tile = row.get("tile")
+        routed_tile = row.get("routed_fasm_tile") or row.get("tile")
         row = {**row, "tile": args.tile, "key": args.key, "routed_probe_tile": routed_tile}
         out = args.shard_out or args.work / f"shard_{args.tile}_{args.key}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
