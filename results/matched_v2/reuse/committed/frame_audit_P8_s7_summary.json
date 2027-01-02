@@ -1,0 +1,13 @@
+{
+  "schema": "frame_audit_P8_s7_summary_v1",
+  "image": "B2Q",
+  "p": 8,
+  "seed": 7,
+  "label": "measured_eda",
+  "families": [
+    {"family": "lutram", "init_fasm_keys": 512, "frame_lines_delta": 36, "noninit_placement_equal": true},
+    {"family": "bram", "init_fasm_keys": 136, "frame_lines_delta": 128, "noninit_placement_equal": true},
+    {"family": "init_p", "init_fasm_keys": 512, "frame_lines_delta": 68, "noninit_placement_equal": true}
+  ],
+  "footnote": "B2Q P=8 seed 7 vs bound T16 parent; only INIT/BRAM coefficient frames differ."
+}

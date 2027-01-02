@@ -1,5 +1,6 @@
 # Status
 
+**Last updated: 2027-01-02 (PR **#209**: merged **`main`** @ **`f520b8e5`** (**#211**); vendor UpdateMEM table in `fccm_committed_tables` (10 numeric); v3 medians **ADR-156**; anon body ≤8 pp under **ADR-154** gate).**
 **Last updated: 2027-01-01 (Prospective **multi-image v2** **#191** → **`main`**, merge-prep after **`main`@`86bf27f6`** + integrity **#203** @ **`1f3080f1`**). **Final frozen primary** @ **`6f9d3650`** (`scored_cohort_complete`, **`score.py`** **`5824116d…`**): **H1** holdout **0/32** exact reuse; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** any_difference. Artifacts: `prospective_multi_image_v2_score_primary_frozen.json`, annotated score sidecar, WP02 supplementary **50/50** ref `ok`, POST-HOC geometry table, disclosure seals. **Geometry #144:** amendment **`100000Z`** — Table III **`2/2 primary + 1/1 exploratory`**.**
 
 > **Plan pointer (2026-12-13):** Venue retargeted to **FCCM 2027 long paper** (abstract 10 Jan 2027 AoE, paper 17 Jan 2027 AoE, verified on fccm.org). Plan: [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (GPT-6.3 Astra; projected schedule, gates G0-G12, fallback Tracks A-D, cloud briefs in section 12). Proposed S0 execution amendment: [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md); daily dashboard: [fccm-dashboard.md](fccm-dashboard.md). Supersedes the FPL timeline in [../plans/publication-plan-2026-12-12.md](../plans/publication-plan-2026-12-12.md) for scheduling only; S0 thresholds unchanged until G0. Planning only; no EDA run.
@@ -8,7 +9,6 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-02 (Track C: vendor UpdateMEM baseline; openXC7 medians from v3 Task C receipt; UpdateMEM/Vivado incr.\ **not_measured** on cloud VM).**
 **Last updated: 2027-01-02 (PR **#178** READY @ **`b303fe22`**: merge **`main`** **`db6b5a0f`** pending; **L-223** anon `.log` scrub; full `ci`+`paper` green).**
 **Last updated: 2027-01-02 (PR **#178**: Codex re-score 3 — INIT-P stall cal **fail/fail/pass**; incr.\ outer **0.572**/**2.872**\,s; v2 **48** routed + **2** synth-only).**
 **Last updated: 2027-01-01** — PR **#151**: **L-222** fixes `test_prospective_multi_image_v2` subprocess venv/**`PYTHONPATH`** (CI `test`); WP05 **ADR-153** receipt bytes unchanged.

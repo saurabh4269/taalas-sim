@@ -7,19 +7,22 @@
 PY := python3
 ROOT := ../..
 
-.PHONY: generated anon all clean
+.PHONY: generated anon anon-pdf all clean
 
 generated:
 	PYTHONPATH=$(ROOT) $(PY) -m eval.track_c.pipeline --out $(CURDIR)/generated
 
 all: generated main.pdf
 
-anon: generated
+# PDF only: requires committed generated/ (tables) and pipeline-produced figures.
+anon-pdf:
 	printf '%s\n' '\def\ANON{}\input{main.tex}' > anon_driver.tex
 	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
 	bibtex main_anon
 	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
 	pdflatex -interaction=nonstopmode -jobname=main_anon anon_driver.tex
+
+anon: generated anon-pdf
 
 main.pdf: main.tex generated
 	pdflatex -interaction=nonstopmode main.tex

@@ -7,6 +7,7 @@ generated/*
 !generated/fccm_trim_plan.md
 !generated/table_b2q_geometry_reuse.tex
 !generated/fccm_deferred_artifact_index.md
+!generated/fccm_body_vs_artifact.md
 !generated/fccm_trim_executed_report.md
 !generated/table_I_storage_families.tex
 !generated/table_prospective_inventory.tex
