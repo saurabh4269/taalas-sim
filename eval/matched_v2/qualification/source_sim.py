@@ -105,7 +105,9 @@ def build_and_run_scenario(
     if exhaustive_only and scenario != 0:
         return SimResult(scen_name, True, label, "skipped (smoke mode)")
 
-    tag = f"P{p}_{family}_s{scenario}"
+    image = str(meta.get("image", "t16")).lower()
+    digest8 = str(meta.get("word_digest", ""))[:8] or "na"
+    tag = f"{image}_P{p}_{family}_{digest8}_s{scenario}"
     mdir = OBJ / tag
     if mdir.is_dir():
         shutil.rmtree(mdir)

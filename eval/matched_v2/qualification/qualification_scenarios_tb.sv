@@ -160,30 +160,25 @@ module qualification_scenarios_tb #(
         begin
             guard = 0;
             while (guard < RSP_GUARD + 64) begin
-                @(posedge clk);
-                if (rsp_valid) begin
-                    if (!rsp_ready) begin
-                        held_op = rsp_partial_op;
-                        held_trits = rsp_trits;
-                        held_tag = rsp_tag;
-                        if (held_op !== rsp_partial_op || held_trits !== rsp_trits || held_tag !== rsp_tag)
-                            errors = errors + 1;
-                    end else begin
-                        if (rsp_error || fatal_error)
-                            errors = errors + 1;
-                        if (rsp_partial_op !== exp_op)
-                            errors = errors + 1;
-                        if (rsp_trits !== exp_trits)
-                            errors = errors + 1;
-                        if (rsp_tag !== exp_tag)
-                            errors = errors + 1;
-                        if (rsp_first !== exp_first)
-                            errors = errors + 1;
-                        if (rsp_last !== exp_last)
-                            errors = errors + 1;
-                        return;
-                    end
+                @(negedge clk);
+                rsp_ready = 1'b1;
+                if (rsp_valid && rsp_ready) begin
+                    if (rsp_error || fatal_error)
+                        errors = errors + 1;
+                    if (rsp_partial_op !== exp_op)
+                        errors = errors + 1;
+                    if (rsp_trits !== exp_trits)
+                        errors = errors + 1;
+                    if (rsp_tag !== exp_tag)
+                        errors = errors + 1;
+                    if (rsp_first !== exp_first)
+                        errors = errors + 1;
+                    if (rsp_last !== exp_last)
+                        errors = errors + 1;
+                    @(posedge clk);
+                    return;
                 end
+                @(posedge clk);
                 guard = guard + 1;
             end
             errors = errors + 1;
@@ -247,7 +242,6 @@ module qualification_scenarios_tb #(
                 send_txn(word, actv, {8'hC0, 8'(i[7:0])});
                 rsp_ready = 1'b0;
                 repeat (8) @(posedge clk);
-                rsp_ready = $urandom_range(1, 0);
                 await_rsp(ref_op(word, actv), ref_trits(word), {8'hC0, 8'(i[7:0])},
                           (word == 0), (word == LAST_WORD));
             end

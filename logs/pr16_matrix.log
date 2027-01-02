@@ -1,0 +1,18 @@
+nohup: ignoring input
+{
+  "overall": "fail",
+  "failed": [
+    "pr16_P8_init_p",
+    "pr16_P16_init_p",
+    "pr16_P32_init_p",
+    "pr16_P64_init_p",
+    "pr16_P8_init_s",
+    "pr16_P16_init_s",
+    "pr16_P32_init_s",
+    "pr16_P64_init_s",
+    "pr16_P8_logic",
+    "pr16_P16_logic",
+    "pr16_P32_logic",
+    "pr16_P64_logic"
+  ]
+}

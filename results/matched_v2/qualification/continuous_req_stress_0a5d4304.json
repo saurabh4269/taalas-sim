@@ -1,0 +1,16 @@
+{
+  "label": "simulated",
+  "wp02_sha": "0a5d4304530de95c5bf3864ae9bb1c7e67f97eea",
+  "image": "t16",
+  "p": 8,
+  "families": [
+    {
+      "family": "lutram",
+      "seed": 41,
+      "passed": true,
+      "errors": 0,
+      "cex_line": null
+    }
+  ],
+  "verdict": "pass"
+}

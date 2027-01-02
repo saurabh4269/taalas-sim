@@ -13,12 +13,8 @@ int main(int argc, char **argv) {
     top.clk = 0;
 
     while (!Verilated::gotFinish() && main_time < 8000000) {
-        if ((main_time % 10) == 0) {
-            top.clk = 0;
-            top.eval();
-            top.clk = 1;
-            top.eval();
-        }
+        top.clk = !top.clk;
+        top.eval();
         main_time++;
     }
 
