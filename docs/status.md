@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213**): **8/8** simulated patched impl + **8/8** verified-update functional evidence (four families × P**8**/64**); nested `functional_evidence_receipt.json`; Tables **V**/**VII–IX** byte-identical CI (**ADR-159**, **L-238**–**L-240**).**
+**Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213** on **`main`** post **#192** @ **`9268f750`**): **8/8** simulated patched impl + **8/8** verified-update functional evidence (four families × P**8**/64**); nested `functional_evidence_receipt.json`; Tables **V**/**VII–IX** byte-identical CI (**ADR-160**, **L-238**–**L-240**).**
 **Last updated: 2027-01-02 (PR **#192**: merge **`main`** @ **`f520b8e5`** **#211** paper hygiene **ADR-154** + v3 Task C / decoder stack; anon body **8**/8 gate).**
 **Last updated: 2027-01-02 (PR **#211**: Track C anon body **8**/8 after restoring headline figures; committed-table CI **ADR-154**).**
 **Last updated: 2027-01-02 (PR **#207** follow-up: merge **`eb58c56d`** / **#206** MI2 **30/30**; INIT-P swap neg uses word-level DUT storage + golden MAC lane check; neg receipt test forbids **mac_mm=0**).**
