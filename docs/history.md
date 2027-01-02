@@ -1366,3 +1366,11 @@ On **`cursor/independent-physical-bram-probe-8ec6`**: reran **`bram_p64_full_arb
 ## 2027-01-02 — Codex rescore 5 closeout artifacts on **#202** (groups-only merge)
 
 **`merge_p64_arbiter_full --groups-only`** replaced the stale **12 576**-probe aggregate with **15/16**-group totals (**15 360** walks, **`verdict=learned_greedy_subseq`**, **`arbiter_complete: false`** until group **10**). Receipt includes **`coverage_attestation`** (walks ≠ model trits). Committed **`p64_adjudicated_bram_map.json`** (+ **`sha256`**) and **`p64_arbiter_fasm_attestation.json`** (per-probe FASM hashes on disk; full **`tar.xz`** optional). Removed stale top-level **`BRAM_R_X51Y130_INIT_48`** tree shadowing **`work/work/`**; **`verify_p64_arbiter_groups --expect 9`** OK. **ADR-164**, **L-234**.
+
+## 2027-01-02 — Backup runner **Y130/INIT_50** shard (**measured_eda**, group **10**)
+
+Cloud backup VM on **`cursor/independent-physical-bram-probe-8ec6` @ `9deae546`**: **`openXC7`** install via **`fpga/cloud_nexys_toolchain_install.sh`**, then four **y** partials **`192:256`**, **`128:192`**, **`64:128`**, **`0:64`** (reverse launch order) with **`bram_p64_full_arbiter --probe-workers 4`**, merge **`merge_p64_arbiter_shard_partials.py`** → **`shards/BRAM_R_X51Y130_INIT_50.json`**. **FASM:** **256/256** `routed.fasm` cite **`BRAM_R_X51Y130`**; **`verify_p64_arbiter_groups --expect 10`** OK (**1024/1024** **`agree_learned`** group rollup). Per-shard **agree_learned 256/256**; per-chunk peak RSS **~2241** MiB (**`2240552`–`2240620` KiB**). **L-235:** partial retry scoped to chunk **Y**; worktree prewarm in **`run_y130_init50_parallel.sh`**.
+
+## 2027-01-02 — Full P64 arbiter receipt **closed** (**#202**, PR **#224**)
+
+Installed backup **`BRAM_R_X51Y130_INIT_50`**, rebuilt **`group_10`**, **`verify_p64_arbiter_groups --expect 0–15`** OK (stale top-level **Y130** probe trees removed per **L-224**). **`merge_p64_arbiter_full --groups-only`**: **`arbiter_complete: true`**, **16 384/16 384** **`agree_learned`**, **`ARBITER_FULL_SHA256=20020bacce9893eca14d0031e8d5170379ddea6a2363bd56b89e2a272e6729b3`**. **`p64_adjudicated_bram_map.json`** **64** cases, **`sha256=e9785941e0a9e72bd60828369526faad64e577860d0ce3dcdde463665094a694`** (feeds **#223** primitive-decode work). Coordinator parallel **INIT_50** run stopped.
