@@ -1,26 +1,14 @@
 \section{Discussion}
 % evidence-label: projected
-Three implementation properties stay deliberately separate because audit evidence showed they do not
-covary: B2Q can repeat post-route packed triplets on one image pair while v2 primary H1 failed on a
-frozen \texttt{t16\_clean\_v1} vs WP02 reference mismatch; post-hoc WP02-matched geometry shows broad
-INIT/LUTRAM reuse with bounded BRAM exceptions including \texttt{MI2\_SPQ} $P{=}64$ RAMB18 repacking
-(\S\ref{sec:prospective-v2});
-\texttt{logic\_inferred} still tracks coefficient content; LUTRAM, INIT-S, and BRAM pass the scored
-independent-verify pipeline; INIT-P passes FASM decode and negative controls (\emph{measured\_eda}) with
-per-LUT pin permutation while pipeline smoke remains unsuccessful;
-decoded-content cosimulation passes decode/MAC for \texttt{init\_p} but INIT-P three-way stall calibration
-remains \textbf{fail}/\textbf{fail}/\textbf{pass} on B2Q-patched configs;
-and historical exact-path tests fail functional closure even when Yosys inventories look legal.
-Patched \texttt{lutram} passes full decoded-content RTL checks including stalls (\emph{simulated});
-gate-level \texttt{fasm2bels} fabric and interconnect delay are not scored.
-UpdateMEM-class flows assume a frozen memory map after place-and-route~\cite{amdupdatemem}; our
-open receipts characterize when FASM-level reuse is \emph{not} closed under a weight swap without
-claiming incremental P\&R hours saved (withdrawn speed narratives).
-Open items: combined independent-verify receipt refresh, \texttt{fasm2bels} gate-level
-fabric closure, and broader multi-image geometry beyond T16/B2Q (indexed in the export claim
-register).
-
-Readers should treat this study as an implementation characterization of coefficient-change survival on
-Artix-7 OOC macros---not as a reusable FPGA NN compiler, a predictor benchmark, or evidence that
-openXC7 incremental place-and-route avoids multi-hour reruns (motivation only; no receipt-backed hours
-claim).
+Three properties stay separate: \textbf{repacking} (SPQ P64 BRAM primitive mix changes on full recompile
+while a two-RAMB36 template still patches INIT with zero reported non-INIT drift),
+\textbf{packed inventory} (B2Q and post-hoc WP02-matched v2 geometry versus a failed primary H1 on frozen
+\texttt{t16\_clean\_v1} references), and \textbf{functional closure} (decoded-content RTL cosimulation
+\textbf{8}/\textbf{8} on B2Q at $P{\in}\{8,64\}$; \emph{simulated}, not gate-level fabric).
+INIT-P illustrates why inventory and function diverge: without per-LUT pin recovery, naïve INIT permutations
+match only a handful of sites; calibrated permutations close FASM decode and cosim.
+\texttt{logic\_inferred} remains outside fixed-template patching by construction (H2 \textbf{10}/\textbf{10}).
+LUTRAM warm-update medians support incremental open-tool workflows when the comparison stops at FASM and
+\texttt{routed.json} verification; bitstream delivery and vendor UpdateMEM timings are out of scope here.
+Open items: independent decode on the SPQ full-recompile artifact, \texttt{fasm2bels} gate-level fabric,
+and broader physical attestation beyond OOC macros.
