@@ -6,7 +6,7 @@ Source: `results/matched_v2/reuse/committed/patched_implementation_sim.json` —
 
 mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract — DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses.
 
-PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.
+PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-165) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.
 
 | family | P | ex_mac_mm | stall cal (3-arm) | flip mac/sb/pass | swap eda / corr_tri / mac/sb/pass | unpatched mac/sb/pass | overall |
 |--------|--:|----------:|-------------------|------------------|--------------------------------|-----------------------|---------|

@@ -1,4 +1,4 @@
-# Functional evidence reviewer notes (PR #213 / ADR-163)
+# Functional evidence reviewer notes (PR #213 / ADR-165)
 
 All Task A cosim numbers in `patched_implementation_sim.json` are **simulated** (Verilator + Yosys-synth `matched_weight_unit`) unless a sub-field is **measured_eda** (FASM merge / prjxray decode / nextpnr bootstrap).
 
@@ -11,7 +11,7 @@ All Task A cosim numbers in `patched_implementation_sim.json` are **simulated** 
 
 A corrupted-storage negative therefore often shows **mac_mm=0** and **sb_mm>0**: the RTL is internally consistent on the wrong coefficients loaded into the DUT, but the **golden B2Q contract** is violated.
 
-**Why PR #207 differed:** verified-update / INIT-P swap rows on **#207** reported large **mac_mm** because negatives compared MAC against **golden** checkpoint weights or EDA paths where FASM literal swap changed decode with high **trit_mm** (e.g. LUTRAM thousands of lane mismatches on decode probe). Task A patched-impl cosim (**ADR-163**) deliberately keeps MAC self-consistent and treats **scoreboard payload mismatch** (or fatal/MAC error) as the DUT sensitivity proof.
+**Why PR #207 differed:** verified-update / INIT-P swap rows on **#207** reported large **mac_mm** because negatives compared MAC against **golden** checkpoint weights or EDA paths where FASM literal swap changed decode with high **trit_mm** (e.g. LUTRAM thousands of lane mismatches on decode probe). Task A patched-impl cosim (**ADR-165**) deliberately keeps MAC self-consistent and treats **scoreboard payload mismatch** (or fatal/MAC error) as the DUT sensitivity proof.
 
 ## 2. BRAM / INIT-S swap negative (patch-site vs DUT corruption)
 

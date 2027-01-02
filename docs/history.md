@@ -1310,10 +1310,14 @@ Tenth committed numeric table `table_verified_extended_fixed_template.tex` from 
 
 **ADR-159**, **L-238**–**L-239**: `verified_extended_fixed_template_update.json` **48/50**; **MI2_DEG_Z** bram swap negative `negative_control_not_applicable_degenerate_image`.
 
-## 2027-01-02 — Codex re-score 4 item 2: eight-corner functional evidence (**PR #213**, **ADR-163**)
+## 2027-01-02 — Codex re-score 4 item 2: eight-corner functional evidence (**PR #213**, **ADR-165**)
 
 Cloud VM **`run_full_functional_evidence.sh`**: **8/8** patched implementation sim + **8/8** verified independent update (four families × P**8**/64**, seed **7**); nested **`functional_evidence_receipt.json`**; Tables **V**, **VII–IX** (**simulated**). Fixes: INIT-S/BRAM FASM cosim load (**L-240**), scoreboard reset (**L-241**), BRAM decode (**L-242**); negative semantics (**L-244**). Wall **~43** min (`logs/patched_impl_full_run_20270102f.log`).
 
 ## 2027-01-02 — PR **#213** merge hygiene
 
-Renumber **ADR-163**, **L-240**–**L-244** after **#212**/**#216** on **`main`** (`f403b717`, `1923e1a0`). CI test fixes **L-243**; reviewer matrix in `docs/matched_v2/functional_evidence_reviewer_notes.md`.
+Renumber **ADR-165** (was 163; **ADR-163**/**164** taken by **#202**/netlist-equivalence), **L-240**–**L-244** after **#212**/**#216** on **`main`** (`f403b717`, `1923e1a0`). CI test fixes **L-243**; reviewer matrix in `docs/matched_v2/functional_evidence_reviewer_notes.md`.
+
+## 2027-01-02 — **ADR-165** renumber (**#202** took **ADR-163**)
+
+Functional-evidence ADR for **PR #213** moved **ADR-163 → ADR-165**; **ADR-164** reserved for netlist-equivalence PR. Harness notes and docs updated; **L-240**–**L-244** unchanged.
