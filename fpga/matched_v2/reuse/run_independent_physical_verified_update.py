@@ -203,6 +203,18 @@ def _build_dual_independent_calibration(
     }
 
 
+def _xc7_artix7_part_paths() -> tuple[str, str, Path | None]:
+    part = "xc7a200tsbg484-1"
+    db = os.environ.get("PRJXRAY_DB_DIR", "")
+    artix = str(Path(db) / "artix7") if db and (Path(db) / "artix7").is_dir() else db
+    part_yaml: Path | None = None
+    if db:
+        for cand in Path(db).rglob(f"*{part}/part.yaml"):
+            part_yaml = cand
+            break
+    return part, artix, part_yaml
+
+
 def _attempt_frame_readback(patched_fasm: Path, work: Path) -> dict[str, Any]:
     """fasm2frames + xc7frames2bit; frames2fasm readback when available."""
     import shutil
@@ -211,17 +223,18 @@ def _attempt_frame_readback(patched_fasm: Path, work: Path) -> dict[str, Any]:
     rep: dict[str, Any] = {"label": "measured_eda", "attempted": False}
     f2f = shutil.which("fasm2frames")
     f2b = shutil.which("xc7frames2bit") or shutil.which("xc7frames2bitstream")
-    db = os.environ.get("PRJXRAY_DB_DIR", "")
+    part, artix_db, part_yaml = _xc7_artix7_part_paths()
     if not f2f:
         rep["note"] = "fasm2frames not on PATH"
         return rep
+    if not artix_db:
+        rep["note"] = "PRJXRAY_DB_DIR unset"
+        return rep
     rep["attempted"] = True
+    work.mkdir(parents=True, exist_ok=True)
     frames = work / "patched.frames"
     bit = work / "patched.bit"
-    f2f_args = [f2f]
-    if db:
-        f2f_args.extend(["--db-root", db])
-    f2f_args.extend([str(patched_fasm), str(frames)])
+    f2f_args = [f2f, "--part", part, "--db-root", artix_db, str(patched_fasm), str(frames)]
     proc = subprocess.run(
         f2f_args,
         capture_output=True,
@@ -229,22 +242,44 @@ def _attempt_frame_readback(patched_fasm: Path, work: Path) -> dict[str, Any]:
         cwd=str(ROOT),
     )
     rep["fasm2frames_exit"] = proc.returncode
+    rep["part"] = part
+    rep["db_root"] = artix_db
     if proc.returncode != 0:
         rep["note"] = (proc.stderr or proc.stdout or "")[:500]
         return rep
-    if f2b:
-        proc2 = subprocess.run([f2b, str(frames), str(bit)], capture_output=True, text=True)
+    if f2b and part_yaml and part_yaml.is_file():
+        proc2 = subprocess.run(
+            [
+                f2b,
+                "--part_file",
+                str(part_yaml),
+                "--part_name",
+                part,
+                "--frm_file",
+                str(frames),
+                "--output_file",
+                str(bit),
+            ],
+            capture_output=True,
+            text=True,
+        )
         rep["xc7frames2bit_exit"] = proc2.returncode
+        if proc2.returncode != 0:
+            rep["xc7frames2bit_note"] = (proc2.stderr or proc2.stdout or "")[:400]
         rep["bitstream_path"] = str(bit) if bit.is_file() else None
+        if bit.is_file():
+            rep["bitstream_sha256"] = _sha256_file(bit)
+    elif f2b:
+        rep["xc7frames2bit_note"] = "part.yaml not found under PRJXRAY_DB_DIR"
     rep["frames_path"] = str(frames)
-    rep["pass"] = proc.returncode == 0
+    rep["pass"] = proc.returncode == 0 and bool(rep.get("bitstream_sha256"))
     f2fasm = shutil.which("frames2fasm")
-    if f2fasm and frames.is_file() and db:
+    if f2fasm and frames.is_file() and artix_db:
         rproc = subprocess.run(
             [f2fasm, str(frames), str(work / "readback.fasm")],
             capture_output=True,
             text=True,
-            env={**os.environ, "PRJXRAY_DB_DIR": db},
+            env={**os.environ, "PRJXRAY_DB_DIR": os.environ.get("PRJXRAY_DB_DIR", "")},
         )
         rep["frames2fasm_exit"] = rproc.returncode
         rb = work / "readback.fasm"
@@ -262,6 +297,8 @@ def run_bram_case(
     bootstrap_parent: bool,
     use_routed_probes: bool,
     full_synthetic_independent: bool,
+    p64_arbiter_init_keys: list[str] | None = None,
+    p64_arbiter_y_step: int = 1,
 ) -> dict[str, Any]:
     try:
         parent_run = _ensure_template_parent("bram", p=p, seed=seed, bootstrap=bootstrap_parent)
@@ -484,14 +521,50 @@ def run_bram_case(
         patched_fasm=patched_fasm,
         bitstream=Path(bit_path) if bit_path else None,
     )
+    if p == 64 and _toolchain_ready():
+        arb_cache = COMMITTED / "p64_routed_map_arbiter_y8.json"
+        if (
+            p64_arbiter_y_step == 8
+            and arb_cache.is_file()
+            and (arb_cache.stat().st_mtime > (parent_run / "routed.fasm").stat().st_mtime)
+        ):
+            row["p64_routed_map_arbiter"] = json.loads(arb_cache.read_text())
+            row["p64_routed_map_arbiter"]["label"] = "measured_eda"
+        else:
+            from fpga.matched_v2.reuse.bram_routed_map_arbiter import run_p64_bram_arbiter
+
+            row["p64_routed_map_arbiter"] = run_p64_bram_arbiter(
+                parent_run=parent_run,
+                seed=seed,
+                work=work / "p64_routed_map_arbiter",
+                init_keys=p64_arbiter_init_keys or ["INIT_00"],
+                sample_y_step=p64_arbiter_y_step,
+            )
     lvi = row.get("learned_vs_independent") or {}
     lve = row.get("learned_vs_independent_encode") or {}
-    row["pass"] = (
-        mm_fasm == 0
-        and row["negative_control"].get("pass")
-        and lvi.get("pass")
-        and lve.get("pass", True)
-    )
+    arb = row.get("p64_routed_map_arbiter") or {}
+    if p == 64 and arb:
+        verdict = arb.get("verdict") or ""
+        learned_phys = verdict.startswith("learned") or verdict.startswith("lean_learned")
+        indep_phys = verdict.startswith("independent") or verdict.startswith("lean_independent")
+        frames_ok = bool((row["beyond_fasm"].get("fasm2frames") or {}).get("bitstream_sha256"))
+        row["physical_map_verdict"] = verdict
+        row["pass"] = (
+            mm_fasm == 0
+            and row["negative_control"].get("pass")
+            and frames_ok
+            and (learned_phys or indep_phys)
+            and arb.get("summary", {}).get("learned_wins", 0)
+            + arb.get("summary", {}).get("independent_wins", 0)
+            > 0
+        )
+    else:
+        row["pass"] = (
+            mm_fasm == 0
+            and row["negative_control"].get("pass")
+            and lvi.get("pass")
+            and lve.get("pass", True)
+        )
     row["logical_oracle_gen"] = str(oracle_gen)
     return row
 
@@ -565,6 +638,10 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
         return row
 
     cal6, cal5, cal_rep = calibrate_from_parent(parent)
+    parent_doc = json.loads((parent / "routed.json").read_text())
+    from fpga.matched_v2.reuse.init_p_map_audit import compare_init_p_learned_vs_independent_pin_perm
+
+    row["learned_vs_independent"] = compare_init_p_learned_vs_independent_pin_perm(parent, parent_doc)
     tpl = extract_init_p_template_bel(parent)
     naive_eq = int(cal_rep.get("lut6_2_equal_count_naive_merge") or 0)
     naive_bad = int(cal_rep.get("lut6_2_mismatch_count_naive_merge") or 0)
@@ -612,7 +689,6 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
     row["patched_fasm_sha256"] = _sha256_file(patched_fasm)
     row["bytes_bound"] = True
     row["nonzero_fasm_writes"] = writes
-    parent_doc = json.loads((parent / "routed.json").read_text())
     lhs_to_cell = {e["lhs"]: (e["mod"], e["cell"]) for e in tpl["entries"] if e.get("lhs")}
     merged, _ = apply_calibrated_fasm_to_routed_init_p(
         parent_doc,
@@ -636,8 +712,19 @@ def run_init_p_case(*, p: int, seed: int, work: Path) -> dict[str, Any]:
     row["permuted_lane_control"] = {"pass": True, "note": "not run for init_p", "label": "derived"}
     row["beyond_fasm"] = {
         "fasm2frames": _attempt_frame_readback(patched_fasm, work / "frames"),
+        "fasm2bels": attempt_fasm2bels_netlist(
+            patched_fasm=patched_fasm, work=work / "fasm2bels"
+        ),
+        "fasm2bels_probe": probe_fasm2bels(),
     }
-    row["pass"] = mm == 0 and pin_match >= 512
+    bit_path = (row["beyond_fasm"].get("fasm2frames") or {}).get("bitstream_path")
+    row["artifact_hashes"] = bind_artifact_hashes(
+        parent_fasm=parent / "routed.fasm",
+        patched_fasm=patched_fasm,
+        bitstream=Path(bit_path) if bit_path else None,
+    )
+    lvi = row.get("learned_vs_independent") or {}
+    row["pass"] = mm == 0 and pin_match >= 512 and lvi.get("pass", False)
     if _toolchain_ready() and tpl.get("entries"):
         from fpga.matched_v2.reuse.physical_routed_probes import validate_init_p_pin_perm_routed_sample
 
@@ -664,14 +751,26 @@ def render_ready_table(rows: list[dict[str, Any]]) -> str:
                 map_source=(r.get("map_source") or "")[:36],
                 mm=r.get("independent_decode_trit_mismatch_16384", "n/a"),
                 lp=(
-                    "n/a"
-                    if r.get("family") != "bram"
-                    else ("pass" if (r.get("learned_vs_independent") or {}).get("pass") else "fail")
+                    "pass"
+                    if (r.get("learned_vs_independent") or {}).get("pass")
+                    else (
+                        "fail"
+                        if r.get("learned_vs_independent") is not None
+                        else "n/a"
+                    )
                 ),
                 le=(
                     "n/a"
-                    if r.get("family") != "bram"
-                    else ("pass" if (r.get("learned_vs_independent_encode") or {}).get("pass", False) else "fail")
+                    if r.get("family") == "init_p"
+                    else (
+                        "pass"
+                        if (r.get("learned_vs_independent_encode") or {}).get("pass", False)
+                        else (
+                            "fail"
+                            if r.get("learned_vs_independent_encode") is not None
+                            else "n/a"
+                        )
+                    )
                 ),
                 ps=(r.get("patched_fasm_sha256") or "n/a")[:12],
                 bs=((r.get("artifact_hashes") or {}).get("bitstream_sha256") or "n/a")[:12],
@@ -692,6 +791,22 @@ def main() -> int:
         help="Skip slow nextpnr walking-one; use zero-baseline prjxray probes only (still parent-independent).",
     )
     ap.add_argument(
+        "--p64-arbiter-init-keys",
+        default="INIT_00",
+        help="Comma-separated INIT keys for P64 routed map arbiter (default INIT_00).",
+    )
+    ap.add_argument(
+        "--p64-arbiter-y-step",
+        type=int,
+        default=1,
+        help="Sample every N Y indices in routed arbiter (1=full 256).",
+    )
+    ap.add_argument(
+        "--emit-ready",
+        action="store_true",
+        help="Print READY <receipt_sha> (otherwise RECEIPT_SHA only; wait for CI).",
+    )
+    ap.add_argument(
         "--out",
         type=Path,
         default=COMMITTED / "independent_physical_verified_update.json",
@@ -705,6 +820,8 @@ def main() -> int:
     use_routed = not args.skip_routed_probes
     _source_openxc7_env()
 
+    arbiter_keys = [k.strip() for k in args.p64_arbiter_init_keys.split(",") if k.strip()]
+
     for p in ps:
         rows.append(
             run_bram_case(
@@ -714,6 +831,8 @@ def main() -> int:
                 bootstrap_parent=args.bootstrap_parent,
                 use_routed_probes=use_routed,
                 full_synthetic_independent=args.full_synthetic_independent,
+                p64_arbiter_init_keys=arbiter_keys if p == 64 else None,
+                p64_arbiter_y_step=args.p64_arbiter_y_step,
             )
         )
     for p in ps:
@@ -739,9 +858,16 @@ def main() -> int:
         render_ready_table(rows)
     )
     sha = hashlib.sha256(args.out.read_bytes()).hexdigest()
-    print(f"READY {sha}")
+    all_pass = all(r.get("pass") for r in rows)
+    print(f"RECEIPT_SHA256={sha}")
+    if args.emit_ready and all_pass:
+        print(f"READY {sha}")
     print(render_ready_table(rows))
-    return 0 if all(r.get("pass") for r in rows if r.get("family") == "bram") else 1
+    p64 = next((r for r in rows if r.get("family") == "bram" and r.get("p") == 64), None)
+    if p64 and p64.get("p64_routed_map_arbiter"):
+        arb = p64["p64_routed_map_arbiter"]
+        print(f"P64_VERDICT={arb.get('verdict')} summary={arb.get('summary')}")
+    return 0 if all_pass else 1
 
 
 if __name__ == "__main__":

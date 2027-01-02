@@ -170,6 +170,18 @@ write_json {nlist.as_posix()}
     return work / "routed.fasm", work / "routed.json"
 
 
+def _ramb36_default_params(*, read_width: int, ram_mode: str = "SDP") -> dict[str, str]:
+    return {
+        "READ_WIDTH_A": str(int(read_width)),
+        "READ_WIDTH_B": "0",
+        "WRITE_WIDTH_A": "0",
+        "WRITE_WIDTH_B": "0",
+        "RAM_MODE": ram_mode,
+        "WRITE_MODE_A": "READ_FIRST",
+        "WRITE_MODE_B": "READ_FIRST",
+    }
+
+
 def route_bram_y_onehot_probe(
     *,
     idx: int,
@@ -179,6 +191,7 @@ def route_bram_y_onehot_probe(
     loc: str | None,
     work: Path,
     env: dict[str, str] | None = None,
+    ramb_params: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Route RAMB36 with a single Yosys INIT row bit set; return FASM segment ones."""
     linear = _linear_onehot_for_init_row(idx=idx, y_index=y_index, parity=parity)
@@ -188,7 +201,14 @@ def route_bram_y_onehot_probe(
         bits = [str(int(linear.get((pidx * 256 + i) * 9 + 8, 0))) for i in range(256)]
         params.setdefault(key, "".join(bits)[::-1])
     init_block = _verilog_init_params(params)
-    rw = read_width
+    rp = {**_ramb36_default_params(read_width=read_width), **(ramb_params or {})}
+    rw = int(rp.get("READ_WIDTH_A", read_width))
+    ram_mode = rp.get("RAM_MODE", "SDP")
+    wa = rp.get("WRITE_WIDTH_A", "0")
+    wb = rp.get("WRITE_WIDTH_B", "0")
+    rwb = rp.get("READ_WIDTH_B", "0")
+    wma = rp.get("WRITE_MODE_A", "READ_FIRST")
+    wmb = rp.get("WRITE_MODE_B", "READ_FIRST")
     verilog = f"""module bram_probe_onehot (
     input wire clk,
     output wire [7:0] probe
@@ -198,10 +218,12 @@ def route_bram_y_onehot_probe(
     (* KEEP *)
     RAMB36E1 #(
         .READ_WIDTH_A({rw}),
-        .WRITE_WIDTH_A(16),
-        .READ_WIDTH_B({rw}),
-        .WRITE_WIDTH_B(16),
-        .RAM_MODE("TDP"),
+        .WRITE_WIDTH_A({wa}),
+        .READ_WIDTH_B({rwb}),
+        .WRITE_WIDTH_B({wb}),
+        .WRITE_MODE_A("{wma}"),
+        .WRITE_MODE_B("{wmb}"),
+        .RAM_MODE("{ram_mode}"),
 {init_block}
     ) u_ram (
         .CLKARDCLK(clk),
@@ -282,6 +304,7 @@ def build_bram_perm_from_routed_probes(
     key: str = "INIT_00",
     sample_step: int = 1,
     env: dict[str, str] | None = None,
+    ramb_params: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Full 256-entry perm from routed walking-one Y probes (INIT_xx key)."""
     env = env or toolchain_env()
@@ -306,6 +329,7 @@ def build_bram_perm_from_routed_probes(
                 loc=loc,
                 work=probe_work,
                 env=env,
+                ramb_params=ramb_params,
             )
             fasm_path = probe_work / "routed.fasm"
             if tile_holder[0] == tile:

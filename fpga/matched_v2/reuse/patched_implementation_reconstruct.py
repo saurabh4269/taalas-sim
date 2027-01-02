@@ -157,6 +157,28 @@ def install_fasm2bels_probe(root: Path | None = None) -> dict[str, Any]:
                 "status": "clone_failed",
                 "error": (exc.stderr or exc.stdout or str(exc))[-2000:],
             }
+    conda_base = shutil.which("conda")
+    clone_conda = src / "env" / "conda" / "bin" / "conda"
+    if not conda_base and clone_conda.is_file():
+        conda_base = str(clone_conda)
+    if conda_base:
+        for ch in (
+            "https://repo.anaconda.com/pkgs/main",
+            "https://repo.anaconda.com/pkgs/r",
+        ):
+            subprocess.run(
+                [
+                    conda_base,
+                    "tos",
+                    "accept",
+                    "--override-channels",
+                    "--channel",
+                    ch,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
     try:
         proc = subprocess.run(
             ["make", "env"],
