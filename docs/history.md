@@ -1332,4 +1332,4 @@ Merged **#213** functional-evidence receipts and **11**-table `fccm_committed_ta
 
 ## 2027-01-02 — Codex re-score 0102c table repair PR (**`cursor/codex-rescore-table-fixes-7688`**)
 
-Open PR to **`main`**: regenerates committed Tables V supplementary, extended fixed-template, vendor baseline, patched-sim footnote, computed snippets; wires abstract/caption macros; **8**-page anon body per **ADR-154** (`paper.yml`).
+Open PR to **`main`**: regenerates committed Tables V supplementary, extended fixed-template, vendor baseline, patched-sim footnote, computed snippets; wires abstract/caption macros; **8**-page anon body per **ADR-154** (`paper.yml`). **`track-c-pipeline`** now emits **`track_c_computed_snippets.tex`** so anon export rebuild defines abstract macros (**L-260**).
