@@ -51,8 +51,12 @@ Mode is \emph{simulated} \texttt{decoded\_content\_rtl\_cosimulation}---storage 
 decode into Yosys \texttt{matched\_weight\_unit} RTL @ \texttt{0a5d430}, \textbf{not} placed-and-routed fabric.
 \texttt{fasm2bels} gate-level reconstruction was unavailable on the cloud VM (install failed; Conda
 channel TOS); post-route interconnect delay and board timing are \textbf{not} covered.
-LUTRAM, INIT-S, and BRAM pass the scored pipeline at both widths; INIT-P pipeline smoke remains
-\textbf{unsuccessful} while partial decoded-content cosimulation passes decode/MAC but not INIT-P stall calibration.
+Task~A (\texttt{patched\_implementation\_sim.json}) covers \texttt{lutram} and \texttt{init\_p} only: \texttt{lutram}
+passes decode, MAC+tags, and three-way stall calibration; \texttt{init\_p} passes decode/MAC but stall calibration is
+\textbf{fail}/\textbf{fail}/\textbf{pass} (Table~\ref{tab:patched-impl-sim}).
+Verified-update pipeline smoke for \texttt{init\_s} and \texttt{bram} is scored separately in
+Table~\ref{tab:ext2-grid} (\texttt{verified\_independent\_update.json}, eight rows).
+\texttt{init\_p} pipeline smoke there remains \textbf{unsuccessful} (exit~\textbf{77}).
 
 \textbf{Paired incremental benefit (\texttt{lutram}).}
 On the same anchor we compare a full B2Q synth/place/route/FASM rebuild against the verified
