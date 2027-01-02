@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213** @ **`c8d82890`**): **8/8** patched impl + **8/8** verified-update evidence; **track-c-anon** green **`752adc10`**; CI **test** fixes **L-241** (**ADR-160**, **L-238**–**L-241**).**
+**Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213**): **8/8** simulated patched impl + verified-update evidence; negative-control semantics **L-242** / matrix in `docs/matched_v2/functional_evidence_reviewer_notes.md` (**ADR-160** amended, **L-238**–**L-242**).**
 **Last updated: 2027-01-02 (PR **#192**: merge **`main`** @ **`f520b8e5`** **#211** paper hygiene **ADR-154** + v3 Task C / decoder stack; anon body **8**/8 gate).**
 **Last updated: 2027-01-02 (PR **#211**: Track C anon body **8**/8 after restoring headline figures; committed-table CI **ADR-154**).**
 **Last updated: 2027-01-02 (PR **#207** follow-up: merge **`eb58c56d`** / **#206** MI2 **30/30**; INIT-P swap neg uses word-level DUT storage + golden MAC lane check; neg receipt test forbids **mac_mm=0**).**

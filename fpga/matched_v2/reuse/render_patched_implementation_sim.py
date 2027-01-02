@@ -52,13 +52,17 @@ def _neg_dut(row: dict, key: str) -> str:
     nc = (row.get("negative_controls") or {}).get(key) or {}
     dut = nc.get("dut_cosim") or {}
     if dut.get("status") == "skipped":
-        eda = nc.get("eda_negative_detected", nc.get("pass"))
-        return f"eda {_yn(eda)} / dut skip"
+        eda = (nc.get("eda_patch_lhs_swap") or {}).get("status")
+        return f"eda {eda or '—'} / dut skip"
     det = dut.get("detected", nc.get("detected"))
     if det is not None:
         mm = negative_control_mac_mismatches(nc)
         sb = dut.get("mismatch_count", nc.get("mismatch_count", 0))
-        return f"{_yn(det)} simulated mac_mm={mm} sb_mm={sb}"
+        eda = (nc.get("eda_patch_lhs_swap") or {}).get("status")
+        eda_s = f" eda={eda}" if eda else ""
+        tri = (nc.get("dut_corruption") or {}).get("trit_mismatch_16384")
+        tri_s = f" corr_tri={tri}" if tri is not None else ""
+        return f"{_yn(det)} simulated{tri_s}{eda_s} mac_mm={mm} sb_mm={sb}"
     return _yn(nc.get("negative_control_pass"))
 
 

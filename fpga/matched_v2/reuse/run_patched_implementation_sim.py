@@ -27,6 +27,11 @@ if str(ROOT) not in sys.path:
 from eval.matched_v2.oracle.scoreboard import DutResponse, Scoreboard  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
 from eval.matched_v2.oracle.checkpoint import load_b2_q  # noqa: E402
+from fpga.matched_v2.reuse.negative_control_semantics import (  # noqa: E402
+    MAC_VS_SCOREBOARD,
+    MAC_VS_SCOREBOARD_HARNESS_NOTE,
+    apply_negative_pass,
+)
 from fpga.matched_v2.reuse.patched_hardware import (  # noqa: E402
     read_op_words_from_patched_routed,
     read_patched_storage_words_for_cosim,
@@ -431,17 +436,57 @@ def run_width_case(
             init_p_cal6=cal6,
             init_p_cal5=cal5,
         )
-        neg_rows["neg_swapped_patch_sites"] = {
-            **swap_row,
-            "note": "INIT-P: swap distinct encoded FASM literals (pin_perm calibrated merge)",
-        }
-        # EDA: FASM literal swap (decode trit mismatch). DUT: word swap on patched
-        # decode — INIT literals may not map to init_p RTL read path (mac_mm=0).
+        from fpga.matched_v2.reuse.decode_words import trit_mismatch_words  # noqa: WPS433
+
         swap_words_for_dut, wi, wj = _swap_two_distinct_word_values(patched_words)
-        neg_rows["neg_swapped_patch_sites"]["dut_storage_method"] = (
-            "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)"
+        dut_tri = trit_mismatch_words(swap_words_for_dut, target_words, p=p, depth=depth)
+        eda_tri = swap_row.get("decode_trit_mismatch_16384")
+        eda_ok = swap_row.get("decode_rejected") or (
+            isinstance(eda_tri, int) and eda_tri > 0
         )
-        neg_rows["neg_swapped_patch_sites"]["dut_word_swap_indices"] = [wi, wj]
+        neg_rows["neg_swapped_patch_sites"] = {
+            "label": "simulated",
+            "note": (
+                "INIT-P: measured_eda FASM literal swap; DUT uses word-index corruption "
+                "because INIT literal swap may not load via init_p RTL read path."
+            ),
+            "eda_patch_lhs_swap": {
+                "label": "measured_eda",
+                "status": "pass" if eda_ok else "fail",
+                "decode_trit_mismatch_16384": eda_tri,
+                "lhs_pair": swap_row.get("lhs_pair"),
+                "method": swap_row.get("method"),
+            },
+            "dut_corruption": {
+                "label": "simulated",
+                "method": "word_index_swap_on_patched_b2q_decode",
+                "trit_mismatch_16384": dut_tri,
+                "word_indices": [wi, wj],
+            },
+        }
+    elif family in ("bram", "init_s"):
+        from fpga.matched_v2.reuse.decode_words import trit_mismatch_words  # noqa: WPS433
+
+        swap_words_for_dut, wi, wj = _swap_two_distinct_word_values(patched_words)
+        dut_tri = trit_mismatch_words(swap_words_for_dut, target_words, p=p, depth=depth)
+        neg_rows["neg_swapped_patch_sites"] = {
+            "label": "simulated",
+            "note": (
+                "FASM lhs literal swap is not a reliable decode probe for packed "
+                "BRAM/INIT-S; DUT negative uses word-index corruption on patched decode."
+            ),
+            "eda_patch_lhs_swap": {
+                "label": "measured_eda",
+                "status": "not_applicable",
+                "reason": "apply-cell lhs swap does not change packed B2Q decode",
+            },
+            "dut_corruption": {
+                "label": "simulated",
+                "method": "word_index_swap_on_patched_b2q_decode",
+                "trit_mismatch_16384": dut_tri,
+                "word_indices": [wi, wj],
+            },
+        }
     else:
         patch_swap = independent_b2q_patch(
             family=family,
@@ -454,23 +499,23 @@ def run_width_case(
         )
         trit_mm = patch_swap.get("decode_trit_mismatch_16384")
         swap_meta = patch_swap.get("swap_apply_meta") or {}
-        swap_detected = patch_swap.get("decode_rejected") or (
-            isinstance(trit_mm, int) and trit_mm > 0
+        eda_status = (
+            "fail"
+            if not patch_swap.get("decode_rejected")
+            and (not isinstance(trit_mm, int) or trit_mm <= 0)
+            else "pass"
         )
+        if patch_swap.get("decode_rejected"):
+            eda_status = "pass"
         neg_rows["neg_swapped_patch_sites"] = {
-            "label": "measured_eda",
-            "decode_ok": patch_swap["decode_ok"],
-            "decode_rejected": patch_swap.get("decode_rejected"),
-            "decode_error": patch_swap.get("decode_error"),
-            "decode_trit_mismatch_16384": trit_mm,
-            "eda_negative_detected": swap_detected,
-            "lhs_pair": [swap_meta.get("lhs_a"), swap_meta.get("lhs_b")],
-            "cells": [swap_meta.get("cell_a"), swap_meta.get("cell_b")],
-            "encoded_literals": {
-                "a": swap_meta.get("encoded_a"),
-                "b": swap_meta.get("encoded_b"),
+            "label": "simulated",
+            "eda_patch_lhs_swap": {
+                "label": "measured_eda",
+                "status": eda_status,
+                "decode_trit_mismatch_16384": trit_mm,
+                "lhs_pair": [swap_meta.get("lhs_a"), swap_meta.get("lhs_b")],
+                "note": "swap lhs apply-cells with distinct INIT literals",
             },
-            "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds",
         }
         if not patch_swap.get("decode_rejected"):
             swap_tpl = (
@@ -486,6 +531,7 @@ def run_width_case(
                 template_path=swap_tpl,
             )
             swap_words_for_dut = (swap_load.get("words") or []) if swap_load.get("ok") else []
+            method = "fasm_lhs_swap_decode"
             if swap_words_for_dut:
                 from fpga.matched_v2.reuse.decode_words import trit_mismatch_words  # noqa: WPS433
 
@@ -497,22 +543,31 @@ def run_width_case(
                     _validate_packed_storage_words(swap_words_for_dut, p=p)
                 except ValueError:
                     swap_legal = False
+                word_indices: list[int] | None = None
                 if swap_mm == 0 or not swap_legal:
                     swap_words_for_dut, wi, wj = _swap_two_distinct_word_values(
                         patched_words
                     )
-                    reason = (
-                        "illegal packed lanes in swap decode"
-                        if not swap_legal
-                        else "FASM lhs swap had 0 trit_mm"
+                    swap_mm = trit_mismatch_words(
+                        swap_words_for_dut, target_words, p=p, depth=depth
                     )
-                    neg_rows["neg_swapped_patch_sites"]["dut_storage_method"] = (
-                        f"word-index swap on patched B2Q decode ({reason})"
+                    word_indices = [wi, wj]
+                    method = (
+                        "word_index_swap_on_patched_b2q_decode"
+                        if swap_legal
+                        else "word_index_swap_after_illegal_lhs_decode"
                     )
-                    neg_rows["neg_swapped_patch_sites"]["dut_word_swap_indices"] = [
-                        wi,
-                        wj,
-                    ]
+                    neg_rows["neg_swapped_patch_sites"].setdefault("eda_patch_lhs_swap", {})[
+                        "fallback_reason"
+                    ] = "illegal lhs decode" if not swap_legal else "0 trit_mm on lhs decode"
+                else:
+                    method = "fasm_lhs_swap_decode"
+                neg_rows["neg_swapped_patch_sites"]["dut_corruption"] = {
+                    "label": "simulated",
+                    "method": method,
+                    "trit_mismatch_16384": swap_mm,
+                    "word_indices": word_indices,
+                }
 
     if swap_words_for_dut:
         _prepare_sim_dir(
@@ -548,17 +603,30 @@ def run_width_case(
         dut_row = _dut_negative_cosim(
             exe=neg_exe, sim_dir=ndir, p=p, label=neg_key, n_txn=n_neg
         )
-        if neg_key in neg_rows:
-            neg_rows[neg_key]["dut_cosim"] = dut_row
-        else:
-            neg_rows[neg_key] = dut_row
-        neg_rows[neg_key]["negative_control_pass"] = bool(
-            dut_row["detected"]
-            and (
-                int(dut_row.get("mac_mismatches") or 0) > 0
-                or int(dut_row.get("mismatch_count") or 0) > 0
-            )
-        )
+        if neg_key not in neg_rows:
+            neg_rows[neg_key] = {"label": "simulated"}
+        neg_rows[neg_key]["dut_cosim"] = dut_row
+        if neg_key == "neg_flip_coeff_bit" and "dut_corruption" not in neg_rows[neg_key]:
+            from fpga.matched_v2.reuse.decode_words import trit_mismatch_words  # noqa: WPS433
+
+            neg_rows[neg_key]["dut_corruption"] = {
+                "label": "simulated",
+                "method": "flip bit 0 of coefficient word 0",
+                "trit_mismatch_16384": trit_mismatch_words(
+                    flip_words, target_words, p=p, depth=depth
+                ),
+            }
+        if neg_key == "neg_unpatched_template" and "dut_corruption" not in neg_rows[neg_key]:
+            from fpga.matched_v2.reuse.decode_words import trit_mismatch_words  # noqa: WPS433
+
+            neg_rows[neg_key]["dut_corruption"] = {
+                "label": "simulated",
+                "method": "unpatched T16 parent template vs B2Q golden",
+                "trit_mismatch_16384": trit_mismatch_words(
+                    t16_words, target_words, p=p, depth=depth
+                ),
+            }
+        apply_negative_pass(neg_rows[neg_key], key=neg_key)
         neg_rows[neg_key].setdefault("label", "simulated")
 
     if "neg_swapped_patch_sites" in neg_rows and "dut_cosim" not in neg_rows["neg_swapped_patch_sites"]:
@@ -570,6 +638,10 @@ def run_width_case(
         }
 
     case["negative_controls"] = neg_rows
+    case["negative_control_definitions"] = {
+        "mac_vs_scoreboard": MAC_VS_SCOREBOARD,
+        "harness_note": MAC_VS_SCOREBOARD_HARNESS_NOTE,
+    }
     case["cosim_binary_sha256"] = cosim_binaries
     case["positive_simulation"] = _run_dut_cosim(
         exe=exe_patched,

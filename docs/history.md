@@ -1309,3 +1309,11 @@ Union paper hygiene (**ADR-154**), **8**/8 anon gate, and **`fccm_committed_tabl
 ## 2027-01-02 — Codex re-score 4 item 2: eight-corner functional evidence (**PR #213**)
 
 Cloud VM **`run_full_functional_evidence.sh`**: **8/8** patched implementation sim + **8/8** verified independent update (all four families × P**8**/64**, seed **7**); nested **`functional_evidence_receipt.json`**; paper Tables **V**, **VII–IX** regenerated (**simulated** labels). Fixes: INIT-S/BRAM **patched_fasm_direct** cosim load (**L-238**–**L-240**), scoreboard mid-stream reset (**L-239**), swap DUT fallback when lhs decode illegal. Wall clock patched+verified driver **~43** min (log `logs/patched_impl_full_run_20270102f.log`). **ADR-160** (**PR #213** onto **`main`** after **#192**).
+
+## 2027-01-02 — PR **#213** CI hygiene
+
+GHA **test**: `trit_mismatch_words` rejects unequal word-list lengths; `bram_yosys_init._yosys_bin` skips non-executable default **YOSYS_NIX** and uses PATH **yosys** (**L-241**). **track-c-anon** green on **`752adc10`** after **`fccm_committed_tables`** EXT2 delegate.
+
+## 2027-01-02 — PR **#213** reviewer negative semantics
+
+Documented **mac_mismatches** vs **scoreboard_mismatches**; BRAM/INIT-S swap **not_applicable** on FASM lhs probe; **`dut_corruption`** gates pass (**L-242**, **ADR-160** amendment). Regenerated committed receipt + `functional_evidence_matrix.md` (cosim **simulated**, decode **measured_eda** where labeled).

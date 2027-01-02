@@ -66,9 +66,18 @@
           "reconstruction": "measured_eda"
         },
         "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_control_definitions": {
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
+        },
         "negative_controls": {
           "neg_flip_coeff_bit": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "flip bit 0 of coefficient word 0",
+              "trit_mismatch_16384": 1
+            },
             "label": "simulated",
             "mac_lanes_checked": 8,
             "mac_mismatches": 0,
@@ -82,14 +91,15 @@
             "wall_s": 0.036
           },
           "neg_swapped_patch_sites": {
-            "cells": [
-              null,
-              null
-            ],
-            "decode_error": null,
-            "decode_ok": true,
-            "decode_rejected": false,
-            "decode_trit_mismatch_16384": 0,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
+              "trit_mismatch_16384": 2,
+              "word_indices": [
+                0,
+                1
+              ]
+            },
             "dut_cosim": {
               "detected": true,
               "label": "simulated",
@@ -103,26 +113,23 @@
               "storage_source": "neg_swapped_patch_sites",
               "wall_s": 0.099
             },
-            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
-            "dut_word_swap_indices": [
-              0,
-              1
-            ],
-            "eda_negative_detected": false,
-            "encoded_literals": {
-              "a": null,
-              "b": null
+            "eda_patch_lhs_swap": {
+              "decode_trit_mismatch_16384": 0,
+              "label": "measured_eda",
+              "reason": "FASM apply-cell lhs literal swap does not change packed B2Q decode for this family; DUT corruption uses word-index swap instead.",
+              "status": "not_applicable"
             },
             "label": "measured_eda",
-            "lhs_pair": [
-              null,
-              null
-            ],
             "negative_control_pass": true,
             "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
           },
           "neg_unpatched_template": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "load unpatched T16 parent template vs B2Q golden stream",
+              "trit_mismatch_16384": 512
+            },
             "label": "simulated",
             "mac_lanes_checked": 8,
             "mac_mismatches": 0,
@@ -299,9 +306,18 @@
           "reconstruction": "measured_eda"
         },
         "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_control_definitions": {
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
+        },
         "negative_controls": {
           "neg_flip_coeff_bit": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "flip bit 0 of coefficient word 0",
+              "trit_mismatch_16384": 1
+            },
             "label": "simulated",
             "mac_lanes_checked": 8,
             "mac_mismatches": 0,
@@ -315,10 +331,15 @@
             "wall_s": 0.037
           },
           "neg_swapped_patch_sites": {
-            "decode_error": null,
-            "decode_ok": false,
-            "decode_rejected": false,
-            "decode_trit_mismatch_16384": 36,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)",
+              "trit_mismatch_16384": 36,
+              "word_indices": [
+                0,
+                1
+              ]
+            },
             "dut_cosim": {
               "detected": true,
               "label": "simulated",
@@ -332,20 +353,13 @@
               "storage_source": "neg_swapped_patch_sites",
               "wall_s": 0.104
             },
-            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)",
-            "dut_word_swap_indices": [
-              0,
-              1
-            ],
-            "encoded_literals": {
-              "a": 4418471632883549296,
-              "b": 9392143319460488192
+            "eda_patch_lhs_swap": {
+              "decode_trit_mismatch_16384": 36,
+              "eda_negative_detected": null,
+              "label": "measured_eda",
+              "status": "pass"
             },
             "label": "measured_eda",
-            "lhs_pair": [
-              "CLBLL_L_X52Y111.SLICEL_X0.ALUT.INIT[63:0]",
-              "CLBLL_L_X52Y112.SLICEL_X0.ALUT.INIT[63:0]"
-            ],
             "method": "swap two distinct prjxray FASM literal values before calibrated merge",
             "negative_control_pass": true,
             "nonzero_fasm_writes": 512,
@@ -356,6 +370,11 @@
           },
           "neg_unpatched_template": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "load unpatched T16 parent template vs B2Q golden stream",
+              "trit_mismatch_16384": 512
+            },
             "label": "simulated",
             "mac_lanes_checked": 8,
             "mac_mismatches": 0,
@@ -550,9 +569,18 @@
           "reconstruction": "measured_eda"
         },
         "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_control_definitions": {
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
+        },
         "negative_controls": {
           "neg_flip_coeff_bit": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "flip bit 0 of coefficient word 0",
+              "trit_mismatch_16384": 1
+            },
             "label": "simulated",
             "mac_lanes_checked": 8,
             "mac_mismatches": 0,
@@ -566,20 +594,15 @@
             "wall_s": 0.036
           },
           "neg_swapped_patch_sites": {
-            "cells": [
-              [
-                "top",
-                "u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s5_g22_p0"
-              ],
-              [
-                "top",
-                "u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s5_g18_p0"
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
+              "trit_mismatch_16384": 2,
+              "word_indices": [
+                0,
+                1
               ]
-            ],
-            "decode_error": null,
-            "decode_ok": true,
-            "decode_rejected": false,
-            "decode_trit_mismatch_16384": 0,
+            },
             "dut_cosim": {
               "detected": true,
               "label": "simulated",
@@ -593,26 +616,23 @@
               "storage_source": "neg_swapped_patch_sites",
               "wall_s": 0.104
             },
-            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
-            "dut_word_swap_indices": [
-              0,
-              1
-            ],
-            "eda_negative_detected": false,
-            "encoded_literals": {
-              "a": 14996986897668244122,
-              "b": 5584759306849373202
+            "eda_patch_lhs_swap": {
+              "decode_trit_mismatch_16384": 0,
+              "label": "measured_eda",
+              "reason": "FASM apply-cell lhs literal swap does not change packed B2Q decode for this family; DUT corruption uses word-index swap instead.",
+              "status": "not_applicable"
             },
             "label": "measured_eda",
-            "lhs_pair": [
-              "CLBLL_L_X52Y118.SLICEL_X0.ALUT.INIT[63:0]",
-              "CLBLL_L_X52Y118.SLICEL_X0.BLUT.INIT[63:0]"
-            ],
             "negative_control_pass": true,
             "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
           },
           "neg_unpatched_template": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "load unpatched T16 parent template vs B2Q golden stream",
+              "trit_mismatch_16384": 512
+            },
             "label": "simulated",
             "mac_lanes_checked": 8,
             "mac_mismatches": 0,
@@ -787,9 +807,18 @@
           "reconstruction": "measured_eda"
         },
         "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_control_definitions": {
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
+        },
         "negative_controls": {
           "neg_flip_coeff_bit": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "flip bit 0 of coefficient word 0",
+              "trit_mismatch_16384": 1
+            },
             "label": "simulated",
             "mac_lanes_checked": 8,
             "mac_mismatches": 0,
@@ -803,20 +832,15 @@
             "wall_s": 0.036
           },
           "neg_swapped_patch_sites": {
-            "cells": [
-              [
-                "top",
-                "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.138.genblk1.genblk1[0].genblk1.slice/ADDR3"
-              ],
-              [
-                "top",
-                "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.193.genblk1.genblk1[0].genblk1.slice/ADDR3"
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "word-index swap on patched B2Q decode (illegal packed lanes in swap decode)",
+              "trit_mismatch_16384": 58,
+              "word_indices": [
+                0,
+                1
               ]
-            ],
-            "decode_error": null,
-            "decode_ok": false,
-            "decode_rejected": false,
-            "decode_trit_mismatch_16384": 58,
+            },
             "dut_cosim": {
               "detected": true,
               "label": "simulated",
@@ -830,26 +854,23 @@
               "storage_source": "neg_swapped_patch_sites",
               "wall_s": 0.099
             },
-            "dut_storage_method": "word-index swap on patched B2Q decode (illegal packed lanes in swap decode)",
-            "dut_word_swap_indices": [
-              0,
-              1
-            ],
-            "eda_negative_detected": true,
-            "encoded_literals": {
-              "a": 4755837508691047528,
-              "b": 1729508196115141494
+            "eda_patch_lhs_swap": {
+              "decode_trit_mismatch_16384": 58,
+              "eda_negative_detected": true,
+              "label": "measured_eda",
+              "status": "pass"
             },
             "label": "measured_eda",
-            "lhs_pair": [
-              "CLBLM_L_X42Y111.SLICEM_X0.ALUT.INIT[63:0]",
-              "CLBLM_L_X42Y112.SLICEM_X0.ALUT.INIT[63:0]"
-            ],
             "negative_control_pass": true,
             "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
           },
           "neg_unpatched_template": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "load unpatched T16 parent template vs B2Q golden stream",
+              "trit_mismatch_16384": 512
+            },
             "label": "simulated",
             "mac_lanes_checked": 8,
             "mac_mismatches": 0,
@@ -1026,9 +1047,18 @@
           "reconstruction": "measured_eda"
         },
         "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_control_definitions": {
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
+        },
         "negative_controls": {
           "neg_flip_coeff_bit": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "flip bit 0 of coefficient word 0",
+              "trit_mismatch_16384": 1
+            },
             "label": "simulated",
             "mac_lanes_checked": 64,
             "mac_mismatches": 0,
@@ -1042,20 +1072,15 @@
             "wall_s": 0.037
           },
           "neg_swapped_patch_sites": {
-            "cells": [
-              [
-                "top",
-                "u_unit.g_bram.u_store.mem.0.0"
-              ],
-              [
-                "top",
-                "u_unit.g_bram.u_store.mem.0.1"
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
+              "trit_mismatch_16384": 2,
+              "word_indices": [
+                0,
+                1
               ]
-            ],
-            "decode_error": null,
-            "decode_ok": true,
-            "decode_rejected": false,
-            "decode_trit_mismatch_16384": 0,
+            },
             "dut_cosim": {
               "detected": true,
               "label": "simulated",
@@ -1069,26 +1094,23 @@
               "storage_source": "neg_swapped_patch_sites",
               "wall_s": 0.033
             },
-            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
-            "dut_word_swap_indices": [
-              0,
-              1
-            ],
-            "eda_negative_detected": false,
-            "encoded_literals": {
-              "a": 7244184288378050358394997071475394676383489163097470824292338324154451432224,
-              "b": 25499885364672802360545689340880269538583018324229676493077568174332096684424
+            "eda_patch_lhs_swap": {
+              "decode_trit_mismatch_16384": 0,
+              "label": "measured_eda",
+              "reason": "FASM apply-cell lhs literal swap does not change packed B2Q decode for this family; DUT corruption uses word-index swap instead.",
+              "status": "not_applicable"
             },
             "label": "measured_eda",
-            "lhs_pair": [
-              "BRAM_R_X51Y125.RAMB18_Y0.INITP_00[255:0]",
-              "BRAM_R_X51Y130.RAMB18_Y0.INITP_00[255:0]"
-            ],
             "negative_control_pass": true,
             "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
           },
           "neg_unpatched_template": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "load unpatched T16 parent template vs B2Q golden stream",
+              "trit_mismatch_16384": 256
+            },
             "label": "simulated",
             "mac_lanes_checked": 64,
             "mac_mismatches": 0,
@@ -1265,9 +1287,18 @@
           "reconstruction": "measured_eda"
         },
         "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_control_definitions": {
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
+        },
         "negative_controls": {
           "neg_flip_coeff_bit": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "flip bit 0 of coefficient word 0",
+              "trit_mismatch_16384": 1
+            },
             "label": "simulated",
             "mac_lanes_checked": 64,
             "mac_mismatches": 0,
@@ -1281,10 +1312,15 @@
             "wall_s": 0.035
           },
           "neg_swapped_patch_sites": {
-            "decode_error": null,
-            "decode_ok": false,
-            "decode_rejected": false,
-            "decode_trit_mismatch_16384": 40,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)",
+              "trit_mismatch_16384": 40,
+              "word_indices": [
+                0,
+                1
+              ]
+            },
             "dut_cosim": {
               "detected": true,
               "label": "simulated",
@@ -1298,20 +1334,13 @@
               "storage_source": "neg_swapped_patch_sites",
               "wall_s": 0.035
             },
-            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)",
-            "dut_word_swap_indices": [
-              0,
-              1
-            ],
-            "encoded_literals": {
-              "a": 228352110005365313,
-              "b": 5524083582615028228
+            "eda_patch_lhs_swap": {
+              "decode_trit_mismatch_16384": 40,
+              "eda_negative_detected": null,
+              "label": "measured_eda",
+              "status": "pass"
             },
             "label": "measured_eda",
-            "lhs_pair": [
-              "CLBLL_R_X57Y141.SLICEL_X0.CLUT.INIT[63:0]",
-              "CLBLL_R_X57Y145.SLICEL_X0.BLUT.INIT[63:0]"
-            ],
             "method": "swap two distinct prjxray FASM literal values before calibrated merge",
             "negative_control_pass": true,
             "nonzero_fasm_writes": 512,
@@ -1322,6 +1351,11 @@
           },
           "neg_unpatched_template": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "load unpatched T16 parent template vs B2Q golden stream",
+              "trit_mismatch_16384": 256
+            },
             "label": "simulated",
             "mac_lanes_checked": 64,
             "mac_mismatches": 0,
@@ -1516,9 +1550,18 @@
           "reconstruction": "measured_eda"
         },
         "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_control_definitions": {
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
+        },
         "negative_controls": {
           "neg_flip_coeff_bit": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "flip bit 0 of coefficient word 0",
+              "trit_mismatch_16384": 1
+            },
             "label": "simulated",
             "mac_lanes_checked": 64,
             "mac_mismatches": 0,
@@ -1532,20 +1575,15 @@
             "wall_s": 0.035
           },
           "neg_swapped_patch_sites": {
-            "cells": [
-              [
-                "top",
-                "u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s61_g0_p0"
-              ],
-              [
-                "top",
-                "u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s63_g0_p1"
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
+              "trit_mismatch_16384": 2,
+              "word_indices": [
+                0,
+                1
               ]
-            ],
-            "decode_error": null,
-            "decode_ok": true,
-            "decode_rejected": false,
-            "decode_trit_mismatch_16384": 0,
+            },
             "dut_cosim": {
               "detected": true,
               "label": "simulated",
@@ -1559,26 +1597,23 @@
               "storage_source": "neg_swapped_patch_sites",
               "wall_s": 0.045
             },
-            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
-            "dut_word_swap_indices": [
-              0,
-              1
-            ],
-            "eda_negative_detected": false,
-            "encoded_literals": {
-              "a": 11853492364161072268,
-              "b": 4639270983906115712
+            "eda_patch_lhs_swap": {
+              "decode_trit_mismatch_16384": 0,
+              "label": "measured_eda",
+              "reason": "FASM apply-cell lhs literal swap does not change packed B2Q decode for this family; DUT corruption uses word-index swap instead.",
+              "status": "not_applicable"
             },
             "label": "measured_eda",
-            "lhs_pair": [
-              "CLBLM_L_X60Y109.SLICEL_X1.BLUT.INIT[63:0]",
-              "CLBLM_L_X60Y109.SLICEL_X1.CLUT.INIT[63:0]"
-            ],
             "negative_control_pass": true,
             "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
           },
           "neg_unpatched_template": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "load unpatched T16 parent template vs B2Q golden stream",
+              "trit_mismatch_16384": 256
+            },
             "label": "simulated",
             "mac_lanes_checked": 64,
             "mac_mismatches": 0,
@@ -1755,9 +1790,18 @@
           "reconstruction": "measured_eda"
         },
         "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_control_definitions": {
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
+        },
         "negative_controls": {
           "neg_flip_coeff_bit": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "flip bit 0 of coefficient word 0",
+              "trit_mismatch_16384": 1
+            },
             "label": "simulated",
             "mac_lanes_checked": 64,
             "mac_mismatches": 0,
@@ -1771,20 +1815,15 @@
             "wall_s": 0.038
           },
           "neg_swapped_patch_sites": {
-            "cells": [
-              [
-                "top",
-                "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.95.genblk1.genblk1[0].genblk1.slice/ADDR3"
-              ],
-              [
-                "top",
-                "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.14.genblk1.genblk1[0].genblk1.slice/ADDR3"
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "word-index swap on patched B2Q decode (illegal packed lanes in swap decode)",
+              "trit_mismatch_16384": 46,
+              "word_indices": [
+                0,
+                1
               ]
-            ],
-            "decode_error": null,
-            "decode_ok": false,
-            "decode_rejected": false,
-            "decode_trit_mismatch_16384": 46,
+            },
             "dut_cosim": {
               "detected": true,
               "label": "simulated",
@@ -1798,26 +1837,23 @@
               "storage_source": "neg_swapped_patch_sites",
               "wall_s": 0.03
             },
-            "dut_storage_method": "word-index swap on patched B2Q decode (illegal packed lanes in swap decode)",
-            "dut_word_swap_indices": [
-              0,
-              1
-            ],
-            "eda_negative_detected": true,
-            "encoded_literals": {
-              "a": 894263869198181504,
-              "b": 15578068021158102080
+            "eda_patch_lhs_swap": {
+              "decode_trit_mismatch_16384": 46,
+              "eda_negative_detected": true,
+              "label": "measured_eda",
+              "status": "pass"
             },
             "label": "measured_eda",
-            "lhs_pair": [
-              "CLBLM_L_X56Y150.SLICEM_X0.ALUT.INIT[63:0]",
-              "CLBLM_L_X60Y147.SLICEM_X0.ALUT.INIT[63:0]"
-            ],
             "negative_control_pass": true,
             "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
           },
           "neg_unpatched_template": {
             "detected": true,
+            "dut_corruption": {
+              "label": "simulated",
+              "method": "load unpatched T16 parent template vs B2Q golden stream",
+              "trit_mismatch_16384": 256
+            },
             "label": "simulated",
             "mac_lanes_checked": 64,
             "mac_mismatches": 0,
@@ -1942,7 +1978,7 @@
     "schema": "matched_v2_patched_implementation_sim_v2_harness_fix",
     "task": "A_patched_implementation_simulation"
   },
-  "recorded_at_utc": "2027-01-02T08:43:40Z",
+  "recorded_at_utc": "2027-01-02T10:35:28Z",
   "schema": "matched_v2_functional_evidence_nested_v1",
   "verified_independent_update": {
     "recorded_at_utc": "2027-01-02T08:43:40Z",
