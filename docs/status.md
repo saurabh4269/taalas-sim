@@ -10,6 +10,7 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
+**Last updated: 2027-01-02 (PR **#192** **READY** prep **`0d21e92f`**: restored eight-row **`verified_independent_update.json`** from **`main`**; EXT2 prose limits Task~A to lutram/init\_p; INIT-P smoke fail retained).**
 **Last updated: 2027-01-02 (PR **#192**: merge **`origin/main`** @ **`0fb8717e`** **#178** paper + **`f0beed7e`** **#210** fair Task C v3 **ADR-155**; paper timing table/prose synced to v3 receipt).**
 **Last updated: 2027-01-02 (Codex re-score 3 fair Task C PR **#210**: `incremental_benefit_measure.json` **v3** — **5** fresh-process reps, outer wall-clock, cold template route+map; **8/8** families — [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md)).**
 **Last updated: 2027-01-01 (Task A calibration gating PR **#207**: `overall_pass_audit` ANDs all three stall-cal arms; cloud **simulated** lutram/init_p P8/P64 all cal **pass/pass/pass**).**
