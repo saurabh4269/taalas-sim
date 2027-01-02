@@ -492,13 +492,22 @@ def run_width_case(
                 swap_mm = trit_mismatch_words(
                     swap_words_for_dut, target_words, p=p, depth=depth
                 )
-                if swap_mm == 0:
+                swap_legal = True
+                try:
+                    _validate_packed_storage_words(swap_words_for_dut, p=p)
+                except ValueError:
+                    swap_legal = False
+                if swap_mm == 0 or not swap_legal:
                     swap_words_for_dut, wi, wj = _swap_two_distinct_word_values(
                         patched_words
                     )
+                    reason = (
+                        "illegal packed lanes in swap decode"
+                        if not swap_legal
+                        else "FASM lhs swap had 0 trit_mm"
+                    )
                     neg_rows["neg_swapped_patch_sites"]["dut_storage_method"] = (
-                        "word-index swap on patched B2Q decode "
-                        "(FASM lhs swap had 0 trit_mm)"
+                        f"word-index swap on patched B2Q decode ({reason})"
                     )
                     neg_rows["neg_swapped_patch_sites"]["dut_word_swap_indices"] = [
                         wi,
@@ -674,7 +683,12 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--bootstrap-parent", action="store_true")
     ap.add_argument("--fast", action="store_true", help="Smoke vectors only (skip exhaustive walk)")
-    ap.add_argument("--parallel", type=int, default=2, help="Concurrent P widths")
+    ap.add_argument(
+        "--parallel",
+        type=int,
+        default=1,
+        help="Concurrent (family,p) cases; keep 1 (shared parent bootstrap/cosim)",
+    )
     ap.add_argument(
         "--out",
         type=Path,
