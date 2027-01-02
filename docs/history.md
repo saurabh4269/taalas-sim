@@ -1305,3 +1305,7 @@ Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; e
 ## 2027-01-02 — PR **#192**: merge **`main`** @ **`f520b8e5`** (**#211**)
 
 Union paper hygiene (**ADR-154**), **8**/8 anon gate, and **`fccm_committed_tables`** CI with integration decoder stack, scoreboard fix, v3 Task C receipt, and EXT2 honesty prose.
+
+## 2027-01-02 — Codex re-score 4 item 2: eight-corner functional evidence (**PR #213**)
+
+Cloud VM **`run_full_functional_evidence.sh`**: **8/8** patched implementation sim + **8/8** verified independent update (all four families × P**8**/64**, seed **7**); nested **`functional_evidence_receipt.json`**; paper Tables **V**, **VII–IX** regenerated (**simulated** labels). Fixes: INIT-S/BRAM **patched_fasm_direct** cosim load (**L-238**–**L-240**), scoreboard mid-stream reset (**L-239**), swap DUT fallback when lhs decode illegal. Wall clock patched+verified driver **~43** min (log `logs/patched_impl_full_run_20270102f.log`). **ADR-159**.

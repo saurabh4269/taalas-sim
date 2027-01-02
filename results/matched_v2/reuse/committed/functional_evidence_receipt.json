@@ -1,0 +1,2549 @@
+{
+  "label": "simulated_and_measured_eda",
+  "patched_implementation_sim": {
+    "eda_full_rerun": {
+      "bootstrap_parent": true,
+      "completed_at_utc": "2027-01-02T08:38:47Z",
+      "fast_smoke_vectors": false,
+      "label": "measured_eda",
+      "status": "completed"
+    },
+    "recorded_at_utc": "2027-01-02T08:38:47Z",
+    "rows": [
+      {
+        "cosim_binary_sha256": {
+          "dut_neg_flip_coeff_bit": "f31877e3946418b7849e4ad687fa43c2b5468b17ae810f7187623eed10ff4c98",
+          "dut_neg_swapped_patch_sites": "c466407dc00bbdf60a53294f7d1f97069915b2228f49148dc133196cac0f8f64",
+          "dut_neg_unpatched_template": "edb405e06c6b5b81593b667980917dba36323e56fceaaa29743f9b388534d864",
+          "patched_positive": "91c479b8446bc7819d7fcda107f67515a70f553fb781c78ffc6a5845028baaa4",
+          "rtl_emit_b2q": "2cb0cf921920492a2cb1c4ef57741bc74d1bbb33b124cb5a8ebd0a1016ff1a4f",
+          "unpatched_parent_t16": "088776d3500c89091e7d5a9df6684f8a3086012d308e4cf4e164a91bcda98489"
+        },
+        "cosim_storage_load": {
+          "label": "measured_eda",
+          "method": "patched_fasm_direct bram (not routed.json RAMB36 merge)"
+        },
+        "coverage": {
+          "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
+          "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+          "interconnect_timing": "not simulated",
+          "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+          "storage_image": "patched post-route primitive decode loaded via word_hex",
+          "what_is_simulated": "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; not placed-and-routed fabric netlist"
+        },
+        "dut_mode": "decoded_content_rtl_cosimulation",
+        "family": "bram",
+        "fasm2bels_attempt": {
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exhaustive_mac_gate_level": {
+            "label": "simulated",
+            "reason": "no gate-level netlist",
+            "status": "skipped"
+          },
+          "exit_code": 2,
+          "install_probe": {
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "label": "derived",
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
+          },
+          "label": "derived",
+          "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/bram/fasm2bels/fasm2bels.log",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/bram/patched_bram_P8_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "failed"
+        },
+        "label": "simulated",
+        "labels_summary": {
+          "negative_controls_decode": "measured_eda",
+          "negative_controls_scoreboard": "simulated",
+          "positive_simulation": "simulated",
+          "reconstruction": "measured_eda"
+        },
+        "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_controls": {
+          "neg_flip_coeff_bit": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1,
+            "n_transactions": 512,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 1,
+            "storage_source": "neg_flip_coeff_bit",
+            "wall_s": 0.036
+          },
+          "neg_swapped_patch_sites": {
+            "cells": [
+              null,
+              null
+            ],
+            "decode_error": null,
+            "decode_ok": true,
+            "decode_rejected": false,
+            "decode_trit_mismatch_16384": 0,
+            "dut_cosim": {
+              "detected": true,
+              "label": "simulated",
+              "mac_lanes_checked": 8,
+              "mac_mismatches": 0,
+              "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+              "mismatch_count": 2,
+              "n_transactions": 2048,
+              "ok": false,
+              "scoreboard_mismatches": 2,
+              "storage_source": "neg_swapped_patch_sites",
+              "wall_s": 0.099
+            },
+            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
+            "dut_word_swap_indices": [
+              0,
+              1
+            ],
+            "eda_negative_detected": false,
+            "encoded_literals": {
+              "a": null,
+              "b": null
+            },
+            "label": "measured_eda",
+            "lhs_pair": [
+              null,
+              null
+            ],
+            "negative_control_pass": true,
+            "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
+          },
+          "neg_unpatched_template": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 512,
+            "n_transactions": 512,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 512,
+            "storage_source": "neg_unpatched_template",
+            "wall_s": 0.037
+          }
+        },
+        "overall_pass": true,
+        "overall_pass_audit": {
+          "decode_ok": true,
+          "negative_controls": true,
+          "positive_simulation": true,
+          "stall_backpressure_reset": true,
+          "stall_calibration_all": true,
+          "stall_calibration_arms": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          }
+        },
+        "p": 8,
+        "positive_simulation": {
+          "exhaustive_mac_scoreboard": {
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "mid_stream_reset_events": 43,
+            "mismatch_count": 0,
+            "n_vectors": "all legal op transactions",
+            "pass": true,
+            "pending": 0,
+            "wall_s": 0.104
+          },
+          "stall_backpressure_reset": {
+            "burst_mismatch_count": 0,
+            "label": "simulated",
+            "mid_stream_reset_events": 0,
+            "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+            "pass": true,
+            "sample_txns": 256,
+            "violations": [],
+            "wall_s": 0.028
+          }
+        },
+        "reconstruction": {
+          "apply_cell_target_swap": false,
+          "decode_error": null,
+          "decode_ok": true,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 0,
+          "fasm2bels_probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "init_fields_applied": 144,
+          "init_p_pin_perm_calibration": null,
+          "label": "measured_eda",
+          "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 136,
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/bram/patched_bram_P8_s7.fasm",
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/bram/patched_routed_bram_P8_s7.json",
+          "patched_storage_word_digest_words": 2048,
+          "swap_apply_meta": {
+            "applied": false
+          },
+          "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/bram/template_bram_P8_s7.json"
+        },
+        "seed": 7,
+        "stall_calibration": {
+          "all_calibration_pass": true,
+          "calibration_arm_pass": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          },
+          "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
+          "patched_decode_b2q_golden": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "patched post-route decode",
+            "violations": [],
+            "wall_s": 0.028
+          },
+          "rtl_emit_b2q_no_patch": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "emit_cell B2Q weight_words.hex",
+            "violations": [],
+            "wall_s": 0.028
+          },
+          "unpatched_parent_t16": {
+            "burst_mismatch_count": 0,
+            "golden_image": "t16",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "parent route decode T16 template",
+            "violations": [],
+            "wall_s": 0.028
+          }
+        },
+        "target_image": "B2Q"
+      },
+      {
+        "cosim_binary_sha256": {
+          "dut_neg_flip_coeff_bit": "e2d337807bab4a6a7bec2ef6408c8741684528b15870827fd458c559f1cad5ad",
+          "dut_neg_swapped_patch_sites": "d5fe590c44776a8e1830534f7b1e8adc4383f50bb6e99df01e0a4c03fe98265e",
+          "dut_neg_unpatched_template": "2fef63407d2a43ba146e148b1a5495aca000afaf5d080f20dd9e58c11314bd9d",
+          "patched_positive": "02c9aa032c18294d630da1af6e4a452d0d8014ff47e48e55187312e3bc068f6b",
+          "rtl_emit_b2q": "02c9aa032c18294d630da1af6e4a452d0d8014ff47e48e55187312e3bc068f6b",
+          "unpatched_parent_t16": "2fef63407d2a43ba146e148b1a5495aca000afaf5d080f20dd9e58c11314bd9d"
+        },
+        "cosim_storage_load": {
+          "label": "measured_eda",
+          "method": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])"
+        },
+        "coverage": {
+          "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
+          "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+          "interconnect_timing": "not simulated",
+          "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+          "storage_image": "patched post-route primitive decode loaded via word_hex",
+          "what_is_simulated": "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; not placed-and-routed fabric netlist"
+        },
+        "dut_mode": "decoded_content_rtl_cosimulation",
+        "family": "init_p",
+        "fasm2bels_attempt": {
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exhaustive_mac_gate_level": {
+            "label": "simulated",
+            "reason": "no gate-level netlist",
+            "status": "skipped"
+          },
+          "exit_code": 2,
+          "install_probe": {
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "label": "derived",
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
+          },
+          "label": "derived",
+          "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/fasm2bels/fasm2bels.log",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/patched_init_p_P8_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "failed"
+        },
+        "label": "simulated",
+        "labels_summary": {
+          "negative_controls_decode": "measured_eda",
+          "negative_controls_scoreboard": "simulated",
+          "positive_simulation": "simulated",
+          "reconstruction": "measured_eda"
+        },
+        "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_controls": {
+          "neg_flip_coeff_bit": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1,
+            "n_transactions": 512,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 1,
+            "storage_source": "neg_flip_coeff_bit",
+            "wall_s": 0.037
+          },
+          "neg_swapped_patch_sites": {
+            "decode_error": null,
+            "decode_ok": false,
+            "decode_rejected": false,
+            "decode_trit_mismatch_16384": 36,
+            "dut_cosim": {
+              "detected": true,
+              "label": "simulated",
+              "mac_lanes_checked": 8,
+              "mac_mismatches": 0,
+              "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+              "mismatch_count": 2,
+              "n_transactions": 2048,
+              "ok": false,
+              "scoreboard_mismatches": 2,
+              "storage_source": "neg_swapped_patch_sites",
+              "wall_s": 0.104
+            },
+            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)",
+            "dut_word_swap_indices": [
+              0,
+              1
+            ],
+            "encoded_literals": {
+              "a": 4418471632883549296,
+              "b": 9392143319460488192
+            },
+            "label": "measured_eda",
+            "lhs_pair": [
+              "CLBLL_L_X52Y111.SLICEL_X0.ALUT.INIT[63:0]",
+              "CLBLL_L_X52Y112.SLICEL_X0.ALUT.INIT[63:0]"
+            ],
+            "method": "swap two distinct prjxray FASM literal values before calibrated merge",
+            "negative_control_pass": true,
+            "nonzero_fasm_writes": 512,
+            "note": "INIT-P: swap distinct encoded FASM literals (pin_perm calibrated merge)",
+            "pair_init_distinct": true,
+            "pass": true,
+            "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/swap_lhs_map/patched_routed_swap_literals_8.json"
+          },
+          "neg_unpatched_template": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 512,
+            "n_transactions": 512,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 512,
+            "storage_source": "neg_unpatched_template",
+            "wall_s": 0.035
+          }
+        },
+        "overall_pass": true,
+        "overall_pass_audit": {
+          "decode_ok": true,
+          "negative_controls": true,
+          "positive_simulation": true,
+          "stall_backpressure_reset": true,
+          "stall_calibration_all": true,
+          "stall_calibration_arms": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          }
+        },
+        "p": 8,
+        "positive_simulation": {
+          "exhaustive_mac_scoreboard": {
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "mid_stream_reset_events": 43,
+            "mismatch_count": 0,
+            "n_vectors": "all legal op transactions",
+            "pass": true,
+            "pending": 0,
+            "wall_s": 0.139
+          },
+          "stall_backpressure_reset": {
+            "burst_mismatch_count": 0,
+            "label": "simulated",
+            "mid_stream_reset_events": 0,
+            "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+            "pass": true,
+            "sample_txns": 256,
+            "violations": [],
+            "wall_s": 0.03
+          }
+        },
+        "reconstruction": {
+          "apply_cell_target_swap": false,
+          "decode_error": null,
+          "decode_ok": true,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 0,
+          "fasm2bels_probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "init_fields_applied": 1024,
+          "init_p_pin_perm_calibration": {
+            "label": "measured_eda",
+            "lut6_2_equal_count_naive_merge": 0,
+            "lut6_2_global_bit_perm": null,
+            "lut6_2_mismatch_count_naive_merge": 512,
+            "missing_lhs": 0,
+            "n_pairs": 512,
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+            "pin_perm": {
+              "failure_sample": [],
+              "label": "measured_eda",
+              "method": "pin_perm",
+              "missing_lhs": 0,
+              "n_fail": 0,
+              "n_match": 512,
+              "n_sites": 512,
+              "pass": true
+            }
+          },
+          "label": "measured_eda",
+          "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/patched_init_p_P8_s7.fasm",
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/patched_routed_init_p_P8_s7.json",
+          "patched_storage_word_digest_words": 2048,
+          "swap_apply_meta": {
+            "applied": false
+          },
+          "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_p/template_init_p_P8_s7.json"
+        },
+        "seed": 7,
+        "stall_calibration": {
+          "all_calibration_pass": true,
+          "calibration_arm_pass": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          },
+          "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
+          "patched_decode_b2q_golden": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "patched post-route decode",
+            "violations": [],
+            "wall_s": 0.027
+          },
+          "rtl_emit_b2q_no_patch": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "emit_cell B2Q weight_words.hex",
+            "violations": [],
+            "wall_s": 0.03
+          },
+          "unpatched_parent_t16": {
+            "burst_mismatch_count": 0,
+            "golden_image": "t16",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "parent route decode T16 template",
+            "violations": [],
+            "wall_s": 0.032
+          }
+        },
+        "target_image": "B2Q"
+      },
+      {
+        "cosim_binary_sha256": {
+          "dut_neg_flip_coeff_bit": "4c51374fae41b4ca6693de3c93b512b971fd7e2ac698037e60b2b9e94ea959e4",
+          "dut_neg_swapped_patch_sites": "85d4237db5aca489946e66a82cb26363d277868cdd23790ccbf71be8808b4caa",
+          "dut_neg_unpatched_template": "219ea7305adc4a271e8694a9dc82177978ba39e81ed3994fe3fb474211885032",
+          "patched_positive": "46966011573f1ce390b5d6a1b47c870750b867a378589297128f74af6e2837fc",
+          "rtl_emit_b2q": "46966011573f1ce390b5d6a1b47c870750b867a378589297128f74af6e2837fc",
+          "unpatched_parent_t16": "219ea7305adc4a271e8694a9dc82177978ba39e81ed3994fe3fb474211885032"
+        },
+        "cosim_storage_load": {
+          "label": "measured_eda",
+          "method": "patched_fasm_direct init_s pin_perm (not routed.json Y0/Y1 merge)"
+        },
+        "coverage": {
+          "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
+          "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+          "interconnect_timing": "not simulated",
+          "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+          "storage_image": "patched post-route primitive decode loaded via word_hex",
+          "what_is_simulated": "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; not placed-and-routed fabric netlist"
+        },
+        "dut_mode": "decoded_content_rtl_cosimulation",
+        "family": "init_s",
+        "fasm2bels_attempt": {
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exhaustive_mac_gate_level": {
+            "label": "simulated",
+            "reason": "no gate-level netlist",
+            "status": "skipped"
+          },
+          "exit_code": 2,
+          "install_probe": {
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "label": "derived",
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
+          },
+          "label": "derived",
+          "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_s/fasm2bels/fasm2bels.log",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_s/patched_init_s_P8_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "failed"
+        },
+        "label": "simulated",
+        "labels_summary": {
+          "negative_controls_decode": "measured_eda",
+          "negative_controls_scoreboard": "simulated",
+          "positive_simulation": "simulated",
+          "reconstruction": "measured_eda"
+        },
+        "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_controls": {
+          "neg_flip_coeff_bit": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1,
+            "n_transactions": 512,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 1,
+            "storage_source": "neg_flip_coeff_bit",
+            "wall_s": 0.036
+          },
+          "neg_swapped_patch_sites": {
+            "cells": [
+              [
+                "top",
+                "u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s5_g22_p0"
+              ],
+              [
+                "top",
+                "u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s5_g18_p0"
+              ]
+            ],
+            "decode_error": null,
+            "decode_ok": true,
+            "decode_rejected": false,
+            "decode_trit_mismatch_16384": 0,
+            "dut_cosim": {
+              "detected": true,
+              "label": "simulated",
+              "mac_lanes_checked": 8,
+              "mac_mismatches": 0,
+              "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+              "mismatch_count": 2,
+              "n_transactions": 2048,
+              "ok": false,
+              "scoreboard_mismatches": 2,
+              "storage_source": "neg_swapped_patch_sites",
+              "wall_s": 0.104
+            },
+            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
+            "dut_word_swap_indices": [
+              0,
+              1
+            ],
+            "eda_negative_detected": false,
+            "encoded_literals": {
+              "a": 14996986897668244122,
+              "b": 5584759306849373202
+            },
+            "label": "measured_eda",
+            "lhs_pair": [
+              "CLBLL_L_X52Y118.SLICEL_X0.ALUT.INIT[63:0]",
+              "CLBLL_L_X52Y118.SLICEL_X0.BLUT.INIT[63:0]"
+            ],
+            "negative_control_pass": true,
+            "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
+          },
+          "neg_unpatched_template": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 512,
+            "n_transactions": 512,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 512,
+            "storage_source": "neg_unpatched_template",
+            "wall_s": 0.036
+          }
+        },
+        "overall_pass": true,
+        "overall_pass_audit": {
+          "decode_ok": true,
+          "negative_controls": true,
+          "positive_simulation": true,
+          "stall_backpressure_reset": true,
+          "stall_calibration_all": true,
+          "stall_calibration_arms": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          }
+        },
+        "p": 8,
+        "positive_simulation": {
+          "exhaustive_mac_scoreboard": {
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "mid_stream_reset_events": 43,
+            "mismatch_count": 0,
+            "n_vectors": "all legal op transactions",
+            "pass": true,
+            "pending": 0,
+            "wall_s": 0.109
+          },
+          "stall_backpressure_reset": {
+            "burst_mismatch_count": 0,
+            "label": "simulated",
+            "mid_stream_reset_events": 0,
+            "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+            "pass": true,
+            "sample_txns": 256,
+            "violations": [],
+            "wall_s": 0.028
+          }
+        },
+        "reconstruction": {
+          "apply_cell_target_swap": false,
+          "decode_error": null,
+          "decode_ok": true,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 0,
+          "fasm2bels_probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "init_fields_applied": 512,
+          "init_p_pin_perm_calibration": null,
+          "label": "measured_eda",
+          "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_s/patched_init_s_P8_s7.fasm",
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_s/patched_routed_init_s_P8_s7.json",
+          "patched_storage_word_digest_words": 2048,
+          "swap_apply_meta": {
+            "applied": false
+          },
+          "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/init_s/template_init_s_P8_s7.json"
+        },
+        "seed": 7,
+        "stall_calibration": {
+          "all_calibration_pass": true,
+          "calibration_arm_pass": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          },
+          "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
+          "patched_decode_b2q_golden": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "patched post-route decode",
+            "violations": [],
+            "wall_s": 0.028
+          },
+          "rtl_emit_b2q_no_patch": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "emit_cell B2Q weight_words.hex",
+            "violations": [],
+            "wall_s": 0.028
+          },
+          "unpatched_parent_t16": {
+            "burst_mismatch_count": 0,
+            "golden_image": "t16",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "parent route decode T16 template",
+            "violations": [],
+            "wall_s": 0.028
+          }
+        },
+        "target_image": "B2Q"
+      },
+      {
+        "cosim_binary_sha256": {
+          "dut_neg_flip_coeff_bit": "6c4193f6402aa87664485e69413806034e74896dd91b96447a2d7689aaf7c2a7",
+          "dut_neg_swapped_patch_sites": "3b1b7a88b24c5514914ad1ea217482be6e16a271a8ab31e9aff2e2cf218efef3",
+          "dut_neg_unpatched_template": "4391834aa008410df5171afaf22b613ad649ee65102fe2069efc2911573c2544",
+          "patched_positive": "81163f2dc1b1f844aa52629fe77dcd1b65995248ed0d866d3dd9c2d3b8743cab",
+          "rtl_emit_b2q": "c42ccf078d35ad4f0a202fc181b29fa7ff4f1f1c3017c085ac74f7368392887b",
+          "unpatched_parent_t16": "186a0e078f9fcc9e51281cb36c1d528d9b9bb6b2bb19154996c9ce6bd3957cc0"
+        },
+        "cosim_storage_load": {
+          "label": "simulated",
+          "method": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)"
+        },
+        "coverage": {
+          "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
+          "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+          "interconnect_timing": "not simulated",
+          "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+          "storage_image": "patched post-route primitive decode loaded via word_hex",
+          "what_is_simulated": "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; not placed-and-routed fabric netlist"
+        },
+        "dut_mode": "decoded_content_rtl_cosimulation",
+        "family": "lutram",
+        "fasm2bels_attempt": {
+          "error": "s/f4pga_xc_fasm2bels/lib -Wl,-rpath=/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/lib -Wl,--no-as-needed -Wl,--sysroot=/ build/temp.linux-x86_64-cpython-38/solvers/pysolvers.o -Lsolvers/cadical103 -Lsolvers/cadical153 -Lsolvers/cadical195 -Lsolvers/cadical300 -Lsolvers/ergo -Lsolvers/gluecard30 -Lsolvers/gluecard41 -Lsolvers/glucose30 -Lsolvers/glucose41 -Lsolvers/glucose421 -Lsolvers/kissat404 -Lsolvers/lingeling -Lsolvers/maplechrono -Lsolvers/maplecm -Lsolvers/maplesat -Lsolvers/mergesat3 -Lsolvers/minicard -Lsolvers/minisat22 -Lsolvers/minisatgh -Lsolvers/minisatep -lcadical103 -lcadical153 -lcadical195 -lcadical300 -lergo -lgluecard30 -lgluecard41 -lglucose30 -lglucose41 -lglucose421 -lkissat404 -llingeling -lmaplechrono -lmaplecm -lmaplesat -lmergesat3 -lminicard -lminisat22 -lminisatgh -lminisatep -lstdc++ -o build/lib.linux-x86_64-cpython-38/pysolvers.cpython-38-x86_64-linux-gnu.so\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lcadical103: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lcadical153: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lcadical195: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lcadical300: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lgluecard30: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lgluecard41: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lglucose30: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lglucose41: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lglucose421: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lmaplechrono: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lmaplecm: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lmaplesat: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lmergesat3: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lminicard: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lminisat22: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lminisatgh: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lminisatep: No such file or directory\n  \u001b[31m   \u001b[0m collect2: error: ld returned 1 exit status\n  \u001b[31m   \u001b[0m error: command '/usr/bin/g++' failed with exit code 1\n  \u001b[31m   \u001b[0m \u001b[31m[end of output]\u001b[0m\n  \n  \u001b[1;35mnote\u001b[0m: This error originates from a subprocess, and is likely not a problem with pip.\n\u001b[31m  ERROR: Failed building wheel for python-sat\u001b[0m\u001b[31m\n\u001b[0m\u001b[31mERROR: ERROR: Failed to build installable wheels for some pyproject.toml based projects (python-sat)\u001b[0m\u001b[31m\n\u001b[0m\n\nCondaEnvException: Pip failed\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+          "exhaustive_mac_gate_level": {
+            "label": "simulated",
+            "reason": "no gate-level netlist",
+            "status": "skipped"
+          },
+          "install_probe": {
+            "error": "s/f4pga_xc_fasm2bels/lib -Wl,-rpath=/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/lib -Wl,--no-as-needed -Wl,--sysroot=/ build/temp.linux-x86_64-cpython-38/solvers/pysolvers.o -Lsolvers/cadical103 -Lsolvers/cadical153 -Lsolvers/cadical195 -Lsolvers/cadical300 -Lsolvers/ergo -Lsolvers/gluecard30 -Lsolvers/gluecard41 -Lsolvers/glucose30 -Lsolvers/glucose41 -Lsolvers/glucose421 -Lsolvers/kissat404 -Lsolvers/lingeling -Lsolvers/maplechrono -Lsolvers/maplecm -Lsolvers/maplesat -Lsolvers/mergesat3 -Lsolvers/minicard -Lsolvers/minisat22 -Lsolvers/minisatgh -Lsolvers/minisatep -lcadical103 -lcadical153 -lcadical195 -lcadical300 -lergo -lgluecard30 -lgluecard41 -lglucose30 -lglucose41 -lglucose421 -lkissat404 -llingeling -lmaplechrono -lmaplecm -lmaplesat -lmergesat3 -lminicard -lminisat22 -lminisatgh -lminisatep -lstdc++ -o build/lib.linux-x86_64-cpython-38/pysolvers.cpython-38-x86_64-linux-gnu.so\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lcadical103: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lcadical153: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lcadical195: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lcadical300: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lgluecard30: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lgluecard41: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lglucose30: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lglucose41: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lglucose421: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lmaplechrono: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lmaplecm: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lmaplesat: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lmergesat3: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lminicard: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lminisat22: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lminisatgh: No such file or directory\n  \u001b[31m   \u001b[0m /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/compiler_compat/ld: cannot find -lminisatep: No such file or directory\n  \u001b[31m   \u001b[0m collect2: error: ld returned 1 exit status\n  \u001b[31m   \u001b[0m error: command '/usr/bin/g++' failed with exit code 1\n  \u001b[31m   \u001b[0m \u001b[31m[end of output]\u001b[0m\n  \n  \u001b[1;35mnote\u001b[0m: This error originates from a subprocess, and is likely not a problem with pip.\n\u001b[31m  ERROR: Failed building wheel for python-sat\u001b[0m\u001b[31m\n\u001b[0m\u001b[31mERROR: ERROR: Failed to build installable wheels for some pyproject.toml based projects (python-sat)\u001b[0m\u001b[31m\n\u001b[0m\n\nCondaEnvException: Pip failed\n\nmake: *** [/tmp/f4pga-xc-fasm2bels/third_party/make-env/conda.mk:145: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python] Error 1\n",
+            "label": "derived",
+            "status": "install_failed",
+            "step": "make env"
+          },
+          "label": "derived",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/patched_lutram_P8_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "unavailable"
+        },
+        "label": "simulated",
+        "labels_summary": {
+          "negative_controls_decode": "measured_eda",
+          "negative_controls_scoreboard": "simulated",
+          "positive_simulation": "simulated",
+          "reconstruction": "measured_eda"
+        },
+        "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_controls": {
+          "neg_flip_coeff_bit": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1,
+            "n_transactions": 512,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 1,
+            "storage_source": "neg_flip_coeff_bit",
+            "wall_s": 0.036
+          },
+          "neg_swapped_patch_sites": {
+            "cells": [
+              [
+                "top",
+                "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.138.genblk1.genblk1[0].genblk1.slice/ADDR3"
+              ],
+              [
+                "top",
+                "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.193.genblk1.genblk1[0].genblk1.slice/ADDR3"
+              ]
+            ],
+            "decode_error": null,
+            "decode_ok": false,
+            "decode_rejected": false,
+            "decode_trit_mismatch_16384": 58,
+            "dut_cosim": {
+              "detected": true,
+              "label": "simulated",
+              "mac_lanes_checked": 8,
+              "mac_mismatches": 0,
+              "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+              "mismatch_count": 2,
+              "n_transactions": 2048,
+              "ok": false,
+              "scoreboard_mismatches": 2,
+              "storage_source": "neg_swapped_patch_sites",
+              "wall_s": 0.099
+            },
+            "dut_storage_method": "word-index swap on patched B2Q decode (illegal packed lanes in swap decode)",
+            "dut_word_swap_indices": [
+              0,
+              1
+            ],
+            "eda_negative_detected": true,
+            "encoded_literals": {
+              "a": 4755837508691047528,
+              "b": 1729508196115141494
+            },
+            "label": "measured_eda",
+            "lhs_pair": [
+              "CLBLM_L_X42Y111.SLICEM_X0.ALUT.INIT[63:0]",
+              "CLBLM_L_X42Y112.SLICEM_X0.ALUT.INIT[63:0]"
+            ],
+            "negative_control_pass": true,
+            "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
+          },
+          "neg_unpatched_template": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 512,
+            "n_transactions": 512,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 512,
+            "storage_source": "neg_unpatched_template",
+            "wall_s": 0.036
+          }
+        },
+        "overall_pass": true,
+        "overall_pass_audit": {
+          "decode_ok": true,
+          "negative_controls": true,
+          "positive_simulation": true,
+          "stall_backpressure_reset": true,
+          "stall_calibration_all": true,
+          "stall_calibration_arms": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          }
+        },
+        "p": 8,
+        "positive_simulation": {
+          "exhaustive_mac_scoreboard": {
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "mid_stream_reset_events": 43,
+            "mismatch_count": 0,
+            "n_vectors": "all legal op transactions",
+            "pass": true,
+            "pending": 0,
+            "wall_s": 0.104
+          },
+          "stall_backpressure_reset": {
+            "burst_mismatch_count": 0,
+            "label": "simulated",
+            "mid_stream_reset_events": 0,
+            "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+            "pass": true,
+            "sample_txns": 256,
+            "violations": [],
+            "wall_s": 0.028
+          }
+        },
+        "reconstruction": {
+          "apply_cell_target_swap": false,
+          "decode_error": null,
+          "decode_ok": true,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 0,
+          "fasm2bels_probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "init_fields_applied": 512,
+          "init_p_pin_perm_calibration": null,
+          "label": "measured_eda",
+          "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/patched_lutram_P8_s7.fasm",
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/patched_routed_lutram_P8_s7.json",
+          "patched_storage_word_digest_words": 2048,
+          "swap_apply_meta": {
+            "applied": false
+          },
+          "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P8_s7/lutram/template_lutram_P8_s7.json"
+        },
+        "seed": 7,
+        "stall_calibration": {
+          "all_calibration_pass": true,
+          "calibration_arm_pass": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          },
+          "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
+          "patched_decode_b2q_golden": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "patched post-route decode",
+            "violations": [],
+            "wall_s": 0.028
+          },
+          "rtl_emit_b2q_no_patch": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "emit_cell B2Q weight_words.hex",
+            "violations": [],
+            "wall_s": 0.028
+          },
+          "unpatched_parent_t16": {
+            "burst_mismatch_count": 0,
+            "golden_image": "t16",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "parent route decode T16 template",
+            "violations": [],
+            "wall_s": 0.026
+          }
+        },
+        "target_image": "B2Q"
+      },
+      {
+        "cosim_binary_sha256": {
+          "dut_neg_flip_coeff_bit": "cfee4c1726ab4d2f417a5f13d78c80a3fc58f9e4ea2d6a65f7495d87d5b495c7",
+          "dut_neg_swapped_patch_sites": "f1003e78219890f26bfb0a1e6f0946ac9cc66233567946048b13043c0a23e83b",
+          "dut_neg_unpatched_template": "61003c69e927212ecbe85f4592f6c38fd03fc368a06d91b889c5f5d5d4d8e125",
+          "patched_positive": "16a5c288474192e54fec49732b8ed03d0a7c587caf69c1d9edffd4e97ac45cfb",
+          "rtl_emit_b2q": "9c278e3c89a1ee07e6365f3f38b5e6ea50e237461cf4f4b465cadab77c730b1b",
+          "unpatched_parent_t16": "6743eb6cf8a695de20f06338d06b3096a52594c354aba010570959ae6ffefd4f"
+        },
+        "cosim_storage_load": {
+          "label": "measured_eda",
+          "method": "patched_fasm_direct bram (not routed.json RAMB36 merge)"
+        },
+        "coverage": {
+          "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
+          "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+          "interconnect_timing": "not simulated",
+          "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+          "storage_image": "patched post-route primitive decode loaded via word_hex",
+          "what_is_simulated": "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; not placed-and-routed fabric netlist"
+        },
+        "dut_mode": "decoded_content_rtl_cosimulation",
+        "family": "bram",
+        "fasm2bels_attempt": {
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exhaustive_mac_gate_level": {
+            "label": "simulated",
+            "reason": "no gate-level netlist",
+            "status": "skipped"
+          },
+          "exit_code": 2,
+          "install_probe": {
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "label": "derived",
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
+          },
+          "label": "derived",
+          "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/bram/fasm2bels/fasm2bels.log",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/bram/patched_bram_P64_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "failed"
+        },
+        "label": "simulated",
+        "labels_summary": {
+          "negative_controls_decode": "measured_eda",
+          "negative_controls_scoreboard": "simulated",
+          "positive_simulation": "simulated",
+          "reconstruction": "measured_eda"
+        },
+        "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_controls": {
+          "neg_flip_coeff_bit": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1,
+            "n_transactions": 256,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 1,
+            "storage_source": "neg_flip_coeff_bit",
+            "wall_s": 0.037
+          },
+          "neg_swapped_patch_sites": {
+            "cells": [
+              [
+                "top",
+                "u_unit.g_bram.u_store.mem.0.0"
+              ],
+              [
+                "top",
+                "u_unit.g_bram.u_store.mem.0.1"
+              ]
+            ],
+            "decode_error": null,
+            "decode_ok": true,
+            "decode_rejected": false,
+            "decode_trit_mismatch_16384": 0,
+            "dut_cosim": {
+              "detected": true,
+              "label": "simulated",
+              "mac_lanes_checked": 64,
+              "mac_mismatches": 0,
+              "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+              "mismatch_count": 2,
+              "n_transactions": 256,
+              "ok": false,
+              "scoreboard_mismatches": 2,
+              "storage_source": "neg_swapped_patch_sites",
+              "wall_s": 0.033
+            },
+            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
+            "dut_word_swap_indices": [
+              0,
+              1
+            ],
+            "eda_negative_detected": false,
+            "encoded_literals": {
+              "a": 7244184288378050358394997071475394676383489163097470824292338324154451432224,
+              "b": 25499885364672802360545689340880269538583018324229676493077568174332096684424
+            },
+            "label": "measured_eda",
+            "lhs_pair": [
+              "BRAM_R_X51Y125.RAMB18_Y0.INITP_00[255:0]",
+              "BRAM_R_X51Y130.RAMB18_Y0.INITP_00[255:0]"
+            ],
+            "negative_control_pass": true,
+            "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
+          },
+          "neg_unpatched_template": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 256,
+            "n_transactions": 256,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 256,
+            "storage_source": "neg_unpatched_template",
+            "wall_s": 0.033
+          }
+        },
+        "overall_pass": true,
+        "overall_pass_audit": {
+          "decode_ok": true,
+          "negative_controls": true,
+          "positive_simulation": true,
+          "stall_backpressure_reset": true,
+          "stall_calibration_all": true,
+          "stall_calibration_arms": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          }
+        },
+        "p": 64,
+        "positive_simulation": {
+          "exhaustive_mac_scoreboard": {
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "mid_stream_reset_events": 5,
+            "mismatch_count": 0,
+            "n_vectors": "all legal op transactions",
+            "pass": true,
+            "pending": 0,
+            "wall_s": 0.032
+          },
+          "stall_backpressure_reset": {
+            "burst_mismatch_count": 0,
+            "label": "simulated",
+            "mid_stream_reset_events": 0,
+            "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+            "pass": true,
+            "sample_txns": 256,
+            "violations": [],
+            "wall_s": 0.04
+          }
+        },
+        "reconstruction": {
+          "apply_cell_target_swap": false,
+          "decode_error": null,
+          "decode_ok": true,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 0,
+          "fasm2bels_probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "init_fields_applied": 288,
+          "init_p_pin_perm_calibration": null,
+          "label": "measured_eda",
+          "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 144,
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/bram/patched_bram_P64_s7.fasm",
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/bram/patched_routed_bram_P64_s7.json",
+          "patched_storage_word_digest_words": 256,
+          "swap_apply_meta": {
+            "applied": false
+          },
+          "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/bram/template_bram_P64_s7.json"
+        },
+        "seed": 7,
+        "stall_calibration": {
+          "all_calibration_pass": true,
+          "calibration_arm_pass": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          },
+          "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
+          "patched_decode_b2q_golden": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "patched post-route decode",
+            "violations": [],
+            "wall_s": 0.036
+          },
+          "rtl_emit_b2q_no_patch": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "emit_cell B2Q weight_words.hex",
+            "violations": [],
+            "wall_s": 0.036
+          },
+          "unpatched_parent_t16": {
+            "burst_mismatch_count": 0,
+            "golden_image": "t16",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "parent route decode T16 template",
+            "violations": [],
+            "wall_s": 0.036
+          }
+        },
+        "target_image": "B2Q"
+      },
+      {
+        "cosim_binary_sha256": {
+          "dut_neg_flip_coeff_bit": "30f5ff25003e322eb8f58f068b8358e6898a1082e08a5dc58d72bcdd0e13a098",
+          "dut_neg_swapped_patch_sites": "0bd743b99d8fc0ea15c08c4d7df95e3e8c3d9fc6307aada70d5063fbd0a0347b",
+          "dut_neg_unpatched_template": "610849a6645861b100d9c7fc6f3d95d008b1d3768f00b20bb8382629d31ec3c8",
+          "patched_positive": "65e115cafc4ab2c29769af83911acadfcff23a7076de49017e7c31ab316dca60",
+          "rtl_emit_b2q": "65e115cafc4ab2c29769af83911acadfcff23a7076de49017e7c31ab316dca60",
+          "unpatched_parent_t16": "610849a6645861b100d9c7fc6f3d95d008b1d3768f00b20bb8382629d31ec3c8"
+        },
+        "cosim_storage_load": {
+          "label": "measured_eda",
+          "method": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])"
+        },
+        "coverage": {
+          "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
+          "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+          "interconnect_timing": "not simulated",
+          "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+          "storage_image": "patched post-route primitive decode loaded via word_hex",
+          "what_is_simulated": "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; not placed-and-routed fabric netlist"
+        },
+        "dut_mode": "decoded_content_rtl_cosimulation",
+        "family": "init_p",
+        "fasm2bels_attempt": {
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exhaustive_mac_gate_level": {
+            "label": "simulated",
+            "reason": "no gate-level netlist",
+            "status": "skipped"
+          },
+          "exit_code": 2,
+          "install_probe": {
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "label": "derived",
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
+          },
+          "label": "derived",
+          "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/fasm2bels/fasm2bels.log",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/patched_init_p_P64_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "failed"
+        },
+        "label": "simulated",
+        "labels_summary": {
+          "negative_controls_decode": "measured_eda",
+          "negative_controls_scoreboard": "simulated",
+          "positive_simulation": "simulated",
+          "reconstruction": "measured_eda"
+        },
+        "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_controls": {
+          "neg_flip_coeff_bit": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1,
+            "n_transactions": 256,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 1,
+            "storage_source": "neg_flip_coeff_bit",
+            "wall_s": 0.035
+          },
+          "neg_swapped_patch_sites": {
+            "decode_error": null,
+            "decode_ok": false,
+            "decode_rejected": false,
+            "decode_trit_mismatch_16384": 40,
+            "dut_cosim": {
+              "detected": true,
+              "label": "simulated",
+              "mac_lanes_checked": 64,
+              "mac_mismatches": 0,
+              "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+              "mismatch_count": 2,
+              "n_transactions": 256,
+              "ok": false,
+              "scoreboard_mismatches": 2,
+              "storage_source": "neg_swapped_patch_sites",
+              "wall_s": 0.035
+            },
+            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap for measured_eda only)",
+            "dut_word_swap_indices": [
+              0,
+              1
+            ],
+            "encoded_literals": {
+              "a": 228352110005365313,
+              "b": 5524083582615028228
+            },
+            "label": "measured_eda",
+            "lhs_pair": [
+              "CLBLL_R_X57Y141.SLICEL_X0.CLUT.INIT[63:0]",
+              "CLBLL_R_X57Y145.SLICEL_X0.BLUT.INIT[63:0]"
+            ],
+            "method": "swap two distinct prjxray FASM literal values before calibrated merge",
+            "negative_control_pass": true,
+            "nonzero_fasm_writes": 512,
+            "note": "INIT-P: swap distinct encoded FASM literals (pin_perm calibrated merge)",
+            "pair_init_distinct": true,
+            "pass": true,
+            "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/swap_lhs_map/patched_routed_swap_literals_64.json"
+          },
+          "neg_unpatched_template": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 256,
+            "n_transactions": 256,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 256,
+            "storage_source": "neg_unpatched_template",
+            "wall_s": 0.039
+          }
+        },
+        "overall_pass": true,
+        "overall_pass_audit": {
+          "decode_ok": true,
+          "negative_controls": true,
+          "positive_simulation": true,
+          "stall_backpressure_reset": true,
+          "stall_calibration_all": true,
+          "stall_calibration_arms": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          }
+        },
+        "p": 64,
+        "positive_simulation": {
+          "exhaustive_mac_scoreboard": {
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "mid_stream_reset_events": 5,
+            "mismatch_count": 0,
+            "n_vectors": "all legal op transactions",
+            "pass": true,
+            "pending": 0,
+            "wall_s": 0.04
+          },
+          "stall_backpressure_reset": {
+            "burst_mismatch_count": 0,
+            "label": "simulated",
+            "mid_stream_reset_events": 0,
+            "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+            "pass": true,
+            "sample_txns": 256,
+            "violations": [],
+            "wall_s": 0.042
+          }
+        },
+        "reconstruction": {
+          "apply_cell_target_swap": false,
+          "decode_error": null,
+          "decode_ok": true,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 0,
+          "fasm2bels_probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "init_fields_applied": 1024,
+          "init_p_pin_perm_calibration": {
+            "label": "measured_eda",
+            "lut6_2_equal_count_naive_merge": 5,
+            "lut6_2_global_bit_perm": null,
+            "lut6_2_mismatch_count_naive_merge": 507,
+            "missing_lhs": 0,
+            "n_pairs": 512,
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P64__seed7/bound_wp02_t16_init_p_s7",
+            "pin_perm": {
+              "failure_sample": [],
+              "label": "measured_eda",
+              "method": "pin_perm",
+              "missing_lhs": 0,
+              "n_fail": 0,
+              "n_match": 512,
+              "n_sites": 512,
+              "pass": true
+            }
+          },
+          "label": "measured_eda",
+          "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/patched_init_p_P64_s7.fasm",
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/patched_routed_init_p_P64_s7.json",
+          "patched_storage_word_digest_words": 256,
+          "swap_apply_meta": {
+            "applied": false
+          },
+          "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_p/template_init_p_P64_s7.json"
+        },
+        "seed": 7,
+        "stall_calibration": {
+          "all_calibration_pass": true,
+          "calibration_arm_pass": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          },
+          "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
+          "patched_decode_b2q_golden": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "patched post-route decode",
+            "violations": [],
+            "wall_s": 0.042
+          },
+          "rtl_emit_b2q_no_patch": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "emit_cell B2Q weight_words.hex",
+            "violations": [],
+            "wall_s": 0.042
+          },
+          "unpatched_parent_t16": {
+            "burst_mismatch_count": 0,
+            "golden_image": "t16",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "parent route decode T16 template",
+            "violations": [],
+            "wall_s": 0.042
+          }
+        },
+        "target_image": "B2Q"
+      },
+      {
+        "cosim_binary_sha256": {
+          "dut_neg_flip_coeff_bit": "c660633699e04d510b38df8a11540bc64938945bc930761a5124ba528de29c3b",
+          "dut_neg_swapped_patch_sites": "6e20db889e012063a57fed6386ca7fc9bc63359f715a4aafc774f00f737bc056",
+          "dut_neg_unpatched_template": "a85c7c69f1022626bf6d2ede49b2b2d5d5200d89cc09d76d7692b21525fbd8d0",
+          "patched_positive": "6b6d9f932e4fe8c6a2b7a51bb9cd684a7f4f228b05b69a631b3d2ab3efc242e0",
+          "rtl_emit_b2q": "6b6d9f932e4fe8c6a2b7a51bb9cd684a7f4f228b05b69a631b3d2ab3efc242e0",
+          "unpatched_parent_t16": "a85c7c69f1022626bf6d2ede49b2b2d5d5200d89cc09d76d7692b21525fbd8d0"
+        },
+        "cosim_storage_load": {
+          "label": "measured_eda",
+          "method": "patched_fasm_direct init_s pin_perm (not routed.json Y0/Y1 merge)"
+        },
+        "coverage": {
+          "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
+          "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+          "interconnect_timing": "not simulated",
+          "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+          "storage_image": "patched post-route primitive decode loaded via word_hex",
+          "what_is_simulated": "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; not placed-and-routed fabric netlist"
+        },
+        "dut_mode": "decoded_content_rtl_cosimulation",
+        "family": "init_s",
+        "fasm2bels_attempt": {
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exhaustive_mac_gate_level": {
+            "label": "simulated",
+            "reason": "no gate-level netlist",
+            "status": "skipped"
+          },
+          "exit_code": 2,
+          "install_probe": {
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "label": "derived",
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
+          },
+          "label": "derived",
+          "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_s/fasm2bels/fasm2bels.log",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_s/patched_init_s_P64_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "failed"
+        },
+        "label": "simulated",
+        "labels_summary": {
+          "negative_controls_decode": "measured_eda",
+          "negative_controls_scoreboard": "simulated",
+          "positive_simulation": "simulated",
+          "reconstruction": "measured_eda"
+        },
+        "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_controls": {
+          "neg_flip_coeff_bit": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1,
+            "n_transactions": 256,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 1,
+            "storage_source": "neg_flip_coeff_bit",
+            "wall_s": 0.035
+          },
+          "neg_swapped_patch_sites": {
+            "cells": [
+              [
+                "top",
+                "u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s61_g0_p0"
+              ],
+              [
+                "top",
+                "u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s63_g0_p1"
+              ]
+            ],
+            "decode_error": null,
+            "decode_ok": true,
+            "decode_rejected": false,
+            "decode_trit_mismatch_16384": 0,
+            "dut_cosim": {
+              "detected": true,
+              "label": "simulated",
+              "mac_lanes_checked": 64,
+              "mac_mismatches": 0,
+              "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+              "mismatch_count": 2,
+              "n_transactions": 256,
+              "ok": false,
+              "scoreboard_mismatches": 2,
+              "storage_source": "neg_swapped_patch_sites",
+              "wall_s": 0.045
+            },
+            "dut_storage_method": "word-index swap on patched B2Q decode (FASM lhs swap had 0 trit_mm)",
+            "dut_word_swap_indices": [
+              0,
+              1
+            ],
+            "eda_negative_detected": false,
+            "encoded_literals": {
+              "a": 11853492364161072268,
+              "b": 4639270983906115712
+            },
+            "label": "measured_eda",
+            "lhs_pair": [
+              "CLBLM_L_X60Y109.SLICEL_X1.BLUT.INIT[63:0]",
+              "CLBLM_L_X60Y109.SLICEL_X1.CLUT.INIT[63:0]"
+            ],
+            "negative_control_pass": true,
+            "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
+          },
+          "neg_unpatched_template": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 256,
+            "n_transactions": 256,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 256,
+            "storage_source": "neg_unpatched_template",
+            "wall_s": 0.032
+          }
+        },
+        "overall_pass": true,
+        "overall_pass_audit": {
+          "decode_ok": true,
+          "negative_controls": true,
+          "positive_simulation": true,
+          "stall_backpressure_reset": true,
+          "stall_calibration_all": true,
+          "stall_calibration_arms": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          }
+        },
+        "p": 64,
+        "positive_simulation": {
+          "exhaustive_mac_scoreboard": {
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "mid_stream_reset_events": 5,
+            "mismatch_count": 0,
+            "n_vectors": "all legal op transactions",
+            "pass": true,
+            "pending": 0,
+            "wall_s": 0.038
+          },
+          "stall_backpressure_reset": {
+            "burst_mismatch_count": 0,
+            "label": "simulated",
+            "mid_stream_reset_events": 0,
+            "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+            "pass": true,
+            "sample_txns": 256,
+            "violations": [],
+            "wall_s": 0.041
+          }
+        },
+        "reconstruction": {
+          "apply_cell_target_swap": false,
+          "decode_error": null,
+          "decode_ok": true,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 0,
+          "fasm2bels_probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "init_fields_applied": 512,
+          "init_p_pin_perm_calibration": null,
+          "label": "measured_eda",
+          "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_s/patched_init_s_P64_s7.fasm",
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_s/patched_routed_init_s_P64_s7.json",
+          "patched_storage_word_digest_words": 256,
+          "swap_apply_meta": {
+            "applied": false
+          },
+          "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/init_s/template_init_s_P64_s7.json"
+        },
+        "seed": 7,
+        "stall_calibration": {
+          "all_calibration_pass": true,
+          "calibration_arm_pass": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          },
+          "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
+          "patched_decode_b2q_golden": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "patched post-route decode",
+            "violations": [],
+            "wall_s": 0.041
+          },
+          "rtl_emit_b2q_no_patch": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "emit_cell B2Q weight_words.hex",
+            "violations": [],
+            "wall_s": 0.046
+          },
+          "unpatched_parent_t16": {
+            "burst_mismatch_count": 0,
+            "golden_image": "t16",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "parent route decode T16 template",
+            "violations": [],
+            "wall_s": 0.04
+          }
+        },
+        "target_image": "B2Q"
+      },
+      {
+        "cosim_binary_sha256": {
+          "dut_neg_flip_coeff_bit": "5df70c4805e416d2210b8254c6a8eb30eabc7a1c3d0e6214882d40acadf96d11",
+          "dut_neg_swapped_patch_sites": "d966ee4f154678d0e4aaa607b184b95535dc871000363eeb604c90e48c3a5bc7",
+          "dut_neg_unpatched_template": "0e13fb09112ee8dbed1ec403d4bcbcfdce9e422ca1c64d9a17497b9e889d86e0",
+          "patched_positive": "3cc8657b39f8b35dfcba042ea7e2a2f3ccab789cc149846b2dd761c8e2b11155",
+          "rtl_emit_b2q": "7311a9e50bdff79d99abc5d3f3e0a500d7f21e7b8cefb0a86b988a409ccc3a8a",
+          "unpatched_parent_t16": "720df1190f2731fdd902177d837c00a169970a19d3b4b0433d2fe6b4110698e3"
+        },
+        "cosim_storage_load": {
+          "label": "simulated",
+          "method": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)"
+        },
+        "coverage": {
+          "fasm2bels_gate_level": "attempted when installed; see fasm2bels_attempt",
+          "golden_model": "logical checkpoint OP layout + Scoreboard MAC/trit contract",
+          "interconnect_timing": "not simulated",
+          "netlist_reconstruction": "parent nextpnr routed.json + independent prjxray FASM INIT patch",
+          "storage_image": "patched post-route primitive decode loaded via word_hex",
+          "what_is_simulated": "Yosys synth matched_weight_unit RTL + INIT decode loaded into storage; not placed-and-routed fabric netlist"
+        },
+        "dut_mode": "decoded_content_rtl_cosimulation",
+        "family": "lutram",
+        "fasm2bels_attempt": {
+          "error": "unknown option --part\nusage: /tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n",
+          "exhaustive_mac_gate_level": {
+            "label": "simulated",
+            "reason": "no gate-level netlist",
+            "status": "skipped"
+          },
+          "exit_code": 2,
+          "install_probe": {
+            "invoke": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python -mfasm2bels",
+            "label": "derived",
+            "python": "/tmp/f4pga-xc-fasm2bels/env/conda/envs/f4pga_xc_fasm2bels/bin/python",
+            "status": "installed"
+          },
+          "label": "derived",
+          "log": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/fasm2bels/fasm2bels.log",
+          "part": "xc7a200tsbg484-1",
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/patched_lutram_P64_s7.fasm",
+          "probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "status": "failed"
+        },
+        "label": "simulated",
+        "labels_summary": {
+          "negative_controls_decode": "measured_eda",
+          "negative_controls_scoreboard": "simulated",
+          "positive_simulation": "simulated",
+          "reconstruction": "measured_eda"
+        },
+        "mode": "patched_decode_fasm_rtl_cosim",
+        "negative_controls": {
+          "neg_flip_coeff_bit": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 1,
+            "n_transactions": 256,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 1,
+            "storage_source": "neg_flip_coeff_bit",
+            "wall_s": 0.038
+          },
+          "neg_swapped_patch_sites": {
+            "cells": [
+              [
+                "top",
+                "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.95.genblk1.genblk1[0].genblk1.slice/ADDR3"
+              ],
+              [
+                "top",
+                "u_unit.genblk1.genblk1.genblk1.g_lutram.u_store.mem.0.14.genblk1.genblk1[0].genblk1.slice/ADDR3"
+              ]
+            ],
+            "decode_error": null,
+            "decode_ok": false,
+            "decode_rejected": false,
+            "decode_trit_mismatch_16384": 46,
+            "dut_cosim": {
+              "detected": true,
+              "label": "simulated",
+              "mac_lanes_checked": 64,
+              "mac_mismatches": 0,
+              "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+              "mismatch_count": 2,
+              "n_transactions": 256,
+              "ok": false,
+              "scoreboard_mismatches": 2,
+              "storage_source": "neg_swapped_patch_sites",
+              "wall_s": 0.03
+            },
+            "dut_storage_method": "word-index swap on patched B2Q decode (illegal packed lanes in swap decode)",
+            "dut_word_swap_indices": [
+              0,
+              1
+            ],
+            "eda_negative_detected": true,
+            "encoded_literals": {
+              "a": 894263869198181504,
+              "b": 15578068021158102080
+            },
+            "label": "measured_eda",
+            "lhs_pair": [
+              "CLBLM_L_X56Y150.SLICEM_X0.ALUT.INIT[63:0]",
+              "CLBLM_L_X60Y147.SLICEM_X0.ALUT.INIT[63:0]"
+            ],
+            "negative_control_pass": true,
+            "note": "swap lhs apply-cells with distinct INIT; true trit mismatch when decode succeeds"
+          },
+          "neg_unpatched_template": {
+            "detected": true,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "Verilator cosim DUT vs logical B2Q golden scoreboard",
+            "mismatch_count": 256,
+            "n_transactions": 256,
+            "negative_control_pass": true,
+            "ok": false,
+            "scoreboard_mismatches": 256,
+            "storage_source": "neg_unpatched_template",
+            "wall_s": 0.033
+          }
+        },
+        "overall_pass": true,
+        "overall_pass_audit": {
+          "decode_ok": true,
+          "negative_controls": true,
+          "positive_simulation": true,
+          "stall_backpressure_reset": true,
+          "stall_calibration_all": true,
+          "stall_calibration_arms": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          }
+        },
+        "p": 64,
+        "positive_simulation": {
+          "exhaustive_mac_scoreboard": {
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "mid_stream_reset_events": 5,
+            "mismatch_count": 0,
+            "n_vectors": "all legal op transactions",
+            "pass": true,
+            "pending": 0,
+            "wall_s": 0.034
+          },
+          "stall_backpressure_reset": {
+            "burst_mismatch_count": 0,
+            "label": "simulated",
+            "mid_stream_reset_events": 0,
+            "note": "back-to-back reqs, randomized rsp_ready, reset mid-stream, output hold under stall",
+            "pass": true,
+            "sample_txns": 256,
+            "violations": [],
+            "wall_s": 0.035
+          }
+        },
+        "reconstruction": {
+          "apply_cell_target_swap": false,
+          "decode_error": null,
+          "decode_ok": true,
+          "decode_rejected": false,
+          "decode_trit_mismatch_16384": 0,
+          "fasm2bels_probe": {
+            "available": false,
+            "label": "derived",
+            "reason": "fasm2bels/RapidWright not on PATH; use nextpnr routed.json INIT merge (apply_patched_fasm_to_routed_doc) as the simulatable structural netlist"
+          },
+          "init_fields_applied": 512,
+          "init_p_pin_perm_calibration": null,
+          "label": "measured_eda",
+          "method": "prjxray patched.fasm coefficient literals applied to parent nextpnr routed.json (structural netlist + placed INIT parameters); independent of donor B2Q P&R",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "patched_fasm": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/patched_lutram_P64_s7.fasm",
+          "patched_routed_json": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/patched_routed_lutram_P64_s7.json",
+          "patched_storage_word_digest_words": 256,
+          "swap_apply_meta": {
+            "applied": false
+          },
+          "template_path": "/agent/repos/taalas-sim/runs/matched_v2_patched_impl_sim/P64_s7/lutram/template_lutram_P64_s7.json"
+        },
+        "seed": 7,
+        "stall_calibration": {
+          "all_calibration_pass": true,
+          "calibration_arm_pass": {
+            "patched_decode_b2q_golden": true,
+            "rtl_emit_b2q_no_patch": true,
+            "unpatched_parent_t16": true
+          },
+          "diagnosis": "stall suite passes on patched decode, RTL emit B2Q, and unpatched T16 (L-184 pipelined scoreboard fix)",
+          "patched_decode_b2q_golden": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "patched post-route decode",
+            "violations": [],
+            "wall_s": 0.042
+          },
+          "rtl_emit_b2q_no_patch": {
+            "burst_mismatch_count": 0,
+            "golden_image": "b2q",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "emit_cell B2Q weight_words.hex",
+            "violations": [],
+            "wall_s": 0.041
+          },
+          "unpatched_parent_t16": {
+            "burst_mismatch_count": 0,
+            "golden_image": "t16",
+            "label": "simulated",
+            "pass": true,
+            "pending": 0,
+            "scoreboard_mismatches": 0,
+            "storage_source": "parent route decode T16 template",
+            "violations": [],
+            "wall_s": 0.036
+          }
+        },
+        "target_image": "B2Q"
+      }
+    ],
+    "schema": "matched_v2_patched_implementation_sim_v2_harness_fix",
+    "task": "A_patched_implementation_simulation"
+  },
+  "recorded_at_utc": "2027-01-02T08:43:40Z",
+  "schema": "matched_v2_functional_evidence_nested_v1",
+  "verified_independent_update": {
+    "recorded_at_utc": "2027-01-02T08:43:40Z",
+    "rows": [
+      {
+        "family": "lutram",
+        "overall_pass": true,
+        "p": 8,
+        "seed": 7,
+        "steps": {
+          "functional_sim": {
+            "cosim_binary_sha256": "e6b22382337a58c8645298363ad2bc8c0eee1aac4d8c60d0f28df478bad60d11",
+            "exit_code": 0,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions); DUT storage from independent patched FASM decode",
+            "mismatch_count": 0,
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+            "pass": true,
+            "wall_s": 4.728
+          },
+          "incremental_update_timing": {
+            "label": "measured_wall-clock",
+            "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+            "wall_s": 0.549
+          },
+          "independent_decode": {
+            "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+            "label": "measured_eda",
+            "note": "no target routed.json input to decoder",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "logical_oracle": {
+            "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/lutram/logical_oracle/B2Q",
+            "label": "derived",
+            "n_words": 2048,
+            "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+            "pass": true
+          },
+          "negative_control": {
+            "coeff_flip_detected": true,
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 512,
+            "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+            "pass": true,
+            "routed_json_init_writes": 0
+          },
+          "physical_patch": {
+            "label": "measured_eda",
+            "noninit_symdiff": 0,
+            "nonzero_fasm_writes": 512,
+            "pass": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/lutram/patched_lutram_P8_s7.fasm",
+            "wall_s": 0.04
+          },
+          "template_mapping": {
+            "label": "measured_eda",
+            "n_coeff_sites": 512,
+            "pass": true,
+            "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/lutram/template_lutram_P8_s7.json"
+          },
+          "template_route": {
+            "label": "measured_eda",
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+            "pass": true,
+            "wall_s": 0.0
+          }
+        },
+        "target_image": "B2Q",
+        "template_parent_sha": "0a5d4304530d"
+      },
+      {
+        "family": "bram",
+        "overall_pass": true,
+        "p": 8,
+        "seed": 7,
+        "steps": {
+          "functional_sim": {
+            "cosim_binary_sha256": "867af2b5a65b8fc04fe17727d3c904862a4a3f2c12af754fbfcfa0fd86ed99bd",
+            "exit_code": 0,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions); DUT storage from independent patched FASM decode",
+            "mismatch_count": 0,
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+            "pass": true,
+            "wall_s": 4.812
+          },
+          "incremental_update_timing": {
+            "label": "measured_wall-clock",
+            "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+            "wall_s": 5.675
+          },
+          "independent_decode": {
+            "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+            "label": "measured_eda",
+            "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "logical_oracle": {
+            "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/bram/logical_oracle/B2Q",
+            "label": "derived",
+            "n_words": 2048,
+            "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+            "pass": true
+          },
+          "negative_control": {
+            "coeff_flip_detected": true,
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 136,
+            "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+            "pass": true,
+            "routed_json_init_writes": 0
+          },
+          "negative_control_swapped_site": {
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 136,
+            "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+            "pass": true,
+            "swapped_coeff_detected": true
+          },
+          "physical_patch": {
+            "label": "measured_eda",
+            "noninit_symdiff": 0,
+            "nonzero_fasm_writes": 136,
+            "pass": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/bram/patched_bram_P8_s7.fasm",
+            "wall_s": 0.027
+          },
+          "template_fasm_decoder_selfcheck": {
+            "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+            "label": "measured_eda",
+            "note": "must be 0/16384 before trusting patched decode",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "template_mapping": {
+            "label": "measured_eda",
+            "n_coeff_sites": 144,
+            "pass": true,
+            "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/bram/template_bram_P8_s7.json"
+          },
+          "template_route": {
+            "label": "measured_eda",
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+            "pass": true,
+            "wall_s": 0.0
+          }
+        },
+        "target_image": "B2Q",
+        "template_parent_sha": "0a5d4304530d"
+      },
+      {
+        "family": "init_s",
+        "overall_pass": true,
+        "p": 8,
+        "seed": 7,
+        "steps": {
+          "functional_sim": {
+            "cosim_binary_sha256": "46966011573f1ce390b5d6a1b47c870750b867a378589297128f74af6e2837fc",
+            "exit_code": 0,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions); DUT storage from independent patched FASM decode",
+            "mismatch_count": 0,
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+            "pass": true,
+            "wall_s": 8.976
+          },
+          "incremental_update_timing": {
+            "label": "measured_wall-clock",
+            "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+            "wall_s": 0.526
+          },
+          "independent_decode": {
+            "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+            "label": "measured_eda",
+            "note": "no target routed.json input to decoder",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "logical_oracle": {
+            "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/init_s/logical_oracle/B2Q",
+            "label": "derived",
+            "n_words": 2048,
+            "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+            "pass": true
+          },
+          "negative_control": {
+            "coeff_flip_detected": true,
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 512,
+            "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+            "pass": true,
+            "routed_json_init_writes": 0
+          },
+          "physical_patch": {
+            "label": "measured_eda",
+            "noninit_symdiff": 0,
+            "nonzero_fasm_writes": 512,
+            "pass": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/init_s/patched_init_s_P8_s7.fasm",
+            "wall_s": 0.037
+          },
+          "template_mapping": {
+            "label": "measured_eda",
+            "lhs_map_method": "lut_pin_perm_calibration(init_s)",
+            "n_coeff_sites": 512,
+            "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s0_g0_p0",
+            "pass": true,
+            "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/init_s/template_init_s_P8_s7.json"
+          },
+          "template_route": {
+            "label": "measured_eda",
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_s/T16_OP_init_s_P8__seed7/bound_wp02_t16_init_s_s7",
+            "pass": true,
+            "wall_s": 0.0
+          }
+        },
+        "target_image": "B2Q",
+        "template_parent_sha": "0a5d4304530d"
+      },
+      {
+        "family": "init_p",
+        "overall_pass": true,
+        "p": 8,
+        "seed": 7,
+        "steps": {
+          "functional_sim": {
+            "cosim_binary_sha256": "02c9aa032c18294d630da1af6e4a452d0d8014ff47e48e55187312e3bc068f6b",
+            "exit_code": 0,
+            "label": "simulated",
+            "mac_lanes_checked": 8,
+            "mac_mismatches": 0,
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions); DUT storage from independent patched FASM decode",
+            "mismatch_count": 0,
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+            "pass": true,
+            "wall_s": 10.904
+          },
+          "incremental_update_timing": {
+            "label": "measured_wall-clock",
+            "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+            "wall_s": 0.557
+          },
+          "independent_decode": {
+            "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+            "label": "measured_eda",
+            "note": "no target routed.json input to decoder",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "logical_oracle": {
+            "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/init_p/logical_oracle/B2Q",
+            "label": "derived",
+            "n_words": 2048,
+            "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+            "pass": true
+          },
+          "negative_control": {
+            "coeff_flip_detected": true,
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 512,
+            "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+            "pass": true,
+            "routed_json_init_writes": 0
+          },
+          "physical_patch": {
+            "label": "measured_eda",
+            "noninit_symdiff": 0,
+            "nonzero_fasm_writes": 512,
+            "pass": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/init_p/patched_init_p_P8_s7.fasm",
+            "wall_s": 0.043
+          },
+          "template_mapping": {
+            "init_p_calib_lut5": "pin_perm",
+            "init_p_calib_lut6": "pin_perm",
+            "label": "measured_eda",
+            "lhs_map_method": "bel_to_fasm_lhs(template_parent)",
+            "n_coeff_sites": 1024,
+            "n_lhs_mapped": 1024,
+            "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+            "pass": true,
+            "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P8_s7/init_p/template_init_p_P8_s7.json"
+          },
+          "template_route": {
+            "label": "measured_eda",
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+            "pass": true,
+            "wall_s": 0.0
+          }
+        },
+        "target_image": "B2Q",
+        "template_parent_sha": "0a5d4304530d"
+      },
+      {
+        "family": "lutram",
+        "overall_pass": true,
+        "p": 64,
+        "seed": 7,
+        "steps": {
+          "functional_sim": {
+            "cosim_binary_sha256": "cab6d6dd86521021ef05cbfc8c3bb6e2d79c9bac3e5b860ee5cfc974956c30fe",
+            "exit_code": 0,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions); DUT storage from independent patched FASM decode",
+            "mismatch_count": 0,
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+            "pass": true,
+            "wall_s": 4.97
+          },
+          "incremental_update_timing": {
+            "label": "measured_wall-clock",
+            "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+            "wall_s": 2.623
+          },
+          "independent_decode": {
+            "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+            "label": "measured_eda",
+            "note": "no target routed.json input to decoder",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "logical_oracle": {
+            "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/lutram/logical_oracle/B2Q",
+            "label": "derived",
+            "n_words": 256,
+            "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+            "pass": true
+          },
+          "negative_control": {
+            "coeff_flip_detected": true,
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 512,
+            "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+            "pass": true,
+            "routed_json_init_writes": 0
+          },
+          "physical_patch": {
+            "label": "measured_eda",
+            "noninit_symdiff": 0,
+            "nonzero_fasm_writes": 512,
+            "pass": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/lutram/patched_lutram_P64_s7.fasm",
+            "wall_s": 0.199
+          },
+          "template_mapping": {
+            "label": "measured_eda",
+            "n_coeff_sites": 512,
+            "pass": true,
+            "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/lutram/template_lutram_P64_s7.json"
+          },
+          "template_route": {
+            "label": "measured_eda",
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
+            "pass": true,
+            "wall_s": 0.0
+          }
+        },
+        "target_image": "B2Q",
+        "template_parent_sha": "0a5d4304530d"
+      },
+      {
+        "family": "bram",
+        "overall_pass": true,
+        "p": 64,
+        "seed": 7,
+        "steps": {
+          "functional_sim": {
+            "cosim_binary_sha256": "695c2024d497230185dc195cc5871aa2e179838e3dedc0e3a1a7ff38d13f0e61",
+            "exit_code": 0,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions); DUT storage from independent patched FASM decode",
+            "mismatch_count": 0,
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+            "pass": true,
+            "wall_s": 4.835
+          },
+          "incremental_update_timing": {
+            "label": "measured_wall-clock",
+            "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+            "wall_s": 3.35
+          },
+          "independent_decode": {
+            "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+            "label": "measured_eda",
+            "note": "no target routed.json input to decoder; supersedes routed.json merge decode (BRAM Y0/Y1 tooling bug)",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "logical_oracle": {
+            "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/bram/logical_oracle/B2Q",
+            "label": "derived",
+            "n_words": 256,
+            "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+            "pass": true
+          },
+          "negative_control": {
+            "coeff_flip_detected": true,
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 144,
+            "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+            "pass": true,
+            "routed_json_init_writes": 0
+          },
+          "negative_control_swapped_site": {
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 144,
+            "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+            "pass": true,
+            "swapped_coeff_detected": true
+          },
+          "physical_patch": {
+            "label": "measured_eda",
+            "noninit_symdiff": 0,
+            "nonzero_fasm_writes": 144,
+            "pass": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/bram/patched_bram_P64_s7.fasm",
+            "wall_s": 0.172
+          },
+          "template_fasm_decoder_selfcheck": {
+            "decoder": "bram_fasm_decode (unpatched parent routed.fasm)",
+            "label": "measured_eda",
+            "note": "must be 0/16384 before trusting patched decode",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "template_mapping": {
+            "label": "measured_eda",
+            "n_coeff_sites": 288,
+            "pass": true,
+            "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/bram/template_bram_P64_s7.json"
+          },
+          "template_route": {
+            "label": "measured_eda",
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
+            "pass": true,
+            "wall_s": 0.0
+          }
+        },
+        "target_image": "B2Q",
+        "template_parent_sha": "0a5d4304530d"
+      },
+      {
+        "family": "init_s",
+        "overall_pass": true,
+        "p": 64,
+        "seed": 7,
+        "steps": {
+          "functional_sim": {
+            "cosim_binary_sha256": "6b6d9f932e4fe8c6a2b7a51bb9cd684a7f4f228b05b69a631b3d2ab3efc242e0",
+            "exit_code": 0,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions); DUT storage from independent patched FASM decode",
+            "mismatch_count": 0,
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+            "pass": true,
+            "wall_s": 8.707
+          },
+          "incremental_update_timing": {
+            "label": "measured_wall-clock",
+            "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+            "wall_s": 2.397
+          },
+          "independent_decode": {
+            "decoder": "patched_fasm_direct (not routed.json Y0/Y1 merge)",
+            "label": "measured_eda",
+            "note": "no target routed.json input to decoder",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "logical_oracle": {
+            "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/init_s/logical_oracle/B2Q",
+            "label": "derived",
+            "n_words": 256,
+            "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+            "pass": true
+          },
+          "negative_control": {
+            "coeff_flip_detected": true,
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 512,
+            "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+            "pass": true,
+            "routed_json_init_writes": 0
+          },
+          "physical_patch": {
+            "label": "measured_eda",
+            "noninit_symdiff": 0,
+            "nonzero_fasm_writes": 512,
+            "pass": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/init_s/patched_init_s_P64_s7.fasm",
+            "wall_s": 0.183
+          },
+          "template_mapping": {
+            "label": "measured_eda",
+            "lhs_map_method": "lut_pin_perm_calibration(init_s)",
+            "n_coeff_sites": 512,
+            "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.genblk1.g_init_s.u_store.u.u_s0_g0_p0",
+            "pass": true,
+            "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/init_s/template_init_s_P64_s7.json"
+          },
+          "template_route": {
+            "label": "measured_eda",
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_s/T16_OP_init_s_P64__seed7/bound_wp02_t16_init_s_s7",
+            "pass": true,
+            "wall_s": 0.0
+          }
+        },
+        "target_image": "B2Q",
+        "template_parent_sha": "0a5d4304530d"
+      },
+      {
+        "family": "init_p",
+        "overall_pass": true,
+        "p": 64,
+        "seed": 7,
+        "steps": {
+          "functional_sim": {
+            "cosim_binary_sha256": "65e115cafc4ab2c29769af83911acadfcff23a7076de49017e7c31ab316dca60",
+            "exit_code": 0,
+            "label": "simulated",
+            "mac_lanes_checked": 64,
+            "mac_mismatches": 0,
+            "method": "cosim_cli + oracle scoreboard (32 B2Q transactions); DUT storage from independent patched FASM decode",
+            "mismatch_count": 0,
+            "note": "independent weight_words.hex golden; not fasm2bels gate-level",
+            "pass": true,
+            "wall_s": 11.908
+          },
+          "incremental_update_timing": {
+            "label": "measured_wall-clock",
+            "note": "encode+patch FASM + JSON serialize + noninit check + decode + trit verify only (template pre-exists; excludes negative controls and Verilator)",
+            "wall_s": 2.314
+          },
+          "independent_decode": {
+            "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+            "label": "measured_eda",
+            "note": "no target routed.json input to decoder",
+            "pass": true,
+            "trit_mismatch_16384": 0
+          },
+          "logical_oracle": {
+            "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/init_p/logical_oracle/B2Q",
+            "label": "derived",
+            "n_words": 256,
+            "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+            "pass": true
+          },
+          "negative_control": {
+            "coeff_flip_detected": true,
+            "label": "measured_eda",
+            "nonzero_fasm_writes": 512,
+            "note": "re-encode with corrupt_words[0]^=1; decode must diverge from oracle",
+            "pass": true,
+            "routed_json_init_writes": 0
+          },
+          "physical_patch": {
+            "label": "measured_eda",
+            "noninit_symdiff": 0,
+            "nonzero_fasm_writes": 512,
+            "pass": true,
+            "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/init_p/patched_init_p_P64_s7.fasm",
+            "wall_s": 0.189
+          },
+          "template_mapping": {
+            "init_p_calib_lut5": "pin_perm",
+            "init_p_calib_lut6": "pin_perm",
+            "label": "measured_eda",
+            "lhs_map_method": "bel_to_fasm_lhs(template_parent)",
+            "n_coeff_sites": 1024,
+            "n_lhs_mapped": 1024,
+            "note": "fallback from init-literal map failure: no parent fasm lhs for init cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT5",
+            "pass": true,
+            "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/B2Q/P64_s7/init_p/template_init_p_P64_s7.json"
+          },
+          "template_route": {
+            "label": "measured_eda",
+            "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P64__seed7/bound_wp02_t16_init_p_s7",
+            "pass": true,
+            "wall_s": 0.0
+          }
+        },
+        "target_image": "B2Q",
+        "template_parent_sha": "0a5d4304530d"
+      }
+    ],
+    "schema": "matched_v2_verified_independent_update_v1",
+    "target_image": "B2Q",
+    "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+  }
+}
