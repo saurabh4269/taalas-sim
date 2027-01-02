@@ -1,0 +1,338 @@
+{
+  "fasm_row": 60,
+  "seg_start": 0,
+  "parity": false,
+  "method": "routed_walking_one_yosys_y",
+  "tile": "BRAM_R_X51Y125",
+  "loc": null,
+  "parent_tile_hint": "BRAM_R_X51Y125",
+  "n_probes": 256,
+  "n_failures": 0,
+  "failure_sample": [],
+  "sample_step": 1,
+  "ramb_params": {
+    "READ_WIDTH_A": "72",
+    "READ_WIDTH_B": "0",
+    "WRITE_WIDTH_A": "0",
+    "WRITE_WIDTH_B": "0",
+    "RAM_MODE": "SDP",
+    "WRITE_MODE_A": "READ_FIRST",
+    "WRITE_MODE_B": "READ_FIRST"
+  },
+  "label": "measured_eda",
+  "vs_learned": {
+    "keys_equal": true,
+    "subset_equal": true,
+    "y_indices_compared": 256,
+    "bit_mismatches": 0,
+    "mismatch_y_indices_sample": []
+  },
+  "vs_independent": {
+    "keys_equal": false,
+    "subset_equal": false,
+    "y_indices_compared": 256,
+    "bit_mismatches": 224,
+    "mismatch_y_indices_sample": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ]
+  },
+  "winner": "learned_greedy_subseq",
+  "learned_perm_head": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "indep_perm_head": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "routed_perm_head": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "pass": true,
+  "probe_counts": {
+    "n_probes": 256,
+    "agree_learned": 256,
+    "agree_indep_internal": 32,
+    "agree_indep_routed_convention": 0,
+    "agree_neither": 0,
+    "disagree_both_maps": 0
+  },
+  "disagreement_sample_learned": [],
+  "disagreement_sample_indep_routed": [
+    {
+      "y": 0,
+      "routed_f": 0,
+      "learned_f": 0,
+      "indep_f_internal": 0,
+      "indep_f_routed_convention": 255,
+      "agree_learned": true,
+      "agree_indep_internal": true,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 1,
+      "routed_f": 1,
+      "learned_f": 1,
+      "indep_f_internal": 1,
+      "indep_f_routed_convention": 254,
+      "agree_learned": true,
+      "agree_indep_internal": true,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 2,
+      "routed_f": 2,
+      "learned_f": 2,
+      "indep_f_internal": 2,
+      "indep_f_routed_convention": 253,
+      "agree_learned": true,
+      "agree_indep_internal": true,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 3,
+      "routed_f": 3,
+      "learned_f": 3,
+      "indep_f_internal": 3,
+      "indep_f_routed_convention": 252,
+      "agree_learned": true,
+      "agree_indep_internal": true,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 4,
+      "routed_f": 4,
+      "learned_f": 4,
+      "indep_f_internal": 4,
+      "indep_f_routed_convention": 251,
+      "agree_learned": true,
+      "agree_indep_internal": true,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 5,
+      "routed_f": 5,
+      "learned_f": 5,
+      "indep_f_internal": 5,
+      "indep_f_routed_convention": 250,
+      "agree_learned": true,
+      "agree_indep_internal": true,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 6,
+      "routed_f": 6,
+      "learned_f": 6,
+      "indep_f_internal": 6,
+      "indep_f_routed_convention": 249,
+      "agree_learned": true,
+      "agree_indep_internal": true,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 7,
+      "routed_f": 7,
+      "learned_f": 7,
+      "indep_f_internal": 7,
+      "indep_f_routed_convention": 248,
+      "agree_learned": true,
+      "agree_indep_internal": true,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 8,
+      "routed_f": 8,
+      "learned_f": 8,
+      "indep_f_internal": 9,
+      "indep_f_routed_convention": 246,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 9,
+      "routed_f": 9,
+      "learned_f": 9,
+      "indep_f_internal": 10,
+      "indep_f_routed_convention": 245,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 10,
+      "routed_f": 10,
+      "learned_f": 10,
+      "indep_f_internal": 11,
+      "indep_f_routed_convention": 244,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 11,
+      "routed_f": 11,
+      "learned_f": 11,
+      "indep_f_internal": 12,
+      "indep_f_routed_convention": 243,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 12,
+      "routed_f": 12,
+      "learned_f": 12,
+      "indep_f_internal": 13,
+      "indep_f_routed_convention": 242,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 13,
+      "routed_f": 13,
+      "learned_f": 13,
+      "indep_f_internal": 14,
+      "indep_f_routed_convention": 241,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 14,
+      "routed_f": 14,
+      "learned_f": 14,
+      "indep_f_internal": 15,
+      "indep_f_routed_convention": 240,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 15,
+      "routed_f": 15,
+      "learned_f": 15,
+      "indep_f_internal": 16,
+      "indep_f_routed_convention": 239,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 16,
+      "routed_f": 16,
+      "learned_f": 16,
+      "indep_f_internal": 18,
+      "indep_f_routed_convention": 237,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 17,
+      "routed_f": 17,
+      "learned_f": 17,
+      "indep_f_internal": 19,
+      "indep_f_routed_convention": 236,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 18,
+      "routed_f": 18,
+      "learned_f": 18,
+      "indep_f_internal": 20,
+      "indep_f_routed_convention": 235,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 19,
+      "routed_f": 19,
+      "learned_f": 19,
+      "indep_f_internal": 21,
+      "indep_f_routed_convention": 234,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 20,
+      "routed_f": 20,
+      "learned_f": 20,
+      "indep_f_internal": 22,
+      "indep_f_routed_convention": 233,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 21,
+      "routed_f": 21,
+      "learned_f": 21,
+      "indep_f_internal": 23,
+      "indep_f_routed_convention": 232,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 22,
+      "routed_f": 22,
+      "learned_f": 22,
+      "indep_f_internal": 24,
+      "indep_f_routed_convention": 231,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    },
+    {
+      "y": 23,
+      "routed_f": 23,
+      "learned_f": 23,
+      "indep_f_internal": 25,
+      "indep_f_routed_convention": 230,
+      "agree_learned": true,
+      "agree_indep_internal": false,
+      "agree_indep_routed_convention": false
+    }
+  ],
+  "key": "INIT_78"
+}

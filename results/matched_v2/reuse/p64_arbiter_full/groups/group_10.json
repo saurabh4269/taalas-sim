@@ -1,0 +1,39 @@
+{
+  "schema": "p64_arbiter_shard_group_manifest_v1",
+  "group_index": 10,
+  "generated_at": "2027-01-02T02:18:18.685395+00:00",
+  "header": {
+    "schema": "bram_p64_routed_map_arbiter_full_v1",
+    "label": "measured_eda",
+    "p": 64,
+    "seed": 7,
+    "sample_y_step": 1,
+    "shard_plan": "results/matched_v2/reuse/p64_arbiter_full/shard_plan.json"
+  },
+  "shards": [
+    {
+      "tile": "BRAM_R_X51Y130",
+      "key": "INIT_50",
+      "result_path": "results/matched_v2/reuse/p64_arbiter_full/shards/BRAM_R_X51Y130_INIT_50.json",
+      "status": "pending"
+    },
+    {
+      "tile": "BRAM_R_X51Y130",
+      "key": "INITP_0A",
+      "result_path": "results/matched_v2/reuse/p64_arbiter_full/shards/BRAM_R_X51Y130_INITP_0A.json",
+      "status": "pending"
+    },
+    {
+      "tile": "BRAM_R_X51Y125",
+      "key": "INIT_50",
+      "result_path": "results/matched_v2/reuse/p64_arbiter_full/shards/BRAM_R_X51Y125_INIT_50.json",
+      "status": "pending"
+    },
+    {
+      "tile": "BRAM_R_X51Y125",
+      "key": "INITP_0A",
+      "result_path": "results/matched_v2/reuse/p64_arbiter_full/shards/BRAM_R_X51Y125_INITP_0A.json",
+      "status": "pending"
+    }
+  ]
+}
