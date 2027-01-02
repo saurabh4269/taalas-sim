@@ -1325,3 +1325,7 @@ Functional-evidence ADR for **PR #213** moved **ADR-163 → ADR-165**; **ADR-164
 ## 2027-01-02 — PR **#209**: merge **`main`** @ **`e560abc6`**; vendor UpdateMEM baseline (**ADR-161**)
 
 Merged **#213** functional-evidence receipts and **11**-table `fccm_committed_tables` gate. **ADR-161** / **L-245** (vendor lesson renumbered after **#213** **L-240**–**L-244**): `vendor_updatemem_baseline.py` openXC7 v3 medians; `table_vendor_updatemem_baseline.tex` byte-identical CI; UpdateMEM **not_measured** on cloud VM.
+
+## 2027-01-02 — Full P64 arbiter receipt **closed** (**#202**, PR **#224**)
+
+**`arbiter_complete: true`**, **16 384/16 384** **`agree_learned`**; map **`sha256=e9785941…`**; merge **`main`** for **ADR-162**.

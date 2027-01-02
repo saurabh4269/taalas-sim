@@ -90,6 +90,10 @@ def sync_matched_v2_generator_closure(coordinator: Path, runner_wt: Path) -> Non
         dst = runner_wt / "fpga/matched_v2" / part
         if src.is_dir():
             shutil.copytree(src, dst, dirs_exist_ok=True)
+    eval_src = coordinator / "eval"
+    eval_dst = runner_wt / "eval"
+    if eval_src.is_dir():
+        shutil.copytree(eval_src, eval_dst, dirs_exist_ok=True)
 
 
 def ensure_runner_worktree() -> Path:

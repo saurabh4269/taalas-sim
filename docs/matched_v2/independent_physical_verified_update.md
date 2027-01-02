@@ -1,0 +1,38 @@
+# Independent physical verified update (BRAM + INIT-P)
+
+Codex rescore fix **#2**: prove BRAM coefficient FASM mapping without parent INIT content or greedy subsequence matching.
+
+## Method
+
+| Family | Map source | Honesty |
+| --- | --- | --- |
+| **bram** | One-hot probes on **zero** INIT literals → `linear_nine_bit_from_fasm` (prjxray Y0\|Y1 zip) | **Simulated** perm tests on synthetic FASM; **measured_eda** needs bound parent `routed.fasm` |
+| **init_p** | `X_ORIG_PORT` pin permutation (existing); naive merge counts in receipt | Same parent-route requirement |
+
+Driver: `fpga/matched_v2/reuse/run_independent_physical_verified_update.py`  
+Receipt: `results/matched_v2/reuse/committed/independent_physical_verified_update.json`  
+Table: `results/matched_v2/reuse/committed/independent_physical_verified_update_table.md`
+
+Dual **RAMB36** P64: tile order from **physical** `(X,Y)` on `BRAM_*` tiles, not INIT similarity.
+
+## P64 full arbiter (`p64_routed_map_arbiter_full.json`)
+
+Dense **16384**-probe campaign (**64** tile×INIT keys × **256** Y, `sample_y_step=1`) adjudicates routed walking-one permutations vs learned greedy and independent maps. Gate: `fpga/matched_v2/reuse/verify_p64_arbiter_groups.py` (counts + **`p64_arbiter_shard_identity`**: filename tile/key, optional **`work/*/routed.fasm`** `BRAM_R_*` site).
+
+### L-224 mislabel disclosure (honesty)
+
+Early shard exports (**~groups 0–2, 12**, and a cancelled **`BRAM_R_X51Y130_INIT_50`** `s_` copy) sometimes recorded **`tile`/`routed_probe_tile`=`BRAM_R_X51Y125`** on filenames meant for **`BRAM_R_X51Y130`** (dual-RAMB36 `tile_holder` metadata). **Wrong physical tile** (Y125 FASM under a Y130 filename) required **re-measured_eda** reruns; **metadata-only** mislabels where **`routed.fasm`** shows the filename tile (e.g. **group 9** `INIT_48` / `INITP_09` on Y130) were repaired with FASM evidence and `metadata_repair` stamps — probe perm counts unchanged. Full **Y130** tile-key reruns for groups **0–1**, **2**, **12** landed via helper PRs into **#202**; coordinator reran **Y130/INIT_50** for group **10**. Receipt **`arbiter_complete: true`** is published only after all **16** groups pass identity + **1024/1024**.
+
+**Merge policy (Codex rescore 5):** `merge_p64_arbiter_full.py --groups-only` (default) ingests **only** `p64_arbiter_full/groups/group_XX.json` manifests. It **never** glob loose `shards/BRAM_R_*.json` or legacy totals (**12 576** probes). Interim receipts carry **`coverage_attestation`**: **16 384** walks = **64** tile×key cases × **256** logical Y bit positions on two physical tiles (**`BRAM_R_X51Y130`**, **`BRAM_R_X51Y125`**); this is **not** a 1:1 map to **16 384** model trit coefficients.
+
+**Consumer map:** `results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json` (`schema` **`p64_adjudicated_bram_map_v1`**, top-level **`sha256`**) is the single learned-greedy perm package for `run_independent_physical_verified_update.py` after arbiter closeout. Regenerate: `python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map`.
+
+**FASM attestation:** `p64_arbiter_fasm_attestation.json` lists per-probe **`fasm_sha256`**, tile/key/y, and **`bram_sites`** for every `routed.fasm` still under the arbiter work tree on disk. Full raw FASM trees may be packaged as **`p64_arbiter_fasm_bundle.tar.xz`** (`export_p64_arbiter_fasm_attestation --bundle-tar …`) as a release asset when the bundle is too large for git. Orchestrator: `bash fpga/matched_v2/reuse/closeout_p64_arbiter_receipt.sh`.
+
+## Bootstrap
+
+```bash
+bash fpga/matched_v2/reuse/run_independent_physical_verified_update.sh
+# or with P&R bootstrap when openXC7 is installed:
+python3 -m fpga.matched_v2.reuse.run_independent_physical_verified_update --bootstrap-parent --ps 8,64 --seed 7
+```
