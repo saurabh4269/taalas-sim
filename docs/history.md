@@ -1345,3 +1345,7 @@ Removed patched-skeleton merge from round-trip scoring (was circular when `patch
 ## 2027-01-02 — PR **#223** bit-level FASM round-trip (**L-273**)
 
 `bram_fasm_bit_canonical.py`: expand patched/readback INIT/INITP to `(tile, RAMB18_Y0/Y1, feature, bit)` ones (sparse ranges, `INIT_xx[n]` set-bit lines); compare on store tiles; zero-fill full `[255:0]` reconstruction for readback-only primitive decode. `bitstream_roundtrip.pass` gates `decode_pass` when bit2fasm succeeds.
+
+## 2027-01-02 — PR **#223** pin **64/64** adjudicated BRAM map (**#202**)
+
+Committed `p64_adjudicated_bram_map.json` @ `e9785941…` (`fe97e90b`, `arbiter_complete`). Reran independent physical driver; receipt **`3accf95ac2d30476fbbe846be45b13ab9610a6122705cd2a9272b84a2ed7c8b8`**, **6/6** rows pass with bit-level round-trip **0** on BRAM.

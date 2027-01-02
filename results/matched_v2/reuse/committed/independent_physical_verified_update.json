@@ -1,21 +1,21 @@
 {
-  "adjudicated_bram_map_cases": 60,
+  "adjudicated_bram_map_cases": 64,
   "adjudicated_bram_map_cases_complete": 64,
-  "adjudicated_bram_map_complete": false,
-  "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
+  "adjudicated_bram_map_complete": true,
+  "adjudicated_bram_map_sha256": "e9785941e0a9e72bd60828369526faad64e577860d0ce3dcdde463665094a694",
   "adjudicated_bram_map_verdict": "learned_greedy_subseq",
-  "generated_at": "2027-01-02T19:19:05.304516+00:00",
+  "generated_at": "2027-01-02T19:29:26.300455+00:00",
   "honesty": "Labels: measured_eda when bound parent routed.fasm exists; derived when tools missing. Pass path consumes results/matched_v2/reuse/committed/p64_adjudicated_bram_map.json (schema p64_adjudicated_bram_map_v1) by sha256 pin; regenerate via python3 -m fpga.matched_v2.reuse.export_p64_adjudicated_bram_map when arbiter groups land (rerun driver when coordinator publishes 64/64 hash). Non-circular anchor: unpatched parent parent_primitive_mm under same perm (not holdout encoder). P64 also scores wrong-segment-perm (independent cal) and bit2fasm round-trip primitive decode. INIT-P pass uses FASM+pin_perm primitive decode; routed.json merge is audit-only.",
   "p64_arbiter_verdict": "learned_greedy_subseq",
   "ready_table_md": "| family | image | P | decode | prim mm | enc mm | parent T16 | wsp mm | bit rb mm | bitstream |\n| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |\n| bram | B2Q | 8 | pass | 0 | 0 | 0 | n/a | 0 | pass |\n| bram | B2Q | 64 | pass | 0 | 0 | 0 | 10412 | 0 | pass |\n| bram | MI2_SPQ | 8 | pass | 0 | 0 | 0 | n/a | 0 | pass |\n| bram | MI2_SPQ | 64 | pass | 0 | 0 | 0 | 3295 | 0 | pass |\n| init_p | B2Q | 8 | pass | 0 | n/a | 0 | n/a | n/a | pass |\n| init_p | B2Q | 64 | pass | 0 | n/a | 0 | n/a | n/a | pass |\n",
   "rows": [
     {
-      "adjudicated_bram_map_cases": 60,
-      "adjudicated_bram_map_complete": false,
-      "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
-      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
+      "adjudicated_bram_map_cases": 64,
+      "adjudicated_bram_map_complete": true,
+      "adjudicated_bram_map_sha256": "e9785941e0a9e72bd60828369526faad64e577860d0ce3dcdde463665094a694",
+      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@e9785941e0a9e72b_P8_learned_parent",
       "artifact_hashes": {
-        "bitstream_sha256": "2eff5289b272f181094f0713804997605da71b131283bb6c17f83da4607379c9",
+        "bitstream_sha256": "8ecde5862fd38d70fa406bbbb1d03d904e55504c2589f22ebfac7e39556c2766",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff",
         "independent_update_test": "bram_B2Q_P8_s7_adjudicated_patch",
@@ -233,7 +233,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/frames/patched.bit",
-          "bitstream_sha256": "2eff5289b272f181094f0713804997605da71b131283bb6c17f83da4607379c9",
+          "bitstream_sha256": "8ecde5862fd38d70fa406bbbb1d03d904e55504c2589f22ebfac7e39556c2766",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/frames/patched.frames",
@@ -850,7 +850,7 @@
         "pass": false
       },
       "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P8_s7/logical_oracle/B2Q",
-      "map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
+      "map_source": "p64_adjudicated_bram_map_v1@e9785941e0a9e72b_P8_learned_parent",
       "negative_control": {
         "coeff_flip_detected": true,
         "label": "measured_eda",
@@ -912,12 +912,12 @@
       }
     },
     {
-      "adjudicated_bram_map_cases": 60,
-      "adjudicated_bram_map_complete": false,
-      "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
-      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
+      "adjudicated_bram_map_cases": 64,
+      "adjudicated_bram_map_complete": true,
+      "adjudicated_bram_map_sha256": "e9785941e0a9e72bd60828369526faad64e577860d0ce3dcdde463665094a694",
+      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@e9785941e0a9e72b",
       "artifact_hashes": {
-        "bitstream_sha256": "2e0166f0a1948d408c0497b8d16f015a35def3ec3cc6925ff42a76e753c16dab",
+        "bitstream_sha256": "0892f0bab3009eb025945939b4725d1187c6fdd3ee565a637b07385c9039ea11",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "562b64cbb9c45eee9cae209844441ffa3fdfa1d571d4e1b014c1190a4301af2b",
         "independent_update_test": "bram_B2Q_P64_s7_adjudicated_patch",
@@ -1135,7 +1135,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/frames/patched.bit",
-          "bitstream_sha256": "2e0166f0a1948d408c0497b8d16f015a35def3ec3cc6925ff42a76e753c16dab",
+          "bitstream_sha256": "0892f0bab3009eb025945939b4725d1187c6fdd3ee565a637b07385c9039ea11",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/frames/patched.frames",
@@ -2265,7 +2265,7 @@
         "pass": false
       },
       "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_B2Q_P64_s7/logical_oracle/B2Q",
-      "map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
+      "map_source": "p64_adjudicated_bram_map_v1@e9785941e0a9e72b",
       "negative_control": {
         "coeff_flip_detected": true,
         "label": "measured_eda",
@@ -2388,12 +2388,12 @@
       "wrong_segment_perm_primitive_mm": 10412
     },
     {
-      "adjudicated_bram_map_cases": 60,
-      "adjudicated_bram_map_complete": false,
-      "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
-      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
+      "adjudicated_bram_map_cases": 64,
+      "adjudicated_bram_map_complete": true,
+      "adjudicated_bram_map_sha256": "e9785941e0a9e72bd60828369526faad64e577860d0ce3dcdde463665094a694",
+      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@e9785941e0a9e72b_P8_learned_parent",
       "artifact_hashes": {
-        "bitstream_sha256": "ddd25c30f41c1033e93ba97082861c4ff0c25b236a0c325c0820d5a3d95b7267",
+        "bitstream_sha256": "df1e7feaf2852d0bc6356774d5c790dbe66806b02ab7374c52f72f2bff1c6484",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "e575fb18084e6e86b86459cd3c7c22889b15c35d4f48a217cec2573966fa0438",
         "independent_update_test": "bram_MI2_SPQ_P8_s7_adjudicated_patch",
@@ -2611,7 +2611,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/frames/patched.bit",
-          "bitstream_sha256": "ddd25c30f41c1033e93ba97082861c4ff0c25b236a0c325c0820d5a3d95b7267",
+          "bitstream_sha256": "df1e7feaf2852d0bc6356774d5c790dbe66806b02ab7374c52f72f2bff1c6484",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/frames/patched.frames",
@@ -3226,7 +3226,7 @@
         "pass": false
       },
       "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P8_s7/logical_oracle/MI2_SPQ",
-      "map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2_P8_learned_parent",
+      "map_source": "p64_adjudicated_bram_map_v1@e9785941e0a9e72b_P8_learned_parent",
       "negative_control": {
         "coeff_flip_detected": true,
         "label": "measured_eda",
@@ -3288,12 +3288,12 @@
       }
     },
     {
-      "adjudicated_bram_map_cases": 60,
-      "adjudicated_bram_map_complete": false,
-      "adjudicated_bram_map_sha256": "beff60d6b22adea223989eaf0a646802221ccd371c4b1a5cc38b902548451a18",
-      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
+      "adjudicated_bram_map_cases": 64,
+      "adjudicated_bram_map_complete": true,
+      "adjudicated_bram_map_sha256": "e9785941e0a9e72bd60828369526faad64e577860d0ce3dcdde463665094a694",
+      "adjudicated_map_source": "p64_adjudicated_bram_map_v1@e9785941e0a9e72b",
       "artifact_hashes": {
-        "bitstream_sha256": "10fa91fde75bbbd74fb13b8cff76b226813123ae8d024358ff28158fe4ca0094",
+        "bitstream_sha256": "082a7767b6b4360690e34de037ec8c0457629ca93f7860ae0999a3579bb9ae9e",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "ae514e6425c43727f941d734d4c2b69136e29b6db3f70e76ddc1102347d4e8ee",
         "independent_update_test": "bram_MI2_SPQ_P64_s7_adjudicated_patch",
@@ -3511,7 +3511,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/frames/patched.bit",
-          "bitstream_sha256": "10fa91fde75bbbd74fb13b8cff76b226813123ae8d024358ff28158fe4ca0094",
+          "bitstream_sha256": "082a7767b6b4360690e34de037ec8c0457629ca93f7860ae0999a3579bb9ae9e",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/frames/patched.frames",
@@ -4641,7 +4641,7 @@
         "pass": false
       },
       "logical_oracle_gen": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/bram_MI2_SPQ_P64_s7/logical_oracle/MI2_SPQ",
-      "map_source": "p64_adjudicated_bram_map_v1@beff60d6b22adea2",
+      "map_source": "p64_adjudicated_bram_map_v1@e9785941e0a9e72b",
       "negative_control": {
         "coeff_flip_detected": true,
         "label": "measured_eda",
@@ -4765,7 +4765,7 @@
     },
     {
       "artifact_hashes": {
-        "bitstream_sha256": "f45d2d1b6f7b1990f4f9651254b6d694a3597074e7610daecc2646a08a644dd9",
+        "bitstream_sha256": "51c8869147d22c4feec305488990a24ca077d2a9e827e77c034d2bb285c6f6e4",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "ba6a7cbbee2bd843a01a5e9dba6f08c50b900016b7256e29931e988ff40566ff",
         "independent_update_test": "init_p_B2Q_P8_s7_adjudicated_patch",
@@ -4806,7 +4806,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/frames/patched.bit",
-          "bitstream_sha256": "f45d2d1b6f7b1990f4f9651254b6d694a3597074e7610daecc2646a08a644dd9",
+          "bitstream_sha256": "51c8869147d22c4feec305488990a24ca077d2a9e827e77c034d2bb285c6f6e4",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P8_s7/frames/patched.frames",
@@ -4895,7 +4895,7 @@
     },
     {
       "artifact_hashes": {
-        "bitstream_sha256": "5575ff51fb4e621b4b86ff75d234945b58bbe20a2340af3650cae0d1a3491c38",
+        "bitstream_sha256": "96d2768ac466b3f3e26a04cda7b878dc37b1002ed4632d350e8f2b4bf58967e5",
         "bytes_bound": true,
         "decoded_primitive_words_sha256": "562b64cbb9c45eee9cae209844441ffa3fdfa1d571d4e1b014c1190a4301af2b",
         "independent_update_test": "init_p_B2Q_P64_s7_adjudicated_patch",
@@ -4936,7 +4936,7 @@
         "fasm2frames": {
           "attempted": true,
           "bitstream_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/frames/patched.bit",
-          "bitstream_sha256": "5575ff51fb4e621b4b86ff75d234945b58bbe20a2340af3650cae0d1a3491c38",
+          "bitstream_sha256": "96d2768ac466b3f3e26a04cda7b878dc37b1002ed4632d350e8f2b4bf58967e5",
           "db_root": "/nix/store/im4fl89kifhj4kbf53dmq0m99k143l56-nextpnr-1.0.0/share/nextpnr/external/prjxray-db/artix7",
           "fasm2frames_exit": 0,
           "frames_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/independent_physical_work/init_p_P64_s7/frames/patched.frames",
@@ -5026,5 +5026,5 @@
   ],
   "schema": "independent_physical_verified_update_v2",
   "template_parent_sha": "0a5d4304530d",
-  "wall_s": 386.519
+  "wall_s": 385.471
 }

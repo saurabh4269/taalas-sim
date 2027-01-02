@@ -36,7 +36,7 @@ Earlier `init_p_calibration_failed` was **environment**, not `pin_perm` regressi
 
 ### Adjudicated map completeness (**#202**)
 
-Pass path pins `p64_adjudicated_bram_map.json` `sha256` on the receipt. When closeout lands **64/64** cases (new hash from coordinator), re-run the driver and commit the updated receipt — no code change required if export schema is unchanged.
+Pass path pins `p64_adjudicated_bram_map.json` `sha256` on the receipt (**64/64**, `e9785941e0a9e72bd60828369526faad64e577860d0ce3dcdde463665094a694` from **#202** @ `fe97e90b`, `arbiter_complete: true`).
 
 ## Adjudicated BRAM map (`p64_adjudicated_bram_map.json`)
 
