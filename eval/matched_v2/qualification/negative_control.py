@@ -93,12 +93,41 @@ def corrupt_cell_storage(*, src: Path, dst: Path, family: str, p: int) -> dict:
 
 
 def corrupt_mapped_netlist(
-    *, golden_synth: Path, out_synth: Path, lut_instance_index: int = 48
+    *,
+    golden_synth: Path,
+    out_synth: Path,
+    lut_instance_index: int = 48,
+    prefer_ramb: bool = False,
 ) -> dict:
     instance_index = lut_instance_index
     """Flip one INIT coefficient in the mapped netlist (golden oracle vs corrupt DUT)."""
     text = golden_synth.read_text()
     detail: dict = {"corruption": "synth_init_flip", "target": "unknown"}
+
+    if prefer_ramb:
+        ramb = re.search(r"(\.INIT_00\(256'bx?)([0-9a-fA-FxX]+)(\))", text)
+        if ramb:
+            chars = list(ramb.group(2))
+            flipped = False
+            for i, ch in enumerate(chars):
+                if ch in ("0", "1"):
+                    chars[i] = "1" if ch == "0" else "0"
+                    flipped = True
+                    break
+            if flipped:
+                new_init = "".join(chars)
+                repl = f"{ramb.group(1)}{new_init}{ramb.group(3)}"
+                text = text[: ramb.start()] + repl + text[ramb.end() :]
+                detail.update(
+                    {
+                        "corruption": "synth_ramb_init00_flip",
+                        "init_before_prefix": ramb.group(2)[:32],
+                        "init_after_prefix": new_init[:32],
+                    }
+                )
+                out_synth.parent.mkdir(parents=True, exist_ok=True)
+                out_synth.write_text(text)
+                return detail
 
     lut_pat = re.compile(r"((?:LUT6_2|LUT6)\s+#\(\s*\.INIT\(64'h)([0-9a-fA-F]{16})(\))")
     lut_matches = list(lut_pat.finditer(text))

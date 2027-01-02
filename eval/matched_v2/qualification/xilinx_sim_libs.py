@@ -9,10 +9,13 @@ ROOT = Path(__file__).resolve().parents[3]
 
 # Documented models (Yosys / Project Xray distribution).
 BRAM_SIM_MODEL_DOC = (
-    "Block RAM: Xilinx RAMB18E1 and RAMB36E1 behavioral models from "
-    "Yosys `xilinx/cells_sim.v` (unisim-style; SDP/TDP read/write timing "
-    "per synchronous READ_WIDTH/WRITE_WIDTH). Distributed RAM: RAM32M, "
-    "RAM64M, RAM32X1D, RAM64X1D, RAMD64E from the same library."
+    "Post-synth BRAM cosim: `cells_sim.v` RAMB36E1 is a timing shell only (no read "
+    "behavior in Verilator). INIT is audited vs golden `weight_words.hex` "
+    "(`bram_init_audit.json`); storage `matched_storage_bram_p` is replaced in "
+    "`synth_cosim.v` with registered `$readmemh(bram_sim_words.hex)` where that "
+    "hex comes from mapped INIT via fabric-layout decode (DUT), oracle TB still "
+    "uses golden `weight_words.hex`. Other families: dist-RAM models from "
+    "`xilinx/cells_sim.v`."
 )
 
 

@@ -87,6 +87,37 @@ def _ensure_synth_v(*, cell_dir: Path, wp03_sha: str = WP03_RUNNER_SHA) -> tuple
     return synth_v, ylog_text[-500:]
 
 
+def _synth_v_for_verilator(
+    *,
+    cell_dir: Path,
+    family: str,
+    p: int,
+    meta: dict,
+    synth_v: Path,
+) -> Path:
+    if family != "bram":
+        return synth_v
+    from eval.matched_v2.qualification.bram_post_synth import prepare_bram_cosim_synth_v
+
+    depth = int(meta["depth_words"])
+    addr_w = int(meta["addr_w"])
+    cosim_v = cell_dir / "synth_cosim.v"
+    stamp = cell_dir / ".synth_cosim.stamp"
+    key = f"{synth_v.resolve()}:{synth_v.stat().st_mtime_ns}:{p}:{depth}"
+    if stamp.is_file() and cosim_v.is_file() and stamp.read_text().strip() == key:
+        return cosim_v
+    prepare_bram_cosim_synth_v(
+        golden_synth_v=synth_v,
+        out_synth_v=cosim_v,
+        cell_dir=cell_dir,
+        p=p,
+        depth_words=depth,
+        addr_w=addr_w,
+    )
+    stamp.write_text(key + "\n", encoding="utf-8")
+    return cosim_v
+
+
 def _verilator_build(
     *,
     cell_dir: Path,
@@ -100,6 +131,9 @@ def _verilator_build(
 ) -> Path:
     if shutil.which("verilator") is None:
         raise RuntimeError("verilator missing")
+    synth_v = _synth_v_for_verilator(
+        cell_dir=cell_dir, family=family, p=p, meta=meta, synth_v=synth_v
+    )
     cells_sim, cells_xtra = resolve_xilinx_cells()
     need_xtra = family in ("init_p", "init_s")
     tag = f"{meta.get('image','x')}_P{p}_{family}_{top}"
@@ -333,6 +367,7 @@ def run_post_synth_suite(
                         golden_synth=synth_v,
                         out_synth=corrupt_synth,
                         lut_instance_index=idx,
+                        prefer_ramb=family == "bram",
                     )
                     bad = _run_scenario(
                         cell_dir=cell_dir,

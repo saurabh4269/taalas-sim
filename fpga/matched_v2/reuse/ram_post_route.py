@@ -35,6 +35,9 @@ def _param_int(raw: object, *, default: int = 18) -> int:
     if isinstance(raw, int):
         return raw
     s = str(raw).strip()
+    m = re.match(r"\d+'[dD](\d+)$", s)
+    if m:
+        return int(m.group(1))
     if s.isdigit() and set(s) <= {"0", "1"} and len(s) > 8:
         return int(s, 2)
     if s.isdigit():

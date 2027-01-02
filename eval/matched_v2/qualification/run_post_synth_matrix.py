@@ -71,11 +71,14 @@ def main(argv: list[str] | None = None) -> int:
 
     images = args.images or (list(IMAGES) if args.forty_config else [PRIMARY_IMAGE])
     widths = args.widths or (list(WIDTHS) if args.forty_config else list(WIDTHS))
-    families = args.families or list(FAMILIES)
     if args.forty_config:
         images = list(IMAGES)
         widths = list(WIDTHS)
-        families = list(FAMILIES)
+        families = list(args.families or FAMILIES)
+    else:
+        images = args.images or [PRIMARY_IMAGE]
+        widths = args.widths or list(WIDTHS)
+        families = args.families or list(FAMILIES)
 
     jobs = []
     for image in images:

@@ -1,6 +1,6 @@
 # Status
 
-**Last updated: 2027-01-02 (WP05 post-synth netlist checkpoint **`cursor/fccm-post-synth-netlist-qual-6a2f`**: **32/40** **`simulated (post-synthesis)`** pass; **8**× **bram** functional cosim fail **ADR-166** / **L-246**–**L-248**; receipts `post_synth_matrix_summary.json`).**
+**Last updated: 2027-01-02 (WP05 post-synth **`cursor/fccm-post-synth-netlist-qual-6a2f`**: **38/40** **`simulated (post-synthesis)`**; **6/8** bram cosim pass after **L-248**/`bram_post_synth.py`; **t16/pr16 P16** bram fail INIT audit (`READ_WIDTH_A=36`); **ADR-166** / **L-246**–**L-249**).**
 **Last updated: 2027-01-02 (PR **#209**: merged **`main`** @ **`e560abc6`** (**#213**); vendor UpdateMEM **ADR-161** / **L-245**; `fccm_committed_tables` 11 numeric; anon body ≤8 pp **ADR-154** gate).**
 **Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213** merge **`main`** @ **`e560abc6`**): **8/8** simulated patched impl + verified-update evidence; **ADR-165**, **L-240**–**L-244**; matrix `docs/matched_v2/functional_evidence_reviewer_notes.md`).**
 **Last updated: 2027-01-02 (PR **#216** / **#212**: extended fixed-template table **ADR-160**; **48/50** receipt; **L-238**–**L-239**; anon body **8**/8).**

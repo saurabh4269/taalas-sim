@@ -46,3 +46,19 @@ def test_post_synth_lutram_p8_smoke() -> None:
     assert proc.returncode == 0, (proc.stderr or proc.stdout)[-2500:]
     summary = ROOT / "results/matched_v2/qualification/post_synth_matrix_summary.json"
     assert summary.is_file()
+
+
+def test_bram_init_audit_fixture() -> None:
+    """INIT decode vs weight_words.hex on committed t16 P8 BRAM synth witness (no EDA)."""
+    from eval.matched_v2.qualification.bram_post_synth import audit_bram_init_vs_weight_hex
+
+    cell = ROOT / "runs/matched_v2/qualification_cells/t16_P8_bram"
+    netlist = cell / "netlist.json"
+    wh = cell / "weight_words.hex"
+    if not netlist.is_file() or not wh.is_file():
+        return
+    rep = audit_bram_init_vs_weight_hex(
+        netlist_json=netlist, weight_hex=wh, p=8, depth_words=2048
+    )
+    assert rep["mismatch_count"] == 0
+    assert rep["read_width_a"] == 18
