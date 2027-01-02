@@ -10,10 +10,13 @@
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-02 (PR **#192**: merge **`origin/main`** @ **`0fb8717e`** **#178** paper + integration **#205**/**#206**/**#207**; BRAM/INIT-S functional sim in flight).**
-**Last updated: 2027-01-02 (PR **#192**: prior merge **`db6b5a0f`** WP05 + **`09eb5de7`** calibration gating; **`9384cae1`** Task C bytes preserved).**
-**Last updated: 2027-01-02 (PR **#178** on **`main`**: Track C manuscript; anon **8/8**).**
-**Last updated: 2027-01-01** — WP02 frozen **`0a5d430`**; **40/40** sim. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
+**Last updated: 2027-01-02 (PR **#192**: merge **`origin/main`** @ **`0fb8717e`** **#178** paper + **`f0beed7e`** **#210** fair Task C v3 **ADR-155**; paper timing table/prose synced to v3 receipt).**
+**Last updated: 2027-01-02 (Codex re-score 3 fair Task C PR **#210**: `incremental_benefit_measure.json` **v3** — **5** fresh-process reps, outer wall-clock, cold template route+map; **8/8** families — [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md)).**
+**Last updated: 2027-01-01 (Task A calibration gating PR **#207**: `overall_pass_audit` ANDs all three stall-cal arms; cloud **simulated** lutram/init_p P8/P64 all cal **pass/pass/pass**).**
+**Last updated: 2027-01-01** — PR **#151** on **`main`**: WP05 **ADR-153** qualification receipts byte-identical through integration merge.
+**Last updated: 2027-01-01 (PR **#192** prior **READY** **`99598246`**: verified-update **8/8**; **`9384cae1`** measured_eda receipts preserved).**
+**Last updated: 2027-01-01 (Codex re-score cloud EDA **pass**: v2 `legacy_vs_template_update.json` + `incremental_benefit_measure.json` **measured_eda**; superseded for break-even by v3 **ADR-155**).**
+**Last updated: 2027-01-01** — WP02 frozen **`0a5d430`** (**ADR-129**); **40/40** sim. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**
