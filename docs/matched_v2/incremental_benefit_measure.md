@@ -6,7 +6,7 @@ Compares **full B2Q rebuild** (synth + place + route + verified decoded-trit end
 **Receipt:** `results/matched_v2/reuse/committed/incremental_benefit_measure.json`  
 **Table:** [incremental_benefit_table.md](incremental_benefit_table.md)
 
-## Methodology (schema **v3**, ADR-154)
+## Methodology (schema **v3**, ADR-155)
 
 - **Fresh Python process** per incremental rep and per full-rebuild rep; shared logical oracle serialized once to `shared_inputs.json` (not double-counted inside a single arm’s outer timer).
 - **Outer wall-clock** (`measured_wall-clock` / `measured_eda`) covers encode + patch + decode + verify for incremental, and WP03 rebuild + verified endpoint for full rebuild.
