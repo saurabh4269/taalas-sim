@@ -1304,3 +1304,7 @@ Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–*
 ## 2027-01-02 — PR **#178**: merge **`origin/main`** **`db6b5a0f`** after anon-export fix
 
 Re-merge **`main`** after **`b303fe22`** (**L-223** `.log` scrub); keep negated `ci.yml` push filter.
+
+## 2027-01-02 — Codex re-score 4: Track C anon **7**/8 body, committed-table CI
+
+Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/8 budget report. Trimmed `main.tex`/section inputs; unified **DF\_max** (/365); `fccm_committed_tables.py` regenerates nine numeric `generated/table_*.tex` from pinned reuse/prospective JSON; `paper.yml` runs clean build + body-page gate. Measured on cloud VM: **7**/8 body, **0** overflow (**L-229**). Wider anon manifest: `fpga/matched_v2/reuse/`, prospective seals/score, device replication.

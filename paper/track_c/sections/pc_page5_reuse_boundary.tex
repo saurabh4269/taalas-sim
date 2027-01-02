@@ -12,11 +12,11 @@ Functional correctness requires independent datapath checks; we do \textbf{not} 
 equivalence from inventory matches (audit register, \S\ref{sec:evidence-audit}).
 
 \textbf{Descriptive $\mathrm{DF}_{\max}$ (historical T2 census).}
-For width $P$ and storage family $f$, post-route \texttt{nextpnr\_timed} $f_{\max}$ on
-\texttt{u\_unit.clk} and routed BEL inventories enter the three-coordinate fraction
-$\mathrm{DF}_{\max}$ in \S\ref{sec:model} (\texttt{eval/track\_c/attribution.py}: LUTX/\textbf{134{,}600},
-RAMB36-equiv./\textbf{365}, FFX/\textbf{269{,}200}~\cite{amd7series_docs}); we summarize
-$\mathrm{DF}_{\max}(f)=\max_P \mathrm{DF}_{\max}(P,f)$ among routed T2 seed~7 cells.
+For each routed T2 seed~7 cell at width $P$ and family $f$, $\mathrm{DF}_{\max}(P,f)$ is the
+three-coordinate maximum of LUTX/\textbf{134{,}600}, RAMB36-equiv./\textbf{365}, and
+FFX/\textbf{269{,}200} from post-route \texttt{nextpnr\_timed} $f_{\max}$ and BEL inventories
+(\texttt{eval/track\_c/attribution.py}; DS180~\cite{amd7series_docs}).
+Descriptive census reports the family minimizing $\mathrm{DF}_{\max}(P,f)$ at each $P$.
 
 \textbf{LUT-based coefficient patching vs.\ synthesis reclustering.}
 For INIT-P/INIT-S, coefficient edits flow through Yosys INIT clustering; on bound WP02
@@ -49,16 +49,9 @@ policy changes~\cite{smatch2019}.
 \subsection{Mechanism: storage leaves vs.\ MAC shell}
 Packed \texttt{SLICE\_LUTX} on these OOC macros is often dominated by \texttt{weight\_unit\_p}
 and \texttt{ternary\_mac\_p} control, not storage leaves alone
-(Fig.~\ref{fig:cost-stack}; \emph{measured\_eda} attribution).
+(\emph{measured\_eda} attribution; deferred cost-decomposition figure in export).
 Inventory triplet equality therefore concerns the \emph{integrated} macro, not isolated RAM
 primitives.
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\linewidth]{generated/figures/track_c_storage_common_stack.png}
-\caption{T2 seed~7: storage-leaf vs.\ MAC/control LUT proxy (\emph{measured\_eda} routed BEL census).}
-\label{fig:cost-stack}
-\end{figure}
 
 \begin{table}[!t]
 \centering

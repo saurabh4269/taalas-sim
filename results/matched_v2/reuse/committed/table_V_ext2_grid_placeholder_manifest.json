@@ -1,0 +1,5 @@
+{
+  "schema": "ext2_grid_placeholder_manifest_v1",
+  "planned_rows": 60,
+  "exploratory_p8_seed7_note": "weight-dependent synth closure; no verified FASM reuse"
+}

@@ -17,21 +17,15 @@ Prototype \texttt{bfaa8c9} evaluates different \texttt{matched\_weight\_unit} er
 not alternate OP packing (\S\ref{sec:cohort-notes}).
 Historical \texttt{*\_clean\_v1} cohorts remain row-major linear-layout microbenchmarks.
 
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\linewidth]{generated/figures/track_c_fig1_matched_datapath.png}
 \caption{Matched storage-plus-MAC OOC envelope (\texttt{weight\_unit\_p} + \texttt{ternary\_mac\_p}). \textbf{Architectural}, not measured.}
 \label{fig:matched-ooc}
 \end{figure}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{generated/figures/track_c_experimental_contract.png}
-\caption{Pinned openXC7 flow and \texttt{taalas-experiment-v2} receipt attestation (\textbf{descriptive} schematic; tool pins \emph{measured\_eda} per manifest).}
-\label{fig:experimental-contract}
-\end{figure}
-
-Table~\ref{tab:family-taxonomy} (related work) summarizes how each storage family binds coefficients and which fields move under a weight-image swap.
+Table~\ref{tab:family-taxonomy} summarizes how each storage family binds coefficients and which fields move under a weight-image swap.
+Full related-work contrasts and the receipt attestation schematic ship in the anonymized export.
 
 \textbf{Toolchain pins.} Yosys~0.72, nextpnr-xilinx with \texttt{xc7a200tsbg484.bin},
 openXC7 Nix-pinned flow, 100\,MHz OOC cohort (\emph{measured\_eda} tool versions in receipts).
