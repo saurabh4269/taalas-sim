@@ -18,6 +18,9 @@ ImageKind = Literal[
     "sparse_checkpoint",
     "synthetic_structured",
     "degenerate",
+    "degenerate_max",
+    "synthetic_checkerboard",
+    "synthetic_random_dense",
 ]
 
 
@@ -131,6 +134,18 @@ HOLDOUT_IMAGE_SPECS: tuple[HoldoutImageSpec, ...] = (
 
 
 def resolve_codes(spec: HoldoutImageSpec) -> list[int]:
+    if spec.kind == "degenerate_max":
+        from eval.matched_v2.prospective_v2.fixed_template_extension import degenerate_pos_codes
+
+        return degenerate_pos_codes()
+    if spec.kind == "synthetic_checkerboard":
+        from eval.matched_v2.prospective_v2.fixed_template_extension import checkerboard_alt_codes
+
+        return checkerboard_alt_codes()
+    if spec.kind == "synthetic_random_dense":
+        from eval.matched_v2.prospective_v2.fixed_template_extension import random_dense_codes
+
+        return random_dense_codes()
     if spec.kind == "synthetic_structured":
         return synthetic_block_codes()
     if spec.kind == "degenerate":
@@ -169,8 +184,12 @@ def all_image_records() -> list[dict]:
 
 
 def spec_by_id(image_id: str) -> HoldoutImageSpec:
+    from eval.matched_v2.prospective_v2.fixed_template_extension import (
+        FIXED_TEMPLATE_VERIFY_IMAGE_SPECS,
+    )
+
     key = image_id.upper()
-    for s in HOLDOUT_IMAGE_SPECS:
+    for s in HOLDOUT_IMAGE_SPECS + FIXED_TEMPLATE_VERIFY_IMAGE_SPECS:
         if s.image_id == key:
             return s
     raise KeyError(image_id)

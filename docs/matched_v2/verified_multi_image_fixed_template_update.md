@@ -40,3 +40,20 @@ Fixed-template patch is **INIT-only** (`noninit_placement_unchanged: true`); par
 **Ledger:** three gated-hash rows reconciled to on-disk receipt/log bytes (`MI2_SPQ/P64/init_p`, `MI2_SYN_BLK/P8/init_s`, `MI2_SYN_BLK/P8/logic_inferred`); sidecar `.sha256` refreshed.
 
 **Paper claim scope:** **30/30** fixed-template holdout updates across **dist**/lutram/init_p/init_s/bram on three MI2 images at P8/P64 (**measured_eda**). B2Q single-image receipt: `verified_independent_update.json`.
+
+## 2027-01-02 extension (fix #3 — more images)
+
+**Driver:** `fpga/matched_v2/reuse/run_verified_extended_fixed_template_update.py`
+
+**Images (5 new populations vs original SPQ/SYN_BLK/B3Q cohort):** `MI2_B0K` (trained K-proj), `MI2_DEG_Z` (all-zero), `MI2_DEG_P` (all +1), `MI2_CHK_ALT` (checkerboard ±1), `MI2_RND_DEN` (dense random ±1, seed `0xFEED2027`). Catalog: `eval/matched_v2/prospective_v2/fixed_template_extension.py` (not in frozen prospective 50/50 seals).
+
+**Receipt:** `results/matched_v2/reuse/committed/verified_extended_fixed_template_update.json`
+
+| Outcome | Count |
+|--------|------:|
+| Pass (0/16384 trit decode + coeff-flip negative control + `noninit_placement_unchanged`) | **48/50** |
+| Not `overall_pass` (swap negative N/A) | **2/50** |
+
+**Not pass (honest):** `MI2_DEG_Z` × **bram** × P8/P64 only — primary decode **0/16384** and placement check pass; **`negative_control_swapped_site`** is **`negative_control_not_applicable_degenerate_image`** (all-zero → identical encoded literals; swap is a no-op). Not counted as pass; cohort stays **48/50** (**L-239**, **ADR-159**).
+
+**Template bootstrap (cloud VM):** `hydrate_bound_wp02_init_p_from_bound_rerun.sh`; `run_bound_wp02_t16` for lutram/bram/init_s (**L-232** hex skip on **`write_synth_ys.py`**).

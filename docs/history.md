@@ -1302,6 +1302,10 @@ Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/
 
 Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; expanded prospective v2 disclosure prose. Tables for v2 primary/supplementary, incremental benefit, and patched cosim remained in body throughout. Inventory: `paper/track_c/generated/fccm_body_vs_artifact.md`.
 
-## 2027-01-02 — PR **#192**: merge **`main`** @ **`f520b8e5`** (**#211**)
+## 2027-01-02 — PR **#212**: fixed-template extension + merge **`main`** @ **`9268f750`** (**#192**)
 
-Union paper hygiene (**ADR-154**), **8**/8 anon gate, and **`fccm_committed_tables`** CI with integration decoder stack, scoreboard fix, v3 Task C receipt, and EXT2 honesty prose.
+**ADR-159**, **L-238**–**L-239**: `verified_extended_fixed_template_update.json` **48/50**; **MI2_DEG_Z** bram swap negative `negative_control_not_applicable_degenerate_image`. Renumbered to avoid **#192** **ADR-155**/**157**/**158**, **L-230**–**L-235**.
+
+## 2027-01-02 — PR **#192**: merge **`main`** @ **`9268f750`** (**#211** + integration)
+
+Union paper hygiene (**ADR-154**), fair Task C (**ADR-155**), BRAM FASM fixed-template (**ADR-158**), INIT-P swap neg (**ADR-157**), **L-230**–**L-237**; **8**/8 anon gate; **`fccm_committed_tables`** CI green.

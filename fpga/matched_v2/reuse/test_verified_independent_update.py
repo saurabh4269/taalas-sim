@@ -41,7 +41,7 @@ class TritMismatchPackedTests(unittest.TestCase):
 
     def test_length_assertions(self) -> None:
         with self.assertRaises(ValueError):
-            trit_mismatch_words([0], [0, 0], p=8, depth=1)
+            trit_mismatch_words([0], [0, 0], p=8, depth=2)
 
 
 class PackedWordLayoutTests(unittest.TestCase):
