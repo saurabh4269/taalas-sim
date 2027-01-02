@@ -3,8 +3,17 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 WS=${TAALAS_WS:-/home/ubuntu/taalas-ws}
-# shellcheck disable=SC1091
-source "$WS/openxc7-cloud.sh"
+if [ -f "$ROOT/env/openxc7.sh" ]; then
+  # shellcheck disable=SC1091
+  source "$ROOT/env/openxc7.sh"
+elif [ -f "$WS/openxc7-cloud.sh" ]; then
+  # shellcheck disable=SC1091
+  source "$WS/openxc7-cloud.sh"
+else
+  echo "openXC7 env missing (expected $ROOT/env/openxc7.sh)" >&2
+  exit 1
+fi
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 GROUP=${1:?group index 0-15}
 WORK_ROOT="$ROOT/results/matched_v2/reuse/p64_arbiter_full"
 SHARD_DIR="$WORK_ROOT/shards"
