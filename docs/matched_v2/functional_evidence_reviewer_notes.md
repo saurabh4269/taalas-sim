@@ -1,4 +1,4 @@
-# Functional evidence reviewer notes (PR #213 / ADR-160)
+# Functional evidence reviewer notes (PR #213 / ADR-163)
 
 All Task A cosim numbers in `patched_implementation_sim.json` are **simulated** (Verilator + Yosys-synth `matched_weight_unit`) unless a sub-field is **measured_eda** (FASM merge / prjxray decode / nextpnr bootstrap).
 
@@ -11,7 +11,7 @@ All Task A cosim numbers in `patched_implementation_sim.json` are **simulated** 
 
 A corrupted-storage negative therefore often shows **mac_mm=0** and **sb_mm>0**: the RTL is internally consistent on the wrong coefficients loaded into the DUT, but the **golden B2Q contract** is violated.
 
-**Why PR #207 differed:** verified-update / INIT-P swap rows on **#207** reported large **mac_mm** because negatives compared MAC against **golden** checkpoint weights or EDA paths where FASM literal swap changed decode with high **trit_mm** (e.g. LUTRAM thousands of lane mismatches on decode probe). Task A patched-impl cosim (**ADR-160**) deliberately keeps MAC self-consistent and treats **scoreboard payload mismatch** (or fatal/MAC error) as the DUT sensitivity proof.
+**Why PR #207 differed:** verified-update / INIT-P swap rows on **#207** reported large **mac_mm** because negatives compared MAC against **golden** checkpoint weights or EDA paths where FASM literal swap changed decode with high **trit_mm** (e.g. LUTRAM thousands of lane mismatches on decode probe). Task A patched-impl cosim (**ADR-163**) deliberately keeps MAC self-consistent and treats **scoreboard payload mismatch** (or fatal/MAC error) as the DUT sensitivity proof.
 
 ## 2. BRAM / INIT-S swap negative (patch-site vs DUT corruption)
 
@@ -29,6 +29,6 @@ See [functional_evidence_matrix.md](functional_evidence_matrix.md) (auto-rendere
 
 **Symptom:** Task A cosim prepare failed with packed-lane **illegal code 3** on INIT-S rows.
 
-**Cause:** Cosim loaded **INIT plane parameters merged from `routed.json`** (post-merge RAM/INIT image). That merge path did not match the **pin-permutation calibrated FASM decode** used for verified independent update (**#196** / **L-238**): decode showed 0/16384 mismatch vs golden while merged JSON still contained illegal packed lanes when read as storage.
+**Cause:** Cosim loaded **INIT plane parameters merged from `routed.json`** (post-merge RAM/INIT image). That merge path did not match the **pin-permutation calibrated FASM decode** used for verified independent update (**#196** / **L-240**; not extension-cohort **L-238**): decode showed 0/16384 mismatch vs golden while merged JSON still contained illegal packed lanes when read as storage.
 
 **Fix:** `read_patched_storage_words_for_cosim()` — load patched storage from **patched FASM** via `read_op_words_init_s_from_fasm` (same closure as measured_eda verify), not from merged `routed.json` planes alone.

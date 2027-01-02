@@ -67,7 +67,7 @@
         },
         "mode": "patched_decode_fasm_rtl_cosim",
         "negative_control_definitions": {
-          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
           "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
         },
         "negative_controls": {
@@ -307,7 +307,7 @@
         },
         "mode": "patched_decode_fasm_rtl_cosim",
         "negative_control_definitions": {
-          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
           "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
         },
         "negative_controls": {
@@ -570,7 +570,7 @@
         },
         "mode": "patched_decode_fasm_rtl_cosim",
         "negative_control_definitions": {
-          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
           "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
         },
         "negative_controls": {
@@ -808,7 +808,7 @@
         },
         "mode": "patched_decode_fasm_rtl_cosim",
         "negative_control_definitions": {
-          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
           "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
         },
         "negative_controls": {
@@ -1048,7 +1048,7 @@
         },
         "mode": "patched_decode_fasm_rtl_cosim",
         "negative_control_definitions": {
-          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
           "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
         },
         "negative_controls": {
@@ -1288,7 +1288,7 @@
         },
         "mode": "patched_decode_fasm_rtl_cosim",
         "negative_control_definitions": {
-          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
           "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
         },
         "negative_controls": {
@@ -1551,7 +1551,7 @@
         },
         "mode": "patched_decode_fasm_rtl_cosim",
         "negative_control_definitions": {
-          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
           "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
         },
         "negative_controls": {
@@ -1791,7 +1791,7 @@
         },
         "mode": "patched_decode_fasm_rtl_cosim",
         "negative_control_definitions": {
-          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
+          "harness_note": "PR #207 verified-update negatives compared MAC against golden checkpoint weights or used EDA FASM literals that perturbed decode with large trit_mm; Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage was loaded into the DUT.",
           "mac_vs_scoreboard": "mac_mismatches: per-response check that DUT partial MAC lanes match the partial ops implied by the DUT-reported trit_word and the driven activation (internal RTL consistency). scoreboard_mismatches: golden B2Q contract \u2014 DUT trit_word must equal the checkpoint coefficient word for that transaction; also ordering, activation alignment, fatal/error responses."
         },
         "negative_controls": {

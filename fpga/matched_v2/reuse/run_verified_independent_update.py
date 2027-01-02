@@ -55,6 +55,18 @@ def _normalize_image(image: str) -> str:
     return key
 
 
+def _corrupt_target_words(words: list[int], *, p: int) -> list[int]:
+    """Flip one packed trit (legal codes 0..2); word XOR can yield illegal code 3."""
+    from fpga.p_storage.layout import coeffs_from_packed_words, pack_words
+
+    coeffs = list(coeffs_from_packed_words(words, p, N_TRITS))
+    for idx, val in enumerate(coeffs):
+        if val in (0, 1, 2):
+            coeffs[idx] = (val + 1) % 3
+            return pack_words(coeffs, p)
+    raise RuntimeError("no coefficient to corrupt for negative control")
+
+
 def _ensure_template_parent(family: str, *, p: int, seed: int, bootstrap: bool) -> Path:
     adir = bound_t16_attempt_dir(family, p=p, seed=seed)
     if (adir / "routed.json").is_file():
@@ -518,9 +530,9 @@ def run_case(
         "note": decode_note,
     }
 
-    corrupt_words = list(target_words)
-    if corrupt_words:
-        corrupt_words[0] ^= 1
+    corrupt_words = (
+        _corrupt_target_words(target_words, p=p) if target_words else list(target_words)
+    )
     neg_detected = False
     neg_writes = 0
     if use_routed_json_decode:
@@ -698,13 +710,29 @@ def run_case(
             swapped_mm = trit_mismatch_words(
                 wswap[: len(target_words)], target_words, p=p, depth=len(target_words)
             )
-            steps["negative_control_swapped_site"] = {
-                "pass": sw_writes > 0 and swapped_mm > 0 and pair_distinct,
-                "label": "measured_eda",
-                "nonzero_fasm_writes": sw_writes,
-                "note": "swap encoded literals between two template coefficient sites; decode must diverge",
-                "swapped_coeff_detected": swapped_mm > 0,
-            }
+            if not pair_distinct:
+                steps["negative_control_swapped_site"] = {
+                    "pass": False,
+                    "not_applicable": True,
+                    "verdict": "negative_control_not_applicable_degenerate_image",
+                    "label": "measured_eda",
+                    "nonzero_fasm_writes": sw_writes,
+                    "pair_distinct": False,
+                    "note": (
+                        "swap-site negative not applicable: encoded literals identical at "
+                        "candidate sites (degenerate image); swapping is a no-op"
+                    ),
+                    "swapped_coeff_detected": swapped_mm > 0,
+                }
+            else:
+                steps["negative_control_swapped_site"] = {
+                    "pass": sw_writes > 0 and swapped_mm > 0,
+                    "label": "measured_eda",
+                    "nonzero_fasm_writes": sw_writes,
+                    "note": "swap encoded literals between two template coefficient sites; decode must diverge",
+                    "swapped_coeff_detected": swapped_mm > 0,
+                    "pair_distinct": True,
+                }
 
     steps["negative_control"] = {
         "pass": neg_writes > 0 and neg_detected,

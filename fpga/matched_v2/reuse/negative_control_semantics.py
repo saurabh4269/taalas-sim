@@ -16,7 +16,7 @@ MAC_VS_SCOREBOARD = (
 MAC_VS_SCOREBOARD_HARNESS_NOTE = (
     "PR #207 verified-update negatives compared MAC against golden checkpoint "
     "weights or used EDA FASM literals that perturbed decode with large trit_mm; "
-    "Task A patched-impl cosim (ADR-160) keeps MAC self-consistent and requires "
+    "Task A patched-impl cosim (ADR-163) keeps MAC self-consistent and requires "
     "scoreboard payload mismatch (or MAC/fatal) to prove the corrupted storage "
     "was loaded into the DUT."
 )

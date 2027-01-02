@@ -1,7 +1,8 @@
 # Status
 
-**Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213**): **8/8** simulated patched impl + verified-update evidence; negative-control semantics **L-242** / matrix in `docs/matched_v2/functional_evidence_reviewer_notes.md` (**ADR-160** amended, **L-238**–**L-242**).**
-**Last updated: 2027-01-02 (PR **#192**: merge **`main`** @ **`f520b8e5`** **#211** paper hygiene **ADR-154** + v3 Task C / decoder stack; anon body **8**/8 gate).**
+**Last updated: 2027-01-02 (Codex re-score 4 item 2 **PR #213** merge **`main`** @ **`1923e1a0`**): **8/8** simulated patched impl + verified-update evidence; **ADR-163**, **L-240**–**L-244**; matrix `docs/matched_v2/functional_evidence_reviewer_notes.md`.**
+**Last updated: 2027-01-02 (PR **#216** / **#212**: extended fixed-template table **ADR-160**; **48/50** receipt; **L-238**–**L-239**; anon body **8**/8).**
+**Last updated: 2027-01-02 (PR **#192** merged **`main`** @ **`9268f750`**: **ADR-154**/**155**/**157**/**158**, **L-230**–**L-237**).**
 **Last updated: 2027-01-02 (PR **#211**: Track C anon body **8**/8 after restoring headline figures; committed-table CI **ADR-154**).**
 **Last updated: 2027-01-02 (PR **#207** follow-up: merge **`eb58c56d`** / **#206** MI2 **30/30**; INIT-P swap neg uses word-level DUT storage + golden MAC lane check; neg receipt test forbids **mac_mm=0**).**
 **Last updated: 2027-01-02 (Codex re-score 3 BRAM FASM + dist on **`cursor/independent-verified-update-c7fa`**): fixed-template verify **30/30** pass via **#196** `patched_fasm_direct` (**ADR-158**, **L-233** tile-order fix). Receipts: `verified_multi_image_fixed_template_update.json`, `spq_p64_bram_fixed_template_vs_recompile.json`.**

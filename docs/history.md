@@ -1302,18 +1302,18 @@ Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/
 
 Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; expanded prospective v2 disclosure prose. Tables for v2 primary/supplementary, incremental benefit, and patched cosim remained in body throughout. Inventory: `paper/track_c/generated/fccm_body_vs_artifact.md`.
 
-## 2027-01-02 — PR **#192**: merge **`main`** @ **`f520b8e5`** (**#211**)
+## 2027-01-02 — Track C paper: extended fixed-template table (**ADR-160**, PR **#216**)
 
-Union paper hygiene (**ADR-154**), **8**/8 anon gate, and **`fccm_committed_tables`** CI with integration decoder stack, scoreboard fix, v3 Task C receipt, and EXT2 honesty prose.
+Tenth committed numeric table `table_verified_extended_fixed_template.tex` from `verified_extended_fixed_template_update.json`; EXT2 + prospective v2 cross-ref; anon body **8**/8.
 
-## 2027-01-02 — Codex re-score 4 item 2: eight-corner functional evidence (**PR #213**)
+## 2027-01-02 — PR **#212**: fixed-template extension + merge **`main`** @ **`9268f750`** (**#192**)
 
-Cloud VM **`run_full_functional_evidence.sh`**: **8/8** patched implementation sim + **8/8** verified independent update (all four families × P**8**/64**, seed **7**); nested **`functional_evidence_receipt.json`**; paper Tables **V**, **VII–IX** regenerated (**simulated** labels). Fixes: INIT-S/BRAM **patched_fasm_direct** cosim load (**L-238**–**L-240**), scoreboard mid-stream reset (**L-239**), swap DUT fallback when lhs decode illegal. Wall clock patched+verified driver **~43** min (log `logs/patched_impl_full_run_20270102f.log`). **ADR-160** (**PR #213** onto **`main`** after **#192**).
+**ADR-159**, **L-238**–**L-239**: `verified_extended_fixed_template_update.json` **48/50**; **MI2_DEG_Z** bram swap negative `negative_control_not_applicable_degenerate_image`.
 
-## 2027-01-02 — PR **#213** CI hygiene
+## 2027-01-02 — Codex re-score 4 item 2: eight-corner functional evidence (**PR #213**, **ADR-163**)
 
-GHA **test**: `trit_mismatch_words` rejects unequal word-list lengths; `bram_yosys_init._yosys_bin` skips non-executable default **YOSYS_NIX** and uses PATH **yosys** (**L-241**). **track-c-anon** green on **`752adc10`** after **`fccm_committed_tables`** EXT2 delegate.
+Cloud VM **`run_full_functional_evidence.sh`**: **8/8** patched implementation sim + **8/8** verified independent update (four families × P**8**/64**, seed **7**); nested **`functional_evidence_receipt.json`**; Tables **V**, **VII–IX** (**simulated**). Fixes: INIT-S/BRAM FASM cosim load (**L-240**), scoreboard reset (**L-241**), BRAM decode (**L-242**); negative semantics (**L-244**). Wall **~43** min (`logs/patched_impl_full_run_20270102f.log`).
 
-## 2027-01-02 — PR **#213** reviewer negative semantics
+## 2027-01-02 — PR **#213** merge hygiene
 
-Documented **mac_mismatches** vs **scoreboard_mismatches**; BRAM/INIT-S swap **not_applicable** on FASM lhs probe; **`dut_corruption`** gates pass (**L-242**, **ADR-160** amendment). Regenerated committed receipt + `functional_evidence_matrix.md` (cosim **simulated**, decode **measured_eda** where labeled).
+Renumber **ADR-163**, **L-240**–**L-244** after **#212**/**#216** on **`main`** (`f403b717`, `1923e1a0`). CI test fixes **L-243**; reviewer matrix in `docs/matched_v2/functional_evidence_reviewer_notes.md`.
