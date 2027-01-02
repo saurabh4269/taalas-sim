@@ -1,5 +1,7 @@
 # Status
 
+**Last updated: 2027-01-02 (Codex rescore **#202**: **#208** merged into probe **`b5a81914`**; **group 1** on probe, **groups 2–15** from shards; **`verify_p64_arbiter_groups`** flags **9/10** pending manifests and **11** step-8 — rerunning **9–11** in **`p64-arbiter-g9-11`**. **Helper B** → **group 0** only (90 min coordinator fallback). **`READY`** after **0** + **9–11** + **16384** merge + **#202** CI green.)**
+
 **Last updated: 2027-01-01 (Prospective **multi-image v2** **#191** → **`main`**, merge-prep after **`main`@`86bf27f6`** + integrity **#203** @ **`1f3080f1`**). **Final frozen primary** @ **`6f9d3650`** (`scored_cohort_complete`, **`score.py`** **`5824116d…`**): **H1** holdout **0/32** exact reuse; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** any_difference. Artifacts: `prospective_multi_image_v2_score_primary_frozen.json`, annotated score sidecar, WP02 supplementary **50/50** ref `ok`, POST-HOC geometry table, disclosure seals. **Geometry #144:** amendment **`100000Z`** — Table III **`2/2 primary + 1/1 exploratory`**.**
 
 **Last updated: 2027-01-02 (PR **#208** `cursor/p64-arbiter-shards-8ec6` → **`main`**: merge conflicts resolved with **`main`**; P64 arbiter **14/16** group manifests **2–15** incl. **group 6**; **`merge_p64_arbiter_full.py`** + interim `p64_routed_map_arbiter_full.json`; **ADR-154**–**ADR-158**).**
