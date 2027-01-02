@@ -1302,18 +1302,26 @@ Independent re-score found cold anon rebuild at **9** body pages vs stale **8**/
 
 Re-inserted experimental-contract, cost-stack, and LUTRAM lane map + Table~VI; expanded prospective v2 disclosure prose. Tables for v2 primary/supplementary, incremental benefit, and patched cosim remained in body throughout. Inventory: `paper/track_c/generated/fccm_body_vs_artifact.md`.
 
-## 2027-01-02 — Track C paper: extended fixed-template table (**ADR-160**)
+## 2027-01-02 — Track C paper: extended fixed-template table (**ADR-160**, PR **#216**)
 
-Tenth committed numeric table `table_verified_extended_fixed_template.tex` from `verified_extended_fixed_template_update.json`; EXT2 + prospective v2 cross-ref; anon body **8**/8. Branch **`cursor/fccm-extended-fixed-template-paper-8bed`** (opens after **#212** on **`main`**).
+Tenth committed numeric table `table_verified_extended_fixed_template.tex` from `verified_extended_fixed_template_update.json`; EXT2 + prospective v2 cross-ref; anon body **8**/8.
 
 ## 2027-01-02 — PR **#212**: fixed-template extension + merge **`main`** @ **`9268f750`** (**#192**)
 
-**ADR-159**, **L-238**–**L-239**: `verified_extended_fixed_template_update.json` **48/50**; **MI2_DEG_Z** bram swap negative `negative_control_not_applicable_degenerate_image`. Renumbered to avoid **#192** **ADR-155**/**157**/**158**, **L-230**–**L-235**.
+**ADR-159**, **L-238**–**L-239**: `verified_extended_fixed_template_update.json` **48/50**; **MI2_DEG_Z** bram swap negative `negative_control_not_applicable_degenerate_image`.
 
-## 2027-01-02 — PR **#192**: merge **`main`** @ **`9268f750`** (**#211** + integration)
+## 2027-01-02 — Codex re-score 4 item 2: eight-corner functional evidence (**PR #213**, **ADR-165**)
 
-Union paper hygiene (**ADR-154**), fair Task C (**ADR-155**), BRAM FASM fixed-template (**ADR-158**), INIT-P swap neg (**ADR-157**), **L-230**–**L-237**; **8**/8 anon gate; **`fccm_committed_tables`** CI green.
+Cloud VM **`run_full_functional_evidence.sh`**: **8/8** patched implementation sim + **8/8** verified independent update (four families × P**8**/64**, seed **7**); nested **`functional_evidence_receipt.json`**; Tables **V**, **VII–IX** (**simulated**). Fixes: INIT-S/BRAM FASM cosim load (**L-240**), scoreboard reset (**L-241**), BRAM decode (**L-242**); negative semantics (**L-244**). Wall **~43** min (`logs/patched_impl_full_run_20270102f.log`).
 
-## 2027-01-02 — Track C UpdateMEM baseline aligned to fair Task C v3 (**#209**)
+## 2027-01-02 — PR **#213** merge hygiene
 
-**ADR-161** / **L-240**: `vendor_updatemem_baseline.py` sources openXC7 median outer wall-clock from `incremental_benefit_measure.json` (`matched_v2_incremental_benefit_v3`, $n{=}5$, ADR-155); `table_vendor_updatemem_baseline.tex` in `fccm_committed_tables.py` byte-identical gate (**ADR-154**). INIT-S/INIT-P rows; unequal-arm **29.413**/**18.710**\,s BRAM headline dropped from vendor comparison. UpdateMEM/Vivado incr.\ remain **not_measured** on cloud VM.
+Renumber **ADR-165** (was 163; **ADR-163**/**164** taken by **#202**/netlist-equivalence), **L-240**–**L-244** after **#212**/**#216** on **`main`** (`f403b717`, `1923e1a0`). CI test fixes **L-243**; reviewer matrix in `docs/matched_v2/functional_evidence_reviewer_notes.md`.
+
+## 2027-01-02 — **ADR-165** renumber (**#202** took **ADR-163**)
+
+Functional-evidence ADR for **PR #213** moved **ADR-163 → ADR-165**; **ADR-164** reserved for netlist-equivalence PR. Harness notes and docs updated; **L-240**–**L-244** unchanged.
+
+## 2027-01-02 — PR **#209**: merge **`main`** @ **`e560abc6`**; vendor UpdateMEM baseline (**ADR-161**)
+
+Merged **#213** functional-evidence receipts and **11**-table `fccm_committed_tables` gate. **ADR-161** / **L-245** (vendor lesson renumbered after **#213** **L-240**–**L-244**): `vendor_updatemem_baseline.py` openXC7 v3 medians; `table_vendor_updatemem_baseline.tex` byte-identical CI; UpdateMEM **not_measured** on cloud VM.

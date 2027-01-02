@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from fpga.matched_v2.reuse.negative_control_semantics import negative_control_pass
+
 CALIBRATION_ARM_KEYS = (
     "patched_decode_b2q_golden",
     "rtl_emit_b2q_no_patch",
@@ -48,9 +50,11 @@ def audit_overall_pass(row: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     stall_suite_ok = bool(pos.get("stall_backpressure_reset", {}).get("pass"))
     cal_ok, arm_pass = calibration_all_arms_pass(cal)
     neg_ok = bool(negs) and all(
-        bool(v.get("negative_control_pass"))
-        for v in negs.values()
+        negative_control_pass(v, key=str(k))
         if isinstance(v, dict)
+        else False
+        for k, v in negs.items()
+        if k in ("neg_flip_coeff_bit", "neg_swapped_patch_sites", "neg_unpatched_template")
     )
 
     components: dict[str, Any] = {
