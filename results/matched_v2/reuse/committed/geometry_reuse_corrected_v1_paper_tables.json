@@ -1,0 +1,27 @@
+{
+  "schema": "geometry_reuse_corrected_v1_paper_tables_v1",
+  "pin_note": "200T primary rollup pinned from scorer at git 8911dea (geometry_reuse_corrected_v1_score.json; 200T receipts not in git). 100T column from device_replication/score/b2q_vs_t16_100t_exploratory.json.",
+  "inventory": {
+    "amended_primary_h1_match": 23,
+    "amended_primary_h1_den": 23,
+    "amended_primary_h2_differ": 6,
+    "amended_primary_h2_den": 6,
+    "all_valid_canonical_h1_match": 24,
+    "all_valid_canonical_h1_den": 24,
+    "effective_non_logic_family_width": 8,
+    "effective_logic_widths": 2
+  },
+  "rows_200t": [
+    {"p": 8, "family": "bram", "hypothesis": "H1", "primary_cells": "2/2", "exploratory_note": "1/1"},
+    {"p": 8, "family": "lutram", "hypothesis": "H1", "primary_cells": "3/3 exact"},
+    {"p": 8, "family": "init_p", "hypothesis": "H1", "primary_cells": "3/3 exact"},
+    {"p": 8, "family": "init_s", "hypothesis": "H1", "primary_cells": "3/3 exact"},
+    {"p": 8, "family": "logic_inferred", "hypothesis": "H2", "primary_cells": "3/3 differ"},
+    {"p": 64, "family": "bram", "hypothesis": "H1", "primary_cells": "3/3 exact"},
+    {"p": 64, "family": "lutram", "hypothesis": "H1", "primary_cells": "3/3 exact"},
+    {"p": 64, "family": "init_p", "hypothesis": "H1", "primary_cells": "3/3 exact"},
+    {"p": 64, "family": "init_s", "hypothesis": "H1", "primary_cells": "3/3 exact"},
+    {"p": 64, "family": "logic_inferred", "hypothesis": "H2", "primary_cells": "3/3 differ"}
+  ],
+  "exploratory_100t_score": "results/matched_v2/device_replication/score/b2q_vs_t16_100t_exploratory.json"
+}

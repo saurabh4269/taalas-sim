@@ -12,29 +12,24 @@ pinned at git \texttt{6f9d3650}).
 
 \textbf{Primary (frozen, preregistered).}
 We pre-registered H1 (non-\texttt{logic} and \texttt{MI2\_DEG\_Z} boundary rows) and H2
-(\texttt{logic\_inferred}) against those frozen predictions.
+(\texttt{logic\_inferred}) against frozen predictions.
 \textbf{H1 failed}: \textbf{0}/\textbf{32} exact packed-triplet matches on non-\texttt{logic} cells and
 \textbf{0}/\textbf{8} on the disclosed \texttt{MI2\_DEG\_Z} boundary subset (Table~\ref{tab:prospective-v2-primary}).
 This is a \textbf{pre-registration design error}, not a routing surprise: frozen predictions were copied
 from historical linear-layout \texttt{t16\_clean\_v1} receipts, while holdout implementations were
-routed with matched-v2 WP02 closure at \texttt{0a5d430}; every non-\texttt{logic} row mismatches for that
-reason (\emph{measured\_eda}).
-\textbf{H2} nominally shows \textbf{10}/\textbf{10} \texttt{logic\_inferred} cells differing from frozen predictions,
-but carries the same reference confound as H1; the stronger evidence is supplementary
-\textbf{0}/\textbf{10} matches against WP02-matched T16 seed~7 (image-sensitive ROM/LUT geometry).
+routed with matched-v2 WP02 closure at \texttt{0a5d430} (\emph{measured\_eda}).
+\textbf{H2} shows \textbf{10}/\textbf{10} \texttt{logic\_inferred} cells differing from frozen predictions,
+with the same reference confound as H1.
 
 \textbf{Supplementary/post-hoc (not primary).}
-Separately, we compare each WP02-routed holdout to WP02-matched T16 seed~7 reference receipts
-(same \texttt{0a5d430} closure; \emph{measured\_eda})---labelled \textbf{SUPPLEMENTARY/post-hoc}, not part of the frozen H1/H2 test.
-\texttt{dist}, \texttt{init\_s}, and \texttt{init\_p} show \textbf{10}/\textbf{10} exact LUT/FF/RAMB triplets across all five images
-(including all-zero \texttt{MI2\_DEG\_Z}); \texttt{bram} shows \textbf{7}/\textbf{10} overall and
-\textbf{7}/\textbf{8} among post-route rows (Table~\ref{tab:prospective-v2-supplementary}).
-The misses are explained, not hidden:
-\texttt{MI2\_DEG\_Z} $P{\in}\{8,64\}$ are \textbf{synth-only} boundary receipts (all-zero constant-folding removes BRAM---never post-route);
-\texttt{MI2\_SPQ} $P{=}64$ is the sole routed \texttt{bram} miss: identical LUT/FF (\textbf{5298}/\textbf{7922}) but nextpnr reports
-\textbf{3}$\times$\texttt{RAMB18E1}, \textbf{0}$\times$\texttt{RAMB36E1} versus \textbf{0}/\textbf{2} RAMB36 on the other images---
-\textbf{1.5} RAMB36-equivalent (frozen scorer counts RAMB36 only; disclosure seal \texttt{SPQ-P64-BRAM-2027-01-01} in export).
-That fixed-template-vs-full-recompile contrast is the headline BRAM repacking case at $P{=}64$.
+We compare each WP02-routed holdout to WP02-matched T16 seed~7 reference receipts
+(same \texttt{0a5d430} closure; \emph{measured\_eda})---labelled \textbf{SUPPLEMENTARY/post-hoc}, not part of frozen H1/H2.
+\texttt{dist}, \texttt{init\_s}, and \texttt{init\_p} show \textbf{10}/\textbf{10} exact triplets;
+\texttt{bram} shows \textbf{7}/\textbf{10} overall and \textbf{7}/\textbf{8} among post-route rows
+(Table~\ref{tab:prospective-v2-supplementary}).
+\texttt{MI2\_DEG\_Z} $P{\in}\{8,64\}$ are \textbf{synth-only} boundary rows; \texttt{MI2\_SPQ} $P{=}64$ is the sole
+routed \texttt{bram} miss (\textbf{3}$\times$\texttt{RAMB18E1} vs \textbf{2}$\times$\texttt{RAMB36E1} elsewhere---
+\textbf{1.5} RAMB36-equiv.; seal in export).
 \texttt{logic\_inferred} is \textbf{0}/\textbf{10} versus the T16 reference, as expected.
 
 \begin{table}[!t]
