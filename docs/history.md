@@ -1259,6 +1259,16 @@ Merged **`origin/main`** at **`8a515164`**. Took **`main`** INIT-S bound receipt
 
 Merged **`origin/main`** at **`b14164148ae54ec5db384138a8097bff59e2fc67`** (**#191** v2 after **#167**). Took **`main`** frozen primary **`6f9d3650`**, score pin **`5824116d…`**, and prospective v2 artifacts; WP05 qualification receipt JSON **sha256** unchanged on branch.
 
+## 2027-01-02 — P64 arbiter shard merge + gap fill (PR #202 / #208)
+
+Stacked branch **`cursor/p64-arbiter-shards-8ec6`** (PR **#208**) landed group manifests + per-tile shard JSON under `p64_arbiter_full/`; e.g. group **8** (**INIT_40** / **INITP_08**) and **13** (**INIT_68** / **INITP_0D**) **1024/1024** agree **learned**. Probe branch: extended **`merge_p64_arbiter_full.py`** (ingest `groups/group_*.json`, `BRAM_R_*` shards, dedupe); **`bram_ramb36_loc_for_tile`** + **`pmap`** on routed probes (**L-229**). Interim merge **50/64** cases on probe after group **1** ingest (**SHA `272743a7…`**). Gap groups **9–12+0** on coordinator/helpers at **`sample_y_step=1`**.
+
+## 2027-01-02 — P64 arbiter group 1 + helper split (PR #202)
+
+Worker group **1** on shards **`335f92cd`**: **INIT_08** / **INITP_01** × both tiles, **1024/1024** `agree_learned` (`g01_*.json`); ingested on probe @ **`d08158ab`**. Coordinator runs **group 9** (`p64-arbiter-g09`); **groups 10–11** and **12+0** delegated to helper VMs (PRs with shard JSON only, base **`fa8bb0dd`**).
+
+## 2027-01-02 — P64 BRAM physical map arbiter + bitstreams (PR #202)
+
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (**#191**/**#167**, **`b141641`**)
 
 Merged post-**#191** `main` into WP05 branch; WP05 gate later **ADR-153**; qualification + prospective score hashes intact.
