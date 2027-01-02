@@ -1,0 +1,20 @@
+{
+  "donor_run": "results/matched_v2/reuse/eda_runs_wp03/init_p/PR16_OP_init_p_P8__seed7/ext2_pr16_init_p_s7",
+  "family": "init_p",
+  "fasm_patch": {
+    "donor_coefficient_keys": 2096,
+    "donor_keys_missing_on_parent": 0,
+    "keys_requiring_edit": 512,
+    "lines": 59767,
+    "parent_coefficient_keys": 2096,
+    "patched_init_feature_writes": 512,
+    "pr16_coefficient_readback_ok": true,
+    "readback_mismatch_keys_sample": []
+  },
+  "label": "measured_eda",
+  "p": 8,
+  "parent_run": "results/matched_v2/reuse/eda_runs_wp03/init_p/T16_OP_init_p_P8__seed7/ext2_t16_init_p_s7",
+  "patched_fasm": "results/matched_v2/reuse/patched_wp03/reviewer/p8_audit_init_p.fasm",
+  "schema": "matched_v2_ext2_p8_nonzero_fasm_v1",
+  "seed": 7
+}

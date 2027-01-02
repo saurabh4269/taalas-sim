@@ -51,22 +51,29 @@ Mode is \emph{simulated} \texttt{decoded\_content\_rtl\_cosimulation}---storage 
 decode into Yosys \texttt{matched\_weight\_unit} RTL @ \texttt{0a5d430}, \textbf{not} placed-and-routed fabric.
 \texttt{fasm2bels} gate-level reconstruction was unavailable on the cloud VM (install failed; Conda
 channel TOS); post-route interconnect delay and board timing are \textbf{not} covered.
-LUTRAM, INIT-S, and BRAM pass the scored pipeline at both widths; INIT-P pipeline smoke remains
-\textbf{unsuccessful} while partial decoded-content cosimulation passes decode/MAC but not INIT-P stall calibration.
+Task~A (\texttt{patched\_implementation\_sim.json}) covers \texttt{lutram} and \texttt{init\_p} only: \texttt{lutram}
+passes decode, MAC+tags, and three-way stall calibration; \texttt{init\_p} passes decode/MAC but stall calibration is
+\textbf{fail}/\textbf{fail}/\textbf{pass} (Table~\ref{tab:patched-impl-sim}).
+Verified-update pipeline smoke for \texttt{init\_s} and \texttt{bram} is scored separately in
+Table~\ref{tab:ext2-grid} (\texttt{verified\_independent\_update.json}, eight rows).
+\texttt{init\_p} pipeline smoke there remains \textbf{unsuccessful} (exit~\textbf{77}).
 
 \textbf{Paired incremental benefit (\texttt{lutram}).}
 On the same anchor we compare a full B2Q synth/place/route/FASM rebuild against the verified
 incremental path (encode+patch+decode+verify, excluding negative controls and RTL smoke).
-Both endpoints stop at FASM---bitstream generation is excluded---with \textbf{three equal-arm repetitions}
-on one cloud VM (\emph{measured\_eda}/\emph{measured\_wall-clock}; Table~\ref{tab:incremental-benefit};
-summary \texttt{docs/matched\_v2/incremental\_benefit\_table.md}).
-At $P{=}8$/$P{=}64$, mean full rebuild is \textbf{51.543}\,s/\textbf{221.097}\,s (mean peak RSS
-\textbf{2.164}/\textbf{2.300}\,GiB rebuild) versus incremental outer harness \textbf{0.572}\,s/\textbf{2.872}\,s
-(\textbf{0.105}/\textbf{0.324}\,GiB); one-time template map is \textbf{3.267}\,s/\textbf{14.853}\,s
-(\texttt{trit\_mismatch\_16384}{=}0 on every rep).
-We do not report a single cold-start break-even update count (the first incremental rep still amortizes template work).
-Timings are post-route phases (encode/patch/decode/FASM or full flow), excluding bitstream write for
-both arms; ratios are descriptive and not extrapolated to other designs.
+Both endpoints stop at FASM---bitstream generation is excluded---with \textbf{five} fresh-process
+repetitions per arm on one cloud VM (\emph{measured\_eda}/\emph{measured\_wall-clock};
+Table~\ref{tab:incremental-benefit}; receipt \texttt{incremental\_benefit\_measure.json} schema \textbf{v3}, \textbf{ADR-155}).
+Timers use \textbf{outer} wall-clock (encode+patch+decode+verify or full rebuild plus matching
+\textbf{0}/\textbf{16384} decoded-trit verification on both arms).
+\textbf{Cold} template creation (full T16 route+map) is measured separately
+(\textbf{48.2}\,s/\textbf{237.9}\,s at $P{=}8$/$P{=}64$ for LUTRAM).
+At $P{=}8$/$P{=}64$, LUTRAM full-rebuild outer medians (IQR) are
+\textbf{50.8}\,s [4.8]/\textbf{220.7}\,s [10.3] (mean peak RSS \textbf{2.164}/\textbf{2.300}\,GiB rebuild)
+versus incremental outer medians \textbf{0.655}\,s [0.10]/\textbf{3.09}\,s [0.25]
+(\textbf{0.105}/\textbf{0.329}\,GiB incremental); derived break-even with cold template charged is
+\textbf{1}/\textbf{2} updates at $P{=}8$/$P{=}64$ (existing-template amortization: \textbf{1} update).
+Timings exclude bitstream write; ratios are descriptive and not extrapolated to other designs.
 
 \textbf{Legacy vs.\ template encode (packed checker).}
 On the same B2Q logical oracle, legacy patching copies coefficient INIT values from a donor
@@ -112,7 +119,7 @@ $P{\in}\{8,64\}$ with unchanged placement (\emph{measured\_eda}; Table~\ref{tab:
 {\footnotesize\input{generated/table_incremental_benefit_lutram.tex}}%
 }
 \par\vspace{0.5ex}
-{\footnotesize Three equal-arm reps.; incr.\ column is outer harness timer (not phase sums); RSS rebuild/incr.\ in GiB (mean peak). Receipt \texttt{incremental\_benefit\_measure.json}.}
+{\footnotesize Five fresh-process reps.; medians [IQR] on outer timers; cold template column is separate route+map; RSS rebuild/incr.\ in GiB (mean peak). Receipt \texttt{incremental\_benefit\_measure.json} v3.}
 \end{table}
 
 \begin{table}[!t]

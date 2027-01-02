@@ -1,0 +1,103 @@
+{
+  "recorded_at_utc": "2027-01-01T11:53:26Z",
+  "rows": [
+    {
+      "family": "lutram",
+      "overall_pass": false,
+      "p": 64,
+      "seed": 7,
+      "steps": {
+        "full_rebuild_oracle_timing": {
+          "label": "measured_eda",
+          "peak_rss_kib": 2411744,
+          "receipt": {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P64__seed7/oracle_full_b2q_s7",
+            "cli_stderr_tail": "",
+            "cli_stdout_tail": "_s7/routed.json\",\n      \"sha256\": \"c9531f9e65c2cc3f99fd0142e45892cc0279502faf65b41710e221a1092d67a1\",\n      \"bytes\": 36149675\n    },\n    \"routed.fasm\": {\n      \"path\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P64__seed7/oracle_full_b2q_s7/routed.fasm\",\n      \"sha256\": \"f2eb89eb60807cafcc4e327c171b06c2b762f4bf0f40092ee616f97c09651544\",\n      \"bytes\": 9359844\n    },\n    \"netlist.json\": {\n      \"path\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P64__seed7/oracle_full_b2q_s7/netlist.json\",\n      \"sha256\": \"c9c4f87feac2c1a748c554c61486de9fdff48b3cd228f9a150d2e8a748d763a3\",\n      \"bytes\": 21903232\n    }\n  },\n  \"receipt_path\": null,\n  \"raw_archive\": null,\n  \"wp02_cell_meta\": {\n    \"package\": \"WP02\",\n    \"image\": \"B2Q\",\n    \"p\": 64,\n    \"family\": \"lutram\",\n    \"n_trits\": 16384,\n    \"depth_words\": 256,\n    \"addr_w\": 8,\n    \"layout\": \"S0_OP\",\n    \"rowmajor_logical_digest\": \"076787d4b1a79186c0b05a748e3e1829c1edbda2bf90c075bb03dc8dbf3eb3d2\",\n    \"op_stream_digest\": \"6615e052424415b776e0a12e2bfbcd711ca3f5304c25d27d392c705f2c158673\",\n    \"word_digest\": \"eaadfa2a6130ee6046be4bd51b9177c7010169c0780055ee96bf247c8599f98d\",\n    \"source_commit\": \"5ac4cf63f32954251e6b462a64df86587f4fdaa5\",\n    \"private_out_dir\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P64__seed7/oracle_full_b2q_s7/gen\",\n    \"synth_profile\": \"canonical\",\n    \"synth_placeholder_weights\": false,\n    \"init_p_leaves\": 512,\n    \"init_s_leaves\": 512,\n    \"manifest\": \"/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P64__seed7/oracle_full_b2q_s7/gen/synthesis_manifest.json\",\n    \"primitive_audit\": \"distributed RAM via (* ram_style = distributed *) \\u2014 registered read only (matched_v2)\"\n  },\n  \"candidate_label\": \"verified-update external rebuild oracle\",\n  \"finished_at_utc\": \"2027-01-01T11:53:26Z\"\n}\n",
+            "closure": "matched_v2",
+            "exit_code": 0,
+            "family": "lutram",
+            "image_id": "B2Q",
+            "implementation_wall_s": 133.0,
+            "implementation_wall_s_label": "measured_eda",
+            "label": "unverified",
+            "nextpnr": {
+              "exit_code": 1,
+              "name": "nextpnr",
+              "peak_rss_kib": 2411744,
+              "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P64__seed7/oracle_full_b2q_s7/nextpnr.time",
+              "wall_s": 122
+            },
+            "receipt_path": null,
+            "terminal_status": "failed",
+            "wp03_sha": "5ac4cf63f32954251e6b462a64df86587f4fdaa5",
+            "yosys": {
+              "exit_code": 0,
+              "name": "yosys",
+              "peak_rss_kib": 189204,
+              "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_oracle_routes/lutram/B2Q_OP_lutram_P64__seed7/oracle_full_b2q_s7/yosys.time",
+              "wall_s": 11
+            }
+          },
+          "role": "external_rebuild_oracle",
+          "wall_s": 136.311
+        },
+        "functional_sim": {
+          "exit_code": 0,
+          "label": "simulated",
+          "note": "RTL+independent weight_words.hex golden (not fasm2bels); smoke 32 vectors",
+          "pass": true
+        },
+        "incremental_update_timing": {
+          "label": "measured_wall-clock",
+          "note": "encode+patch FASM + JSON reconstruct + decode only (template pre-exists)",
+          "wall_s": 10.553
+        },
+        "independent_decode": {
+          "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+          "label": "measured_eda",
+          "note": "no target routed.json input to decoder",
+          "pass": true,
+          "trit_mismatch_16384": 0
+        },
+        "logical_oracle": {
+          "gen_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/logical_oracle/B2Q",
+          "label": "derived",
+          "n_words": 256,
+          "note": "B2Q OP layout + checkpoint; no donor routed netlist",
+          "pass": true
+        },
+        "negative_control": {
+          "coeff_flip_detected": false,
+          "label": "measured_eda",
+          "pass": false
+        },
+        "physical_patch": {
+          "label": "measured_eda",
+          "noninit_symdiff": 0,
+          "nonzero_fasm_writes": 512,
+          "pass": true,
+          "patched_fasm": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/patched_lutram_P64_s7.fasm",
+          "wall_s": 0.215
+        },
+        "template_mapping": {
+          "label": "measured_eda",
+          "n_coeff_sites": 512,
+          "pass": true,
+          "path": "/agent/repos/taalas-sim/results/matched_v2/reuse/verified_update_work/P64_s7/lutram/template_lutram_P64_s7.json"
+        },
+        "template_route": {
+          "label": "measured_eda",
+          "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
+          "pass": true,
+          "wall_s": 0.0
+        }
+      },
+      "target_image": "B2Q",
+      "template_parent_sha": "0a5d4304530d"
+    }
+  ],
+  "schema": "matched_v2_verified_independent_update_v1",
+  "target_image": "B2Q",
+  "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
+}

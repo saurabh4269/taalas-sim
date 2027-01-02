@@ -14,9 +14,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.matched_v2.oracle.accumulate import SIGNED_A8_PROBE, contribution_op  # noqa: E402
-from eval.matched_v2.oracle.checkpoint import load_pr16_b1_q, load_t16_b0_q  # noqa: E402
+from eval.matched_v2.oracle.checkpoint import load_b2_q, load_pr16_b1_q, load_t16_b0_q  # noqa: E402
 from eval.matched_v2.oracle.codec import trits_from_word  # noqa: E402
-from eval.matched_v2.oracle.scoreboard import DutResponse, Mismatch, Scoreboard  # noqa: E402
+from eval.matched_v2.oracle.scoreboard import (  # noqa: E402
+    DutResponse,
+    Mismatch,
+    Scoreboard,
+)
+from eval.matched_v2.oracle.transactions import WeightTransaction  # noqa: E402
 from eval.matched_v2.oracle.transactions import iter_op_transactions  # noqa: E402
 
 
@@ -39,6 +44,19 @@ def _cmd(proc: subprocess.Popen[str], line: str) -> list[str]:
     return proc.stdout.readline().strip().split()
 
 
+def _op_lanes_from_rsp(parts: list[str], p: int) -> list[int]:
+    """Parse P uint32 lanes concatenated as 8-hex-digit chunks at index 6."""
+    blob = parts[6]
+    need = 8 * p
+    if len(blob) < need:
+        raise ValueError(f"rsp op blob too short: {len(blob)} need {need}")
+    return [int(blob[8 * i : 8 * i + 8], 16) for i in range(p)]
+
+
+def _expected_partial_ops(trits: list[int], act: int, p: int) -> list[int]:
+    return [(int(trits[lane]) * int(act)) & 0xFFFFFFFF for lane in range(p)]
+
+
 def run_scoreboard_suite(
     *,
     exe: Path,
@@ -46,13 +64,21 @@ def run_scoreboard_suite(
     image: str,
     p: int,
     exhaustive: bool,
+    max_txn: int | None = None,
 ) -> dict:
     ckpt = ROOT / "model" / "checkpoint"
     if not ckpt.is_dir():
         raise SystemExit("checkpoint missing")
-    pw = load_t16_b0_q(ckpt) if image == "t16" else load_pr16_b1_q(ckpt)
+    if image == "t16":
+        pw = load_t16_b0_q(ckpt)
+    elif image == "b2q":
+        pw = load_b2_q(ckpt)
+    else:
+        pw = load_pr16_b1_q(ckpt)
     txs = list(iter_op_transactions(pw, p))
-    if not exhaustive:
+    if max_txn is not None:
+        txs = txs[:max_txn]
+    elif not exhaustive:
         txs = txs[:64] + txs[-4:] + [txs[len(txs) // 2]]
 
     proc = _open_cosim(exe, cell_cwd)
@@ -62,14 +88,28 @@ def run_scoreboard_suite(
 
     act_i = 0
     mac_mismatches = 0
+    mid_stream_reset_events = 0
     for idx, tx in enumerate(txs):
+        if exhaustive and idx > 0 and idx % 47 == 0:
+            _cmd(proc, "RESET")
+            sb.after_reset(response_seen=False)
+            for _ in range(8):
+                _cmd(proc, "TICK 1")
+            sb.expect_stream(txs[idx:])
+            mid_stream_reset_events += 1
         act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
         act_i += 1
         sb.accept_request(tx, (act,))
-        _cmd(
+        req_parts = _cmd(
             proc,
             f"REQ {tx.word_addr} {tx.tag} {act} {int(tx.first)} {int(tx.last)}",
         )
+        if req_parts and req_parts[0] == "ERR":
+            mac_mismatches += p
+            sb.mismatches.append(
+                Mismatch("protocol", "req_ready timeout after request", tx.tag)
+            )
+            continue
         parts = _cmd(proc, "POLL 48")
         if parts[0] != "RSP" or parts[1] != "1":
             raise RuntimeError(f"no rsp for tag {tx.tag}: {parts}")
@@ -77,12 +117,15 @@ def run_scoreboard_suite(
         err = bool(int(parts[3]))
         fatal = bool(int(parts[4]))
         trit_word = int(parts[5], 16) & ((1 << (2 * p)) - 1)
-        op_lane0 = int(parts[6])
-        if not err and not fatal:
+        if err or fatal:
+            mac_mismatches += p
+        elif not err and not fatal:
             trits = trits_from_word(trit_word, p)
-            expect0 = contribution_op([trits[0]], act) & 0xFFFFFFFF
-            if (op_lane0 & 0xFFFFFFFF) != (expect0 & 0xFFFFFFFF):
-                mac_mismatches += 1
+            got_ops = _op_lanes_from_rsp(parts, p)
+            expect_ops = _expected_partial_ops(trits, act, p)
+            for lane in range(p):
+                if (got_ops[lane] & 0xFFFFFFFF) != expect_ops[lane]:
+                    mac_mismatches += 1
         sb.observe_response(
             DutResponse(
                 tag=tag,
@@ -100,15 +143,20 @@ def run_scoreboard_suite(
     _cmd(proc, "TICK 1")
     _cmd(proc, "TICK 1")
 
+    sb.drain_complete()
     _cmd(proc, "RESET")
     sb.after_reset(response_seen=False)
     proc.stdin.write("QUIT\n")
     proc.stdin.flush()
     proc.wait(timeout=60)
+    ok = not sb.mismatches and mac_mismatches == 0
     return {
+        "pass": ok,
         "pending": len(sb.pending),
         "mismatches": [{"kind": m.kind, "detail": m.detail} for m in sb.mismatches],
         "mac_mismatches": mac_mismatches,
+        "mac_lanes_checked": p,
+        "mid_stream_reset_events": mid_stream_reset_events,
     }
 
 
@@ -156,36 +204,51 @@ def _beat(proc: subprocess.Popen[str], rsp_ready: int) -> tuple[int, list[str] |
     return int(line[1]), rsp_parts
 
 
-def _observe_rsp_parts(
-    sb: Scoreboard, parts: list[str], p: int, *, activation: tuple[int, ...] | None = None
-) -> None:
+def _observe_rsp_parts(sb: Scoreboard, parts: list[str], p: int, *, act: int | None = None) -> None:
     trit_word = int(parts[5], 16) & ((1 << (2 * p)) - 1)
-    act = activation or sb.expected_activation or (SIGNED_A8_PROBE[0],)
+    if act is not None:
+        use_act = (act,)
+    elif sb.expected_activation is not None:
+        use_act = sb.expected_activation
+    else:
+        use_act = (SIGNED_A8_PROBE[0],)
+    err = bool(int(parts[3]))
+    fatal = bool(int(parts[4]))
+    if not err and not fatal:
+        trits = trits_from_word(trit_word, p)
+        got_ops = _op_lanes_from_rsp(parts, p)
+        expect_ops = _expected_partial_ops(trits, use_act[0], p)
+        for lane in range(p):
+            if (got_ops[lane] & 0xFFFFFFFF) != expect_ops[lane]:
+                sb.mismatches.append(
+                    Mismatch("mac", f"lane {lane} partial_op mismatch", int(parts[2]))
+                )
     sb.observe_response(
         DutResponse(
             tag=int(parts[2]),
             trit_word=trit_word,
-            activation=act,
-            error=bool(int(parts[3])),
-            fatal=bool(int(parts[4])),
+            activation=use_act,
+            error=err,
+            fatal=fatal,
         )
     )
 
 
-def _retire_accepted_response(
+def _pipeline_rsp_observe(
     sb: Scoreboard,
-    accepted_fifo: list[tuple],
     parts: list[str],
     p: int,
+    inflight: list[tuple[WeightTransaction, int]],
 ) -> None:
-    if not accepted_fifo:
+    """Scoreboard observe for pipelined accepts (L-184)."""
+    if not inflight:
         sb.mismatches.append(
             Mismatch("ordering", "response without prior accept", int(parts[2]))
         )
         return
-    tx, act = accepted_fifo.pop(0)
-    sb.accept_request(tx, act)
-    _observe_rsp_parts(sb, parts, p, activation=act)
+    tx, act = inflight.pop(0)
+    sb.accept_request(tx, (act,))
+    _observe_rsp_parts(sb, parts, p, act=act)
 
 
 def run_stall_qualification(
@@ -197,7 +260,12 @@ def run_stall_qualification(
     seed: int = 0xA11CE,
 ) -> dict:
     ckpt = ROOT / "model" / "checkpoint"
-    pw = load_t16_b0_q(ckpt) if image == "t16" else load_pr16_b1_q(ckpt)
+    if image == "t16":
+        pw = load_t16_b0_q(ckpt)
+    elif image == "b2q":
+        pw = load_b2_q(ckpt)
+    else:
+        pw = load_pr16_b1_q(ckpt)
     txs = list(iter_op_transactions(pw, p))
     sample = txs[: min(256, len(txs))]
     if len(sample) < 32:
@@ -222,27 +290,34 @@ def run_stall_qualification(
     sb_burst.expect_stream(sample[:burst_n])
     _setreq(proc, sample[0], SIGNED_A8_PROBE[0])
     _cmd(proc, "REQVAL 1")
-    burst_accepted: list[tuple] = []
-    issued = 0
     guard = 0
-    while issued < burst_n and guard < burst_n * 20:
+    # L-184: pipelined DUT may accept multiple reqs before first rsp; queue then scoreboard.
+    inflight_burst: list[tuple[WeightTransaction, int]] = []
+    act_index = 0
+    while act_index < burst_n and guard < burst_n * 20:
         guard += 1
         accepted, rsp_p = _beat(proc, 1)
-        if accepted:
-            act = SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)]
-            burst_accepted.append((sample[issued], (act,)))
-            issued += 1
-            if issued < burst_n:
-                _setreq(proc, sample[issued], SIGNED_A8_PROBE[issued % len(SIGNED_A8_PROBE)])
         if rsp_p:
-            _retire_accepted_response(sb_burst, burst_accepted, rsp_p, p)
+            _pipeline_rsp_observe(sb_burst, rsp_p, p, inflight_burst)
+        if accepted and act_index < burst_n:
+            tx = sample[act_index]
+            act = SIGNED_A8_PROBE[act_index % len(SIGNED_A8_PROBE)]
+            inflight_burst.append((tx, act))
+            act_index += 1
+            if act_index < burst_n:
+                _setreq(
+                    proc,
+                    sample[act_index],
+                    SIGNED_A8_PROBE[act_index % len(SIGNED_A8_PROBE)],
+                )
+    issued = act_index
     _cmd(proc, "REQVAL 0")
     guard = 0
-    while sb_burst.pending and guard < burst_n * 80:
+    while (sb_burst.pending or inflight_burst) and guard < burst_n * 80:
         guard += 1
         _, rsp_p = _beat(proc, 1)
         if rsp_p:
-            _retire_accepted_response(sb_burst, burst_accepted, rsp_p, p)
+            _pipeline_rsp_observe(sb_burst, rsp_p, p, inflight_burst)
     sb_burst.drain_complete()
     burst_mismatch_count = len(sb_burst.mismatches)
 
@@ -270,9 +345,10 @@ def run_stall_qualification(
     sb.expect_stream(sample)
     next_i = 0
     req_on = False
-    stream_accepted: list[tuple] = []
     ii_ready_beats = 0
     ii_accepts = 0
+    mid_stream_reset_events = 0
+    inflight: list[tuple[WeightTransaction, int]] = []
     max_cycles = len(sample) * 40 + 500
     for cyc in range(max_cycles):
         if rng.randint(0, 4095) == 0:
@@ -282,10 +358,12 @@ def run_stall_qualification(
             peek = _cmd(proc, "PEEK")
             if len(peek) > 2 and int(peek[2]) != 0:
                 violations.append("rsp_valid_after_reset")
-            sb.mismatches.clear()
-            stream_accepted.clear()
+            inflight.clear()
+            if sb.pending or sb.mismatches:
+                violations.append("scoreboard_dirty_at_reset")
             sb.after_reset(response_seen=False)
             sb.expect_stream(sample[next_i:])
+            mid_stream_reset_events += 1
         if not req_on and next_i < len(sample):
             act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
             _setreq(proc, sample[next_i], act)
@@ -295,33 +373,29 @@ def run_stall_qualification(
         if rr == 1 and req_on and next_i < len(sample):
             ii_ready_beats += 1
         accepted, rsp_p = _beat(proc, rr)
+        if rsp_p:
+            _pipeline_rsp_observe(sb, rsp_p, p, inflight)
+            if rr == 1:
+                ii_accepts += 1
         if accepted and req_on and next_i < len(sample):
             act = SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)]
             act_i += 1
-            stream_accepted.append((sample[next_i], (act,)))
+            inflight.append((sample[next_i], act))
             next_i += 1
             if next_i < len(sample):
-                _setreq(
-                    proc,
-                    sample[next_i],
-                    SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)],
-                )
+                _setreq(proc, sample[next_i], SIGNED_A8_PROBE[act_i % len(SIGNED_A8_PROBE)])
             else:
                 _cmd(proc, "REQVAL 0")
                 req_on = False
-        if rsp_p:
-            _retire_accepted_response(sb, stream_accepted, rsp_p, p)
-            if rr == 1:
-                ii_accepts += 1
-        if next_i >= len(sample) and not sb.pending and not stream_accepted:
+        if next_i >= len(sample) and not sb.pending and not inflight:
             break
     else:
         violations.append("sim_cycle_limit")
 
-    while sb.pending or stream_accepted:
+    while sb.pending or inflight:
         _, rsp_p = _beat(proc, 1)
         if rsp_p:
-            _retire_accepted_response(sb, stream_accepted, rsp_p, p)
+            _pipeline_rsp_observe(sb, rsp_p, p, inflight)
         else:
             violations.append("drain_stuck")
             break
@@ -338,7 +412,14 @@ def run_stall_qualification(
     proc.stdin.flush()
     proc.wait(timeout=180)
 
-    ok = not violations and hold_failures == 0 and not sb.mismatches and sb.drain_complete()
+    ok = (
+        not violations
+        and hold_failures == 0
+        and burst_mismatch_count == 0
+        and not sb.mismatches
+        and sb_burst.drain_complete()
+        and sb.drain_complete()
+    )
     return {
         "ok": ok,
         "violations": violations,
@@ -350,6 +431,7 @@ def run_stall_qualification(
         "ii_accepts": ii_accepts,
         "ii_ready_beats": ii_ready_beats,
         "burst_mismatch_count": burst_mismatch_count,
+        "mid_stream_reset_events": mid_stream_reset_events,
         "seed": seed,
     }
 
@@ -384,7 +466,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", type=Path, required=True)
     ap.add_argument("--cell-dir", type=Path, required=True)
-    ap.add_argument("--image", choices=("t16", "pr16"), required=True)
+    ap.add_argument("--image", choices=("t16", "pr16", "b2q"), required=True)
     ap.add_argument("--p", type=int, required=True)
     ap.add_argument("--exhaustive", action="store_true")
     ap.add_argument("--latency-only", action="store_true")

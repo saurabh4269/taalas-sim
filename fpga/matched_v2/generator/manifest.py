@@ -20,6 +20,7 @@ def build_manifest(
     layout: OpLayout,
     verilator_defs: list[str],
     synth_defs: list[str],
+    synth_profile: str = "canonical",
 ) -> dict[str, Any]:
     rtl_dir = ROOT / "fpga" / "matched_v2" / "rtl"
     shared_dir = ROOT / "fpga" / "rtl"
@@ -53,6 +54,7 @@ def build_manifest(
         "include_dirs": [str(out_dir)],
         "verilator_defines": verilator_defs,
         "synthesis_defines": synth_defs,
+        "synthesis_profile": synth_profile,
         "ooc_top_module": f"matched_v2_{family}_P{p}",
         "ooc_dynready_top_module": f"matched_v2_{family}_P{p}_dynready",
     }

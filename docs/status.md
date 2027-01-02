@@ -1,22 +1,24 @@
 # Status
 
+**Last updated: 2027-01-02 (PR **#192**: merge **`main`** @ **`f520b8e5`** **#211** paper hygiene **ADR-154** + v3 Task C / decoder stack; anon body **8**/8 gate).**
 **Last updated: 2027-01-02 (PR **#211**: Track C anon body **8**/8 after restoring headline figures; committed-table CI **ADR-154**).**
+**Last updated: 2027-01-02 (PR **#207** follow-up: merge **`eb58c56d`** / **#206** MI2 **30/30**; INIT-P swap neg uses word-level DUT storage + golden MAC lane check; neg receipt test forbids **mac_mm=0**).**
+**Last updated: 2027-01-02 (Codex re-score 3 BRAM FASM + dist on **`cursor/independent-verified-update-c7fa`**): fixed-template verify **30/30** pass via **#196** `patched_fasm_direct` (**ADR-158**, **L-233** tile-order fix). Receipts: `verified_multi_image_fixed_template_update.json`, `spq_p64_bram_fixed_template_vs_recompile.json`.**
 **Last updated: 2027-01-01 (Prospective **multi-image v2** **#191** → **`main`**, merge-prep after **`main`@`86bf27f6`** + integrity **#203** @ **`1f3080f1`**). **Final frozen primary** @ **`6f9d3650`** (`scored_cohort_complete`, **`score.py`** **`5824116d…`**): **H1** holdout **0/32** exact reuse; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** any_difference. Artifacts: `prospective_multi_image_v2_score_primary_frozen.json`, annotated score sidecar, WP02 supplementary **50/50** ref `ok`, POST-HOC geometry table, disclosure seals. **Geometry #144:** amendment **`100000Z`** — Table III **`2/2 primary + 1/1 exploratory`**.**
-
 > **Plan pointer (2026-12-13):** Venue retargeted to **FCCM 2027 long paper** (abstract 10 Jan 2027 AoE, paper 17 Jan 2027 AoE, verified on fccm.org). Plan: [../plans/fccm-2027-plan.md](../plans/fccm-2027-plan.md) (GPT-6.3 Astra; projected schedule, gates G0-G12, fallback Tracks A-D, cloud briefs in section 12). Proposed S0 execution amendment: [specs/S0-fccm-execution.md](specs/S0-fccm-execution.md); daily dashboard: [fccm-dashboard.md](fccm-dashboard.md). Supersedes the FPL timeline in [../plans/publication-plan-2026-12-12.md](../plans/publication-plan-2026-12-12.md) for scheduling only; S0 thresholds unchanged until G0. Planning only; no EDA run.
 
 > **Spec pointer (2026-12-13):** S0 experiment contract (W03): [specs/S0-experiment-spec.md](specs/S0-experiment-spec.md). Candidate for G0; owner/orchestrator acceptance pending. No EDA run, no `fpga/` edits.
 
 > **Review pointer (2026-12-12):** GPT-6.3 Astra architect review with Claude second opinion: [../reviews/astra-6.3-review-2026-12-12.md](../reviews/astra-6.3-review-2026-12-12.md). Findings only; no fixes applied.
 
-**Last updated: 2027-01-02 (PR **#178** READY @ **`b303fe22`**: merge **`main`** **`db6b5a0f`** pending; **L-223** anon `.log` scrub; full `ci`+`paper` green).**
-**Last updated: 2027-01-02 (PR **#178**: Codex re-score 3 — INIT-P stall cal **fail/fail/pass**; incr.\ outer **0.572**/**2.872**\,s; v2 **48** routed + **2** synth-only).**
-**Last updated: 2027-01-01** — PR **#151**: **L-222** fixes `test_prospective_multi_image_v2` subprocess venv/**`PYTHONPATH`** (CI `test`); WP05 **ADR-153** receipt bytes unchanged.
-**Last updated: 2027-01-01 (PR **#150** on **`main`**: WP11 100T **H1 24/24** **H2 6/6**; **ADR-151**/**ADR-152**).**
-**Last updated: 2027-01-01 (PR **#173** on **`main`**: INIT-P **23/23** bound; **ADR-170**).**
-**Last updated: 2027-01-01 (PR **#191**/**#167** on **`main`**: prospective v2 **50/50**; **ADR-149**/**ADR-140**–**144**).**
-**Last updated: 2027-01-01 (PR **#178**: prospective v2 in manuscript; anon body **8/8**; Track C paper **ADR-153**).**
-**Last updated: 2027-01-01** — WP02 frozen **`0a5d430`**; **40/40** sim. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
+**Last updated: 2027-01-02 (PR **#192** **READY** prep **`0d21e92f`**: restored eight-row **`verified_independent_update.json`** from **`main`**; EXT2 prose limits Task~A to lutram/init\_p; INIT-P smoke fail retained).**
+**Last updated: 2027-01-02 (PR **#192**: merge **`origin/main`** @ **`0fb8717e`** **#178** paper + **`f0beed7e`** **#210** fair Task C v3 **ADR-155**; paper timing table/prose synced to v3 receipt).**
+**Last updated: 2027-01-02 (Codex re-score 3 fair Task C PR **#210**: `incremental_benefit_measure.json` **v3** — **5** fresh-process reps, outer wall-clock, cold template route+map; **8/8** families — [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md)).**
+**Last updated: 2027-01-01 (Task A calibration gating PR **#207**: `overall_pass_audit` ANDs all three stall-cal arms; cloud **simulated** lutram/init_p P8/P64 all cal **pass/pass/pass**).**
+**Last updated: 2027-01-01** — PR **#151** on **`main`**: WP05 **ADR-153** qualification receipts byte-identical through integration merge.
+**Last updated: 2027-01-01 (PR **#192** prior **READY** **`99598246`**: verified-update **8/8**; **`9384cae1`** measured_eda receipts preserved).**
+**Last updated: 2027-01-01 (Codex re-score cloud EDA **pass**: v2 `legacy_vs_template_update.json` + `incremental_benefit_measure.json` **measured_eda**; superseded for break-even by v3 **ADR-155**).**
+**Last updated: 2027-01-01** — WP02 frozen **`0a5d430`** (**ADR-129**); **40/40** sim. [Audit](matched_v2/audits/codex_audit_rtl_20270101.md).
 **Last updated: 2026-12-31 (PR **#128** merge `origin/main` **a6c0b9e** post **#124**/**#131**/**#125**: ADR-119 membership + tournament **130**; **41811b1** snapshot (no pipeline `git`); frozen pool **`c3e7ef55…`**; **ADR-114** anon export; **ADR-111** LOGIC v2 **9/9**; **ADR-122** Nexys prepare; prospective verify **`atol=4e-12`**; `paper.yml` from `main`).**
 **Last updated: 2026-12-31 (`main` **29d24e5** **#113** ADR-110 v1 **6/15**; **#125** ADR-111 v2 **9/9**; ADR-116/117; **#123** related-work; **#122** ADR-118 INIT sensitivity; **#126** ADR-115 T16 P=64; **#127** ADR-120 tournament; **#130** ADR-121 geometry).**
 **Last updated: 2026-12-31 (cloud Nexys **ADR-122**: `fpga/cloud_nexys_prepare.sh` + digest gates for fresh-clone Azure full-chip; PR pending).**

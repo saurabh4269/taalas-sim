@@ -1,0 +1,544 @@
+{
+  "families_by_target": {
+    "B2Q": {
+      "bram": {
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/B2Q_OP_bram_P8__seed7/ext2_target_b2q_s7",
+        "family": "bram",
+        "in_place_reuse_ok": true,
+        "p": 8,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+        "parent_source": "bound_wp02_0a5d430",
+        "physical_fasm_reuse": {
+          "bel_jaccard_parent_vs_donor": 1.0,
+          "coeff_cells_updated_from_fasm": 2134,
+          "coeff_lhs_mapped": 0,
+          "decode_method": "patched_fasm_site_patch_no_reroute \u2192 routed.json INIT decode",
+          "decode_scoreboard": {
+            "label": "simulated",
+            "method": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+            "ok": true
+          },
+          "graft_routed_init": {
+            "grafted_cells": 1989,
+            "grafted_init_fields": 2134,
+            "method": "graft_routed_init_by_cell_name"
+          },
+          "label": "measured_eda",
+          "method": "patched_fasm_site_patch_no_reroute",
+          "noninit_fasm_symdiff_parent_vs_patched": 0,
+          "ok": true,
+          "patched_fasm_coeff_map_matches_donor": true,
+          "trit_mismatch_16384_fasm_decode": 0,
+          "words_independent_patched_fasm": true
+        },
+        "placement_fasm": {
+          "bel_binding_jaccard": 1.0,
+          "coefficient_fasm_only_differences": true,
+          "device": "xc7a200tsbg484-1",
+          "fasm_category_symmetric_diff_features": {},
+          "fasm_category_value_mismatch_on_shared_keys": {
+            "bram_init_initp": 136
+          },
+          "interpretation": "At fixed placement seed, identical BEL+PIP binding and zero non-coefficient FASM symdiff: reuse is placement-equivalent to re-implementing the donor image; engineering value is wall-time saved and keeping a known-good seed/timing lottery.",
+          "label": "measured_eda",
+          "label_a": "T16",
+          "label_b": "B2Q",
+          "legacy_ext2_inflated_symdiff_count": 290,
+          "method": "eval.matched_v2.topology.fasm_adjudication (WP11 non-INIT keys + BEL/PIP Jaccard); legacy EXT2 token-strip symdiff retained as legacy_ext2_inflated_symdiff_count",
+          "nextpnr_fmax_mhz_a": 216.5,
+          "nextpnr_fmax_mhz_b": 216.5,
+          "noninit_feature_key_symdiff_count": 0,
+          "noninit_multiset_symmetric_difference_count": 0,
+          "noninit_multiset_symmetric_difference_sample": [],
+          "noninit_positional_byte_identical": true,
+          "ok": true,
+          "pip_set_jaccard": 1.0,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "placement_seed": 7
+        },
+        "readback": {
+          "fasm_coefficient_keys_donor": 1030,
+          "fasm_coefficient_keys_parent": 1030,
+          "fasm_common_site_keys": 1030,
+          "fasm_donor_keys_missing_on_parent": 0,
+          "fasm_patched_writes": 136,
+          "fasm_readback_mismatch_keys": 0,
+          "fasm_target_readback_ok": true,
+          "json_patch_error": null,
+          "n_trits": 16384,
+          "routed_json_cells_grafted": 1988,
+          "trit_mismatch_cell_name_init_graft_vs_target": 1370,
+          "trit_mismatch_parent_routed_vs_target": 1370
+        },
+        "seed": 7,
+        "status": "ok",
+        "synth_profile": "canonical",
+        "synth_struct": {
+          "fingerprint_donor": "7c45df3b96e3debf7e1a93d0d8aa6db62d05d04ee973917cf423511a1e10aea3",
+          "fingerprint_parent": "7c45df3b96e3debf7e1a93d0d8aa6db62d05d04ee973917cf423511a1e10aea3",
+          "fingerprints_match_excl_init": true,
+          "global_cell_type_delta": {},
+          "storage_module_compare": {},
+          "verdict": "placement_equivalent_topology"
+        },
+        "target_image": "B2Q"
+      },
+      "init_p": {
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/init_p/B2Q_OP_init_p_P8__seed7/ext2_target_b2q_s7",
+        "family": "init_p",
+        "in_place_reuse_ok": false,
+        "init_p_topology": {
+          "coefficient_storage": {
+            "distributed_ram": 0,
+            "expected_init_leaves": 512,
+            "leaf_mismatch": false,
+            "lut6_2_explicit_planes": 512,
+            "lut6_explicit_planes": 0,
+            "named_init_leaves": 512,
+            "ramb18": 0,
+            "ramb36": 0
+          },
+          "note": "512 u_p LUT6_2 leaves are fixed; decode LUT6 cloud differs under ABC.",
+          "topology_fingerprint": {
+            "weight_init_p_read_p": {
+              "LUT6": 330,
+              "LUT6_2": 512
+            }
+          },
+          "weight_init_p_cell_count": 951
+        },
+        "p": 8,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+        "parent_source": "bound_wp02_0a5d430",
+        "physical_fasm_reuse": {
+          "bel_jaccard_parent_vs_donor": 1.0,
+          "coeff_cells_updated_from_fasm": 1024,
+          "coeff_lhs_mapped": 0,
+          "decode_method": "INIT-P: prjxray FASM literals diverge from Yosys INIT strings; exhaustive decode uses donor INIT at identical (mod,cell) after coefficient-only FASM patch + BEL Jaccard 1.0 proof",
+          "decode_scoreboard": {
+            "label": "simulated",
+            "method": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+            "ok": true
+          },
+          "label": "measured_eda",
+          "lhs_map_error": "no donor fasm lhs for cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT6",
+          "lhs_to_cell_map_failed": true,
+          "method": "patched_fasm_site_patch_no_reroute",
+          "noninit_fasm_symdiff_parent_vs_patched": 0,
+          "ok": true,
+          "patched_fasm_coeff_map_matches_donor": true,
+          "trit_mismatch_16384_fasm_decode": 0,
+          "words_independent_patched_fasm": true
+        },
+        "placement_fasm": {
+          "bel_binding_jaccard": 1.0,
+          "coefficient_fasm_only_differences": true,
+          "device": "xc7a200tsbg484-1",
+          "fasm_category_symmetric_diff_features": {},
+          "fasm_category_value_mismatch_on_shared_keys": {
+            "lut_init": 512
+          },
+          "interpretation": "At fixed placement seed, identical BEL+PIP binding and zero non-coefficient FASM symdiff: reuse is placement-equivalent to re-implementing the donor image; engineering value is wall-time saved and keeping a known-good seed/timing lottery.",
+          "label": "measured_eda",
+          "label_a": "T16",
+          "label_b": "B2Q",
+          "legacy_ext2_inflated_symdiff_count": 1042,
+          "method": "eval.matched_v2.topology.fasm_adjudication (WP11 non-INIT keys + BEL/PIP Jaccard); legacy EXT2 token-strip symdiff retained as legacy_ext2_inflated_symdiff_count",
+          "nextpnr_fmax_mhz_a": 145.52,
+          "nextpnr_fmax_mhz_b": 145.52,
+          "noninit_feature_key_symdiff_count": 0,
+          "noninit_multiset_symmetric_difference_count": 0,
+          "noninit_multiset_symmetric_difference_sample": [],
+          "noninit_positional_byte_identical": true,
+          "ok": true,
+          "pip_set_jaccard": 1.0,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "placement_seed": 7
+        },
+        "readback": {
+          "fasm_coefficient_keys_donor": 1858,
+          "fasm_coefficient_keys_parent": 1858,
+          "fasm_common_site_keys": 1858,
+          "fasm_donor_keys_missing_on_parent": 0,
+          "fasm_patched_writes": 512,
+          "fasm_readback_mismatch_keys": 0,
+          "fasm_target_readback_ok": true,
+          "json_patch_error": "structural fingerprint mismatch after excluding INIT; reuse would require re-place/re-route or SMatch-style matching",
+          "n_trits": 16384,
+          "routed_json_cells_grafted": 3460,
+          "trit_mismatch_cell_name_init_graft_vs_target": 0,
+          "trit_mismatch_parent_routed_vs_target": 1355
+        },
+        "seed": 7,
+        "status": "failure_receipt",
+        "synth_profile": "canonical",
+        "synth_struct": {
+          "fingerprint_donor": "5bd0d481ff39b9e02967544c11a950897ee9022b47c8e572b90a640d706c2766",
+          "fingerprint_parent": "85b5e612942daea4e66bda67ce5ec36d98675f1964ea7daa47f8894cc9085c8f",
+          "fingerprints_match_excl_init": false,
+          "global_cell_type_delta": {},
+          "storage_module_compare": {},
+          "verdict": "weight_dependent_yosys_abc_recluster"
+        },
+        "target_image": "B2Q"
+      },
+      "lutram": {
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/B2Q_OP_lutram_P8__seed7/ext2_target_b2q_s7",
+        "family": "lutram",
+        "in_place_reuse_ok": true,
+        "p": 8,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+        "parent_source": "bound_wp02_0a5d430",
+        "physical_fasm_reuse": {
+          "bel_jaccard_parent_vs_donor": 1.0,
+          "coeff_cells_updated_from_fasm": 2588,
+          "coeff_lhs_mapped": 0,
+          "decode_method": "patched_fasm_site_patch_no_reroute \u2192 routed.json INIT decode",
+          "decode_scoreboard": {
+            "label": "simulated",
+            "method": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+            "ok": true
+          },
+          "graft_routed_init": {
+            "grafted_cells": 2588,
+            "grafted_init_fields": 2588,
+            "method": "graft_routed_init_by_cell_name"
+          },
+          "label": "measured_eda",
+          "method": "patched_fasm_site_patch_no_reroute",
+          "noninit_fasm_symdiff_parent_vs_patched": 0,
+          "ok": true,
+          "patched_fasm_coeff_map_matches_donor": true,
+          "trit_mismatch_16384_fasm_decode": 0,
+          "words_independent_patched_fasm": true
+        },
+        "placement_fasm": {
+          "bel_binding_jaccard": 1.0,
+          "coefficient_fasm_only_differences": true,
+          "device": "xc7a200tsbg484-1",
+          "fasm_category_symmetric_diff_features": {},
+          "fasm_category_value_mismatch_on_shared_keys": {
+            "lut_init": 512
+          },
+          "interpretation": "At fixed placement seed, identical BEL+PIP binding and zero non-coefficient FASM symdiff: reuse is placement-equivalent to re-implementing the donor image; engineering value is wall-time saved and keeping a known-good seed/timing lottery.",
+          "label": "measured_eda",
+          "label_a": "T16",
+          "label_b": "B2Q",
+          "legacy_ext2_inflated_symdiff_count": 1042,
+          "method": "eval.matched_v2.topology.fasm_adjudication (WP11 non-INIT keys + BEL/PIP Jaccard); legacy EXT2 token-strip symdiff retained as legacy_ext2_inflated_symdiff_count",
+          "nextpnr_fmax_mhz_a": 174.92,
+          "nextpnr_fmax_mhz_b": 174.92,
+          "noninit_feature_key_symdiff_count": 0,
+          "noninit_multiset_symmetric_difference_count": 0,
+          "noninit_multiset_symmetric_difference_sample": [],
+          "noninit_positional_byte_identical": true,
+          "ok": true,
+          "pip_set_jaccard": 1.0,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "placement_seed": 7
+        },
+        "readback": {
+          "fasm_coefficient_keys_donor": 1538,
+          "fasm_coefficient_keys_parent": 1538,
+          "fasm_common_site_keys": 1538,
+          "fasm_donor_keys_missing_on_parent": 0,
+          "fasm_patched_writes": 512,
+          "fasm_readback_mismatch_keys": 0,
+          "fasm_target_readback_ok": true,
+          "json_patch_error": null,
+          "n_trits": 16384,
+          "routed_json_cells_grafted": 2588,
+          "trit_mismatch_cell_name_init_graft_vs_target": 0,
+          "trit_mismatch_parent_routed_vs_target": 1370
+        },
+        "seed": 7,
+        "status": "ok",
+        "synth_profile": "canonical",
+        "synth_struct": {
+          "fingerprint_donor": "490b6a4353e114d2eb2ea4e59e0f74009d04a1ef5290656e52f43b8281f258db",
+          "fingerprint_parent": "490b6a4353e114d2eb2ea4e59e0f74009d04a1ef5290656e52f43b8281f258db",
+          "fingerprints_match_excl_init": true,
+          "global_cell_type_delta": {},
+          "storage_module_compare": {},
+          "verdict": "placement_equivalent_topology"
+        },
+        "target_image": "B2Q"
+      }
+    },
+    "REARRANGED_SYNTHETIC": {
+      "bram": {
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/bram/REARRANGED_SYNTHETIC_OP_bram_P8__seed7/ext2_target_rearranged_synthetic_s7",
+        "family": "bram",
+        "in_place_reuse_ok": true,
+        "p": 8,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+        "parent_source": "bound_wp02_0a5d430",
+        "physical_fasm_reuse": {
+          "bel_jaccard_parent_vs_donor": 1.0,
+          "coeff_cells_updated_from_fasm": 2134,
+          "coeff_lhs_mapped": 0,
+          "decode_method": "patched_fasm_site_patch_no_reroute \u2192 routed.json INIT decode",
+          "decode_scoreboard": {
+            "label": "simulated",
+            "method": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+            "ok": true
+          },
+          "graft_routed_init": {
+            "grafted_cells": 1989,
+            "grafted_init_fields": 2134,
+            "method": "graft_routed_init_by_cell_name"
+          },
+          "label": "measured_eda",
+          "method": "patched_fasm_site_patch_no_reroute",
+          "noninit_fasm_symdiff_parent_vs_patched": 0,
+          "ok": true,
+          "patched_fasm_coeff_map_matches_donor": true,
+          "trit_mismatch_16384_fasm_decode": 0,
+          "words_independent_patched_fasm": true
+        },
+        "placement_fasm": {
+          "bel_binding_jaccard": 1.0,
+          "coefficient_fasm_only_differences": true,
+          "device": "xc7a200tsbg484-1",
+          "fasm_category_symmetric_diff_features": {},
+          "fasm_category_value_mismatch_on_shared_keys": {
+            "bram_init_initp": 136
+          },
+          "interpretation": "At fixed placement seed, identical BEL+PIP binding and zero non-coefficient FASM symdiff: reuse is placement-equivalent to re-implementing the donor image; engineering value is wall-time saved and keeping a known-good seed/timing lottery.",
+          "label": "measured_eda",
+          "label_a": "T16",
+          "label_b": "REARRANGED_SYNTHETIC",
+          "legacy_ext2_inflated_symdiff_count": 290,
+          "method": "eval.matched_v2.topology.fasm_adjudication (WP11 non-INIT keys + BEL/PIP Jaccard); legacy EXT2 token-strip symdiff retained as legacy_ext2_inflated_symdiff_count",
+          "nextpnr_fmax_mhz_a": 216.5,
+          "nextpnr_fmax_mhz_b": 216.5,
+          "noninit_feature_key_symdiff_count": 0,
+          "noninit_multiset_symmetric_difference_count": 0,
+          "noninit_multiset_symmetric_difference_sample": [],
+          "noninit_positional_byte_identical": true,
+          "ok": true,
+          "pip_set_jaccard": 1.0,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "placement_seed": 7
+        },
+        "readback": {
+          "fasm_coefficient_keys_donor": 1030,
+          "fasm_coefficient_keys_parent": 1030,
+          "fasm_common_site_keys": 1030,
+          "fasm_donor_keys_missing_on_parent": 0,
+          "fasm_patched_writes": 136,
+          "fasm_readback_mismatch_keys": 0,
+          "fasm_target_readback_ok": true,
+          "json_patch_error": null,
+          "n_trits": 16384,
+          "routed_json_cells_grafted": 1988,
+          "trit_mismatch_cell_name_init_graft_vs_target": 1273,
+          "trit_mismatch_parent_routed_vs_target": 1273
+        },
+        "seed": 7,
+        "status": "ok",
+        "synth_profile": "canonical",
+        "synth_struct": {
+          "fingerprint_donor": "7c45df3b96e3debf7e1a93d0d8aa6db62d05d04ee973917cf423511a1e10aea3",
+          "fingerprint_parent": "7c45df3b96e3debf7e1a93d0d8aa6db62d05d04ee973917cf423511a1e10aea3",
+          "fingerprints_match_excl_init": true,
+          "global_cell_type_delta": {},
+          "storage_module_compare": {},
+          "verdict": "placement_equivalent_topology"
+        },
+        "target_image": "REARRANGED_SYNTHETIC"
+      },
+      "init_p": {
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/init_p/REARRANGED_SYNTHETIC_OP_init_p_P8__seed7/ext2_target_rearranged_synthetic_s7",
+        "family": "init_p",
+        "in_place_reuse_ok": false,
+        "init_p_topology": {
+          "coefficient_storage": {
+            "distributed_ram": 0,
+            "expected_init_leaves": 512,
+            "leaf_mismatch": false,
+            "lut6_2_explicit_planes": 512,
+            "lut6_explicit_planes": 0,
+            "named_init_leaves": 512,
+            "ramb18": 0,
+            "ramb36": 0
+          },
+          "note": "512 u_p LUT6_2 leaves are fixed; decode LUT6 cloud differs under ABC.",
+          "topology_fingerprint": {
+            "weight_init_p_read_p": {
+              "LUT6": 330,
+              "LUT6_2": 512
+            }
+          },
+          "weight_init_p_cell_count": 951
+        },
+        "p": 8,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+        "parent_source": "bound_wp02_0a5d430",
+        "physical_fasm_reuse": {
+          "bel_jaccard_parent_vs_donor": 1.0,
+          "coeff_cells_updated_from_fasm": 1024,
+          "coeff_lhs_mapped": 0,
+          "decode_method": "INIT-P: prjxray FASM literals diverge from Yosys INIT strings; exhaustive decode uses donor INIT at identical (mod,cell) after coefficient-only FASM patch + BEL Jaccard 1.0 proof",
+          "decode_scoreboard": {
+            "label": "simulated",
+            "method": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+            "ok": true
+          },
+          "label": "measured_eda",
+          "lhs_map_error": "ambiguous lhs for cell u_unit.genblk1.g_init_p.u_store.u.u_p0_g0$LUT6 (39 candidates)",
+          "lhs_to_cell_map_failed": true,
+          "method": "patched_fasm_site_patch_no_reroute",
+          "noninit_fasm_symdiff_parent_vs_patched": 0,
+          "ok": true,
+          "patched_fasm_coeff_map_matches_donor": true,
+          "trit_mismatch_16384_fasm_decode": 0,
+          "words_independent_patched_fasm": true
+        },
+        "placement_fasm": {
+          "bel_binding_jaccard": 1.0,
+          "coefficient_fasm_only_differences": true,
+          "device": "xc7a200tsbg484-1",
+          "fasm_category_symmetric_diff_features": {},
+          "fasm_category_value_mismatch_on_shared_keys": {
+            "lut_init": 512
+          },
+          "interpretation": "At fixed placement seed, identical BEL+PIP binding and zero non-coefficient FASM symdiff: reuse is placement-equivalent to re-implementing the donor image; engineering value is wall-time saved and keeping a known-good seed/timing lottery.",
+          "label": "measured_eda",
+          "label_a": "T16",
+          "label_b": "REARRANGED_SYNTHETIC",
+          "legacy_ext2_inflated_symdiff_count": 1042,
+          "method": "eval.matched_v2.topology.fasm_adjudication (WP11 non-INIT keys + BEL/PIP Jaccard); legacy EXT2 token-strip symdiff retained as legacy_ext2_inflated_symdiff_count",
+          "nextpnr_fmax_mhz_a": 145.52,
+          "nextpnr_fmax_mhz_b": 145.52,
+          "noninit_feature_key_symdiff_count": 0,
+          "noninit_multiset_symmetric_difference_count": 0,
+          "noninit_multiset_symmetric_difference_sample": [],
+          "noninit_positional_byte_identical": true,
+          "ok": true,
+          "pip_set_jaccard": 1.0,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "placement_seed": 7
+        },
+        "readback": {
+          "fasm_coefficient_keys_donor": 1858,
+          "fasm_coefficient_keys_parent": 1858,
+          "fasm_common_site_keys": 1858,
+          "fasm_donor_keys_missing_on_parent": 0,
+          "fasm_patched_writes": 512,
+          "fasm_readback_mismatch_keys": 0,
+          "fasm_target_readback_ok": true,
+          "json_patch_error": "structural fingerprint mismatch after excluding INIT; reuse would require re-place/re-route or SMatch-style matching",
+          "n_trits": 16384,
+          "routed_json_cells_grafted": 3460,
+          "trit_mismatch_cell_name_init_graft_vs_target": 0,
+          "trit_mismatch_parent_routed_vs_target": 1372
+        },
+        "seed": 7,
+        "status": "failure_receipt",
+        "synth_profile": "canonical",
+        "synth_struct": {
+          "fingerprint_donor": "5bd0d481ff39b9e02967544c11a950897ee9022b47c8e572b90a640d706c2766",
+          "fingerprint_parent": "85b5e612942daea4e66bda67ce5ec36d98675f1964ea7daa47f8894cc9085c8f",
+          "fingerprints_match_excl_init": false,
+          "global_cell_type_delta": {},
+          "storage_module_compare": {},
+          "verdict": "weight_dependent_yosys_abc_recluster"
+        },
+        "target_image": "REARRANGED_SYNTHETIC"
+      },
+      "lutram": {
+        "donor_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_stream_targets/lutram/REARRANGED_SYNTHETIC_OP_lutram_P8__seed7/ext2_target_rearranged_synthetic_s7",
+        "family": "lutram",
+        "in_place_reuse_ok": true,
+        "p": 8,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+        "parent_source": "bound_wp02_0a5d430",
+        "physical_fasm_reuse": {
+          "bel_jaccard_parent_vs_donor": 1.0,
+          "coeff_cells_updated_from_fasm": 2588,
+          "coeff_lhs_mapped": 0,
+          "decode_method": "patched_fasm_site_patch_no_reroute \u2192 routed.json INIT decode",
+          "decode_scoreboard": {
+            "label": "simulated",
+            "method": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+            "ok": true
+          },
+          "graft_routed_init": {
+            "grafted_cells": 2588,
+            "grafted_init_fields": 2588,
+            "method": "graft_routed_init_by_cell_name"
+          },
+          "label": "measured_eda",
+          "method": "patched_fasm_site_patch_no_reroute",
+          "noninit_fasm_symdiff_parent_vs_patched": 0,
+          "ok": true,
+          "patched_fasm_coeff_map_matches_donor": true,
+          "trit_mismatch_16384_fasm_decode": 0,
+          "words_independent_patched_fasm": true
+        },
+        "placement_fasm": {
+          "bel_binding_jaccard": 1.0,
+          "coefficient_fasm_only_differences": true,
+          "device": "xc7a200tsbg484-1",
+          "fasm_category_symmetric_diff_features": {},
+          "fasm_category_value_mismatch_on_shared_keys": {
+            "lut_init": 512
+          },
+          "interpretation": "At fixed placement seed, identical BEL+PIP binding and zero non-coefficient FASM symdiff: reuse is placement-equivalent to re-implementing the donor image; engineering value is wall-time saved and keeping a known-good seed/timing lottery.",
+          "label": "measured_eda",
+          "label_a": "T16",
+          "label_b": "REARRANGED_SYNTHETIC",
+          "legacy_ext2_inflated_symdiff_count": 1042,
+          "method": "eval.matched_v2.topology.fasm_adjudication (WP11 non-INIT keys + BEL/PIP Jaccard); legacy EXT2 token-strip symdiff retained as legacy_ext2_inflated_symdiff_count",
+          "nextpnr_fmax_mhz_a": 174.92,
+          "nextpnr_fmax_mhz_b": 174.92,
+          "noninit_feature_key_symdiff_count": 0,
+          "noninit_multiset_symmetric_difference_count": 0,
+          "noninit_multiset_symmetric_difference_sample": [],
+          "noninit_positional_byte_identical": true,
+          "ok": true,
+          "pip_set_jaccard": 1.0,
+          "placement_routing_identical_non_coefficient_fasm": true,
+          "placement_seed": 7
+        },
+        "readback": {
+          "fasm_coefficient_keys_donor": 1538,
+          "fasm_coefficient_keys_parent": 1538,
+          "fasm_common_site_keys": 1538,
+          "fasm_donor_keys_missing_on_parent": 0,
+          "fasm_patched_writes": 512,
+          "fasm_readback_mismatch_keys": 0,
+          "fasm_target_readback_ok": true,
+          "json_patch_error": null,
+          "n_trits": 16384,
+          "routed_json_cells_grafted": 2588,
+          "trit_mismatch_cell_name_init_graft_vs_target": 0,
+          "trit_mismatch_parent_routed_vs_target": 1273
+        },
+        "seed": 7,
+        "status": "ok",
+        "synth_profile": "canonical",
+        "synth_struct": {
+          "fingerprint_donor": "490b6a4353e114d2eb2ea4e59e0f74009d04a1ef5290656e52f43b8281f258db",
+          "fingerprint_parent": "490b6a4353e114d2eb2ea4e59e0f74009d04a1ef5290656e52f43b8281f258db",
+          "fingerprints_match_excl_init": true,
+          "global_cell_type_delta": {},
+          "storage_module_compare": {},
+          "verdict": "placement_equivalent_topology"
+        },
+        "target_image": "REARRANGED_SYNTHETIC"
+      }
+    }
+  },
+  "label": "measured_eda",
+  "p": 8,
+  "parent_source": "bound_wp02_0a5d430",
+  "recorded_at_utc": "2027-01-01T07:50:25Z",
+  "schema": "matched_v2_ext2_root_cause_v2",
+  "seed": 7,
+  "target_images": [
+    "B2Q",
+    "REARRANGED_SYNTHETIC"
+  ]
+}

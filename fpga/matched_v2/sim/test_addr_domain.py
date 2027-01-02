@@ -21,18 +21,11 @@ DEPTH = 1000
 ADDR_W = 10  # encodes 0..1023; last legal word 999; 1000 representable and illegal
 
 
-def _legal_packed_word(index: int, *, lanes: int = 8) -> int:
-    """Packed word with only ternary codes 00/01/10 (no 11) per lane."""
-    w = 0
-    codes = (0b00, 0b01, 0b10)
-    for k in range(lanes):
-        w |= codes[(index + k) % 3] << (2 * k)
-    return w
-
-
 def _prepare_cell() -> None:
     CELL.mkdir(parents=True, exist_ok=True)
-    words = [_legal_packed_word(i) for i in range(DEPTH)]
+    words = [0] * DEPTH
+    for i in range(DEPTH):
+        words[i] = (i * 3) & 0xFFFF
     hexw = 4
     (CELL / "weight_words.hex").write_text(
         "\n".join(f"{w:0{hexw}X}" for w in words) + "\n"

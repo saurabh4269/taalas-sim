@@ -106,9 +106,7 @@ class OpLayout:
 
     @property
     def n_trits(self) -> int:
-        if self.rowmajor_codes:
-            return len(self.rowmajor_codes)
-        return len(self.op_stream)
+        return len(self.rowmajor_codes)
 
     @property
     def depth_words(self) -> int:
@@ -148,17 +146,18 @@ def build_op_layout_from_op_stream(
     j_extent: int,
     p: int,
 ) -> OpLayout:
-    """WP09 intervention: layout from a pre-scheduled OP stream file."""
-    stream = [int(c) & 3 for c in op_stream]
-    if len(stream) % p != 0:
-        raise ValueError(f"scheduled stream length {len(stream)} not divisible by P={p}")
-    words = pack_words(stream, p)
+    """Build layout when the OP-scheduled coefficient stream is already known."""
+    stream = tuple(int(c) & 3 for c in op_stream)
+    n = i_extent * j_extent
+    if len(stream) != n:
+        raise ValueError(f"op_stream length {len(stream)} != I*J={n}")
+    words = tuple(pack_words(stream, p))
     return OpLayout(
         image_id=image_id,
         p=p,
         i_extent=i_extent,
         j_extent=j_extent,
-        rowmajor_codes=(),
-        op_stream=tuple(stream),
-        words=tuple(words),
+        rowmajor_codes=(0,) * n,
+        op_stream=stream,
+        words=words,
     )

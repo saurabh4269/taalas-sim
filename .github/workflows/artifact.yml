@@ -6,7 +6,10 @@ concurrency:
 
 on:
   push:
-    branches: [main, "cursor/**"]
+    branches:
+      - main
+      - "cursor/**"
+      - "!cursor/prospective-v2-receipt-archive"
     paths:
       - "docker/**"
       - "flake.nix"

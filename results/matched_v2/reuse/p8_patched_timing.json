@@ -1,0 +1,30 @@
+[
+  {
+    "family": "init_p",
+    "ok": true,
+    "patched_netlist_reroute_fmax_mhz": 167.11,
+    "parent_full_route_fmax_mhz": 167.11,
+    "patched_minus_parent_mhz": 0.0
+  },
+  {
+    "family": "init_s",
+    "ok": true,
+    "patched_netlist_reroute_fmax_mhz": 183.76,
+    "parent_full_route_fmax_mhz": 183.76,
+    "patched_minus_parent_mhz": 0.0
+  },
+  {
+    "family": "lutram",
+    "ok": true,
+    "patched_netlist_reroute_fmax_mhz": 140.21,
+    "parent_full_route_fmax_mhz": 140.21,
+    "patched_minus_parent_mhz": 0.0
+  },
+  {
+    "family": "bram",
+    "ok": true,
+    "patched_netlist_reroute_fmax_mhz": 217.44,
+    "parent_full_route_fmax_mhz": 217.44,
+    "patched_minus_parent_mhz": 0.0
+  }
+]

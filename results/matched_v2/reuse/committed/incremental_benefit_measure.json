@@ -2,214 +2,649 @@
   "bitstream_production": {
     "included": false,
     "label": "derived",
-    "note": "Both arms stop at routed.json + routed.fasm (WP03 qualified); bitstream excluded for both"
+    "note": "Both arms stop at routed.json + routed.fasm; bitstream excluded"
   },
   "device": "xc7a200tsbg484",
+  "methodology": {
+    "break_even_uses": "incremental outer_wall mean vs full rebuild outer_wall mean",
+    "cold_template": "separate fresh process; full T16 route + map",
+    "fresh_process_per_rep": true,
+    "full_rebuild_timer": "outer_wall-clock includes WP03 rebuild + verified decoded-trit endpoint",
+    "incremental_peak_rss": "process ru_maxrss per incremental subprocess",
+    "incremental_timer": "outer_wall-clock includes encode+patch+decode+verify; oracle via shared_inputs",
+    "shared_logical_oracle": true
+  },
   "openxc7_pin": "68a64b2137d6229599ae149f43c8dfa43235cd26",
-  "recorded_at_utc": "2027-01-01T18:13:18Z",
-  "repetitions": 3,
+  "recorded_at_utc": "2027-01-02T03:37:57Z",
+  "repetitions": 5,
   "rows": [
     {
       "break_even": {
         "cold_template_charged": {
           "break_even_updates": 1,
           "cold_first_update_beats_single_rebuild": true,
-          "cold_first_update_wall_s": 3.802,
-          "delta_s": 51.008,
-          "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
-          "full_rebuild_mean_s": 51.543,
-          "incremental_total_mean_s": 0.535,
+          "cold_first_update_wall_s": 48.867,
+          "cold_template_outer_s": 48.184,
+          "delta_s": 48.653,
+          "formula": "ceil(cold_template_outer_s / (full_rebuild_outer_mean_s - incremental_outer_mean_s))",
+          "full_rebuild_outer_mean_s": 49.336,
+          "incremental_outer_mean_s": 0.683,
           "label": "derived",
-          "scenario": "cold_template_charged",
-          "template_total_wall_s": 3.267
+          "scenario": "cold_template_charged"
         },
         "existing_template": {
           "break_even_updates": 1,
-          "delta_s": 51.008,
-          "formula": "per-update savings = full_rebuild_mean_s - incremental_total_mean_s",
-          "full_rebuild_mean_s": 51.543,
-          "incremental_total_mean_s": 0.535,
+          "delta_s": 48.653,
+          "formula": "per-update savings = full_rebuild_outer_mean_s - incremental_outer_mean_s",
+          "full_rebuild_outer_mean_s": 49.336,
+          "incremental_outer_mean_s": 0.683,
           "label": "derived",
           "scenario": "existing_template"
         },
         "label": "derived"
       },
+      "cold_template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 512,
+        "note": "fresh process; includes full T16 synth+place+route + template map",
+        "outer_wall_s": 48.184,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_cold_template/lutram/T16_OP_lutram_P8__seed7/benefit_cold_t16_lutram_P8_s7",
+        "peak_rss_kib": 109780,
+        "peak_rss_label": "measured_eda",
+        "template_mapping_wall_s": 3.35,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/lutram/cold/template_cold_lutram_P8.json",
+        "template_route_wall_s": 44.834,
+        "template_total_wall_s": 48.184
+      },
+      "existing_template_parent": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
       "family": "lutram",
       "full_target_rebuild": {
         "label": "measured_eda",
+        "outer_wall": {
+          "label": "measured_eda",
+          "max_s": 51.886,
+          "mean_s": 49.336,
+          "min_s": 45.685,
+          "n": 5,
+          "samples_s": [
+            50.805,
+            45.685,
+            47.485,
+            50.817,
+            51.886
+          ]
+        },
         "peak_rss": {
           "label": "measured_eda",
-          "max_peak_rss_gib": 2.164,
-          "max_peak_rss_kib": 2269488,
+          "max_peak_rss_gib": 2.165,
+          "max_peak_rss_kib": 2269648,
           "mean_peak_rss_gib": 2.164,
-          "mean_peak_rss_kib": 2269266,
-          "n": 3,
+          "mean_peak_rss_kib": 2269451,
+          "n": 5,
           "samples_gib": [
+            2.164,
+            2.165,
             2.164,
             2.164,
             2.164
           ],
           "samples_kib": [
-            2269116,
-            2269488,
-            2269196
+            2269276,
+            2269648,
+            2269324,
+            2269500,
+            2269508
           ]
         },
-        "reps": 3,
+        "reps": 5,
         "runs": [
           {
             "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P8__seed7/benefit_full_b2q_r0",
             "exit_code": 0,
             "label": "measured_eda",
-            "nextpnr_peak_rss_kib": 2269116,
-            "nextpnr_wall_s": 37,
-            "peak_rss_kib": 2269116,
+            "nextpnr_wall_s": 40,
+            "outer_wall_s": 50.805,
+            "peak_rss_kib": 2269276,
             "qualified": true,
+            "rebuild_wall_s": 50.694,
             "rep": 0,
-            "routed_fasm": true,
-            "routed_json": true,
             "terminal_status": "qualified",
-            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P8_s7/benefit_full_b2q_r0.time",
-            "wall_s": 47.04,
-            "yosys_peak_rss_kib": 142536,
+            "verified_endpoint_s": 0.111,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.102,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.009
+            },
+            "wall_s": 50.805,
             "yosys_wall_s": 5
           },
           {
             "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P8__seed7/benefit_full_b2q_r1",
             "exit_code": 0,
             "label": "measured_eda",
-            "nextpnr_peak_rss_kib": 2269488,
-            "nextpnr_wall_s": 44,
-            "peak_rss_kib": 2269488,
+            "nextpnr_wall_s": 36,
+            "outer_wall_s": 45.685,
+            "peak_rss_kib": 2269648,
             "qualified": true,
+            "rebuild_wall_s": 45.572,
             "rep": 1,
-            "routed_fasm": true,
-            "routed_json": true,
             "terminal_status": "qualified",
-            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P8_s7/benefit_full_b2q_r1.time",
-            "wall_s": 55.25,
-            "yosys_peak_rss_kib": 142600,
+            "verified_endpoint_s": 0.113,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.103,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.011
+            },
+            "wall_s": 45.685,
             "yosys_wall_s": 5
           },
           {
             "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P8__seed7/benefit_full_b2q_r2",
             "exit_code": 0,
             "label": "measured_eda",
-            "nextpnr_peak_rss_kib": 2269196,
-            "nextpnr_wall_s": 41,
-            "peak_rss_kib": 2269196,
+            "nextpnr_wall_s": 36,
+            "outer_wall_s": 47.485,
+            "peak_rss_kib": 2269324,
             "qualified": true,
+            "rebuild_wall_s": 47.37,
             "rep": 2,
-            "routed_fasm": true,
-            "routed_json": true,
             "terminal_status": "qualified",
-            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P8_s7/benefit_full_b2q_r2.time",
-            "wall_s": 52.34,
-            "yosys_peak_rss_kib": 142696,
+            "verified_endpoint_s": 0.115,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.106,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.009
+            },
+            "wall_s": 47.485,
+            "yosys_wall_s": 5
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P8__seed7/benefit_full_b2q_r3",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 41,
+            "outer_wall_s": 50.817,
+            "peak_rss_kib": 2269500,
+            "qualified": true,
+            "rebuild_wall_s": 50.738,
+            "rep": 3,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.08,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.075,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 50.817,
+            "yosys_wall_s": 5
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P8__seed7/benefit_full_b2q_r4",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 41,
+            "outer_wall_s": 51.886,
+            "peak_rss_kib": 2269508,
+            "qualified": true,
+            "rebuild_wall_s": 51.813,
+            "rep": 4,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.073,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.069,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 51.886,
             "yosys_wall_s": 5
           }
         ],
-        "wall": {
-          "label": "measured_wall-clock",
-          "max_s": 55.25,
-          "mean_s": 51.543,
-          "min_s": 47.04,
-          "n": 3,
-          "samples_s": [
-            47.04,
-            55.25,
-            52.34
-          ]
-        }
+        "verified_fasm_endpoint_pass_all_reps": true
       },
       "incremental_update": {
         "decode": {
           "label": "measured_wall-clock",
-          "max_s": 0.046,
-          "mean_s": 0.045,
-          "min_s": 0.044,
-          "n": 3,
+          "max_s": 0.059,
+          "mean_s": 0.053,
+          "min_s": 0.046,
+          "n": 5,
           "samples_s": [
+            0.049,
+            0.056,
+            0.059,
             0.046,
-            0.044,
-            0.046
+            0.057
           ]
         },
         "decode_pass_all_reps": true,
         "encode": {
           "label": "measured_wall-clock",
-          "max_s": 0.194,
-          "mean_s": 0.189,
-          "min_s": 0.182,
-          "n": 3,
+          "max_s": 0.291,
+          "mean_s": 0.218,
+          "min_s": 0.193,
+          "n": 5,
           "samples_s": [
-            0.194,
-            0.182,
-            0.191
+            0.193,
+            0.199,
+            0.199,
+            0.291,
+            0.207
           ]
         },
         "outer_wall": {
           "label": "measured_wall-clock",
-          "max_s": 0.58,
-          "mean_s": 0.572,
-          "min_s": 0.568,
-          "n": 3,
+          "max_s": 0.743,
+          "mean_s": 0.683,
+          "min_s": 0.637,
+          "n": 5,
           "samples_s": [
-            0.58,
-            0.568,
-            0.569
+            0.648,
+            0.655,
+            0.637,
+            0.743,
+            0.734
           ]
         },
         "patch": {
           "label": "measured_wall-clock",
-          "max_s": 0.3,
-          "mean_s": 0.296,
-          "min_s": 0.292,
-          "n": 3,
+          "max_s": 0.407,
+          "mean_s": 0.349,
+          "min_s": 0.318,
+          "n": 5,
           "samples_s": [
-            0.297,
-            0.3,
-            0.292
+            0.345,
+            0.338,
+            0.318,
+            0.336,
+            0.407
           ]
         },
         "peak_rss": {
           "label": "measured_eda",
           "max_peak_rss_gib": 0.105,
-          "max_peak_rss_kib": 110068,
+          "max_peak_rss_kib": 110220,
           "mean_peak_rss_gib": 0.105,
-          "mean_peak_rss_kib": 110068,
-          "n": 3,
+          "mean_peak_rss_kib": 110220,
+          "n": 5,
           "samples_gib": [
+            0.105,
+            0.105,
             0.105,
             0.105,
             0.105
           ],
           "samples_kib": [
-            110068,
-            110068,
-            110068
+            110220,
+            110220,
+            110220,
+            110220,
+            110220
           ]
         },
-        "total": {
+        "phase_sum": {
           "label": "measured_wall-clock",
-          "max_s": 0.54,
-          "mean_s": 0.535,
-          "min_s": 0.531,
-          "n": 3,
+          "max_s": 0.677,
+          "mean_s": 0.625,
+          "min_s": 0.581,
+          "n": 5,
           "samples_s": [
-            0.54,
-            0.531,
-            0.533
+            0.591,
+            0.597,
+            0.581,
+            0.677,
+            0.677
           ]
         },
         "trit_mismatch_last": 0,
+        "verified_fasm_endpoint_pass_all_reps": true,
+        "verify": {
+          "label": "measured_wall-clock",
+          "max_s": 0.006,
+          "mean_s": 0.005,
+          "min_s": 0.004,
+          "n": 5,
+          "samples_s": [
+            0.004,
+            0.004,
+            0.005,
+            0.004,
+            0.006
+          ]
+        }
+      },
+      "p": 8,
+      "seed": 7,
+      "shared_inputs": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/lutram/shared_inputs.json",
+      "target_image": "B2Q",
+      "template_existing": {
+        "label": "derived",
+        "n_coeff_sites": 512,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/lutram/template_existing_lutram_P8_s7.json"
+      },
+      "template_parent_sha": "0a5d4304530d",
+      "use_routed_json_decode": false
+    },
+    {
+      "break_even": {
+        "cold_template_charged": {
+          "break_even_updates": 2,
+          "cold_first_update_beats_single_rebuild": false,
+          "cold_first_update_wall_s": 47.812,
+          "cold_template_outer_s": 41.971,
+          "delta_s": 34.814,
+          "formula": "ceil(cold_template_outer_s / (full_rebuild_outer_mean_s - incremental_outer_mean_s))",
+          "full_rebuild_outer_mean_s": 40.655,
+          "incremental_outer_mean_s": 5.841,
+          "label": "derived",
+          "scenario": "cold_template_charged"
+        },
+        "existing_template": {
+          "break_even_updates": 1,
+          "delta_s": 34.814,
+          "formula": "per-update savings = full_rebuild_outer_mean_s - incremental_outer_mean_s",
+          "full_rebuild_outer_mean_s": 40.655,
+          "incremental_outer_mean_s": 5.841,
+          "label": "derived",
+          "scenario": "existing_template"
+        },
+        "label": "derived"
+      },
+      "cold_template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 144,
+        "note": "fresh process; includes full T16 synth+place+route + template map",
+        "outer_wall_s": 41.971,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_cold_template/bram/T16_OP_bram_P8__seed7/benefit_cold_t16_bram_P8_s7",
+        "peak_rss_kib": 110220,
+        "peak_rss_label": "measured_eda",
+        "template_mapping_wall_s": 0.092,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/bram/cold/template_cold_bram_P8.json",
+        "template_route_wall_s": 41.879,
+        "template_total_wall_s": 41.971
+      },
+      "existing_template_parent": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+      "family": "bram",
+      "full_target_rebuild": {
+        "label": "measured_eda",
+        "outer_wall": {
+          "label": "measured_eda",
+          "max_s": 42.942,
+          "mean_s": 40.655,
+          "min_s": 38.883,
+          "n": 5,
+          "samples_s": [
+            42.942,
+            39.737,
+            40.793,
+            38.883,
+            40.92
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 2.144,
+          "max_peak_rss_kib": 2248604,
+          "mean_peak_rss_gib": 2.144,
+          "mean_peak_rss_kib": 2248504,
+          "n": 5,
+          "samples_gib": [
+            2.144,
+            2.144,
+            2.144,
+            2.144,
+            2.144
+          ],
+          "samples_kib": [
+            2248516,
+            2248604,
+            2248448,
+            2248532,
+            2248420
+          ]
+        },
+        "reps": 5,
+        "runs": [
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P8__seed7/benefit_full_b2q_r0",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 33,
+            "outer_wall_s": 42.942,
+            "peak_rss_kib": 2248516,
+            "qualified": true,
+            "rebuild_wall_s": 42.89,
+            "rep": 0,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.052,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.048,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 42.942,
+            "yosys_wall_s": 4
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P8__seed7/benefit_full_b2q_r1",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 30,
+            "outer_wall_s": 39.737,
+            "peak_rss_kib": 2248604,
+            "qualified": true,
+            "rebuild_wall_s": 39.688,
+            "rep": 1,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.049,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.045,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 39.737,
+            "yosys_wall_s": 4
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P8__seed7/benefit_full_b2q_r2",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 31,
+            "outer_wall_s": 40.793,
+            "peak_rss_kib": 2248448,
+            "qualified": true,
+            "rebuild_wall_s": 40.744,
+            "rep": 2,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.049,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.045,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 40.793,
+            "yosys_wall_s": 4
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P8__seed7/benefit_full_b2q_r3",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 30,
+            "outer_wall_s": 38.883,
+            "peak_rss_kib": 2248532,
+            "qualified": true,
+            "rebuild_wall_s": 38.83,
+            "rep": 3,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.053,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.048,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 38.883,
+            "yosys_wall_s": 4
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P8__seed7/benefit_full_b2q_r4",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 32,
+            "outer_wall_s": 40.92,
+            "peak_rss_kib": 2248420,
+            "qualified": true,
+            "rebuild_wall_s": 40.867,
+            "rep": 4,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.053,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.049,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 40.92,
+            "yosys_wall_s": 4
+          }
+        ],
+        "verified_fasm_endpoint_pass_all_reps": true
+      },
+      "incremental_update": {
+        "decode": {
+          "label": "measured_wall-clock",
+          "max_s": 2.819,
+          "mean_s": 2.759,
+          "min_s": 2.719,
+          "n": 5,
+          "samples_s": [
+            2.8,
+            2.719,
+            2.819,
+            2.725,
+            2.73
+          ]
+        },
+        "decode_pass_all_reps": true,
+        "encode": {
+          "label": "measured_wall-clock",
+          "max_s": 3.065,
+          "mean_s": 2.851,
+          "min_s": 2.776,
+          "n": 5,
+          "samples_s": [
+            2.795,
+            2.776,
+            3.065,
+            2.813,
+            2.807
+          ]
+        },
+        "outer_wall": {
+          "label": "measured_wall-clock",
+          "max_s": 6.107,
+          "mean_s": 5.841,
+          "min_s": 5.718,
+          "n": 5,
+          "samples_s": [
+            5.831,
+            5.718,
+            6.107,
+            5.782,
+            5.769
+          ]
+        },
+        "patch": {
+          "label": "measured_wall-clock",
+          "max_s": 0.198,
+          "mean_s": 0.193,
+          "min_s": 0.187,
+          "n": 5,
+          "samples_s": [
+            0.197,
+            0.187,
+            0.187,
+            0.198,
+            0.195
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 0.105,
+          "max_peak_rss_kib": 110220,
+          "mean_peak_rss_gib": 0.105,
+          "mean_peak_rss_kib": 110220,
+          "n": 5,
+          "samples_gib": [
+            0.105,
+            0.105,
+            0.105,
+            0.105,
+            0.105
+          ],
+          "samples_kib": [
+            110220,
+            110220,
+            110220,
+            110220,
+            110220
+          ]
+        },
+        "phase_sum": {
+          "label": "measured_wall-clock",
+          "max_s": 6.075,
+          "mean_s": 5.807,
+          "min_s": 5.686,
+          "n": 5,
+          "samples_s": [
+            5.796,
+            5.686,
+            6.075,
+            5.74,
+            5.736
+          ]
+        },
+        "trit_mismatch_last": 0,
+        "verified_fasm_endpoint_pass_all_reps": true,
         "verify": {
           "label": "measured_wall-clock",
           "max_s": 0.004,
           "mean_s": 0.004,
           "min_s": 0.004,
-          "n": 3,
+          "n": 5,
           "samples_s": [
+            0.004,
+            0.004,
             0.004,
             0.004,
             0.004
@@ -218,243 +653,1957 @@
       },
       "p": 8,
       "seed": 7,
+      "shared_inputs": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/bram/shared_inputs.json",
       "target_image": "B2Q",
-      "template_creation": {
-        "bootstrap_parent": false,
-        "label": "measured_wall-clock",
-        "n_coeff_sites": 512,
-        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P8__seed7/bound_wp02_t16_lutram_s7",
-        "template_mapping_wall_s": 3.267,
-        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/lutram/template_lutram_P8_s7.json",
-        "template_route_wall_s": 0.0,
-        "template_total_wall_s": 3.267
+      "template_existing": {
+        "label": "derived",
+        "n_coeff_sites": 144,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P8__seed7/bound_wp02_t16_bram_s7",
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/bram/template_existing_bram_P8_s7.json"
       },
-      "template_parent_sha": "0a5d4304530d"
+      "template_parent_sha": "0a5d4304530d",
+      "use_routed_json_decode": false
     },
     {
       "break_even": {
         "cold_template_charged": {
           "break_even_updates": 1,
           "cold_first_update_beats_single_rebuild": true,
-          "cold_first_update_wall_s": 17.503,
-          "delta_s": 218.447,
-          "formula": "ceil(template_total_wall_s / (full_rebuild_mean_s - incremental_total_mean_s))",
-          "full_rebuild_mean_s": 221.097,
-          "incremental_total_mean_s": 2.65,
+          "cold_first_update_wall_s": 48.561,
+          "cold_template_outer_s": 48.199,
+          "delta_s": 51.063,
+          "formula": "ceil(cold_template_outer_s / (full_rebuild_outer_mean_s - incremental_outer_mean_s))",
+          "full_rebuild_outer_mean_s": 51.425,
+          "incremental_outer_mean_s": 0.362,
           "label": "derived",
-          "scenario": "cold_template_charged",
-          "template_total_wall_s": 14.853
+          "scenario": "cold_template_charged"
         },
         "existing_template": {
           "break_even_updates": 1,
-          "delta_s": 218.447,
-          "formula": "per-update savings = full_rebuild_mean_s - incremental_total_mean_s",
-          "full_rebuild_mean_s": 221.097,
-          "incremental_total_mean_s": 2.65,
+          "delta_s": 51.063,
+          "formula": "per-update savings = full_rebuild_outer_mean_s - incremental_outer_mean_s",
+          "full_rebuild_outer_mean_s": 51.425,
+          "incremental_outer_mean_s": 0.362,
           "label": "derived",
           "scenario": "existing_template"
         },
         "label": "derived"
       },
+      "cold_template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 512,
+        "note": "fresh process; includes full T16 synth+place+route + template map",
+        "outer_wall_s": 48.199,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_cold_template/init_s/T16_OP_init_s_P8__seed7/benefit_cold_t16_init_s_P8_s7",
+        "peak_rss_kib": 110220,
+        "peak_rss_label": "measured_eda",
+        "template_mapping_wall_s": 0.146,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/init_s/cold/template_cold_init_s_P8.json",
+        "template_route_wall_s": 48.054,
+        "template_total_wall_s": 48.199
+      },
+      "existing_template_parent": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_s/T16_OP_init_s_P8__seed7/bound_wp02_t16_init_s_s7",
+      "family": "init_s",
+      "full_target_rebuild": {
+        "label": "measured_eda",
+        "outer_wall": {
+          "label": "measured_eda",
+          "max_s": 61.922,
+          "mean_s": 51.425,
+          "min_s": 45.874,
+          "n": 5,
+          "samples_s": [
+            45.874,
+            50.341,
+            50.041,
+            48.947,
+            61.922
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 2.145,
+          "max_peak_rss_kib": 2248692,
+          "mean_peak_rss_gib": 2.144,
+          "mean_peak_rss_kib": 2248572,
+          "n": 5,
+          "samples_gib": [
+            2.144,
+            2.145,
+            2.144,
+            2.144,
+            2.144
+          ],
+          "samples_kib": [
+            2248516,
+            2248692,
+            2248588,
+            2248532,
+            2248536
+          ]
+        },
+        "reps": 5,
+        "runs": [
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P8__seed7/benefit_full_b2q_r0",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 36,
+            "outer_wall_s": 45.874,
+            "peak_rss_kib": 2248516,
+            "qualified": true,
+            "rebuild_wall_s": 45.638,
+            "rep": 0,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.235,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.226,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.009
+            },
+            "wall_s": 45.874,
+            "yosys_wall_s": 6
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P8__seed7/benefit_full_b2q_r1",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 38,
+            "outer_wall_s": 50.341,
+            "peak_rss_kib": 2248692,
+            "qualified": true,
+            "rebuild_wall_s": 50.176,
+            "rep": 1,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.165,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.161,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 50.341,
+            "yosys_wall_s": 6
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P8__seed7/benefit_full_b2q_r2",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 40,
+            "outer_wall_s": 50.041,
+            "peak_rss_kib": 2248588,
+            "qualified": true,
+            "rebuild_wall_s": 49.881,
+            "rep": 2,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.16,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.156,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 50.041,
+            "yosys_wall_s": 6
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P8__seed7/benefit_full_b2q_r3",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 38,
+            "outer_wall_s": 48.947,
+            "peak_rss_kib": 2248532,
+            "qualified": true,
+            "rebuild_wall_s": 48.766,
+            "rep": 3,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.182,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.177,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 48.947,
+            "yosys_wall_s": 6
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P8__seed7/benefit_full_b2q_r4",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 2390,
+            "outer_wall_s": 61.922,
+            "peak_rss_kib": 2248536,
+            "qualified": true,
+            "rebuild_wall_s": 61.742,
+            "rep": 4,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.18,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.176,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 61.922,
+            "yosys_wall_s": 6
+          }
+        ],
+        "verified_fasm_endpoint_pass_all_reps": true
+      },
+      "incremental_update": {
+        "decode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.163,
+          "mean_s": 0.143,
+          "min_s": 0.136,
+          "n": 5,
+          "samples_s": [
+            0.138,
+            0.137,
+            0.163,
+            0.14,
+            0.136
+          ]
+        },
+        "decode_pass_all_reps": true,
+        "encode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.0,
+          "mean_s": 0.0,
+          "min_s": 0.0,
+          "n": 5,
+          "samples_s": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "outer_wall": {
+          "label": "measured_wall-clock",
+          "max_s": 0.391,
+          "mean_s": 0.362,
+          "min_s": 0.341,
+          "n": 5,
+          "samples_s": [
+            0.357,
+            0.359,
+            0.391,
+            0.361,
+            0.341
+          ]
+        },
+        "patch": {
+          "label": "measured_wall-clock",
+          "max_s": 0.163,
+          "mean_s": 0.162,
+          "min_s": 0.16,
+          "n": 5,
+          "samples_s": [
+            0.162,
+            0.162,
+            0.163,
+            0.162,
+            0.16
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 0.105,
+          "max_peak_rss_kib": 110220,
+          "mean_peak_rss_gib": 0.105,
+          "mean_peak_rss_kib": 110220,
+          "n": 5,
+          "samples_gib": [
+            0.105,
+            0.105,
+            0.105,
+            0.105,
+            0.105
+          ],
+          "samples_kib": [
+            110220,
+            110220,
+            110220,
+            110220,
+            110220
+          ]
+        },
+        "phase_sum": {
+          "label": "measured_wall-clock",
+          "max_s": 0.334,
+          "mean_s": 0.309,
+          "min_s": 0.3,
+          "n": 5,
+          "samples_s": [
+            0.304,
+            0.303,
+            0.334,
+            0.306,
+            0.3
+          ]
+        },
+        "trit_mismatch_last": 0,
+        "verified_fasm_endpoint_pass_all_reps": true,
+        "verify": {
+          "label": "measured_wall-clock",
+          "max_s": 0.008,
+          "mean_s": 0.005,
+          "min_s": 0.004,
+          "n": 5,
+          "samples_s": [
+            0.004,
+            0.004,
+            0.008,
+            0.004,
+            0.004
+          ]
+        }
+      },
+      "p": 8,
+      "seed": 7,
+      "shared_inputs": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/init_s/shared_inputs.json",
+      "target_image": "B2Q",
+      "template_existing": {
+        "label": "derived",
+        "n_coeff_sites": 512,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_s/T16_OP_init_s_P8__seed7/bound_wp02_t16_init_s_s7",
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/init_s/template_existing_init_s_P8_s7.json"
+      },
+      "template_parent_sha": "0a5d4304530d",
+      "use_routed_json_decode": true
+    },
+    {
+      "break_even": {
+        "cold_template_charged": {
+          "break_even_updates": 2,
+          "cold_first_update_beats_single_rebuild": false,
+          "cold_first_update_wall_s": 55.647,
+          "cold_template_outer_s": 54.956,
+          "delta_s": 50.372,
+          "formula": "ceil(cold_template_outer_s / (full_rebuild_outer_mean_s - incremental_outer_mean_s))",
+          "full_rebuild_outer_mean_s": 51.063,
+          "incremental_outer_mean_s": 0.691,
+          "label": "derived",
+          "scenario": "cold_template_charged"
+        },
+        "existing_template": {
+          "break_even_updates": 1,
+          "delta_s": 50.372,
+          "formula": "per-update savings = full_rebuild_outer_mean_s - incremental_outer_mean_s",
+          "full_rebuild_outer_mean_s": 51.063,
+          "incremental_outer_mean_s": 0.691,
+          "label": "derived",
+          "scenario": "existing_template"
+        },
+        "label": "derived"
+      },
+      "cold_template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 1024,
+        "note": "fresh process; includes full T16 synth+place+route + template map",
+        "outer_wall_s": 54.956,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_cold_template/init_p/T16_OP_init_p_P8__seed7/benefit_cold_t16_init_p_P8_s7",
+        "peak_rss_kib": 181952,
+        "peak_rss_label": "measured_eda",
+        "template_mapping_wall_s": 2.739,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/init_p/cold/template_cold_init_p_P8.json",
+        "template_route_wall_s": 52.217,
+        "template_total_wall_s": 54.956
+      },
+      "existing_template_parent": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+      "family": "init_p",
+      "full_target_rebuild": {
+        "label": "measured_eda",
+        "outer_wall": {
+          "label": "measured_eda",
+          "max_s": 54.097,
+          "mean_s": 51.063,
+          "min_s": 46.163,
+          "n": 5,
+          "samples_s": [
+            53.211,
+            54.097,
+            49.911,
+            51.933,
+            46.163
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 2.151,
+          "max_peak_rss_kib": 2255644,
+          "mean_peak_rss_gib": 2.151,
+          "mean_peak_rss_kib": 2255560,
+          "n": 5,
+          "samples_gib": [
+            2.151,
+            2.151,
+            2.151,
+            2.151,
+            2.151
+          ],
+          "samples_kib": [
+            2255532,
+            2255644,
+            2255608,
+            2255448,
+            2255572
+          ]
+        },
+        "reps": 5,
+        "runs": [
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P8__seed7/benefit_full_b2q_r0",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 43,
+            "outer_wall_s": 53.211,
+            "peak_rss_kib": 2255532,
+            "qualified": true,
+            "rebuild_wall_s": 53.089,
+            "rep": 0,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.122,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.118,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 53.211,
+            "yosys_wall_s": 5
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P8__seed7/benefit_full_b2q_r1",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 44,
+            "outer_wall_s": 54.097,
+            "peak_rss_kib": 2255644,
+            "qualified": true,
+            "rebuild_wall_s": 53.926,
+            "rep": 1,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.17,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.166,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 54.097,
+            "yosys_wall_s": 5
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P8__seed7/benefit_full_b2q_r2",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 40,
+            "outer_wall_s": 49.911,
+            "peak_rss_kib": 2255608,
+            "qualified": true,
+            "rebuild_wall_s": 49.786,
+            "rep": 2,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.125,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.12,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.005
+            },
+            "wall_s": 49.911,
+            "yosys_wall_s": 5
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P8__seed7/benefit_full_b2q_r3",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 42,
+            "outer_wall_s": 51.933,
+            "peak_rss_kib": 2255448,
+            "qualified": true,
+            "rebuild_wall_s": 51.813,
+            "rep": 3,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.121,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.116,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 51.933,
+            "yosys_wall_s": 5
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P8__seed7/benefit_full_b2q_r4",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 36,
+            "outer_wall_s": 46.163,
+            "peak_rss_kib": 2255572,
+            "qualified": true,
+            "rebuild_wall_s": 45.996,
+            "rep": 4,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.167,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.163,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 46.163,
+            "yosys_wall_s": 5
+          }
+        ],
+        "verified_fasm_endpoint_pass_all_reps": true
+      },
+      "incremental_update": {
+        "decode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.106,
+          "mean_s": 0.106,
+          "min_s": 0.105,
+          "n": 5,
+          "samples_s": [
+            0.106,
+            0.105,
+            0.106,
+            0.106,
+            0.105
+          ]
+        },
+        "decode_pass_all_reps": true,
+        "encode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.118,
+          "mean_s": 0.113,
+          "min_s": 0.11,
+          "n": 5,
+          "samples_s": [
+            0.115,
+            0.111,
+            0.112,
+            0.11,
+            0.118
+          ]
+        },
+        "outer_wall": {
+          "label": "measured_wall-clock",
+          "max_s": 0.714,
+          "mean_s": 0.691,
+          "min_s": 0.678,
+          "n": 5,
+          "samples_s": [
+            0.702,
+            0.678,
+            0.684,
+            0.678,
+            0.714
+          ]
+        },
+        "patch": {
+          "label": "measured_wall-clock",
+          "max_s": 0.414,
+          "mean_s": 0.401,
+          "min_s": 0.396,
+          "n": 5,
+          "samples_s": [
+            0.414,
+            0.396,
+            0.396,
+            0.397,
+            0.401
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 0.18,
+          "max_peak_rss_kib": 189220,
+          "mean_peak_rss_gib": 0.18,
+          "mean_peak_rss_kib": 189220,
+          "n": 5,
+          "samples_gib": [
+            0.18,
+            0.18,
+            0.18,
+            0.18,
+            0.18
+          ],
+          "samples_kib": [
+            189220,
+            189220,
+            189220,
+            189220,
+            189220
+          ]
+        },
+        "phase_sum": {
+          "label": "measured_wall-clock",
+          "max_s": 0.639,
+          "mean_s": 0.624,
+          "min_s": 0.616,
+          "n": 5,
+          "samples_s": [
+            0.639,
+            0.616,
+            0.618,
+            0.617,
+            0.628
+          ]
+        },
+        "trit_mismatch_last": 0,
+        "verified_fasm_endpoint_pass_all_reps": true,
+        "verify": {
+          "label": "measured_wall-clock",
+          "max_s": 0.004,
+          "mean_s": 0.004,
+          "min_s": 0.004,
+          "n": 5,
+          "samples_s": [
+            0.004,
+            0.004,
+            0.004,
+            0.004,
+            0.004
+          ]
+        }
+      },
+      "p": 8,
+      "seed": 7,
+      "shared_inputs": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/init_p/shared_inputs.json",
+      "target_image": "B2Q",
+      "template_existing": {
+        "label": "derived",
+        "n_coeff_sites": 1024,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P8__seed7/bound_wp02_t16_init_p_s7",
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P8_s7/init_p/template_existing_init_p_P8_s7.json"
+      },
+      "template_parent_sha": "0a5d4304530d",
+      "use_routed_json_decode": false
+    },
+    {
+      "break_even": {
+        "cold_template_charged": {
+          "break_even_updates": 2,
+          "cold_first_update_beats_single_rebuild": false,
+          "cold_first_update_wall_s": 241.046,
+          "cold_template_outer_s": 237.912,
+          "delta_s": 218.256,
+          "formula": "ceil(cold_template_outer_s / (full_rebuild_outer_mean_s - incremental_outer_mean_s))",
+          "full_rebuild_outer_mean_s": 221.39,
+          "incremental_outer_mean_s": 3.134,
+          "label": "derived",
+          "scenario": "cold_template_charged"
+        },
+        "existing_template": {
+          "break_even_updates": 1,
+          "delta_s": 218.256,
+          "formula": "per-update savings = full_rebuild_outer_mean_s - incremental_outer_mean_s",
+          "full_rebuild_outer_mean_s": 221.39,
+          "incremental_outer_mean_s": 3.134,
+          "label": "derived",
+          "scenario": "existing_template"
+        },
+        "label": "derived"
+      },
+      "cold_template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 512,
+        "note": "fresh process; includes full T16 synth+place+route + template map",
+        "outer_wall_s": 237.912,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_cold_template/lutram/T16_OP_lutram_P64__seed7/benefit_cold_t16_lutram_P64_s7",
+        "peak_rss_kib": 336920,
+        "peak_rss_label": "measured_eda",
+        "template_mapping_wall_s": 15.041,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/lutram/cold/template_cold_lutram_P64.json",
+        "template_route_wall_s": 222.872,
+        "template_total_wall_s": 237.912
+      },
+      "existing_template_parent": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
       "family": "lutram",
       "full_target_rebuild": {
         "label": "measured_eda",
+        "outer_wall": {
+          "label": "measured_eda",
+          "max_s": 230.278,
+          "mean_s": 221.39,
+          "min_s": 213.762,
+          "n": 5,
+          "samples_s": [
+            223.146,
+            220.704,
+            219.062,
+            213.762,
+            230.278
+          ]
+        },
         "peak_rss": {
           "label": "measured_eda",
-          "max_peak_rss_gib": 2.3,
-          "max_peak_rss_kib": 2412168,
+          "max_peak_rss_gib": 2.301,
+          "max_peak_rss_kib": 2412268,
           "mean_peak_rss_gib": 2.3,
-          "mean_peak_rss_kib": 2412021,
-          "n": 3,
+          "mean_peak_rss_kib": 2412187,
+          "n": 5,
           "samples_gib": [
+            2.301,
+            2.3,
             2.3,
             2.3,
             2.3
           ],
           "samples_kib": [
-            2412168,
-            2412048,
-            2411848
+            2412268,
+            2412208,
+            2412104,
+            2412208,
+            2412148
           ]
         },
-        "reps": 3,
+        "reps": 5,
         "runs": [
           {
             "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P64__seed7/benefit_full_b2q_r0",
             "exit_code": 0,
             "label": "measured_eda",
-            "nextpnr_peak_rss_kib": 2412168,
-            "nextpnr_wall_s": 171,
-            "peak_rss_kib": 2412168,
+            "nextpnr_wall_s": 165,
+            "outer_wall_s": 223.146,
+            "peak_rss_kib": 2412268,
             "qualified": true,
+            "rebuild_wall_s": 222.893,
             "rep": 0,
-            "routed_fasm": true,
-            "routed_json": true,
             "terminal_status": "qualified",
-            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P64_s7/benefit_full_b2q_r0.time",
-            "wall_s": 230.74,
-            "yosys_peak_rss_kib": 189596,
-            "yosys_wall_s": 13
+            "verified_endpoint_s": 0.253,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.248,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 223.146,
+            "yosys_wall_s": 12
           },
           {
             "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P64__seed7/benefit_full_b2q_r1",
             "exit_code": 0,
             "label": "measured_eda",
-            "nextpnr_peak_rss_kib": 2412048,
-            "nextpnr_wall_s": 159,
-            "peak_rss_kib": 2412048,
+            "nextpnr_wall_s": 2504,
+            "outer_wall_s": 220.704,
+            "peak_rss_kib": 2412208,
             "qualified": true,
+            "rebuild_wall_s": 220.485,
             "rep": 1,
-            "routed_fasm": true,
-            "routed_json": true,
             "terminal_status": "qualified",
-            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P64_s7/benefit_full_b2q_r1.time",
-            "wall_s": 218.65,
-            "yosys_peak_rss_kib": 189636,
+            "verified_endpoint_s": 0.22,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.215,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 220.704,
             "yosys_wall_s": 12
           },
           {
             "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P64__seed7/benefit_full_b2q_r2",
             "exit_code": 0,
             "label": "measured_eda",
-            "nextpnr_peak_rss_kib": 2411848,
-            "nextpnr_wall_s": 156,
-            "peak_rss_kib": 2411848,
+            "nextpnr_wall_s": 161,
+            "outer_wall_s": 219.062,
+            "peak_rss_kib": 2412104,
             "qualified": true,
+            "rebuild_wall_s": 218.843,
             "rep": 2,
-            "routed_fasm": true,
-            "routed_json": true,
             "terminal_status": "qualified",
-            "time_log": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/lutram/P64_s7/benefit_full_b2q_r2.time",
-            "wall_s": 213.9,
-            "yosys_peak_rss_kib": 189564,
+            "verified_endpoint_s": 0.219,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.215,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 219.062,
+            "yosys_wall_s": 12
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P64__seed7/benefit_full_b2q_r3",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 154,
+            "outer_wall_s": 213.762,
+            "peak_rss_kib": 2412208,
+            "qualified": true,
+            "rebuild_wall_s": 213.538,
+            "rep": 3,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.225,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.22,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.005
+            },
+            "wall_s": 213.762,
+            "yosys_wall_s": 12
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_lutram_P64__seed7/benefit_full_b2q_r4",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 172,
+            "outer_wall_s": 230.278,
+            "peak_rss_kib": 2412148,
+            "qualified": true,
+            "rebuild_wall_s": 230.038,
+            "rep": 4,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.24,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.236,
+              "decoder": "post-route SLICE_LUTX ADDR3..0 INIT merged to RAM256X1S; Yosys bank idx=group*32+bit, addr bit 255-a (matched_storage_lutram_p)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 230.278,
             "yosys_wall_s": 12
           }
         ],
-        "wall": {
-          "label": "measured_wall-clock",
-          "max_s": 230.74,
-          "mean_s": 221.097,
-          "min_s": 213.9,
-          "n": 3,
-          "samples_s": [
-            230.74,
-            218.65,
-            213.9
-          ]
-        }
+        "verified_fasm_endpoint_pass_all_reps": true
       },
       "incremental_update": {
         "decode": {
           "label": "measured_wall-clock",
-          "max_s": 0.192,
-          "mean_s": 0.19,
-          "min_s": 0.188,
-          "n": 3,
+          "max_s": 0.204,
+          "mean_s": 0.2,
+          "min_s": 0.194,
+          "n": 5,
           "samples_s": [
-            0.192,
-            0.191,
-            0.188
+            0.194,
+            0.197,
+            0.202,
+            0.202,
+            0.204
           ]
         },
         "decode_pass_all_reps": true,
         "encode": {
           "label": "measured_wall-clock",
-          "max_s": 0.662,
-          "mean_s": 0.62,
-          "min_s": 0.591,
-          "n": 3,
+          "max_s": 0.884,
+          "mean_s": 0.662,
+          "min_s": 0.582,
+          "n": 5,
           "samples_s": [
-            0.591,
-            0.608,
-            0.662
+            0.622,
+            0.615,
+            0.884,
+            0.582,
+            0.605
           ]
         },
         "outer_wall": {
           "label": "measured_wall-clock",
-          "max_s": 2.946,
-          "mean_s": 2.872,
-          "min_s": 2.833,
-          "n": 3,
+          "max_s": 3.433,
+          "mean_s": 3.134,
+          "min_s": 3.002,
+          "n": 5,
           "samples_s": [
-            2.946,
-            2.836,
-            2.833
+            3.089,
+            3.109,
+            3.433,
+            3.002,
+            3.038
           ]
         },
         "patch": {
           "label": "measured_wall-clock",
-          "max_s": 1.93,
-          "mean_s": 1.835,
-          "min_s": 1.766,
-          "n": 3,
+          "max_s": 2.066,
+          "mean_s": 2.008,
+          "min_s": 1.937,
+          "n": 5,
           "samples_s": [
-            1.93,
-            1.809,
-            1.766
+            2.018,
+            2.053,
+            2.066,
+            1.937,
+            1.968
           ]
         },
         "peak_rss": {
           "label": "measured_eda",
-          "max_peak_rss_gib": 0.324,
-          "max_peak_rss_kib": 339300,
-          "mean_peak_rss_gib": 0.324,
-          "mean_peak_rss_kib": 339300,
-          "n": 3,
+          "max_peak_rss_gib": 0.329,
+          "max_peak_rss_kib": 344704,
+          "mean_peak_rss_gib": 0.329,
+          "mean_peak_rss_kib": 344704,
+          "n": 5,
           "samples_gib": [
-            0.324,
-            0.324,
-            0.324
+            0.329,
+            0.329,
+            0.329,
+            0.329,
+            0.329
           ],
           "samples_kib": [
-            339300,
-            339300,
-            339300
+            344704,
+            344704,
+            344704,
+            344704,
+            344704
           ]
         },
-        "total": {
+        "phase_sum": {
           "label": "measured_wall-clock",
-          "max_s": 2.717,
-          "mean_s": 2.65,
-          "min_s": 2.613,
-          "n": 3,
+          "max_s": 3.156,
+          "mean_s": 2.874,
+          "min_s": 2.725,
+          "n": 5,
           "samples_s": [
-            2.717,
-            2.613,
-            2.621
+            2.838,
+            2.869,
+            3.156,
+            2.725,
+            2.781
           ]
         },
         "trit_mismatch_last": 0,
+        "verified_fasm_endpoint_pass_all_reps": true,
         "verify": {
           "label": "measured_wall-clock",
-          "max_s": 0.005,
+          "max_s": 0.004,
           "mean_s": 0.004,
           "min_s": 0.004,
-          "n": 3,
+          "n": 5,
           "samples_s": [
             0.004,
-            0.005,
+            0.004,
+            0.004,
+            0.004,
             0.004
           ]
         }
       },
       "p": 64,
       "seed": 7,
+      "shared_inputs": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/lutram/shared_inputs.json",
       "target_image": "B2Q",
-      "template_creation": {
-        "bootstrap_parent": false,
-        "label": "measured_wall-clock",
+      "template_existing": {
+        "label": "derived",
         "n_coeff_sites": 512,
         "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/lutram/T16_OP_lutram_P64__seed7/bound_wp02_t16_lutram_s7",
-        "template_mapping_wall_s": 14.853,
-        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/lutram/template_lutram_P64_s7.json",
-        "template_route_wall_s": 0.0,
-        "template_total_wall_s": 14.853
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/lutram/template_existing_lutram_P64_s7.json"
       },
-      "template_parent_sha": "0a5d4304530d"
+      "template_parent_sha": "0a5d4304530d",
+      "use_routed_json_decode": false
+    },
+    {
+      "break_even": {
+        "cold_template_charged": {
+          "break_even_updates": 2,
+          "cold_first_update_beats_single_rebuild": false,
+          "cold_first_update_wall_s": 229.53,
+          "cold_template_outer_s": 225.162,
+          "delta_s": 217.188,
+          "formula": "ceil(cold_template_outer_s / (full_rebuild_outer_mean_s - incremental_outer_mean_s))",
+          "full_rebuild_outer_mean_s": 221.556,
+          "incremental_outer_mean_s": 4.368,
+          "label": "derived",
+          "scenario": "cold_template_charged"
+        },
+        "existing_template": {
+          "break_even_updates": 1,
+          "delta_s": 217.188,
+          "formula": "per-update savings = full_rebuild_outer_mean_s - incremental_outer_mean_s",
+          "full_rebuild_outer_mean_s": 221.556,
+          "incremental_outer_mean_s": 4.368,
+          "label": "derived",
+          "scenario": "existing_template"
+        },
+        "label": "derived"
+      },
+      "cold_template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 288,
+        "note": "fresh process; includes full T16 synth+place+route + template map",
+        "outer_wall_s": 225.162,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_cold_template/bram/T16_OP_bram_P64__seed7/benefit_cold_t16_bram_P64_s7",
+        "peak_rss_kib": 344704,
+        "peak_rss_label": "measured_eda",
+        "template_mapping_wall_s": 0.939,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/bram/cold/template_cold_bram_P64.json",
+        "template_route_wall_s": 224.224,
+        "template_total_wall_s": 225.162
+      },
+      "existing_template_parent": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
+      "family": "bram",
+      "full_target_rebuild": {
+        "label": "measured_eda",
+        "outer_wall": {
+          "label": "measured_eda",
+          "max_s": 245.65,
+          "mean_s": 221.556,
+          "min_s": 198.087,
+          "n": 5,
+          "samples_s": [
+            234.701,
+            245.65,
+            223.757,
+            198.087,
+            205.585
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 2.296,
+          "max_peak_rss_kib": 2407672,
+          "mean_peak_rss_gib": 2.296,
+          "mean_peak_rss_kib": 2407619,
+          "n": 5,
+          "samples_gib": [
+            2.296,
+            2.296,
+            2.296,
+            2.296,
+            2.296
+          ],
+          "samples_kib": [
+            2407652,
+            2407672,
+            2407600,
+            2407536,
+            2407636
+          ]
+        },
+        "reps": 5,
+        "runs": [
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P64__seed7/benefit_full_b2q_r0",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 172,
+            "outer_wall_s": 234.701,
+            "peak_rss_kib": 2407652,
+            "qualified": true,
+            "rebuild_wall_s": 234.385,
+            "rep": 0,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.317,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.309,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.008
+            },
+            "wall_s": 234.701,
+            "yosys_wall_s": 14
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P64__seed7/benefit_full_b2q_r1",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 183,
+            "outer_wall_s": 245.65,
+            "peak_rss_kib": 2407672,
+            "qualified": true,
+            "rebuild_wall_s": 245.355,
+            "rep": 1,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.295,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.291,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 245.65,
+            "yosys_wall_s": 14
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P64__seed7/benefit_full_b2q_r2",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 2499,
+            "outer_wall_s": 223.757,
+            "peak_rss_kib": 2407600,
+            "qualified": true,
+            "rebuild_wall_s": 223.448,
+            "rep": 2,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.31,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.305,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 223.757,
+            "yosys_wall_s": 13
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P64__seed7/benefit_full_b2q_r3",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 139,
+            "outer_wall_s": 198.087,
+            "peak_rss_kib": 2407536,
+            "qualified": true,
+            "rebuild_wall_s": 197.818,
+            "rep": 3,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.269,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.265,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 198.087,
+            "yosys_wall_s": 12
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_bram_P64__seed7/benefit_full_b2q_r4",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 148,
+            "outer_wall_s": 205.585,
+            "peak_rss_kib": 2407636,
+            "qualified": true,
+            "rebuild_wall_s": 205.236,
+            "rep": 4,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.349,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.34,
+              "decoder": "post-route RAMB36 INIT_* inverse slice_init + 18b read unpack (partial; cross-check gen hex in tests)",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.009
+            },
+            "wall_s": 205.585,
+            "yosys_wall_s": 12
+          }
+        ],
+        "verified_fasm_endpoint_pass_all_reps": true
+      },
+      "incremental_update": {
+        "decode": {
+          "label": "measured_wall-clock",
+          "max_s": 2.331,
+          "mean_s": 1.857,
+          "min_s": 1.64,
+          "n": 5,
+          "samples_s": [
+            1.645,
+            1.64,
+            1.729,
+            2.331,
+            1.941
+          ]
+        },
+        "decode_pass_all_reps": true,
+        "encode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.723,
+          "mean_s": 0.658,
+          "min_s": 0.617,
+          "n": 5,
+          "samples_s": [
+            0.628,
+            0.625,
+            0.617,
+            0.723,
+            0.699
+          ]
+        },
+        "outer_wall": {
+          "label": "measured_wall-clock",
+          "max_s": 5.01,
+          "mean_s": 4.368,
+          "min_s": 3.998,
+          "n": 5,
+          "samples_s": [
+            4.018,
+            3.998,
+            4.238,
+            5.01,
+            4.578
+          ]
+        },
+        "patch": {
+          "label": "measured_wall-clock",
+          "max_s": 1.695,
+          "mean_s": 1.62,
+          "min_s": 1.515,
+          "n": 5,
+          "samples_s": [
+            1.515,
+            1.52,
+            1.677,
+            1.695,
+            1.691
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 0.329,
+          "max_peak_rss_kib": 344704,
+          "mean_peak_rss_gib": 0.329,
+          "mean_peak_rss_kib": 344704,
+          "n": 5,
+          "samples_gib": [
+            0.329,
+            0.329,
+            0.329,
+            0.329,
+            0.329
+          ],
+          "samples_kib": [
+            344704,
+            344704,
+            344704,
+            344704,
+            344704
+          ]
+        },
+        "phase_sum": {
+          "label": "measured_wall-clock",
+          "max_s": 4.753,
+          "mean_s": 4.139,
+          "min_s": 3.789,
+          "n": 5,
+          "samples_s": [
+            3.792,
+            3.789,
+            4.027,
+            4.753,
+            4.336
+          ]
+        },
+        "trit_mismatch_last": 0,
+        "verified_fasm_endpoint_pass_all_reps": true,
+        "verify": {
+          "label": "measured_wall-clock",
+          "max_s": 0.005,
+          "mean_s": 0.004,
+          "min_s": 0.004,
+          "n": 5,
+          "samples_s": [
+            0.004,
+            0.004,
+            0.004,
+            0.004,
+            0.005
+          ]
+        }
+      },
+      "p": 64,
+      "seed": 7,
+      "shared_inputs": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/bram/shared_inputs.json",
+      "target_image": "B2Q",
+      "template_existing": {
+        "label": "derived",
+        "n_coeff_sites": 288,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/bram/template_existing_bram_P64_s7.json"
+      },
+      "template_parent_sha": "0a5d4304530d",
+      "use_routed_json_decode": false
+    },
+    {
+      "break_even": {
+        "cold_template_charged": {
+          "break_even_updates": 2,
+          "cold_first_update_beats_single_rebuild": false,
+          "cold_first_update_wall_s": 209.996,
+          "cold_template_outer_s": 208.461,
+          "delta_s": 203.907,
+          "formula": "ceil(cold_template_outer_s / (full_rebuild_outer_mean_s - incremental_outer_mean_s))",
+          "full_rebuild_outer_mean_s": 205.442,
+          "incremental_outer_mean_s": 1.535,
+          "label": "derived",
+          "scenario": "cold_template_charged"
+        },
+        "existing_template": {
+          "break_even_updates": 1,
+          "delta_s": 203.907,
+          "formula": "per-update savings = full_rebuild_outer_mean_s - incremental_outer_mean_s",
+          "full_rebuild_outer_mean_s": 205.442,
+          "incremental_outer_mean_s": 1.535,
+          "label": "derived",
+          "scenario": "existing_template"
+        },
+        "label": "derived"
+      },
+      "cold_template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 512,
+        "note": "fresh process; includes full T16 synth+place+route + template map",
+        "outer_wall_s": 208.461,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_cold_template/init_s/T16_OP_init_s_P64__seed7/benefit_cold_t16_init_s_P64_s7",
+        "peak_rss_kib": 344704,
+        "peak_rss_label": "measured_eda",
+        "template_mapping_wall_s": 0.878,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/init_s/cold/template_cold_init_s_P64.json",
+        "template_route_wall_s": 207.584,
+        "template_total_wall_s": 208.461
+      },
+      "existing_template_parent": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_s/T16_OP_init_s_P64__seed7/bound_wp02_t16_init_s_s7",
+      "family": "init_s",
+      "full_target_rebuild": {
+        "label": "measured_eda",
+        "outer_wall": {
+          "label": "measured_eda",
+          "max_s": 213.947,
+          "mean_s": 205.442,
+          "min_s": 200.791,
+          "n": 5,
+          "samples_s": [
+            205.493,
+            202.369,
+            200.791,
+            204.611,
+            213.947
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 2.285,
+          "max_peak_rss_kib": 2395956,
+          "mean_peak_rss_gib": 2.285,
+          "mean_peak_rss_kib": 2395840,
+          "n": 5,
+          "samples_gib": [
+            2.285,
+            2.285,
+            2.285,
+            2.285,
+            2.285
+          ],
+          "samples_kib": [
+            2395876,
+            2395912,
+            2395696,
+            2395956,
+            2395760
+          ]
+        },
+        "reps": 5,
+        "runs": [
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P64__seed7/benefit_full_b2q_r0",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 147,
+            "outer_wall_s": 205.493,
+            "peak_rss_kib": 2395876,
+            "qualified": true,
+            "rebuild_wall_s": 205.168,
+            "rep": 0,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.325,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.321,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 205.493,
+            "yosys_wall_s": 11
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P64__seed7/benefit_full_b2q_r1",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 145,
+            "outer_wall_s": 202.369,
+            "peak_rss_kib": 2395912,
+            "qualified": true,
+            "rebuild_wall_s": 202.014,
+            "rep": 1,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.356,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.351,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.005
+            },
+            "wall_s": 202.369,
+            "yosys_wall_s": 12
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P64__seed7/benefit_full_b2q_r2",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 143,
+            "outer_wall_s": 200.791,
+            "peak_rss_kib": 2395696,
+            "qualified": true,
+            "rebuild_wall_s": 200.478,
+            "rep": 2,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.313,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.309,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 200.791,
+            "yosys_wall_s": 11
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P64__seed7/benefit_full_b2q_r3",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 147,
+            "outer_wall_s": 204.611,
+            "peak_rss_kib": 2395956,
+            "qualified": true,
+            "rebuild_wall_s": 204.3,
+            "rep": 3,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.311,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.307,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 204.611,
+            "yosys_wall_s": 12
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_s_P64__seed7/benefit_full_b2q_r4",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 2493,
+            "outer_wall_s": 213.947,
+            "peak_rss_kib": 2395760,
+            "qualified": true,
+            "rebuild_wall_s": 213.622,
+            "rep": 4,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.325,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.32,
+              "decoder": "post-route LUT6 INIT-S plane pair per u_s{lane}_g{grp}_p{0,1}; weight_init_s_read_p addressing (grp=addr>>6, col=addr[5:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 213.947,
+            "yosys_wall_s": 11
+          }
+        ],
+        "verified_fasm_endpoint_pass_all_reps": true
+      },
+      "incremental_update": {
+        "decode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.307,
+          "mean_s": 0.289,
+          "min_s": 0.277,
+          "n": 5,
+          "samples_s": [
+            0.307,
+            0.294,
+            0.283,
+            0.285,
+            0.277
+          ]
+        },
+        "decode_pass_all_reps": true,
+        "encode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.0,
+          "mean_s": 0.0,
+          "min_s": 0.0,
+          "n": 5,
+          "samples_s": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "outer_wall": {
+          "label": "measured_wall-clock",
+          "max_s": 1.697,
+          "mean_s": 1.535,
+          "min_s": 1.409,
+          "n": 5,
+          "samples_s": [
+            1.697,
+            1.563,
+            1.467,
+            1.537,
+            1.409
+          ]
+        },
+        "patch": {
+          "label": "measured_wall-clock",
+          "max_s": 1.056,
+          "mean_s": 0.996,
+          "min_s": 0.913,
+          "n": 5,
+          "samples_s": [
+            1.056,
+            1.027,
+            0.968,
+            1.017,
+            0.913
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 0.329,
+          "max_peak_rss_kib": 344704,
+          "mean_peak_rss_gib": 0.329,
+          "mean_peak_rss_kib": 344704,
+          "n": 5,
+          "samples_gib": [
+            0.329,
+            0.329,
+            0.329,
+            0.329,
+            0.329
+          ],
+          "samples_kib": [
+            344704,
+            344704,
+            344704,
+            344704,
+            344704
+          ]
+        },
+        "phase_sum": {
+          "label": "measured_wall-clock",
+          "max_s": 1.367,
+          "mean_s": 1.289,
+          "min_s": 1.194,
+          "n": 5,
+          "samples_s": [
+            1.367,
+            1.325,
+            1.255,
+            1.306,
+            1.194
+          ]
+        },
+        "trit_mismatch_last": 0,
+        "verified_fasm_endpoint_pass_all_reps": true,
+        "verify": {
+          "label": "measured_wall-clock",
+          "max_s": 0.004,
+          "mean_s": 0.004,
+          "min_s": 0.004,
+          "n": 5,
+          "samples_s": [
+            0.004,
+            0.004,
+            0.004,
+            0.004,
+            0.004
+          ]
+        }
+      },
+      "p": 64,
+      "seed": 7,
+      "shared_inputs": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/init_s/shared_inputs.json",
+      "target_image": "B2Q",
+      "template_existing": {
+        "label": "derived",
+        "n_coeff_sites": 512,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_s/T16_OP_init_s_P64__seed7/bound_wp02_t16_init_s_s7",
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/init_s/template_existing_init_s_P64_s7.json"
+      },
+      "template_parent_sha": "0a5d4304530d",
+      "use_routed_json_decode": true
+    },
+    {
+      "break_even": {
+        "cold_template_charged": {
+          "break_even_updates": 2,
+          "cold_first_update_beats_single_rebuild": false,
+          "cold_first_update_wall_s": 209.089,
+          "cold_template_outer_s": 206.513,
+          "delta_s": 203.719,
+          "formula": "ceil(cold_template_outer_s / (full_rebuild_outer_mean_s - incremental_outer_mean_s))",
+          "full_rebuild_outer_mean_s": 206.295,
+          "incremental_outer_mean_s": 2.576,
+          "label": "derived",
+          "scenario": "cold_template_charged"
+        },
+        "existing_template": {
+          "break_even_updates": 1,
+          "delta_s": 203.719,
+          "formula": "per-update savings = full_rebuild_outer_mean_s - incremental_outer_mean_s",
+          "full_rebuild_outer_mean_s": 206.295,
+          "incremental_outer_mean_s": 2.576,
+          "label": "derived",
+          "scenario": "existing_template"
+        },
+        "label": "derived"
+      },
+      "cold_template_creation": {
+        "bootstrap_parent": true,
+        "label": "measured_wall-clock",
+        "n_coeff_sites": 1024,
+        "note": "fresh process; includes full T16 synth+place+route + template map",
+        "outer_wall_s": 206.513,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_cold_template/init_p/T16_OP_init_p_P64__seed7/benefit_cold_t16_init_p_P64_s7",
+        "peak_rss_kib": 344704,
+        "peak_rss_label": "measured_eda",
+        "template_mapping_wall_s": 4.399,
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/init_p/cold/template_cold_init_p_P64.json",
+        "template_route_wall_s": 202.114,
+        "template_total_wall_s": 206.513
+      },
+      "existing_template_parent": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P64__seed7/bound_wp02_t16_init_p_s7",
+      "family": "init_p",
+      "full_target_rebuild": {
+        "label": "measured_eda",
+        "outer_wall": {
+          "label": "measured_eda",
+          "max_s": 218.038,
+          "mean_s": 206.295,
+          "min_s": 201.985,
+          "n": 5,
+          "samples_s": [
+            203.388,
+            218.038,
+            201.985,
+            204.659,
+            203.403
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 2.296,
+          "max_peak_rss_kib": 2407944,
+          "mean_peak_rss_gib": 2.296,
+          "mean_peak_rss_kib": 2407828,
+          "n": 5,
+          "samples_gib": [
+            2.296,
+            2.296,
+            2.296,
+            2.296,
+            2.296
+          ],
+          "samples_kib": [
+            2407872,
+            2407624,
+            2407880,
+            2407824,
+            2407944
+          ]
+        },
+        "reps": 5,
+        "runs": [
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P64__seed7/benefit_full_b2q_r0",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 146,
+            "outer_wall_s": 203.388,
+            "peak_rss_kib": 2407872,
+            "qualified": true,
+            "rebuild_wall_s": 203.096,
+            "rep": 0,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.292,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.286,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.006
+            },
+            "wall_s": 203.388,
+            "yosys_wall_s": 11
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P64__seed7/benefit_full_b2q_r1",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 2528,
+            "outer_wall_s": 218.038,
+            "peak_rss_kib": 2407624,
+            "qualified": true,
+            "rebuild_wall_s": 217.651,
+            "rep": 1,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.386,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.382,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 218.038,
+            "yosys_wall_s": 11
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P64__seed7/benefit_full_b2q_r2",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 143,
+            "outer_wall_s": 201.985,
+            "peak_rss_kib": 2407880,
+            "qualified": true,
+            "rebuild_wall_s": 201.711,
+            "rep": 2,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.274,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.269,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 201.985,
+            "yosys_wall_s": 12
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P64__seed7/benefit_full_b2q_r3",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 147,
+            "outer_wall_s": 204.659,
+            "peak_rss_kib": 2407824,
+            "qualified": true,
+            "rebuild_wall_s": 204.374,
+            "rep": 3,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.285,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.281,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.005
+            },
+            "wall_s": 204.659,
+            "yosys_wall_s": 11
+          },
+          {
+            "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_full_rebuilds/B2Q_OP_init_p_P64__seed7/benefit_full_b2q_r4",
+            "exit_code": 0,
+            "label": "measured_eda",
+            "nextpnr_wall_s": 146,
+            "outer_wall_s": 203.403,
+            "peak_rss_kib": 2407944,
+            "qualified": true,
+            "rebuild_wall_s": 203.105,
+            "rep": 4,
+            "terminal_status": "qualified",
+            "verified_endpoint_s": 0.298,
+            "verified_fasm_endpoint": {
+              "decode_pass": true,
+              "decode_s": 0.293,
+              "decoder": "post-route SLICE_LUTX LUT5/LUT6_2 split INIT merged to 64b; weight_init_p_read_p addressing (grp=addr>>5, col=addr[4:0])",
+              "label": "measured_wall-clock",
+              "trit_mismatch_16384": 0,
+              "verify_s": 0.004
+            },
+            "wall_s": 203.403,
+            "yosys_wall_s": 12
+          }
+        ],
+        "verified_fasm_endpoint_pass_all_reps": true
+      },
+      "incremental_update": {
+        "decode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.241,
+          "mean_s": 0.226,
+          "min_s": 0.218,
+          "n": 5,
+          "samples_s": [
+            0.227,
+            0.241,
+            0.218,
+            0.226,
+            0.218
+          ]
+        },
+        "decode_pass_all_reps": true,
+        "encode": {
+          "label": "measured_wall-clock",
+          "max_s": 0.494,
+          "mean_s": 0.443,
+          "min_s": 0.419,
+          "n": 5,
+          "samples_s": [
+            0.439,
+            0.494,
+            0.438,
+            0.419,
+            0.423
+          ]
+        },
+        "outer_wall": {
+          "label": "measured_wall-clock",
+          "max_s": 2.785,
+          "mean_s": 2.576,
+          "min_s": 2.484,
+          "n": 5,
+          "samples_s": [
+            2.575,
+            2.785,
+            2.529,
+            2.507,
+            2.484
+          ]
+        },
+        "patch": {
+          "label": "measured_wall-clock",
+          "max_s": 1.796,
+          "mean_s": 1.678,
+          "min_s": 1.623,
+          "n": 5,
+          "samples_s": [
+            1.68,
+            1.796,
+            1.646,
+            1.647,
+            1.623
+          ]
+        },
+        "peak_rss": {
+          "label": "measured_eda",
+          "max_peak_rss_gib": 0.329,
+          "max_peak_rss_kib": 344704,
+          "mean_peak_rss_gib": 0.329,
+          "mean_peak_rss_kib": 344704,
+          "n": 5,
+          "samples_gib": [
+            0.329,
+            0.329,
+            0.329,
+            0.329,
+            0.329
+          ],
+          "samples_kib": [
+            344704,
+            344704,
+            344704,
+            344704,
+            344704
+          ]
+        },
+        "phase_sum": {
+          "label": "measured_wall-clock",
+          "max_s": 2.536,
+          "mean_s": 2.351,
+          "min_s": 2.268,
+          "n": 5,
+          "samples_s": [
+            2.35,
+            2.536,
+            2.306,
+            2.296,
+            2.268
+          ]
+        },
+        "trit_mismatch_last": 0,
+        "verified_fasm_endpoint_pass_all_reps": true,
+        "verify": {
+          "label": "measured_wall-clock",
+          "max_s": 0.005,
+          "mean_s": 0.004,
+          "min_s": 0.004,
+          "n": 5,
+          "samples_s": [
+            0.004,
+            0.005,
+            0.004,
+            0.004,
+            0.004
+          ]
+        }
+      },
+      "p": 64,
+      "seed": 7,
+      "shared_inputs": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/init_p/shared_inputs.json",
+      "target_image": "B2Q",
+      "template_existing": {
+        "label": "derived",
+        "n_coeff_sites": 1024,
+        "parent_run": "/agent/repos/taalas-sim/results/matched_v2/reuse/bound_wp02_0a5d430/init_p/T16_OP_init_p_P64__seed7/bound_wp02_t16_init_p_s7",
+        "template_path": "/agent/repos/taalas-sim/results/matched_v2/reuse/benefit_measure_work/P64_s7/init_p/template_existing_init_p_P64_s7.json"
+      },
+      "template_parent_sha": "0a5d4304530d",
+      "use_routed_json_decode": false
     }
   ],
-  "schema": "matched_v2_incremental_benefit_v2",
+  "schema": "matched_v2_incremental_benefit_v3",
   "target_image": "B2Q",
   "template_parent": "bound_wp02_0a5d430 @ 0a5d4304530de95c5bf3864ae9bb1c7e67f97eea"
 }

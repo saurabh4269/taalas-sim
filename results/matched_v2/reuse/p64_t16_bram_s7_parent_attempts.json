@@ -1,0 +1,30 @@
+{
+  "cell": "T16_OP_bram_P64::seed7 parent",
+  "archives": [
+    "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_matrix/P64_core_sha_5ac4cf63f329/seed7/bram/T16_OP_bram_P64__seed7/parent/attempts/attempt_001_2027-01-01T024850Z_nextpnr_exit_1_receipt_collision"
+  ],
+  "diagnosis": {
+    "attempt_dir": "/agent/repos/taalas-sim/results/matched_v2/reuse/eda_matrix/P64_core_sha_5ac4cf63f329/seed7/bram/T16_OP_bram_P64__seed7/parent",
+    "failure_category": "infra",
+    "failure_summary": "receipt_dest_already_exists (immutable attempts)",
+    "infra_hints": [
+      "write_receipt.py refused overwrite; stale receipt_publish/"
+    ],
+    "legal_routing_ok": true,
+    "nextpnr_error_lines": [],
+    "nextpnr_exit_code": 1,
+    "nextpnr_finished_normally": true,
+    "overutilized": null,
+    "route_hints": [],
+    "routed_json_present": true,
+    "runner_stderr_tail": "yosys: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)\n/nix/store/z1108b6gv14jcjif1lgc0qjn5515rvs9-yosys-0.72/bin/yosys-abc: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)\n/nix/store/z1108b6gv14jcjif1lgc0qjn5515rvs9-yosys-0.72/bin/yosys-abc: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)\n/nix/store/z1108b6gv14jcjif1lgc0qjn5515rvs9-yosys-0.72/bin/yosys-abc: /exec-daemon/tmux-root/lib/libncursesw.so.6: no version information available (required by /nix/store/h2xqdzxm5ka2k1zcv0dplp6r8rlckrfp-readline-8.3p3/lib/libreadline.so.8)\nTraceback (most recent call last):\n  File \"/agent/repos/taalas-sim/results/matched_v2/reuse/eda_matrix/P64_core_sha_5ac4cf63f329/seed7/bram/T16_OP_bram_P64__seed7/parent/worktree/fpga/p_storage/write_receipt.py\", line 388, in <module>\n    main()\n  File \"/agent/repos/taalas-sim/results/matched_v2/reuse/eda_matrix/P64_core_sha_5ac4cf63f329/seed7/bram/T16_OP_bram_P64__seed7/parent/worktree/fpga/p_storage/write_receipt.py\", line 360, in main\n    assert_receipt_dest_unused(args.dest)\n  File \"/agent/repos/taalas-sim/results/matched_v2/reuse/eda_matrix/P64_core_sha_5ac4cf63f329/seed7/bram/T16_OP_bram_P64__seed7/parent/worktree/fpga/p_storage/experiment_paths.py\", line 74, in assert_receipt_dest_unused\n    raise FileExistsError(\nFileExistsError: receipt /agent/repos/taalas-sim/results/matched_v2/reuse/eda_matrix/P64_core_sha_5ac4cf63f329/seed7/bram/T16_OP_bram_P64__seed7/parent/receipt_publish/p_storage_P64_bram_s7_parent.json already exists; use a new attempt id (immutable attempts)\n",
+    "terminal_classification": "nextpnr_exit_1",
+    "terminal_status": "failed"
+  },
+  "related_prior_failure": {
+    "utc": "2027-01-01T02:18:59Z",
+    "note": "First matrix pass at same seed; runner_stderr identical receipt FileExistsError; routed.json produced (sha256 34a298d7\u2026 per p64_matrix_single_slot.log). Agent erroneously deleted status_summary before manual retry.",
+    "failure_category": "infra",
+    "failure_summary": "receipt_dest_already_exists"
+  }
+}
