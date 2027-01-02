@@ -1,0 +1,5 @@
+{
+  "prospective_v2_score_sha256_prefix": "22620538",
+  "prospective_v2_planned_cells": 50,
+  "note": "Frozen prospective_multi_image_v2 cohort at 50/50 gated targets. Prefix is SHA-256 of score JSON bytes from `python3 -m eval.matched_v2.prospective_v2.score` inside a scrubbed export tree."
+}

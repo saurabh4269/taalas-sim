@@ -52,13 +52,20 @@ mkdir -p "$DEST/paper/track_c/generated"
 cat >"$DEST/README_ANON_EXPORT.txt" <<'EOF'
 Anonymised FCCM review export (no git history).
 
-Reproduce table scorers from this tree only:
+Reproduce table scorers and the frozen prospective v2 cohort score from this tree only:
   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
   PYTHONPATH=. make prospective-v1-score
   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
     PYTHONPATH=. python3 eval/track_c/verify_t32_freeze_replay_export.py
+  PYTHONHASHSEED=0 PYTHONPATH=. python3 tools/verify_anon_prospective_v2_score.py .
 
 Or: bash tools/verify_anon_export_repro.sh
+
+Included for inspection (not full EDA replay): matched_v2 RTL under fpga/matched_v2/rtl/,
+cosim sources under fpga/matched_v2/sim/, oracle under eval/matched_v2/oracle/, and
+model/checkpoint/ for golden coefficient layout. Committed JSON receipts under
+results/matched_v2/reuse/committed/ hold functional-evidence outcomes; rerunning Verilator,
+Yosys, or nextpnr is out of scope for this bundle (no bitstream or tool closure).
 
 Do not publish this bundle to a public repository; use an approved anonymous review mirror.
 EOF

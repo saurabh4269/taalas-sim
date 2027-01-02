@@ -138,10 +138,8 @@ jobs:
           .venv/bin/python -m fpga.matched_v2.reuse.render_paper_ext2_tables
           .venv/bin/python -m pytest fpga/matched_v2/reuse/test_paper_ext2_tables_byte_identity.py -q
 
-  # FCCM double-blind export dry run (informational; does not gate merge).
   anon-export:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
         with:

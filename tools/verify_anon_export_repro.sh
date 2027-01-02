@@ -39,4 +39,7 @@ fi
 echo "=== T32 freeze replay (export snapshot) ==="
 "$PY" eval/track_c/verify_t32_freeze_replay_export.py
 
+echo "=== prospective_multi_image_v2 score (export tree) ==="
+"$PY" tools/verify_anon_prospective_v2_score.py "$DEST"
+
 echo "anon export reproduction ok"

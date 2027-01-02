@@ -19,6 +19,27 @@ fi
 
 mkdir -p "$DEST"
 
+_mirror_file() {
+  local src="$1" dst="$2"
+  mkdir -p "$(dirname "$dst")"
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a "$src" "$dst"
+  else
+    cp -a "$src" "$dst"
+  fi
+}
+
+_mirror_tree() {
+  local src="$1" dst="$2"
+  shift 2
+  mkdir -p "$dst"
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a "$@" "$src/" "$dst/"
+  else
+    tar -C "$src" -cf - . | tar -C "$dst" -xf -
+  fi
+}
+
 while IFS= read -r line || [[ -n "$line" ]]; do
   line="${line%%#*}"
   line="$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
@@ -32,25 +53,24 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   dest_parent="$(dirname "$DEST/$line")"
   mkdir -p "$dest_parent"
   if [[ -f "$src" ]]; then
-    rsync -a "$src" "$DEST/$line"
+    _mirror_file "$src" "$DEST/$line"
   elif [[ -d "$src" ]]; then
-    extra_exclude=()
-    if [[ "$(basename "$line")" == "eval" ]]; then
-      extra_exclude+=(--exclude 'test_anon_tools.py')
-    fi
     if [[ "$(basename "$line")" == "fpga" ]]; then
       while IFS= read -r -d '' pyf; do
         rel="${pyf#"$src/"}"
-        mkdir -p "$DEST/$line/$(dirname "$rel")"
-        rsync -a "$pyf" "$DEST/$line/$rel"
+        _mirror_file "$pyf" "$DEST/$line/$rel"
       done < <(find "$src" -name '*.py' -print0)
-    else
-      rsync -a \
+    elif [[ "$(basename "$line")" == "eval" ]]; then
+      _mirror_tree "$src" "$DEST/$line" \
         --exclude '.git/' \
         --exclude '__pycache__/' \
         --exclude '*.pyc' \
-        "${extra_exclude[@]}" \
-        "$src/" "$DEST/$line/"
+        --exclude 'test_anon_tools.py'
+    else
+      _mirror_tree "$src" "$DEST/$line" \
+        --exclude '.git/' \
+        --exclude '__pycache__/' \
+        --exclude '*.pyc'
     fi
   else
     echo "manifest entry not file or dir: $line" >&2
@@ -81,6 +101,29 @@ if [[ -d "$DEST/sealed/prospective_v1" ]]; then
     while IFS= read -r -d '' jf; do
       cp -f "$jf" "$DEST/results/$(basename "$jf")"
     done
+fi
+
+# WP02 matched T16 seed-7 reference receipts (supplementary scorer; manifest in seals/).
+WP02_MANIFEST="${ROOT}/results/matched_v2/prospective_v2/seals/wp02_t16_s7_reference_receipt_manifest.json"
+if [[ -f "$WP02_MANIFEST" ]]; then
+  while IFS= read -r rel; do
+    [[ -z "$rel" ]] && continue
+    src="${ROOT}/${rel}"
+    if [[ ! -f "$src" ]]; then
+      echo "wp02 reference missing: $rel" >&2
+      exit 1
+    fi
+    dst="${DEST}/${rel}"
+    _mirror_file "$src" "$dst"
+  done < <(
+    WP02_MANIFEST="$WP02_MANIFEST" python3 -c "
+import json, os
+from pathlib import Path
+doc = json.loads(Path(os.environ['WP02_MANIFEST']).read_text())
+for r in doc.get('receipts') or []:
+    print(r)
+"
+  )
 fi
 
 if [[ "${ANON_SCRUB_AFTER_MIRROR:-0}" == "1" ]]; then
