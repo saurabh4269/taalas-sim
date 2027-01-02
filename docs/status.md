@@ -4,7 +4,7 @@
 
 **Last updated: 2027-01-02 (P64 arbiter **group 11** — **INIT_58** + **INITP_0B** dual **RAMB36** **SDP RW72** tiles **BRAM_R_X51Y130/Y125**, **`sample_y_step=1`**, **1024/1024** → **`learned_greedy_subseq`**; `g11_*.json` + `groups/group_11.json` SHA **`d84fa43c…`**; parallel cloud nextpnr wall **~5038** s, per-shard peak RSS **~2241** MiB; **agree_indep_routed_convention 64**).**
 
-**Last updated: 2027-01-02 (Codex rescore **#202**): **Group 10** — **3/4** shards; **Y130/INIT_50** EDA in **`p64-arbiter-y130-init50`**. **`READY`** after **group 10** + **`verify` 0–15** → **`arbiter_complete`** → retarget **`main`** (**ADR-162**).)**
+**Last updated: 2027-01-02 (Codex rescore **#202**): **Group 10** — **3/4** shards; **Y130/INIT_50** **4× y-chunk** parallel (**`run_y130_init50_parallel.sh`**, tmux **`p64-init50-parallel`**) racing backup VM; **`try_install_p64_shard.sh`**. **`READY`** after **`verify` 0–15** → **`arbiter_complete`** → retarget **`main`** (**ADR-162**).)**
 
 **Last updated: 2027-01-01 (Prospective **multi-image v2** **#191** → **`main`**, merge-prep after **`main`@`86bf27f6`** + integrity **#203** @ **`1f3080f1`**). **Final frozen primary** @ **`6f9d3650`** (`scored_cohort_complete`, **`score.py`** **`5824116d…`**): **H1** holdout **0/32** exact reuse; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** any_difference. Artifacts: `prospective_multi_image_v2_score_primary_frozen.json`, annotated score sidecar, WP02 supplementary **50/50** ref `ok`, POST-HOC geometry table, disclosure seals. **Geometry #144:** amendment **`100000Z`** — Table III **`2/2 primary + 1/1 exploratory`**.**
 

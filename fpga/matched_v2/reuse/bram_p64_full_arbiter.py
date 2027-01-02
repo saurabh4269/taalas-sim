@@ -136,6 +136,10 @@ def run_tile_key_full(
     independent_cal: dict[str, Any],
     work: Path,
     sample_y_step: int = 1,
+    y_start: int | None = None,
+    y_end: int | None = None,
+    probe_workers: int | None = None,
+    keep_perm: bool = False,
 ) -> dict[str, Any]:
     rep = arbiter_tile_key(
         parent_run=parent_run,
@@ -150,6 +154,9 @@ def run_tile_key_full(
         learned_cal=learned_cal,
         independent_cal=independent_cal,
         sample_y_step=sample_y_step,
+        y_start=y_start,
+        y_end=y_end,
+        probe_workers=probe_workers,
     )
     rp = [None if x in (None, -1) else int(x) for x in rep.get("perm", [])]
     lk = learned_cal.get("perms", {}).get(f"{tile}:{key}") or learned_cal.get("perms", {}).get(key)
@@ -177,7 +184,8 @@ def run_tile_key_full(
     rep["winner"] = winner
     rep["disagreement_sample_learned"] = mism
     rep["disagreement_sample_indep_routed"] = mism_indep
-    rep.pop("perm", None)  # keep receipt smaller; full perm in shard cache dir
+    if not keep_perm:
+        rep.pop("perm", None)  # keep receipt smaller; full perm in shard cache dir
     return rep
 
 
@@ -318,6 +326,20 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--sample-y-step", type=int, default=1)
+    ap.add_argument("--y-start", type=int, default=None, help="First Y index (inclusive) for partial shard")
+    ap.add_argument("--y-end", type=int, default=None, help="Last Y index (exclusive) for partial shard")
+    ap.add_argument(
+        "--probe-workers",
+        type=int,
+        default=None,
+        help="Parallel nextpnr probes per shard (default $P64_PROBE_WORKERS or 2)",
+    )
+    ap.add_argument(
+        "--partial-out",
+        type=Path,
+        default=None,
+        help="Write partial shard JSON (includes perm) for later merge",
+    )
     ap.add_argument("--keys", default="", help="Comma-separated INIT keys; default=representative set")
     ap.add_argument("--tile", default="", help="Shard: single tile")
     ap.add_argument("--key", default="", help="Shard: single key")
@@ -340,7 +362,12 @@ def main() -> int:
     keys = [k.strip() for k in args.keys.split(",") if k.strip()] if args.keys else representative_init_keys()
     if args.tile and args.key:
         parent_doc, pmap, learned, independent, _tiles = _load_arbiter_calibration(parent)
-        work = args.work / f"{args.tile}_{args.key}"
+        safe = f"{args.tile}_{args.key}"
+        if args.work.name == safe or args.work.name.startswith(f"{safe}_"):
+            work = args.work
+        else:
+            work = args.work / safe
+        keep_perm = args.partial_out is not None
         row = run_tile_key_full(
             parent_run=parent,
             parent_doc=parent_doc,
@@ -351,6 +378,10 @@ def main() -> int:
             independent_cal=independent,
             work=work,
             sample_y_step=args.sample_y_step,
+            y_start=args.y_start,
+            y_end=args.y_end,
+            probe_workers=args.probe_workers,
+            keep_perm=keep_perm,
         )
         row = {
             **row,
@@ -359,9 +390,21 @@ def main() -> int:
             "routed_probe_tile": args.tile,
             "routed_fasm_tile": args.tile,
         }
+        if args.partial_out is not None:
+            partial = {
+                **row,
+                "partial": True,
+                "y_start": args.y_start,
+                "y_end": args.y_end,
+            }
+            args.partial_out.parent.mkdir(parents=True, exist_ok=True)
+            args.partial_out.write_text(json.dumps(partial, indent=2) + "\n")
+            print(f"Wrote partial {args.partial_out}")
+            row.pop("perm", None)
         out = args.shard_out or args.work / f"shard_{args.tile}_{args.key}.json"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(row, indent=2) + "\n")
+        if args.shard_out is not None:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(row, indent=2) + "\n")
         print(json.dumps(row.get("probe_counts"), indent=2))
         return 0
     rep = run_full_arbiter(

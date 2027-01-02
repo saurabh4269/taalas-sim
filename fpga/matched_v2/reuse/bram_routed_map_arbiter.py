@@ -49,6 +49,9 @@ def arbiter_tile_key(
     learned_cal: dict[str, Any],
     independent_cal: dict[str, Any],
     sample_y_step: int = 1,
+    y_start: int | None = None,
+    y_end: int | None = None,
+    probe_workers: int | None = None,
 ) -> dict[str, Any]:
     """Route walking-one Y probes; compare perm to learned + independent maps."""
     env = toolchain_env()
@@ -63,6 +66,9 @@ def arbiter_tile_key(
         work=work,
         key=key,
         sample_step=sample_y_step,
+        y_start=y_start,
+        y_end=y_end,
+        probe_workers=probe_workers,
         env=env,
         ramb_params=ramb_params,
     )

@@ -305,6 +305,9 @@ def build_bram_perm_from_routed_probes(
     work: Path,
     key: str = "INIT_00",
     sample_step: int = 1,
+    y_start: int | None = None,
+    y_end: int | None = None,
+    probe_workers: int | None = None,
     env: dict[str, str] | None = None,
     ramb_params: dict[str, str] | None = None,
 ) -> dict[str, Any]:
@@ -318,7 +321,14 @@ def build_bram_perm_from_routed_probes(
     perm: list[int | None] = [None] * 256
     failures: list[dict[str, Any]] = []
     indices = list(range(0, 256, max(1, sample_step)))
+    if y_start is not None or y_end is not None:
+        lo = 0 if y_start is None else int(y_start)
+        hi = 256 if y_end is None else int(y_end)
+        indices = [i for i in indices if lo <= i < hi]
     tile_holder: list[str] = [tile]
+    if probe_workers is None:
+        probe_workers = int(os.environ.get("P64_PROBE_WORKERS", "2"))
+    probe_workers = max(1, min(int(probe_workers), len(indices) if indices else 1))
 
     def _one_probe(y_index: int) -> tuple[int, int | None, dict[str, Any] | None]:
         last_exc: str | None = None
@@ -354,8 +364,8 @@ def build_bram_perm_from_routed_probes(
                 last_exc = str(exc)[:200]
         return y_index, None, {"y_index": y_index, "reason": last_exc or "probe_failed"}
 
-    workers = min(2, max(1, len(indices)))
-    if workers > 1 and len(indices) > 8:
+    workers = min(probe_workers, max(1, len(indices)))
+    if workers > 1 and len(indices) > 1:
         from concurrent.futures import ThreadPoolExecutor, as_completed
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -398,6 +408,9 @@ def build_bram_perm_from_routed_probes(
         "n_failures": len(failures),
         "failure_sample": failures[:8],
         "sample_step": sample_step,
+        "y_start": y_start,
+        "y_end": y_end,
+        "probe_workers": probe_workers,
     }
 
 
