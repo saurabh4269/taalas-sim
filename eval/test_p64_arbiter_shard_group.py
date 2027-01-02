@@ -56,7 +56,7 @@ def test_shard_plan_group_11_keys():
     assert len(group) == 4
 
 
-@pytest.mark.parametrize("group_index", [9, 10, 11, 15])
+@pytest.mark.parametrize("group_index", [8, 9, 10, 11, 15])
 def test_group_manifest_matches_plan(group_index: int):
     path = GROUP_DIR / f"group_{group_index:02d}.json"
     if not path.is_file():
@@ -85,6 +85,24 @@ def test_group_15_measured_totals():
         ("BRAM_R_X51Y130", "INITP_0F"),
         ("BRAM_R_X51Y125", "INIT_78"),
         ("BRAM_R_X51Y125", "INITP_0F"),
+    }
+
+
+def test_group_8_measured_totals():
+    path = GROUP_DIR / "group_08.json"
+    if not path.is_file():
+        pytest.skip(f"missing {path}")
+    doc = json.loads(path.read_text())
+    totals = doc.get("totals") or {}
+    assert totals.get("n_probes") == 1024
+    assert totals.get("agree_learned") == 1024
+    assert all(s.get("status") == "complete" for s in doc.get("shards") or [])
+    got = {(pk["tile"], pk["key"]) for pk in doc.get("per_key") or []}
+    assert got == {
+        ("BRAM_R_X51Y130", "INIT_40"),
+        ("BRAM_R_X51Y130", "INITP_08"),
+        ("BRAM_R_X51Y125", "INIT_40"),
+        ("BRAM_R_X51Y125", "INITP_08"),
     }
 
 

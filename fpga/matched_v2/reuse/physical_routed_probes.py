@@ -321,35 +321,40 @@ def build_bram_perm_from_routed_probes(
     tile_holder: list[str] = [tile]
 
     def _one_probe(y_index: int) -> tuple[int, int | None, dict[str, Any] | None]:
-        probe_work = work / f"probe_{key}_{y_index:03d}"
-        try:
-            fasm_path = probe_work / "routed.fasm"
-            if not fasm_path.is_file():
-                route_bram_y_onehot_probe(
-                    idx=idx,
-                    y_index=y_index,
-                    parity=parity,
-                    read_width=read_width,
-                    loc=loc,
-                    work=probe_work,
-                    env=env,
-                    ramb_params=ramb_params,
-                )
-            if loc is None and tile_holder[0] == tile:
-                try:
-                    tile_holder[0] = _bram_tile_from_probe_fasm(fasm_path, key=key)
-                except ValueError:
-                    pass
-            f_tile = tile if loc else tile_holder[0]
-            f_seg = _f_seg_from_fasm(fasm_path, tile=f_tile, key=key)
-            ones = [i for i, ch in enumerate(f_seg) if ch == "1"]
-            if len(ones) != 1:
-                return y_index, None, {"y_index": y_index, "reason": "fasm_not_onehot", "ones": len(ones)}
-            return y_index, ones[0], None
-        except Exception as exc:  # noqa: BLE001
-            return y_index, None, {"y_index": y_index, "reason": str(exc)[:200]}
+        last_exc: str | None = None
+        for attempt in range(3):
+            base = work / f"probe_{key}_{y_index:03d}"
+            probe_work = base if attempt == 0 else base / f"try_{attempt}"
+            try:
+                fasm_path = probe_work / "routed.fasm"
+                if not fasm_path.is_file():
+                    route_bram_y_onehot_probe(
+                        idx=idx,
+                        y_index=y_index,
+                        parity=parity,
+                        read_width=read_width,
+                        loc=loc,
+                        work=probe_work,
+                        env=env,
+                        ramb_params=ramb_params,
+                    )
+                if loc is None and tile_holder[0] == tile:
+                    try:
+                        tile_holder[0] = _bram_tile_from_probe_fasm(fasm_path, key=key)
+                    except ValueError:
+                        pass
+                f_tile = tile if loc else tile_holder[0]
+                f_seg = _f_seg_from_fasm(fasm_path, tile=f_tile, key=key)
+                ones = [i for i, ch in enumerate(f_seg) if ch == "1"]
+                if len(ones) != 1:
+                    last_exc = f"fasm_not_onehot ones={len(ones)}"
+                    continue
+                return y_index, ones[0], None
+            except Exception as exc:  # noqa: BLE001
+                last_exc = str(exc)[:200]
+        return y_index, None, {"y_index": y_index, "reason": last_exc or "probe_failed"}
 
-    workers = min(8, max(1, len(indices)))
+    workers = min(2, max(1, len(indices)))
     if workers > 1 and len(indices) > 8:
         from concurrent.futures import ThreadPoolExecutor, as_completed
 
