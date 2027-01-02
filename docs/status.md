@@ -1,5 +1,7 @@
 # Status
 
+**Last updated: 2027-01-02 (P64 arbiter **groups 0–1** **Y130** identity rerun — **INIT_00/INITP_00/INIT_08/INITP_01** × **BRAM_R_X51Y130**, **`sample_y_step=1`**, four parallel cloud shards **256/256** **`agree_learned`** each; **`groups/group_00.json`** + **`group_01.json`**; **`verify_p64_arbiter_groups` 0–1** OK; per-shard peak RSS **~2241** MiB; wall **~3615** s for 4-way batch).**
+
 **Last updated: 2027-01-02 (P64 arbiter **group 11** — **INIT_58** + **INITP_0B** dual **RAMB36** **SDP RW72** tiles **BRAM_R_X51Y130/Y125**, **`sample_y_step=1`**, **1024/1024** → **`learned_greedy_subseq`**; `g11_*.json` + `groups/group_11.json` SHA **`d84fa43c…`**; parallel cloud nextpnr wall **~5038** s, per-shard peak RSS **~2241** MiB; **agree_indep_routed_convention 64**).**
 
 **Last updated: 2027-01-02 (Codex rescore **#202**): **Group 9** — **L-224 metadata repair** + identity OK (**ADR-163**). **Groups 0–1, 2, 12** — helper Y130 reruns (PRs into probe). **Group 10** — **3/4** shards from **[#217](https://github.com/saurabh4269/taalas-sim/pull/217)** on probe; **`p64-arbiter-y130-init50`** only (**~68/256** Y130 **INIT_50**, 2027-01-02 ~14:35 UTC). **`READY`** after **16×** identity + **1024/1024** → **`arbiter_complete`** → retarget **`main`** (**ADR-162**).)**
