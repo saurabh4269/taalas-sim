@@ -1330,3 +1330,15 @@ Branch `cursor/p64-arbiter-shards-8ec6`: merged **`origin/main`** and remote sha
 ## 2027-01-02 — P64 full BRAM arbiter shard **group 01** (measured_eda)
 
 **Worker group 1:** `python3 -m fpga.matched_v2.reuse.bram_p64_full_arbiter` with **`--sample-y-step 1`** on **INIT_08** / **INITP_01** × **BRAM_R_X51Y130** + **BRAM_R_X51Y125** (**256** Y per tile-key). Artifacts: `results/matched_v2/reuse/p64_arbiter_full/shards/g01_*.json`, rollup `shards/group_01.json`. **Probe_count totals:** **1024** probes; **agree_learned 1024**; **agree_indep_routed_convention 512**; **agree_indep_internal 64**; wall **~11545** s (cloud openXC7; probe workdirs gitignored).
+
+## 2027-01-02 — P64 arbiter closeout ownership (groups 9–11)
+
+Owner: **group 0** already **1024/1024** on probe — Helper B cancelled; coordinator disarmed **group-0** timer fallback. **Group 9** coordinator VM (`run_group9_local.sh`); prefer merge from worker **bc-11996c39** if its probe PR passes verifier first (stop local). **Group 10** original worker **bc-65b1ccf1** finishes **step=1** PR into probe; spare g10 VM cancelled. **Group 11** worker **bc-ac2a4e16** at **step=1**. Final **`merge_p64_arbiter_full`** + **`READY`** on **#202** when **0–15** verify and CI green.
+
+## 2027-01-02 — P64 arbiter **group 9** on probe (worker **bc-11996c39**)
+
+Cherried **`29876c59`** artifacts onto **`cursor/independent-physical-bram-probe-8ec6`**: **`groups/group_09.json`** SHA **`6fa655797bb359fcb34bcf1774e556c6d94ca81b975bbaf3afc4d3c05f5ba258`**, four shard JSONs; **`verify_p64_arbiter_groups --expect 9`** OK (**1024**, step **1**). Worker PR **#214** targets **`main`**; probe integration is direct on **#202** branch. Local coordinator **`run_group9_local`** stopped.
+
+## 2027-01-02 — Integration **#192** on **`main`** (`9268f750`)
+
+**PR #202** closeout (**ADR-162**): after groups **10–11** measured_eda, final arbiter merge, retarget **#202** to base **`main`**, merge **`origin/main`**, resolve conflicts, keep **`main`** Track C gates (**8-page** body enforce, **`eval/track_c/fccm_committed_tables.py`** vs committed receipts), then **`READY`** on green CI.

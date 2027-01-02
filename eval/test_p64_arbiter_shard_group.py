@@ -88,6 +88,24 @@ def test_group_15_measured_totals():
     }
 
 
+def test_group_9_measured_totals():
+    path = GROUP_DIR / "group_09.json"
+    if not path.is_file():
+        pytest.skip(f"missing {path}")
+    doc = json.loads(path.read_text())
+    totals = doc.get("totals") or {}
+    assert totals.get("n_probes") == 1024
+    assert totals.get("agree_learned") == 1024
+    assert all(s.get("status") == "complete" for s in doc.get("shards") or [])
+    got = {(pk["tile"], pk["key"]) for pk in doc.get("per_key") or []}
+    assert got == {
+        ("BRAM_R_X51Y130", "INIT_48"),
+        ("BRAM_R_X51Y130", "INITP_09"),
+        ("BRAM_R_X51Y125", "INIT_48"),
+        ("BRAM_R_X51Y125", "INITP_09"),
+    }
+
+
 def test_group_8_measured_totals():
     path = GROUP_DIR / "group_08.json"
     if not path.is_file():
