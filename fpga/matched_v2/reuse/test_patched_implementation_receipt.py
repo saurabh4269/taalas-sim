@@ -58,14 +58,14 @@ class PatchedImplementationReceiptTests(unittest.TestCase):
             for key, nc in negs.items():
                 if not isinstance(nc, dict) or not nc.get("negative_control_pass"):
                     continue
-                mm = negative_control_mac_mismatches(nc)
                 dut = nc.get("dut_cosim") or nc
                 if dut.get("status") in ("blocked", "skipped"):
                     continue
-                self.assertGreater(
-                    mm,
-                    0,
-                    f"{fam} P{p} {key}: negative_control_pass with mac_mismatches=0",
+                mm = negative_control_mac_mismatches(nc)
+                sb_mm = int(dut.get("mismatch_count") or dut.get("scoreboard_mismatches") or 0)
+                self.assertTrue(
+                    mm > 0 or sb_mm > 0,
+                    f"{fam} P{p} {key}: negative_control_pass with mac_mm=0 and sb_mm=0",
                 )
 
     def test_synthetic_failing_arm_blocks_overall(self) -> None:

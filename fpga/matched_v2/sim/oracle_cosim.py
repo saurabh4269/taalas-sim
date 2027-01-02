@@ -359,7 +359,7 @@ def run_stall_qualification(
             if len(peek) > 2 and int(peek[2]) != 0:
                 violations.append("rsp_valid_after_reset")
             inflight.clear()
-            if sb.pending or sb.mismatches:
+            if sb.expected_activation is not None or sb.mismatches:
                 violations.append("scoreboard_dirty_at_reset")
             sb.after_reset(response_seen=False)
             sb.expect_stream(sample[next_i:])

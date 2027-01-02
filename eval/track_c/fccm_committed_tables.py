@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import Any, Iterable
 
+from eval.track_c.vendor_updatemem_baseline import write_table_tex as write_vendor_updatemem_table
+
 ROOT = Path(__file__).resolve().parents[2]
 COMMITTED = ROOT / "results" / "matched_v2" / "reuse" / "committed"
 DEFAULT_OUT = ROOT / "paper" / "track_c" / "generated"
@@ -32,6 +34,7 @@ COMMITTED_NUMERIC_TABLES = (
     "table_verified_extended_fixed_template.tex",
     "table_prospective_v2_primary.tex",
     "table_prospective_v2_supplementary.tex",
+    "table_vendor_updatemem_baseline.tex",
 )
 
 
@@ -543,21 +546,14 @@ def regenerate_committed_tables(out_dir: Path | None = None) -> list[Path]:
         _load(COMMITTED / "frame_audit_P8_s7_summary.json"),
         out / "table_frame_audit_summary.tex",
     )
-    write_table_incremental_benefit(
-        _load(COMMITTED / "incremental_benefit_measure.json"),
-        out / "table_incremental_benefit_lutram.tex",
-    )
-    write_table_legacy_vs_template(
-        _load(COMMITTED / "legacy_vs_template_update.json"),
-        out / "table_legacy_vs_template_update.tex",
-    )
-    write_table_patched_implementation_sim(
-        _load(COMMITTED / "patched_implementation_sim.json"),
-        out / "table_patched_implementation_sim.tex",
-    )
-    write_table_verified_independent_update(
-        _load(COMMITTED / "verified_independent_update.json"),
-        out / "table_V_verified_independent_update.tex",
+    # EXT2 Tables V/VII–IX: single generator (ADR-158 / render_paper_ext2_tables).
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [sys.executable, "-m", "fpga.matched_v2.reuse.render_paper_ext2_tables"],
+        cwd=str(ROOT),
+        check=True,
     )
     write_table_verified_extended_fixed_template(
         _load(COMMITTED / "verified_extended_fixed_template_update.json"),
@@ -574,6 +570,10 @@ def regenerate_committed_tables(out_dir: Path | None = None) -> list[Path]:
     write_table_prospective_v2_primary(primary, out / "table_prospective_v2_primary.tex")
     write_table_prospective_v2_supplementary(
         supplementary, out / "table_prospective_v2_supplementary.tex"
+    )
+    write_vendor_updatemem_table(
+        _load(COMMITTED / "vendor_updatemem_baseline.json"),
+        out / "table_vendor_updatemem_baseline.tex",
     )
     write_static_taxonomy_tables(out)
     return [out / name for name in COMMITTED_NUMERIC_TABLES]

@@ -322,3 +322,12 @@ Log: `logs/codex_rescore_eda.time` on agent VM (not in git). Receipts: `results/
 | Per-rep arms | `benefit_measure_worker` subprocesses | (included) | incremental **~108–337** MiB mean; rebuild **~2.14–2.30** GiB mean | **measured_eda** / **measured_wall-clock** |
 
 Log: `logs/benefit_fair_measure.time` on agent VM (not in git). Receipt: `incremental_benefit_measure.json` schema **v3**; table [incremental_benefit_table.md](matched_v2/incremental_benefit_table.md).
+
+### Codex re-score 4 item 2 functional evidence (2027-01-02, cloud VM)
+
+| Step | Tool | Wall | Label |
+|---|---|---:|---|
+| Patched impl + verified-update ×8 | `run_full_functional_evidence.sh` (bootstrap parents, exhaustive cosim, 3-arm stall, DUT negatives) | **~43** min (08:00:55–08:43:40Z) | **simulated** cosim; **measured_eda** decode/patch |
+| Nested receipt + paper Tables V/VII–IX | `write_functional_evidence_receipt.py`, `render_paper_ext2_tables.py` | (included) | **simulated** |
+
+Log: `logs/patched_impl_full_run_20270102f.log` (not in git). Committed: `functional_evidence_receipt.json`, `patched_implementation_sim.json`, `verified_independent_update.json` (**8/8** pass each). Reviewer MAC/swap semantics: [functional_evidence_reviewer_notes.md](matched_v2/functional_evidence_reviewer_notes.md), matrix [functional_evidence_matrix.md](matched_v2/functional_evidence_matrix.md) (**L-244**, **ADR-165**).

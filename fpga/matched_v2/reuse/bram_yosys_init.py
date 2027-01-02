@@ -22,8 +22,11 @@ ROOT = Path(__file__).resolve().parents[3]
 def _yosys_bin() -> str:
     cand = os.environ.get("YOSYS_NIX", "/home/ubuntu/taalas-ws/yosys-nix")
     exe = Path(cand) / "bin" / "yosys"
-    if exe.is_file():
-        return str(exe)
+    try:
+        if exe.is_file():
+            return str(exe)
+    except OSError:
+        pass
     w = subprocess.run(["which", "yosys"], capture_output=True, text=True, check=False)
     if w.returncode == 0:
         return w.stdout.strip()

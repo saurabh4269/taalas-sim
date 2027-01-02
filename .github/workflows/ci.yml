@@ -123,6 +123,20 @@ jobs:
           .venv/bin/python eval/test_proj_op_sim.py
       - name: Protocol v2 UART RTL (simulated)
         run: .venv/bin/python fpga/test_protocol_v2_uart.py
+      - name: Matched v2 functional evidence (simulated)
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          .venv/bin/python -m pytest \
+            fpga/matched_v2/reuse/test_patched_implementation_receipt.py \
+            fpga/matched_v2/reuse/test_patched_implementation_sim.py \
+            fpga/matched_v2/reuse/test_verified_independent_update.py \
+            fpga/matched_v2/reuse/test_committed_decoder_receipts.py \
+            fpga/matched_v2/sim/test_oracle_cosim_harness.py \
+            eval/matched_v2/oracle/test_scoreboard_protocol.py \
+            -q
+          .venv/bin/python -m fpga.matched_v2.reuse.render_paper_ext2_tables
+          .venv/bin/python -m pytest fpga/matched_v2/reuse/test_paper_ext2_tables_byte_identity.py -q
 
   # FCCM double-blind export dry run (informational; does not gate merge).
   anon-export:
