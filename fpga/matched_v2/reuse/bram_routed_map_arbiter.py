@@ -56,6 +56,7 @@ def arbiter_tile_key(
     routed = build_bram_perm_from_routed_probes(
         tile=tile,
         parent_doc=parent_doc,
+        pmap=pmap,
         read_width=read_width,
         depth_words=depth_words,
         store_width=store_width,

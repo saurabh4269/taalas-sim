@@ -216,7 +216,7 @@ def run_full_arbiter(
                 work=work / f"{tile}_{key}",
                 sample_y_step=sample_y_step,
             )
-            per_key.append({"tile": tile, "key": key, **slot})
+            per_key.append({**slot, "tile": tile, "key": key})
     tot = {
         "n_probes": 0,
         "agree_learned": 0,
@@ -276,6 +276,23 @@ def run_full_arbiter(
     }
 
 
+def _load_arbiter_calibration(
+    parent: Path,
+) -> tuple[dict[str, Any], dict[str, str], dict[str, Any], dict[str, Any], list[str]]:
+    parent_doc = json.loads((parent / "routed.json").read_text())
+    pmap = coefficient_map_from_fasm(parent / "routed.fasm")
+    learned = calibrate_bram_yosys_perms(parent, extract_template(parent, family="bram")["entries"])
+    tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+    independent: dict[str, Any] = {"perms": {}, "tiles": tiles}
+    for tile in tiles:
+        sub = build_independent_bram_calibration(
+            pmap, tile=tile, depth_words=2048, read_width=72, store_width=128
+        )
+        for k, v in sub["perms"].items():
+            independent["perms"][k] = v
+    return parent_doc, pmap, learned, independent, tiles
+
+
 def merge_shard_manifest(manifest_path: Path) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text())
     per_key = []
@@ -322,19 +339,7 @@ def main() -> int:
     parent = bound_t16_attempt_dir("bram", p=64, seed=args.seed)
     keys = [k.strip() for k in args.keys.split(",") if k.strip()] if args.keys else representative_init_keys()
     if args.tile and args.key:
-        parent_doc = json.loads((parent / "routed.json").read_text())
-        pmap = coefficient_map_from_fasm(parent / "routed.fasm")
-        learned = calibrate_bram_yosys_perms(
-            parent, extract_template(parent, family="bram")["entries"]
-        )
-        tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
-        independent: dict[str, Any] = {"perms": {}, "tiles": tiles}
-        for tile in tiles:
-            sub = build_independent_bram_calibration(
-                pmap, tile=tile, depth_words=2048, read_width=72, store_width=128
-            )
-            for k, v in sub["perms"].items():
-                independent["perms"][k] = v
+        parent_doc, pmap, learned, independent, _tiles = _load_arbiter_calibration(parent)
         work = args.work / f"{args.tile}_{args.key}"
         row = run_tile_key_full(
             parent_run=parent,
@@ -347,7 +352,8 @@ def main() -> int:
             work=work,
             sample_y_step=args.sample_y_step,
         )
-        row = {"tile": args.tile, "key": args.key, **row}
+        routed_tile = row.get("routed_fasm_tile") or row.get("tile")
+        row = {**row, "tile": args.tile, "key": args.key, "routed_probe_tile": routed_tile}
         out = args.shard_out or args.work / f"shard_{args.tile}_{args.key}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(row, indent=2) + "\n")

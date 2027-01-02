@@ -21,22 +21,67 @@ from fpga.matched_v2.reuse.bram_p64_full_arbiter import (  # noqa: E402
 )
 
 SHARDS = ROOT / "results/matched_v2/reuse/p64_arbiter_full/shards"
+GROUPS = ROOT / "results/matched_v2/reuse/p64_arbiter_full/groups"
 
 
-def merge_groups(shard_dir: Path) -> dict:
-    per_key: list[dict] = []
+def _probe_n(pk: dict) -> int:
+    c = pk.get("probe_counts") or {}
+    return int(c.get("n_probes", pk.get("n_probes", 0)))
+
+
+def _case_id(pk: dict) -> tuple[str, str] | None:
+    tile, key = pk.get("tile"), pk.get("key")
+    if tile and key:
+        return str(tile), str(key)
+    return None
+
+
+def _ingest_group_doc(doc: object, sink: dict[tuple[str, str], dict]) -> None:
+    if isinstance(doc, list):
+        for pk in doc:
+            if isinstance(pk, dict):
+                _maybe_add(sink, pk)
+        return
+    if not isinstance(doc, dict):
+        return
+    schema = doc.get("schema")
+    if schema == "p64_arbiter_shard_group_v1":
+        for pk in doc.get("shards") or []:
+            _maybe_add(sink, pk)
+        return
+    if doc.get("per_key"):
+        for pk in doc["per_key"]:
+            _maybe_add(sink, pk)
+        return
+    if schema == "p64_arbiter_shard_group_manifest_v1" and doc.get("per_key"):
+        for pk in doc["per_key"]:
+            _maybe_add(sink, pk)
+
+
+def _maybe_add(sink: dict[tuple[str, str], dict], pk: dict) -> None:
+    cid = _case_id(pk)
+    if cid is None:
+        return
+    prev = sink.get(cid)
+    if prev is None or _probe_n(pk) > _probe_n(prev):
+        sink[cid] = pk
+
+
+def merge_groups(shard_dir: Path, groups_dir: Path | None = None) -> dict:
+    groups_dir = groups_dir or shard_dir.parent / "groups"
+    by_case: dict[tuple[str, str], dict] = {}
+
     for path in sorted(shard_dir.glob("s_*.json")):
-        per_key.append(json.loads(path.read_text()))
+        _maybe_add(by_case, json.loads(path.read_text()))
+    for path in sorted(shard_dir.glob("BRAM_R_*.json")):
+        _maybe_add(by_case, json.loads(path.read_text()))
     for path in sorted(shard_dir.glob("group_*.json")):
-        chunk = json.loads(path.read_text())
-        if isinstance(chunk, list):
-            per_key.extend(chunk)
-        elif isinstance(chunk, dict) and chunk.get("schema") == "p64_arbiter_shard_group_manifest_v1":
-            continue
-        else:
-            per_key.append(chunk)
-    for path in sorted(shard_dir.glob("g*_*.json")):
-        per_key.append(json.loads(path.read_text()))
+        _ingest_group_doc(json.loads(path.read_text()), by_case)
+    if groups_dir.is_dir():
+        for path in sorted(groups_dir.glob("group_*.json")):
+            _ingest_group_doc(json.loads(path.read_text()), by_case)
+
+    per_key = sorted(by_case.values(), key=lambda x: (_case_id(x) or ("", "")))
     tot = {
         "n_probes": 0,
         "agree_learned": 0,
@@ -47,18 +92,27 @@ def merge_groups(shard_dir: Path) -> dict:
     }
     for pk in per_key:
         c = pk.get("probe_counts") or {}
-        n = int(c.get("n_probes", 0))
+        n = int(c.get("n_probes", pk.get("n_probes", 0)))
         al = int(c.get("agree_learned", 0))
         ai = int(c.get("agree_indep_routed_convention", 0))
         aii = int(c.get("agree_indep_internal", 0))
-        tot["n_probes"] += n
+        if n and not c:
+            yc = int((pk.get("vs_learned") or {}).get("y_indices_compared", n))
+            lm = int((pk.get("vs_learned") or {}).get("bit_mismatches", 0))
+            im = int((pk.get("vs_independent") or {}).get("bit_mismatches", 0))
+            al = max(0, yc - lm) if yc else 0
+            ai = max(0, yc - im) if yc else 0
+            tot["n_probes"] += yc or n
+        else:
+            tot["n_probes"] += n
         tot["agree_learned"] += al
         tot["agree_indep_routed_convention"] += ai
         tot["agree_indep_internal"] += aii
         tot["agree_both_maps"] += min(al, ai)
         tot["agree_neither"] += max(0, n - al - ai + min(al, ai))
     expected_cases = 64
-    complete = len(per_key) >= expected_cases
+    full_y = all(_probe_n(pk) >= 256 for pk in per_key)
+    complete = len(per_key) >= expected_cases and full_y and tot["n_probes"] >= expected_cases * 256
     verdict = "split_or_inconclusive"
     if tot["n_probes"] and tot["agree_learned"] == tot["n_probes"]:
         verdict = "learned_greedy_subseq"
@@ -89,14 +143,15 @@ def merge_groups(shard_dir: Path) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shard-dir", type=Path, default=SHARDS)
+    ap.add_argument("--groups-dir", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=COMMITTED / "p64_routed_map_arbiter_full.json")
     args = ap.parse_args()
-    rep = merge_groups(args.shard_dir)
+    rep = merge_groups(args.shard_dir, args.groups_dir)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
     sha = hashlib.sha256(args.out.read_bytes()).hexdigest()
     print(f"ARBITER_FULL_SHA256={sha}")
-    print(f"totals={rep['totals']} verdict={rep['verdict']} cases={len(rep['per_key'])}")
+    print(f"totals={rep['totals']} verdict={rep['verdict']} cases={len(rep['per_key'])} complete={rep['arbiter_complete']}")
     return 0 if rep.get("arbiter_complete") else 2
 
 
