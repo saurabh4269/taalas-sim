@@ -1335,6 +1335,10 @@ Branch `cursor/p64-arbiter-shards-8ec6`: merged **`origin/main`** and remote sha
 
 Owner: **group 0** already **1024/1024** on probe — Helper B cancelled; coordinator disarmed **group-0** timer fallback. **Group 9** coordinator VM (`run_group9_local.sh`); prefer merge from worker **bc-11996c39** if its probe PR passes verifier first (stop local). **Group 10** original worker **bc-65b1ccf1** finishes **step=1** PR into probe; spare g10 VM cancelled. **Group 11** worker **bc-ac2a4e16** at **step=1**. Final **`merge_p64_arbiter_full`** + **`READY`** on **#202** when **0–15** verify and CI green.
 
+## 2027-01-02 — P64 arbiter **group 10**: three measured shards into probe (no duplicate **INIT_50** EDA)
+
+Worker **bc-65b1ccf1** stopped ~72\,min **BRAM_R_X51Y130/INIT_50** retry after probe already carried canonical **`BRAM_R_X51Y130_INIT_50.json`** (**256** probes, step **1**, from **`s_`** copy). Committed **`INITP_0A`**/**Y125** keys from this worker's earlier cloud run (**256/256** `agree_learned` each). Coordinator tmux **`p64-arbiter-g10`** (**PAR=3**) owns remaining assembly; branch **`cursor/p64-group-10-three-shards-a841`** → **`cursor/independent-physical-bram-probe-8ec6`**.
+
 ## 2027-01-02 — P64 arbiter **group 9** on probe (worker **bc-11996c39**)
 
 Cherried **`29876c59`** artifacts onto **`cursor/independent-physical-bram-probe-8ec6`**: **`groups/group_09.json`** SHA **`6fa655797bb359fcb34bcf1774e556c6d94ca81b975bbaf3afc4d3c05f5ba258`**, four shard JSONs; **`verify_p64_arbiter_groups --expect 9`** OK (**1024**, step **1**). Worker PR **#214** targets **`main`**; probe integration is direct on **#202** branch. Local coordinator **`run_group9_local`** stopped.

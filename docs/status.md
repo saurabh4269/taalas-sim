@@ -1,5 +1,7 @@
 # Status
 
+**Last updated: 2027-01-02 (P64 arbiter **group 10** partial: worker land **3/4** measured shards — **INITP_0A**/**INIT_50**/**INITP_0A** on **BRAM_R_X51Y130/Y125** (**256/256** `agree_learned` each); **BRAM_R_X51Y130/INIT_50** kept on probe (`s_`→canonical); coordinator tmux **`p64-arbiter-g10`** owns assembly; duplicate **INIT_50** retry **cancelled**).**
+
 **Last updated: 2027-01-02 (P64 arbiter **group 11** — **INIT_58** + **INITP_0B** dual **RAMB36** **SDP RW72** tiles **BRAM_R_X51Y130/Y125**, **`sample_y_step=1`**, **1024/1024** → **`learned_greedy_subseq`**; `g11_*.json` + `groups/group_11.json` SHA **`d84fa43c…`**; parallel cloud nextpnr wall **~5038** s, per-shard peak RSS **~2241** MiB; **agree_indep_routed_convention 64**).**
 
 **Last updated: 2027-01-02 (Codex rescore **#202**): **group 0** **1024/1024** on probe (Helper B cancelled). **Group 9** — **done** via worker **[bc-11996c39](bc-11996c39-e24b-5632-850e-92b34f041e07)** (`group_09.json` **6fa65579…**, **1024/1024**). **Group 10** — worker stalled (no PR); coordinator tmux **`p64-arbiter-g10`** (**3** parallel + reused **Y130/INIT_50** `s_` shard). **Group 11** — **done** (this branch, **`d84fa43c…`**). **`READY`** after **g10** lands → **`verify_p64_arbiter_groups` 0–15** → **`arbiter_complete: true`** (**16384**) → retarget **#202** + merge **`main`** (**ADR-162**).)**
