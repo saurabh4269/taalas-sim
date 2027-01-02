@@ -15,6 +15,14 @@ Table: `results/matched_v2/reuse/committed/independent_physical_verified_update_
 
 Dual **RAMB36** P64: tile order from **physical** `(X,Y)` on `BRAM_*` tiles, not INIT similarity.
 
+## P64 full arbiter (`p64_routed_map_arbiter_full.json`)
+
+Dense **16384**-probe campaign (**64** tile×INIT keys × **256** Y, `sample_y_step=1`) adjudicates routed walking-one permutations vs learned greedy and independent maps. Gate: `fpga/matched_v2/reuse/verify_p64_arbiter_groups.py` (counts + **`p64_arbiter_shard_identity`**: filename tile/key, optional **`work/*/routed.fasm`** `BRAM_R_*` site).
+
+### L-224 mislabel disclosure (honesty)
+
+Early shard exports (**~groups 0–2, 12**, and a cancelled **`BRAM_R_X51Y130_INIT_50`** `s_` copy) sometimes recorded **`tile`/`routed_probe_tile`=`BRAM_R_X51Y125`** on filenames meant for **`BRAM_R_X51Y130`** (dual-RAMB36 `tile_holder` metadata). **Wrong physical tile** (Y125 FASM under a Y130 filename) required **re-measured_eda** reruns; **metadata-only** mislabels where **`routed.fasm`** shows the filename tile (e.g. **group 9** `INIT_48` / `INITP_09` on Y130) were repaired with FASM evidence and `metadata_repair` stamps — probe perm counts unchanged. Full **Y130** tile-key reruns for groups **0–1**, **2**, **12** landed via helper PRs into **#202**; coordinator reran **Y130/INIT_50** for group **10**. Receipt **`arbiter_complete: true`** is published only after all **16** groups pass identity + **1024/1024**.
+
 ## Bootstrap
 
 ```bash

@@ -1339,6 +1339,14 @@ Owner: **group 0** already **1024/1024** on probe — Helper B cancelled; coordi
 
 Cherried **`29876c59`** artifacts onto **`cursor/independent-physical-bram-probe-8ec6`**: **`groups/group_09.json`** SHA **`6fa655797bb359fcb34bcf1774e556c6d94ca81b975bbaf3afc4d3c05f5ba258`**, four shard JSONs; **`verify_p64_arbiter_groups --expect 9`** OK (**1024**, step **1**). Worker PR **#214** targets **`main`**; probe integration is direct on **#202** branch. Local coordinator **`run_group9_local`** stopped.
 
+## 2027-01-02 — P64 arbiter group 9 L-224 metadata repair
+
+**FASM** on `work/BRAM_R_X51Y130_{INIT_48,INITP_09}` shows **`BRAM_R_X51Y130.`** only; **`routed_probe_tile`** repaired to **Y130** on shard JSON + **`group_09.json`** `per_key` (**ADR-163**). Helper VMs rerunning Y130 keys groups **0–1**, **2+12**; coordinator **Y130/INIT_50** + group **10** tmux.
+
+## 2027-01-02 — P64 arbiter L-224 identity audit (groups 0–15)
+
+**`verify_p64_arbiter_groups`** now checks filename tile/key vs document and optional **`work/*/routed.fasm`** `BRAM_R_*` site (**`p64_arbiter_shard_identity.py`**). **`BRAM_R_X51Y130_INIT_50.json`** removed: inner **`tile`** and FASM were **Y125** only (mis-copied `s_` shard). Real **Y130/INIT_50** rerun in tmux **`p64-arbiter-y130-init50`**. Remaining identity failures: metadata-only **L-224** on groups **0–1**, **2** (`routed_probe_tile`), **12** (`per_key.tile`); group **9** FASM **Y130** OK with stale `routed_probe_tile`.
+
 ## 2027-01-02 — Integration **#192** on **`main`** (`9268f750`)
 
 **PR #202** closeout (**ADR-162**): after groups **10–11** measured_eda, final arbiter merge, retarget **#202** to base **`main`**, merge **`origin/main`**, resolve conflicts, keep **`main`** Track C gates (**8-page** body enforce, **`eval/track_c/fccm_committed_tables.py`** vs committed receipts), then **`READY`** on green CI.

@@ -94,5 +94,11 @@
   "disagreement_sample_learned": [],
   "disagreement_sample_indep_routed": [],
   "key": "INITP_09",
-  "routed_probe_tile": "BRAM_R_X51Y125"
+  "routed_probe_tile": "BRAM_R_X51Y130",
+  "routed_fasm_tile": "BRAM_R_X51Y130",
+  "metadata_repair": {
+    "l224_metadata_repair": true,
+    "repaired_at": "2027-01-02T12:50:04.442082+00:00",
+    "evidence": "work/*/routed.fasm BRAM_R_X51Y130. only (L-224 routed_probe_tile from tile_holder)"
+  }
 }

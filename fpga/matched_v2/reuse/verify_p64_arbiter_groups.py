@@ -140,38 +140,71 @@ def _identity_errors_for_group(
             )
         return errs
 
+    per_key = doc.get("per_key")
+    if per_key and not group_pairs:
+        group_pairs = [[t, k] for t, k in pairs]
+    if group_pairs and per_key:
+        for (exp_t, exp_k), row in zip(group_pairs, per_key, strict=False):
+            if not isinstance(row, dict):
+                continue
+            errs.extend(
+                check_shard_dict(
+                    row,
+                    expected_tile=str(exp_t),
+                    expected_key=str(exp_k),
+                    label=f"group_{gi:02d}:per_key:{exp_t}:{exp_k}",
+                    work_root=work_root,
+                    check_fasm=check_fasm,
+                )
+            )
+
     shards = doc.get("shards") or []
     if shards and shards[0].get("status") == "pending":
         return errs
     for i, (exp_t, exp_k) in enumerate(pairs):
+        p: Path | None = None
         if i < len(shards) and isinstance(shards[i], dict):
             row = shards[i]
-        else:
-            p = _resolve_shard_path(exp_t, exp_k, gi)
-            if not p.is_file():
-                errs.append(f"missing shard {exp_t}_{exp_k}")
-                continue
-            exp = expected_from_path(p)
-            if exp:
+            rp = row.get("result_path")
+            if rp:
+                cand = Path(rp)
+                if not cand.is_file():
+                    cand = ROOT / rp if (ROOT / rp).is_file() else SHARDS / cand.name
+                if cand.is_file():
+                    p = cand
+            if p is not None:
                 errs.extend(check_shard_file(p, work_root=work_root, check_fasm=check_fasm))
-            continue
-        errs.extend(
-            check_shard_dict(
-                row,
-                expected_tile=exp_t,
-                expected_key=exp_k,
-                label=f"group_{gi:02d}[{i}]",
-                work_root=work_root,
-                check_fasm=check_fasm,
+                continue
+            if row.get("status") == "complete" and row.keys() <= {
+                "tile",
+                "key",
+                "result_path",
+                "status",
+            }:
+                p = _resolve_shard_path(exp_t, exp_k, gi)
+                if p.is_file():
+                    errs.extend(
+                        check_shard_file(p, work_root=work_root, check_fasm=check_fasm)
+                    )
+                else:
+                    errs.append(f"missing shard {exp_t}_{exp_k}")
+                continue
+            errs.extend(
+                check_shard_dict(
+                    row,
+                    expected_tile=exp_t,
+                    expected_key=exp_k,
+                    label=f"group_{gi:02d}[{i}]",
+                    work_root=work_root,
+                    check_fasm=check_fasm,
+                )
             )
-        )
-    for i in range(len(shards), len(pairs)):
-        exp_t, exp_k = pairs[i]
+            continue
         p = _resolve_shard_path(exp_t, exp_k, gi)
-        if p.is_file():
-            errs.extend(check_shard_file(p, work_root=work_root, check_fasm=check_fasm))
-        else:
+        if not p.is_file():
             errs.append(f"missing shard {exp_t}_{exp_k}")
+            continue
+        errs.extend(check_shard_file(p, work_root=work_root, check_fasm=check_fasm))
     return errs
 
 

@@ -381,7 +381,12 @@
         }
       ],
       "key": "INIT_48",
-      "routed_probe_tile": "BRAM_R_X51Y125"
+      "routed_probe_tile": "BRAM_R_X51Y130",
+      "metadata_repair": {
+        "l224_metadata_repair": true,
+        "repaired_at": "2027-01-02T12:50:04.442082+00:00",
+        "evidence": "work/*/routed.fasm BRAM_R_X51Y130. only (L-224 routed_probe_tile from tile_holder)"
+      }
     },
     {
       "fasm_row": 4,
@@ -479,7 +484,12 @@
       "disagreement_sample_learned": [],
       "disagreement_sample_indep_routed": [],
       "key": "INITP_09",
-      "routed_probe_tile": "BRAM_R_X51Y125"
+      "routed_probe_tile": "BRAM_R_X51Y130",
+      "metadata_repair": {
+        "l224_metadata_repair": true,
+        "repaired_at": "2027-01-02T12:50:04.442082+00:00",
+        "evidence": "work/*/routed.fasm BRAM_R_X51Y130. only (L-224 routed_probe_tile from tile_holder)"
+      }
     },
     {
       "fasm_row": 36,
@@ -919,5 +929,14 @@
       "routed_probe_tile": "BRAM_R_X51Y125"
     }
   ],
-  "parent_run": "results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7"
+  "parent_run": "results/matched_v2/reuse/bound_wp02_0a5d430/bram/T16_OP_bram_P64__seed7/bound_wp02_t16_bram_s7",
+  "l224_metadata_repair": {
+    "repaired_y130_shards": [
+      "INIT_48",
+      "INITP_09"
+    ],
+    "l224_metadata_repair": true,
+    "repaired_at": "2027-01-02T12:50:04.442082+00:00",
+    "evidence": "work/*/routed.fasm BRAM_R_X51Y130. only (L-224 routed_probe_tile from tile_holder)"
+  }
 }
