@@ -53,8 +53,10 @@ def main() -> int:
     define_flags = " ".join(defs)
     inc_flags = " ".join(inc)
     files = man["rtl"] + man["generated"]
+    # Hex memory images are loaded via readmemh in generated SV, not Yosys frontends.
+    yosys_files = [p for p in files if not str(p).lower().endswith(".hex")]
     read_files = "\n".join(
-        f"{read_cmd} {define_flags} {inc_flags} {_resolve_source(p, repo_root)}" for p in files
+        f"{read_cmd} {define_flags} {inc_flags} {_resolve_source(p, repo_root)}" for p in yosys_files
     )
     top = man["ooc_top_module"]
     if family in ("init_p", "init_s"):

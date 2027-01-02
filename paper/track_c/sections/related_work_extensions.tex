@@ -1,0 +1,29 @@
+% Track C body extensions (bitstream update + ML area/timing prediction); cites must exist in ../refs.bib.
+\subsection{Bitstream memory update and partial reconfiguration}
+\label{sec:rw-bitstream}
+
+Vendor and open flows turn post-route netlists into configuration frames; the
+Yosys+nextpnr stack targets Lattice and Xilinx-class devices from open
+sources~\cite{yosysnextpnr2019}.
+On 7-series fabrics, LUT and distributed-RAM initialization fields are part of
+that configuration image~\cite{amd7series_docs}.
+Tool flows that patch INIT or block-RAM content without a full resynthesis pass
+(Data2Mem / UpdateMEM class utilities, and frame-level ICAP partial
+reconfiguration on Zynq-class SoCs) motivated our EXT2 donor-route
+$\rightarrow$ image-swap experiments (\S\ref{sec:ext2-weight-swap}); we treat
+successful closure as \emph{unverified} until the scored grid lands.
+Prior bitstream-side memory managers on Xilinx Zynq report updating distributed
+memory via the configuration stream~\cite{electronics2022brammgmt}.
+
+\subsection{FPGA resource and timing prediction}
+\label{sec:rw-prediction}
+
+Classical RAM mapping optimizes embedded block placement and
+power~\cite{tessier2007ram}.
+FINN-family packing and evolutionary bin-packing reduce CNN parameter
+footprints on chip~\cite{kroes2020binpacking,petrica2020fcmp}.
+Learned estimators such as rule4ml target HLS-style DNN-to-FPGA latency and
+resource models~\cite{rule4ml}.
+Our ridge head instead fits post-route census coordinates on frozen ternary OOC
+macros with blind holdout scoring (\S\ref{sec:methods}), not a new estimator
+architecture.

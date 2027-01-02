@@ -1,0 +1,54 @@
+\subsection{T16 and T32 blind holdout snapshots}
+\label{sec:holdout-snapshots}
+% evidence-label: measured_eda
+\textbf{T16} (\texttt{t16\_clean\_v1}, $N{=}16{,}384$, seed~7) stamps every receipt
+\texttt{holdout\_size}; on this cohort BRAM reports the highest nextpnr-timed $f_{\max}$ at
+$P\in\{4,8,16,32\}$ and the fewest $\mathrm{SLICE\_LUTX}$, while \textbf{INIT-S} leads at
+$P{=}64$ (\textbf{152.2} vs.\ \textbf{116.1}\,MHz for BRAM, \emph{measured\_eda};
+Table~\ref{tab:t16-fmax}).
+Honest T2-only$\rightarrow$T16-holdout ridge scoring stays in
+\texttt{loo\_image\_size\_cv.json} (\S\ref{sec:cohort-summary}); we do not refit on T16 rows
+here.
+
+\begin{table}[t]
+\centering
+\caption{T16 holdout-size nextpnr-timed $f_{\max}$ at seed~7 (\emph{measured\_eda} OOC).}
+\label{tab:t16-fmax}
+{\footnotesize\input{generated/table_t16_routed_fmax.tex}}
+\end{table}
+
+\textbf{T32} (\texttt{b1\_gate}) uses the \texttt{ce734aa} prediction freeze on
+\textbf{59} scored routed rows (\S\ref{sec:setup-ooc-macro}); full blind table is
+artifact-deferred.
+Width-holdout ridge comparisons (selected vs.\ full \texttt{v2} head) appear in
+Table~\ref{tab:blind-compare}.
+
+\begin{table}[t]
+\centering
+\caption{T2 blind width holdout: selected vs.\ full \texttt{v2} ridge (\emph{projected} MAE).}
+\label{tab:blind-compare}
+{\footnotesize\input{generated/table_blind_holdout_mae_compare.tex}}
+\end{table}
+
+\subsection{PILOT7 implementation seed variance}
+\label{sec:seedvar}
+% evidence-label: measured_eda
+On \texttt{pilot7\_clean\_v1} at seeds $\{7,13,29\}$ and $P\in\{8,16,32\}$, packed resource
+columns match across seeds while nextpnr-timed $f_{\max}$ swings (Fig.~\ref{fig:seed-var};
+Table~\ref{tab:seedvar}, \emph{measured\_eda}).
+Cross-family min/max spreads can exceed mean gaps at fixed $P$, so OOC $f_{\max}$ rankings are
+seed-fragile even when logic counts agree.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{generated/figures/track_c_seed_fmax_variance.png}
+\caption{PILOT7 $f_{\max}$ spread across implementation seeds (\emph{measured\_eda}).}
+\label{fig:seed-var}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{PILOT7 seed variance summary ($P\in\{8,16,32\}$, \emph{measured\_eda}).}
+\label{tab:seedvar}
+{\footnotesize\input{generated/table_seed_variance.tex}}
+\end{table}

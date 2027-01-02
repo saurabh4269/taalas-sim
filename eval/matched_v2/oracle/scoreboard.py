@@ -97,9 +97,11 @@ class Scoreboard:
         pass
 
     def after_reset(self, *, response_seen: bool, record_pending: bool = True) -> None:
+        """Clear in-flight state after DUT reset. Never clears ``mismatches``."""
+        del record_pending  # pending-at-reset is always recorded (L-204 / re-score 4)
         if response_seen:
             self.mismatches.append(Mismatch("reset", "stale response after reset", None))
-        if record_pending and self.pending:
+        if self.pending:
             self.mismatches.append(
                 Mismatch(
                     "reset",

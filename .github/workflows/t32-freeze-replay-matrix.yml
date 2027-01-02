@@ -1,5 +1,10 @@
 name: t32-freeze-replay-matrix
 
+# One matrix run per branch; skip digest summary when a superseded run cancelled shards.
+concurrency:
+  group: t32-freeze-matrix-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, "cursor/**"]
@@ -76,7 +81,10 @@ jobs:
   matrix-summary:
     name: matrix 20/20 digest report
     needs: replay-shard
-    if: always()
+    if: >-
+      always() &&
+      needs.replay-shard.result != 'cancelled' &&
+      needs.replay-shard.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

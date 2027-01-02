@@ -1,0 +1,85 @@
+\section{System model and experimental contract}
+\label{sec:background}
+% evidence-label: architectural
+
+Fig.~\ref{fig:matched-ooc} fixes the matched envelope: pluggable immutable coefficient
+realization $\rightarrow$ \texttt{weight\_unit\_p} (II{=}1 streaming read) $\rightarrow$
+\texttt{ternary\_mac\_p} at $10$\,ns OOC (\textbf{architectural} schematic).
+$P$ denotes the number of parallel ternary lanes processed per MAC cycle in
+\texttt{ternary\_mac\_p}.
+Five fit-eligible realizations---INIT-P, INIT-S, LOGIC, LUTRAM (\texttt{dist}), and
+BRAM---share one RTL contract; FREE is diagnostic-only.
+Historical \texttt{*\_clean\_v1} cohorts use row-major linear-layout packing
+(\textbf{historical linear-layout microbenchmarks}; \label{sec:setup-ooc-macro}).
+Production matched-v2 B2Q/physical-update paths pin checkpoint git \texttt{0a5d430} with aligned
+\texttt{S0\_OP} emit already in that closure.
+Prototype \texttt{bfaa8c9} evaluates different \texttt{matched\_weight\_unit} error/stalling behavior,
+not alternate OP packing (\S\ref{sec:cohort-notes}).
+Historical \texttt{*\_clean\_v1} cohorts remain row-major linear-layout microbenchmarks.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{generated/figures/track_c_fig1_matched_datapath.png}
+\caption{Matched storage-plus-MAC OOC envelope (\texttt{weight\_unit\_p} + \texttt{ternary\_mac\_p}). \textbf{Architectural}, not measured.}
+\label{fig:matched-ooc}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{generated/figures/track_c_experimental_contract.png}
+\caption{Pinned openXC7 flow and \texttt{taalas-experiment-v2} receipt attestation (\textbf{descriptive} schematic; tool pins \emph{measured\_eda} per manifest).}
+\label{fig:experimental-contract}
+\end{figure}
+
+Table~\ref{tab:family-taxonomy} (related work) summarizes how each storage family binds coefficients and which fields move under a weight-image swap.
+
+\textbf{Toolchain pins.} Yosys~0.72, nextpnr-xilinx with \texttt{xc7a200tsbg484.bin},
+openXC7 Nix-pinned flow, 100\,MHz OOC cohort (\emph{measured\_eda} tool versions in receipts).
+\textbf{Receipts and attestation.} Schema \texttt{taalas-experiment-v2} records synthesis manifests,
+\textbf{post-route} \texttt{routed\_physical\_bels} (packed triplet source for B2Q scoring), and
+\texttt{routed\_fmax\_mhz} with \texttt{routed\_fmax\_mhz\_label}{=}\texttt{nextpnr\_timed}
+(\emph{measured\_eda}, not board-measured).
+Yosys-only \texttt{yosys\_synth\_cells} and \texttt{preroute\_fmax\_mhz} (\texttt{preroute\_estimate})
+must not be quoted as confirmatory post-route evidence.
+Integrity gates (\texttt{verify\_ooc\_datapath.py}) run before route; matched-v2 status
+JSON links receipts to configuration hashes (\emph{measured\_eda} where archived).
+Prospective seals and amendment chronology ship in the anonymized export (artifact bundle).
+
+\subsection{Matched-v2 harness and cohort images}
+\textbf{Matched-v2 runner} (\texttt{fpga/matched\_v2/}) emits one OOC cell per
+(storage family, $P$, image, seed) with digested RTL closure, synthesis manifest,
+and post-route inventory; B2Q/EXT2 reuse the same top-level contract as historical
+\texttt{*\_clean\_v1} sweeps.
+\textbf{Images.} \textbf{T16} reference $b0_q$ ($N{=}16{,}384$) supplies frozen donor
+inventories; \textbf{B2Q} holdout $b2q$ tests cross-image reuse at $P\in\{8,64\}$ and
+seeds $\{7,13,29\}$.
+\textbf{Partitions.} Prospective cells carry \texttt{geometry\_reuse\_corrected\_v1} tags;
+calibration/holdout stamps on T2/T16/T32 historical receipts follow S0 partition policy
+(artifact manifest).
+Historical exact-path functional tests on T16 at $P{\in}\{8,32,64\}$ recorded \textbf{13} failures
+and \textbf{2} aborts in \textbf{15} cells (\emph{simulated} coverage inventory on tested RTL revision
+\texttt{0a5d430}; not a cross-family MAC equivalence certificate).
+\textbf{Attestation limits.} Receipt hashes authenticate recorded source lists; audit
+found configuration mismatches on early matched-v2 receipts---we score only cells with
+committed manifests and disclosed amendment rules (\S\ref{sec:evidence-audit}).
+
+\textbf{Extraction stages (glossary).} \emph{Post-route packed BEL triplet} means
+\texttt{routed\_physical\_bels} after nextpnr completes (B2Q H1/H2 and tournament
+\emph{measured\_eda} rows).
+\emph{Synthesis-only} Yosys cell counts live in \texttt{yosys\_synth\_cells} and are not
+interchangeable with routed BELs.
+\emph{Preroute} \texttt{preroute\_fmax\_mhz} is a nextpnr log estimate only
+(\texttt{preroute\_estimate}); confirmatory timing quotes use \texttt{routed\_fmax\_mhz} with
+\texttt{nextpnr\_timed}.
+
+\subsection{Copy-from-reference baseline}
+The operational reference rule copies T16 storage-class and packed-triplet \emph{predictions}
+to B2Q before implementation; learned mapper outputs enter only the historical tournament
+comparator in \S\ref{sec:cohort-notes}, not the prospective H1/H2 tests.
+
+\subsection{Grouped ridge comparator (non-headline)}
+Historical cohorts fit a \textbf{64}-row grouped ridge on structural features ($\lambda{=}1.0$,
+projected) to populate tournament comparisons; a \textbf{57}-row balanced-seed pool supports
+sensitivity analysis in the artifact.
+This predictor is \textbf{not} a contribution: it estimates pre-implementation inventories for the
+copy-from-reference rule and mapper tie study only.

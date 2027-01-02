@@ -972,6 +972,8 @@ Merged integration stack (local merge commits on cloud agent): **#197** INIT-P p
 Cloud VM openXC7: **T16 P=16** BRAM checker router2 seed **7** hard-capped **2026-12-31T06:30Z** (iter **8**, `overuse=13183`, no `chip.fasm`) → `results/nexys_fallback_t16_p16_bram_checker.json`. **T16 P=8** BRAM checker killed **2026-12-31T08:01Z** for **route stagnation** (iter **5**, `overuse=12193`; `nextpnr-route.log` last progressed **04:09Z**, ~4 h stale while PID lived) → `results/nexys_fallback_t16_p8_bram_checker.json`. Both `stage=nexys_fallback_checker`, `route_failure=route_incomplete`, **no** bitstream/**nextpnr-timed** fmax, `board_measured=false`. Storage OOC `results/nexys_fallback_t16_p16_{bram,init_s}.json` unchanged. **No further** checker place/route on this campaign.
 
 
+
+
 ## 2027-01-01 — Functional-evidence harness fix (Codex rescore)
 
 **Simulated:** Hardened Task A / verified-update cosim receipts: per-`cell_dir` Verilator builds with SHA-256 digests; all **P** `rsp_partial_op` lanes checked; mid-stream reset event counts; DUT-backed negative controls; `all_calibration_pass` gates `overall_pass`; LUTRAM swap reports `decode_rejected` vs true trit mismatch; fasm2bels pip attempt without conda (failure recorded). Emit-cell B2Q smoke **lutram/init_p** P8/P64 exhaustive MAC **0** mismatches (lanes **8** / **64**). Full patched-decode receipt regeneration requires bound T16 `routed.json` bootstrap on cloud openXC7 (artifacts not in git). ADR-146, L-199–L-203.
@@ -1244,6 +1246,7 @@ Merged post-**#173** `main` into WP05 branch; kept **`main`** **ADR-170** and fr
 
 Merged **`origin/main`** at **`86bf27f6`** (post **#167** LUTRAM/single-slot) into **`cursor/prospective-multi-image-v2-d574`** after integrity **#203** @ **`1f3080f1`**. **Frozen primary** remains @ **`6f9d3650`** (owner **50/50**): **H1** holdout **0/32**; **H1 boundary (MI2_DEG_Z non-logic)** **0/8**; **H2** **10/10** `any_difference`. Sidecar/supplementary/post-hoc from **#203** retained.
 
+
 ## 2027-01-02 — BRAM FASM fixed-template **30/30** + dist rows (integration **#205** → **`8d1b8270`**)
 
 **Measured_eda** (cloud VM): reran **`run_verified_multi_image_update`** with **#196** BRAM FASM path (**ADR-151**, **L-217** dual-RAMB36 tile order); added **dist** (**6** cells, `storage_impl_family: lutram`). **30/30** `overall_pass` (0/16384 + negatives + BRAM swapped-site). **`spq_p64_bram_fixed_template_vs_recompile.json`:** fixed-template **2× RAMB36E1** / **0× RAMB18E1** (nextpnr); recompile **0× RAMB36E1** / **3× RAMB18E1**; `noninit_placement_unchanged: true` (prior `false` was missing `noninit_symdiff` on routed-json stub path).
@@ -1272,12 +1275,37 @@ Push events on **`cursor/independent-verified-update-c7fa`** at **`736eaf89`** c
 
 **`mergeable_state: clean`** on **`main` @ `7ab4cf76`**. CI run **53203771601**: **`test`**, **`t32-freeze-replay`**, **`anon-export`**, replay matrix **20/20** pass. Posted PR **#192** **READY** with verified-update **8/8** table and **`9384cae1`** **measured_eda** receipts.
 
+## 2027-01-02 — PR **#178**: merge **`main`** **`7ab4cf76`** (**#150** 100T)
+
+Merged **`origin/main`** at **`7ab4cf76`** into **`cursor/codex-evidence-audit-track-c-7dba`** for mergeability after **#150** landed 100T device replication on **`main`**.
+
+## 2027-01-02 — PR **#178**: Codex re-score 3 manuscript hygiene
+
+Per owner box note `codex_rescore_0102.md`: INIT-P stall **fail/fail/pass**; outer incremental **0.572**/**2.872**\,s; no cold break-even claim; v2 **48**+**2** synth-only; **ADR-148**/**ADR-153**. **Simulated:** `make -C paper/track_c anon`, lints.
+
+## 2027-01-02 — PR **#178**: CI `push` trigger + prospective v2 subprocess tests
+
+**`916bf529`**: fix invalid `branches`+`branches-ignore` in `ci.yml` (**L-222**). **`eval/test_prospective_multi_image_v2.py`**: child processes use `sys.executable` and `PYTHONPATH` so `ci` `test` job subprocess gates see the venv.
+
+## 2027-01-02 — PR **#178**: anon-export scrub for v2 `nextpnr.log` paths
+
+**L-223:** mirror manifest `results/matched_v2/prospective_v2/runs/` left Cloud Agent `/agent/repos/…` in unstripped `.log` files; add `.log` to `scrub_anon_mirror.py` text suffixes.
+
+## 2027-01-01 — PR **#150** merge **`origin/main`** (**`0fec584`**, **#173**)
+
+
 After **`d194361`** CI green, **`main`** advanced with **#173** INIT-P shadow. Merged into `cursor/fccm-matched-v2-wp11-device`; device ADRs **151**/**152**; 100T score JSON sha256 unchanged (**H1 24/24**, **H2 6/6**).
 
 ## 2027-01-01 — Merge `origin/main` into PR **#151** (**#150**/**#173**, **`7ab4cf7`**)
 
 Merged post-**#150** `main` into WP05 branch; **ADR-153**; harness **L-218**–**L-221**; qualification receipt bytes unchanged.
 
+
 ## 2027-01-02 — PR **#192**: merge **`#207`** + **`origin/main` @ `db6b5a0f`** (**#151** WP05)
 
 Fast-forward **`09eb5de7`** (**#207** calibration-gated receipts + INIT-P swap fix) onto **`eb58c56d`**; merged **`origin/main`** @ **`db6b5a0f`**; union ADRs **150**–**153**; **`9384cae1`** `legacy_vs_template_update.json` + `incremental_benefit_measure.json` bytes unchanged.
+
+## 2027-01-02 — PR **#178**: merge **`origin/main`** **`db6b5a0f`** after anon-export fix
+
+Re-merge **`main`** after **`b303fe22`** (**L-223** `.log` scrub); keep negated `ci.yml` push filter.
+

@@ -24,9 +24,15 @@ ADR-103 adds banked shallow ROMs and \texttt{unique case} for shallow $D_w$ at h
 \texttt{t32\_logic\_banked\_v1} tests whether the datapath gate can pass without RAM primitives.
 
 \textbf{Functional equivalence.}
+The generated coverage inventory (\texttt{eval/functional\_equivalence\_coverage.py})
+lists which tests \emph{could} apply per image; it is \textbf{not} an executed pass receipt
+per row (Codex audit 2027-01-01).
+Exact-path exhaustive MAC checks at historical P8 report \textbf{0/15} passes across five
+families on the tested RTL revision
+(audit \texttt{docs/matched\_v2/audits/codex\_audit\_receipts\_20270101.md} \S P0.1).
 \begin{table}[t]
 \centering
-\caption{Functional-equivalence evidence by image (simulated Verilator unless noted).}
+\caption{Descriptive functional-equivalence test coverage inventory (not executed verdicts).}
 \label{tab:func-equiv}
 \input{generated/table_functional_equivalence_coverage.tex}
 \end{table}
