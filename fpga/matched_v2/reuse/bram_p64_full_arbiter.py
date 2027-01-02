@@ -268,6 +268,135 @@ def run_full_arbiter(
     }
 
 
+def load_shard_plan(path: Path) -> dict[str, Any]:
+    doc = json.loads(path.read_text())
+    if doc.get("schema") != "p64_arbiter_shard_plan_v1":
+        raise ValueError(f"unexpected shard plan schema: {doc.get('schema')}")
+    return doc
+
+
+def _load_arbiter_calibration(
+    parent: Path,
+) -> tuple[dict[str, Any], dict[str, str], dict[str, Any], dict[str, Any], list[str]]:
+    parent_doc = json.loads((parent / "routed.json").read_text())
+    pmap = coefficient_map_from_fasm(parent / "routed.fasm")
+    learned = calibrate_bram_yosys_perms(parent, extract_template(parent, family="bram")["entries"])
+    tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
+    independent: dict[str, Any] = {"perms": {}, "tiles": tiles}
+    for tile in tiles:
+        sub = build_independent_bram_calibration(
+            pmap, tile=tile, depth_words=2048, read_width=72, store_width=128
+        )
+        for k, v in sub["perms"].items():
+            independent["perms"][k] = v
+    return parent_doc, pmap, learned, independent, tiles
+
+
+def _sum_probe_totals(per_key: list[dict[str, Any]]) -> dict[str, int]:
+    tot = {
+        "n_probes": 0,
+        "agree_learned": 0,
+        "agree_indep_internal": 0,
+        "agree_indep_routed_convention": 0,
+        "agree_both_maps": 0,
+        "agree_neither": 0,
+    }
+    for pk in per_key:
+        c = pk.get("probe_counts") or {}
+        n = int(c.get("n_probes", 0))
+        al = int(c.get("agree_learned", 0))
+        ai = int(c.get("agree_indep_routed_convention", 0))
+        aii = int(c.get("agree_indep_internal", 0))
+        tot["n_probes"] += n
+        tot["agree_learned"] += al
+        tot["agree_indep_routed_convention"] += ai
+        tot["agree_indep_internal"] += aii
+        tot["agree_both_maps"] += min(al, ai)
+        tot["agree_neither"] += max(0, n - al - ai + min(al, ai))
+    return tot
+
+
+def run_group_arbiter(
+    *,
+    group_index: int,
+    shard_plan_path: Path,
+    work: Path,
+    sample_y_step: int = 8,
+    seed: int = 7,
+) -> dict[str, Any]:
+    """Run one shard-plan group (four tile×INIT pairs) and return a group receipt."""
+    plan = load_shard_plan(shard_plan_path)
+    groups = plan["groups"]
+    if group_index < 0 or group_index >= len(groups):
+        raise ValueError(f"group_index {group_index} out of range [0, {len(groups)})")
+    pairs: list[list[str]] = groups[group_index]
+    parent = bound_t16_attempt_dir("bram", p=64, seed=seed)
+    parent_doc, pmap, learned, independent, tiles = _load_arbiter_calibration(parent)
+    per_key: list[dict[str, Any]] = []
+    t0 = time.perf_counter()
+    for tile, key in pairs:
+        slot = run_tile_key_full(
+            parent_run=parent,
+            parent_doc=parent_doc,
+            pmap=pmap,
+            tile=tile,
+            key=key,
+            learned_cal=learned,
+            independent_cal=independent,
+            work=work / f"{tile}_{key}",
+            sample_y_step=sample_y_step,
+        )
+        per_key.append({"tile": tile, "key": key, **slot})
+    tot = _sum_probe_totals(per_key)
+    lw = sum(
+        1
+        for pk in per_key
+        if (pk.get("winner") or "").startswith("learned") or pk.get("winner") == "lean_learned"
+    )
+    iw = sum(1 for pk in per_key if "independent" in (pk.get("winner") or ""))
+    try:
+        rel_plan = str(shard_plan_path.relative_to(ROOT))
+    except ValueError:
+        rel_plan = str(shard_plan_path)
+    return {
+        "schema": "bram_p64_routed_map_arbiter_group_v1",
+        "label": "measured_eda",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "group_index": group_index,
+        "shard_plan": rel_plan,
+        "pairs": pairs,
+        "p": 64,
+        "seed": seed,
+        "parent_run": str(parent),
+        "read_width": 72,
+        "ramb_mode": "SDP",
+        "tiles": tiles,
+        "sample_y_step": sample_y_step,
+        "wall_s": round(time.perf_counter() - t0, 3),
+        "independent_map_explanation": explain_prjxray_zip_mismatch(),
+        "per_key": per_key,
+        "totals": tot,
+        "summary": {
+            "n_tile_key_cases": len(per_key),
+            "learned_case_wins": lw,
+            "independent_case_wins": iw,
+        },
+        "verdict": (
+            "learned_greedy_subseq"
+            if tot["agree_learned"] == tot["n_probes"] and tot["n_probes"] > 0
+            else (
+                "independent_routed_convention"
+                if tot["agree_indep_routed_convention"] == tot["n_probes"] and tot["n_probes"] > 0
+                else (
+                    "lean_learned"
+                    if tot["agree_learned"] > tot["agree_indep_routed_convention"]
+                    else "split_or_inconclusive"
+                )
+            )
+        ),
+    }
+
+
 def merge_shard_manifest(manifest_path: Path) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text())
     per_key = []
@@ -298,6 +427,13 @@ def main() -> int:
     ap.add_argument("--key", default="", help="Shard: single key")
     ap.add_argument("--shard-out", type=Path, default=None)
     ap.add_argument("--merge-manifest", type=Path, default=None)
+    ap.add_argument("--group", type=int, default=None, help="Shard-plan group index (four tile×key pairs)")
+    ap.add_argument(
+        "--shard-plan",
+        type=Path,
+        default=ROOT / "results/matched_v2/reuse/p64_arbiter_full/shard_plan.json",
+    )
+    ap.add_argument("--group-out", type=Path, default=None, help="Default: work/groups/group_NN.json")
     ap.add_argument(
         "--out",
         type=Path,
@@ -305,6 +441,26 @@ def main() -> int:
     )
     ap.add_argument("--work", type=Path, default=ROOT / "results/matched_v2/reuse/p64_arbiter_full")
     args = ap.parse_args()
+    if args.group is not None:
+        if args.tile or args.key:
+            ap.error("--group cannot be combined with --tile/--key")
+        out = args.group_out or (
+            args.work / "groups" / f"group_{args.group:02d}.json"
+        )
+        rep = run_group_arbiter(
+            group_index=args.group,
+            shard_plan_path=args.shard_plan,
+            work=args.work / f"group_{args.group:02d}",
+            sample_y_step=args.sample_y_step,
+            seed=args.seed,
+        )
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+        sha = hashlib.sha256(out.read_bytes()).hexdigest()
+        print(f"GROUP_SHA256={sha}")
+        print(f"Wrote {out}")
+        print(f"totals={rep.get('totals')} verdict={rep.get('verdict')}")
+        return 0
     if args.merge_manifest:
         merged = merge_shard_manifest(args.merge_manifest)
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -314,19 +470,7 @@ def main() -> int:
     parent = bound_t16_attempt_dir("bram", p=64, seed=args.seed)
     keys = [k.strip() for k in args.keys.split(",") if k.strip()] if args.keys else representative_init_keys()
     if args.tile and args.key:
-        parent_doc = json.loads((parent / "routed.json").read_text())
-        pmap = coefficient_map_from_fasm(parent / "routed.fasm")
-        learned = calibrate_bram_yosys_perms(
-            parent, extract_template(parent, family="bram")["entries"]
-        )
-        tiles = bram_tiles_for_store_blocks(parent_doc, pmap)
-        independent: dict[str, Any] = {"perms": {}, "tiles": tiles}
-        for tile in tiles:
-            sub = build_independent_bram_calibration(
-                pmap, tile=tile, depth_words=2048, read_width=72, store_width=128
-            )
-            for k, v in sub["perms"].items():
-                independent["perms"][k] = v
+        parent_doc, pmap, learned, independent, _tiles = _load_arbiter_calibration(parent)
         work = args.work / f"{args.tile}_{args.key}"
         row = run_tile_key_full(
             parent_run=parent,

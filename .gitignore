@@ -23,6 +23,7 @@ results/matched_v2/synth/cells/
 results/matched_v2/synth/**/yosys.log
 results/matched_v2/prototype_decision/baseline_cells/
 results/matched_v2/prototype_decision/bound_cells/
+results/matched_v2/reuse/p64_arbiter_full/group_*/
 fpga/matched_v2/formal/sim.out
 fpga/matched_v2/formal/weight_words*.hex
 fpga/matched_v2/formal/word_hex.svh
